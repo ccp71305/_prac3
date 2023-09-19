@@ -10,6 +10,7 @@ import com.google.inject.Inject;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -53,9 +54,18 @@ public class DGSResource {
     }
 
     @PUT
-    @Path("/imdg/active")
-    public String getDGSDetails(@NotNull @QueryParam("imdg") String imdg,@NotNull @QueryParam("active") String active) {
-        int rowsUpdated = dgsService.updateActiveStatus(imdg, String active);
-        return String.valueOf(rowsUpdated)+" rows updated.";
+    @Path("/imdg/status")
+    public String updateDGSStatus(@NotNull @QueryParam("imdg") String imdg,@NotNull @QueryParam("status") String status) {
+        int rowsUpdated = dgsService.updateActiveStatus(imdg, status);
+        return rowsUpdated+" rows updated.";
     }
+
+    @GET
+    @Path("/imdg/status/count")
+    public Integer getStatusCount(@NotNull @QueryParam("status") String status) {
+        return dgsService.getStatusCount(status);
+
+    }
+
+
 }

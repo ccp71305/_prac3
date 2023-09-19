@@ -3,6 +3,7 @@ package com.inttra.mercury.dgs.persistence.mapper.aurora;
 import com.inttra.mercury.dgs.model.DGSDetails;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -33,6 +34,9 @@ public interface DGSMapper {
             "AND active=1")
     DGSDetails selectByUndgNumber(@Param("undgNumber") String undg);
 
-    @Update("UPDATE DangerousGoods SET active = #{active} WHERE imdgVersion = #{imdg}")
-    int updateActiveStatus(String imdg,String active);
+    @Update("UPDATE DangerousGoods SET active = #{status} WHERE imdgVersion = #{imdg}")
+    int updateActiveStatus(String imdg,String status);
+
+    @Select("SELECT count(*) FROM DangerousGoods dgs WHERE active=#{status}")
+    int getStatusCount(String status);
 }
