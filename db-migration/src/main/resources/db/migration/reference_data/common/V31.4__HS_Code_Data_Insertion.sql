@@ -2090,3 +2090,4 @@ INSERT INTO Network.HSCode(code, subChapter, chapter, description, active, lastM
 INSERT INTO Network.HSCode(code, subChapter, chapter, description, active, lastModifiedDate, lastModifiedBy)VALUES("961700","9617","96","Vacuum flasks and other vacuum vessels, complete; parts thereof other than glass inners:",1,CURRENT_TIMESTAMP,"admin");
 INSERT INTO Network.HSCode(code, subChapter, chapter, description, active, lastModifiedDate, lastModifiedBy)VALUES("961900","9619","96","Sanitary pads (towels) and tampons, diapers (napkins), diaper liners and similar articles, of any material:",1,CURRENT_TIMESTAMP,"admin");
 INSERT INTO Network.HSCode(code, subChapter, chapter, description, active, lastModifiedDate, lastModifiedBy)VALUES("962000","9620","96","Monopods, bipods, tripods and similar articles:",1,CURRENT_TIMESTAMP,"admin");
+
