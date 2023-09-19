@@ -22,8 +22,21 @@ public abstract class GeographyValidator {
 
     public boolean validateGeographyStagingDetail(GeographyStagingDetail detail) {
         return validateCellMissingValues(detail)
+                && validateISO8859CertifiedString(detail)
                 && validateMasterDetails(detail)
                 && validateAutomaticRules(detail);
+    }
+
+    private boolean validateISO8859CertifiedString(GeographyStagingDetail detail) {
+        if (! (detail.isISO8859CertifiedStandardName()
+                && detail.isISO8859CertifiedIdentifiers()
+                && detail.isISO8859CertifiedAlternateNames())) {
+            detail.setImportStatus(GeographyImportStatus.FAILED);
+            if (Strings.isNullOrEmpty(detail.getImportStatusReason())) {
+                detail.setImportStatusReason(Constants.FAILED_REASON_INVALID_CHARACTER);
+            }
+        }
+        return !detail.importFailed();
     }
 
     protected boolean validateCellMissingValues(GeographyStagingDetail detail) {

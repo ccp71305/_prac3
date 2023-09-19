@@ -452,4 +452,41 @@ public class GeographyStagingDetail {
                 .functionCodes(functionCodes)
                 .alternateNames(location.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
     }
+
+    public boolean isISO8859CertifiedStandardName() {
+        return isISO8859String(standardName);
+    }
+
+    public boolean isISO8859CertifiedIdentifiers() {
+        for (GeographyIdentifier identifier: identifiers) {
+            if (!isISO8859String(identifier.getValue())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean isISO8859CertifiedAlternateNames() {
+        for (String name: alternateNames) {
+            if (!isISO8859String(name)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isISO8859String(String value) {
+        if (Strings.isNullOrEmpty(value)) {
+            return false;
+        } else {
+            // iterate each char to check if any character is not in ISO-8859-1 range
+            for (char c : value.toCharArray()) {
+                if ((int) c > 255 ) {
+                    return false;
+                }
+            }
+        }
+        // All characters are in ISO-8859-1 range
+        return true;
+    }
 }
