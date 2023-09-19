@@ -458,18 +458,22 @@ public class GeographyStagingDetail {
     }
 
     public boolean isISO8859CertifiedIdentifiers() {
-        for (GeographyIdentifier identifier: identifiers) {
-            if (!isISO8859String(identifier.getValue())) {
-                return false;
+        if (identifiers != null) {
+            for (GeographyIdentifier identifier : identifiers) {
+                if (!isISO8859String(identifier.getValue())) {
+                    return false;
+                }
             }
         }
         return true;
     }
 
     public boolean isISO8859CertifiedAlternateNames() {
-        for (String name: alternateNames) {
-            if (!isISO8859String(name)) {
-                return false;
+        if (alternateNames != null) {
+            for (String name : alternateNames) {
+                if (!isISO8859String(name)) {
+                    return false;
+                }
             }
         }
         return true;
