@@ -663,7 +663,7 @@ public class GeographyManagementService {
         * */
 
         String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileDetails.getFileName()),
-                                          LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMDDHHMM")));
+                                          LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMddHHmm")));
         String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
                                         LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
                                         s3FileName);

@@ -289,19 +289,19 @@ public class GeographyFileProcessService {
                         break;
 
                     case "comment1":
-                        geographyStagingDetail.setComment1(value != null ? value.substring(0, 512) : null);
+                        geographyStagingDetail.setComment1(trimCommentTo512Char(value));
                         break;
                     case "comment2":
-                        geographyStagingDetail.setComment2(value != null ? value.substring(0, 512) : null);
+                        geographyStagingDetail.setComment2(trimCommentTo512Char(value));
                         break;
                     case "comment3":
-                        geographyStagingDetail.setComment3(value != null ? value.substring(0, 512) : null);
+                        geographyStagingDetail.setComment3(trimCommentTo512Char(value));
                         break;
                     case "comment4":
-                        geographyStagingDetail.setComment4(value != null ? value.substring(0, 512) : null);
+                        geographyStagingDetail.setComment4(trimCommentTo512Char(value));
                         break;
                     case "comment5":
-                        geographyStagingDetail.setComment5(value != null ? value.substring(0, 512) : null);
+                        geographyStagingDetail.setComment5(trimCommentTo512Char(value));
                         break;
                 }
             }
@@ -342,6 +342,10 @@ public class GeographyFileProcessService {
         geographyStagingDetail.setLocationId(convertToInteger(locationId));
 
         return geographyStagingDetail;
+    }
+
+    private String trimCommentTo512Char(String value) {
+        return (value != null && value.length() > 512) ? value.substring(0, 512) : null;
     }
 
     private Integer convertToInteger(String value) {
