@@ -22,8 +22,6 @@ import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventModuleS
 import com.inttra.mercury.txtracking.service.elasticsearch.ModuleSearch;
 import io.dropwizard.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
-import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.email.service.TemplateEmailSender;
 
 import java.time.Clock;
 import java.util.List;
@@ -50,7 +48,7 @@ public class TxTrackingModule extends AbstractModule {
 
         AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClientBuilder.defaultClient();
         bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
-        bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
+        //bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
 
         if (config.getServiceDefinitions() != null) {
             config.getServiceDefinitions()
