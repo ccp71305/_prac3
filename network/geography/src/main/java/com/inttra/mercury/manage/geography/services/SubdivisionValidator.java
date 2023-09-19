@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -91,14 +92,22 @@ public class SubdivisionValidator extends GeographyValidator {
                         .ifPresent(matchedSubdivision -> matchingSubdivisions.put(matchedSubdivision.getId(), matchedSubdivision));
             }
 
+            Subdivision subDivisionSearchRequest = Subdivision.builder()
+                                                                .standardName(detail.getStandardName())
+                                                                .countryReference(detail.getCountryId())
+                                                                .build();
+
+            subdivisionDao.getSubdivision(subDivisionSearchRequest).stream()
+                    .filter(Objects::nonNull).filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
+                    .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+
+
             if(detail.getGeographyIdentifier() != null) {
                 for (GeographyIdentifier geographyIdentifier: detail.getGeographyIdentifier()) {
-                      Subdivision searchRequestBySubdivision = Subdivision.builder()
-                              .standardName(detail.getStandardName())
-                              .countryReference(detail.getCountryId())
+                      Subdivision subdivisionSearchByIdentifier = Subdivision.builder()
                               .identifiers(Collections.singletonList(geographyIdentifier))
                               .build();
-                      subdivisionDao.getSubdivision(searchRequestBySubdivision)
+                      subdivisionDao.getSubdivision(subdivisionSearchByIdentifier)
                               .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
                               .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
                     }

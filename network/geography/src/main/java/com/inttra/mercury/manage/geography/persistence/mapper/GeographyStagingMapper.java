@@ -104,7 +104,7 @@ public interface GeographyStagingMapper {
             " VALUES(#{gsd.geographyType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.standardName}, " +
             " #{gsd.importStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{gsd.importStatusReason}, " +
             " #{gsd.countryId}, #{gsd.subdivisionId}, #{gsd.locationId}, #{gsd.geographyActionType, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, " +
-            " #{gsd.fileId}, CURRENT_TIMESTAMP, #{gsd.createdBy}, CURRENT_TIMESTAMP, #{gsd.lastModifiedBy}, " +
+            " #{gsd.fileId}, #{gsd.createdDate}, #{gsd.createdBy}, CURRENT_TIMESTAMP, #{gsd.lastModifiedBy}, " +
             " #{gsd.comment1}, #{gsd.comment2}, #{gsd.comment3}, #{gsd.comment4}, #{gsd.comment5})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertGeographyStagingDetail(@Param("gsd") GeographyStagingDetail geographyStagingDetail);
@@ -200,6 +200,12 @@ public interface GeographyStagingMapper {
             " importStatusReason= #{gsd.importStatusReason, jdbcType=VARCHAR}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{gsd.lastModifiedBy} " +
             " WHERE id=#{gsd.id}")
     void updateValidationStatus(@Param("gsd") GeographyStagingDetail detail);
+
+    @Update("UPDATE Network.GeographyStagingDetail SET countryId= #{gsd.countryId}, " +
+            " subdivisionId= #{gsd.subdivisionId}, locationId= #{gsd.locationId}, " +
+            " lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{gsd.lastModifiedBy} " +
+            " WHERE id=#{gsd.id}")
+    void updateEntityId(@Param("gsd") GeographyStagingDetail detail);
 
     @Select("SELECT DISTINCT fileName  from Network.GeographyStagingDetail")
     List<String> getDistinctFileName();

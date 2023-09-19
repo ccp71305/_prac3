@@ -128,7 +128,8 @@ public class GeographyMasterService {
         Country country = GeoMasterDataBuilder.buildCountry(detail);
         switch (detail.getGeographyActionType()) {
             case ADD:
-                this.createCountry(country);
+                Country newCountry = this.createCountry(country);
+                detail.setCountryId(newCountry.getId());
                 break;
 
             case UPDATE:
@@ -150,7 +151,8 @@ public class GeographyMasterService {
 
         switch (detail.getGeographyActionType()) {
             case ADD:
-                this.createSubDivision(subdivision);
+                Subdivision newSubdivision = this.createSubDivision(subdivision);
+                detail.setSubdivisionId(newSubdivision.getId());
                 break;
 
             case UPDATE:
@@ -172,7 +174,8 @@ public class GeographyMasterService {
 
         switch (detail.getGeographyActionType()) {
             case ADD:
-                this.createLocation(location);
+                Location newLocation = this.createLocation(location);
+                detail.setLocationId(newLocation.getId());
                 break;
 
             case UPDATE:
@@ -193,7 +196,7 @@ public class GeographyMasterService {
      *
      * @param country - object of county class buildWithGeographyStagingDetail
      * */
-    private void createCountry(Country country) throws Exception {
+    private Country createCountry(Country country) throws Exception {
         /*
          * call countryDao.addNewCountry() to create country
          * */
@@ -202,6 +205,7 @@ public class GeographyMasterService {
         if (newCountry == null) {
             throw new Exception("Not able to add new country");
         }
+        return newCountry;
     }
 
     /**
@@ -262,7 +266,7 @@ public class GeographyMasterService {
      *
      * @param subdivision - object of Subdivision class buildWithGeographyStagingDetail
      * */
-    private void createSubDivision(Subdivision subdivision) throws Exception {
+    private Subdivision createSubDivision(Subdivision subdivision) throws Exception {
         /*
          * call subdivisionDao.addNewSubdivision() to create subdivision
          * */
@@ -271,6 +275,8 @@ public class GeographyMasterService {
         if (newSubdivision == null) {
             throw new Exception("Not able to add new subdivision");
         }
+
+        return newSubdivision;
     }
 
     /**
@@ -320,7 +326,7 @@ public class GeographyMasterService {
      *
      * @param location - object of Location class buildWithGeographyStagingDetail
      * */
-    private void createLocation(Location location) throws Exception {
+    private Location createLocation(Location location) throws Exception {
         /*
          * call locationDao.addNewLocation() to create location
          * */
@@ -329,6 +335,7 @@ public class GeographyMasterService {
         if (newLocation == null) {
             throw new Exception("Not able to add new location");
         }
+        return newLocation;
     }
 
     /**
