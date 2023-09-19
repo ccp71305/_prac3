@@ -17,6 +17,7 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -152,13 +153,26 @@ public class SubscriptionsService {
 
     }
 
-    private static void validateWatermillActions(Subscription subscription) throws IllegalArgumentException {
-        if(subscription.getAperakWatermillActions().size()>1){
-            throw new IllegalArgumentException("More than one aperak watermill action is not allowed.");
+    private void validateWatermillActions(Subscription subscription) throws IllegalArgumentException {
+        int watermillAperakActionOccurrence = subscription.getAperakWatermillActions().size();
+        int watermillEdiActionOccurrence = subscription.getWatermillActions().size();
+
+        if(watermillAperakActionOccurrence != 0) {
+            if (watermillAperakActionOccurrence > 1) {
+                throw new IllegalArgumentException("More than one aperak watermill action is not allowed.");
+            }else{
+                validateActionParameter(subscription.getAperakWatermillActions());
+            }
         }
-        if(subscription.getWatermillActions().size()>1){
-            throw new IllegalArgumentException("More than one edi watermill action is not allowed.");
+
+        if(watermillEdiActionOccurrence != 0) {
+            if (watermillEdiActionOccurrence > 1) {
+                throw new IllegalArgumentException("More than one edi watermill action is not allowed.");
+            }else{
+                validateActionParameter(subscription.getWatermillActions());
+            }
         }
+
     }
 
     private boolean validCustomization(Customization customizationToValidate, List<CustomizationConfiguration> acceptedCustomizationConfigurations) {
@@ -177,5 +191,27 @@ public class SubscriptionsService {
 
     public List<CustomizationConfiguration> findCustomizations(String subscriptionIdentifier, String module, String context) {
         return customizationConfigurationdao.findCustomizations(subscriptionIdentifier, module, context);
+    }
+
+    public void validateActionParameter(List<Action> actions){
+
+        if(actions != null) {
+            actions.stream()
+                    .forEach(action -> {
+                        if (action.getActionParameters() == null) {
+                            throw new IllegalArgumentException("Action Parameters are mandatory for watermill actions");
+                        } else {
+                            action.getActionParameters().stream()
+                                    .forEach(actParam -> {
+                                        if (actParam.getActionParameterType() == null
+                                                || StringUtils.isBlank(actParam.getName())
+                                                || StringUtils.isBlank(actParam.getValue())) {
+                                            throw new IllegalArgumentException("Action Parameter Type,Name and Value are mandatory for watermill actions");
+                                        }
+                                    });
+                        }
+                    });
+        }
+
     }
 }
