@@ -419,10 +419,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
 
         Subdivision subdivision = Subdivision.builder()
@@ -499,10 +495,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(new ArrayList<>());
@@ -535,10 +527,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
 
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
@@ -574,10 +562,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
 
@@ -611,10 +595,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
 
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
@@ -649,10 +629,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
 
         Subdivision subdivision = Subdivision.builder()
@@ -692,10 +668,6 @@ public class ImportValidatorTest {
         Subdivision searchRequest = Subdivision.builder()
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
                 .build();
         when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(new ArrayList<>());
@@ -727,15 +699,6 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        Subdivision searchRequest = Subdivision.builder()
-                .standardName(subdivisionDetail.getStandardName())
-                .countryReference(subdivisionDetail.getCountryId())
-                .identifiers(subdivisionDetail.getGeographyIdentifier().stream()
-                                     .map(identifier ->
-                                                  (com.inttra.mercury.geography.model.GeographyIdentifier<SubdivisionIdentifierType>) identifier)
-                                     .collect(Collectors.toList()))
-                .build();
-
         Subdivision subdivision = Subdivision.builder()
                 .id(subdivisionDetail.getSubdivisionId())
                 .countryReference(subdivisionDetail.getCountryId())
@@ -749,7 +712,7 @@ public class ImportValidatorTest {
 
         assertEquals(result, true);
         verify(subdivisionDao, times(1)).getSubdivisionById(subdivisionDetail.getCountryId());
-        verify(subdivisionDao, times(1)).getSubdivision(any());
+        verify(subdivisionDao, times(2)).getSubdivision(any());
     }
 
     /**
