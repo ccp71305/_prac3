@@ -5,6 +5,8 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
+import com.inttra.mercury.subscriptions.model.ActionParameter;
+import com.inttra.mercury.subscriptions.model.ActionParameterType;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Condition;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -293,4 +295,173 @@ public class SubscriptionsServiceTest {
         Assert.assertEquals(customizationConfigurationList.get(0).getModule(), result.get(0).getModule());
         Assert.assertEquals(customizationConfigurationList.get(0).getContext(), result.get(0).getContext());
     }
+
+
+   @Test
+    public void validateWatermillAperakActions() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                        actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                .build())).build()))
+                .build();
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+        Subscription resultSubscription = subscriptionsService.createOrUpdate(user, subscription);
+        Assert.assertNotNull(subscription);
+        Assert.assertEquals(resultSubscription, subscription);
+    }
+
+    @Test
+    public void validateWatermillEDIActions() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EDI_WATERMILL).refId("E2NETDUNS1").
+                        actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                .value("IFTMBC")
+                                .build())).build()))
+                .build();
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+        Subscription resultSubscription = subscriptionsService.createOrUpdate(user, subscription);
+        Assert.assertNotNull(subscription);
+        Assert.assertEquals(resultSubscription, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateMultiWatermillAperakActions() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                        actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                .value("IFTMBC")
+                                .build())).build(),
+                        Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS2").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateMultiWatermillEDIActions() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EDI_WATERMILL).refId("E2NETDUNS1").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build(),
+                        Action.builder().actionType(ActionType.EDI_WATERMILL).refId("E2NETDUNS2").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+    @Test
+    public void validateMultiWatermillActions() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EDI_WATERMILL).refId("E2NETDUNS1").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build(),
+                        Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("APERAK_D99B")
+                                        .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+        Mockito.when(subscriptionsDao.save(Mockito.any(Subscription.class))).thenReturn(subscription);
+        Subscription resultSubscription = subscriptionsService.createOrUpdate(user, subscription);
+        Assert.assertNotNull(subscription);
+        Assert.assertEquals(resultSubscription, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateWatermillAperakNoType() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EDI_WATERMILL).refId("E2NETDUNS1").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build(),
+                        Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS2").
+                                actionParameters(Arrays.asList(ActionParameter.builder().name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateWatermillEDINoType() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build(),
+                        Action.builder().actionType(ActionType.EDI_WATERMILL).refId("E2NETDUNS2").
+                                actionParameters(Arrays.asList(ActionParameter.builder().name("formats")
+                                        .value("IFTMBC")
+                                        .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateWatermillEDINoParam() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateWatermillEDINoName() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                                actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER)
+                                        .value("IFTMBC")
+                                        .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void validateWatermillEDINoVal() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                        actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER).name("formats")
+                                .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
+
 }

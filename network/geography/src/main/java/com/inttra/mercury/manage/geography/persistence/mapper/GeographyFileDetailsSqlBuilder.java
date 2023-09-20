@@ -9,6 +9,7 @@ public class GeographyFileDetailsSqlBuilder {
         return new SQL(){{
             SELECT("fileId, fileName, fileDisplayName, fileS3Path, importUser, importDate, status ")
             .FROM("Network.GeographyFileDetails ")
+            .ORDER_BY("fileId DESC ")
             .LIMIT(batchSize)
             .OFFSET(offset);
         }}.toString();

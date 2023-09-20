@@ -20,6 +20,7 @@ import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 
 import javax.ws.rs.ProcessingException;
@@ -139,6 +140,9 @@ public class GeographyFileProcessService {
                         if(validatorService.validate(geographyStagingDetail) &&
                                 GeographyImportStatus.STAGED.equals(geographyStagingDetail.getImportStatus())) {
                             importGeographyStagingDetail(geographyStagingDetail);
+                            if (GeographyActionType.ADD.equals(geographyStagingDetail.getGeographyActionType())) {
+                                updateEntityId(geographyStagingDetail);
+                            }
                         }
 
                     } catch (Exception e) {
@@ -150,6 +154,10 @@ public class GeographyFileProcessService {
                 }
             }
         };
+    }
+
+    private void updateEntityId(GeographyStagingDetail geographyStagingDetail) {
+        geographyStagingDetailDao.updateEntityId(geographyStagingDetail);
     }
 
 
@@ -257,7 +265,7 @@ public class GeographyFileProcessService {
                         locationId = value;
                         break;
                     case "standardName":
-                        geographyStagingDetail.setStandardName((value != null) ? value : "");
+                        geographyStagingDetail.setStandardName(!(Strings.isNullOrEmpty(value) || StringUtils.isBlank(value) )? value : "");
                         break;
                     case "identifiers":
                         geographyStagingDetail.setIdentifiers(getIdentifiers(value));
@@ -273,21 +281,27 @@ public class GeographyFileProcessService {
                     case "action":
                         geographyStagingDetail.setGeographyActionType(GeographyActionType.fromAttribute(value));
                         break;
+                    case "createdDate":
+                        geographyStagingDetail.setCreatedDate(convertStringToDate(value));
+                        break;
+                    case "createdBy":
+                        geographyStagingDetail.setCreatedBy(value);
+                        break;
 
                     case "comment1":
-                        geographyStagingDetail.setComment1(value);
+                        geographyStagingDetail.setComment1(trimCommentTo512Char(value));
                         break;
                     case "comment2":
-                        geographyStagingDetail.setComment2(value);
+                        geographyStagingDetail.setComment2(trimCommentTo512Char(value));
                         break;
                     case "comment3":
-                        geographyStagingDetail.setComment3(value);
+                        geographyStagingDetail.setComment3(trimCommentTo512Char(value));
                         break;
                     case "comment4":
-                        geographyStagingDetail.setComment4(value);
+                        geographyStagingDetail.setComment4(trimCommentTo512Char(value));
                         break;
                     case "comment5":
-                        geographyStagingDetail.setComment5(value);
+                        geographyStagingDetail.setComment5(trimCommentTo512Char(value));
                         break;
                 }
             }
@@ -299,19 +313,19 @@ public class GeographyFileProcessService {
                     case Subdivision:
                         if(!NumberUtils.isDigits(countryId)) {
                             Optional<Country> countryFromCode = masterService.getCountryByCode(countryId);
-                            countryId = countryFromCode.map(Country::getId).orElse(0).toString();
+                            countryId = countryFromCode.map(Country::getId).orElse(null).toString();
                         }
                         break;
 
                     case Location:
                         if(!NumberUtils.isDigits(countryId)) {
                             Optional<Country> countryFromCode = masterService.getCountryByCode(countryId);
-                            countryId = countryFromCode.map(Country::getId).orElse(0).toString();
+                            countryId = countryFromCode.map(Country::getId).orElse( null).toString();
                         }
 
                         if(!NumberUtils.isDigits(subdivisionId)) {
                             Optional<Subdivision> subdivisionFromCode = masterService.getSubdivisionByCode(subdivisionId);
-                            subdivisionId = subdivisionFromCode.map(Subdivision::getId).orElse(0).toString();
+                            subdivisionId = subdivisionFromCode.map(Subdivision::getId).orElse(null).toString();
                         }
                         break;
 
@@ -328,6 +342,10 @@ public class GeographyFileProcessService {
         geographyStagingDetail.setLocationId(convertToInteger(locationId));
 
         return geographyStagingDetail;
+    }
+
+    private String trimCommentTo512Char(String value) {
+        return (value != null && value.length() > 512) ? value.substring(0, 512) : null;
     }
 
     private Integer convertToInteger(String value) {
