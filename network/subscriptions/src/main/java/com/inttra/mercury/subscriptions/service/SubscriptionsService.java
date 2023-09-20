@@ -207,6 +207,8 @@ public class SubscriptionsService {
                                                 || StringUtils.isBlank(actParam.getName())
                                                 || StringUtils.isBlank(actParam.getValue())) {
                                             throw new IllegalArgumentException("Action Parameter Type,Name and Value are mandatory for watermill actions");
+                                        }else if(!actParam.getName().equals("formats")){
+                                            throw new IllegalArgumentException("Invalid action parameter name");
                                         }
                                     });
                         }

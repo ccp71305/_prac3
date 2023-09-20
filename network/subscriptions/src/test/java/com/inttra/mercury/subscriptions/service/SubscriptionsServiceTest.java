@@ -463,5 +463,19 @@ public class SubscriptionsServiceTest {
         subscriptionsService.createOrUpdate(user, subscription);
     }
 
+    @Test(expected = IllegalArgumentException.class)
+    public void validateWatermillActionParamName() {
+        User user = genTestUser(888999);
+        Subscription subscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(888999).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.APERAK_WATERMILL).refId("E2NETDUNS1").
+                        actionParameters(Arrays.asList(ActionParameter.builder().actionParameterType(ActionParameterType.PARAMETER)
+                                .name("random").value("IFTMBC")
+                                .build())).build()))
+                .build();
+        subscriptionsService.createOrUpdate(user, subscription);
+    }
+
 
 }
