@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.Charset;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.UUID;
@@ -50,7 +51,7 @@ public class BookingOutboundReprocessTest {
     token.setAccessToken(UUID.randomUUID().toString());
     token.setTokenType("client_credentials");
     om = new ObjectMapper();
-    Map<String,String> env = getModifiableEnvironment();
+    Map<String,String> env = new HashMap<String, String>();
     env.put(BOOKING_SERVICE_ENV_VAR, BOOKING_SERVICE_URI);
     System.out.println(System.getenv("bookingServiceUri"));
     when(lambdaContext.getLogger()).thenReturn(lambdaLogger);
