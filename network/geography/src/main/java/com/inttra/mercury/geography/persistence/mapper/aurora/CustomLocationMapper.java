@@ -54,6 +54,18 @@ public interface CustomLocationMapper {
             "WHERE Id = #{id}")
     int delete(@Param("id") int id, @Param("lastModifiedBy") String lastModifiedBy);
 
+
+    @Update("UPDATE `CustomLocation` SET `statusCode` = 'Inactive', `countryReferenceId` = null, " +
+            " `lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = NOW() " +
+            " WHERE countryReferenceId = #{countryId}")
+    void deleteByCountryId(@Param("countryId") int countryId, @Param("lastModifiedBy") String lastModifiedBy);
+
+
+    @Update("UPDATE `CustomLocation` SET `statusCode` = 'Inactive', `subdivisionReferenceId` = null, " +
+            " `lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = NOW() " +
+            " WHERE subdivisionReferenceId = #{subDivisionId}")
+    void deleteCustomLocationBySubDivisionId(@Param("subDivisionId") int subDivisionId, @Param("lastModifiedBy") String lastModifiedBy);
+
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
     int getLocIdentifierCount(String unlocCode);
 

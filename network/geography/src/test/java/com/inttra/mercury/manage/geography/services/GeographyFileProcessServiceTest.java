@@ -10,6 +10,7 @@ import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
@@ -52,6 +53,7 @@ public class GeographyFileProcessServiceTest {
     private SubdivisionDao subdivisionDao;
     private LocationDao locationDao;
     private GeographyManagementDao managementDao;
+    private CustomLocationDao customLocationDao;
 
     private GeographyFileProcessService fileProcessService;
 
@@ -75,13 +77,14 @@ public class GeographyFileProcessServiceTest {
         subdivisionDao = databaseRule.getInstance(SubdivisionDao.class);
         locationDao = databaseRule.getInstance(LocationDao.class);
         managementDao = databaseRule.getInstance(GeographyManagementDao.class);
+        customLocationDao = databaseRule.getInstance(CustomLocationDao.class);
 
         countryValidator = new CountryValidator(countryDao, geographyStagingDetailDao);
         subdivisionValidator = new SubdivisionValidator(subdivisionDao, geographyStagingDetailDao);
         locationValidator = new LocationValidator(locationDao, geographyStagingDetailDao);
 
         validatorService = new ImportValidator(countryValidator, subdivisionValidator, locationValidator);
-        importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao);
+        importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao);
 
         fileProcessService = new GeographyFileProcessService(geographyFileDetailsDao, geographyStagingDetailDao, validatorService, importerService);
     }

@@ -9,6 +9,7 @@ import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
@@ -46,6 +47,8 @@ public class GeographyMasterServiceTest {
     private LocationDao locationDao;
     private GeographyManagementDao managementDao;
 
+    private CustomLocationDao customLocationDao;
+
     private GeographyMasterService masterService;
 
     private GeographyStagingDetail countryDetail;
@@ -67,8 +70,9 @@ public class GeographyMasterServiceTest {
         subdivisionDao = databaseRule.getInstance(SubdivisionDao.class);
         locationDao = databaseRule.getInstance(LocationDao.class);
         managementDao = databaseRule.getInstance(GeographyManagementDao.class);
+        customLocationDao = databaseRule.getInstance(CustomLocationDao.class);
 
-        masterService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao);
+        masterService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao);
 
         assignGeographyStagingDetail();
     }

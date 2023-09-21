@@ -144,12 +144,35 @@ public class CountryDao {
         return mapper.deleteAll();
     }
 
+    @Transactional
+    public void deleteCountryCurrencyCode(int countryId) {
+        mapper.deleteCountryCurrencyCode(countryId);
+    }
+
+    @Transactional
+    public void deleteEmbargoedCountry(int countryId) {
+        mapper.deleteEmbargoedCountry(countryId);
+    }
+
+    @Transactional
+    public void deleteCountryRegionMapping(int countryId) {
+        Region region = mapperReadOnly.getRegion(countryId);
+        if (region != null) {
+            mapper.deleteRegion(region.getId());
+            mapper.deleteCountryRegionMapping(countryId);
+        }
+    }
+
     public List<CurrencyCode> getCurrencyCodesForCountry(int countryId) {
         return mapperReadOnly.getCurrencyCodesForCountry(countryId);
     }
 
     public Region getRegion(int countryId, String provider) {
         return mapperReadOnly.getRegion(countryId, provider);
+    }
+
+    public Region getRegion(int countryId) {
+        return mapperReadOnly.getRegion(countryId);
     }
 
     public Optional<CountryBasics> getCountryByCode(String countryCode) {

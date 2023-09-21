@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
@@ -118,6 +119,18 @@ public interface CountryMapper {
     @Delete("DELETE FROM `CountryAKA` " +
           "WHERE countryReferenceId = #{id}")
     int deleteAka(int id);
+
+    @Delete("DELETE FROM `Network`.`CurrencyCode` WHERE countryId = #{countryId}")
+    int deleteCountryCurrencyCode(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`EmbargoedCountry` WHERE countryId = #{countryId}")
+    int deleteEmbargoedCountry(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`CountryRegionMapping` WHERE countryId = #{countryId}")
+    int deleteCountryRegionMapping(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`Region` WHERE Id = #{Id}")
+    int deleteRegion(@Param("Id") int Id);
 
     @Delete("DELETE FROM `Country` " +
           "WHERE 1 = 1")
