@@ -12,12 +12,15 @@ import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
@@ -56,6 +59,7 @@ public class GeographyFileProcessServiceTest {
     private LocationDao locationDao;
     private GeographyManagementDao managementDao;
     private CustomLocationDao customLocationDao;
+    private PartnerCustomLocationDao partnerCustomLocationDao;
 
     private GeographyFileProcessService fileProcessService;
 
@@ -65,7 +69,8 @@ public class GeographyFileProcessServiceTest {
                           GeographyManagementMapper.class,
                           CountryMapper.class, CountryMapperReadOnly.class,
                           SubdivisionMapper.class, LocationMapper.class,
-                          CustomLocationMapper.class, CustomLocationMapperReadOnly.class),
+                          CustomLocationMapper.class, CustomLocationMapperReadOnly.class,
+                          PartnerCustomLocationMapper.class, PartnerCustomLocationMapperReadOnly.class),
             Collections.emptyList(),
             ServiceName.GEOGRAPHY
     );
@@ -81,13 +86,14 @@ public class GeographyFileProcessServiceTest {
         locationDao = databaseRule.getInstance(LocationDao.class);
         managementDao = databaseRule.getInstance(GeographyManagementDao.class);
         customLocationDao = databaseRule.getInstance(CustomLocationDao.class);
+        partnerCustomLocationDao = databaseRule.getInstance(PartnerCustomLocationDao.class);
 
         countryValidator = new CountryValidator(countryDao, geographyStagingDetailDao);
         subdivisionValidator = new SubdivisionValidator(subdivisionDao, geographyStagingDetailDao);
         locationValidator = new LocationValidator(locationDao, geographyStagingDetailDao);
 
         validatorService = new ImportValidator(countryValidator, subdivisionValidator, locationValidator);
-        importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao);
+        importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao, partnerCustomLocationDao);
 
         fileProcessService = new GeographyFileProcessService(geographyFileDetailsDao, geographyStagingDetailDao, validatorService, importerService);
     }

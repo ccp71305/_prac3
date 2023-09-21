@@ -63,11 +63,15 @@ public class CustomLocationDao {
         return mapper.getCustomLocationCount(unLocCode);
     }
 
-    public void deleteCustomLocationByCountryId(int countryId, String lastModifiedBy) {
-        mapper.deleteByCountryId(countryId, lastModifiedBy);
+    public List<Integer> getByCountryId(int countryId) {
+        return readOnlyMapper.getByCountryId(countryId);
     }
 
-    public void deleteCustomLocationBySubDivisionId(int subDivisionId, String lastModifiedBy) {
-        mapper.deleteCustomLocationBySubDivisionId(subDivisionId, lastModifiedBy);
+    public List<Integer> getBySubDivisionId(int subDivisionId) {
+        return readOnlyMapper.getBySubDivisionId(subDivisionId);
+    }
+
+    public int deleteCustomLocations(List<Integer> ids) {
+        return mapper.deleteCustomLocations(ids);
     }
 }

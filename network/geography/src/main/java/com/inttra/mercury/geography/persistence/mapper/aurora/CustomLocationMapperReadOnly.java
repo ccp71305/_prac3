@@ -1,10 +1,12 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -64,4 +66,11 @@ public interface CustomLocationMapperReadOnly {
             " WHERE cl.unlocCode = #{unlocCode} AND ec.Id  is NULL AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
+
+    @Update("SELECT Id FROM `Network`.`CustomLocation` WHERE countryReferenceId = #{countryId}")
+    List<Integer> getByCountryId(@Param("countryId") int countryId);
+
+    @Update("SELECT Id FROM `Network`.`CustomLocation` WHERE subdivisionReferenceId = #{subDivisionId}")
+    List<Integer>  getBySubDivisionId(@Param("subDivisionId") int subDivisionId);
+
 }

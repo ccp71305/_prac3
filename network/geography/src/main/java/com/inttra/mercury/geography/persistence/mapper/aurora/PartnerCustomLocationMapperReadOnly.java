@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -47,4 +48,7 @@ public interface PartnerCustomLocationMapperReadOnly {
             "</script>"
     })
     List<String> getParentCompanyIds(@Param("inttraCompanyIdList") List<String> inttraCompanyIdList);
+
+    @Update("SELECT Id FROM `Network`.`PartnerCustomLocation` WHERE customLocationId IN #{ids}")
+    List<Integer> getPartnerLocationIds(@Param("ids") List<Integer> customLocationIds);
 }

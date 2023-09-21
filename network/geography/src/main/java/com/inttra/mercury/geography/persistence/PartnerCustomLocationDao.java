@@ -60,4 +60,11 @@ public class PartnerCustomLocationDao {
         return readOnlyMapper.getParentCompanyIds(inttraCompanyIds);
     }
 
+    public List<Integer> getPartnerLocationByCustomLocationIds(List<Integer> customLocationIds) {
+        return readOnlyMapper.getPartnerLocationIds(customLocationIds);
+    }
+
+    public int deletePartnerCustomLocations(List<Integer> ids) {
+        return mapper.deletePartnerCustomLocations(ids);
+    }
 }

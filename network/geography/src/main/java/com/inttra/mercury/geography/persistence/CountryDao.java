@@ -145,22 +145,23 @@ public class CountryDao {
     }
 
     @Transactional
-    public void deleteCountryCurrencyCode(int countryId) {
-        mapper.deleteCountryCurrencyCode(countryId);
+    public int deleteCountryCurrencyCode(int countryId) {
+        return mapper.deleteCountryCurrencyCode(countryId);
     }
 
     @Transactional
-    public void deleteEmbargoedCountry(int countryId) {
-        mapper.deleteEmbargoedCountry(countryId);
+    public int deleteEmbargoedCountry(int countryId) {
+        return mapper.deleteEmbargoedCountry(countryId);
     }
 
     @Transactional
-    public void deleteCountryRegionMapping(int countryId) {
-        Region region = mapperReadOnly.getRegionByCountryId(countryId);
-        if (region != null) {
-            mapper.deleteRegion(region.getId());
-            mapper.deleteCountryRegionMapping(countryId);
-        }
+    public int deleteCountryRegionMapping(int countryId) {
+        return mapper.deleteCountryRegionMapping(countryId);
+    }
+
+    @Transactional
+    public int deleteConnectionRuleCountryByCountryId(Integer countryId) {
+        return mapper.deleteConnectionRuleCountryByCountryId(countryId);
     }
 
     public List<CurrencyCode> getCurrencyCodesForCountry(int countryId) {

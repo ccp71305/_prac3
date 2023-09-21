@@ -129,8 +129,8 @@ public interface CountryMapper {
     @Delete("DELETE FROM `Network`.`CountryRegionMapping` WHERE countryId = #{countryId}")
     int deleteCountryRegionMapping(@Param("countryId") int countryId);
 
-    @Delete("DELETE FROM `Network`.`Region` WHERE Id = #{Id}")
-    int deleteRegion(@Param("Id") int Id);
+    @Delete("DELETE FROM `Network`.`ConnectionRule_Country` WHERE countryId = #{countryId}")
+    int deleteConnectionRuleCountryByCountryId(@Param("countryId") Integer countryId);
 
     @Delete("DELETE FROM `Country` " +
           "WHERE 1 = 1")

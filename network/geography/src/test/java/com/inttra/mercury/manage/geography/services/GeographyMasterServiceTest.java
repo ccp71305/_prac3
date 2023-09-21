@@ -11,12 +11,15 @@ import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
@@ -48,8 +51,8 @@ public class GeographyMasterServiceTest {
     private SubdivisionDao subdivisionDao;
     private LocationDao locationDao;
     private GeographyManagementDao managementDao;
-
     private CustomLocationDao customLocationDao;
+    private PartnerCustomLocationDao partnerCustomLocationDao;
 
     private GeographyMasterService masterService;
 
@@ -62,9 +65,10 @@ public class GeographyMasterServiceTest {
             Arrays.asList(GeographyManagementMapper.class,
                           CountryMapper.class, CountryMapperReadOnly.class,
                           SubdivisionMapper.class, LocationMapper.class,
-                          CustomLocationMapper.class, CustomLocationMapperReadOnly.class),
-            Collections.emptyList(),
-            ServiceName.GEOGRAPHY
+                          CustomLocationMapper.class, CustomLocationMapperReadOnly.class,
+                          PartnerCustomLocationMapper.class, PartnerCustomLocationMapperReadOnly.class),
+                          Collections.emptyList(),
+                          ServiceName.GEOGRAPHY
     );
 
     @Before
@@ -74,8 +78,9 @@ public class GeographyMasterServiceTest {
         locationDao = databaseRule.getInstance(LocationDao.class);
         managementDao = databaseRule.getInstance(GeographyManagementDao.class);
         customLocationDao = databaseRule.getInstance(CustomLocationDao.class);
+        partnerCustomLocationDao = databaseRule.getInstance(PartnerCustomLocationDao.class);
 
-        masterService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao);
+        masterService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao, partnerCustomLocationDao);
 
         assignGeographyStagingDetail();
     }

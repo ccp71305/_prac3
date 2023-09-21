@@ -26,13 +26,6 @@ public interface CountryMapperReadOnly {
             " AND r.provider = #{provider, jdbcType=VARCHAR} LIMIT 1 ")
     Region getRegion(@Param("countryId") int countryId, @Param("provider") String provider);
 
-    @Select("SELECT r.Id AS id, r.name, r.provider, c.id AS countryId FROM Network.Region r " +
-            " INNER JOIN Network.CountryRegionMapping crm ON r.id = crm.regionId " +
-            " INNER JOIN Network.Country c ON crm.countryId = c.id WHERE c.id = #{countryId, jdbcType=NUMERIC}" +
-            " LIMIT 1 ")
-    Region getRegionByCountryId(@Param("countryId") int countryId);
-
-
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
             "LEFT OUTER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
             "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
