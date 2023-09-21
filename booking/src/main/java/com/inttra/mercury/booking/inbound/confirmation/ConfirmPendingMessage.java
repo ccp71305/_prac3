@@ -408,4 +408,9 @@ public class ConfirmPendingMessage implements Contract {
     	}
     	return null;
     }
+
+   @DynamoDBIgnore
+   @JsonProperty
+   List<TransactionParty> refinedParties = new ArrayList<>();
+
 }

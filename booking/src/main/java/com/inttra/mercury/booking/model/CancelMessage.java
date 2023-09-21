@@ -213,4 +213,7 @@ public class CancelMessage implements Contract {
             return creationDate;
         }
     }
+    @JsonProperty
+    @DynamoDBIgnore
+    List<TransactionParty> refinedParties = this.parties;
 }

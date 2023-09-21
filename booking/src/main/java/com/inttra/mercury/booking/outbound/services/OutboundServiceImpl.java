@@ -632,7 +632,8 @@ public class OutboundServiceImpl implements OutboundService {
                                     if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
                                         for (Equipment equipment : copyOfContract.calcEquipment()) {
                                             if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                                                equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                                equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null
+                                                        && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
                                                     y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
                                                 });
                                             }
@@ -640,6 +641,41 @@ public class OutboundServiceImpl implements OutboundService {
                                     }
                                 }
                             }
+
+                            //populate multiversion parties for ITV watermill confirm - specific use case
+                            if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
+
+                                //get current version parties
+                                List<TransactionParty> refinedParties = copyOfContract.getTransactionParties();
+
+                                //get main notify party from latest customer contract
+                                TransactionParty custMNParty = booking.getLatestCustomerContract().getTransactionParties().stream().
+                                        filter(contractParty -> contractParty.getPartyRole().equals(PartyRole.MainNotifyParty.toString()))
+                                        .findAny().orElse(null);
+
+                                TransactionParty custMRParty = booking.getLatestCustomerContract().getTransactionParties().stream().
+                                        filter(contractParty -> contractParty.getPartyRole().equals(PartyRole.MessageRecipient.toString()))
+                                        .findAny().orElse(null);
+
+
+                                //if no main notify party exists in latest customer contract - do nothing, else
+                                if (custMNParty != null) {
+                                    //remove the main notify party from carrier version if it exists - i dont like this
+                                    refinedParties.removeIf(versionParty -> versionParty.getPartyRole().equals(PartyRole.MainNotifyParty.toString()));
+                                    // add the customer provided main notify party
+                                    refinedParties.add(custMNParty);
+
+                                }
+                                if (custMRParty != null) {
+                                    //remove the main notify party from carrier version if it exists - i dont like this
+                                    refinedParties.removeIf(versionParty -> versionParty.getPartyRole().equals(PartyRole.MessageRecipient.toString()));
+                                    // add the customer provided main notify party
+                                    refinedParties.add(custMRParty);
+
+                                }
+                                copyOfContract.setRefinedParties(refinedParties);
+                            }
+
                         }
 
                         if (subscription.concatenateHeaderPartyNames()) {

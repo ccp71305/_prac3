@@ -394,4 +394,8 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     private String source;
+
+    @JsonProperty
+    @DynamoDBIgnore
+    List<TransactionParty> refinedParties = this.parties;
 }
