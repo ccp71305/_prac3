@@ -35,7 +35,6 @@ import com.inttra.mercury.watermill.commons.support.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -125,7 +124,7 @@ public class BKProtobufTransformer {
         }
         List<TransactionParty> parties = bookingRequest.getParties();
         if (parties != null) {
-            partyTransformer.transform(bookingTransactionBuilder, parties);
+            partyTransformer.transform(bookingTransactionBuilder, parties, bookingRequest.getRefinedParties());
         }
 
         List<Leg> legs = bookingRequest.getTransportLegs();
@@ -223,7 +222,7 @@ public class BKProtobufTransformer {
 
         List<TransactionParty> parties = confirm.getParties();
         if (parties != null) {
-            partyTransformer.transform(bookingTransactionBuilder, parties);
+            partyTransformer.transform(bookingTransactionBuilder, parties, confirm.getRefinedParties());
         }
 
         List<Leg> legs = confirm.getTransportLegs();

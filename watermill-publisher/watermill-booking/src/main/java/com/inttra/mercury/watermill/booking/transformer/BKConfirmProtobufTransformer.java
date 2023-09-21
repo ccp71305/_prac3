@@ -121,7 +121,7 @@ public class BKConfirmProtobufTransformer {
 
         List<TransactionParty> parties = confirm.getParties();
         if (parties != null) {
-            partyTransformer.transform(confirmBuilder, parties);
+            partyTransformer.transform(confirmBuilder, parties,confirm.getRefinedParties());
         }
 
         List<Leg> legs = confirm.getTransportLegs();
