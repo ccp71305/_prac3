@@ -106,6 +106,7 @@ public class SubdivisionValidator extends GeographyValidator {
                 for (GeographyIdentifier geographyIdentifier: detail.getGeographyIdentifier()) {
                       Subdivision subdivisionSearchByIdentifier = Subdivision.builder()
                               .identifiers(Collections.singletonList(geographyIdentifier))
+                              .countryReference(detail.getCountryId())
                               .build();
                       subdivisionDao.getSubdivision(subdivisionSearchByIdentifier)
                               .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
