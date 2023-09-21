@@ -453,14 +453,19 @@ public class GeographyStagingDetail {
                 .alternateNames(location.getAka().stream().map(aka -> aka.getValue()).collect(Collectors.toList()));
     }
 
-    public boolean isISO8859CertifiedStandardName() {
-        return isISO8859String(standardName);
+    /**
+     * Validates to see if StandardName and Identifiers has characters within
+     * ISO-8859-1 character set.
+     * @return
+     */
+    public boolean hasISO8859Characters() {
+       return !isISO8859(standardName) || !isISO8859CertifiedIdentifiers();
     }
 
-    public boolean isISO8859CertifiedIdentifiers() {
+    private boolean isISO8859CertifiedIdentifiers() {
         if (identifiers != null) {
             for (GeographyIdentifier identifier : identifiers) {
-                if (!isISO8859String(identifier.getValue())) {
+                if (!isISO8859(identifier.getValue())) {
                     return false;
                 }
             }
@@ -468,18 +473,7 @@ public class GeographyStagingDetail {
         return true;
     }
 
-    public boolean isISO8859CertifiedAlternateNames() {
-        if (alternateNames != null) {
-            for (String name : alternateNames) {
-                if (!isISO8859String(name)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    private static boolean isISO8859String(String value) {
+    private static boolean isISO8859(String value) {
         if (Strings.isNullOrEmpty(value)) {
             return false;
         } else {
