@@ -30,7 +30,7 @@ public interface CountryMapperReadOnly {
             " INNER JOIN Network.CountryRegionMapping crm ON r.id = crm.regionId " +
             " INNER JOIN Network.Country c ON crm.countryId = c.id WHERE c.id = #{countryId, jdbcType=NUMERIC}" +
             " LIMIT 1 ")
-    Region getRegion(@Param("countryId") int countryId);
+    Region getRegionByCountryId(@Param("countryId") int countryId);
 
 
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +

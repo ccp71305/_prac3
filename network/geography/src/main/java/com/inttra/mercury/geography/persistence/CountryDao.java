@@ -156,7 +156,7 @@ public class CountryDao {
 
     @Transactional
     public void deleteCountryRegionMapping(int countryId) {
-        Region region = mapperReadOnly.getRegion(countryId);
+        Region region = mapperReadOnly.getRegionByCountryId(countryId);
         if (region != null) {
             mapper.deleteRegion(region.getId());
             mapper.deleteCountryRegionMapping(countryId);
@@ -169,10 +169,6 @@ public class CountryDao {
 
     public Region getRegion(int countryId, String provider) {
         return mapperReadOnly.getRegion(countryId, provider);
-    }
-
-    public Region getRegion(int countryId) {
-        return mapperReadOnly.getRegion(countryId);
     }
 
     public Optional<CountryBasics> getCountryByCode(String countryCode) {

@@ -15,6 +15,8 @@ import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
@@ -62,7 +64,8 @@ public class GeographyFileProcessServiceTest {
             Arrays.asList(GeographyStagingMapper.class, GeographyFileDetailsMapper.class,
                           GeographyManagementMapper.class,
                           CountryMapper.class, CountryMapperReadOnly.class,
-                          SubdivisionMapper.class, LocationMapper.class),
+                          SubdivisionMapper.class, LocationMapper.class,
+                          CustomLocationMapper.class, CustomLocationMapperReadOnly.class),
             Collections.emptyList(),
             ServiceName.GEOGRAPHY
     );
