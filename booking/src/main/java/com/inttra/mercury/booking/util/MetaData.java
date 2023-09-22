@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.booking.common.event.WorkflowAware;
 import com.inttra.mercury.booking.dynamodb.LocalDateTimeTypeConverter;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +17,9 @@ import lombok.NoArgsConstructor;
 import lombok.Singular;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @DynamoDBDocument
@@ -45,6 +48,10 @@ public class MetaData implements WorkflowAware {
     private LocalDateTime timestamp;
     @Singular
     private Map<String, String> projections = new HashMap<>();
+
+    //this is only a band-aid that will be ripped off as part of booking watermill integration
+    //- decision taken as part of discussion on 21-09-2023 to resolve ITV issues.
+    private List<TransactionParty> notificationParties = new ArrayList<>();
 
     @JsonIgnore
     @DynamoDBIgnore
