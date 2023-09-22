@@ -459,7 +459,7 @@ public class GeographyStagingDetail {
      * @return
      */
     public boolean hasISO8859Characters() {
-       return !isISO8859(standardName) || !isISO8859CertifiedIdentifiers();
+       return isISO8859(standardName) || isISO8859CertifiedIdentifiers();
     }
 
     private boolean isISO8859CertifiedIdentifiers() {
