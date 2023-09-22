@@ -459,9 +459,7 @@ public class GeographyStagingDetail {
      * @return
      */
     public boolean hasISO8859Characters() {
-       boolean result = isISO8859(standardName) && isISO8859CertifiedIdentifiers();
-        System.out.println("has result " + result);
-        return result;
+       return isISO8859(standardName) && isISO8859CertifiedIdentifiers();
     }
 
     private boolean isISO8859CertifiedIdentifiers() {
@@ -481,15 +479,12 @@ public class GeographyStagingDetail {
         } else {
             // iterate each char to check if any character is not in ISO-8859-1 range
             for (char c : value.toCharArray()) {
-                System.out.println("char " + c + "/// int " + (int)c);
                 if ((int) c > 255 ) {
-                    System.out.println("inside if");
                     return false;
                 }
             }
         }
         // All characters are in ISO-8859-1 range
-        System.out.println("last line");
         return true;
     }
 }
