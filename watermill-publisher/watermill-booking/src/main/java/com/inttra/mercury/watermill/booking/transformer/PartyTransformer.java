@@ -11,7 +11,7 @@ import java.util.List;
 
 public class PartyTransformer {
     public void transform(BookingConfirmationTransaction.Builder confirmBuilder,
-                          List<TransactionParty> parties, List<TransactionParty> refinedParties) {
+                          List<TransactionParty> parties) {
         for (TransactionParty transactionParty : parties) {
             PartyDetails partyDetails = TransformerHelper.buildPartyDetails(transactionParty);
             BookingConfirmationTransaction.Party party = BookingConfirmationTransaction.Party.newBuilder()
@@ -20,40 +20,38 @@ public class PartyTransformer {
                     .build();
             confirmBuilder.putParties(PartyTypeMap.resolve(transactionParty.getPartyRole()).getNumber(), party);
         }
-        confirmBuilder.setPartiesWithAccess(buildBookingParties(refinedParties));
+        confirmBuilder.setPartiesWithAccess(buildBookingParties(parties));
     }
 
     private BookingParties buildBookingParties(List<TransactionParty> parties) {
         BookingParties.Builder partiesWithAccessBuilder =
                 BookingParties.newBuilder();
-        if(parties != null) {
-            for (TransactionParty party : parties) {
-                if (party.getPartyINTTRACompanyId() != null) {
-                    if (party.calcPartyRole() == PartyRole.Booker) {
-                        partiesWithAccessBuilder.setBooker(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.Carrier) {
-                        partiesWithAccessBuilder.setCarrier(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.Shipper) {
-                        partiesWithAccessBuilder.setShipper(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.Consignee) {
-                        partiesWithAccessBuilder.setConsignee(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.MessageRecipient) {
-                        partiesWithAccessBuilder.setMessageRecipient(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.MainNotifyParty) {
-                        partiesWithAccessBuilder.setMainNotifyParty(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.FreightPayer) {
-                        partiesWithAccessBuilder.setFreightPayer(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.BookingOffice) {
-                        partiesWithAccessBuilder.setBookingOffice(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.ContractParty) {
-                        partiesWithAccessBuilder.setContractParty(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.FirstAdditionalNotifyParty) {
-                        partiesWithAccessBuilder.setFirstAdditionalNotifyParty(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.Forwarder) {
-                        partiesWithAccessBuilder.setForwarder(party.getPartyINTTRACompanyId());
-                    } else if (party.calcPartyRole() == PartyRole.SecondAdditionalNotifyParty) {
-                        partiesWithAccessBuilder.setSecondAdditionalNotifyParty(party.getPartyINTTRACompanyId());
-                    }
+        for (TransactionParty party : parties) {
+            if (party.getPartyINTTRACompanyId() != null) {
+                if (party.calcPartyRole() == PartyRole.Booker) {
+                    partiesWithAccessBuilder.setBooker(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.Carrier) {
+                    partiesWithAccessBuilder.setCarrier(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.Shipper) {
+                    partiesWithAccessBuilder.setShipper(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.Consignee) {
+                    partiesWithAccessBuilder.setConsignee(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.MessageRecipient) {
+                    partiesWithAccessBuilder.setMessageRecipient(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.MainNotifyParty) {
+                    partiesWithAccessBuilder.setMainNotifyParty(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.FreightPayer) {
+                    partiesWithAccessBuilder.setFreightPayer(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.BookingOffice) {
+                    partiesWithAccessBuilder.setBookingOffice(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.ContractParty) {
+                    partiesWithAccessBuilder.setContractParty(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.FirstAdditionalNotifyParty) {
+                    partiesWithAccessBuilder.setFirstAdditionalNotifyParty(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.Forwarder) {
+                    partiesWithAccessBuilder.setForwarder(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.SecondAdditionalNotifyParty) {
+                    partiesWithAccessBuilder.setSecondAdditionalNotifyParty(party.getPartyINTTRACompanyId());
                 }
             }
         }

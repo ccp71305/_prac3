@@ -1,7 +1,10 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
+import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
 import com.e2open.watermill.proto.logistics.BookingParties;
+import com.e2open.watermill.proto.logistics.CargoLine;
+import com.e2open.watermill.proto.logistics.PackageDetails;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.watermill.commons.support.Json;
 import org.junit.Assert;
@@ -17,7 +20,7 @@ public class PartyTransformerTest {
         ConfirmPendingMessage confirm = Json.fromJsonString(helper.getFileContents("confirm.json"), ConfirmPendingMessage.class);
         BookingConfirmationTransaction.Builder confirmBuilder = BookingConfirmationTransaction.newBuilder();
         PartyTransformer partyTransformer = new PartyTransformer();
-        partyTransformer.transform(confirmBuilder, confirm.getParties(), confirm.getRefinedParties());
+        partyTransformer.transform(confirmBuilder, confirm.getParties());
         BookingParties bookingParties = confirmBuilder.build().getPartiesWithAccess();
         Assert.assertEquals("100", bookingParties.getBooker());
         Assert.assertEquals("101", bookingParties.getCarrier());
