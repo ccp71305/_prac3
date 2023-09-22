@@ -47,6 +47,6 @@ public interface PartnerCustomLocationMapper {
             " statusCode = 'Active' ")
     int getCountByInttraCompanyIdAndCustomLocationId(@Param("inttraCompanyId") String inttraCompanyId, @Param("customLocationId") int customLocationId);
 
-    @Delete("DELETE FROM `Network`.`PartnerCustomLocation` WHERE Id IN (#{ids})")
-    int deletePartnerCustomLocations(List<Integer> ids);
+    @Delete("DELETE FROM `Network`.`PartnerCustomLocation` WHERE Id = #{id}")
+    int deletePartnerCustomLocations(@Param("id") int id);
 }

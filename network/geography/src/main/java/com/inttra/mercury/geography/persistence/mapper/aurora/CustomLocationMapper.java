@@ -54,8 +54,8 @@ public interface CustomLocationMapper {
             "WHERE Id = #{id}")
     int delete(@Param("id") int id, @Param("lastModifiedBy") String lastModifiedBy);
 
-    @Delete("DELETE FROM `Network`.`CustomLocation` WHERE Id IN (#{ids})")
-    int deleteCustomLocations(@Param("ids") List<Integer> ids);
+    @Delete("DELETE FROM `Network`.`CustomLocation` WHERE Id = (#{ids})")
+    int deleteCustomLocations(@Param("id") int id);
 
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
     int getLocIdentifierCount(String unlocCode);

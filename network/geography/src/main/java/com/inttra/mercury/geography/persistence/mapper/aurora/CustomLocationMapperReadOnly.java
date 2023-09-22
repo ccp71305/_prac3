@@ -67,10 +67,14 @@ public interface CustomLocationMapperReadOnly {
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
 
-    @Update("SELECT Id FROM `Network`.`CustomLocation` WHERE countryReferenceId = #{countryId}")
-    List<Integer> getByCountryId(@Param("countryId") int countryId);
+    @Update("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+            " cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, cl.lastModifiedBy " +
+            " FROM `Network`.`CustomLocation` cl WHERE countryReferenceId = #{countryId}")
+    List<CustomLocation> getByCountryId(@Param("countryId") int countryId);
 
-    @Update("SELECT Id FROM `Network`.`CustomLocation` WHERE subdivisionReferenceId = #{subDivisionId}")
-    List<Integer>  getBySubDivisionId(@Param("subDivisionId") int subDivisionId);
+    @Update("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
+            " cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, cl.lastModifiedBy " +
+            " FROM `Network`.`CustomLocation` WHERE subdivisionReferenceId = #{subDivisionId}")
+    List<CustomLocation>  getBySubDivisionId(@Param("subDivisionId") int subDivisionId);
 
 }

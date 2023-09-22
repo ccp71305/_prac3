@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CountryRegionMapping;
 import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Region;
@@ -145,8 +146,8 @@ public class CountryDao {
     }
 
     @Transactional
-    public int deleteCountryCurrencyCode(int countryId) {
-        return mapper.deleteCountryCurrencyCode(countryId);
+    public int deleteCurrencyCode(int countryId) {
+        return mapper.deleteCurrencyCode(countryId);
     }
 
     @Transactional
@@ -160,12 +161,16 @@ public class CountryDao {
     }
 
     @Transactional
-    public int deleteConnectionRuleCountryByCountryId(Integer countryId) {
-        return mapper.deleteConnectionRuleCountryByCountryId(countryId);
+    public int deleteConnectionRuleCountry(Integer countryId) {
+        return mapper.deleteConnectionRuleCountry(countryId);
     }
 
     public List<CurrencyCode> getCurrencyCodesForCountry(int countryId) {
         return mapperReadOnly.getCurrencyCodesForCountry(countryId);
+    }
+
+    public List<CountryRegionMapping> getCountryRegionMapping(int countryId) {
+        return mapperReadOnly.getCountryRegionMapping(countryId);
     }
 
     public Region getRegion(int countryId, String provider) {

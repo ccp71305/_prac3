@@ -2,6 +2,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.model.Aka;
 import org.apache.ibatis.annotations.Delete;
@@ -120,8 +121,13 @@ public interface CountryMapper {
           "WHERE countryReferenceId = #{id}")
     int deleteAka(int id);
 
-    @Delete("DELETE FROM `Network`.`CurrencyCode` WHERE countryId = #{countryId}")
-    int deleteCountryCurrencyCode(@Param("countryId") int countryId);
+    @Select("SELECT c.Id, c.provider, c.countryId, c.name, c.alphaCode, c.numericCode " +
+            " c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
+            " FROM `Network`.`CurrencyCodes` c WHERE countryId = #{countryId}")
+    List<CurrencyCode> getCountryCurrencyCode(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`CurrencyCodes` WHERE countryId = #{countryId}")
+    int deleteCurrencyCode(@Param("countryId") int countryId);
 
     @Delete("DELETE FROM `Network`.`EmbargoedCountry` WHERE countryId = #{countryId}")
     int deleteEmbargoedCountry(@Param("countryId") int countryId);
@@ -130,7 +136,7 @@ public interface CountryMapper {
     int deleteCountryRegionMapping(@Param("countryId") int countryId);
 
     @Delete("DELETE FROM `Network`.`ConnectionRule_Country` WHERE countryId = #{countryId}")
-    int deleteConnectionRuleCountryByCountryId(@Param("countryId") Integer countryId);
+    int deleteConnectionRuleCountry(@Param("countryId") Integer countryId);
 
     @Delete("DELETE FROM `Country` " +
           "WHERE 1 = 1")

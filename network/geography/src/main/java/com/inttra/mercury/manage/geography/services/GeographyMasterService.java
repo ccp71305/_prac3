@@ -3,9 +3,13 @@ package com.inttra.mercury.manage.geography.services;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CountryRegionMapping;
+import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
@@ -259,32 +263,83 @@ public class GeographyMasterService {
         *   --> SubDivision
         * */
 
-        countryDao.deleteCountryCurrencyCode(country.getId());
-
-        countryDao.deleteCountryRegionMapping(country.getId());
-
-        countryDao.deleteEmbargoedCountry(country.getId());
-
-        countryDao.deleteConnectionRuleCountryByCountryId(country.getId());
-
-        List<Integer> customLocationIds = customLocationDao.getByCountryId(country.getId());
-        List<Integer> partnerCustomLocationIds = partnerCustomLocationDao.getPartnerLocationByCustomLocationIds(customLocationIds);
-        partnerCustomLocationDao.deletePartnerCustomLocations(partnerCustomLocationIds);
-        customLocationDao.deleteCustomLocations(customLocationIds);
-
-        List<Location> locationList = locationDao.getLocation(Location.builder().countryReference(country.getId()).build());
-        for (Location location : locationList) {
-            deleteLocation(location);
-        }
-
-        List<Subdivision> subdivisionList = subdivisionDao.getSubdivision(Subdivision.builder().countryReference(country.getId()).build());
-        for (Subdivision subdivision : subdivisionList) {
-            deleteSubDivision(subdivision);
-        }
+        deleteCountryCurrencyCode(country);
+        deleteCountryRegionMapping(country);
+        deleteEmbargoedCountry(country);
+        deleteConnectionRuleCountry(country);
+        deleteCustomLocations(country);
+        deleteCountryLocation(country);
+        deleteCountrySubDivision(country);
 
         int isCountryDeleted = countryDao.deleteCountry(country.getId());
         if (isCountryDeleted == 0) {
             throw new Exception("Not able to delete country");
+        }
+    }
+
+    private void deleteCountryCurrencyCode(Country country) {
+        List<CurrencyCode> currencyCodes = countryDao.getCurrencyCodesForCountry(country.getId());
+        currencyCodes.forEach(code -> {
+            log.info("Deleting CurrencyCode : " + code);
+        });
+        countryDao.deleteCurrencyCode(country.getId());
+    }
+
+    private void deleteCountryRegionMapping(Country country) {
+        List<CountryRegionMapping> countryRegionMappings = countryDao.getCountryRegionMapping(country.getId());
+        countryRegionMappings.forEach(mapping -> {
+            log.info("Deleting CountryRegionMapping : " + mapping);
+        });
+        countryDao.deleteCountryRegionMapping(country.getId());
+    }
+
+    private void deleteEmbargoedCountry(Country country) {
+        log.info("Deleting EmbargoedCountry : " + country);
+        countryDao.deleteEmbargoedCountry(country.getId());
+    }
+
+    private void deleteConnectionRuleCountry(Country country) {
+        countryDao.deleteConnectionRuleCountry(country.getId());
+    }
+
+    private void deleteCustomLocations(Country country) {
+        List<CustomLocation> customLocations = customLocationDao.getByCountryId(country.getId());
+        customLocations.forEach(customLocation -> {
+            log.info("Deleting CustomLocation : " + customLocation);
+            deletePartnerCustomLocations(customLocation);
+            customLocationDao.deleteCustomLocations(customLocation.getId());
+        });
+    }
+
+    private void deleteCustomLocations(Subdivision subdivision) {
+        List<CustomLocation> customLocations = customLocationDao.getBySubDivisionId(subdivision.getId());
+        customLocations.forEach(customLocation -> {
+            log.info("Deleting CustomLocation : " + customLocation);
+            deletePartnerCustomLocations(customLocation);
+            customLocationDao.deleteCustomLocations(customLocation.getId());
+        });
+    }
+
+    private void deletePartnerCustomLocations(CustomLocation customLocation) {
+        List<PartnerCustomLocation> partnerCustomLocations = partnerCustomLocationDao.getPartnerLocationByCustomLocationId(customLocation.getId());
+
+        partnerCustomLocations.forEach(partnerCustomLocation -> {
+            log.info("Deleting PartnerCustomLocation : " + partnerCustomLocation);
+            partnerCustomLocationDao.deletePartnerCustomLocations(partnerCustomLocation.getId());
+        });
+    }
+
+    private void deleteCountryLocation(Country country) throws Exception {
+        List<Location> locationList = locationDao.getLocation(Location.builder().countryReference(country.getId()).build());
+        for (Location location : locationList) {
+            deleteLocation(location);
+        }
+    }
+
+    private void deleteCountrySubDivision(Country country) throws Exception {
+        List<Subdivision> subdivisionList = subdivisionDao.getSubdivision(Subdivision.builder().countryReference(country.getId()).build());
+        for (Subdivision subdivision : subdivisionList) {
+            deleteSubDivision(subdivision);
         }
     }
 
@@ -340,16 +395,14 @@ public class GeographyMasterService {
          *   --> Location
          */
 
-        List<Integer> customLocationIds = customLocationDao.getBySubDivisionId(subdivision.getId());
-        List<Integer> partnerCustomLocationIds = partnerCustomLocationDao.getPartnerLocationByCustomLocationIds(customLocationIds);
-        partnerCustomLocationDao.deletePartnerCustomLocations(partnerCustomLocationIds);
-        customLocationDao.deleteCustomLocations(customLocationIds);
+        deleteCustomLocations(subdivision);
 
         List<Location> locationList = locationDao.getLocation(Location.builder().subdivisionReference(subdivision.getId()).build());
         for (Location location : locationList) {
             deleteLocation(location);
         }
 
+        log.info("Deleting Subdivision : " + subdivision);
         int isSubdivisionDeleted = subdivisionDao.deleteSubdivision(subdivision.getId());
         if (isSubdivisionDeleted == 0) {
             throw new Exception("Not able to delete subdivision");
@@ -407,6 +460,7 @@ public class GeographyMasterService {
         * but while loading location Alias location will be fetched for standard name
          * */
         int isLocationDeleted;
+        log.info("Deleting Location : " + location);
         isLocationDeleted = locationDao.deleteLocation(location.getId());
         if (isLocationDeleted == 0) {
             throw new Exception("Not able to delete location");

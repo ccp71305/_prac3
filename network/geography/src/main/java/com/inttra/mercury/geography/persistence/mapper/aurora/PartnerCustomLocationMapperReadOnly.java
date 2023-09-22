@@ -1,6 +1,7 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
+import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
@@ -49,6 +50,8 @@ public interface PartnerCustomLocationMapperReadOnly {
     })
     List<String> getParentCompanyIds(@Param("inttraCompanyIdList") List<String> inttraCompanyIdList);
 
-    @Update("SELECT Id FROM `Network`.`PartnerCustomLocation` WHERE customLocationId IN #{ids}")
-    List<Integer> getPartnerLocationIds(@Param("ids") List<Integer> customLocationIds);
+    @Update("SELECT id, inttraCompanyId, customLocationId, statusCode, " +
+            " createdDate, createdBy, lastModifiedDate, lastModifiedBy" +
+            " FROM `Network`.`PartnerCustomLocation` WHERE customLocationId = #{id}")
+    List<PartnerCustomLocation> getPartnerLocations(@Param("id") Integer customLocationId);
 }
