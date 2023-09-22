@@ -28,7 +28,7 @@ public abstract class GeographyValidator {
     }
 
     private boolean validateISO8859Certified(GeographyStagingDetail detail) {
-        if (detail.hasISO8859Characters()) {
+        if (!detail.hasISO8859Characters()) {
             detail.setImportStatus(GeographyImportStatus.FAILED);
             detail.setImportStatusReason(Constants.FAILED_REASON_INVALID_CHARACTER);
         }
