@@ -209,8 +209,4 @@ public class DeclineMessage implements Contract {
   public boolean isSplit() {
   	return split;
   }
-
-  @JsonProperty
-  @DynamoDBIgnore
-  List<TransactionParty> refinedParties = this.parties;
 }

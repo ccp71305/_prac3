@@ -102,6 +102,4 @@ public class TestContract implements Contract {
     public void setGeneralComments(List<String> generalComments) {
         this.generalComments = generalComments;
     }
-
-    List<TransactionParty> refinedParties = null;
 }

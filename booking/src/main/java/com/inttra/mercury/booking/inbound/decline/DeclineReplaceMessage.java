@@ -250,8 +250,4 @@ public class DeclineReplaceMessage implements Contract {
       }
       this.references.add(reference);
   }
-
-  @JsonProperty
-  @DynamoDBIgnore
-  List<TransactionParty> refinedParties = this.parties;
 }
