@@ -67,6 +67,7 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -90,7 +91,7 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
-	private static final Charset CHARSET_ISO88591 = Charset.forName("ISO-8859-1");
+	private static final Charset CHARSET_ISO88591 = StandardCharsets.ISO_8859_1;
     private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
 
     private S3WorkspaceService s3WorkspaceService;
@@ -184,18 +185,18 @@ public class BookingProcessorTask {
     		Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
     		if (isStructuralError) {
-    			annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
-    			log.debug("Annotations" + annotations);
+    			annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_ISO88591);
+    			log.info("Annotations" + annotations);
 
     			String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
 				if (canonicalKey == null) {
 					throw new TransformationException("Contivo Map failed with no output JSON", annotations);
 				}
-    			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
-    			log.debug("ResponseString" + responseString);
+    			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_ISO88591);
+    			log.info("ResponseString" + responseString);
     		} else {
-    			responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
-    			log.debug("ResponseString" + responseString);
+    			responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_ISO88591);
+    			log.info("S3WorkspaceService.getContent() for bucketName = {}, filenName = {} is = {}", bucketName, fileName, responseString);
     		}
 
     		/**
@@ -212,7 +213,8 @@ public class BookingProcessorTask {
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
     	} catch (TransformationException e) {
-			log.error("Transformation exception for workflowId {} : Message : {} , Exception : {}", Booking.getWorkflowId(metaData),e.getMessage(), e);
+			log.error("Transformation exception for workflowId {} : Exception Message : {} ", Booking.getWorkflowId(metaData), 
+					e.getMessage());
 			outboundService.processTransformationErrors(e.parseErrors(), metaData);
 			return new BookingResult(e.parseErrors()
 					.entrySet()
