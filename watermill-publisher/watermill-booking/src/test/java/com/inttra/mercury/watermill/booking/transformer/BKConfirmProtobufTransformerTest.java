@@ -6,7 +6,8 @@ import com.e2open.watermill.proto.logistics.BookingParties;
 import com.e2open.watermill.proto.logistics.BookingState;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
-import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.watermill.booking.model.BookingStateModel;
 import com.inttra.mercury.watermill.commons.support.Json;
 import org.junit.Assert;
@@ -14,6 +15,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
@@ -21,6 +23,8 @@ public class BKConfirmProtobufTransformerTest {
     private final Helper helper = new Helper();
     private BKConfirmProtobufTransformer bkConfirmProtobufTransformer;
     private ConfirmPendingMessage confirm;
+
+    List<TransactionParty> notificationParties;
 
     @Before
     public void setUp() throws Exception {
@@ -32,11 +36,14 @@ public class BKConfirmProtobufTransformerTest {
         bkConfirmProtobufTransformer = new BKConfirmProtobufTransformer(cargoTransformer,
                 equipmentTransformer, locationTransformer, carriageTransformer, partyTransformer);
         confirm = Json.fromJsonString(helper.getFileContents("confirm.json"), ConfirmPendingMessage.class);
+        notificationParties = Arrays.asList(TransactionParty.builder().partyRole(PartyRole.MainNotifyParty.toString()).partyINTTRACompanyId("12345").build(),
+                TransactionParty.builder().partyRole(PartyRole.MessageRecipient.toString()).partyINTTRACompanyId("56789").build());
+
     }
 
     @Test
     public void shouldMatchBookingState() {
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties);
         Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
@@ -60,26 +67,26 @@ public class BKConfirmProtobufTransformerTest {
     public void shouldMatchPrimaryKey() {
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setInttraReference("InttraReference");
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirmPendingMessage);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirmPendingMessage, notificationParties);
         Assert.assertEquals("InttraReference", transaction.getUpserts(0).getPrimaryKey());
     }
 
     @Test
     public void shouldMatchBookingAccessParties() {
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties);
         BookingParties bookingParties = transaction.getUpserts(0).getTransaction().getPartiesWithAccess();
         Assert.assertEquals("100", bookingParties.getBooker());
         Assert.assertEquals("101", bookingParties.getCarrier());
         Assert.assertEquals("102", bookingParties.getShipper());
         Assert.assertEquals("103", bookingParties.getConsignee());
-        Assert.assertEquals("105", bookingParties.getMainNotifyParty());
+        Assert.assertEquals("12345", bookingParties.getMainNotifyParty());
         Assert.assertEquals("104", bookingParties.getBookingOffice());
         Assert.assertEquals("106", bookingParties.getContractParty());
     }
 
     @Test
     public void shouldMatchReferences() {
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties);
         List<BookingConfirmationTransaction.Reference> references = transaction.getUpserts(0).getTransaction().getReferencesList();
         Assert.assertEquals(5, references.size());
     }

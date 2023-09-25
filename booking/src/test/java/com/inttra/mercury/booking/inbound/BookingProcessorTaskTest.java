@@ -119,7 +119,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -157,7 +157,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
@@ -197,7 +197,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
         contract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
@@ -236,7 +236,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -282,7 +282,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
@@ -334,7 +334,7 @@ public class BookingProcessorTaskTest {
         //Given
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, "INVALID");
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -371,7 +371,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -408,7 +408,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -449,7 +449,8 @@ public class BookingProcessorTaskTest {
                 .bucket("bucket")
                 .fileName("filename")
                 .exitStatus(MetaData.EXIT_STATUS_FAILURE)
-                .projections(projections).build();
+                .projections(projections)
+                .notificationParties(Collections.emptyList()).build();
 
         BookingRequestContract contract = new BookingRequestContract();
         contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
@@ -497,7 +498,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
 
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
@@ -693,7 +694,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
     
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
     
         ConfirmPendingMessage carrierContract = new ConfirmPendingMessage();
         carrierContract.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyINTTRACompanyId("12345").build());
@@ -743,7 +744,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
         
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
         
         ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
         confirmMessage.setInttraReference(null); // NIB
@@ -786,7 +787,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
         
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
         
         ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
         // carrier company id or alias is invalid 
@@ -831,7 +832,7 @@ public class BookingProcessorTaskTest {
         Map<String, String> projections = new HashMap<>();
         projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
         
-        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).build();
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
         
         ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
         confirmMessage.getParties().add(TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).build()); // un-coded carrier party

@@ -16,8 +16,11 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
+import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
@@ -36,6 +39,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 public class GeographyFileProcessServiceTest {
@@ -153,7 +157,22 @@ public class GeographyFileProcessServiceTest {
         Assert.assertEquals("Canillo1",updateSubDivision.getStandardName());
     }
 
-    private void processFile(String resourcePath) throws IOException {
+    @Test
+    public void testProcessFileImports_ISO88591_update() throws IOException {
+
+        // proces file.
+        Integer fileId = processFile("importfiles/importgeographyfile_ISO88591_update.xlsx");
+
+        // Upload file which having Sub-Division with standard name "Ağstafa" which is not ISO-8859-1 standard.
+        // Check GeographyStagingDetail for Sub-Division import status failed with reason.
+        List<SubdivisionDetail> subdivisionList = geographyStagingDetailDao.getAllSubDivision(fileId);
+        Assert.assertEquals(1, subdivisionList.size());
+        Assert.assertEquals("Ağstafa", subdivisionList.get(0).getStandardName());
+        Assert.assertEquals(GeographyImportStatus.FAILED, subdivisionList.get(0).getImportStatus());
+        Assert.assertEquals(Constants.FAILED_REASON_INVALID_CHARACTER, subdivisionList.get(0).getImportStatusReason());
+    }
+
+    private Integer processFile(String resourcePath) throws IOException {
         File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(ResourceHelper.getResource(resourcePath), tempFile);
         GeographyFileDetails fileDetails = GeographyFileDetails.builder()
@@ -165,6 +184,8 @@ public class GeographyFileProcessServiceTest {
                 .build();
         geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
         fileProcessService.processFileImports("admin", fileDetails.getFileId(), tempFile);
+
+        return fileDetails.getFileId();
     }
 }
 

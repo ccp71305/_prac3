@@ -941,4 +941,18 @@ public class Booking {
 	}
 
 
+	public TransactionParty calcLatestCustomerVersionPartyByRole(PartyRole partyRole){
+
+		Contract latestCustomerContract = getLatestCustomerContract();
+		if(latestCustomerContract != null) {
+			List<TransactionParty> custVersionParties = latestCustomerContract.getTransactionParties();
+			if(custVersionParties != null){
+				return custVersionParties.stream().
+						filter(contractParty -> contractParty.getPartyRole().equals(partyRole.toString()))
+						.findAny().orElse(null);
+			}
+		}
+		return null;
+	}
+
 }
