@@ -268,6 +268,9 @@ public class GeographyFileProcessService {
                     case "standardName":
                         geographyStagingDetail.setStandardName(!(Strings.isNullOrEmpty(value) || StringUtils.isBlank(value) )? value : "");
                         break;
+                    case "status":
+                        geographyStagingDetail.setStatus(!(Strings.isNullOrEmpty(value) || StringUtils.isBlank(value) )? value : "active");
+                        break;
                     case "identifiers":
                         geographyStagingDetail.setIdentifiers(getIdentifiers(value));
                         break;
@@ -346,7 +349,7 @@ public class GeographyFileProcessService {
     }
 
     private String trimCommentTo512Char(String value) {
-        return (value != null && value.length() > 512) ? value.substring(0, 512) : null;
+        return (value != null && value.length() > 512) ? value.substring(0, 512) : value;
     }
 
     private Integer convertToInteger(String value) {

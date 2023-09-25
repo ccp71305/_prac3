@@ -40,4 +40,7 @@ if [ -z $DEPLOY_IMG ]; then
 fi
 
 echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
+USER root\n\
+RUN yum -y install freetype fontconfig dejavu-sans-fonts\n\
+USER eoadmin\n\
 ADD --chown=$DEPLOY_USER:$DEPLOY_USER app /app/\n" > $docker_build/Dockerfile
