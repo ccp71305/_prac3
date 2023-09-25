@@ -678,7 +678,7 @@ public class GeographyManagementService {
         GeographyFileDetails fileDetails = this.geographyFileDetailsDao.getGeographyFileDetailsById(fileId);
 
         if (fileDetails != null) {
-            return fileDetails.getFileName();
+            return fileDetails.getFileDisplayName();
         }
         throw new IllegalArgumentException("Given file id is not exist");
     }
