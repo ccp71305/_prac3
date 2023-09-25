@@ -188,11 +188,12 @@ public class EdiCustomizations {
                     .map(HaulagePoint::getHaulageParty)
                     .filter(p -> p.calcPartyRole().equals(PartyRole.FullDropOFF))
                     .findFirst();
-            TransactionParty fullDropOff = fullDropOffParty.get();
-
-            String carrierSentAddress = getCarrierSentAddress(fullDropOff);
 
             if (carrier.isPresent() && fullDropOffParty.isPresent()) {
+
+                TransactionParty fullDropOff = fullDropOffParty.get();
+                String carrierSentAddress = getCarrierSentAddress(fullDropOff);
+
                 String carrierScacOnConfirm = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? carrier.get().getPartyAlias() : carrier.get().getPartyResolvedAlias();
                 List<HeinekenCustomization> carrierData = heinekenCustomizationData.get(carrierScacOnConfirm);
 

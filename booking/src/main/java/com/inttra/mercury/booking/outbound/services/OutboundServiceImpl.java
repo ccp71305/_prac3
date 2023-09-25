@@ -211,7 +211,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-        log.info("Outbound proccesing started for inttraRef: " + Strings.nullToEmpty(inputContract.getInttraReference()) + "with workflowId: "+Booking.getWorkflowId(metaData));
+        log.info("Outbound proccesing started for inttraRef {} with workflowId {} ",Strings.nullToEmpty(inputContract.getInttraReference()),Booking.getWorkflowId(metaData));
         Channel channel = booking.getChannel();
 
         // get subscriptions
@@ -250,10 +250,10 @@ public class OutboundServiceImpl implements OutboundService {
         eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
-            log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s", inputContract.getInttraReference(), inttraCompanyId));
+            log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
             processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors);
-            log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s", inputContract.getInttraReference(), inttraCompanyId));
+            log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId, Booking.getWorkflowId(metaData)));
         }
 
         // send notification(Push & NotifyMe).
@@ -296,7 +296,8 @@ public class OutboundServiceImpl implements OutboundService {
 
         // filter blacklisted email
         pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
-        log.info("Push notification email addresses processed are {}", pushNotificationEmailAddresses);
+        log.info("Push notification email addresses processed are for workflow Id {} are {}"
+                ,Booking.getWorkflowId(metaData), pushNotificationEmailAddresses);
 
         // Add to filtered list.
         filteredRecipients.addAll(pushNotificationEmailAddresses);
@@ -369,6 +370,9 @@ public class OutboundServiceImpl implements OutboundService {
                 detail.getOriginalInttraReferenceNumber(),
                 booking.getDetails().size(), errors);
 
+        log.info("Push / notify me emails sent to addresses {} workflow Id {} "
+                ,distinctFilteredRecipients,Booking.getWorkflowId(metaData));
+
         final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
         notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
         log.debug(String.format("NotifyMe emails: %s", tokenNotifyEmails));
@@ -383,6 +387,7 @@ public class OutboundServiceImpl implements OutboundService {
             log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
         }
         eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+        log.info("Outbound processing completed for workflowId {}", Booking.getWorkflowId(metaData));
     }
 
     /*
@@ -581,12 +586,13 @@ public class OutboundServiceImpl implements OutboundService {
             // evaluated grouped subscriptions.
             List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
             log.info("Subscriptions count after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size(),Booking.getWorkflowId(metaData));
+            log.info("Subscriptions after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? "0" : evaluatedGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
-                log.info("Begin Supplement OB for workflowId:"+Booking.getWorkflowId(metaData));
+                log.info("Begin Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
-                log.info("End Supplement OB for workflowId:"+Booking.getWorkflowId(metaData));
+                log.info("End Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
         
                 for (Subscription subscription : resultSubscriptionList) {
@@ -602,7 +608,7 @@ public class OutboundServiceImpl implements OutboundService {
                         if(vars != null && !vars.isEmpty()){
                             String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
                             if(StringUtils.isNotEmpty(payload)){
-                                log.info("Payload returned from check subscription preferences for workflowId:"+Booking.getWorkflowId(metaData));
+                                log.info("Payload returned from check subscription preferences for workflowId {} and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
                                 copyOfContract = Json.fromJsonString(payload, inputContract.getClass());
                             }
                         }
@@ -611,7 +617,7 @@ public class OutboundServiceImpl implements OutboundService {
                             // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent. 
                             // When Carrier Scac has Spl Char translations in config splchar.yaml that takes precedence over removing Accent chars
                             log.info("No Special char translation was found for carrier scac and REMOVE_ACCENT preference is ON, " +
-                                    "removing diacritics for workflowId:"+Booking.getWorkflowId(metaData));
+                                    "removing diacritics for workflowId {}  and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
                             copyOfContract = Json.fromJsonString(removeDiacriticAccentsAndSuperscripts(Json.toJsonString(copyOfContract)), copyOfContract.getClass());
                         }
 
@@ -676,16 +682,17 @@ public class OutboundServiceImpl implements OutboundService {
                                 subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
                                         metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
                                 actionsPerformed.addAll(ediAndEdiWebHookActions);
-                                log.info("EDI/SQS OB sent for workflowId:"+Booking.getWorkflowId(metaData));
+                                log.info("EDI/SQS OB sent for workflowId {} and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
                             }else{
-                                subscriptionTokens.put(EventGenerator.TOKEN_ERRORS,"Customization Failed.Outbound not sent");
+                                subscriptionTokens.put(EventGenerator.TOKEN_ERRORS,"Customization Failed.Outbound not sent for subscription "+subscription.getHashKey());
                             }
                         }
 
                         // send to web hook if web hook action exists
                         log.debug("Checking for Webhooks");
                         if (!webHookActions.isEmpty()) {
-                            log.info("Webhooks found for workflowId "+Booking.getWorkflowId(metaData)+": " + webHookActions.size());
+                            log.info("Webhooks found for workflowId {} and subscription {} is {} :"
+                                    ,Booking.getWorkflowId(metaData),subscription.getHashKey(),webHookActions.size());
                             processWebHooks(copyOfContract, webHookActions);
                             actionsPerformed.addAll(webHookActions);
                         }
@@ -693,13 +700,13 @@ public class OutboundServiceImpl implements OutboundService {
                         //Send INTTRA Accepted APERAK to submitter if subscription exists
                         if (booker.isPresent() && subscription.getInttraCompanyId()
                                 .equals(Integer.parseInt(booker.get().getPartyId()))){
-                            log.info("sending aperak for workflowId:"+Booking.getWorkflowId(metaData));
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
-                        actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens, emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
+                        actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens,
+                                emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
                                 subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
-                            log.info("Email processing done for workflowId:"+Booking.getWorkflowId(metaData));
+                            log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
                     }catch (Exception e) {
                         log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s and workflowId: %s",
                                 booking.getInttraReferenceNumber(), subscription.getHashKey(),Booking.getWorkflowId(metaData)), e);
@@ -873,12 +880,15 @@ public class OutboundServiceImpl implements OutboundService {
                     booking.getDetails().size(), diff, isIncludeHTMLAttachment, errors, REMOVE_NESTED_EMAIL_TAG);
         }
 
+        log.info("Emails via subscription processed for workflowId {} for inttra company {} : {}",Booking.getWorkflowId(metaData),companyId,filteredRecipients);
         final String tokenSubscriptionEmails = StringUtils.join(filteredRecipients, ",");
         subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, tokenSubscriptionEmails);
         log.debug(String.format("subscriptionEmails: %s", tokenSubscriptionEmails));
 
         if (emailSendResults != null && emailSendResults.getFailCount() > 0) {
             final String tokenEmailSendFails = StringUtils.join(emailSendResults.getFailedEmailListAsString(), ",");
+            log.error("Email send failed for workflow Id {} for inttra company {} for emails {}"
+                    , Booking.getWorkflowId(metaData),companyId,tokenEmailSendFails);
             subscriptionTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
             log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
@@ -1047,7 +1057,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.info("Internal Email {} is blacklisted or not configured for workflowId:"+Booking.getWorkflowId(metaData), emailSenderConfig.getInternalEmails());
+            log.warn("Internal Email {} is blacklisted or not configured for workflowId {}", emailSenderConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
         }
         publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
@@ -1073,7 +1083,7 @@ public class OutboundServiceImpl implements OutboundService {
         } else {
             // Internal email is configured in booking config.
             // if this is empty then it is either not configured or has been blacklisted
-            log.info("Internal Email [%s] is blacklisted or not configured for workflowId:"+Booking.getWorkflowId(metaData), emailSenderConfig.getInternalEmails());
+            log.warn("Internal Email {} is blacklisted or not configured for workflowId {} ", emailSenderConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
         }
         publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
     }
@@ -1332,6 +1342,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
             metaData.getProjections().put(MetaData.Projection.APERAK_ACTION, "true");
+            log.info("Sending aperak for workflowId {} for subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
             return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
         return Collections.emptyList();
@@ -1341,8 +1352,8 @@ public class OutboundServiceImpl implements OutboundService {
         String ediId = getProjectionFromMetaData(metaData, MetaData.Projection.EDIID);
         String mftId = getProjectionFromMetaData(metaData, MetaData.Projection.MFT_ID);
 
-        log.info("APERAK ==> IB file ediId for workflowId:"+Booking.getWorkflowId(metaData)+":" + ediId);
-        log.info("APERAK ==> IB file ftpID for workflowId:"+Booking.getWorkflowId(metaData)+ ":" + mftId);
+        log.info("APERAK ==> IB file ediId for workflowId {} for subscription {} is {} ",Booking.getWorkflowId(metaData), subscription.getHashKey(),ediId);
+        log.info("APERAK ==> IB file ftpID for workflowId {} for subscription {} is {} ",Booking.getWorkflowId(metaData), subscription.getHashKey(),mftId);
 
         List<Action> aperakActions = subscription.getAperakActions();
         aperakActions.addAll(subscription.getWatermillAperakActions());

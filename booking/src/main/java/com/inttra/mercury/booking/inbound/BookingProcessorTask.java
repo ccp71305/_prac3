@@ -212,7 +212,7 @@ public class BookingProcessorTask {
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
     	} catch (TransformationException e) {
-			log.error("Transformation exception for workflowId:"+ Booking.getWorkflowId(metaData),e.getMessage(), e);
+			log.error("Transformation exception for workflowId {} : Message : {} , Exception : {}", Booking.getWorkflowId(metaData),e.getMessage(), e);
 			outboundService.processTransformationErrors(e.parseErrors(), metaData);
 			return new BookingResult(e.parseErrors()
 					.entrySet()
@@ -220,7 +220,7 @@ public class BookingProcessorTask {
 					.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
 					.collect(Collectors.toList()));
 		} catch (StructuralValidationException e) {
-    		log.error("Edi Validation Exception occurred in processing message with workflowId "+Booking.getWorkflowId(metaData)+":", e);
+    		log.error("Edi Validation Exception occurred in processing message with workflowId {} : {}",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
     		return new BookingResult(e.parseErrors()
     				.entrySet()
@@ -228,36 +228,36 @@ public class BookingProcessorTask {
     				.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
     				.collect(Collectors.toList()));
     	} catch (AuthorizationException e) {
-    		log.error("Authorization Exception occurred in processing message with workflowId "+Booking.getWorkflowId(metaData)+":", e);
+    		log.error("Authorization Exception occurred in processing message with workflowId {} : {}",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingNotFoundException e) {
-    		log.error("Booking Not Found Exception occurred in processing message with workflowId "+Booking.getWorkflowId(metaData)+":", e);
+    		log.error("Booking Not Found Exception occurred in processing message with workflowId {} : {} ",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (ResolutionException e) {
-    		log.error("Resolution Exception occurred in processing message with workflowId "+Booking.getWorkflowId(metaData)+":", e);
+    		log.error("Resolution Exception occurred in processing message with workflowId {} : {} ",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		success = false;
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingValidationException e) {
-    		log.error("Validation Exception occurred in processing message with workflowId "+Booking.getWorkflowId(metaData)+":", e);
+    		log.error("Validation Exception occurred in processing message with workflowId {} : {} " ,Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
     				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
-    		log.error("State Transition exception for workflowId "+Booking.getWorkflowId(metaData)+":",e.getMessage());
+    		log.error("State Transition exception for workflowId {} : {}",Booking.getWorkflowId(metaData),e.getMessage());
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (InternalException e) {
-			log.error("InternalException occurred for workflowId "+Booking.getWorkflowId(metaData)+":", e);
+			log.error("InternalException occurred for workflowId {} : {} ",Booking.getWorkflowId(metaData), e);
     		log.error(e.getMessage());
 		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		outboundService.processInternalError(e.getContract(), e, metaData);
     		return new BookingResult(CollectionSupport.list(new CodedExceptionImpl(BookingExceptionMapper.CODE_000200, e.getMessage())));
     	} catch (Exception e) {
-    		log.error("Unexpected exception occurred for workflowId "+Booking.getWorkflowId(metaData)+":", e);
+    		log.error("Unexpected exception occurred for workflowId {}  : {} ",Booking.getWorkflowId(metaData), e);
 		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		InternalException internalException = new InternalException("Unexpected exception occurred.", e);
@@ -444,8 +444,7 @@ public class BookingProcessorTask {
 			// do the check for split reconfirm of an INTTRA booking
 			List<IndexedBooking> indexedBookings = nonInttraBookingValidator.checkforCarrierIdAndCarrierReference(carrierRequest);
 			boolean inttraSplitReconfirm = isInttraSplitReconfirm(indexedBookings);
-			log.info("OCBN check result to verify if message was an INTTRA split reconfirm was "
-					+inttraSplitReconfirm+"for workflowId :"+Booking.getWorkflowId(metaData));
+			log.info("OCBN check result to verify if message was an INTTRA split reconfirm was {} for workflowId {} ",inttraSplitReconfirm,Booking.getWorkflowId(metaData));
 			// check here if a NIB message is to be processed   
 			if (shouldProcessNonInttraBooking(carrierRequest, indexedBookings)) {
 				// NIB booking is enabled and Carrier is also enabled. 
@@ -462,7 +461,7 @@ public class BookingProcessorTask {
 					}
 					
 					metaData.getProjections().put(MetaData.Projection.IS_NON_INTTRA_BOOKING, String.valueOf(Boolean.TRUE));
-					log.info("Proceed to process non-inttra booking for Carrier for workflowId:"+Booking.getWorkflowId(metaData));
+					log.info("Proceed to process non-inttra booking for Carrier for workflowId {}",Booking.getWorkflowId(metaData));
 					// serialize and set Message body
 					String metaDataToJson = Json.toJsonString(metaData);
 					message.setBody(metaDataToJson);
@@ -477,7 +476,7 @@ public class BookingProcessorTask {
 				if(!inttraSplitReconfirm) {
 					log.info("NIB confirm message is ignored for processing as NIB processing flag " +
 							"is false and/or Carrier is not enabled for NIB processing in cloud and/or " +
-							"matching core booking was found for workflowId:"+Booking.getWorkflowId(metaData));
+							"matching core booking was found for workflowId {}",Booking.getWorkflowId(metaData));
 					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 					return new BookingResult();
 				}
@@ -490,8 +489,8 @@ public class BookingProcessorTask {
 			}
 		}
 	
-		log.info("Received AWS booking response with InttraRef :" + carrierRequest.getInttraReference()
-				+ "for workflowId"+Booking.getWorkflowId(metaData));
+		log.info("Received AWS booking response with InttraRef {} for workflowId {}" , carrierRequest.getInttraReference()
+				,Booking.getWorkflowId(metaData));
     	//throw error if State is missing
     	if(carrierRequest.getBookingState() == null) {
     		throw new InternalException("Booking State is Invalid/Missing for" +
