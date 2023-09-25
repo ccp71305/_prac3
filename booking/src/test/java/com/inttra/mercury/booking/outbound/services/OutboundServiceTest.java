@@ -1006,7 +1006,7 @@ public class OutboundServiceTest {
         verify(subscriptionProvider).findByHashKey(subscriptionHashKey);
         verify(subscriptionConditionEvaluator).getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class));
         verify(subscriptionConditionEvaluator).evaluateSubscriptionConditions(eq(CollectionSupport.list(subscription)), any(Map.class), any());
-        verify(metaData, times(3)).getWorkflowId();
+        verify(metaData, times(4)).getWorkflowId();
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
@@ -1100,7 +1100,7 @@ public class OutboundServiceTest {
                 eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
                 eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false), eq(null), eq(false));
 
-        verify(metaData, times(8)).getWorkflowId();
+        verify(metaData, times(9)).getWorkflowId();
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
