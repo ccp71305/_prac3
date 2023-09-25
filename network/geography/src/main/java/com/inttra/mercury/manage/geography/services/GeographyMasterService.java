@@ -271,6 +271,7 @@ public class GeographyMasterService {
         deleteCountryLocation(country);
         deleteCountrySubDivision(country);
 
+        log.info("Deleting Country : " + country);
         int isCountryDeleted = countryDao.deleteCountry(country.getId());
         if (isCountryDeleted == 0) {
             throw new Exception("Not able to delete country");
@@ -299,7 +300,7 @@ public class GeographyMasterService {
     }
 
     private void deleteConnectionRuleCountry(Country country) {
-        countryDao.deleteConnectionRuleCountry(country.getId());
+        // countryDao.deleteConnectionRuleCountry(country.getId());
     }
 
     private void deleteCustomLocations(Country country) {

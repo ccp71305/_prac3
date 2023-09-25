@@ -38,6 +38,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.excel.impl.Constants.DEFAULT_DATE_FORMATTER;
+import static com.inttra.mercury.excel.impl.Constants.EXCEL_DATE_FORMATTER;
 
 
 @Slf4j
@@ -362,6 +363,11 @@ public class GeographyFileProcessService {
         try {
             return value != null ? Date.from(DEFAULT_DATE_FORMATTER.parse(value).toInstant()) : null;
         } catch (ParseException e) {
+            if (value != null) {
+                try {
+                    return Date.from(EXCEL_DATE_FORMATTER.parse(value).toInstant());
+                } catch (ParseException ex) {}
+            }
             return null;
         }
     }

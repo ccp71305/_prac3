@@ -165,6 +165,25 @@ public class GeographyFileProcessServiceTest {
         Assert.assertEquals("Canillo1",updateSubDivision.getStandardName());
     }
 
+    @Test
+    public void testProcessFileImports_delete() throws IOException {
+
+        // proces file.
+        processFile("importfiles/importgeographyfile_delete.xlsx");
+
+        // Validate the country - Deleted
+        Country deletedCountry = countryDao.getCountryById(1846);
+        Assert.assertNull(deletedCountry);
+
+        // Validate the Sub-Division -- Deleted
+        Subdivision updateSubDivision = subdivisionDao.getSubdivisionById(1);
+        Assert.assertNull(updateSubDivision);
+
+        // Validate the Location -- Deleted
+        Location deletedLocation = locationDao.getLocationById(206162);
+        Assert.assertNull(deletedLocation);
+    }
+
     private void processFile(String resourcePath) throws IOException {
         File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(ResourceHelper.getResource(resourcePath), tempFile);

@@ -23,7 +23,7 @@ public interface CountryMapperReadOnly {
 
     @Select("SELECT c.Id, c.countryId, c.regionId, " +
             " c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
-            " FROM `Network`.`CountryRegionMapping` WHERE countryId = #{countryId}")
+            " FROM `Network`.`CountryRegionMapping` c WHERE countryId = #{countryId}")
     List<CountryRegionMapping> getCountryRegionMapping(@Param("countryId") int countryId);
 
 
