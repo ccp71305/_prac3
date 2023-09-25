@@ -239,7 +239,7 @@
                 <jknack.handlebars.version>4.3.1</jknack.handlebars.version>
                 <snakeyaml.version>1.33</snakeyaml.version>
                 <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
-                <google.guava.version>27.1-jre</google.guava.version>
+                <google.guava.version>32.0.1-jre</google.guava.version>
             </properties>
             <dependencies>
                 <!-- Removed from java11 but required by jersey -->
@@ -262,11 +262,6 @@
                     <groupId>javax.activation</groupId>
                     <artifactId>javax.activation-api</artifactId>
                     <version>1.2.0</version>
-                </dependency>
-                <dependency>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>guava</artifactId>
-                    <version>32.0.1-jre</version>
                 </dependency>
             </dependencies>
         </profile>
