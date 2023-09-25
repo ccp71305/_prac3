@@ -39,7 +39,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>
-            <version>1.0.2.M</version>
+            <version>1.0.3.M</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -82,7 +82,7 @@
                             <goal>get</goal>
                         </goals>
                         <configuration>
-                            <artifact>com.inttra.mercury:booking:1.0.2.M</artifact>
+                            <artifact>com.inttra.mercury:booking:1.0.3.M</artifact>
                         </configuration>
                     </execution>
                 </executions>
