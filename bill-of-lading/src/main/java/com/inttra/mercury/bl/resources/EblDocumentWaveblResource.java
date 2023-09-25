@@ -42,7 +42,7 @@ public class EblDocumentWaveblResource {
     }
 
     @GET
-    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN"})
+    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "800020"})
     @Path("/actionpage/{id}")
     public String getLightWaveUrl(
             @Context SecurityContext sc,
