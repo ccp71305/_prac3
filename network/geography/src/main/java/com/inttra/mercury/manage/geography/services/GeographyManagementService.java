@@ -54,6 +54,8 @@ import java.lang.reflect.Modifier;
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -663,7 +665,7 @@ public class GeographyManagementService {
         * */
 
         String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileDetails.getFileName()),
-                                          LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYYMMddHHmm")));
+                                          LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")));
         String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
                                         LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
                                         s3FileName);

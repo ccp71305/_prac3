@@ -22,8 +22,11 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
+import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
+import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
+import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
@@ -42,6 +45,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 public class GeographyFileProcessServiceTest {
@@ -184,7 +188,8 @@ public class GeographyFileProcessServiceTest {
         Assert.assertNull(deletedLocation);
     }
 
-    private void processFile(String resourcePath) throws IOException {
+    private Integer processFile(String resourcePath) throws IOException {
+
         File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(ResourceHelper.getResource(resourcePath), tempFile);
         GeographyFileDetails fileDetails = GeographyFileDetails.builder()
@@ -196,6 +201,8 @@ public class GeographyFileProcessServiceTest {
                 .build();
         geographyFileDetailsDao.insertGeographyFileDetails(fileDetails);
         fileProcessService.processFileImports("admin", fileDetails.getFileId(), tempFile);
+
+        return fileDetails.getFileId();
     }
 }
 
