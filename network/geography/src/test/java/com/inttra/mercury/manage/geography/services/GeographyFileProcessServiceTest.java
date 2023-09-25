@@ -10,11 +10,17 @@ import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.CustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapper;
+import com.inttra.mercury.geography.persistence.mapper.aurora.PartnerCustomLocationMapperReadOnly;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
@@ -56,6 +62,8 @@ public class GeographyFileProcessServiceTest {
     private SubdivisionDao subdivisionDao;
     private LocationDao locationDao;
     private GeographyManagementDao managementDao;
+    private CustomLocationDao customLocationDao;
+    private PartnerCustomLocationDao partnerCustomLocationDao;
 
     private GeographyFileProcessService fileProcessService;
 
@@ -64,7 +72,9 @@ public class GeographyFileProcessServiceTest {
             Arrays.asList(GeographyStagingMapper.class, GeographyFileDetailsMapper.class,
                           GeographyManagementMapper.class,
                           CountryMapper.class, CountryMapperReadOnly.class,
-                          SubdivisionMapper.class, LocationMapper.class),
+                          SubdivisionMapper.class, LocationMapper.class,
+                          CustomLocationMapper.class, CustomLocationMapperReadOnly.class,
+                          PartnerCustomLocationMapper.class, PartnerCustomLocationMapperReadOnly.class),
             Collections.emptyList(),
             ServiceName.GEOGRAPHY
     );
@@ -79,13 +89,15 @@ public class GeographyFileProcessServiceTest {
         subdivisionDao = databaseRule.getInstance(SubdivisionDao.class);
         locationDao = databaseRule.getInstance(LocationDao.class);
         managementDao = databaseRule.getInstance(GeographyManagementDao.class);
+        customLocationDao = databaseRule.getInstance(CustomLocationDao.class);
+        partnerCustomLocationDao = databaseRule.getInstance(PartnerCustomLocationDao.class);
 
         countryValidator = new CountryValidator(countryDao, geographyStagingDetailDao);
         subdivisionValidator = new SubdivisionValidator(subdivisionDao, geographyStagingDetailDao);
         locationValidator = new LocationValidator(locationDao, geographyStagingDetailDao);
 
         validatorService = new ImportValidator(countryValidator, subdivisionValidator, locationValidator);
-        importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao);
+        importerService = new GeographyMasterService(countryDao, subdivisionDao, locationDao, managementDao, customLocationDao, partnerCustomLocationDao);
 
         fileProcessService = new GeographyFileProcessService(geographyFileDetailsDao, geographyStagingDetailDao, validatorService, importerService);
     }
@@ -158,21 +170,26 @@ public class GeographyFileProcessServiceTest {
     }
 
     @Test
-    public void testProcessFileImports_ISO88591_update() throws IOException {
+    public void testProcessFileImports_delete() throws IOException {
 
         // proces file.
-        Integer fileId = processFile("importfiles/importgeographyfile_ISO88591_update.xlsx");
+        processFile("importfiles/importgeographyfile_delete.xlsx");
 
-        // Upload file which having Sub-Division with standard name "Ağstafa" which is not ISO-8859-1 standard.
-        // Check GeographyStagingDetail for Sub-Division import status failed with reason.
-        List<SubdivisionDetail> subdivisionList = geographyStagingDetailDao.getAllSubDivision(fileId);
-        Assert.assertEquals(1, subdivisionList.size());
-        Assert.assertEquals("Ağstafa", subdivisionList.get(0).getStandardName());
-        Assert.assertEquals(GeographyImportStatus.FAILED, subdivisionList.get(0).getImportStatus());
-        Assert.assertEquals(Constants.FAILED_REASON_INVALID_CHARACTER, subdivisionList.get(0).getImportStatusReason());
+        // Validate the country - Deleted
+        Country deletedCountry = countryDao.getCountryById(1846);
+        Assert.assertNull(deletedCountry);
+
+        // Validate the Sub-Division -- Deleted
+        Subdivision updateSubDivision = subdivisionDao.getSubdivisionById(1);
+        Assert.assertNull(updateSubDivision);
+
+        // Validate the Location -- Deleted
+        Location deletedLocation = locationDao.getLocationById(206162);
+        Assert.assertNull(deletedLocation);
     }
 
     private Integer processFile(String resourcePath) throws IOException {
+
         File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(ResourceHelper.getResource(resourcePath), tempFile);
         GeographyFileDetails fileDetails = GeographyFileDetails.builder()

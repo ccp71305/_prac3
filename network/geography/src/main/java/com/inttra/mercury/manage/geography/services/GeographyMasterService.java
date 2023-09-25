@@ -3,13 +3,19 @@ package com.inttra.mercury.manage.geography.services;
 import com.google.inject.Inject;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CountryRegionMapping;
+import com.inttra.mercury.geography.model.CurrencyCode;
+import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
+import com.inttra.mercury.geography.persistence.CustomLocationDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
+import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.GeoMasterDataBuilder;
@@ -19,6 +25,7 @@ import com.inttra.mercury.manage.geography.model.LocationDetail;
 import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyManagementDao;
 import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -36,13 +43,24 @@ public class GeographyMasterService {
 
     private final GeographyManagementDao managementDao;
 
+    private final CustomLocationDao customLocationDao;
+
+    private final PartnerCustomLocationDao partnerCustomLocationDao;
+
 
     @Inject
-    public GeographyMasterService(CountryDao countryDao, SubdivisionDao subdivisionDao, LocationDao locationDao, GeographyManagementDao managementDao) {
+    public GeographyMasterService(CountryDao countryDao,
+                                  SubdivisionDao subdivisionDao,
+                                  LocationDao locationDao,
+                                  GeographyManagementDao managementDao,
+                                  CustomLocationDao customLocationDao,
+                                  PartnerCustomLocationDao partnerCustomLocationDao) {
         this.countryDao = countryDao;
         this.locationDao = locationDao;
         this.subdivisionDao = subdivisionDao;
         this.managementDao = managementDao;
+        this.customLocationDao = customLocationDao;
+        this.partnerCustomLocationDao = partnerCustomLocationDao;
     }
 
     public List<CountryDetail> getAllCountry() {
@@ -137,7 +155,7 @@ public class GeographyMasterService {
                 break;
 
             case DELETE:
-                // this.deleteCountry(country);
+                this.deleteCountry(country);
                 break;
 
             default:
@@ -160,7 +178,7 @@ public class GeographyMasterService {
                 break;
 
             case DELETE:
-                // this.deleteSubDivision(subdivision);
+                this.deleteSubDivision(subdivision);
                 break;
 
             default:
@@ -183,7 +201,7 @@ public class GeographyMasterService {
                 break;
 
             case DELETE:
-                // this.deleteLocation(location);
+                this.deleteLocation(location);
                 break;
 
             default:
@@ -228,36 +246,101 @@ public class GeographyMasterService {
      *
      * @param country - object of county class buildWithGeographyStagingDetail
      * */
+    @Transactional
     private void deleteCountry(Country country) throws Exception {
         /*
          * call service api to delete country
          * */
 
         /*
-        * Note: if any country have dependent data than need to decide.
-        *   --> SubDivision Location
-        *   --> CurrencyCode --> not null
-				ConnectionRule_Country --> not null
-				CountryRegionMapping --> not null
-				EmbargoedCountry --> null
-				CustomLocation --> null
-				LocationAlias --> refType --> null
-				Address -> not having any id but country name. --> GeolocationId (legacy id)
+        * Note: if any country have dependent data, then all data will be hard deleted.
+        *   --> CurrencyCode
+        *   --> CountryRegionMapping
+        *   --> EmbargoedCountry
+        *   --> ConnectionRule_Country
+        *   --> CustomLocation
+        *   --> Location
+        *   --> SubDivision
         * */
 
-        List<Subdivision> subdivisionList = subdivisionDao.getSubdivision(Subdivision.builder().countryReference(country.getId()).build());
-        for (Subdivision subdivision : subdivisionList) {
-            deleteSubDivision(subdivision);
-        }
+        deleteCountryCurrencyCode(country);
+        deleteCountryRegionMapping(country);
+        deleteEmbargoedCountry(country);
+        deleteConnectionRuleCountry(country);
+        deleteCustomLocations(country);
+        deleteCountryLocation(country);
+        deleteCountrySubDivision(country);
 
+        log.info("Deleting Country : " + country);
+        int isCountryDeleted = countryDao.deleteCountry(country.getId());
+        if (isCountryDeleted == 0) {
+            throw new Exception("Not able to delete country");
+        }
+    }
+
+    private void deleteCountryCurrencyCode(Country country) {
+        List<CurrencyCode> currencyCodes = countryDao.getCurrencyCodesForCountry(country.getId());
+        currencyCodes.forEach(code -> {
+            log.info("Deleting CurrencyCode : " + code);
+        });
+        countryDao.deleteCurrencyCode(country.getId());
+    }
+
+    private void deleteCountryRegionMapping(Country country) {
+        List<CountryRegionMapping> countryRegionMappings = countryDao.getCountryRegionMapping(country.getId());
+        countryRegionMappings.forEach(mapping -> {
+            log.info("Deleting CountryRegionMapping : " + mapping);
+        });
+        countryDao.deleteCountryRegionMapping(country.getId());
+    }
+
+    private void deleteEmbargoedCountry(Country country) {
+        log.info("Deleting EmbargoedCountry : " + country);
+        countryDao.deleteEmbargoedCountry(country.getId());
+    }
+
+    private void deleteConnectionRuleCountry(Country country) {
+        // countryDao.deleteConnectionRuleCountry(country.getId());
+    }
+
+    private void deleteCustomLocations(Country country) {
+        List<CustomLocation> customLocations = customLocationDao.getByCountryId(country.getId());
+        customLocations.forEach(customLocation -> {
+            log.info("Deleting CustomLocation : " + customLocation);
+            deletePartnerCustomLocations(customLocation);
+            customLocationDao.deleteCustomLocations(customLocation.getId());
+        });
+    }
+
+    private void deleteCustomLocations(Subdivision subdivision) {
+        List<CustomLocation> customLocations = customLocationDao.getBySubDivisionId(subdivision.getId());
+        customLocations.forEach(customLocation -> {
+            log.info("Deleting CustomLocation : " + customLocation);
+            deletePartnerCustomLocations(customLocation);
+            customLocationDao.deleteCustomLocations(customLocation.getId());
+        });
+    }
+
+    private void deletePartnerCustomLocations(CustomLocation customLocation) {
+        List<PartnerCustomLocation> partnerCustomLocations = partnerCustomLocationDao.getPartnerLocationByCustomLocationId(customLocation.getId());
+
+        partnerCustomLocations.forEach(partnerCustomLocation -> {
+            log.info("Deleting PartnerCustomLocation : " + partnerCustomLocation);
+            partnerCustomLocationDao.deletePartnerCustomLocations(partnerCustomLocation.getId());
+        });
+    }
+
+    private void deleteCountryLocation(Country country) throws Exception {
         List<Location> locationList = locationDao.getLocation(Location.builder().countryReference(country.getId()).build());
         for (Location location : locationList) {
             deleteLocation(location);
         }
+    }
 
-        int isCountryDeleted = countryDao.deleteCountry(country.getId());
-        if (isCountryDeleted == 0) {
-            throw new Exception("Not able to delete country");
+    private void deleteCountrySubDivision(Country country) throws Exception {
+        List<Subdivision> subdivisionList = subdivisionDao.getSubdivision(Subdivision.builder().countryReference(country.getId()).build());
+        for (Subdivision subdivision : subdivisionList) {
+            deleteSubDivision(subdivision);
         }
     }
 
@@ -301,20 +384,26 @@ public class GeographyMasterService {
      *
      * @param subdivision - object of Subdivision class buildWithGeographyStagingDetail
      * */
+    @Transactional
     private void deleteSubDivision(Subdivision subdivision) throws Exception {
         /*
          * call service api to delete subdivision
          * */
 
         /*
-         * Note: if any subdivision have dependent data than need to decide.
+         * Note: if any subdivision have dependent data, then all data will be hard deleted.
+         *   --> CustomLocation
          *   --> Location
          */
+
+        deleteCustomLocations(subdivision);
 
         List<Location> locationList = locationDao.getLocation(Location.builder().subdivisionReference(subdivision.getId()).build());
         for (Location location : locationList) {
             deleteLocation(location);
         }
+
+        log.info("Deleting Subdivision : " + subdivision);
         int isSubdivisionDeleted = subdivisionDao.deleteSubdivision(subdivision.getId());
         if (isSubdivisionDeleted == 0) {
             throw new Exception("Not able to delete subdivision");
@@ -360,12 +449,19 @@ public class GeographyMasterService {
      *
      * @param location - object of Location class buildWithGeographyStagingDetail
      * */
+    @Transactional
     private void deleteLocation(Location location) throws Exception {
         /*
          * call service api to delete location
          * */
 
+        /*
+        * NOT IMPLEMENTED
+        * LocationAlias --> refId is Location Id. not as Foreign key.
+        * but while loading location Alias location will be fetched for standard name
+         * */
         int isLocationDeleted;
+        log.info("Deleting Location : " + location);
         isLocationDeleted = locationDao.deleteLocation(location.getId());
         if (isLocationDeleted == 0) {
             throw new Exception("Not able to delete location");
