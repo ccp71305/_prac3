@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,8 +44,12 @@ public class EblDocumentCommonService {
     }
 
     public List<EblDocument> getEblDocumentHistory(String eblNumber, int inttraCompanyId) {
-        //TODO : return action status enrichment
         List<EblDocument> eblDocuments = eblProviderDocumentDao.findByEblNumber(eblNumber);
+        List<Integer> actionCompanies = eblDocuments.stream().map(EblDocument::getDocumentOwnerCompanyId).collect(Collectors.toList());
+        if (!actionCompanies.contains(inttraCompanyId)) {
+            return Collections.emptyList();
+        }
+
         if (!eblDocuments.isEmpty()) {
             EblProviderCode eblProviderCode = eblDocuments.get(0).getEblProviderCode();
             actionStatusTranslator.transformActionStatus(eblDocuments, eblProviderCode);
