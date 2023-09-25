@@ -67,9 +67,15 @@ public class SubdivisionValidator extends GeographyValidator {
                             .collect(Collectors.toList());
 
                     if(otherMatchedSubdivisions.stream().anyMatch(otherMatchedSubdivision ->
-                            detail.hasSameGeographyStandardName(otherMatchedSubdivision) && detail.hasAtleastOneMatchingIdentifier(otherMatchedSubdivision))) {
+                                           detail.hasSameGeographyStandardName(otherMatchedSubdivision))) {
                         detail.setImportStatus(GeographyImportStatus.FAILED);
                         detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB_NAME);
+                    }
+
+                    if(otherMatchedSubdivisions.stream().anyMatch(otherMatchedSubdivision ->
+                                           detail.hasAtleastOneMatchingIdentifier(otherMatchedSubdivision))) {
+                        detail.setImportStatus(GeographyImportStatus.FAILED);
+                        detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA_MASTER_DB_IDENTIFIER);
                     }
                 }
                 break;
