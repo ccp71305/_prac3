@@ -640,14 +640,17 @@ public class OutboundServiceImpl implements OutboundService {
                                     }
                                 }
                             }
-
-                            //populate multiversion parties for ITV watermill confirm - specific use case
+                            //temp fix - ION-5754
+                            //supplement MR and MN from customer version parties for ITV watermill confirm - specific use case
+                            //other parties are not supplemented
+                            //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
+                            //assumption for ITV is that all customer versions will have the required MR or MN parties.
                             if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
 
                                 List<TransactionParty> notificationParties = new ArrayList<>();
 
+                                //non inttra with no customer version will be handled in internal null check in calcLatestCustomerVersionPartyByRole
                                 TransactionParty custMNParty = booking.calcLatestCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
-
                                 TransactionParty custMRParty = booking.calcLatestCustomerVersionPartyByRole(PartyRole.MessageRecipient);
 
                                 //if no main notify party/ MR party exists in latest customer contract - do nothing, else
