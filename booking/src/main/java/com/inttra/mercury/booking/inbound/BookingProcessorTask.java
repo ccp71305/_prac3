@@ -212,7 +212,7 @@ public class BookingProcessorTask {
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
     	} catch (TransformationException e) {
-			log.error("Transformation exception for workflowId {} : Message : {} , Exception : {}", Booking.getWorkflowId(metaData),e.getMessage(), e);
+			log.error("Transformation exception for workflowId {} : Message : {}", Booking.getWorkflowId(metaData),e.getMessage(), e);
 			outboundService.processTransformationErrors(e.parseErrors(), metaData);
 			return new BookingResult(e.parseErrors()
 					.entrySet()
@@ -220,7 +220,7 @@ public class BookingProcessorTask {
 					.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
 					.collect(Collectors.toList()));
 		} catch (StructuralValidationException e) {
-    		log.error("Edi Validation Exception occurred in processing message with workflowId {} : {}",Booking.getWorkflowId(metaData), e);
+    		log.error("Edi Validation Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), null, e.parseErrors(), metaData);
     		return new BookingResult(e.parseErrors()
     				.entrySet()
@@ -228,36 +228,36 @@ public class BookingProcessorTask {
     				.map(kv -> new CodedExceptionImpl(kv.getKey(), null))
     				.collect(Collectors.toList()));
     	} catch (AuthorizationException e) {
-    		log.error("Authorization Exception occurred in processing message with workflowId {} : {}",Booking.getWorkflowId(metaData), e);
+    		log.error("Authorization Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingNotFoundException e) {
-    		log.error("Booking Not Found Exception occurred in processing message with workflowId {} : {} ",Booking.getWorkflowId(metaData), e);
+    		log.error("Booking Not Found Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (ResolutionException e) {
-    		log.error("Resolution Exception occurred in processing message with workflowId {} : {} ",Booking.getWorkflowId(metaData), e);
+    		log.error("Resolution Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		success = false;
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (BookingValidationException e) {
-    		log.error("Validation Exception occurred in processing message with workflowId {} : {} " ,Booking.getWorkflowId(metaData), e);
+    		log.error("Validation Exception occurred in processing message with workflowId {} " ,Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(),
     				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
-    		log.error("State Transition exception for workflowId {} : {}",Booking.getWorkflowId(metaData),e.getMessage());
+    		log.error("State Transition exception for workflowId {} :",Booking.getWorkflowId(metaData),e.getMessage());
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (InternalException e) {
-			log.error("InternalException occurred for workflowId {} : {} ",Booking.getWorkflowId(metaData), e);
+			log.error("InternalException occurred for workflowId {} :",Booking.getWorkflowId(metaData), e);
     		log.error(e.getMessage());
 		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		outboundService.processInternalError(e.getContract(), e, metaData);
     		return new BookingResult(CollectionSupport.list(new CodedExceptionImpl(BookingExceptionMapper.CODE_000200, e.getMessage())));
     	} catch (Exception e) {
-    		log.error("Unexpected exception occurred for workflowId {}  : {} ",Booking.getWorkflowId(metaData), e);
+    		log.error("Unexpected exception occurred for workflowId {}  :",Booking.getWorkflowId(metaData), e);
 		    reprocessInbFailure = logExceptionDetails(e, metaData);
     		success = false;
     		InternalException internalException = new InternalException("Unexpected exception occurred.", e);
