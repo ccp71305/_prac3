@@ -213,7 +213,7 @@ public class BookingProcessorTask {
     			throw new InternalException(("Unrecognized context code: " + responseString));
     		}
     	} catch (TransformationException e) {
-		    log.error("Transformation exception for workflowId {} : Message : {}", Booking.getWorkflowId(metaData),e.getMessage(), e);
+			log.error("Transformation exception for workflowId {} : Message : {}", Booking.getWorkflowId(metaData),e.getMessage(), e);
 			outboundService.processTransformationErrors(e.parseErrors(), metaData);
 			return new BookingResult(e.parseErrors()
 					.entrySet()
