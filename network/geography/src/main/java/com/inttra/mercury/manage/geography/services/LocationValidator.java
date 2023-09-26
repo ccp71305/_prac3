@@ -110,8 +110,6 @@ public class LocationValidator extends GeographyValidator {
                 for (GeographyIdentifier identifier: detail.getGeographyIdentifier()) {
                     Location locationSearchByIdentifier = Location.builder()
                             .identifiers(Collections.singletonList(identifier))
-                            .countryReference(detail.getCountryId())
-                            .subdivisionReference(detail.getSubdivisionId())
                             .build();
                     locationDao.getLocation(locationSearchByIdentifier).stream()
                             .filter(Objects::nonNull).filter(location -> !matchingLocations.containsKey(location.getId()))
