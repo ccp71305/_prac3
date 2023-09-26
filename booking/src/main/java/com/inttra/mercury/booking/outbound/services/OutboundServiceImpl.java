@@ -672,6 +672,7 @@ public class OutboundServiceImpl implements OutboundService {
                                     notificationParties.add(custMRParty);
                                 }
                                 metaData.setNotificationParties(notificationParties);
+                                log.info("MR and MN parties set for workflowId {} : {}",Booking.getWorkflowId(metaData),notificationParties);
                             }
 
                         }
