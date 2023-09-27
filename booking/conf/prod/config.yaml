@@ -86,16 +86,35 @@ serviceDefinitions:
     
 
 metrics:
-  frequency: 30 second                       # Default is 1 second.
+  frequency: 30 seconds                       # Default is 1 second.
   reporters:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking:prod                      # Optional. Defaults to (empty)
-      #includes:                             # Optional. Defaults to (all).
-      #excludes:                             # Optional. Defaults to (none).
-      #prefix: inttra.prod.booking          # Optional. Defaults to (none).
-      #expansions:                           # Optional. Defaults to (all).
+        - booking:prod            # Optional. Defaults to (empty)
+      useRegexFilters: true
+      includes: # Optional. Defaults to (all).
+        - jvm.memory.heap.max
+        - jvm.memory.heap.used
+        - jvm.memory.total.max
+        - jvm.memory.total.used
+        - jvm.threads.*
+        - .*-connections.*          # INTTRA Server connections
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+        - com.inttra.mercury.booking.resources.SearchResource.simpleSearch
+        - com.inttra.mercury.booking.resources.CustomerBookingResource.getBooking
+        - com.inttra.mercury.booking.resources.CustomerBookingResource.request
+        - com.inttra.mercury.booking.resources.CustomerBookingResource.amend
+        - com.inttra.mercury.booking.resources.CustomerBookingResource.cancel
+        - com.inttra.mercury.booking.resources.CustomerBookingResource.delete
+        - com.inttra.mercury.booking.resources.CarrierBookingResource.confirm
+        - com.inttra.mercury.booking.resources.CarrierBookingResource.replace
+        - com.inttra.mercury.booking.outbound.resources.OutboundResource.getBookingDetail
+        - com.inttra.mercury.booking.dgs.resource.DangerousGoodsResource.getDGSDetails
+      expansions:
+        - COUNT
       #metricNameFormatter:                  # Optional. Default is "default".
       #dynamicTagsCallback:                  # Optional. Defaults to (none).
       transport:
@@ -103,7 +122,6 @@ metrics:
         apiKey: 6e7a9baece7a210a6b377b816338620a
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
-
 
 dynamoDbConfig:
   # set these only when running the local Dynamo emulator
