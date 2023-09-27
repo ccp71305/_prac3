@@ -41,7 +41,7 @@ public class EblDocumentCommonResource {
     }
 
     @GET
-    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "800020"})
+    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "COMPANY_USER_ADMIN", "800020"})
     @Path("/summary")
     @Produces(MediaType.APPLICATION_JSON)
     public List<EblDocument> getEblProviderDocuments(
@@ -63,7 +63,7 @@ public class EblDocumentCommonResource {
     }
 
     @GET
-    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "800020"})
+    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "COMPANY_USER_ADMIN", "800020"})
     @Path("/history/{eblNumber}")
     @Produces(MediaType.APPLICATION_JSON)
     public List<EblDocument> getEblProviderDocumentsHistory(
@@ -74,7 +74,7 @@ public class EblDocumentCommonResource {
     }
 
     @GET
-    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "800020"})
+    @RolesAllowed({"EBL_ACTION_USER", "NETWORK_ADMIN", "COMPANY_USER_ADMIN", "800020"})
     @Path("/downloadfile/{id}")
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response downloadEblDocuments(
