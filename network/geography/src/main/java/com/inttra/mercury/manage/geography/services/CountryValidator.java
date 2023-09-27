@@ -5,6 +5,7 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.manage.geography.model.Constants;
+import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
@@ -107,27 +108,29 @@ public class CountryValidator extends GeographyValidator {
                         .ifPresent(country -> matchingCountries.put(country.getId(), country));
             }
 
-            // Add countries matches by Standard Name
-            Country searchRequestByStandardName = Country.builder()
-                    .standardName(detail.getStandardName())
-                    .build();
-            countryDao.getCountry(searchRequestByStandardName).stream().filter(Objects::nonNull)
-                    .filter(country -> !matchingCountries.containsKey(country.getId()))
-                    .forEach(country -> matchingCountries.put(country.getId(), country));
+            // if Action is DELETE than do not need to check further for duplicate standard name and identifier
+            if (!GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+                // Add countries matches by Standard Name
+                Country searchRequestByStandardName = Country.builder()
+                        .standardName(detail.getStandardName())
+                        .build();
+                countryDao.getCountry(searchRequestByStandardName).stream().filter(Objects::nonNull)
+                        .filter(country -> !matchingCountries.containsKey(country.getId()))
+                        .forEach(country -> matchingCountries.put(country.getId(), country));
 
 
-            if(detail.getIdentifiers() != null) {
-                for (GeographyIdentifier identifier: detail.getGeographyIdentifier()) {
-                    Country searchRequestByIdentifier =  Country.builder()
-                            .identifiers(Collections.singletonList(identifier))
-                            .build();
-                    countryDao.getCountry(searchRequestByIdentifier).stream().filter(Objects::nonNull)
-                            .filter(country -> !matchingCountries.containsKey(country.getId()))
-                            .forEach(country -> matchingCountries.put(country.getId(), country));
+                if (detail.getIdentifiers() != null) {
+                    for (GeographyIdentifier identifier : detail.getGeographyIdentifier()) {
+                        Country searchRequestByIdentifier = Country.builder()
+                                .identifiers(Collections.singletonList(identifier))
+                                .build();
+                        countryDao.getCountry(searchRequestByIdentifier).stream().filter(Objects::nonNull)
+                                .filter(country -> !matchingCountries.containsKey(country.getId()))
+                                .forEach(country -> matchingCountries.put(country.getId(), country));
 
+                    }
                 }
             }
-
         } catch (IOException e) {
             log.error("Error while fetching matching countries", e);
         }

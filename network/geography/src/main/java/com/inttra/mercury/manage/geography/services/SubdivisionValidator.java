@@ -5,6 +5,7 @@ import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.Constants;
+import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
@@ -95,31 +96,36 @@ public class SubdivisionValidator extends GeographyValidator {
 
             if (detail.getSubdivisionId() != null && detail.getSubdivisionId() > 0) {
                 Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()))
-                        .ifPresent(matchedSubdivision -> matchingSubdivisions.put(matchedSubdivision.getId(), matchedSubdivision));
+                        .ifPresent(matchedSubdivision -> matchingSubdivisions.put(matchedSubdivision.getId(),
+                                                                                  matchedSubdivision));
             }
 
-            Subdivision subDivisionSearchRequest = Subdivision.builder()
-                                                                .standardName(detail.getStandardName())
-                                                                .countryReference(detail.getCountryId())
-                                                                .build();
+            // if Action is DELETE than do not need to check further for duplicate standard name and identifier
+            if (!GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+                Subdivision subDivisionSearchRequest = Subdivision.builder()
+                        .standardName(detail.getStandardName())
+                        .countryReference(detail.getCountryId())
+                        .build();
 
-            subdivisionDao.getSubdivision(subDivisionSearchRequest).stream()
-                    .filter(Objects::nonNull).filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
-                    .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+                subdivisionDao.getSubdivision(subDivisionSearchRequest).stream()
+                        .filter(Objects::nonNull)
+                        .filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
+                        .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
 
 
-            if(detail.getGeographyIdentifier() != null) {
-                for (GeographyIdentifier geographyIdentifier: detail.getGeographyIdentifier()) {
-                      Subdivision subdivisionSearchByIdentifier = Subdivision.builder()
-                              .identifiers(Collections.singletonList(geographyIdentifier))
-                              .countryReference(detail.getCountryId())
-                              .build();
-                      subdivisionDao.getSubdivision(subdivisionSearchByIdentifier)
-                              .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
-                              .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+                if (detail.getGeographyIdentifier() != null) {
+                    for (GeographyIdentifier geographyIdentifier : detail.getGeographyIdentifier()) {
+                        Subdivision subdivisionSearchByIdentifier = Subdivision.builder()
+                                .identifiers(Collections.singletonList(geographyIdentifier))
+                                .countryReference(detail.getCountryId())
+                                .build();
+                        subdivisionDao.getSubdivision(subdivisionSearchByIdentifier)
+                                .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
+                                .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
                     }
                 }
             }
+        }
         catch (Exception ex) {
             log.error("Exception while fetching matching subdivisions ", ex);
         }
