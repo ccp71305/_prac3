@@ -99,7 +99,7 @@ metrics:
     - type: datadog
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
-        - booking:qa            # Optional. Defaults to (empty)
+        - booking:beta            # Optional. Defaults to (empty)
       useRegexFilters: true
       includes: # Optional. Defaults to (all).
         - jvm.memory.heap.max
