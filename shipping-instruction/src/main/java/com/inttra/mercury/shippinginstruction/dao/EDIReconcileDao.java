@@ -42,6 +42,10 @@ public class EDIReconcileDao {
             "   AND in_ack_status != ? " +
             "   AND internal_reference = ? ";
 
+    private static String INSERT_EVENT = "INSERT INTO INTTRA.EVENT " +
+            "(EVENT_ID, EVENT_TYPE_ID, EVENT_STATUS_ID, CREATION_DATE, PROCESSED_DATE, RESOURCE_ENTITY_ID, PROCESSED_BY_HOST) " +
+            "VALUES(INTTRA.EVENT_SEQ.NEXTVAL, 114, 1, SYSDATE, NULL, ?, NULL)";
+
     public List<EDIReconcile> getEDIReconcile(List<String> siIdList) {
         List<EDIReconcile> siRecords = new ArrayList<>();
         try (Handle handle = jdbi.open();
@@ -83,5 +87,23 @@ public class EDIReconcileDao {
             throw new RuntimeException(ex);
         }
         return updatedRowcount > 0;
+    }
+
+    public boolean insertRejectEvent(String siInttraRef, SIAcknowledgementStatus status) {
+        if (status != SIAcknowledgementStatus.REJECTED) {
+            return false;
+        }
+
+        try (Handle handle = jdbi.open();
+              Connection conn = handle.getConnection();
+              PreparedStatement stmt = conn.prepareStatement(INSERT_EVENT)) {
+
+            stmt.setInt(1, Integer.parseInt(siInttraRef));
+            stmt.executeUpdate();
+            log.info("insert reject event : " + siInttraRef);
+        } catch (Exception ex) {
+            log.error("Error in EDIReconcileDao", ex);
+        }
+        return true;
     }
 }
