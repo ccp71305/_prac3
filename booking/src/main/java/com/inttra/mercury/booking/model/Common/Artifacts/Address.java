@@ -1,16 +1,15 @@
 package com.inttra.mercury.booking.model.Common.Artifacts;
 
-import javax.validation.Valid;
-import javax.validation.constraints.Size;
-
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+
+import javax.validation.Valid;
+import javax.validation.constraints.Size;
 
 @Data
 @NoArgsConstructor
@@ -42,7 +41,7 @@ public class Address {
     @Size(max = 35, message = ERROR_999990)
     private String city;
 
-    @Size(max = 35, message = ERROR_999990)
+    @Size(max = 70, message = ERROR_999990)// changing to max 70 char for ION-3823
     private String state;
 
     @Size(max = 17, message = ERROR_999990)

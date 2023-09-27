@@ -1,6 +1,5 @@
 package com.inttra.mercury.manage.geography.persistence;
 
-import com.amazonaws.services.dynamodbv2.xspec.S;
 import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
@@ -80,14 +79,22 @@ public class GeographyStagingDetailDao  {
 
 
     public List<CountryDetail> getAllCountry(Integer fileId) {
-        return null;
+        return mapper.getAllCountry(fileId);
     }
 
     public List<SubdivisionDetail> getAllSubDivision(Integer fileId) {
-        return null;
+        return mapper.getAllSubDivision(fileId);
     }
 
     public List<LocationDetail> getAllLocation(Integer fileId) {
-        return null;
+        return mapper.getAllLocation(fileId);
+    }
+
+    public boolean hasAllRecordsImported(Integer fileId) {
+        return  mapper.hasAllRecordsImported(fileId) > 0 ? false : true;
+    }
+
+    public void updateEntityId(GeographyStagingDetail detail) {
+        mapper.updateEntityId(detail);
     }
 }

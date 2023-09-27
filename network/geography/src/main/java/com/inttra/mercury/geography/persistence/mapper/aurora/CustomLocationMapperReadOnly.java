@@ -1,10 +1,12 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -64,4 +66,15 @@ public interface CustomLocationMapperReadOnly {
             " WHERE cl.unlocCode = #{unlocCode} AND ec.Id  is NULL AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
+
+    @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, '' as countryName, cl.subdivisionReferenceId, " +
+            " cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, cl.lastModifiedBy " +
+            " FROM `Network`.`CustomLocation` cl WHERE countryReferenceId = #{countryId}")
+    List<CustomLocation> getByCountryId(@Param("countryId") int countryId);
+
+    @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, '' as countryName, cl.subdivisionReferenceId, " +
+            " cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, cl.lastModifiedDate, cl.lastModifiedBy " +
+            " FROM `Network`.`CustomLocation` cl WHERE subdivisionReferenceId = #{subDivisionId}")
+    List<CustomLocation>  getBySubDivisionId(@Param("subDivisionId") int subDivisionId);
+
 }

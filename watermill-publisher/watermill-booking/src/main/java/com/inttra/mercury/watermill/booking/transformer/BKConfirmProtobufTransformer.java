@@ -52,9 +52,9 @@ public class BKConfirmProtobufTransformer {
         this.partyTransformer = partyTransformer;
     }
 
-    public BookingConfirmationChangeEvent transform(ConfirmPendingMessage confirm) {
+    public BookingConfirmationChangeEvent transform(ConfirmPendingMessage confirm, List<TransactionParty> notificationParties) {
         String payloadId = UUID.randomUUID().toString();
-        BookingConfirmationTransaction bookingConfirmationTransaction = buildBookingConfirmationTransaction(confirm);
+        BookingConfirmationTransaction bookingConfirmationTransaction = buildBookingConfirmationTransaction(confirm,notificationParties);
         String primaryKey = buildPrimaryKey(confirm);
         BookingConfirmation.Builder bookingConfirmationBuilder = BookingConfirmation.newBuilder()
                 .setTransaction(bookingConfirmationTransaction)
@@ -70,7 +70,7 @@ public class BKConfirmProtobufTransformer {
         return confirm.getInttraReference();
     }
 
-    public BookingConfirmationTransaction buildBookingConfirmationTransaction(ConfirmPendingMessage confirm) {
+    public BookingConfirmationTransaction buildBookingConfirmationTransaction(ConfirmPendingMessage confirm, List<TransactionParty> notificationParties) {
         BookingConfirmationTransaction.Builder confirmBuilder = BookingConfirmationTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(confirm.getBookingState()))
                 .setInttraReferenceNumber(confirm.getInttraReference());
@@ -121,7 +121,7 @@ public class BKConfirmProtobufTransformer {
 
         List<TransactionParty> parties = confirm.getParties();
         if (parties != null) {
-            partyTransformer.transform(confirmBuilder, parties);
+            partyTransformer.transform(confirmBuilder, parties,notificationParties);
         }
 
         List<Leg> legs = confirm.getTransportLegs();

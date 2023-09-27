@@ -1,0 +1,28 @@
+package com.inttra.mercury.sefeed.model;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
+import java.util.List;
+
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter
+@Setter
+public class ProcessRequest {
+    private boolean isReprocess = false;
+    private String containerEventId;
+    @NotEmpty
+    @NotNull
+    private List<String> containerEventIds = new ArrayList<>();
+    private List<String> subscriptionIds = new ArrayList<>();
+    private boolean processWatermillAlone = false;
+    private boolean disableWatermillProcessing = false;
+}

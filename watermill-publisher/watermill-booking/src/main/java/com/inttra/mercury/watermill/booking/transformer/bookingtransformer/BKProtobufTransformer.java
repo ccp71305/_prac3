@@ -35,7 +35,6 @@ import com.inttra.mercury.watermill.commons.support.Json;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -61,9 +60,9 @@ public class BKProtobufTransformer {
         this.partyTransformer = partyTransformer;
     }
 
-    public BookingChangeEvent transform( String fileContent, BookingStateModel bookingStateModel) {
+    public BookingChangeEvent transform(String fileContent, BookingStateModel bookingStateModel, List<TransactionParty> notificationParties) {
         String payloadId = UUID.randomUUID().toString();
-        BookingTransaction bookingTransaction = buildBookingTransaction(fileContent,bookingStateModel);
+        BookingTransaction bookingTransaction = buildBookingTransaction(fileContent,bookingStateModel,notificationParties);
        String primaryKey = buildPrimaryKey(bookingStateModel);
         Booking.Builder bookingBuilder = Booking.newBuilder()
                 .setTransaction(bookingTransaction)
@@ -75,16 +74,16 @@ public class BKProtobufTransformer {
                 .addUpserts(booking).build();
     }
 
-    private BookingTransaction buildBookingTransaction(String fileContent, BookingStateModel bookingStateModel) {
+    private BookingTransaction buildBookingTransaction(String fileContent, BookingStateModel bookingStateModel, List<TransactionParty> notificationParties) {
         BookingTransaction.Builder bookingTransactionBuilder = BookingTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(bookingStateModel.getBookingStateValue()))
                 .setInttraReferenceNumber(bookingStateModel.getInttraReference());
         if(bookingStateModel.getBookingStateValue().isCarrierStatus()){
             ConfirmPendingMessage confirm = Json.fromJsonString(fileContent, ConfirmPendingMessage.class);
-            buildBookingConfirmTransaction(confirm,bookingTransactionBuilder);
+            buildBookingConfirmTransaction(confirm,bookingTransactionBuilder,notificationParties);
         }else{
             BookingRequestContract bookingRequest= Json.fromJsonString(fileContent, BookingRequestContract.class);
-            buildBookingRequestTransaction(bookingRequest,bookingTransactionBuilder);
+            buildBookingRequestTransaction(bookingRequest,bookingTransactionBuilder,notificationParties);
 
         }
 
@@ -92,7 +91,7 @@ public class BKProtobufTransformer {
         return bookingTransactionBuilder.build();
     }
 
-    private void buildBookingRequestTransaction(BookingRequestContract bookingRequest, BookingTransaction.Builder bookingTransactionBuilder) {
+    private void buildBookingRequestTransaction(BookingRequestContract bookingRequest, BookingTransaction.Builder bookingTransactionBuilder, List<TransactionParty> notificationParties) {
 
         BookingTransaction.Builder bkRequestBuilder = BookingTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(bookingRequest.getBookingState()))
@@ -125,7 +124,7 @@ public class BKProtobufTransformer {
         }
         List<TransactionParty> parties = bookingRequest.getParties();
         if (parties != null) {
-            partyTransformer.transform(bookingTransactionBuilder, parties);
+            partyTransformer.transform(bookingTransactionBuilder, parties, notificationParties);
         }
 
         List<Leg> legs = bookingRequest.getTransportLegs();
@@ -176,7 +175,7 @@ public class BKProtobufTransformer {
         return bookingModel.getInttraReference();
     }
 
-    public BookingTransaction buildBookingConfirmTransaction(ConfirmPendingMessage confirm, BookingTransaction.Builder bookingTransactionBuilder) {
+    public BookingTransaction buildBookingConfirmTransaction(ConfirmPendingMessage confirm, BookingTransaction.Builder bookingTransactionBuilder, List<TransactionParty> notificationParties) {
         BookingTransaction.Builder confirmBuilder = BookingTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(confirm.getBookingState()))
                 .setInttraReferenceNumber(confirm.getInttraReference());
@@ -223,7 +222,7 @@ public class BKProtobufTransformer {
 
         List<TransactionParty> parties = confirm.getParties();
         if (parties != null) {
-            partyTransformer.transform(bookingTransactionBuilder, parties);
+            partyTransformer.transform(bookingTransactionBuilder, parties,notificationParties);
         }
 
         List<Leg> legs = confirm.getTransportLegs();

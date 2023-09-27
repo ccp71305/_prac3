@@ -2,12 +2,14 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.CurrencyCode;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.model.Aka;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Many;
 import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
@@ -118,6 +120,23 @@ public interface CountryMapper {
     @Delete("DELETE FROM `CountryAKA` " +
           "WHERE countryReferenceId = #{id}")
     int deleteAka(int id);
+
+    @Select("SELECT c.Id, c.provider, c.countryId, c.name, c.alphaCode, c.numericCode " +
+            " c.createdDate, c.createdBy, c.lastModifiedDate, c.lastModifiedBy " +
+            " FROM `Network`.`CurrencyCodes` c WHERE countryId = #{countryId}")
+    List<CurrencyCode> getCountryCurrencyCode(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`CurrencyCodes` WHERE countryId = #{countryId}")
+    int deleteCurrencyCode(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`EmbargoedCountry` WHERE countryId = #{countryId}")
+    int deleteEmbargoedCountry(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`CountryRegionMapping` WHERE countryId = #{countryId}")
+    int deleteCountryRegionMapping(@Param("countryId") int countryId);
+
+    @Delete("DELETE FROM `Network`.`ConnectionRule_Country` WHERE countryId = #{countryId}")
+    int deleteConnectionRuleCountry(@Param("countryId") Integer countryId);
 
     @Delete("DELETE FROM `Country` " +
           "WHERE 1 = 1")

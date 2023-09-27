@@ -5,6 +5,7 @@ import com.e2open.watermill.proto.logistics.BookingChangeEvent;
 import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.grpc.BookingConfirmGrpcClient;
@@ -79,12 +80,16 @@ public class WatermillBKTask implements Task {
                     tokens.put("inttraRef",bookingStateModel.getInttraReference());
                     tokens.put("bookingStatus",bookingStateModel.getBookingStateValue().name());
 
+                    final com.inttra.mercury.booking.util.MetaData bookingMetaData =
+                            Json.fromJsonString(message.getBody(), com.inttra.mercury.booking.util.MetaData.class);
+                    List<TransactionParty> notificationParties = bookingMetaData.getNotificationParties();
+
                     //Retaining this confirm publish for backward compatability
                     if(bookingStateModel.getBookingStateValue().isCarrierStatus()){
-                        transformAndPublishConfirm(message, metaData, fileContent);
+                        transformAndPublishConfirm(message, metaData, fileContent,notificationParties);
                     }
 
-                    transformAndPublishBooking(message, metaData, fileContent,bookingStateModel);
+                    transformAndPublishBooking(message, metaData, fileContent,bookingStateModel,notificationParties);
 
 
                 } catch (Exception ex) {
@@ -105,8 +110,8 @@ public class WatermillBKTask implements Task {
         }
     }
 
-    private void transformAndPublishBooking(Message message, MetaData metaData, String fileContent, BookingStateModel bookingStateModel) {
-        BookingChangeEvent bookingChangeEvent=bkProtobufTransformer.transform(fileContent,bookingStateModel);
+    private void transformAndPublishBooking(Message message, MetaData metaData, String fileContent, BookingStateModel bookingStateModel, List<TransactionParty> notificationParties) {
+        BookingChangeEvent bookingChangeEvent=bkProtobufTransformer.transform(fileContent,bookingStateModel,notificationParties);
         if(bookingChangeEvent!=null){
             bookingGrpcClient.invoke(bookingChangeEvent, metaData,
                     message.getReceiptHandle(),bookingStateModel);
@@ -115,10 +120,10 @@ public class WatermillBKTask implements Task {
 
     }
 
-    private void transformAndPublishConfirm(Message message, MetaData metaData, String fileContent) {
+    private void transformAndPublishConfirm(Message message, MetaData metaData, String fileContent,List<TransactionParty> notificationParties) {
         ConfirmPendingMessage confirm = Json.fromJsonString(fileContent, ConfirmPendingMessage.class);
         BookingConfirmationChangeEvent bkConfirmStatusChangeEvent = null;
-        bkConfirmStatusChangeEvent = transformer.transform(confirm);
+        bkConfirmStatusChangeEvent = transformer.transform(confirm,notificationParties);
         if (bkConfirmStatusChangeEvent != null)
             grpcClient.invoke(bkConfirmStatusChangeEvent, metaData,
                     message.getReceiptHandle(),confirm);

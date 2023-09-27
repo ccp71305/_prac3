@@ -3,6 +3,7 @@ package com.inttra.mercury.geography.persistence.mapper.aurora;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.model.PartnerCustomLocation;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
@@ -45,4 +46,7 @@ public interface PartnerCustomLocationMapper {
             " WHERE inttraCompanyId = #{inttraCompanyId} and customLocationId = #{customLocationId} and " +
             " statusCode = 'Active' ")
     int getCountByInttraCompanyIdAndCustomLocationId(@Param("inttraCompanyId") String inttraCompanyId, @Param("customLocationId") int customLocationId);
+
+    @Delete("DELETE FROM `Network`.`PartnerCustomLocation` WHERE Id = #{id}")
+    int deletePartnerCustomLocations(@Param("id") int id);
 }

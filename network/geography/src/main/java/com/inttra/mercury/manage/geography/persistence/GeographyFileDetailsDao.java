@@ -1,11 +1,14 @@
 package com.inttra.mercury.manage.geography.persistence;
 
+import com.inttra.mercury.manage.geography.model.FileImports;
 import com.inttra.mercury.manage.geography.model.GeographyFileDetails;
+import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyFileDetailsMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 public class GeographyFileDetailsDao {
@@ -18,13 +21,18 @@ public class GeographyFileDetailsDao {
     }
 
 
-    public List<GeographyFileDetails> getAllGeographyFiles() {
-        return mapper.getAllGeographyFiles();
+    public FileImports getAllGeographyFiles(int batchSize, int offset) {
+        List<GeographyFileDetails> batchedResults =  mapper.getAllGeographyFiles(batchSize, offset);
+        int totalCount = mapper.getGeographyFilesTotalCount();
+        return FileImports.builder()
+                .totalCount(totalCount)
+                .results(batchedResults)
+                .resultsCount(batchedResults.size())
+                .build();
     }
 
-
     public void insertGeographyFileDetails(GeographyFileDetails importedFileDetails) {
-        mapper.save(importedFileDetails);
+        mapper.insertGeographyFileDetails(importedFileDetails);
     }
 
 
@@ -37,7 +45,7 @@ public class GeographyFileDetailsDao {
         return mapper.getGeographyFileById(fileId);
     }
 
-    public void updateGeographyFileStatus(GeographyFileDetails fileDetails) {
-        mapper.updateGeographyFileStatus(fileDetails);
+    public void updateGeographyFileStatus(Integer fileId, GeographyFileStatus status) {
+        mapper.updateGeographyFileStatus(fileId, status);
     }
 }

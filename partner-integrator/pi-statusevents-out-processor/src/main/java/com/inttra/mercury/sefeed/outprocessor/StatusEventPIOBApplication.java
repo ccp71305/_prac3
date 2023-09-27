@@ -7,7 +7,6 @@ import com.inttra.mercury.sefeed.outprocessor.command.CreateTables;
 import com.inttra.mercury.sefeed.outprocessor.command.DeleteTables;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationInjector;
-import com.inttra.mercury.sefeed.outprocessor.resource.ContainerEventResource;
 import io.dropwizard.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -25,7 +24,6 @@ public class StatusEventPIOBApplication {
                 .command(new DeleteTables())
                 .moduleGenerator(SEFeedApplicationInjector::generator)
                 .postSetupHook(StatusEventPIOBApplication::startListener)
-                .resource(ContainerEventResource.class)
                 .build();
     }
 

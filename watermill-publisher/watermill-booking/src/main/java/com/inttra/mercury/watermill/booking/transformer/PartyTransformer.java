@@ -11,7 +11,7 @@ import java.util.List;
 
 public class PartyTransformer {
     public void transform(BookingConfirmationTransaction.Builder confirmBuilder,
-                          List<TransactionParty> parties) {
+                          List<TransactionParty> parties, List<TransactionParty> notificationParties) {
         for (TransactionParty transactionParty : parties) {
             PartyDetails partyDetails = TransformerHelper.buildPartyDetails(transactionParty);
             BookingConfirmationTransaction.Party party = BookingConfirmationTransaction.Party.newBuilder()
@@ -20,10 +20,10 @@ public class PartyTransformer {
                     .build();
             confirmBuilder.putParties(PartyTypeMap.resolve(transactionParty.getPartyRole()).getNumber(), party);
         }
-        confirmBuilder.setPartiesWithAccess(buildBookingParties(parties));
+        confirmBuilder.setPartiesWithAccess(buildBookingParties(parties,notificationParties));
     }
 
-    private BookingParties buildBookingParties(List<TransactionParty> parties) {
+    private BookingParties buildBookingParties(List<TransactionParty> parties, List<TransactionParty> notificationParties) {
         BookingParties.Builder partiesWithAccessBuilder =
                 BookingParties.newBuilder();
         for (TransactionParty party : parties) {
@@ -52,6 +52,19 @@ public class PartyTransformer {
                     partiesWithAccessBuilder.setForwarder(party.getPartyINTTRACompanyId());
                 } else if (party.calcPartyRole() == PartyRole.SecondAdditionalNotifyParty) {
                     partiesWithAccessBuilder.setSecondAdditionalNotifyParty(party.getPartyINTTRACompanyId());
+                }
+
+            }
+        }
+
+        if(notificationParties != null) {
+            for (TransactionParty nParty : notificationParties) {
+                if (nParty.getPartyINTTRACompanyId() != null) {
+                    if (nParty.calcPartyRole() == PartyRole.MessageRecipient) {
+                        partiesWithAccessBuilder.setMessageRecipient(nParty.getPartyINTTRACompanyId());
+                    } else if (nParty.calcPartyRole() == PartyRole.MainNotifyParty) {
+                        partiesWithAccessBuilder.setMainNotifyParty(nParty.getPartyINTTRACompanyId());
+                    }
                 }
             }
         }

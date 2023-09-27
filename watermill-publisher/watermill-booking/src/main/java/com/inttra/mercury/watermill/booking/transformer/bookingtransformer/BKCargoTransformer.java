@@ -270,7 +270,9 @@ public class BKCargoTransformer {
             if (dangerousGood.getSubstanceType() != null) {
                 dangerousBuilder.setSubstanceType(HazmatSubstanceTypeMap.resolve(dangerousGood.getSubstanceType()));
             }
-            dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.isLimitedQuantities());
+            if(dangerousGood.getLimitedQuantities() !=null ){
+                dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.getLimitedQuantities());
+            }
             if(dangerousGood.getInhalantHazard()!=null){
 
             if(StringUtils.isNotEmpty(dangerousGood.getInhalantHazard())){
@@ -288,7 +290,9 @@ public class BKCargoTransformer {
             }
 
             }
-            dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.isEmptyUncleanedReceptacle());
+            if(dangerousGood.getEmptyUncleanedReceptacle() !=null ){
+                dangerousBuilder.setEmptyUncleanedReceptacleIndicator(dangerousGood.getEmptyUncleanedReceptacle());
+            }
 
             if (dangerousGood.getTechnicalName() != null)
                 dangerousBuilder.setTechnicalName(dangerousGood.getTechnicalName());
@@ -389,8 +393,12 @@ public class BKCargoTransformer {
                 }
 
             }
-            dangerousBuilder.setNaNumberApplicable(dangerousGood.isNaNumberApplicable());
-            dangerousBuilder.setReportableQuantity(dangerousGood.isReportableQuantity());
+            if(dangerousGood.getNaNumberApplicable() !=null){
+                dangerousBuilder.setNaNumberApplicable(dangerousGood.getNaNumberApplicable());
+            }
+            if(dangerousGood.getReportableQuantity() !=null ){
+                dangerousBuilder.setReportableQuantity(dangerousGood.getReportableQuantity());
+            }
             if (dangerousGood.getEmergencyResponseGuideNumber() != null){
                 dangerousBuilder.setEmergencyResponseGuideNumber(dangerousGood.getEmergencyResponseGuideNumber());
             }
@@ -400,8 +408,12 @@ public class BKCargoTransformer {
             if (dangerousGood.getExceptedQuantity() != null){
                 dangerousBuilder.setExceptedQuantity(ExceptedQuantityMap.resolve(dangerousGood.getExceptedQuantity()));
             }
-            dangerousBuilder.setWaste(dangerousGood.isWaste());
-            dangerousBuilder.setHot(dangerousGood.isHot());
+            if(dangerousGood.getWaste() !=null ){
+                dangerousBuilder.setWaste(dangerousGood.getWaste());
+            }
+            if(dangerousGood.getHot() !=null ){
+                dangerousBuilder.setHot(dangerousGood.getHot());
+            }
             dangerousBuilder.setTechnicalNameRequired(dangerousGood.isTechnicalNameRequired());
             packageDetailBuilder.addDangerousGoods(dangerousBuilder.build());
         }

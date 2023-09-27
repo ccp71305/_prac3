@@ -1,13 +1,11 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
 import com.e2open.watermill.proto.logistics.BookingChangeEvent;
-import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
-import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
-import com.e2open.watermill.proto.logistics.BookingParties;
 import com.e2open.watermill.proto.logistics.BookingState;
 import com.googlecode.protobuf.format.JsonFormat;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.watermill.booking.model.BookingStateModel;
 import com.inttra.mercury.watermill.booking.transformer.bookingtransformer.BKCargoTransformer;
 import com.inttra.mercury.watermill.booking.transformer.bookingtransformer.BKCarriageTransformer;
@@ -22,6 +20,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.util.Arrays;
 import java.util.List;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
@@ -33,6 +32,8 @@ public class BKProtobufTransformerTest {
     private BookingStateModel bookingStateModel;
     String fileContent;
     private  JsonFormat jsonFormat;
+
+    List<TransactionParty> notificationParties;
 
 
     @Before
@@ -47,12 +48,14 @@ public class BKProtobufTransformerTest {
         fileContent=helper.getFileContents("request.json");
         bookingStateModel= Json.fromJsonString(fileContent, BookingStateModel.class);
         jsonFormat = new JsonFormat();
+        notificationParties = Arrays.asList(TransactionParty.builder().partyRole(PartyRole.MainNotifyParty.toString()).partyINTTRACompanyId("12345").build(),
+                TransactionParty.builder().partyRole(PartyRole.MessageRecipient.toString()).partyINTTRACompanyId("56789").build());
 
     }
 
     @Test
     public void shouldMatchBookingState() {
-        BookingChangeEvent transaction = bkProtobufTransformer.transform(fileContent,bookingStateModel);
+        BookingChangeEvent transaction = bkProtobufTransformer.transform(fileContent,bookingStateModel, notificationParties);
         log.info(jsonFormat.printToString(transaction));
         Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
     }
@@ -61,7 +64,7 @@ public class BKProtobufTransformerTest {
     public void shouldMatchBookingStateMinFile() throws Exception {
         String minFileContent=helper.getFileContents("request_min.json");
         BookingStateModel bookingStateModelMin=Json.fromJsonString(fileContent, BookingStateModel.class);
-        BookingChangeEvent transaction = bkProtobufTransformer.transform(minFileContent,bookingStateModelMin);
+        BookingChangeEvent transaction = bkProtobufTransformer.transform(minFileContent,bookingStateModelMin, notificationParties);
         log.info(jsonFormat.printToString(transaction));
         Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
     }

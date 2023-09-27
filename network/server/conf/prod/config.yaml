@@ -294,7 +294,7 @@ connectionNotificationServiceConfig:
   numberOfBatchesToPoll: 10
 
 excelConfiguration:
-  tempFileStorageLocation: /network/temp
+  tempFileStorageLocation: /e2open/var/network/temp
   deleteTempFileAfterIntervalInSeconds: 600
   tempFileProcessorInvocationInMinutes: 60
 

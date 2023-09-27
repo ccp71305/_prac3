@@ -1,11 +1,11 @@
 package com.inttra.mercury.geography.persistence.mapper.aurora;
 
 import com.inttra.mercury.geography.model.CustomLocation;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -53,6 +53,9 @@ public interface CustomLocationMapper {
     @Update("UPDATE `CustomLocation` SET `statusCode` = 'Inactive', `lastModifiedBy` = #{lastModifiedBy}, `lastModifiedDate` = NOW() " +
             "WHERE Id = #{id}")
     int delete(@Param("id") int id, @Param("lastModifiedBy") String lastModifiedBy);
+
+    @Delete("DELETE FROM `Network`.`CustomLocation` WHERE Id = (#{ids})")
+    int deleteCustomLocations(@Param("id") int id);
 
     @Select("SELECT COUNT(1) FROM LocationIdentifier WHERE value = #{unlocCode} AND type='UNLOCODE'")
     int getLocIdentifierCount(String unlocCode);

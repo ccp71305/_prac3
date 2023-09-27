@@ -27,6 +27,7 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.outbound.model.NotificationCollector;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -50,6 +51,8 @@ import java.util.stream.Collectors;
 public class Booking {
 
 	static final String PARTYID_ROLE_FRMT = "%s_%s";
+
+	public static final String EMPTY_STR = "";
 
 	private List<BookingDetail> details = new ArrayList<BookingDetail>();
 
@@ -928,6 +931,28 @@ public class Booking {
 		return calcLastReferenceValue(
 				x -> String.valueOf(BRReferenceType.ShipperReferenceNumber).equals(x.calcReferenceType()),
 				y -> !y.getBookingStateValue().isCarrierStatus());
+	}
+
+	public static String getWorkflowId(MetaData metadata){
+		if(metadata != null && metadata.getWorkflowId()!=null){
+			return metadata.getWorkflowId();
+		}
+		return EMPTY_STR;
+	}
+
+
+	public TransactionParty calcLatestCustomerVersionPartyByRole(PartyRole partyRole){
+
+		Contract latestCustomerContract = getLatestCustomerContract();
+		if(latestCustomerContract != null) {
+			List<TransactionParty> custVersionParties = latestCustomerContract.getTransactionParties();
+			if(custVersionParties != null){
+				return custVersionParties.stream().
+						filter(contractParty -> contractParty.getPartyRole().equals(partyRole.toString()))
+						.findAny().orElse(null);
+			}
+		}
+		return null;
 	}
 
 }

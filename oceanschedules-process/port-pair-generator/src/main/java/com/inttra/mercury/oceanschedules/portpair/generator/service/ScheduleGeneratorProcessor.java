@@ -84,7 +84,7 @@ public class ScheduleGeneratorProcessor {
             }
             log.info("Processing Completed SQS ID: {},  scac:{}",sqsMessage.getMessageId(),externalAPIResponse.getScac());
         } catch (Exception e) {
-            log.error("Failed to process INTTRA Schedule {}, cause {}", sqsMessage.getBody(), e);
+            log.error("Failed to process INTTRA Schedule {}, cause {}", sqsMessage.getBody(), e.getMessage(),e);
             throw new ProcessingException(e);
         }finally {
             log.info("PortPairGenerator process Complete. SQS ID: {} ",sqsMessage.getMessageId());

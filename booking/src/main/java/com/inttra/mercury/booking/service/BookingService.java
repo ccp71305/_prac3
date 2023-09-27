@@ -1161,5 +1161,6 @@ public class BookingService {
             tokenAccumulator.put(EventGenerator.TOKEN_IGNORED, "true");
         }
         return tokenAccumulator;
-    } 
+    }
+
 }

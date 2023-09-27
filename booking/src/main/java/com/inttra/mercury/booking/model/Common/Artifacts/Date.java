@@ -5,15 +5,16 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import javax.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import javax.validation.constraints.Size;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 @Data
 @NoArgsConstructor
@@ -49,7 +50,7 @@ public class Date {
                 dateTime = dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
             }catch(DateTimeParseException dpe) {
                 dateTime = null;
-                log.error("DateTimeParseException caught, invalid date value. ParsedString = %s, Error Index = %s, Message =%s",
+                log.error("DateTimeParseException caught, invalid date value. ParsedString = {}, Error Index = {}, Message ={}",
                     dpe.getParsedString(), dpe.getErrorIndex(), dpe.getMessage());
             }
             return dateTime;
