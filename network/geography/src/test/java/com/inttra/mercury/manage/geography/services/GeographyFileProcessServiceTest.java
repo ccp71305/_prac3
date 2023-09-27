@@ -76,7 +76,7 @@ public class GeographyFileProcessServiceTest {
                           CustomLocationMapper.class, CustomLocationMapperReadOnly.class,
                           PartnerCustomLocationMapper.class, PartnerCustomLocationMapperReadOnly.class),
             Collections.emptyList(),
-            ServiceName.GEOGRAPHY
+            ServiceName.GEOGRAPHY, ServiceName.NETWORK_PARTICIPANT, ServiceName.CONFIG_SERVICE
     );
 
     @Before
