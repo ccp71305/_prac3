@@ -11,12 +11,12 @@ import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -94,8 +94,7 @@ public class LocationValidator extends GeographyValidator {
         Map<Integer, Location> matchingLocations = new HashMap<>();
         try {
             if (detail.getLocationId() != null && detail.getLocationId() > 0) {
-                Optional.ofNullable(locationDao.getLocationById(detail.getLocationId()))
-                        .ifPresent(matchedLocation -> matchingLocations.put(matchedLocation.getId(), matchedLocation));
+                fetchAndLoadLocations(Location.builder().id(detail.getLocationId()).build(), matchingLocations);
             }
 
             // if Action is DELETE than do not need to check further for duplicate standard name and identifier
@@ -105,18 +104,11 @@ public class LocationValidator extends GeographyValidator {
                         .countryReference(detail.getCountryId())
                         .subdivisionReference(detail.getSubdivisionId())
                         .build();
-                locationDao.getLocation(locationSearchRequests).stream()
-                        .filter(Objects::nonNull).filter(location -> !matchingLocations.containsKey(location.getId()))
-                        .forEach(location -> matchingLocations.put(location.getId(), location));
+                fetchAndLoadLocations(locationSearchRequests, matchingLocations);
 
                 if(detail.getGeographyIdentifier() != null) {
                     for (GeographyIdentifier identifier: detail.getGeographyIdentifier()) {
-                        Location locationSearchByIdentifier = Location.builder()
-                                .identifiers(Collections.singletonList(identifier))
-                                .build();
-                        locationDao.getLocation(locationSearchByIdentifier).stream()
-                                .filter(Objects::nonNull).filter(location -> !matchingLocations.containsKey(location.getId()))
-                                .forEach(location -> matchingLocations.put(location.getId(), location));
+                        fetchAndLoadLocations(Location.builder().identifiers(Collections.singletonList(identifier)).build(), matchingLocations);
                     }
                 }
             }
@@ -125,6 +117,18 @@ public class LocationValidator extends GeographyValidator {
             log.error("Error while fetching matching locations", ex);
         }
         return matchingLocations.values().stream().collect(Collectors.toList());
+    }
+
+    private void fetchAndLoadLocations(Location searchRequest, Map<Integer, Location> matchingLocations) throws IOException {
+        Objects.requireNonNull(searchRequest);
+        Objects.requireNonNull(matchingLocations);
+
+        List<Location> searchResults = locationDao.getLocation(searchRequest);
+        if(searchResults != null && !searchResults.isEmpty()) {
+            searchResults.stream()
+                    .filter(Objects::nonNull)
+                    .forEach(location -> matchingLocations.put(location.getId(), location));
+        }
     }
 
     @Override
