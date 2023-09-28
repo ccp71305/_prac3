@@ -16,7 +16,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -103,8 +102,7 @@ public class CountryValidator extends GeographyValidator {
         Map<Integer, Country> matchingCountries = new HashMap<>();
         try {
             if (detail.getCountryId() != null && detail.getCountryId() > 0) {
-                Optional.ofNullable(countryDao.getCountryById(detail.getCountryId()))
-                        .ifPresent(country -> matchingCountries.put(country.getId(), country));
+                fetchAndLoadCountries(Country.builder().id(detail.getCountryId()).build(), matchingCountries);
             }
 
             // if Action is DELETE than do not need to check further for duplicate standard name and identifier
