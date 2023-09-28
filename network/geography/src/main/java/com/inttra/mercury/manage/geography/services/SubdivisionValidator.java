@@ -11,12 +11,12 @@ import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -95,9 +95,7 @@ public class SubdivisionValidator extends GeographyValidator {
         try {
 
             if (detail.getSubdivisionId() != null && detail.getSubdivisionId() > 0) {
-                Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()))
-                        .ifPresent(matchedSubdivision -> matchingSubdivisions.put(matchedSubdivision.getId(),
-                                                                                  matchedSubdivision));
+                fetchAndLoadSubdivisons(Subdivision.builder().id(detail.getSubdivisionId()).build(), matchingSubdivisions);
             }
 
             // if Action is DELETE than do not need to check further for duplicate standard name and identifier
@@ -106,11 +104,7 @@ public class SubdivisionValidator extends GeographyValidator {
                         .standardName(detail.getStandardName())
                         .countryReference(detail.getCountryId())
                         .build();
-
-                subdivisionDao.getSubdivision(subDivisionSearchRequest).stream()
-                        .filter(Objects::nonNull)
-                        .filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
-                        .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+                fetchAndLoadSubdivisons(subDivisionSearchRequest, matchingSubdivisions);
 
 
                 if (detail.getGeographyIdentifier() != null) {
@@ -119,9 +113,7 @@ public class SubdivisionValidator extends GeographyValidator {
                                 .identifiers(Collections.singletonList(geographyIdentifier))
                                 .countryReference(detail.getCountryId())
                                 .build();
-                        subdivisionDao.getSubdivision(subdivisionSearchByIdentifier)
-                                .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
-                                .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+                        fetchAndLoadSubdivisons(subdivisionSearchByIdentifier, matchingSubdivisions);
                     }
                 }
             }
@@ -130,6 +122,18 @@ public class SubdivisionValidator extends GeographyValidator {
             log.error("Exception while fetching matching subdivisions ", ex);
         }
         return matchingSubdivisions.values().stream().collect(Collectors.toList());
+    }
+
+    private void fetchAndLoadSubdivisons(Subdivision searchRequest, Map<Integer, Subdivision> matchingSubdivisions) throws IOException {
+        Objects.requireNonNull(searchRequest);
+        Objects.requireNonNull(matchingSubdivisions);
+
+        List<Subdivision> searchResults = subdivisionDao.getSubdivision(searchRequest);
+        if(searchResults != null && !searchResults.isEmpty()) {
+            searchResults.stream()
+                    .filter(Objects::nonNull)
+                    .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+        }
     }
 
     @Override
