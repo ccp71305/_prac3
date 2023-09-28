@@ -95,7 +95,7 @@ public class SubdivisionValidator extends GeographyValidator {
         try {
 
             if (detail.getSubdivisionId() != null && detail.getSubdivisionId() > 0) {
-                fetchAndLoadSubdivisons(Subdivision.builder().id(detail.getSubdivisionId()).build(), matchingSubdivisions);
+                fetchAndLoadSubdivisions(Subdivision.builder().id(detail.getSubdivisionId()).build(), matchingSubdivisions);
             }
 
             // if Action is DELETE than do not need to check further for duplicate standard name and identifier
@@ -104,7 +104,7 @@ public class SubdivisionValidator extends GeographyValidator {
                         .standardName(detail.getStandardName())
                         .countryReference(detail.getCountryId())
                         .build();
-                fetchAndLoadSubdivisons(subDivisionSearchRequest, matchingSubdivisions);
+                fetchAndLoadSubdivisions(subDivisionSearchRequest, matchingSubdivisions);
 
 
                 if (detail.getGeographyIdentifier() != null) {
@@ -113,7 +113,7 @@ public class SubdivisionValidator extends GeographyValidator {
                                 .identifiers(Collections.singletonList(geographyIdentifier))
                                 .countryReference(detail.getCountryId())
                                 .build();
-                        fetchAndLoadSubdivisons(subdivisionSearchByIdentifier, matchingSubdivisions);
+                        fetchAndLoadSubdivisions(subdivisionSearchByIdentifier, matchingSubdivisions);
                     }
                 }
             }
@@ -124,7 +124,7 @@ public class SubdivisionValidator extends GeographyValidator {
         return matchingSubdivisions.values().stream().collect(Collectors.toList());
     }
 
-    private void fetchAndLoadSubdivisons(Subdivision searchRequest, Map<Integer, Subdivision> matchingSubdivisions) throws IOException {
+    private void fetchAndLoadSubdivisions(Subdivision searchRequest, Map<Integer, Subdivision> matchingSubdivisions) throws IOException {
         Objects.requireNonNull(searchRequest);
         Objects.requireNonNull(matchingSubdivisions);
 
