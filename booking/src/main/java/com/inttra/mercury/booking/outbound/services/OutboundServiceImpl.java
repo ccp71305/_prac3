@@ -659,8 +659,8 @@ public class OutboundServiceImpl implements OutboundService {
                                 List<TransactionParty> notificationParties = new ArrayList<>();
 
                                 //non inttra with no customer version will be handled in internal null check in calcLatestCustomerVersionPartyByRole
-                                TransactionParty custMNParty = booking.calcLatestCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
-                                TransactionParty custMRParty = booking.calcLatestCustomerVersionPartyByRole(PartyRole.MessageRecipient);
+                                TransactionParty custMNParty = booking.calcCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
+                                TransactionParty custMRParty = booking.calcCustomerVersionPartyByRole(PartyRole.MessageRecipient);
 
                                 //if no main notify party/ MR party exists in latest customer contract - do nothing, else
                                 if (custMNParty != null) {
