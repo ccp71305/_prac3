@@ -5,17 +5,18 @@ import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.manage.geography.model.Constants;
+import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -94,36 +95,45 @@ public class SubdivisionValidator extends GeographyValidator {
         try {
 
             if (detail.getSubdivisionId() != null && detail.getSubdivisionId() > 0) {
-                Optional.ofNullable(subdivisionDao.getSubdivisionById(detail.getSubdivisionId()))
-                        .ifPresent(matchedSubdivision -> matchingSubdivisions.put(matchedSubdivision.getId(), matchedSubdivision));
+                fetchAndLoadSubdivisions(Subdivision.builder().id(detail.getSubdivisionId()).build(), matchingSubdivisions);
             }
 
-            Subdivision subDivisionSearchRequest = Subdivision.builder()
-                                                                .standardName(detail.getStandardName())
-                                                                .countryReference(detail.getCountryId())
-                                                                .build();
+            // if Action is DELETE than do not need to check further for duplicate standard name and identifier
+            if (!GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+                Subdivision subDivisionSearchRequest = Subdivision.builder()
+                        .standardName(detail.getStandardName())
+                        .countryReference(detail.getCountryId())
+                        .build();
+                fetchAndLoadSubdivisions(subDivisionSearchRequest, matchingSubdivisions);
 
-            subdivisionDao.getSubdivision(subDivisionSearchRequest).stream()
-                    .filter(Objects::nonNull).filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
-                    .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
 
-
-            if(detail.getGeographyIdentifier() != null) {
-                for (GeographyIdentifier geographyIdentifier: detail.getGeographyIdentifier()) {
-                      Subdivision subdivisionSearchByIdentifier = Subdivision.builder()
-                              .identifiers(Collections.singletonList(geographyIdentifier))
-                              .countryReference(detail.getCountryId())
-                              .build();
-                      subdivisionDao.getSubdivision(subdivisionSearchByIdentifier)
-                              .stream().filter(subdivision -> !matchingSubdivisions.containsKey(subdivision.getId()))
-                              .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+                if (detail.getGeographyIdentifier() != null) {
+                    for (GeographyIdentifier geographyIdentifier : detail.getGeographyIdentifier()) {
+                        Subdivision subdivisionSearchByIdentifier = Subdivision.builder()
+                                .identifiers(Collections.singletonList(geographyIdentifier))
+                                .countryReference(detail.getCountryId())
+                                .build();
+                        fetchAndLoadSubdivisions(subdivisionSearchByIdentifier, matchingSubdivisions);
                     }
                 }
             }
+        }
         catch (Exception ex) {
             log.error("Exception while fetching matching subdivisions ", ex);
         }
         return matchingSubdivisions.values().stream().collect(Collectors.toList());
+    }
+
+    private void fetchAndLoadSubdivisions(Subdivision searchRequest, Map<Integer, Subdivision> matchingSubdivisions) throws IOException {
+        Objects.requireNonNull(searchRequest);
+        Objects.requireNonNull(matchingSubdivisions);
+
+        List<Subdivision> searchResults = subdivisionDao.getSubdivision(searchRequest);
+        if(searchResults != null && !searchResults.isEmpty()) {
+            searchResults.stream()
+                    .filter(Objects::nonNull)
+                    .forEach(subdivision -> matchingSubdivisions.put(subdivision.getId(), subdivision));
+        }
     }
 
     @Override

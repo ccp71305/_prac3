@@ -9,7 +9,9 @@ import lombok.*;
 import org.hibernate.validator.constraints.NotBlank;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -109,5 +111,15 @@ public class Country implements Searchable {
                     .orElse(null);
         }
         return null;
+    }
+
+    @JsonIgnore
+    public static CountryBuilder builderByName(@Size(max = 256, min = 1) String standardName) {
+        return new CountryBuilder().standardName(standardName);
+    }
+
+    @JsonIgnore
+    public static CountryBuilder builderByIdentifier(@NotNull GeographyIdentifier<CountryIdentifierType> countryIdentifier) {
+        return new CountryBuilder().identifiers(Collections.singletonList(countryIdentifier));
     }
 }

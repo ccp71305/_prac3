@@ -5,18 +5,17 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.manage.geography.model.Constants;
+import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyImportStatus;
 import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -103,36 +102,36 @@ public class CountryValidator extends GeographyValidator {
         Map<Integer, Country> matchingCountries = new HashMap<>();
         try {
             if (detail.getCountryId() != null && detail.getCountryId() > 0) {
-                Optional.ofNullable(countryDao.getCountryById(detail.getCountryId()))
-                        .ifPresent(country -> matchingCountries.put(country.getId(), country));
+                fetchAndLoadCountries(Country.builder().id(detail.getCountryId()).build(), matchingCountries);
             }
 
-            // Add countries matches by Standard Name
-            Country searchRequestByStandardName = Country.builder()
-                    .standardName(detail.getStandardName())
-                    .build();
-            countryDao.getCountry(searchRequestByStandardName).stream().filter(Objects::nonNull)
-                    .filter(country -> !matchingCountries.containsKey(country.getId()))
-                    .forEach(country -> matchingCountries.put(country.getId(), country));
+            // if Action is DELETE than do not need to check further for duplicate standard name and identifier
+            if (!GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+                // Add countries matches by Standard Name
+                fetchAndLoadCountries(Country.builderByName(detail.getStandardName()).build(), matchingCountries);
 
-
-            if(detail.getIdentifiers() != null) {
-                for (GeographyIdentifier identifier: detail.getGeographyIdentifier()) {
-                    Country searchRequestByIdentifier =  Country.builder()
-                            .identifiers(Collections.singletonList(identifier))
-                            .build();
-                    countryDao.getCountry(searchRequestByIdentifier).stream().filter(Objects::nonNull)
-                            .filter(country -> !matchingCountries.containsKey(country.getId()))
-                            .forEach(country -> matchingCountries.put(country.getId(), country));
-
+                if (detail.getIdentifiers() != null) {
+                    for (GeographyIdentifier identifier : detail.getGeographyIdentifier()) {
+                        fetchAndLoadCountries(Country.builderByIdentifier(identifier).build(), matchingCountries);
+                    }
                 }
             }
-
         } catch (IOException e) {
             log.error("Error while fetching matching countries", e);
         }
 
         return matchingCountries.values().stream().collect(Collectors.toList());
+    }
+
+    private void fetchAndLoadCountries(Country searchRequest, final Map<Integer, Country> matchingCountries) throws IOException {
+        Objects.requireNonNull(searchRequest);
+        Objects.requireNonNull(matchingCountries);
+        List<Country> searchResults = countryDao.getCountry(searchRequest);
+        if(searchResults != null && !searchResults.isEmpty()) {
+            searchResults.stream()
+                    .filter(Objects::nonNull)
+                    .forEach(country -> matchingCountries.put(country.getId(), country));
+        }
     }
 
     @Override

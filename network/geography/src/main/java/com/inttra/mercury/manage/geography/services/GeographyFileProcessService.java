@@ -397,7 +397,10 @@ public class GeographyFileProcessService {
         if(!Strings.isNullOrEmpty(value)) {
             String[] functionCodes = value.split("\\|");
             for (String functionCode : functionCodes) {
-                results.add(FunctionCode.fromFunctionCode(functionCode));
+                FunctionCode validFunctionCode = FunctionCode.fromFunctionCode(functionCode);
+                if (validFunctionCode != null) {
+                    results.add(validFunctionCode);
+                }
             }
         }
         return results;
