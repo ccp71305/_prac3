@@ -177,8 +177,6 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(null);
-
         boolean result  = importValidator.validate(countryDetail);
 
         assertEquals(false, result);
@@ -222,7 +220,6 @@ public class ImportValidatorTest {
                 .aka(null)
                 .build();
 
-        when(countryDao.getCountryById(countryDetail.getCountryId())).thenReturn(country);
 
         boolean result  = importValidator.validate(countryDetail);
 
@@ -479,7 +476,6 @@ public class ImportValidatorTest {
                 .countryReference(subdivisionDetail.getCountryId())
                 .build();
 
-        when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         when(subdivisionDao.getSubdivision(searchRequest)).thenReturn(new ArrayList<>());
 
         boolean result  = importValidator.validate(subdivisionDetail);
@@ -512,7 +508,6 @@ public class ImportValidatorTest {
                 .standardName(subdivisionDetail.getStandardName())
                 .countryReference(subdivisionDetail.getCountryId())
                 .build();
-        when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
 
         boolean result  = importValidator.validate(subdivisionDetail);
 
@@ -545,7 +540,6 @@ public class ImportValidatorTest {
                 .countryReference(subdivisionDetail.getCountryId())
                 .build();
 
-        when(subdivisionDao.getSubdivisionById(subdivisionDetail.getSubdivisionId())).thenReturn(null);
         boolean result  = importValidator.validate(subdivisionDetail);
 
         assertEquals(result, false);
@@ -674,7 +668,6 @@ public class ImportValidatorTest {
                                                    .type(LocationIdentifierType.ISO3166Alpha3).value("USA").build()))
                 .aka(Arrays.asList()).build();
 
-        when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(any(Location.class))).thenReturn(Arrays.asList(new Location[]{location}));
 
         boolean result  = importValidator.validate(locationDetail);
@@ -746,7 +739,6 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(any(Location.class))).thenReturn(new ArrayList<>());
 
         boolean result  = importValidator.validate(locationDetail);
@@ -775,7 +767,6 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         when(locationDao.getLocation(any(Location.class))).thenReturn(new ArrayList<>());
 
         boolean result  = importValidator.validate(locationDetail);
@@ -806,7 +797,6 @@ public class ImportValidatorTest {
                 .importStatus(GeographyImportStatus.PENDING_APPROVAL)
                 .build();
 
-        when(locationDao.getLocationById(locationDetail.getLocationId())).thenReturn(null);
         boolean result  = importValidator.validate(locationDetail);
 
         assertEquals(result, false);
