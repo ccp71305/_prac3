@@ -5,7 +5,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Joiner;
 import com.google.common.base.Strings;
-import com.google.common.net.InternetDomainName;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
@@ -32,17 +31,10 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
-import com.inttra.mercury.util.ResourceHelper;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.velocity.VelocityContext;
-import org.apache.velocity.app.VelocityEngine;
-import org.opensaml.ws.transport.http.HTTPOutTransport;
-import org.opensaml.ws.transport.http.HTTPTransportUtils;
-import org.opensaml.ws.transport.http.HttpServletResponseAdapter;
-import org.springframework.security.saml.util.VelocityFactory;
 
 import javax.annotation.security.RolesAllowed;
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
@@ -63,22 +55,15 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
 import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
-import static com.inttra.mercury.utils.sso.Constants.COOKIE_EXPIRY_IN_SECONDS;
-import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
-import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
-import static com.inttra.mercury.utils.sso.Constants.COOKIE_PATH;
 
 /**
  * {@inheritDoc}
@@ -136,125 +121,50 @@ public class AuthResource {
         this.authServiceConfig = authServiceConfig;
     }
 
-    @POST
-    @Timed
-    @Path("/login")
-    public Response login(@Context HttpServletRequest httpRequest,
-                      @Context HttpServletResponse httpResponse,
-                      AuthRequest authRequest) throws IOException, URISyntaxException {
-        Token token = authenticate(authRequest, null);
-        System.out.println(token);
-        String domain = getDomain(httpRequest);
-
-        List<Cookie> requestCookies = Arrays.stream(Optional.ofNullable(httpRequest.getCookies()).orElse( new Cookie[]{} )).collect(Collectors.toList());
-
-        Cookie tokenCookie = requestCookies.stream().filter(cookie -> "TOKEN".equalsIgnoreCase(cookie.getName())).findFirst().orElse(null);
-        tokenCookie = tokenCookie != null ? updateCookie(tokenCookie, token.getAccessToken(), domain) : getTokenCookie(token.getAccessToken(), domain);
-
-        String url = "http://develop.inttra.e2open.com:8080/auth/login";
-
-        httpResponse.addCookie(tokenCookie);
-        httpResponse.addHeader("Authorization", token.getAccessToken());
-        return Response.status(Response.Status.FOUND).location(new URI(url)).build();
-    }
-
     @GET
     @Timed
     @Path("/login")
-    public Response login(@QueryParam("authorization") String access_token,
-                      @QueryParam("syncdomain") boolean syncDomain,
+    public Response login(@NotNull @QueryParam("authorization") String access_token,
+                          @QueryParam("syncdomain") Boolean syncDomain,
+                          @QueryParam("redirectUrl") String encodedRedirectUrl,
                           @Context HttpServletRequest httpRequest,
                           @Context HttpServletResponse httpResponse) throws IOException, URISyntaxException {
+
+        // Validate auth token
         Token token = tokenService.validateToken(access_token);
-        System.out.println(token);
-        String domain = getDomain(httpRequest);
-        List<Cookie> requestCookies = Arrays.stream(Optional.ofNullable(httpRequest.getCookies()).orElse( new Cookie[]{} )).collect(Collectors.toList());
-        Cookie tokenCookie = requestCookies.stream().filter(cookie -> "TOKEN".equalsIgnoreCase(cookie.getName())).findFirst().orElse(null);
-        tokenCookie = tokenCookie != null ? updateCookie(tokenCookie, token.getAccessToken(), domain) : getTokenCookie(token.getAccessToken(), domain);
-        httpResponse.addCookie(tokenCookie);
 
+        // Evaluate domains
+        String primaryDomain = AuthHelper.getDomain(httpRequest);
+        String secondaryDomain = AuthHelper.getOtherDomain(primaryDomain);
+
+        // Add cookies
+        httpResponse.addCookie(AuthHelper.buildTokenCookie(token.getAccessToken(), primaryDomain));
+        httpResponse.addCookie(AuthHelper.buildScopeCookie(token.getScope(), primaryDomain));
+
+        if(token.getPrincipal() != null && token.getPrincipal() instanceof User) {
+            User user = (User) token.getPrincipal();
+            httpResponse.addCookie(AuthHelper.buildLanguagePreferenceCookie(user.getPreferredLanguage(), primaryDomain));
+        }
+
+        /**
+         * Build redirect URL
+         *  If SyncDomain is not provided / true -> redirect to second domain
+         *  if SyncDomain is set to false -> redirect to external url. (after validation)
+         */
         String redirectURL = "";
-        if(syncDomain) {
-            String redirectHost = domain.equalsIgnoreCase(".inttra.com") ? "inttra.e2open.com" : "inttra.com";
-            redirectURL =  String.format("http://develop.%s:8080/auth/login?syncdomain=false&authorization=%s", redirectHost, token.getAccessToken()) ;
-
+        if(syncDomain == null || syncDomain.booleanValue()) {
+            redirectURL =  String.format(httpRequest.getRequestURL().toString().replace(primaryDomain, secondaryDomain) + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(), Strings.nullToEmpty(encodedRedirectUrl));
+            log.info("redirected to second domain- " + redirectURL);
         }
         else {
-            redirectURL = "http://develop.inttra.com:8080/auth/principal";
+            redirectURL = AuthHelper.validateAndGetRedirectUrl(encodedRedirectUrl, ACCEPTED_DOMAINS);
+            if(Strings.isNullOrEmpty(redirectURL)) {
+                redirectURL = authServiceConfig.getEnvironmentConfig().getShipmentPortalURL(); // default to shipment portal
+            }
         }
-        httpResponse.addHeader("Authorization", token.getAccessToken());
+
         return Response.status(Response.Status.FOUND).location(new URI(redirectURL)).build();
     }
-
-
-
-    private String getDomain(HttpServletRequest httpServletRequest) {
-        try {
-            return "." + InternetDomainName.from(new URI(httpServletRequest.getRequestURL().toString()).getHost()).topPrivateDomain() ;
-        } catch (URISyntaxException e) {
-            throw new RuntimeException(e.getMessage());
-        }
-    }
-
-    private Cookie updateCookie(Cookie cookie, String value, String domain) {
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        cookie.setDomain(domain);
-        cookie.setPath(COOKIE_PATH);
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        cookie.setHttpOnly(true);
-        cookie.setVersion(0);
-        cookie.setValue(value);
-        return cookie;
-    }
-
-    private Cookie getTokenCookie(String tokenString, String domain) {
-        Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, tokenString);
-        cookie.setDomain(domain);
-        cookie.setPath(COOKIE_PATH);
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        cookie.setHttpOnly(true);
-        cookie.setVersion(0);
-        return cookie;
-    }
-
-    private void redirect(String redirectUrl, HttpServletResponse response) {
-        try {
-            // redirect to destination page.
-            VelocityEngine velocityEngine = VelocityFactory.getEngine();
-            VelocityContext context = new VelocityContext();
-            context.put("redirecturl", redirectUrl);
-
-            HTTPOutTransport outTransport = new HttpServletResponseAdapter(response, false);
-            HTTPTransportUtils.addNoCacheHeaders(outTransport);
-            HTTPTransportUtils.setUTF8Encoding(outTransport);
-            HTTPTransportUtils.setContentType(outTransport, "text/html");
-            Writer writer = new OutputStreamWriter(outTransport.getOutgoingStream(), StandardCharsets.UTF_8.toString());
-            velocityEngine.mergeTemplate("/sso/saml/templates/redirect.vm", StandardCharsets.UTF_8.toString(), context,writer);
-            writer.flush();
-
-        } catch (Exception ex) {
-            throw new RuntimeException("Exception while redirection to destination url: ", ex);
-        }
-    }
-
-    private Cookie getScopeCookie(String scope, String domain) {
-        Cookie cookie = new Cookie(COOKIE_NAME_SCOPE, " " + scope + " ");  // Adding leading and trailing space due to double quotes.
-        cookie.setDomain(domain);
-        cookie.setPath(COOKIE_PATH);
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        cookie.setVersion(0);
-        return cookie;
-    }
-
-    @GET
-    @Timed
-    @Path("/loginform")
-    @Produces({MediaType.TEXT_HTML})
-    public Response loginForm() throws IOException {
-       String htmlContent =  ResourceHelper.getResourceAsString("index.ftl");
-       return Response.status(Response.Status.ACCEPTED).entity((htmlContent)).build();
-    }
-
 
     @GET
     @Timed

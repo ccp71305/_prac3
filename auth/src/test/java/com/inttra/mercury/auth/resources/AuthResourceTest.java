@@ -63,13 +63,19 @@ import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.client.ClientBuilder;
+import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashSet;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.junit.Assert.assertEquals;
@@ -77,6 +83,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -544,6 +551,70 @@ public class AuthResourceTest {
         Assert.assertEquals(1000, switchContextToken.getSwitchCompanyId().intValue());
         Assert.assertEquals("devsuperadmin2@inttra.com", switchContextToken.getSwitchLoginName());
         Assert.assertEquals("AdminUserSwitch", switchContextToken.getContextSwitchType());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testLoginEx1() throws IOException, URISyntaxException {
+        String authToken = UUID.randomUUID().toString();
+        authenticationResource.login(authToken, null, null, null, null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testLoginEx2() throws IOException, URISyntaxException {
+        Token authToken = getValidToken();
+        HttpServletRequest httpServletRequest =  mock(HttpServletRequest.class);
+        when(httpServletRequest.getRequestURL()).thenReturn(new StringBuffer("https://api.inttra.com/auth/login"));
+
+        HttpServletResponse httpServletResponse = mock(HttpServletResponse.class);
+        authenticationResource.login(authToken.getAccessToken(), false, new String(Base64.getUrlEncoder().encode("https://www.google.com".getBytes())), httpServletRequest, httpServletResponse);
+    }
+
+    @Test
+    public void testLoginInttraToE2open() throws IOException, URISyntaxException {
+        Token authToken = getValidToken();
+        HttpServletRequest httpServletRequest =  mock(HttpServletRequest.class);
+        when(httpServletRequest.getRequestURL()).thenReturn(new StringBuffer("https://api.inttra.com/auth/login"));
+
+        HttpServletResponse httpServletResponse = mock(HttpServletResponse.class);
+        Response response = authenticationResource.login(authToken.getAccessToken(), null, null, httpServletRequest, httpServletResponse);
+        verify(httpServletResponse, times(3)).addCookie(any(Cookie.class));
+        Assert.assertNotNull(response);
+        Assert.assertNotNull(response.getLocation());
+        String expectedURL = String.format("https://api.inttra.e2open.com/auth/login?syncdomain=false&authorization=%s&redirectUrl=%s", authToken.getAccessToken(), "");
+        Assert.assertEquals(expectedURL, response.getLocation().toString());
+    }
+
+    @Test
+    public void testLoginE2openToInttra() throws IOException, URISyntaxException {
+        Token authToken = getValidToken();
+        HttpServletRequest httpServletRequest =  mock(HttpServletRequest.class);
+        when(httpServletRequest.getRequestURL()).thenReturn(new StringBuffer("https://api.inttra.e2open.com/auth/login"));
+
+        HttpServletResponse httpServletResponse = mock(HttpServletResponse.class);
+        Response response = authenticationResource.login(authToken.getAccessToken(), null, null, httpServletRequest, httpServletResponse);
+        verify(httpServletResponse, times(3)).addCookie(any(Cookie.class));
+        Assert.assertNotNull(response);
+        Assert.assertNotNull(response.getLocation());
+        String expectedURL = String.format("https://api.inttra.com/auth/login?syncdomain=false&authorization=%s&redirectUrl=%s", authToken.getAccessToken(), "");
+        Assert.assertEquals(expectedURL, response.getLocation().toString());
+    }
+
+    @Test
+    public void testLoginToApp() throws IOException, URISyntaxException {
+        Token authToken = getValidToken();
+        HttpServletRequest httpServletRequest =  mock(HttpServletRequest.class);
+        when(httpServletRequest.getRequestURL()).thenReturn(new StringBuffer("https://api.inttra.e2open.com/auth/login"));
+
+        HttpServletResponse httpServletResponse = mock(HttpServletResponse.class);
+        Response response = authenticationResource.login(authToken.getAccessToken(), false, new String(Base64.getUrlEncoder().encode("https://ship.inttra.com".getBytes())), httpServletRequest, httpServletResponse);
+        verify(httpServletResponse, times(3)).addCookie(any(Cookie.class));
+        Assert.assertNotNull(response);
+        Assert.assertNotNull(response.getLocation());
+        Assert.assertTrue(response.getLocation().toString().contains("https://ship.inttra.com"));
+    }
+
+    private Token getValidToken() {
+        return authenticationResource.authenticate(AuthRequest.builder().username("devtest@inttra.com").password("Password-1").grantType("password").build(), null);
     }
 
 

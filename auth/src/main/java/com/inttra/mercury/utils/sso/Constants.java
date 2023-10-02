@@ -6,4 +6,5 @@ public class Constants {
     public static final String COOKIE_PATH = "/";
     public static final String COOKIE_NAME_TOKEN = "TOKEN";
     public static final String COOKIE_NAME_SCOPE = "SCOPE";
+    public static final String COOKIE_NAME_LANG_PREF = "locale_pref";
 }
