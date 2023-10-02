@@ -164,7 +164,6 @@ public class AuthenticationFilter implements ContainerRequestFilter {
         return Arrays.asList(
                 "/auth",
                 "/auth/login",
-                "/auth/loginform",
                 "/auth/validate",
                 "/auth/token",
                 "/auth/users/activate",
