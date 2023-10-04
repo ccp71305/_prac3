@@ -654,7 +654,7 @@ public class OutboundServiceImpl implements OutboundService {
                             //other parties are not supplemented
                             //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
                             //assumption for ITV is that all customer versions will have the required MR or MN parties.
-                            if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
+                            if (copyOfContract.getBookingStateValue().isCarrierStatus() && isWatermillSubscription(subscription)) {
 
                                 List<TransactionParty> notificationParties = new ArrayList<>();
 
@@ -1628,6 +1628,12 @@ public class OutboundServiceImpl implements OutboundService {
             subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL
                     && subscription.getActions().stream().anyMatch(ediAct -> ediAct.getActionType()==ActionType.APERAK_EDI));
         }
+    }
+
+    private boolean isWatermillSubscription(Subscription subscription) {
+
+        return subscription != null && subscription.getActions().stream().
+                anyMatch(action->action.getActionType()==ActionType.SQS && action.getRefId().contains("watermill"));
     }
 
 }
