@@ -654,6 +654,9 @@ public class OutboundServiceImpl implements OutboundService {
                             //other parties are not supplemented
                             //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
                             //assumption for ITV is that all customer versions will have the required MR or MN parties.
+                            if(metaData.getNotificationParties() != null){
+                                metaData.getNotificationParties().clear();
+                            }
                             if (copyOfContract.getBookingStateValue().isCarrierStatus() && isWatermillSubscription(subscription)) {
 
                                 List<TransactionParty> notificationParties = new ArrayList<>();
