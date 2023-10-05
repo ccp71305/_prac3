@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -63,7 +64,7 @@ public class NetworkParticipantResourceTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class, GLVParticipantMapper.class,
-                    NetworkParticipantEntitlementsMapper.class, NetworkParticipantEntitlementsReadOnlyMapper.class),
+                    NetworkParticipantEntitlementsMapper.class, NetworkParticipantEntitlementsReadOnlyMapper.class, IntegrationProfileMapper.class),
             Collections.emptyList(),
             ServiceName.NETWORK_PARTICIPANT
     );
