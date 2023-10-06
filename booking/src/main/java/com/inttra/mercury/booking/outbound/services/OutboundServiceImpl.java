@@ -178,6 +178,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors) {
+        //creates metadata if null - as in the case of api booking
         final MetaData metaData = (inMetaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
 
         executorService.submit(() -> {
@@ -185,7 +186,8 @@ public class OutboundServiceImpl implements OutboundService {
                 log.debug("Outbound executor: {}", executorService);
                 process(booking, metaData, errors);
             } catch (Exception ex) {
-                log.error(ex.getMessage(), ex);
+                log.error("Exception while processing booking with workflowId {}.Message {}"
+                        ,Booking.getWorkflowId(metaData),ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
