@@ -7,7 +7,9 @@ import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
 import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
 import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.geography.services.LocationService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.InttraAddress;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -26,17 +28,13 @@ import org.mockito.Mock;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * Test for Company Resource
@@ -70,13 +68,15 @@ public class CompanyResourceTest {
     private static InttraCompanyDao inttraCompanyDao;
 
     private static GeographyService geographyService;
+    private static LocationService locationService;
 
     @BeforeClass
     public static void before() {
         networkParticipantDao = mock(NetworkParticipantDao.class);
         inttraCompanyDao = mock(InttraCompanyDao.class);
         geographyService = mock(GeographyService.class);
-        mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao, geographyService);
+        locationService = mock(LocationService.class);
+        mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao, geographyService, locationService);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
 
@@ -169,7 +169,7 @@ public class CompanyResourceTest {
     }
 
     @Test
-    public void updateCompanyAddress() {
+    public void updateCompanyAddress() throws IOException {
         Address address = Address.builder()
                 .id(8200)
                 .type(Address.AddressType.Primary)
@@ -178,7 +178,7 @@ public class CompanyResourceTest {
                 .subdivision("New Jersey")
                 .country("USA")
                 .postalCode("NJ 070543")
-                .geoLocationId("USPPY")
+                .geoLocationId("100")
                 .build();
         List<Address> addressList = new ArrayList<>();
         addressList.add(address);
@@ -186,6 +186,7 @@ public class CompanyResourceTest {
                 .address(addressList).build();
         InttraAddress inttraAddress = inttraCompanyService.convertMercuryAddressToInttraAddress(address, networkParticipant.getInttraCompanyId());
         inttraAddress.setGeoArea(12345999);
+        when(locationService.getLocationById(100)).thenReturn(Location.builder().build());
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
         when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
@@ -204,6 +205,7 @@ public class CompanyResourceTest {
         verify(inttraCompanyDao, times(1)).getExistingPostalCode(inttraAddress);
         verify(inttraCompanyDao, times(1)).createPostalCode(inttraAddress);
         verify(inttraCompanyDao, times(1)).updateCompanyAddress(inttraAddress);
+        verify(locationService, times(1)).getLocationById(100);
         // verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 
