@@ -51,11 +51,4 @@ public class DGSResource {
         }
         return dgsDetails;
     }
-
-    @PUT
-    @Path("/imdg/active")
-    public String getDGSDetails(@NotNull @QueryParam("imdg") String imdg,@NotNull @QueryParam("active") String active) {
-        int rowsUpdated = dgsService.updateActiveStatus(imdg, String active);
-        return String.valueOf(rowsUpdated)+" rows updated.";
-    }
 }
