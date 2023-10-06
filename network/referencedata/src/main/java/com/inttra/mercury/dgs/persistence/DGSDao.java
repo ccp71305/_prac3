@@ -33,11 +33,8 @@ public class DGSDao {
         }
     }
 
-    public int updateStatus(String imdg, String status){
-        return dgsMapper.updateActiveStatus(imdg,status);
+    public int updateStatus(imdg, status){
+        return dgsMapper.updateActiveStatus(imdg,active);
     }
 
-    public int getStatusCount(String status) {
-        return dgsMapper.getStatusCount(status);
-    }
 }

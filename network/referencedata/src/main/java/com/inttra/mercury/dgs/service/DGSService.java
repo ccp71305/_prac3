@@ -1,8 +1,11 @@
 package com.inttra.mercury.dgs.service;
 
-import com.google.inject.Inject;
 import com.inttra.mercury.dgs.model.DGSDetails;
+import com.inttra.mercury.dgs.model.DGSLookUps;
 import com.inttra.mercury.dgs.persistence.DGSDao;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.packagetype.persistence.PackageTypeDao;
 
 import java.util.List;
 
@@ -23,9 +26,5 @@ public class DGSService {
 
     public int updateActiveStatus(String imdg, String status) {
         return  dgsDao.updateStatus(imdg, status);
-    }
-
-    public int getStatusCount(String status) {
-        return  dgsDao.getStatusCount(status);
     }
 }
