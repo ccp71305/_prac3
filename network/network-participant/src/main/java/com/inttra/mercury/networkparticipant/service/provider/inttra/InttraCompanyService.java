@@ -61,14 +61,15 @@ public class InttraCompanyService {
             log.info("Approve company completed: response: " + JsonSupport.toJson(approveResult));
 
             if(approveResult == null || !COMPANY_APPROVED_RESPONSE.equalsIgnoreCase(approveResult.getResponseMessage())) {
-                throw new RuntimeException("Company Creation failed in legacy with response: " + JsonSupport.toJson(approveResult));
+                String errorMessage = approveResult!= null ? errorMessage = approveResult.getResponseMessage():"";
+                throw new RuntimeException("Company Creation failed in legacy with response: "+errorMessage);
             }
             log.info(String.format("Time taken to create company %s in legacy is %s ms", companyCreationRequest.getInttraCompanyId(), System.currentTimeMillis() - startTime));
 
         }
         catch (Exception ex) {
             log.error(String.format("Error during Company creation (in legacy). CompanyName: %s, CompanyId: %s", companyCreationRequest.getCompanyName(), companyCreationRequest.getInttraCompanyId()), ex);
-            throw new RuntimeException(ex);
+            throw ex;
         }
     }
 
@@ -174,8 +175,8 @@ public class InttraCompanyService {
     public void updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal) {
 
         inttraCompanyDao.updateCompanyName(networkParticipant.getInttraCompanyId(),
-                                           inttraPrincipal.getLegacyId(),
-                                           networkParticipant.getName());
+                inttraPrincipal.getLegacyId(),
+                networkParticipant.getName());
     }
 
     public void updateCompanyAddress(Address address, Integer inttraCompanyId) {
