@@ -29,10 +29,16 @@ public class CompanyService {
         return client.get(serviceDefinition.getUri() + GENERATE_INTTRACOMPANY_ID_SERVICE_PATH, null, Long.class).orElse(null);
     }
 
-    public void createCompany(CompanyCreationRequest companyCreationRequest) {
+    public void createCompany(CompanyCreationRequest companyCreationRequest ) {
         Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
-        if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode()) {
-            throw new RuntimeException("Error while creating company");
+            if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode()) {
+                String exceptionMessage = "Error while creating company with ";
+                String[] DetailedError = response.readEntity(String.class).replace("{","")
+                                                    .replace("}","")
+                                                    .replace("\"","")
+                                                    .replace("\\","")
+                                                    .split(",");
+                throw new RuntimeException(exceptionMessage+DetailedError[2]);
+           }
         }
     }
-}
