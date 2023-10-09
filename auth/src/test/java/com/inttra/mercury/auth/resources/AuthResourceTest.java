@@ -585,6 +585,21 @@ public class AuthResourceTest {
     }
 
     @Test
+    public void testLoginInttraToE2open_protocolUpdate() throws IOException, URISyntaxException {
+        Token authToken = getValidToken();
+        HttpServletRequest httpServletRequest =  mock(HttpServletRequest.class);
+        when(httpServletRequest.getRequestURL()).thenReturn(new StringBuffer("http://api.inttra.com/auth/login"));
+
+        HttpServletResponse httpServletResponse = mock(HttpServletResponse.class);
+        Response response = authenticationResource.login(authToken.getAccessToken(), null, null, httpServletRequest, httpServletResponse);
+        verify(httpServletResponse, times(3)).addCookie(any(Cookie.class));
+        Assert.assertNotNull(response);
+        Assert.assertNotNull(response.getLocation());
+        String expectedURL = String.format("https://api.inttra.e2open.com/auth/login?syncdomain=false&authorization=%s&redirectUrl=%s", authToken.getAccessToken(), "");
+        Assert.assertEquals(expectedURL, response.getLocation().toString());
+    }
+
+    @Test
     public void testLoginE2openToInttra() throws IOException, URISyntaxException {
         Token authToken = getValidToken();
         HttpServletRequest httpServletRequest =  mock(HttpServletRequest.class);

@@ -64,6 +64,8 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
 import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
+import static com.inttra.mercury.utils.misc.Constants.PROTOCOL_HTTP;
+import static com.inttra.mercury.utils.misc.Constants.PROTOCOL_HTTPS;
 
 /**
  * {@inheritDoc}
@@ -153,7 +155,9 @@ public class AuthResource {
          */
         String redirectURL = "";
         if(syncDomain == null || syncDomain.booleanValue()) {
-            redirectURL =  String.format(httpRequest.getRequestURL().toString().replace(primaryDomain, secondaryDomain) + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(), Strings.nullToEmpty(encodedRedirectUrl));
+            redirectURL =  String.format(httpRequest.getRequestURL().toString().toLowerCase()
+                    .replace(primaryDomain, secondaryDomain)
+                    .replace(PROTOCOL_HTTP, PROTOCOL_HTTPS) + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(), Strings.nullToEmpty(encodedRedirectUrl));
             log.info("redirected to second domain- " + redirectURL);
         }
         else {
