@@ -5,7 +5,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
-import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
@@ -29,6 +28,7 @@ import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.NotEmpty;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -405,42 +405,22 @@ public class NetworkParticipantService {
     }
 
     public List<Entitlement> getEntitlementsByEdiId(String ediId) {
-        validateEDIID(ediId);
+        validateByIntegrationProfileAttribute("ediId", ediId);
         return entitlementsDao.getAllEntitlements();
-    }
-    private void validateEDIID(String ediId){
-        if(Strings.isNullOrEmpty(ediId)){
-            throw new IllegalArgumentException("ediId should not be null");
-        }
-        IntegrationProfile request = IntegrationProfile.builder()
-                .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
-                        .code("ediId")
-                        .value(ediId).build()))
-                .build();
-        List<IntegrationProfile> result = integrationProfileService.getIntegrationProfile(request);
-
-        if(result == null || result.isEmpty()){
-            throw new IllegalArgumentException("Invalid ediId");
-        }
     }
 
     public List<Entitlement> getEntitlementsByFtpId(String mftId) {
-        validateFTPID(mftId);
+        validateByIntegrationProfileAttribute("mftId", mftId);
         return entitlementsDao.getFtpEntitlements();
     }
-    private void validateFTPID(String mftId){
-        if(Strings.isNullOrEmpty(mftId)){
-            throw new IllegalArgumentException("mftId should not be null");
-        }
-        IntegrationProfile request = IntegrationProfile.builder()
-                .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
-                        .code("mftId")
-                        .value(mftId).build()))
-                .build();
-        List<IntegrationProfile> result = integrationProfileService.getIntegrationProfile(request);
 
+    private void validateByIntegrationProfileAttribute(@NotEmpty String attributeCode, String attributeValue) {
+        if(Strings.isNullOrEmpty(attributeValue)){
+            throw new IllegalArgumentException(String.format("%s should not be empty", attributeCode));
+        }
+        List<IntegrationProfile> result = integrationProfileService.getIntegrationProfile(IntegrationProfile.buildWithAttribute(attributeCode, attributeValue).build());
         if(result == null || result.isEmpty()){
-            throw new IllegalArgumentException("Invalid mftId");
+            throw new IllegalArgumentException(String.format("Invalid %s", attributeCode));
         }
     }
 
