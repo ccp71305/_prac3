@@ -31,6 +31,7 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.security.RolesAllowed;
@@ -54,11 +55,14 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
 import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
 
 /**
@@ -115,6 +119,51 @@ public class AuthResource {
         this.idpService = idpService;
         this.spService = spService;
         this.authServiceConfig = authServiceConfig;
+    }
+
+    @GET
+    @Timed
+    @Path("/login")
+    public Response login(@NotNull @QueryParam("authorization") String access_token,
+                          @QueryParam("syncdomain") Boolean syncDomain,
+                          @QueryParam("redirectUrl") String encodedRedirectUrl,
+                          @Context HttpServletRequest httpRequest,
+                          @Context HttpServletResponse httpResponse) throws IOException, URISyntaxException {
+
+        // Validate auth token
+        Token token = tokenService.validateToken(access_token);
+
+        // Evaluate domains
+        String primaryDomain = AuthHelper.getDomain(httpRequest);
+        String secondaryDomain = AuthHelper.getOtherDomain(primaryDomain);
+
+        // Add cookies
+        httpResponse.addCookie(AuthHelper.buildTokenCookie(token.getAccessToken(), primaryDomain));
+        httpResponse.addCookie(AuthHelper.buildScopeCookie(token.getScope(), primaryDomain));
+
+        if(token.getPrincipal() != null && token.getPrincipal() instanceof User) {
+            User user = (User) token.getPrincipal();
+            httpResponse.addCookie(AuthHelper.buildLanguagePreferenceCookie(user.getPreferredLanguage(), primaryDomain));
+        }
+
+        /**
+         * Build redirect URL
+         *  If SyncDomain is not provided / true -> redirect to second domain
+         *  if SyncDomain is set to false -> redirect to external url. (after validation)
+         */
+        String redirectURL = "";
+        if(syncDomain == null || syncDomain.booleanValue()) {
+            redirectURL =  String.format(httpRequest.getRequestURL().toString().replace(primaryDomain, secondaryDomain) + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(), Strings.nullToEmpty(encodedRedirectUrl));
+            log.info("redirected to second domain- " + redirectURL);
+        }
+        else {
+            redirectURL = AuthHelper.validateAndGetRedirectUrl(encodedRedirectUrl, ACCEPTED_DOMAINS);
+            if(Strings.isNullOrEmpty(redirectURL)) {
+                redirectURL = authServiceConfig.getEnvironmentConfig().getShipmentPortalURL(); // default to shipment portal
+            }
+        }
+
+        return Response.status(Response.Status.FOUND).location(new URI(redirectURL)).build();
     }
 
     @GET
