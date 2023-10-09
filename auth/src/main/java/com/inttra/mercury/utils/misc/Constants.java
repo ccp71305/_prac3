@@ -8,4 +8,6 @@ public class Constants {
     public static final String NETWORK_ROLE_TYPE = "new";
     public static final String LEGACY_ROLE_TYPE = "legacy";
     public static final List<String> ACCEPTED_DOMAINS = Arrays.asList(".inttra.com", ".inttra.e2open.com");
+    public static final String PROTOCOL_HTTP = "http://";
+    public static final String PROTOCOL_HTTPS = "https://";
 }
