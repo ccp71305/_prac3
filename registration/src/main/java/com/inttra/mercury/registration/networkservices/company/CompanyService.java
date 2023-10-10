@@ -34,9 +34,8 @@ public class CompanyService {
     public void createCompany(CompanyCreationRequest companyCreationRequest) {
         {
             Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
-            String response1 = response.readEntity(String.class);
-            ExceptionResponse exceptionResponse = JsonSupport.fromJson(response1, ExceptionResponse.class);
-            throw new RuntimeException("error while creating Company with Error Code : " + exceptionResponse.getErrorCode() + " and  Error Message :" + exceptionResponse.getErrorMessages());
+            ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
+            throw new RuntimeException(String.join(",",errorResponse.getErrorMessages()));
         }
     }
 }
