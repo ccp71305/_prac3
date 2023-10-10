@@ -4,6 +4,10 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
+import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -55,6 +59,7 @@ import static org.mockito.Mockito.when;
 public class NetworkParticipantResourceTest {
 
     private static NetworkParticipantResource instance;
+    private static IntegrationProfileResource ipResource;
 
     private static List<Integer> npIds = null;
 
@@ -63,14 +68,23 @@ public class NetworkParticipantResourceTest {
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class, GLVParticipantMapper.class,
-                    NetworkParticipantEntitlementsMapper.class, NetworkParticipantEntitlementsReadOnlyMapper.class),
+                    NetworkParticipantEntitlementsMapper.class, NetworkParticipantEntitlementsReadOnlyMapper.class, IntegrationProfileMapper.class),
             Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT
+            new String[] {ServiceName.NETWORK_PARTICIPANT, ServiceName.INTEGRATION_PROFILE}
     );
 
     @BeforeClass
     public static void before() {
         instance = databaseRule.getInstance(NetworkParticipantResource.class);
+        ipResource = databaseRule.getInstance(IntegrationProfileResource.class);
+        ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200).integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
+                        .code("ediId")
+                        .value("CA2000").build()))
+                .build());
+        ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200).integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
+                        .code("mftId")
+                        .value("ftpId").build()))
+                .build());
         npIds = new ArrayList<>();
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).build());
