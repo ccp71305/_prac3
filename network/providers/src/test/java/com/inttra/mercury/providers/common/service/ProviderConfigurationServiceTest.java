@@ -7,6 +7,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
+import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
@@ -61,9 +62,10 @@ public class ProviderConfigurationServiceTest {
         NetworkParticipantDao networkParticipantDao = databaseRule.getInstance(NetworkParticipantDao.class);
         EntitlementsDao entitlementsDao = databaseRule.getInstance(EntitlementsDao.class);
         GLVParticipantDao glvParticipantDao = mock(GLVParticipantDao.class);
+        IntegrationProfileService integrationProfileService = mock(IntegrationProfileService.class);
         ProviderConfigurationDao providerConfigurationDao = databaseRule.getInstance(ProviderConfigurationDao.class);
 
-        networkParticipantService = new NetworkParticipantReadService(new NetworkParticipantService(networkParticipantDao, entitlementsDao, glvParticipantDao));
+        networkParticipantService = new NetworkParticipantReadService(new NetworkParticipantService(networkParticipantDao, entitlementsDao, glvParticipantDao, integrationProfileService));
         providerConfigurationService = new ProviderConfigurationService(providerConfigurationDao, networkParticipantService);
 
     }

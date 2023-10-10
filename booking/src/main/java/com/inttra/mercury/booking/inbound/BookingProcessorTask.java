@@ -90,7 +90,7 @@ public class BookingProcessorTask {
     public static final String CPD = "confirmBooking";
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
-    private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
+    private static final Charset CHARSET_UTF8 = StandardCharsets.UTF_8;
 	private static final Charset CHARSET_ISO88591 = StandardCharsets.ISO_8859_1;
     private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
 
@@ -185,17 +185,17 @@ public class BookingProcessorTask {
     		Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
     		if (isStructuralError) {
-    			annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_ISO88591);
+    			annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
     			log.info("Annotations" + annotations);
 
     			String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
 				if (canonicalKey == null) {
 					throw new TransformationException("Contivo Map failed with no output JSON", annotations);
 				}
-    			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_ISO88591);
+    			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
     			log.info("ResponseString" + responseString);
     		} else {
-    			responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_ISO88591);
+    			responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
     			log.info("S3WorkspaceService.getContent() for bucketName = {}, filenName = {} is = {}", bucketName, fileName, responseString);
     		}
 
