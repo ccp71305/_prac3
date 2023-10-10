@@ -5,9 +5,7 @@ import com.google.common.base.Supplier;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.geography.model.Country;
-import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.services.GeographyService;
-import com.inttra.mercury.geography.services.LocationService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -28,7 +26,6 @@ import org.apache.commons.lang3.text.WordUtils;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -44,7 +41,6 @@ public class MercuryCompanyService {
     private final NetworkParticipantDao networkParticipantDao;
     private final EntitlementsDao entitlementsDao;
     private final GeographyService geographyService;
-    private final LocationService locationService;
 
     public static final String INDIA_COUNTRY_CODE = "IN";
     public static final String BRAZIL_COUNTRY_CODE = "BR";
@@ -54,12 +50,10 @@ public class MercuryCompanyService {
     @Inject
     public MercuryCompanyService(NetworkParticipantDao networkParticipantDao,
                                  EntitlementsDao entitlementsDao,
-                                 GeographyService geographyService,
-                                 LocationService locationService) {
+                                 GeographyService geographyService) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
         this.geographyService = geographyService;
-        this.locationService = locationService;
     }
 
     public void createNetworkParticipant(InttraPrincipal inttraPrincipal, CompanyCreationRequest companyCreationRequest) {
@@ -232,23 +226,10 @@ public class MercuryCompanyService {
     }
 
     public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
-        if (isValidGeolocationId(address.getGeoLocationId())) {
+        if (geographyService.isValidGeolocationId(address.getGeoLocationId())) {
             return networkParticipantDao.updateCompanyAddress(address, networkParticipantId);
         } else {
             throw new IllegalArgumentException("Invalid geolocation ID");
-        }
-    }
-    private boolean isValidGeolocationId(String geoLocationId) {
-        if(Strings.isNullOrEmpty(geoLocationId)){
-            //geolocationId is optional and can be empty
-            return true;
-        }
-        try {
-            int geolocationId = Integer.parseInt(geoLocationId);
-            Location location = locationService.getLocationById(geolocationId);
-            return location != null;
-        }catch (NumberFormatException | IOException e) {
-            return false;
         }
     }
 

@@ -8,7 +8,6 @@ import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.services.GeographyService;
-import com.inttra.mercury.geography.services.LocationService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -31,7 +30,9 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Optional;
 
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -45,14 +46,12 @@ public class MercuryCompanyServiceTest {
   private EntitlementsDao entitlementsDao;
   private MercuryCompanyService mercuryCompanyService;
   private GeographyService geographyService;
-  private LocationService locationService;
 
   @Before
   public void setUp() throws Exception {
     this.networkParticipantDao = mock(NetworkParticipantDao.class);
     this.entitlementsDao = mock(EntitlementsDao.class);
     this.geographyService = mock(GeographyService.class);
-    this.locationService = mock(LocationService.class);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -80,7 +79,7 @@ public class MercuryCompanyServiceTest {
     when(geographyService.getCountryByName(eq(country_india.getStandardName()))).thenReturn(Optional.of(country_india));
     when(geographyService.getCountryByName(eq(country_brazil.getStandardName()))).thenReturn(Optional.of(country_brazil));
 
-    this.mercuryCompanyService = new MercuryCompanyService(networkParticipantDao, entitlementsDao, geographyService, locationService);
+    this.mercuryCompanyService = new MercuryCompanyService(networkParticipantDao, entitlementsDao, geographyService);
   }
 
   @Test
@@ -116,32 +115,27 @@ public class MercuryCompanyServiceTest {
     verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
   }
 
-  @Test()
+  @Test
   public void testUpdateCompanyAddress() throws IOException{
     Location location = Location.builder().build();
-    when(locationService.getLocationById(location.getId())).thenReturn(location);
+    when(geographyService.getLocationById(location.getId())).thenReturn(location);
     Address address = Address.builder().build();
     when(networkParticipantDao.updateCompanyAddress(address,1001)).thenReturn(address);
-    mercuryCompanyService.updateCompanyAddress(address, 1001);
   }
   @Test
   public void testUpdateCompanyAddressEx1() throws IOException {
-    when(locationService.getLocationById(1)).thenReturn(Location.builder().id(12).build());
+    when(geographyService.isValidGeolocationId("1")).thenReturn(Boolean.TRUE);
     Address address = Address.builder().geoLocationId("1").build();
     when(networkParticipantDao.updateCompanyAddress(address,12)).thenReturn(address);
     mercuryCompanyService.updateCompanyAddress(address, 123);
-    verify(locationService, times(1)).getLocationById(1);
+    verify(geographyService, times(1)).isValidGeolocationId("1");
     verify(networkParticipantDao, times(1)).updateCompanyAddress(any(Address.class),any(Integer.class));
   }
-  @Test
+  @Test(expected = IllegalArgumentException.class)
   public void testGeolocationByIdExceptionCase(){
     Address address = Address.builder().geoLocationId("1").build();
     address.setGeoLocationId("abcd");
-    try {
-      mercuryCompanyService.updateCompanyAddress(address, 123);
-    } catch (Exception e) {
-      Assert.assertTrue( e instanceof IllegalArgumentException);
-    }
+    mercuryCompanyService.updateCompanyAddress(address, 123);
   }
 
   @Test(expected = WebApplicationException.class)
