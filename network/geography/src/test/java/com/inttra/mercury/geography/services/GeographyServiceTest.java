@@ -127,7 +127,7 @@ public class GeographyServiceTest {
 
     @Test
     public void testGetLocationById() throws IOException {
-        Location location = geographyService.getLocationById(100);
+        geographyService.getLocationById(100);
         verify(locationDao, times(1)).getLocationById(100);
     }
     @Test

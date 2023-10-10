@@ -148,11 +148,10 @@ public class GeographyService {
             return true;
         }
         try {
-            int geolocationId = Integer.parseInt(geoLocationId);
-            Location location = getLocationById(geolocationId);
-            return location != null;
+            boolean getlocationbyId = (getLocationById(Integer.parseInt(geoLocationId)) != null);
         }catch (NumberFormatException | IOException e) {
             return false;
         }
+        return true;
     }
 }
