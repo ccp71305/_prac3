@@ -18,8 +18,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class InttraSchedule implements Serializable {
-    private String shortenedScheduleId;
     private String scac;
+    private Integer carrierId;
     private String carrierName;
     private String serviceName;
     private String vesselName;
@@ -35,26 +35,18 @@ public class InttraSchedule implements Serializable {
     private String destinationSubdivision;
     private String destinationCityName;
     private String destinationTerminal;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime originDepartureDate;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime destinationArrivalDate;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime estimatedTerminalCutoff;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime terminalCutoff;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime bkCutoff;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime siCutoff;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime hazBkCutoff;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime vgmCutoff;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime reeferCutoff;
-    private Integer totalDuration; //in days
+    private String originDepartureDate;
+    private String destinationArrivalDate;
+    private String estimatedTerminalCutoff;
+    private String terminalCutoff;
+    private String bkCutoff;
+    private String siCutoff;
+    private String hazBkCutoff;
+    private String vgmCutoff;
+    private String reeferCutoff;
+    private String totalDuration; //in days
     private String scheduleType;
-    private List<InttraLeg> legs;
+
+    /*InttraLegs are removed since Loader dosent populate legs*/
 
 }

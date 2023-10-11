@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.external.elasticsearch;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -25,6 +27,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +47,7 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.TRANSSHIPMENT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.UNSPECIFIED;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
+import static com.inttra.mercury.oceanschedules.util.SharedUtil.OBJECT_MAPPER;
 import static com.inttra.mercury.oceanschedules.util.SharedUtil.getValueFromMap;
 
 /**
@@ -62,12 +66,11 @@ public class ElasticSearchClient implements ExternalClientInterface {
 
     // ES FIELD NAMES
     private static final String ES_TIME = " 00:00:00.0";
-    private static final String LOAD_DEPARTURE_DATE = "LOAD_DEPARTURE_DATE";
-    private static final String DESTINATION_ARRIVAL_DATE = "DESTINATION_ARRIVAL_DATE";
-    private static final String CARRIER_ID = "CARRIER_ID";
-    private static final String LOAD_PORT_UN_CODE = "LOAD_PORT_UN_CODE";
-    private static final String DESTINATION_PORT_UN_CODE = "DESTINATION_PORT_UN_CODE";
-
+    public static final String CARRIER_ID = "carrierId";
+    public static final String ORIGIN_DEPARTURE_DATE_KEYWORD = "originDepartureDate.keyword";
+    public static final String DESTINATION_ARRIVAL_DATE_KEYWORD = "destinationArrivalDate.keyword";
+    public static final String ORIGIN_UNLOC_KEYWORD = "originUnloc.keyword";
+    public static final String DESTINATION_UNLOC_KEYWORD = "destinationUnloc.keyword";
     private final JestClient jestClient;
     private final OceanSchedulesConfig config;
     private final CarrierService carrierService;
@@ -114,9 +117,10 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     private QueryBuilder createCarrierTerm(Stream<String> scacs) {
-        Set<String> carrierIds = scacs.map(scac -> carrierService.getCarrierByScacCode(scac).getCarrierId()).collect(Collectors.toSet());
+        Set<Integer> carrierIds = scacs.map(scac -> Integer.valueOf(carrierService.getCarrierByScacCode(scac).getCarrierId())).collect(Collectors.toSet());
         return QueryBuilders.termsQuery(CARRIER_ID, carrierIds);
     }
+
 
     private QueryBuilder createDateTerm(String startDate, String searchDateType, int weeksOut) {
         String dateType = getDateType(searchDateType);
@@ -132,9 +136,9 @@ public class ElasticSearchClient implements ExternalClientInterface {
 
     private String getDateType(String searchDateType) {
         if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase(searchDateType)) {
-            return LOAD_DEPARTURE_DATE;
+            return ORIGIN_DEPARTURE_DATE_KEYWORD;
         }
-        return DESTINATION_ARRIVAL_DATE;
+        return DESTINATION_ARRIVAL_DATE_KEYWORD;
     }
 
     private String getEndDate(String startDate, int weeksOut) {
@@ -143,11 +147,11 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     private QueryBuilder createLoadPortTerm(Set<String> loadPorts) {
-        return QueryBuilders.termsQuery(LOAD_PORT_UN_CODE, loadPorts);
+        return QueryBuilders.termsQuery(ORIGIN_UNLOC_KEYWORD, loadPorts);
     }
 
     private QueryBuilder createDestinationPortTerm(Set<String> destinationPorts) {
-        return QueryBuilders.termsQuery(DESTINATION_PORT_UN_CODE, destinationPorts);
+        return QueryBuilders.termsQuery(DESTINATION_UNLOC_KEYWORD, destinationPorts);
     }
 
     private List<InttraSchedule> processRequest(QueryBuilder qb) {
@@ -173,33 +177,25 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     private List<InttraSchedule> mapSearchResultsToSchedules(SearchResult response) {
-        List<ElasticSearchSchedule> esSchedules = response.getSourceAsObjectList(ElasticSearchSchedule.class, false);
+        List<String> esResponse = response.getSourceAsStringList();
+        List<InttraSchedule> esSchedules = null;
+
+        esSchedules =  esResponse.parallelStream()
+                .map(esSchedule -> {
+                    try {
+                        InttraSchedule inttraSchedule = OBJECT_MAPPER.readValue(esSchedule, InttraSchedule.class);
+                        return inttraSchedule;
+                    } catch (JsonProcessingException e) {
+                        log.error("Exception in reading ES Response ", e);
+                    }
+                    return null;
+                }).collect(Collectors.toList());
+
         if (esSchedules == null || esSchedules.isEmpty()) {
             return Collections.emptyList();
         }
-        return esSchedules
-                .parallelStream()
-                .map( esSchedule -> {
-                    InttraSchedule inttraSchedule = new InttraSchedule();
+        return esSchedules;
 
-                    CarrierData carrierData = carrierService.getCarrierByCarrierId(esSchedule.getCarrierId());
-                    inttraSchedule.setScac(carrierData.getScacCode());
-                    inttraSchedule.setCarrierName(carrierData.getCarrierName());
-
-                    inttraSchedule.setServiceName(esSchedule.getServiceName());
-                    inttraSchedule.setVesselName(esSchedule.getVesselName());
-                    inttraSchedule.setVoyageNumber(esSchedule.getVoyageNumber());
-                    inttraSchedule.setImoNumber(esSchedule.getLloydsNumber());
-                    inttraSchedule.setOriginUnloc(esSchedule.getLoadUncode());
-                    inttraSchedule.setDestinationUnloc(esSchedule.getDestinationUncode());
-
-                    inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(esSchedule.getLoadDepartureDate(), ES_SCHEDULE_DATE_FORMATTER));
-                    inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(esSchedule.getDestinationArrivalDate(), ES_SCHEDULE_DATE_FORMATTER));
-
-                    setInttraLegs(inttraSchedule, esSchedule.getLegs());
-                    return inttraSchedule;
-                })
-                .collect(Collectors.toList());
     }
 
     private void setInttraLegs(InttraSchedule inttraSchedule, List<ElasticSearchLeg> eslegs) {
