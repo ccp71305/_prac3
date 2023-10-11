@@ -256,8 +256,8 @@ public class NetworkParticipantResource {
     @Path("/{module}/submoduleentitlement")
     @RolesAllowed({"NETWORK_ADMIN"})
     public SubModuleEntitlement addSubModuleEntitlement(@Context SecurityContext securityContext,
-                                                        @NotNull @Valid @PathParam("module") ModuleType moduleType,
-                                                        @NotNull @Valid SubModuleEntitlement subModuleEntitlement) {
+                                        @NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                        @NotNull @Valid SubModuleEntitlement subModuleEntitlement) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         return networkParticipantService.addSubModuleEntitlement(inttraPrincipal, moduleType, subModuleEntitlement);
     }
@@ -294,8 +294,8 @@ public class NetworkParticipantResource {
     @Path("/{module}/submoduleentitlement/{subModuleEntitlementId}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public SubModuleEntitlement getSubModuleEntitlementById(@Context SecurityContext securityContext,
-                                                            @NotNull @Valid @PathParam("module") ModuleType moduleType,
-                                                            @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
+                                                              @NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                                              @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         return networkParticipantService.getSubModuleEntitlementById(subModuleEntitlementId)
                 .orElseThrow(() -> new NotFoundException("No SubModule Entitlement was found"));
@@ -387,7 +387,7 @@ public class NetworkParticipantResource {
     @Path("/glv/{inttraCompanyId}/{status}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void updateGLVParticipant(@Context SecurityContext context,  @PathParam("inttraCompanyId") String inttraCompanyId,
-                                     @PathParam("status") boolean status){
+                                    @PathParam("status") boolean status){
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
             networkParticipantService.updateGLVStatus(inttraCompanyId, status, inttraPrincipal.getId());
