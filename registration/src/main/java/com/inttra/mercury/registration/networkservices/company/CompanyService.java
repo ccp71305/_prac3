@@ -4,7 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.client.ServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.registration.model.ExceptionResponse;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.ws.rs.core.Response;
@@ -30,9 +32,14 @@ public class CompanyService {
     }
 
     public void createCompany(CompanyCreationRequest companyCreationRequest) {
-        Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
-        if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode()) {
-            throw new RuntimeException("Error while creating company");
+        {
+            Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
+            if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode())
+                {
+                    ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
+                    throw new RuntimeException(String.join(",",errorResponse.getErrorMessages()));
+                }
         }
     }
 }
+
