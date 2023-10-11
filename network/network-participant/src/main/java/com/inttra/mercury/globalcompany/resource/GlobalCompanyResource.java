@@ -56,7 +56,7 @@ public class GlobalCompanyResource {
     @GET
     @Timed
     @Path("/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    // Allowed for all LoggedIn users
     public GlobalCompany get(@PathParam("id") int id) {
         Optional<GlobalCompany> globalCompany = globalCompanyService.getById(id);
         return globalCompany.orElseThrow(
