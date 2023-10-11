@@ -34,8 +34,11 @@ public class CompanyService {
     public void createCompany(CompanyCreationRequest companyCreationRequest) {
         {
             Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
-            ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
-            throw new RuntimeException(String.join(",",errorResponse.getErrorMessages()));
+            if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode())
+                {
+                    ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
+                    throw new RuntimeException(String.join(",",errorResponse.getErrorMessages()));
+                }
         }
     }
 }
