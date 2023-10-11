@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
@@ -112,6 +113,29 @@ public class MercuryCompanyServiceTest {
     when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
     mercuryCompanyService.updateCompanyStatus(1001,user,"Active");
     verify(networkParticipantDao, times(1)).upsertNetworkParticipant(networkParticipant);
+  }
+
+  @Test
+  public void testUpdateCompanyAddress() throws IOException{
+    Location location = Location.builder().build();
+    when(geographyService.getLocationById(location.getId())).thenReturn(location);
+    Address address = Address.builder().build();
+    when(networkParticipantDao.updateCompanyAddress(address,1001)).thenReturn(address);
+  }
+  @Test
+  public void testUpdateCompanyAddressEx1() throws IOException {
+    when(geographyService.isValidGeolocationId("1")).thenReturn(Boolean.TRUE);
+    Address address = Address.builder().geoLocationId("1").build();
+    when(networkParticipantDao.updateCompanyAddress(address,12)).thenReturn(address);
+    mercuryCompanyService.updateCompanyAddress(address, 123);
+    verify(geographyService, times(1)).isValidGeolocationId("1");
+    verify(networkParticipantDao, times(1)).updateCompanyAddress(any(Address.class),any(Integer.class));
+  }
+  @Test(expected = IllegalArgumentException.class)
+  public void testGeolocationByIdExceptionCase(){
+    Address address = Address.builder().geoLocationId("1").build();
+    address.setGeoLocationId("abcd");
+    mercuryCompanyService.updateCompanyAddress(address, 123);
   }
 
   @Test(expected = WebApplicationException.class)

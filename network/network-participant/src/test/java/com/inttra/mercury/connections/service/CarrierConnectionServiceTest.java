@@ -31,6 +31,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
@@ -112,7 +113,7 @@ public class CarrierConnectionServiceTest {
     @Before
     public void setUp() throws Exception {
         networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class), mock(IntegrationProfileService.class));
-        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
+        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class), mock(LocationDao.class));
         connectionsAuditTrailService = mock(ConnectionsAuditTrailService.class);
         connRulesService = new ConnectionRulesService(networkParticipantService, geographyService, connectionsAuditTrailService, databaseRule.getInstance(ConnectionRuleDao.class));
         connInttraDao = mock(ConnectionInttraRepository.class);

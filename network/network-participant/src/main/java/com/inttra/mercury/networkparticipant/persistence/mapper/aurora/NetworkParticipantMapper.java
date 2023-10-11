@@ -190,7 +190,7 @@ public interface NetworkParticipantMapper {
     @Update("UPDATE Address SET " +
             "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
             "city = #{city}, subdivision = #{subdivision}, country = #{country}, " +
-            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
+            "geoLocationId = #{geoLocationId}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
             "WHERE Id = #{id}")
     int updateCompanyAddress(Address address);
 
