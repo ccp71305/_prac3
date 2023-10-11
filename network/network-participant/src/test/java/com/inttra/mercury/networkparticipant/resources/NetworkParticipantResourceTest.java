@@ -43,6 +43,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -428,6 +429,18 @@ public class NetworkParticipantResourceTest {
         catch (IllegalArgumentException ex) {
             // this is expected
         }
+    }
+
+    @Test
+    public void getIdentifiersByType() throws Exception {
+        List<Identifier> identifiers = instance.getIdentifiersDetails("scacCode");
+        Identifier identifier = identifiers.get(0);
+        assertNotNull(identifiers);
+        assertTrue(identifiers.size()>0);
+        assertNotNull(identifier);
+        assertNotNull(identifier.getValue());
+        assertNotNull(identifier.getType());
+        assertNotNull(identifier.getParentId());
     }
 
 }

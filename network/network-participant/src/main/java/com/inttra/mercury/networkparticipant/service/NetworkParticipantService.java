@@ -245,17 +245,17 @@ public class NetworkParticipantService {
                 .stream().filter(entitlement ->  moduleType.equals(entitlement.getModule()))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Entitlement must be first added."));
 
-       Optional<SubModuleEntitlement> subModuleEntitlementFromDB = Optional.ofNullable(moduleSpecificEntitlement)
-               .map(Entitlement::getSubModules).stream().flatMap(List::stream)
-               .filter(sme -> sme.getSubModule().equalsIgnoreCase(subModuleEntitlement.getSubModule()))
-               .findFirst();
-       if(subModuleEntitlementFromDB.isEmpty()) {
-           entitlementsDao.insertSubModuleEntitlement(subModuleEntitlement);
-       }
-       else if(!ignoreIfFound) {
-           throw new IllegalArgumentException("SubModule Entitlement is already present.");
-       }
-       return entitlementsDao.getSubModuleEntitlementById(subModuleEntitlement.getId());
+        Optional<SubModuleEntitlement> subModuleEntitlementFromDB = Optional.ofNullable(moduleSpecificEntitlement)
+                .map(Entitlement::getSubModules).stream().flatMap(List::stream)
+                .filter(sme -> sme.getSubModule().equalsIgnoreCase(subModuleEntitlement.getSubModule()))
+                .findFirst();
+        if(subModuleEntitlementFromDB.isEmpty()) {
+            entitlementsDao.insertSubModuleEntitlement(subModuleEntitlement);
+        }
+        else if(!ignoreIfFound) {
+            throw new IllegalArgumentException("SubModule Entitlement is already present.");
+        }
+        return entitlementsDao.getSubModuleEntitlementById(subModuleEntitlement.getId());
     }
 
     public List<SubModuleEntitlement> getSubModuleEntitlements(ModuleType moduleType, ParticipantIdentifier participantIdentifier, boolean fromParent) {
@@ -331,7 +331,7 @@ public class NetworkParticipantService {
         }
 
         if (glvParticipantDao.getGLVParticipant(inttraCompanyId).isPresent()) {
-           throw new RuntimeException("GLVParticipant in already present.");
+            throw new RuntimeException("GLVParticipant in already present.");
         }
 
         glvParticipantDao.addGLVParticipant(GLVParticipantModule.builder()
@@ -510,4 +510,9 @@ public class NetworkParticipantService {
                 });
         return subModuleEntitlments;
     }
+
+    public List<Identifier> getIdentifiersByType(String type) {
+        return networkParticipantDao.getIdentifiersByType(type);
+    }
+
 }

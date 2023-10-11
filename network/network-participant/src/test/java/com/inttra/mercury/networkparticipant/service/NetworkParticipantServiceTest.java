@@ -28,6 +28,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
@@ -41,7 +42,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -210,7 +210,7 @@ public class NetworkParticipantServiceTest {
         verify(integrationProfileService, times(1)).getIntegrationProfile(any());
         verify(entitlementsDao, times(1)).getFtpEntitlements();
     }
-    
+
     @Test
     public void getEntitlementsDistinct() {
         List<Entitlement> entitlementsfromDB = Arrays.asList(Entitlement.builder().module(ModuleType.Booking).build(),
@@ -368,5 +368,30 @@ public class NetworkParticipantServiceTest {
         verifyNoMoreInteractions(networkParticipantDao);
     }
 
+    @Test
+    public void getIdentifierByType() {
+
+        List<Identifier> identifiers = new ArrayList<>();
+
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<>();
+        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.scacCode);
+        networkParticipantIdentifierTypeIdentifier.setValue("CA20");
+        networkParticipantIdentifierTypeIdentifier.setParentId(123);
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();
+        networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.scacCode);
+        networkParticipantIdentifierTypeIdentifier1.setValue("YMLU");
+        networkParticipantIdentifierTypeIdentifier1.setParentId(456);
+
+        identifiers.add(networkParticipantIdentifierTypeIdentifier);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier1);
+
+
+        when(networkParticipantDao.getIdentifiersByType(Mockito.anyString())).thenReturn(identifiers);
+        List<Identifier> resultList = networkParticipantService.getIdentifiersByType("scacCode");
+        Assert.assertNotNull(resultList);
+        Assert.assertFalse(resultList.isEmpty());
+        Assert.assertEquals(resultList.get(0).getValue(), "CA20");
+
+    }
 
 }
