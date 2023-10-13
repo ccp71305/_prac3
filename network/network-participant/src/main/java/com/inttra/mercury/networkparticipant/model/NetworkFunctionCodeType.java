@@ -44,11 +44,6 @@ public enum NetworkFunctionCodeType {
                                                                             OriginalShipper, Supplier, Manufacturer, CustomsBroker,
                                                                             ContractParty, NotifyParty2, AlliancePartner,
                                                                             PreferredPartner);
-//    private static final List<NetworkFunctionCodeType> getNetworkFunctionDisplayValue = Arrays.asList("Shipper", "Forwarder", "Notify Party",
-//                                                       "Consignee", "Requestor", "Agent", UltimateConsignee,
-//                                                       OriginalShipper, Supplier, Manufacturer, CustomsBroker,
-//                                                       ContractParty, "Notify Party2", AlliancePartner,
-//                                                       PreferredPartner);
 
     public static boolean isCarrierFunctionCode(NetworkFunctionCodeType functionCodeType) {
         return CollectionSupport.collectionHas(CARRIER_FUNCTION_CODE_TYPES, functionCodeType);
