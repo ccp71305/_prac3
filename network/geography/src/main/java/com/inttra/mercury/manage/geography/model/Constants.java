@@ -25,7 +25,7 @@ public class Constants {
     public static final String FAILED_REASON_MISSING_STANDARD_NAME = "Missing standard name";
     public static final String FAILED_REASON_INVALID_STANDARD_NAME_LENGTH = "Standard name should be %s character long.";
     public static final String FAILED_REASON_MISSING_IDENTIFIER = "Missing identifier";
-    public static final String FAILED_REASON_INVALID_IDENTIFIER = "Identifier type and value should be seperated with '-' and each identifier seperated with '|'";
+    public static final String FAILED_REASON_INVALID_IDENTIFIER = "Identifier type and value should be separated with '-' and each identifier separated with '|'";
     public static final String FAILED_REASON_MISSING_ISOALPHA2_IDENTIFIER = "Missing ISOAlpha2 identifier";
     public static final String FAILED_REASON_MISSING_ENTITY_ID = "Missing entity id";
     public static final String FAILED_REASON_MISSING_COUNTRY_ID = "Missing country id";
