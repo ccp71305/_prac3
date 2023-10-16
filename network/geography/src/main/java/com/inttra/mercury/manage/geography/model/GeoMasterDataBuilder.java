@@ -17,6 +17,9 @@ import java.util.stream.Collectors;
 public class GeoMasterDataBuilder {
 
     public static Country buildCountry(GeographyStagingDetail detail) {
+        if (GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+            return Country.builder().id((detail.getCountryId() != null) ? detail.getCountryId() : 0).build();
+        }
         List<GeographyIdentifier<CountryIdentifierType>> identifiers = detail.getIdentifiers().stream()
                 .map(stgIdentifier -> stgIdentifier.getCountryIdentifier())
                 .filter(Optional::isPresent)
@@ -39,6 +42,9 @@ public class GeoMasterDataBuilder {
     }
 
     public static Subdivision buildSubdivision(GeographyStagingDetail detail) {
+        if (GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+            return Subdivision.builder().id((detail.getSubdivisionId() != null) ? detail.getSubdivisionId() : 0).build();
+        }
         List<GeographyIdentifier<SubdivisionIdentifierType>> identifiers = detail.getIdentifiers().stream()
                 .map(stgIdentifier -> stgIdentifier.getSubdivisionIdentifier())
                 .filter(Optional::isPresent)
@@ -62,6 +68,9 @@ public class GeoMasterDataBuilder {
     }
 
     public static Location buildLocation(GeographyStagingDetail detail) {
+        if (GeographyActionType.DELETE.equals(detail.getGeographyActionType())) {
+          return Location.builder().id((detail.getLocationId() != null) ? detail.getLocationId() : 0).build();
+        }
         List<GeographyIdentifier<LocationIdentifierType>> identifiers = detail.getIdentifiers().stream()
                 .map(stgIdentifier -> stgIdentifier.getLocationIdentifier(GeographyType.Location, detail.getLocationId()))
                 .filter(Optional::isPresent)

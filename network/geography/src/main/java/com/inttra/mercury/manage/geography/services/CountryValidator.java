@@ -66,7 +66,7 @@ public class CountryValidator extends GeographyValidator {
                 }
                 else {
                     List<Country> otherMatchedCountries = matchingCountries.stream()
-                            .filter(matchingCountry -> !detail.hasSameGeographyEntityId(detail))
+                            .filter(matchingCountry -> !detail.hasSameGeographyEntityId(matchingCountry))
                             .collect(Collectors.toList());
 
                     if(otherMatchedCountries.stream().anyMatch(otherMatchedCountry -> detail.hasSameGeographyStandardName(otherMatchedCountry))) {

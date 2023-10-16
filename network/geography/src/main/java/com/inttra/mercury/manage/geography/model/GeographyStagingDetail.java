@@ -94,9 +94,10 @@ public class GeographyStagingDetail {
         if (geographyActionType != null) {
             switch (this.getGeographyActionType()) {
                 case ADD:
-                    return isMissingName() || isMissingIdentifiers();
+                    return isMissingName() || isValidNameLength(70)
+                            || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingISOAlpha2Identifiers();
                 case UPDATE:
-                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers();
+                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isIdentifierTypeValueMissing();
                 case DELETE:
                     return isMissingEntityId();
                 default:
@@ -114,9 +115,11 @@ public class GeographyStagingDetail {
         if (geographyActionType != null) {
             switch (this.getGeographyActionType()) {
                 case ADD:
-                    return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                    return isMissingName() || isValidNameLength(70)
+                            || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case UPDATE:
-                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                    return isMissingEntityId() || isMissingName()
+                            || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case DELETE:
                     return isMissingEntityId();
                 default:
@@ -134,9 +137,11 @@ public class GeographyStagingDetail {
         if (geographyActionType != null) {
             switch (this.getGeographyActionType()) {
                 case ADD:
-                    return isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                    return isMissingName() || isValidNameLength(256)
+                            || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case UPDATE:
-                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isMissingCountryId();
+                    return isMissingEntityId() || isMissingName()
+                            || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case DELETE:
                     return isMissingEntityId();
                 default:
@@ -159,10 +164,47 @@ public class GeographyStagingDetail {
     }
 
     @JsonIgnore
+    private boolean isValidNameLength(int validLength) {
+        boolean result = this.standardName.length() > validLength;
+        if (result) {
+            this.setImportStatusReason(String.format(Constants.FAILED_REASON_INVALID_STANDARD_NAME_LENGTH, validLength));
+        }
+        return result;
+    }
+
+    @JsonIgnore
     private boolean isMissingIdentifiers() {
         boolean result =  identifiers == null || identifiers.isEmpty();
         if (result) {
             this.setImportStatusReason(Constants.FAILED_REASON_MISSING_IDENTIFIER);
+        }
+        return result;
+    }
+
+    @JsonIgnore
+    private boolean isIdentifierTypeValueMissing() {
+        boolean result = false;
+        for (GeographyIdentifier identifier: identifiers) {
+            if (Strings.isNullOrEmpty(identifier.getType()) || Strings.isNullOrEmpty(identifier.getValue())) {
+                result = true;
+            }
+        }
+        if (result) {
+            this.setImportStatusReason(Constants.FAILED_REASON_INVALID_IDENTIFIER);
+        }
+        return result;
+    }
+
+    @JsonIgnore
+    private boolean isMissingISOAlpha2Identifiers() {
+        boolean result = true;
+        for (GeographyIdentifier identifier: identifiers) {
+            if (identifier.getType().equals("ISOAlpha2")) {
+                result = false;
+            };
+        }
+        if (result) {
+            this.setImportStatusReason(Constants.FAILED_REASON_MISSING_ISOALPHA2_IDENTIFIER);
         }
         return result;
     }
