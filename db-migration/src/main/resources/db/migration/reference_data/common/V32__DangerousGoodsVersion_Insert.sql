@@ -1,4 +1,4 @@
-INSERT INTO DangerousGoods (imdgVersion,effectiveFrom,effectiveUntil,createdDate,createdBy,lastModifiedDate,lastModifiedBy)
+INSERT INTO DangerousGoodsVersion (imdgVersion,effectiveFrom,effectiveUntil,createdDate,createdBy,lastModifiedDate,lastModifiedBy)
 VALUES
     ('40-20',DATE_SUB(CURRENT_TIMESTAMP,INTERVAL 1 YEAR), CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'admin'),
     ('41-22',CURRENT_TIMESTAMP, DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 2 YEAR),CURRENT_TIMESTAMP,'admin',CURRENT_TIMESTAMP,'admin')
