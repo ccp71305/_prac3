@@ -60,32 +60,32 @@ public class AppianwayIntegrator {
         List<String> subscriptionTargets = new ArrayList<>();
         if (subscriptionList != null && !subscriptionList.isEmpty() &&
                 (processRequest == null || !processRequest.isProcessWatermillAlone())) {
-                processSubscriptions(subscriptionList, keyId, ipfs, rootWorkflow, fileName, subscriptionIds, subscriptionTargets);
+                processSubscriptions(subscriptionList, keyId, ipfs, rootWorkflow, metaData.getWorkflowId(), fileName, subscriptionIds, subscriptionTargets);
         }
 
         tokens.put(TOKEN_SUBSCRIPTIONS,subscriptionIds.toString());
         tokens.put(TOKEN_SUBSCRIPTION_TARGETS,subscriptionTargets.toString());
         if (processRequest == null || !processRequest.isDisableWatermillProcessing()) {
-            sendToWatermillPublisher(rootWorkflow, fileName, keyId, ipfs);
+            sendToWatermillPublisher(rootWorkflow, metaData.getWorkflowId(), fileName, keyId, ipfs);
         }
     }
-    private void processSubscriptions(List<Subscription> subscriptionList, String keyId, List<Integer> ipfs, String rootWorkflow, String fileName, List<String> subscriptionIds, List<String> subscriptionTargets) {
+    private void processSubscriptions(List<Subscription> subscriptionList, String keyId, List<Integer> ipfs, String rootWorkflow, String workflowId, String fileName, List<String> subscriptionIds, List<String> subscriptionTargets) {
         for (Subscription subscription : subscriptionList) {
             subscriptionIds.add(subscription.getHashKey());
             for (Action action : subscription.getActions()) {
                 subscriptionTargets.add(action.getActionType() +"_" + action.getRefId());
                 if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
-                    sendSubscription(rootWorkflow, fileName, keyId, action, subscription.getHashKey());
+                    sendSubscription(rootWorkflow, workflowId, fileName, keyId, action, subscription.getHashKey());
                     ipfs.add(Integer.valueOf(action.getRefId()));
                 }
             }
         }
     }
 
-    private void sendSubscription(String rootWorkflow, String fileName, String ceId, Action action, String subscriptionId) {
+    private void sendSubscription(String rootWorkflow, String workflowId, String fileName, String ceId, Action action, String subscriptionId) {
         log.info("Message with workflowId:{} sent to {}", rootWorkflow, action.getRefId());
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
-        MetaData metaData = buildMetaData(rootWorkflow, configuration.getS3WorkspaceConfig().getBucket(),
+        MetaData metaData = buildMetaData(rootWorkflow, workflowId, configuration.getS3WorkspaceConfig().getBucket(),
                 fileName,
                 COMPONENT_NAME,
                 CONTEXT_CODE,
@@ -104,7 +104,7 @@ public class AppianwayIntegrator {
         sqsClient.sendMessage(queueName, Json.toJsonString(metaData));
     }
 
-    private MetaData buildMetaData(String rootWorkflowId, String bucket, String fileName,
+    private MetaData buildMetaData(String rootWorkflowId, String workflowId, String bucket, String fileName,
                                    String componentName,
                                    String contextCode,
                                    String targetId,
@@ -128,7 +128,7 @@ public class AppianwayIntegrator {
 
         MetaData metaData = new MetaData();
         metaData.setRootWorkflowId(rootWorkflowId);
-        metaData.setWorkflowId(rootWorkflowId);
+        metaData.setWorkflowId(workflowId);
         metaData.setBucket(bucket);
         metaData.setFileName(fileName);
         metaData.setComponent(componentName);
@@ -137,13 +137,13 @@ public class AppianwayIntegrator {
         return metaData;
     }
 
-    public void sendToWatermillPublisher(String rootWorkflow, String fileName, String ceId,
+    public void sendToWatermillPublisher(String rootWorkflow, String workflowId, String fileName, String ceId,
                                          List<Integer> ipfs) {
         List<String> dxRoutes = dxRouteService.findDXRoutes(ipfs);
-        sendtoSQS(rootWorkflow, fileName, ceId, dxRoutes);
+        sendtoSQS(rootWorkflow, workflowId, fileName, ceId, dxRoutes);
     }
 
-    private void sendtoSQS(String rootWorkflow, String fileName, String ceId, List<String> dxRoutes) {
+    private void sendtoSQS(String rootWorkflow, String workflowId, String fileName, String ceId, List<String> dxRoutes) {
         log.info("Message with rootWorkflow:{} sent to {}", rootWorkflow, "watermill");
         String dxRoutesStr = String.join(",", dxRoutes);
         HashMap<String, String> map = new HashMap<>();
@@ -156,7 +156,7 @@ public class AppianwayIntegrator {
 
         MetaData metaData = new MetaData();
         metaData.setRootWorkflowId(rootWorkflow);
-        metaData.setWorkflowId(rootWorkflow);
+        metaData.setWorkflowId(workflowId);
         metaData.setBucket(configuration.getS3WorkspaceConfig().getBucket());
         metaData.setFileName(fileName);
         metaData.setComponent(COMPONENT_NAME);

@@ -1,16 +1,22 @@
 package com.inttra.mercury.oceanschedules.process.loader.util;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.inject.Inject;
+import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
+import com.inttra.mercury.oceanschedules.process.loader.model.IndexDetail;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Cat;
 import io.searchbox.core.CatResult;
+import io.searchbox.core.Ping;
 import io.searchbox.indices.CreateIndex;
 import io.searchbox.indices.DeleteIndex;
 import io.searchbox.indices.IndicesExists;
@@ -26,10 +32,12 @@ import java.io.InputStream;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class ElasticSearchUtil {
@@ -53,6 +61,11 @@ public class ElasticSearchUtil {
 
     private final JestClient jestClient;
     private final ElasticSearchConfig elasticSearchConfig;
+
+    private static final ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
+
+    public static final String INDEX_PREFIX= "os-pre-fetch-";
+
 
     @Inject
     public ElasticSearchUtil(JestClient jestClient,
@@ -104,7 +117,7 @@ public class ElasticSearchUtil {
         filter = filter.toLowerCase();
         String[][] indicesArray = getPlainText(result);
         for (String[] elements : indicesArray) {
-            if (elements.length > 2 && !Strings.isNullOrEmpty(elements[2]) && elements[2].contains(filter) && !elements[2].contains(OS_PRE_FETCH)) {
+            if (elements.length > 2 && !Strings.isNullOrEmpty(elements[2]) && elements[2].contains(filter)) {
                 carrierDateIndices.add(elements[2]);
             }
         }
@@ -316,6 +329,28 @@ public class ElasticSearchUtil {
             removeAliasFromIndices(alias, scacIndices);
             assignAlias(alias, lastIndexName);
         }
+    }
+
+
+    public List<IndexDetail> getPreFetchIndexes(String scac) throws IOException {
+        final Ping pingAction = new Ping.Builder().build();
+            Cat action = new Cat.IndicesBuilder().setParameter("h", "health,status,index,uuid,pri,rep,docs.count,docs.deleted,store.size,pri.store.size,creation.date.string")
+                    .setParameter("format", "json")
+                    .build();
+            JestResult result = jestClient.execute(action);
+            String indexDetailString = result.getJsonString();
+            try {
+                List<IndexDetail> indexDetails = OBJECT_MAPPER.readValue(indexDetailString, new TypeReference<List<IndexDetail>>() {
+                });
+                if (indexDetails != null && indexDetails.size() > 0) {
+                    return indexDetails.stream().filter(x -> x.getIndex().startsWith(INDEX_PREFIX+scac.toLowerCase())).collect(Collectors.toList());
+                } else {
+                    return Collections.emptyList();
+                }
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+
     }
 
 }

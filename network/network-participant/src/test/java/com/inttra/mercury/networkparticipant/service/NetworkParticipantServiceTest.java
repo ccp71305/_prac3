@@ -3,6 +3,9 @@ package com.inttra.mercury.networkparticipant.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.connections.exceptions.ClientNotFoundException;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
+import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
@@ -25,12 +28,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -62,6 +67,9 @@ public class NetworkParticipantServiceTest {
 
     @Mock
     private EntitlementsDao entitlementsDao;
+
+    @Mock
+    private IntegrationProfileService integrationProfileService;
 
     @InjectMocks
     private NetworkParticipantService networkParticipantService;
@@ -151,6 +159,56 @@ public class NetworkParticipantServiceTest {
         List<Entitlement> entitlementList = networkParticipantService.getEntitlements(200);
         Assert.assertNotNull(entitlementList);
         Assert.assertEquals(5, entitlementList.size());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetEntitlementsByEdiIdIsNull() {
+        networkParticipantService.getEntitlementsByEdiId(null);
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetEntitlementsByEdiIdIsEmpty(){
+        networkParticipantService.getEntitlementsByEdiId("");
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetEntitlementsByEdiIdIsAlphanumeric(){
+        when(integrationProfileService.getIntegrationProfile(any())).thenReturn(new ArrayList<>());
+        networkParticipantService.getEntitlementsByEdiId("XYZ");
+    }
+    @Test
+    public void testGetEntitlementsByEdiIdValid() {
+        List<IntegrationProfile> integrationProfiles = Arrays.asList(IntegrationProfile.builder()
+                .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder().build())).build());
+        when(integrationProfileService.getIntegrationProfile(any())).thenReturn(integrationProfiles);
+        when(entitlementsDao.getAllEntitlements()).thenReturn(new ArrayList<>());
+        List<Entitlement> entitlementList = networkParticipantService.getEntitlementsByEdiId("CU2000");
+        assertThat(entitlementList).isNotNull().isEmpty();
+        verify(integrationProfileService, times(1)).getIntegrationProfile(any());
+        verify(entitlementsDao, times(1)).getAllEntitlements();
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetEntitlementsByFtpIdIsNull() {
+        networkParticipantService.getEntitlementsByFtpId(null);
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetEntitlementsByFtpIdIsEmpty(){
+        networkParticipantService.getEntitlementsByFtpId("");
+    }
+    @Test(expected = IllegalArgumentException.class)
+    public void testGetEntitlementsByFtpIdIsAlphanumeric(){
+        when(integrationProfileService.getIntegrationProfile(any())).thenReturn(new ArrayList<>());
+        networkParticipantService.getEntitlementsByFtpId("XYZ");
+    }
+    @Test
+    public void testGetEntitlementsByFtpIdValid() {
+        List<IntegrationProfile> integrationProfiles = Arrays.asList(IntegrationProfile.builder()
+                .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder().build())).build());
+        when(integrationProfileService.getIntegrationProfile(any())).thenReturn(integrationProfiles);
+        when(entitlementsDao.getFtpEntitlements()).thenReturn(new ArrayList<>());
+        List<Entitlement> entitlementList = networkParticipantService.getEntitlementsByFtpId("CU2000");
+        assertThat(entitlementList).isNotNull().isEmpty();
+        verify(integrationProfileService, times(1)).getIntegrationProfile(any());
+        verify(entitlementsDao, times(1)).getFtpEntitlements();
     }
 
     @Test
@@ -310,5 +368,30 @@ public class NetworkParticipantServiceTest {
         verifyNoMoreInteractions(networkParticipantDao);
     }
 
+    @Test
+    public void getIdentifierByType() {
+
+        List<Identifier> identifiers = new ArrayList<>();
+
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<>();
+        networkParticipantIdentifierTypeIdentifier.setType(NetworkParticipantIdentifierType.scacCode);
+        networkParticipantIdentifierTypeIdentifier.setValue("CA20");
+        networkParticipantIdentifierTypeIdentifier.setParentId(123);
+        Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier1 = new Identifier<>();
+        networkParticipantIdentifierTypeIdentifier1.setType(NetworkParticipantIdentifierType.scacCode);
+        networkParticipantIdentifierTypeIdentifier1.setValue("YMLU");
+        networkParticipantIdentifierTypeIdentifier1.setParentId(456);
+
+        identifiers.add(networkParticipantIdentifierTypeIdentifier);
+        identifiers.add(networkParticipantIdentifierTypeIdentifier1);
+
+
+        when(networkParticipantDao.getIdentifiersByType(Mockito.anyString())).thenReturn(identifiers);
+        List<Identifier> resultList = networkParticipantService.getIdentifiersByType("scacCode");
+        Assert.assertNotNull(resultList);
+        Assert.assertFalse(resultList.isEmpty());
+        Assert.assertEquals(resultList.get(0).getValue(), "CA20");
+
+    }
 
 }

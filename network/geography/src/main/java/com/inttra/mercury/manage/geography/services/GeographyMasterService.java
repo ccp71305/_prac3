@@ -300,7 +300,7 @@ public class GeographyMasterService {
     }
 
     private void deleteConnectionRuleCountry(Country country) {
-        // countryDao.deleteConnectionRuleCountry(country.getId());
+        countryDao.deleteConnectionRuleCountry(country.getId());
     }
 
     private void deleteCustomLocations(Country country) {

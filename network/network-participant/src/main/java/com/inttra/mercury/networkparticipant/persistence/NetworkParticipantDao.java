@@ -310,4 +310,9 @@ public class NetworkParticipantDao {
     public Identifier<NetworkParticipantIdentifierType> getIdentifier(int id, String type) {
         return mapper.getIdentifierByType(id, type);
     }
+
+    public List<Identifier> getIdentifiersByType(String type){
+        return mapper.getIdentifiersByType(type);
+    }
+
 }

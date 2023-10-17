@@ -955,4 +955,29 @@ public class Booking {
 		return null;
 	}
 
+	public TransactionParty calcCustomerVersionPartyByRole(PartyRole partyRole) {
+
+		// get Latest Active Booking Details (Request, Amend)
+		List<BookingDetail> bookingDetailList = details.stream()
+				.filter(x -> !x.getState().isCarrierStatus() && x.getState().isActive()).collect(Collectors.toList());
+		Collections.reverse(bookingDetailList);
+		if(bookingDetailList != null) {
+			for(BookingDetail custVersion : bookingDetailList){
+
+				if (custVersion != null && custVersion.getPayload() != null) {
+					List<TransactionParty> custVersionParties = custVersion.getPayload().getTransactionParties();
+					if (custVersionParties != null) {
+						TransactionParty party =  custVersionParties.stream().
+								filter(contractParty -> contractParty.getPartyRole().equals(partyRole.toString()))
+								.findAny().orElse(null);
+						if(party != null){
+							return party;
+						}
+					}
+				}
+			}
+		}
+		return null;
+	}
+
 }

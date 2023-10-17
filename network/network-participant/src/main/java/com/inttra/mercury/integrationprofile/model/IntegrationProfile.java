@@ -9,6 +9,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.NotEmpty;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -67,6 +69,14 @@ public class IntegrationProfile {
                     .map(IntegrationProfileAttribute::getValue).findFirst().orElse("");
         }
         return "";
+    }
+
+    @JsonIgnore
+    public static IntegrationProfileBuilder buildWithAttribute(@NotEmpty String attributeCode, @NotEmpty String attributeValue) {
+        return IntegrationProfile.builder().integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
+                .code(attributeCode)
+                .value(attributeValue)
+                .build()));
     }
 
 }

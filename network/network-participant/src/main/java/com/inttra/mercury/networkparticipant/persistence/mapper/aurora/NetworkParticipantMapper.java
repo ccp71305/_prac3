@@ -190,7 +190,7 @@ public interface NetworkParticipantMapper {
     @Update("UPDATE Address SET " +
             "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
             "city = #{city}, subdivision = #{subdivision}, country = #{country}, " +
-            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
+            "geoLocationId = #{geoLocationId}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
             "WHERE Id = #{id}")
     int updateCompanyAddress(Address address);
 
@@ -310,4 +310,13 @@ public interface NetworkParticipantMapper {
             " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} and active = 1" +
             " and name = #{attName, jdbcType=VARCHAR}")
     List<NetworkParticipantAttribute> getParticipantAttributes(@Param("npId") int networkParticipantId, @Param("attName") String attributeName);
+
+
+    @Select("SELECT NetworkParticipantId,value,`type` FROM Network.Identifier WHERE `type` =  #{type}")
+    @Results(id="IdentifierResult", value = {
+            @Result(column = "NetworkParticipantId", property = "parentId"),
+            @Result(column = "value", property = "value"),
+            @Result(column = "type", property = "type" ,javaType = NetworkParticipantIdentifierType.class)
+    })
+    List<Identifier> getIdentifiersByType(@Param("type") String type);
 }

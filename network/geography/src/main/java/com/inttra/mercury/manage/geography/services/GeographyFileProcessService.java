@@ -382,9 +382,9 @@ public class GeographyFileProcessService {
             for (String identifier : identifiers) {
                 String[] typeAndValue = identifier.split("-");
                 if (typeAndValue.length == 2) {
-                    results.add(GeographyIdentifier.builder().type(typeAndValue[0]).value(typeAndValue[1]).build());
+                    results.add(GeographyIdentifier.builder().type(typeAndValue[0].trim()).value(typeAndValue[1].trim()).build());
                 } else if (typeAndValue.length == 1) {
-                    results.add(GeographyIdentifier.builder().type(typeAndValue[0]).build());
+                    results.add(GeographyIdentifier.builder().type(typeAndValue[0].trim()).value("").build());
                 }
             }
             return results;
@@ -397,7 +397,10 @@ public class GeographyFileProcessService {
         if(!Strings.isNullOrEmpty(value)) {
             String[] functionCodes = value.split("\\|");
             for (String functionCode : functionCodes) {
-                results.add(FunctionCode.fromFunctionCode(functionCode));
+                FunctionCode validFunctionCode = FunctionCode.fromFunctionCode(functionCode);
+                if (validFunctionCode != null) {
+                    results.add(validFunctionCode);
+                }
             }
         }
         return results;

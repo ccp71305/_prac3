@@ -26,6 +26,7 @@ import org.mockito.Mock;
 
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.SecurityContext;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -178,7 +179,7 @@ public class CompanyResourceTest {
                 .subdivision("New Jersey")
                 .country("USA")
                 .postalCode("NJ 070543")
-                .geoLocationId("USPPY")
+                .geoLocationId("100")
                 .build();
         List<Address> addressList = new ArrayList<>();
         addressList.add(address);
@@ -186,6 +187,7 @@ public class CompanyResourceTest {
                 .address(addressList).build();
         InttraAddress inttraAddress = inttraCompanyService.convertMercuryAddressToInttraAddress(address, networkParticipant.getInttraCompanyId());
         inttraAddress.setGeoArea(12345999);
+        when(geographyService.isValidGeolocationId("100")).thenReturn(Boolean.TRUE);
         when(networkParticipantDao.updateCompanyAddress(address, networkParticipant.getId())).thenReturn(address);
         when(networkParticipantDao.getNetworkParticipantById(119)).thenReturn(networkParticipant);
         when(inttraCompanyDao.getNextSequenceNumberForGeographyArea()).thenReturn(Long.valueOf(12345999));
@@ -204,6 +206,7 @@ public class CompanyResourceTest {
         verify(inttraCompanyDao, times(1)).getExistingPostalCode(inttraAddress);
         verify(inttraCompanyDao, times(1)).createPostalCode(inttraAddress);
         verify(inttraCompanyDao, times(1)).updateCompanyAddress(inttraAddress);
+        verify(geographyService, times(1)).isValidGeolocationId("100");
         // verifyNoMoreInteractions(networkParticipantDao, inttraCompanyDao);
     }
 

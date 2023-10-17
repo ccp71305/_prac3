@@ -178,6 +178,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     @Override
     public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors) {
+        //creates metadata if null - as in the case of api booking
         final MetaData metaData = (inMetaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
 
         executorService.submit(() -> {
@@ -185,7 +186,8 @@ public class OutboundServiceImpl implements OutboundService {
                 log.debug("Outbound executor: {}", executorService);
                 process(booking, metaData, errors);
             } catch (Exception ex) {
-                log.error(ex.getMessage(), ex);
+                log.error("Exception while processing booking with workflowId {}.Message {}"
+                        ,Booking.getWorkflowId(metaData),ex.getMessage(), ex);
                 BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
                 Contract inputContract = detail.getPayload();
                 processInternalError(inputContract,
@@ -654,13 +656,16 @@ public class OutboundServiceImpl implements OutboundService {
                             //other parties are not supplemented
                             //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
                             //assumption for ITV is that all customer versions will have the required MR or MN parties.
-                            if (copyOfContract.getBookingStateValue().isCarrierStatus()) {
+                            if(metaData.getNotificationParties() != null){
+                                metaData.getNotificationParties().clear();
+                            }
+                            if (copyOfContract.getBookingStateValue().isCarrierStatus() && isWatermillSubscription(subscription)) {
 
                                 List<TransactionParty> notificationParties = new ArrayList<>();
 
                                 //non inttra with no customer version will be handled in internal null check in calcLatestCustomerVersionPartyByRole
-                                TransactionParty custMNParty = booking.calcLatestCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
-                                TransactionParty custMRParty = booking.calcLatestCustomerVersionPartyByRole(PartyRole.MessageRecipient);
+                                TransactionParty custMNParty = booking.calcCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
+                                TransactionParty custMRParty = booking.calcCustomerVersionPartyByRole(PartyRole.MessageRecipient);
 
                                 //if no main notify party/ MR party exists in latest customer contract - do nothing, else
                                 if (custMNParty != null) {
@@ -1628,6 +1633,12 @@ public class OutboundServiceImpl implements OutboundService {
             subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL
                     && subscription.getActions().stream().anyMatch(ediAct -> ediAct.getActionType()==ActionType.APERAK_EDI));
         }
+    }
+
+    private boolean isWatermillSubscription(Subscription subscription) {
+
+        return subscription != null && subscription.getActions().stream().
+                anyMatch(action->action.getActionType()==ActionType.SQS && action.getRefId().contains("watermill"));
     }
 
 }

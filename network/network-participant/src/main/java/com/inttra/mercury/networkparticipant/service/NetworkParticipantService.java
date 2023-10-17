@@ -4,6 +4,8 @@ import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
+import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -26,6 +28,7 @@ import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.validation.constraints.NotEmpty;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -51,13 +54,16 @@ public class NetworkParticipantService {
 
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
+    private final IntegrationProfileService integrationProfileService;
 
     @Inject
     public NetworkParticipantService(NetworkParticipantDao networkParticipantDao, EntitlementsDao entitlementsDao,
-                                     GLVParticipantDao glvParticipantDao) {
+                                     GLVParticipantDao glvParticipantDao,
+                                     IntegrationProfileService integrationProfileService) {
         this.networkParticipantDao = networkParticipantDao;
         this.entitlementsDao = entitlementsDao;
         this.glvParticipantDao = glvParticipantDao;
+        this.integrationProfileService = integrationProfileService;
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
@@ -398,6 +404,26 @@ public class NetworkParticipantService {
         return entitlementsDao.getAllEntitlements();
     }
 
+    public List<Entitlement> getEntitlementsByEdiId(String ediId) {
+        validateByIntegrationProfileAttribute("ediId", ediId);
+        return entitlementsDao.getAllEntitlements();
+    }
+
+    public List<Entitlement> getEntitlementsByFtpId(String mftId) {
+        validateByIntegrationProfileAttribute("mftId", mftId);
+        return entitlementsDao.getFtpEntitlements();
+    }
+
+    private void validateByIntegrationProfileAttribute(@NotEmpty String attributeCode, String attributeValue) {
+        if(Strings.isNullOrEmpty(attributeValue)){
+            throw new IllegalArgumentException(String.format("%s should not be empty", attributeCode));
+        }
+        List<IntegrationProfile> result = integrationProfileService.getIntegrationProfile(IntegrationProfile.buildWithAttribute(attributeCode, attributeValue).build());
+        if(result == null || result.isEmpty()){
+            throw new IllegalArgumentException(String.format("Invalid %s", attributeCode));
+        }
+    }
+
 
     public NetworkParticipantAttribute addParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
@@ -484,4 +510,9 @@ public class NetworkParticipantService {
                 });
         return subModuleEntitlments;
     }
+
+    public List<Identifier> getIdentifiersByType(String type) {
+        return networkParticipantDao.getIdentifiersByType(type);
+    }
+
 }

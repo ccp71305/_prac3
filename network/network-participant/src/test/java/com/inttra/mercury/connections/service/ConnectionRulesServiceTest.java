@@ -21,11 +21,13 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.CountryBasics;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.GeographyDao;
+import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.geography.services.CountrySearchService;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -90,8 +92,8 @@ public class ConnectionRulesServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class));
-        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class));
+        networkParticipantService = new NetworkParticipantService(databaseRule.getInstance(NetworkParticipantDao.class), mock(EntitlementsDao.class), mock(GLVParticipantDao.class), mock(IntegrationProfileService.class));
+        geographyService = new GeographyService(mock(GeographyDao.class), mock(SubdivisionDao.class), databaseRule.getInstance(CountryDao.class), databaseRule.getInstance(CountrySearchService.class), mock(LocationDao.class));
         connAuditTrailService = mock(ConnectionsAuditTrailService.class);
         connRulesDao = mock(ConnectionRuleDao.class);
         rulesService = new ConnectionRulesService(networkParticipantService, geographyService, connAuditTrailService, connRulesDao);

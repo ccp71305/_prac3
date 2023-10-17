@@ -120,8 +120,8 @@ public class GeographyManagementResource {
     @POST
     @Timed
     @Path("/reprocess/{fileId}")
-    // add role content manger
-    public void getGeographyFiles(@Context SecurityContext securityContext,
+    @RolesAllowed({"CONTENT_MANAGER"})
+    public void reProcessFile(@Context SecurityContext securityContext,
                                   @NotNull @PathParam("fileId") String fileId) {
         /*
          * 1. get loggedInUser info
@@ -203,7 +203,7 @@ public class GeographyManagementResource {
     @PUT
     @Timed
     @Path("/importvalidations")
-    @RolesAllowed({"GEO_MGMT_ADMIN"})
+    @RolesAllowed({"CONTENT_MANAGER"})
     public void initiateImportValidations() {
         geographyManagementService.initiateImportValidations();
     }
@@ -212,7 +212,6 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/{geographyType}")
-    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public GeographyStagingDetails getGeographyData(@NotNull @PathParam("geographyType") GeographyType geographyType,
                                                     @QueryParam("fileName") String filename,
                                                     @QueryParam("importStatus") GeographyImportStatus importStatus,
@@ -227,7 +226,6 @@ public class GeographyManagementResource {
     @GET
     @Timed
     @Path("/compare/{stagingId}")
-    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public ComparedGeographyDetail getComparedGeographyData(@NotNull @PathParam("stagingId") int stagingId) throws IOException {
         return this.geographyManagementService.getComparedGeographyData(stagingId);
     }
@@ -235,7 +233,6 @@ public class GeographyManagementResource {
     @PUT
     @Timed
     @Path("/download")
-    @RolesAllowed({"CONTENT_MGMT_ADMIN", "GEO_MGMT_ADMIN"})
     public Response getUploadedFile(@QueryParam("stagingId") int stagingId, @QueryParam("auditId") int auditId) throws URISyntaxException {
         return Response
                 .temporaryRedirect(new URI(geographyManagementService.getUploadFilePresignedUrl(stagingId, auditId)))

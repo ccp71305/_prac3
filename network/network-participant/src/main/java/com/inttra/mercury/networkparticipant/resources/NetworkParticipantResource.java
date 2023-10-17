@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -233,9 +234,9 @@ public class NetworkParticipantResource {
             case InttraCompanyId:
                 return networkParticipantService.getEntitlements(identifierValue);
             case EdiId:
-                return networkParticipantService.getAllEntitlements();
+                return networkParticipantService.getEntitlementsByEdiId(identifierValue);
             case FtpId:
-                return networkParticipantService.getFtpEntitlements();
+                return networkParticipantService.getEntitlementsByFtpId(identifierValue);
             default:
                 throw new IllegalArgumentException("Invalid Identifier Type");
         }
@@ -455,6 +456,13 @@ public class NetworkParticipantResource {
     public void deleteParticipantAttribute(@Context SecurityContext securityContext, @PathParam("participantAttributeId") int participantAttributeId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         networkParticipantService.deleteParticipantAttribute(inttraPrincipal, participantAttributeId);
+    }
+
+    @GET
+    @Timed
+    @Path("/identifier/{type}")
+    public List<Identifier> getIdentifiersDetails(@PathParam("type") String type) {
+        return networkParticipantService.getIdentifiersByType(type);
     }
 
 }

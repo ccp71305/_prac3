@@ -226,7 +226,11 @@ public class MercuryCompanyService {
     }
 
     public Address updateCompanyAddress(Address address, Integer networkParticipantId) {
-        return networkParticipantDao.updateCompanyAddress(address, networkParticipantId);
+        if (geographyService.isValidGeolocationId(address.getGeoLocationId())) {
+            return networkParticipantDao.updateCompanyAddress(address, networkParticipantId);
+        } else {
+            throw new IllegalArgumentException("Invalid geolocation ID");
+        }
     }
 
     public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {

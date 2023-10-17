@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConf
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.loader.exception.OSLoaderException;
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
+import com.inttra.mercury.oceanschedules.process.loader.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.model.ServicesTransshipmentPort;
 import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.ALL_SERVICE_TS_PORT_VIEW;
 import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.CARRIER_ID_FIELD_NAME;
@@ -22,6 +23,9 @@ import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedul
 import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SERVICE_LOAD_PORT_VIEW;
 import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.SQL_CODE;
 import static com.inttra.mercury.oceanschedules.process.loader.util.OceanSchedulesLoaderSql.VALID_TS_VIEW;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,25 +61,29 @@ public class SparkUtil {
     private static final StorageLevel STORAGE_LEVEL = StorageLevel.MEMORY_AND_DISK_SER();
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
 
+    private static final String ES_SCHEDULE_DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.S";
+
+    private static final DateTimeFormatter ES_SCHEDULE_DATE_FORMATTER = DateTimeFormatter.ofPattern(ES_SCHEDULE_DATE_FORMAT);
+
+    private static final String INTTRA_SCHEDULE_DATE_FORMAT= "yyyy-MM-dd HH:mm:ss";
+    private static final DateTimeFormatter INTTRA_SCHEDULE_DATE_FORMATTER = DateTimeFormatter.ofPattern(INTTRA_SCHEDULE_DATE_FORMAT);
+
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
-    private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, ElasticSearchOSRecord>) row -> {
-        return new ElasticSearchOSRecord(
-                Objects.toString(row.getAs("shortenedScheduleId")),
-                Objects.toString(row.getAs("carrierId")),
-                Objects.toString(row.getAs("companyName")),
-                row.getAs("vesselName"),
-                row.getAs("voyageNumber"),
-                row.getAs("lloydsNumber"),
-                Objects.toString(row.getAs("loadPortLocationId")),
-                row.getAs("loadPortName"),
-                row.getAs("loadPortUnLocCode"),
-                row.getAs("loadPortDepartureDate") + ".0",
-                Objects.toString(row.getAs("destinationPortLocationId")),
-                row.getAs("destinationPortName"),
-                row.getAs("destinationPortUnLocCode"),
-                row.getAs("destinationPortArrivalDate") + ".0",
-                row.getAs("serviceName"),
-                null);
+    private static final MapFunction directPortPairOnlyMap = (MapFunction<Row, InttraSchedule>) row -> {
+
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setScac(Objects.toString(row.getAs("scacCode")));
+        inttraSchedule.setCarrierId(row.getAs("carrierId"));
+        inttraSchedule.setCarrierName(Objects.toString(row.getAs("companyName")));
+        inttraSchedule.setServiceName(row.getAs("serviceName"));
+        inttraSchedule.setVesselName(row.getAs("vesselName"));
+        inttraSchedule.setVoyageNumber(row.getAs("voyageNumber"));
+        inttraSchedule.setImoNumber(row.getAs("lloydsNumber"));
+        inttraSchedule.setOriginUnloc(row.getAs("loadPortUnLocCode"));
+        inttraSchedule.setDestinationUnloc(row.getAs("destinationPortUnLocCode"));
+        inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(row.getAs("loadPortDepartureDate") + ".0", ES_SCHEDULE_DATE_FORMATTER).format(INTTRA_SCHEDULE_DATE_FORMATTER));
+        inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(row.getAs("destinationPortArrivalDate") + ".0", ES_SCHEDULE_DATE_FORMATTER).format(INTTRA_SCHEDULE_DATE_FORMATTER));
+        return inttraSchedule;
     };
 
     private static final Function fileToServicesTransshipmentPort = (Function<String, ServicesTransshipmentPort>) line -> {
@@ -452,8 +460,8 @@ public class SparkUtil {
      *                       i.e. Port pairs from source files containing JSON representation of PortPairSchedule
      * @return JavaRDD object where the rows have ElasticSearchOSRecord type
      */
-    public static JavaRDD<ElasticSearchOSRecord> mapDirectPortPairDatasetToJavaRDD(Dataset<Row> directPortPair) {
-        return directPortPair.map(directPortPairOnlyMap, Encoders.bean(ElasticSearchOSRecord.class)).toJavaRDD();
+    public static JavaRDD<InttraSchedule> mapDirectPortPairDatasetToJavaRDD(Dataset<Row> directPortPair) {
+        return directPortPair.map(directPortPairOnlyMap, Encoders.bean(InttraSchedule.class)).toJavaRDD();
     }
 
     /**
