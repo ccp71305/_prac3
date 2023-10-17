@@ -19,6 +19,7 @@ import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.index.query.QueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
@@ -85,20 +86,31 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     @Override
-    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams){
+    public List<InttraSchedule> getSchedules(Map<String, Object> inputQueryParams) {
         Set<String> scacs = getValueFromMap(ENRICH_SCAC_CODE_SET, inputQueryParams);
-        Set<String> loadPorts = getValueFromMap( ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
-        Set<String> destinationPorts = getValueFromMap( ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
-        QueryBuilder qb = buildElasticSearchRequest(scacs, loadPorts, destinationPorts, inputQueryParams);
+        Set<String> loadPorts = getValueFromMap(ENRICH_ORIGIN_UNLOC_SET, inputQueryParams);
+        Set<String> destinationPorts = getValueFromMap(ENRICH_DESTINATION_UNLOC_SET, inputQueryParams);
+        QueryBuilder qb;
+        try {
+            qb = buildElasticSearchRequest(scacs, loadPorts, destinationPorts, inputQueryParams);
+        } catch (RuntimeException e) {
+            return Collections.emptyList();
+        }
         return processRequest(qb);
     }
 
     public List<InttraSchedule> getSchedulesForExternalApiFailure(Map<String, Object> externalApiQueryParams) {
-        Set<String> scac = Sets.newHashSet( (String)externalApiQueryParams.get(SCACS) );
-        Set<String> loadPort = Sets.newHashSet( (String)externalApiQueryParams.get(ORIGIN_PORT) );
-        Set<String> destinationPort = Sets.newHashSet( (String)externalApiQueryParams.get(DESTINATION_PORT) );
-        QueryBuilder qb = buildElasticSearchRequest(scac, loadPort, destinationPort, externalApiQueryParams) ;
+        Set<String> scac = Sets.newHashSet((String) externalApiQueryParams.get(SCACS));
+        Set<String> loadPort = Sets.newHashSet((String) externalApiQueryParams.get(ORIGIN_PORT));
+        Set<String> destinationPort = Sets.newHashSet((String) externalApiQueryParams.get(DESTINATION_PORT));
+        QueryBuilder qb;
+        try {
+            qb = buildElasticSearchRequest(scac, loadPort, destinationPort, externalApiQueryParams);
+        } catch (RuntimeException e) {
+            return Collections.emptyList();
+        }
         return processRequest(qb);
+
     }
 
     private QueryBuilder buildElasticSearchRequest(Set<String> scacs, Set<String> loadPorts, Set<String> destinationPorts,
@@ -107,7 +119,6 @@ public class ElasticSearchClient implements ExternalClientInterface {
         String startDate = getValueFromMap( SEARCH_DATE, queryParams);
         String searchDateType = getValueFromMap( SEARCH_DATE_TYPE, queryParams);
         int weeksOut = getValueFromMap( WEEKS_OUT, queryParams);
-
         return QueryBuilders.boolQuery()
                 .must(createCarrierTerm(scacs.stream()))
                 .filter(createDateTerm(startDate, searchDateType, weeksOut))
@@ -117,7 +128,18 @@ public class ElasticSearchClient implements ExternalClientInterface {
     }
 
     private QueryBuilder createCarrierTerm(Stream<String> scacs) {
-        Set<Integer> carrierIds = scacs.map(scac -> Integer.valueOf(carrierService.getCarrierByScacCode(scac).getCarrierId())).collect(Collectors.toSet());
+        Set<Integer> carrierIds = scacs.map(scac -> {
+            String carrierId = carrierService.getCarrierByScacCode(scac).getCarrierId();
+            if (StringUtils.isNotBlank(carrierId)) {
+                return Integer.parseInt(carrierService.getCarrierByScacCode(scac).getCarrierId());
+            } else {
+                log.error("CarrierId not set for scacs {}. Skipping elastic search fetch ", scac);
+            }
+            return null;
+        }).filter(carrierId -> carrierId != null).collect(Collectors.toSet());
+        if (carrierIds == null || carrierIds.size() == 0) {
+            throw new RuntimeException("Carrier CarrierId not set for scacs");
+        }
         return QueryBuilders.termsQuery(CARRIER_ID, carrierIds);
     }
 
