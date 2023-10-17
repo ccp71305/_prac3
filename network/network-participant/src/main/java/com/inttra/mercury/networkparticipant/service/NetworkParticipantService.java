@@ -510,4 +510,9 @@ public class NetworkParticipantService {
                 });
         return subModuleEntitlments;
     }
+
+    public List<Identifier> getIdentifiersByType(String type) {
+        return networkParticipantDao.getIdentifiersByType(type);
+    }
+
 }
