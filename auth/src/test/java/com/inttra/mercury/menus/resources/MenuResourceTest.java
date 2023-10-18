@@ -100,6 +100,14 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems() {
+        Address address = new Address();
+        address.setCountry("United States");
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
+                .companyId(802441).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build());
         when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
 
@@ -223,6 +231,39 @@ public class MenuResourceTest {
         when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
                 .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("true").build()));
         validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+    }
+
+    @Test
+    public void getMenuItems4ShippeoForInttraAdmin() {
+        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+
+        Address address = new Address();
+        address.setCountry("United States");
+        User loggedInUser = User.builder().userId(100000).legacyUserId(100000)
+                .companyId(1000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build();
+
+        // Premium Visibility - Turned off
+        loggedInUser.setId("1006");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+        validateMenu(securityContext, menu -> "oneClickTracking".equalsIgnoreCase(menu.getItemName()));
+
+        // Premium Visibility - Turned on
+        loggedInUser.setId("1007");
+        loggedInUser.setRoles(new HashSet<>(Arrays.asList("NETWORK_USER")));
+        loggedInUser.setLegacyRoles(Collections.emptySet());
+        when(securityContext.getUserPrincipal()).thenReturn(loggedInUser);
+        when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
+                .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("true").build()));
+        validateMenu(securityContext, menu -> "lvByShippeo".equalsIgnoreCase(menu.getItemName()));
+        validateMenu(securityContext, menu -> "oneClickTracking".equalsIgnoreCase(menu.getItemName()));
     }
 
     private void validateMenu(SecurityContext updatedSecurityContext, Predicate<Menu> matchingPredicate) {
