@@ -299,5 +299,12 @@
       "description":"Shipping Instructions User",
       "category":"INTTRA",
       "type":"legacy"
+   },
+   {
+      "role":800020,
+      "name":"Shipping Instructions User",
+      "description":"Shipping Instructions User",
+      "category":"CARRIER",
+      "type":"legacy"
    }
 ]
