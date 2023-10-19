@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.model;
 
 import com.inttra.mercury.util.CollectionSupport;
+import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
@@ -9,24 +10,31 @@ import java.util.List;
  *
  */
 public enum NetworkFunctionCodeType {
-    Carrier_VO,
-    Shipper,
-    Forwarder,
-    Carrier_NVO,
-    NotifyParty,
-    Consignee,
-    Requestor,
-    Agent,
-    UltimateConsignee,
-    OriginalShipper,
-    Supplier,
-    Manufacturer,
-    CustomsBroker,
-    ContractParty,
-    NotifyParty2,
-    AlliancePartner,
-    PreferredPartner,
-    EBillOfLadingProvider;
+    Carrier_VO("Carrier VO"),
+    Shipper("Shipper"),
+    Forwarder("Forwarder"),
+    Carrier_NVO("Carrier NVO"),
+    NotifyParty("Notify Party"),
+    Consignee("Consignee"),
+    Requestor("Requestor"),
+    Agent("Agent"),
+    UltimateConsignee("Ultimate Consignee"),
+    OriginalShipper("Original Shipper"),
+    Supplier("Supplier"),
+    Manufacturer("Manufacturer"),
+    CustomsBroker("Customs Broker"),
+    ContractParty("Contract Party"),
+    NotifyParty2("Notify Party2"),
+    AlliancePartner("Alliance Partner"),
+    PreferredPartner("Preferred Partner"),
+    EBillOfLadingProvider("EBill Of Lading Provider");
+
+    @Getter
+    private String displayValue;
+
+    private NetworkFunctionCodeType(String displayValue){
+        this.displayValue = displayValue;
+    }
 
 
     private static final List<NetworkFunctionCodeType> CARRIER_FUNCTION_CODE_TYPES = Arrays.asList(Carrier_VO, Carrier_NVO);
