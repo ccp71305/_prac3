@@ -3,6 +3,7 @@ package com.inttra.mercury.networkparticipant.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -32,6 +33,7 @@ public class NetworkFunction {
     @Size(max = 35)
     private String lastModifiedBy;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public String getDisplayValue() {
         return this.functionCode.getDisplayValue();
     }
