@@ -148,11 +148,12 @@
       - itemName: containerTracking
         itemLabel: ${langBundle['header.label.vision']}
         childItems:
-    <#if uiConfigurationFlags['premiumVisibilityEnabled']>
+    <#if (uiConfigurationFlags['premiumVisibilityEnabled']) || (inttraCompanyId?matches("1000"))>
           - itemName: lvByShippeo
             itemLabel: ${langBundle['header.label.track.logistics.visibility.shippeo']}
             itemLinkUrl: ${environmentConfig.shippeoUrl}
-    <#else>
+    </#if>
+    <#if !(uiConfigurationFlags['premiumVisibilityEnabled']) || (inttraCompanyId?matches("1000"))>
           - itemName: oneClickTracking
             itemLabel: ${langBundle['header.label.vision.oneCLick']}
             itemLinkUrl: ${environmentConfig.visibilityPortalUrl}

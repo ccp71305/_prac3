@@ -10,6 +10,7 @@ import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.model.Aka;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -76,6 +77,9 @@ public class GeoMasterDataBuilder {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(Collectors.toList());
+        identifiers.forEach(i -> {
+            i.setEffectiveFromUtc(new Date());
+        });
         List<Aka> aka = detail.getAlternateNames().stream()
                 .map(str -> Aka.builder().value(str).build())
                 .collect(Collectors.toList());
