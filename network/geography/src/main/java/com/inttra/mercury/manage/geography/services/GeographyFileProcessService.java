@@ -9,6 +9,7 @@ import com.inttra.mercury.excel.impl.ExcelReader;
 import com.inttra.mercury.excel.impl.ExcelRow;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.manage.geography.model.Constants;
 import com.inttra.mercury.manage.geography.model.FunctionCode;
 import com.inttra.mercury.manage.geography.model.GeographyActionType;
 import com.inttra.mercury.manage.geography.model.GeographyFileStatus;
@@ -175,7 +176,17 @@ public class GeographyFileProcessService {
         * 2. get geographyStagingDetail by param
         *       --> geographyStagingDetailDao.get(geographyStagingDetail);
         * */
+        validStandardNameLength(geographyStagingDetail);
         geographyStagingDetailDao.insertGeographyStagingDetail(geographyStagingDetail);
+    }
+
+    private void validStandardNameLength(GeographyStagingDetail detail) {
+        if (!Strings.isNullOrEmpty(detail.getStandardName()) && detail.getStandardName().length() > 256) {
+            detail.setStandardName(detail.getStandardName().substring(0, 256));
+            int validLength = GeographyType.Location.equals(detail.getGeographyType()) ? 256 : 70;
+            detail.setImportStatusReason(String.format(Constants.FAILED_REASON_INVALID_STANDARD_NAME_LENGTH, validLength));
+            detail.setImportStatus(GeographyImportStatus.FAILED);
+        }
     }
 
 

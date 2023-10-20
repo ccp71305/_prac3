@@ -97,7 +97,8 @@ public class GeographyStagingDetail {
                     return isMissingName() || isValidNameLength(70)
                             || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingISOAlpha2Identifiers();
                 case UPDATE:
-                    return isMissingEntityId() || isMissingName() || isMissingIdentifiers() || isIdentifierTypeValueMissing();
+                    return isMissingEntityId() || isMissingName()  || isValidNameLength(70)
+                            || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingISOAlpha2Identifiers();
                 case DELETE:
                     return isMissingEntityId();
                 default:
@@ -118,7 +119,7 @@ public class GeographyStagingDetail {
                     return isMissingName() || isValidNameLength(70)
                             || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case UPDATE:
-                    return isMissingEntityId() || isMissingName()
+                    return isMissingEntityId() || isMissingName() || isValidNameLength(70)
                             || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case DELETE:
                     return isMissingEntityId();
@@ -140,7 +141,7 @@ public class GeographyStagingDetail {
                     return isMissingName() || isValidNameLength(256)
                             || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case UPDATE:
-                    return isMissingEntityId() || isMissingName()
+                    return isMissingEntityId() || isMissingName() || isValidNameLength(256)
                             || isMissingIdentifiers() || isIdentifierTypeValueMissing() || isMissingCountryId();
                 case DELETE:
                     return isMissingEntityId();
