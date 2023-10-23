@@ -23,7 +23,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
-            <version>1.R.00.001</version>
+            <version>${mercury.ext.commons.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>io.searchbox</groupId>
@@ -34,7 +34,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
-            <version>1.R.00.001</version>
+            <version>${mercury.ext.dynamoclient.version}</version>
         </dependency>
     </dependencies>
 </project>
