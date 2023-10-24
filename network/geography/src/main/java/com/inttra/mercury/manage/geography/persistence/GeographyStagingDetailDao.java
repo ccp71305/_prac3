@@ -10,7 +10,7 @@ import com.inttra.mercury.manage.geography.model.SubdivisionDetail;
 import com.inttra.mercury.manage.geography.persistence.mapper.GeographyStagingMapper;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Optional;
 

@@ -9,7 +9,7 @@ import com.inttra.mercury.manage.geography.model.GeographyType;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 public class GeographyStagingSqlBuilder {
 
