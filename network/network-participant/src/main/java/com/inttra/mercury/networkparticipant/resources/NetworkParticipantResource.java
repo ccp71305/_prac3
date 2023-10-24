@@ -461,8 +461,9 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/identifier/{type}")
-    public List<Identifier> getIdentifiersDetails(@PathParam("type") String type) {
-        return networkParticipantService.getIdentifiersByType(type);
+    public List<Identifier> getIdentifiersDetails(@PathParam("type") String type,@QueryParam("active") String active,
+                                                  @QueryParam("networkFunction") String networkFunction) {
+        return networkParticipantService.getIdentifiersByType(type,active,networkFunction);
     }
 
 }
