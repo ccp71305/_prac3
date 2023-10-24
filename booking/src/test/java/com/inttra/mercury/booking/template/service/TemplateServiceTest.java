@@ -16,9 +16,12 @@ import java.util.Optional;
 
 import javax.ws.rs.NotFoundException;
 
+import org.apache.poi.ss.formula.functions.T;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 public class TemplateServiceTest {
 
@@ -308,5 +311,70 @@ public class TemplateServiceTest {
 		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
 
 	}
-	
+
+	@Test
+	public void testGetTemplateWithDeletedPLOD() {
+		// Querying for a saved template having a PLOD which has been deleted post template creation
+		
+		// Stub for Template 
+		TemplateDao templateDao = Mockito.mock(TemplateDao.class);
+		// Template attributes 
+		User user = TestSupport.genRandomUser(812402);
+		String name = TestSupport.genRandomString("TEMPLATE_");
+		String portOfDischargeLocationCode = TestSupport.genRandomString("PLOD_LOC_CODE_");
+		String portOfDischargeLocationName = TestSupport.genRandomString("PLOD_LOC_NAME_");
+		String data = TestSupport.genRandomString("DATA_");
+		String formatVersion = TestSupport.genRandomString("FORMAT_VERSION_");
+		OffsetDateTime now = OffsetDateTime.now();
+		
+		Mockito.when(templateDao.findByCompanyIdAndName(
+				Mockito.eq(user.getCompanyId()), 
+						Mockito.eq(name)))
+				.thenReturn(Optional.of(new Template(user, now, name, data, formatVersion)));
+		
+		// Stub for TemplateSummary 
+		TemplateSummaryDao templateSummaryDao = Mockito.mock(TemplateSummaryDao.class);
+		TemplateSummary templateSummary = new TemplateSummary(user, now, name, formatVersion);
+		templateSummary.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
+		templateSummary.setPortOfDischargeLocationName(portOfDischargeLocationName);
+		
+		Mockito.when(templateSummaryDao.findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name)))
+				.thenReturn(Optional.of(templateSummary));
+		
+		// Stub for Geography Service 
+		GeographyService geographyService = Mockito.mock(GeographyService.class);
+		Mockito.when(geographyService.getByLocationCode(Mockito.eq(portOfDischargeLocationCode))).thenReturn(Optional.empty());
+		
+		// Stub for Network Services and TemplateService
+		NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
+		TemplateService templateService = new TemplateService(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+
+		templateService.getTemplate(user, name, now);
+		
+		// Verify calls to mocked object happened 
+		Mockito.verify(templateDao).findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name));
+		Mockito.verify(templateSummaryDao).findByCompanyIdAndName(Mockito.eq(user.getCompanyId()), Mockito.eq(name));
+		Mockito.verify(geographyService).getByLocationCode(Mockito.eq(portOfDischargeLocationCode));
+		
+		// verify calls for persistence 
+		Mockito.verify(templateDao).save(Mockito.argThat(new ArgumentMatcher<Template>() {
+			@Override
+			public boolean matches(Template argument) {
+				
+				return argument.getExpiresOn().equals(Template.calcExpiresOn(now));
+			}
+		}));
+		
+		Mockito.verify(templateSummaryDao).save(Mockito.argThat(new ArgumentMatcher<TemplateSummary>() {
+			@Override
+			public boolean matches(TemplateSummary argument) {
+				return argument.getExpiresOn().equals(Template.calcExpiresOn(now)) &&
+						argument.getLastUsedDateUtc().equals(now) &&
+						argument.getPortOfDischargeLocationName() == null;
+			}
+	}));		
+
+		// No more calls happened
+		Mockito.verifyNoMoreInteractions(templateDao, templateSummaryDao, networkParticipantService, geographyService);
+	}
 }
