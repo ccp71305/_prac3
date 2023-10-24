@@ -386,8 +386,8 @@ public class NetworkParticipantServiceTest {
         identifiers.add(networkParticipantIdentifierTypeIdentifier1);
 
 
-        when(networkParticipantDao.getIdentifiersByType(Mockito.anyString())).thenReturn(identifiers);
-        List<Identifier> resultList = networkParticipantService.getIdentifiersByType("scacCode");
+        when(networkParticipantDao.getIdentifiersByType(Mockito.anyString(), Mockito.anyString(), Mockito.anyString())).thenReturn(identifiers);
+        List<Identifier> resultList = networkParticipantService.getIdentifiersByType("scacCode", "1", "Carrier_VO");
         Assert.assertNotNull(resultList);
         Assert.assertFalse(resultList.isEmpty());
         Assert.assertEquals(resultList.get(0).getValue(), "CA20");

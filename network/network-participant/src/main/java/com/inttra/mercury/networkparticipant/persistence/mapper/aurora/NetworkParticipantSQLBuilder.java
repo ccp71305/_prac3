@@ -3,6 +3,7 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 import com.google.common.base.Strings;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import lombok.extern.java.Log;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
@@ -76,5 +77,33 @@ public class NetworkParticipantSQLBuilder {
             }
         }.toString();
     }
+
+
+
+    public String buildIdentifierQuery(@Param("type") final String type,
+                                               @Param("active") final String active,
+                                               @Param("networkFunction") final String networkFunction){
+
+        return new SQL() {
+            {
+                SELECT("i.NetworkParticipantId,i.value,i.`type`,np.name").FROM("Identifier i");
+
+                //only 1 function code at a time coming in (Refer NetworkParticipantResource)
+                if (StringUtils.isNotBlank(networkFunction)) {
+                    JOIN ("NetworkFunction nf on nf.networkParticipantId = i.NetworkParticipantId and nf.functionCode = #{networkFunction} and  nf.active=1") ;
+                }
+
+                String activeSubQuery = "";
+                if (StringUtils.isNotBlank(active) && "1".equalsIgnoreCase(active)) {
+                    activeSubQuery = " and np.status='Active'" ;
+                }
+                JOIN ("NetworkParticipant np on np.Id = i.NetworkParticipantId" + activeSubQuery) ;
+
+                WHERE("i.`type` =  #{type}");
+
+            }
+        }.toString();
+    }
+
 
 }
