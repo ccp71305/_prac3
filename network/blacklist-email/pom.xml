@@ -34,7 +34,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
-            <version>${mercury.ext.dynamoclient.version}</version>
+            <version>${mercury.ext.dynamodbclient.version}</version>
         </dependency>
     </dependencies>
 </project>
