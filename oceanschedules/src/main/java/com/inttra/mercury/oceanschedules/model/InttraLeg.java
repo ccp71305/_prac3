@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.model;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,6 +29,7 @@ public class InttraLeg {
     private String departureSubdivision;
     private String departureTerminal;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonAlias({"departureDepartureDate","departureDate"})
     private LocalDateTime departureDate;
     private String arrivalUnloc;
     private String arrivalCityName;
@@ -35,6 +37,7 @@ public class InttraLeg {
     private String arrivalSubdivision;
     private String arrivalTerminal;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonAlias({"arrivalArrivalDate","arrivalDate"})
     private LocalDateTime arrivalDate;
     private Boolean transshipmentIndicator;
     private Integer transitDuration;    // in days

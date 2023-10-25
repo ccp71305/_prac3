@@ -216,6 +216,7 @@ public class ElasticSearchClient implements ExternalClientInterface {
         if (esSchedules == null || esSchedules.isEmpty()) {
             return Collections.emptyList();
         }
+        log.info("Elastic Response InttraSchedules Size {} ", esSchedules.size());
         return esSchedules;
 
     }
