@@ -2,7 +2,7 @@ package com.inttra.mercury.subscriptions.persistence;
 
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.List;
 
 public class CustomizationConfigurationDao {
