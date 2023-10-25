@@ -3,7 +3,7 @@ package com.inttra.mercury;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import com.inttra.mercury.security.XSSFilter;
 import com.inttra.mercury.security.XSSInterceptor;
