@@ -23,9 +23,9 @@ import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.ProcessingException;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;

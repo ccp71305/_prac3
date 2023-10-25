@@ -9,7 +9,7 @@ import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
 import com.inttra.mercury.ums.model.selections.Selection;
 import com.inttra.mercury.ums.model.selections.Selections;
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
