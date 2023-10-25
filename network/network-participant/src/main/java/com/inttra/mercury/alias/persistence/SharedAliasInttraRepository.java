@@ -3,7 +3,7 @@ package com.inttra.mercury.alias.persistence;
 import com.google.inject.Singleton;
 import com.inttra.mercury.alias.model.SharedAlias;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.math.BigDecimal;
 
 @Singleton

@@ -22,8 +22,8 @@ import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;

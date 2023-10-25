@@ -35,12 +35,12 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.validator.JSRValidator;
+import com.inttra.mercury.validator.BeanValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -590,7 +590,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     }
 
     private void validateCarrierConnectionRequest(InttraPrincipal loggedInUser, CarrierConnectionRequest carrierConnectionRequest, NetworkParticipant loggedInUserNp) {
-        JSRValidator.validateAndThrow(carrierConnectionRequest, "Carrier Connection Request cannot be null");
+        BeanValidator.validateAndThrow(carrierConnectionRequest, "Carrier Connection Request cannot be null");
         if(carrierConnectionRequest.getId() > 0) {
             // request for update
             CarrierConnectionRequest carrierConnectionRequestFromDB = carrierConnectionDao.getCarrierConnectionRequestById(carrierConnectionRequest.getId())

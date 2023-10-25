@@ -7,7 +7,7 @@ import com.inttra.mercury.partnerships.persistence.PartnershipInttraRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.List;
 
 @Slf4j

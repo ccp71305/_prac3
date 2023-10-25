@@ -11,7 +11,7 @@ import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.AccountValidator;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;

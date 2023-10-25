@@ -12,8 +12,8 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
