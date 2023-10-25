@@ -24,7 +24,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
-            <version>${mercury.ext.commons.version}</version>
+            <version>${mercury.commons.version.int.testing}</version>
             <exclusions>
                 <exclusion>
                     <groupId>io.searchbox</groupId>
@@ -58,11 +58,6 @@
             <version>3.8.0</version>
         </dependency>
         <dependency>
-            <groupId>io.dropwizard</groupId>
-            <artifactId>dropwizard-testing</artifactId>
-            <version>${dropwizard.version}</version>
-        </dependency>
-        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>embedded-mysql</artifactId>
             <version>1.0</version>
@@ -70,7 +65,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
-            <version>${mercury.ext.dynamodbclient.version}</version>
+            <version>${mercury.dynamodbclient.version.int.testing}</version>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
