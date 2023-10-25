@@ -116,7 +116,10 @@ public class TemplateService {
 		String portOfDischargeLocationName = null;
 		if (templateSummary.getPortOfDischargeLocationCode() != null) {
 			Optional<Geography> portOfDischarge = geographyService.getByLocationCode(templateSummary.getPortOfDischargeLocationCode());
-			portOfDischargeLocationName = portOfDischarge.map(x -> x.getLocationName()).orElseThrow(() -> new IllegalArgumentException(String.format("No such location %s", templateSummary.getPortOfDischargeLocationCode())));
+			// With GeoMaster updates, PLOD location saved in the template could get deleted. Previously this block was 
+			// throwing IllegalArgumentException when the location was not found
+			// User should be able to open the template and re-save with the new PLOD 
+			portOfDischargeLocationName = portOfDischarge.map(Geography::getLocationName).orElse(null);
 		}
 
 		template.setExpiresOn(expiresOn);
