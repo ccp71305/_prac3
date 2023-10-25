@@ -20,7 +20,38 @@
         <mercury.commons.version>1.R.00.001</mercury.commons.version>
         <mercury.dynamodbclient.version>1.R.00.001</mercury.dynamodbclient.version>
         <mercury.emailsender.version>1.R.00.001</mercury.emailsender.version>
+        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <junit5.version>5.10.0</junit5.version>
+        <junit4.version>4.13.2</junit4.version>
+        <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
+        <jackson-dataformat-xml>2.14.1</jackson-dataformat-xml>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit5.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>${junit4.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
 
     <modules>
         <module>blacklist-email</module>

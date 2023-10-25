@@ -13,11 +13,6 @@
         <version>1.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
-
-    <properties>
-        <jackson-dataformat-xml>2.14.1</jackson-dataformat-xml>
-        <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
-    </properties>
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
