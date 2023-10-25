@@ -18,6 +18,10 @@
             <id>inttra-maven</id>
             <url>https://ci.inttra.com/maven2</url>
         </repository>
+        <repository>
+            <id>projectlombok.org</id>
+            <url>http://projectlombok.org/mavenrepo</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -457,10 +461,42 @@
         <profile>
             <id>jdk11-ext-commons</id>
             <!-- Used for applications using external commons dependency -->
+            <dependencies>
+                <dependency>
+                    <groupId>org.junit.jupiter</groupId>
+                    <artifactId>junit-jupiter-api</artifactId>
+                    <version>${junit5.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                    <version>${junit4.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.mockito</groupId>
+                    <artifactId>mockito-core</artifactId>
+                    <version>${mockito.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.projectlombok</groupId>
+                    <artifactId>lombok</artifactId>
+                    <version>${lombok.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
             <properties>
                 <!-- These properties are used for transitive dependencies only
                  DO NOT USE THIS DIRECTLY IN YOUR PRIMARY MODULE
                  This will be removed in future-->
+                <mercury.ext.commons.version>1.R.00.001</mercury.ext.commons.version>
+                <mercury.ext.dynamodbclient.version>1.R.00.001</mercury.ext.dynamodbclient.version>
+                <mercury.ext.emailsender.version>1.R.00.001</mercury.ext.emailsender.version>
+                <junit5.version>5.10.0</junit5.version>
+                <junit4.version>4.13.2</junit4.version>
+                <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
                 <dropwizard.version>2.1.4</dropwizard.version>
                 <jackson.databind.version>2.13.4.2</jackson.databind.version>
                 <jackson.annotations.version>2.13.4</jackson.annotations.version>
