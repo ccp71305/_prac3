@@ -43,7 +43,7 @@ public interface NetworkParticipantMapper {
     List<NetworkParticipant> selectByIds(List<Integer> ids);
 
     @Select({"select n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status,",
-            "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active' and n.registered = 1"})
+          "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.status = 'Active' and n.registered = 1"})
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAllActiveParticipants();
 
@@ -68,11 +68,11 @@ public interface NetworkParticipantMapper {
                                     @Param("matchExactName") final boolean matchExactName);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
-            "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +
-            "a.city as city, a.subdivision as subdivision, a.country as country, a.latitude as latitude, " +
-            "a.longitude as longitude, a.geoLocationId as geoLocationId, a.url as url, " +
+          "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +
+          "a.city as city, a.subdivision as subdivision, a.country as country, a.latitude as latitude, " +
+          "a.longitude as longitude, a.geoLocationId as geoLocationId, a.url as url, " +
             "a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from Address a " +
-            "where a.NetworkParticipantId = #{id}")
+          "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.firstName as firstName, " +
@@ -92,13 +92,13 @@ public interface NetworkParticipantMapper {
     List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId);
 
     @Select("select i.type, i.effectiveFrom , i.effectiveUntil , i.value, i.lastModifiedDate , " +
-            "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
+          "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantIdentifierResult", value = {
-            @Result(column = "type", property = "type", javaType = NetworkParticipantIdentifierType.class),
-            @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
-            @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
-            @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(column = "type", property = "type", javaType = NetworkParticipantIdentifierType.class),
+          @Result(column = "effectiveFrom", property = "effectiveFromUtc"),
+          @Result(column = "effectiveUntil", property = "effectiveUntilUtc"),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     Identifier<NetworkParticipantIdentifierType> getIdentifier(int id);
 
@@ -108,25 +108,25 @@ public interface NetworkParticipantMapper {
     Identifier<NetworkParticipantIdentifierType> getIdentifierByType(@Param("id") int id, @Param("type") String type);
 
     @Select("select a.functionCode, a.lastModifiedDate, " +
-            "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
+          "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantFunctionCodeResult", value = {
-            @Result(column = "functionCode", property = "functionCode", javaType = NetworkFunctionCodeType.class),
-            @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
-            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+          @Result(column = "functionCode", property = "functionCode", javaType = NetworkFunctionCodeType.class),
+          @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+          @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
     })
     NetworkFunction getFunction(int id);
 
     @Insert({"INSERT INTO NetworkParticipant",
             "(Id, inttraCompanyId, globalId, name, name1, name2, registered, headquarter, globalParentId, status, createdBy, lastModifiedBy) ",
-            "VALUES (null, #{inttraCompanyId}, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{headquarter}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
+    "VALUES (null, #{inttraCompanyId}, #{globalId}, #{name}, #{name1}, #{name2}, #{registered}, #{headquarter}, #{globalParentId}, #{status}, #{createdBy}, #{lastModifiedBy})"})
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(NetworkParticipant networkParticipant);
 
     @Insert("INSERT INTO Address (Id, networkParticipantId, type, street1, street2, street3, postalCode, " +
-            "city, subdivision, country, latitude, longitude, geoLocationId, url, " +
-            "lastModifiedBy) " +
-            "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{postalCode}, #{city}, #{subdivision}, #{country}, " +
-            "#{latitude}, #{longitude}, #{geoLocationId}, #{url}, #{lastModifiedBy})")
+          "city, subdivision, country, latitude, longitude, geoLocationId, url, " +
+          "lastModifiedBy) " +
+          "VALUES (null, #{networkParticipantId, jdbcType=INTEGER}, #{type}, #{street1}, #{street2}, #{street3}, #{postalCode}, #{city}, #{subdivision}, #{country}, " +
+          "#{latitude}, #{longitude}, #{geoLocationId}, #{url}, #{lastModifiedBy})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertAddress(Address address);
 
@@ -152,8 +152,8 @@ public interface NetworkParticipantMapper {
     int upsertContact(Contact contact);
 
     @Insert({"INSERT INTO Identifier (NetworkParticipantId, type, effectiveFrom, effectiveUntil, value, lastModifiedBy) ",
-            "VALUES (#{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, #{lastModifiedBy})",
-            "ON DUPLICATE KEY UPDATE value = #{value},",
+          "VALUES (#{parentId}, #{type, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{effectiveFromUtc}, #{effectiveUntilUtc}, #{value}, #{lastModifiedBy})",
+          "ON DUPLICATE KEY UPDATE value = #{value},",
             "effectiveFrom =  #{effectiveFromUtc}, effectiveUntil = #{effectiveUntilUtc},",
             "lastModifiedBy = #{lastModifiedBy}"})
     int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
@@ -164,14 +164,14 @@ public interface NetworkParticipantMapper {
     int upsertParticipantModule(ParticipantModule participantModule);
 
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
-            "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{lastModifiedBy})"})
+          "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{lastModifiedBy})"})
     int insertNetworkFunction(NetworkFunction networkFunction);
 
     @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
-            "name = #{name}, name1 = #{name1}, name2 = #{name2},",
-            "registered = #{registered}, headquarter = #{headquarter}, globalParentId = #{globalParentId}, status = #{status},",
-            "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
-            "WHERE Id = #{id}"})
+          "name = #{name}, name1 = #{name1}, name2 = #{name2},",
+          "registered = #{registered}, headquarter = #{headquarter}, globalParentId = #{globalParentId}, status = #{status},",
+          "lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy}",
+          "WHERE Id = #{id}"})
     int update(NetworkParticipant networkParticipant);
 
     @Update({"UPDATE NetworkParticipant SET name = #{name}, " +
@@ -181,10 +181,10 @@ public interface NetworkParticipantMapper {
 
 
     @Update("UPDATE Address SET Id = #{id}, NetworkParticipantId = #{networkParticipantId}, type = #{type}, " +
-            "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
-            "city = #{city}, subdivision = #{subdivision}, country = #{country}, latitude = #{latitude}, longitude = #{longitude}, " +
-            "geoLocationId = #{geoLocationId}, url = #{url}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
-            "WHERE Id = #{id}")
+          "street1 = #{street1}, street2 = #{street2}, street3 = #{street3}, postalCode = #{postalCode}, " +
+          "city = #{city}, subdivision = #{subdivision}, country = #{country}, latitude = #{latitude}, longitude = #{longitude}, " +
+          "geoLocationId = #{geoLocationId}, url = #{url}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
+          "WHERE Id = #{id}")
     int updateAddress(Address address);
 
     @Update("UPDATE Address SET " +
@@ -212,11 +212,11 @@ public interface NetworkParticipantMapper {
     int updateParticipantModule(ParticipantModule participantModule);
 
     @Delete("DELETE FROM NetworkParticipant " +
-            "WHERE Id = #{id}")
+          "WHERE Id = #{id}")
     int delete(int id);
 
     @Delete("DELETE FROM Address " +
-            "WHERE networkParticipantId = #{id}")
+          "WHERE networkParticipantId = #{id}")
     int deleteAddress(int id);
 
     @Delete("DELETE FROM ParticipantContact " +
@@ -224,11 +224,11 @@ public interface NetworkParticipantMapper {
     int deleteContact(int id);
 
     @Delete("DELETE FROM Identifier " +
-            "WHERE networkParticipantId = #{id}")
+          "WHERE networkParticipantId = #{id}")
     int deleteIdentifiers(int id);
 
     @Delete("DELETE FROM NetworkFunction " +
-            "WHERE networkParticipantId = #{id}")
+          "WHERE networkParticipantId = #{id}")
     int deleteNetworkFunction(int id);
 
     @Delete("DELETE FROM ParticipantModuleMigration " +
@@ -286,10 +286,10 @@ public interface NetworkParticipantMapper {
     void deleteParticipantAttribute(@Param("participantAttributeId") int participantAttributeId);
 
     @Delete({"<script>",
-            "DELETE FROM Network.ParticipantAttributes WHERE id in ",
-            "<foreach item='attId' collection='pAttributeList' open='(' separator=' ,' close=')'>",
-            "#{attId, jdbcType=NUMERIC}",
-            "</foreach>",
+                "DELETE FROM Network.ParticipantAttributes WHERE id in ",
+                    "<foreach item='attId' collection='pAttributeList' open='(' separator=' ,' close=')'>",
+                        "#{attId, jdbcType=NUMERIC}",
+                    "</foreach>",
             "</script>"
     })
     void deleteParticipantAttributes(@Param("pAttributeList") List<Integer> participantAttributeList);
@@ -310,13 +310,4 @@ public interface NetworkParticipantMapper {
             " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} and active = 1" +
             " and name = #{attName, jdbcType=VARCHAR}")
     List<NetworkParticipantAttribute> getParticipantAttributes(@Param("npId") int networkParticipantId, @Param("attName") String attributeName);
-
-
-    @Select("SELECT NetworkParticipantId,value,`type` FROM Network.Identifier WHERE `type` =  #{type}")
-    @Results(id="IdentifierResult", value = {
-            @Result(column = "NetworkParticipantId", property = "parentId"),
-            @Result(column = "value", property = "value"),
-            @Result(column = "type", property = "type" ,javaType = NetworkParticipantIdentifierType.class)
-    })
-    List<Identifier> getIdentifiersByType(@Param("type") String type);
 }

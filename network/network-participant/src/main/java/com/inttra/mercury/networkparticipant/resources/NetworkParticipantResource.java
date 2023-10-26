@@ -6,7 +6,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -256,8 +255,8 @@ public class NetworkParticipantResource {
     @Path("/{module}/submoduleentitlement")
     @RolesAllowed({"NETWORK_ADMIN"})
     public SubModuleEntitlement addSubModuleEntitlement(@Context SecurityContext securityContext,
-                                                        @NotNull @Valid @PathParam("module") ModuleType moduleType,
-                                                        @NotNull @Valid SubModuleEntitlement subModuleEntitlement) {
+                                        @NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                        @NotNull @Valid SubModuleEntitlement subModuleEntitlement) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         return networkParticipantService.addSubModuleEntitlement(inttraPrincipal, moduleType, subModuleEntitlement);
     }
@@ -294,8 +293,8 @@ public class NetworkParticipantResource {
     @Path("/{module}/submoduleentitlement/{subModuleEntitlementId}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public SubModuleEntitlement getSubModuleEntitlementById(@Context SecurityContext securityContext,
-                                                            @NotNull @Valid @PathParam("module") ModuleType moduleType,
-                                                            @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
+                                                              @NotNull @Valid @PathParam("module") ModuleType moduleType,
+                                                              @Positive @Valid @PathParam("subModuleEntitlementId") int subModuleEntitlementId) {
         final InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         return networkParticipantService.getSubModuleEntitlementById(subModuleEntitlementId)
                 .orElseThrow(() -> new NotFoundException("No SubModule Entitlement was found"));
@@ -387,7 +386,7 @@ public class NetworkParticipantResource {
     @Path("/glv/{inttraCompanyId}/{status}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void updateGLVParticipant(@Context SecurityContext context,  @PathParam("inttraCompanyId") String inttraCompanyId,
-                                     @PathParam("status") boolean status){
+                                    @PathParam("status") boolean status){
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
             networkParticipantService.updateGLVStatus(inttraCompanyId, status, inttraPrincipal.getId());
@@ -456,13 +455,6 @@ public class NetworkParticipantResource {
     public void deleteParticipantAttribute(@Context SecurityContext securityContext, @PathParam("participantAttributeId") int participantAttributeId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         networkParticipantService.deleteParticipantAttribute(inttraPrincipal, participantAttributeId);
-    }
-
-    @GET
-    @Timed
-    @Path("/identifier/{type}")
-    public List<Identifier> getIdentifiersDetails(@PathParam("type") String type) {
-        return networkParticipantService.getIdentifiersByType(type);
     }
 
 }
