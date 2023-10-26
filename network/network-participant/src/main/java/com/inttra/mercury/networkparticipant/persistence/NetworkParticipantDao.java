@@ -70,7 +70,7 @@ public class NetworkParticipantDao {
         }
 
         return mapper.search(inttraCompanyId, carrierId, scacCode, globalId, name, status, functions,
-                 globalParentId, includeInactive, matchExactName);
+                globalParentId, includeInactive, matchExactName);
     }
 
     /**
