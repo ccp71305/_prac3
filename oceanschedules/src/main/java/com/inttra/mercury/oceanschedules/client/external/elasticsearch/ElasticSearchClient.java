@@ -206,6 +206,11 @@ public class ElasticSearchClient implements ExternalClientInterface {
                 .map(esSchedule -> {
                     try {
                         InttraSchedule inttraSchedule = OBJECT_MAPPER.readValue(esSchedule, InttraSchedule.class);
+                        if (inttraSchedule != null && inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
+                            inttraSchedule.setScheduleType(TRANSSHIPMENT);
+                        } else {
+                            inttraSchedule.setScheduleType(UNSPECIFIED);
+                        }
                         return inttraSchedule;
                     } catch (JsonProcessingException e) {
                         log.error("Exception in reading ES Response ", e);
@@ -216,38 +221,9 @@ public class ElasticSearchClient implements ExternalClientInterface {
         if (esSchedules == null || esSchedules.isEmpty()) {
             return Collections.emptyList();
         }
+        log.info("Elastic Response InttraSchedules Size {} ", esSchedules.size());
         return esSchedules;
 
     }
 
-    private void setInttraLegs(InttraSchedule inttraSchedule, List<ElasticSearchLeg> eslegs) {
-        if (eslegs != null && eslegs.size() > 0) {
-            List<InttraLeg> inttraLegs = eslegs
-                    .stream()
-                    .map( esLeg -> {
-                        InttraLeg inttraLeg = new InttraLeg();
-                        inttraLeg.setSequence((int)esLeg.getSequence());
-                        inttraLeg.setTransportID(esLeg.getLloydsNumber());
-                        inttraLeg.setServiceName(esLeg.getServiceName());
-                        inttraLeg.setTransportName(esLeg.getVesselName());
-                        inttraLeg.setConveyanceNumber(esLeg.getVoyageNumber());
-                        inttraLeg.setDepartureUnloc(esLeg.getLoadUncode());
-                        inttraLeg.setArrivalUnloc(esLeg.getDestinationUncode());
-
-                        inttraLeg.setDepartureDate(LocalDateTime.parse(esLeg.getLoadDepartureDate(), ES_SCHEDULE_DATE_FORMATTER));
-                        inttraLeg.setArrivalDate(LocalDateTime.parse(esLeg.getDestinationArrivalDate(), ES_SCHEDULE_DATE_FORMATTER));
-                        if (inttraLeg.getSequence() > 1) {
-                            inttraLeg.setTransshipmentIndicator(true);
-                        } else {
-                            inttraLeg.setTransshipmentIndicator(false);
-                        }
-                        return inttraLeg;
-                    })
-                    .collect(Collectors.toList());
-            inttraSchedule.setLegs(inttraLegs);
-            inttraSchedule.setScheduleType(TRANSSHIPMENT);
-        } else {
-            inttraSchedule.setScheduleType(UNSPECIFIED);
-        }
-    }
 }

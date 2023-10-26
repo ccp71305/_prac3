@@ -47,7 +47,7 @@ public class NetworkParticipantClient {
 
     private static final String CACHE_KEY = "os_carriers";
     private static final String AGGREGATE_TERM = "unique_carrier_id";
-    private static final String CARRIER_ID = "CARRIER_ID";
+    private static final String CARRIER_ID = "carrierId";
     private static final int RESULT_SIZE = 500;
 
     private static final String PARTICIPANT_SERVICE_KEY = "participants";

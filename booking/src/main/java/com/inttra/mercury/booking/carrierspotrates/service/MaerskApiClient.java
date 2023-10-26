@@ -158,6 +158,7 @@ public class MaerskApiClient implements ApiClient {
     }
 
     public <T> Optional<T> get(final String url, final GenericType<T> response) {
+        log.info("Spot rate external service URL called = {}", url);
         return getInternal(url, (request) -> request.get(response));
     }
 

@@ -39,7 +39,9 @@ public class ScheduleSearchService {
     public List<InttraSchedule> getSchedules(MultivaluedMap<String, String> searchCriteria) {
         Map<String, Object> validatedInputQueryParams = userSearchRequestValidator.validate(searchCriteria);
         List<InttraSchedule> inttraSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
+        log.debug("Schedules size {}  before enrichment for search criteria {} ",inttraSchedules.size(),validatedInputQueryParams);
         enrichmentService.enrichSchedules(inttraSchedules, validatedInputQueryParams);
+        log.debug("Schedules size {}  after enrichment for search criteria {} ",inttraSchedules.size(),validatedInputQueryParams);
         return inttraSchedules;
     }
 }
