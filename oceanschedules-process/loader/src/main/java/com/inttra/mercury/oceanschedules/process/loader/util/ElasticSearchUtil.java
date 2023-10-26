@@ -243,10 +243,12 @@ public class ElasticSearchUtil {
     /**
      * Delete indices that have expired.
      *
-     * @param scac - SCAC Code
+     * @param scac                - SCAC Code
+     * @param prefetchIndexExists
+     * @param prefetchIndexName
      * @throws IOException - If an index cannot be deleted
      */
-    public void deleteExpiredIndices(String scac) throws IOException {
+    public void deleteExpiredIndices(String scac, boolean prefetchIndexExists, ZonedDateTime processDate) throws IOException {
         List<String> indicesToDelete = getExpiredIndices(scac);
         for (String indexName : indicesToDelete) {
             deleteIndex(indexName);
@@ -317,19 +319,28 @@ public class ElasticSearchUtil {
     /**
      * Assign alias to latest carrier index
      *
-     * @param scac - SCAC Code
+     * @param scac                - SCAC Code
+     * @param prefetchIndexExists
+     * @param prefetchIndexName
      * @throws IOException - If assignment of alias to latest index failed
      */
-    public void assignAliasToMostRecentIndex(String scac) throws IOException {
+    public void assignAliasToMostRecentIndex(String scac, boolean prefetchIndexExists, ZonedDateTime processDateTime) throws IOException {
         String alias = elasticSearchConfig.getEsAliasName();
         List<String> scacIndices = getMatchingIndices(INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
         if (scacIndices != null && scacIndices.size() > 0) {
             sortByAscendingOrder(scacIndices);
-            String lastIndexName = scacIndices.remove(scacIndices.size()-1);
+            String lastIndexName = "";
+            if (prefetchIndexExists) {
+                lastIndexName = ElasticSearchUtil.getPrefetchIndexName(scac, processDateTime);
+                scacIndices.remove(lastIndexName);
+            } else {
+                lastIndexName = scacIndices.remove(scacIndices.size() - 1);
+            }
             removeAliasFromIndices(alias, scacIndices);
             assignAlias(alias, lastIndexName);
         }
     }
+
 
 
     public List<IndexDetail> getPreFetchIndexes(String scac) throws IOException {
@@ -350,6 +361,16 @@ public class ElasticSearchUtil {
             } catch (JsonProcessingException e) {
                 throw new RuntimeException(e);
             }
+
+    }
+
+    public static String getPrefetchIndexName(String scac, ZonedDateTime processDateTime) {
+
+        ZonedDateTime prefetchIndexDate = processDateTime.minusDays(1);
+        String prefetchIndexDateString = prefetchIndexDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        String prefetchIndexName = ElasticSearchUtil.INDEX_PREFIX + scac.toLowerCase() + "-" + prefetchIndexDateString;
+        log.info("Prefetch Index name for scac {} is {}  ", scac, prefetchIndexName);
+        return prefetchIndexName;
 
     }
 

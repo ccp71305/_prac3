@@ -29,7 +29,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * This class will
@@ -79,6 +78,7 @@ public class TransshipmentAndUploadTask {
             final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
 
             List<IndexDetail> prefetchIndexes = elasticsearchUtil.getPreFetchIndexes(scac);
+            boolean prefetchIndexExists=false;
             if (!prefetchIndexExists(prefetchIndexes, scac, processDateTime)) {
 
                 final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
@@ -94,9 +94,12 @@ public class TransshipmentAndUploadTask {
                         throw e;
                     }
                 }
+            }else{
+                log.info("prefetch index exists for scac {}. Skipping s3 processing ",scac);
+                prefetchIndexExists=true;
             }
-            elasticsearchUtil.assignAliasToMostRecentIndex(scac);
-            elasticsearchUtil.deleteExpiredIndices(scac);
+            elasticsearchUtil.assignAliasToMostRecentIndex(scac,prefetchIndexExists,processDateTime);
+            elasticsearchUtil.deleteExpiredIndices(scac,prefetchIndexExists,processDateTime);
 
 
             // TODO: Make this an event for event tracking api
@@ -112,8 +115,8 @@ public class TransshipmentAndUploadTask {
         if(prefetchIndexes ==null || prefetchIndexes.isEmpty()){
             return false;
         }
-        String prefetchIndexDate=processDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        return prefetchIndexes.stream().filter(x -> x.getIndex().equals(ElasticSearchUtil.INDEX_PREFIX+scac.toLowerCase()+"-"+prefetchIndexDate)).findAny().isPresent();
+        String prefetchIndexName= ElasticSearchUtil.getPrefetchIndexName(scac,processDateTime);
+        return prefetchIndexes.stream().filter(x -> x.getIndex().equals(prefetchIndexName)).findAny().isPresent();
     }
 
     private boolean carrierHasData(String sourceBucket, String carrierFolder) {
