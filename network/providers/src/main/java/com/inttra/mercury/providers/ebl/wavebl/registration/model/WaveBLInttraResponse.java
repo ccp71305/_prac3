@@ -15,7 +15,9 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -36,6 +38,8 @@ import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.prepError
 @Slf4j
 public class WaveBLInttraResponse extends ProviderResponse {
 
+    private static final String ERROR_CODE_KEY = "errorCode";
+
     private WaveBLResponse waveBLResponse;
 
     private String responseId;
@@ -45,6 +49,15 @@ public class WaveBLInttraResponse extends ProviderResponse {
     @Override
     public String getMessageIdentifier() {
         return WAVE_BL_REGISTER_RESPONSE;
+    }
+
+    @Override
+    public Map<String, String> responseDetails() {
+        Map<String, String> responseDetails = new HashMap<>();
+        if(this.waveBLResponse != null) {
+            responseDetails.put(ERROR_CODE_KEY, String.valueOf(Optional.ofNullable(waveBLResponse).map(WaveBLResponse::getErrorCode).orElse(0)));
+        }
+        return responseDetails;
     }
 
     @JsonIgnore

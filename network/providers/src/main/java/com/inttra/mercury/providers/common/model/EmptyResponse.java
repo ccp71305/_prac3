@@ -6,6 +6,9 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -26,5 +29,10 @@ public class EmptyResponse extends ProviderResponse{
     @Override
     public String getErrorText() {
         return null;
+    }
+
+    @Override
+    public Map<String, String> responseDetails() {
+        return new HashMap<>();
     }
 }

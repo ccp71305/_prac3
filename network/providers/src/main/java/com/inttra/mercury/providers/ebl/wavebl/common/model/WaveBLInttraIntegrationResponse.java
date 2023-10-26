@@ -13,7 +13,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -29,6 +31,11 @@ import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.prepError
 @Builder(builderMethodName = "newBuilder")
 public class WaveBLInttraIntegrationResponse extends ProviderResponse {
 
+    private static final String BUSINESS_UNIT_KEY = "businessKey";
+    private static final String ERROR_CODE_KEY = "errorCode";
+    private static final String REQUEST_TOKEN_KEY = "requestToken";
+    private static final String ORGANIZATION_DOMAIN_KEY = "organizationDomain";
+
     private IntegrationResponse response;
 
     private String responseId;
@@ -38,6 +45,21 @@ public class WaveBLInttraIntegrationResponse extends ProviderResponse {
     @Override
     public String getMessageIdentifier() {
         return WAVE_BL_INTEGRATION_RESPONSE;
+    }
+
+    @Override
+    public Map<String, String> responseDetails() {
+        Map<String, String> responseDetails = new HashMap<>();
+        if(this.response != null) {
+            responseDetails.put(BUSINESS_UNIT_KEY, Optional.ofNullable(response).map(IntegrationResponse::getRegistration)
+                    .map(IntegratedBusinessUnitDto::getBusinessUnitId).orElse(""));
+            responseDetails.put(ERROR_CODE_KEY, String.valueOf(Optional.ofNullable(response).map(IntegrationResponse::getErrorCode).orElse(0)));
+            responseDetails.put(REQUEST_TOKEN_KEY, Optional.ofNullable(response).map(IntegrationResponse::getRegistration)
+                    .map(IntegratedBusinessUnitDto::getRequestToken).orElse(""));
+            responseDetails.put(ORGANIZATION_DOMAIN_KEY, Optional.ofNullable(response).map(IntegrationResponse::getRegistration)
+                    .map(IntegratedBusinessUnitDto::getOrganizationDomain).orElse(""));
+        }
+        return responseDetails;
     }
 
     @JsonIgnore
