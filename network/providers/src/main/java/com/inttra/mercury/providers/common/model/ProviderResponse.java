@@ -8,6 +8,8 @@ import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInttraIntegrat
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
 import lombok.Data;
 
+import java.util.Map;
+
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
@@ -35,4 +37,6 @@ public abstract class ProviderResponse {
     public abstract String getResponseId();
 
     public abstract String getErrorText();
+
+    public abstract Map<String, String> responseDetails();
 }

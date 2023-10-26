@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Positive;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -89,5 +90,16 @@ public class ProviderInvocation {
             this.responseId = this.response.getResponseId();
         }
         return this.responseId;
+    }
+
+    public Map<String, String> getDynamicAttributes() {
+        if(dynamicAttributes == null) {
+            dynamicAttributes = new HashMap<>();
+        }
+
+        if(response != null && response.responseDetails() != null) {
+            response.responseDetails().entrySet().forEach(det -> dynamicAttributes.put(det.getKey(), det.getValue()));
+        }
+        return dynamicAttributes;
     }
 }

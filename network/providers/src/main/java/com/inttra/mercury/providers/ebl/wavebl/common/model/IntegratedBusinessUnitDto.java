@@ -25,5 +25,6 @@ public class IntegratedBusinessUnitDto {
 
     private String businessUnitId;	//	The newly created Wave Business Unit Identifier, if there is an error this field will be empty (in case of error)
 
-    private String domain;
+    @NotEmpty
+    private String organizationDomain;
 }
