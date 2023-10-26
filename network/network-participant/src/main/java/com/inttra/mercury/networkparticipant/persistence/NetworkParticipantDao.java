@@ -311,8 +311,8 @@ public class NetworkParticipantDao {
         return mapper.getIdentifierByType(id, type);
     }
 
-    public List<Identifier> getIdentifiersByType(String type, String active, String networkFunction){
-        return mapper.getIdentifiersByType(type,active,networkFunction);
+    public List<Identifier> getIdentifiersByType(String type){
+        return mapper.getIdentifiersByType(type);
     }
 
 }

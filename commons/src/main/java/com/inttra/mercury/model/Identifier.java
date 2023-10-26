@@ -47,6 +47,4 @@ public class Identifier<T extends Enum<T>> implements Serializable {
     @Size(max = 35)
     private String lastModifiedBy;
 
-    private String participantName;
-
 }

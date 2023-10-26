@@ -312,12 +312,11 @@ public interface NetworkParticipantMapper {
     List<NetworkParticipantAttribute> getParticipantAttributes(@Param("npId") int networkParticipantId, @Param("attName") String attributeName);
 
 
-    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildIdentifierQuery")
+    @Select("SELECT NetworkParticipantId,value,`type` FROM Network.Identifier WHERE `type` =  #{type}")
     @Results(id="IdentifierResult", value = {
             @Result(column = "NetworkParticipantId", property = "parentId"),
             @Result(column = "value", property = "value"),
-            @Result(column = "type", property = "type" ,javaType = NetworkParticipantIdentifierType.class),
-            @Result(column = "name", property = "participantName")
+            @Result(column = "type", property = "type" ,javaType = NetworkParticipantIdentifierType.class)
     })
-    List<Identifier> getIdentifiersByType(@Param("type") String type, @Param("active") String active, @Param("networkFunction") String networkFunction);
+    List<Identifier> getIdentifiersByType(@Param("type") String type);
 }

@@ -433,7 +433,7 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void getIdentifiersByType() throws Exception {
-        List<Identifier> identifiers = instance.getIdentifiersDetails("scacCode",null,null);
+        List<Identifier> identifiers = instance.getIdentifiersDetails("scacCode");
         Identifier identifier = identifiers.get(0);
         assertNotNull(identifiers);
         assertTrue(identifiers.size()>0);
