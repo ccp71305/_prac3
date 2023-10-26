@@ -6,7 +6,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -456,14 +455,6 @@ public class NetworkParticipantResource {
     public void deleteParticipantAttribute(@Context SecurityContext securityContext, @PathParam("participantAttributeId") int participantAttributeId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         networkParticipantService.deleteParticipantAttribute(inttraPrincipal, participantAttributeId);
-    }
-
-    @GET
-    @Timed
-    @Path("/identifier/{type}")
-    public List<Identifier> getIdentifiersDetails(@PathParam("type") String type,@QueryParam("active") String active,
-                                                  @QueryParam("networkFunction") String networkFunction) {
-        return networkParticipantService.getIdentifiersByType(type,active,networkFunction);
     }
 
 }
