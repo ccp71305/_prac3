@@ -4,20 +4,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.inttra.mercury.oceanschedules.process.loader.config.ElasticSearchConfig;
-import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Cat;
 import io.searchbox.core.CatResult;
 import io.searchbox.indices.CreateIndex;
-import io.searchbox.indices.DeleteIndex;
 import io.searchbox.indices.IndicesExists;
-import io.searchbox.indices.aliases.ModifyAliases;
 import io.searchbox.indices.mapping.PutMapping;
 import mockit.Capturing;
 import mockit.Expectations;
-import mockit.Mock;
-import mockit.MockUp;
 import mockit.Mocked;
 import mockit.Verifications;
 import org.junit.Before;
@@ -216,7 +211,7 @@ public class ElasticSearchUtilTest {
         }};
 
         try {
-            elasticSearchUtil.deleteExpiredIndices(scac);
+            elasticSearchUtil.deleteExpiredIndices(scac, false, processDatetime);
         } catch (Exception e) {
             assertTrue(e.getMessage().contains(error));
         }
@@ -237,7 +232,7 @@ public class ElasticSearchUtilTest {
         }};
 
         try {
-            elasticSearchUtil.deleteExpiredIndices(scac);
+            elasticSearchUtil.deleteExpiredIndices(scac, false, processDatetime);
         } catch (Exception e) {
             fail("Exception should not be thrown");
         }
@@ -275,7 +270,7 @@ public class ElasticSearchUtilTest {
         }};
 
         try {
-            elasticSearchUtil.deleteExpiredIndices(scac);
+            elasticSearchUtil.deleteExpiredIndices(scac, false, processDatetime);
         } catch (Exception e) {
             assertTrue(e.getMessage().contains(error));
         }
