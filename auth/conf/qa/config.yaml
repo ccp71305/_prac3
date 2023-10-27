@@ -177,12 +177,12 @@ samlConfig:
     clockSkew: 300
     expiresAfter: 300
     assertionCustomizations:
-      - spEntityId: UAT-INTTRA
+      - spEntityId: DEV-INTTRA
         customizations:
           - customizationType: AppendIDPNameAsSuffix
             parameters:
               - name: suffix
-                value: inttraqa
+                value: inttradev
       - spEntityId: https://paycargo.com/
         customizations:
           - customizationType: ExtendedAttributes
