@@ -221,6 +221,8 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
         if (vessel != null) {
             inttraLeg.setTransportID(vessel.getVesselImoNumber());
             inttraLeg.setTransportName(vessel.getVesselName());
+        }else{
+            inttraLeg.setTransportName(getInttraTransportType(transport.getTransportMode()));
         }
 
         String departureUnloc = transportLeg.getFacilities().getStartLocation().getUnLocationCode();
