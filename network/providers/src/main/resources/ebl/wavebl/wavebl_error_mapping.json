@@ -23,5 +23,10 @@
     "errorCode": 30,
     "errorMessage": "validation error name does not match expression",
     "customErrorMessage": "Invalid name - valid name comprises letters, numbers, and only these characters allowed: underscore _, hyphen -, comma, . dot, spaces or a single quote '."
+  },
+  {
+    "errorCode": 9999,
+    "errorMessage": "",
+    "customErrorMessage": "Something is wrong here. The requested service is down. Please try again after some time, if issue continues please share this information with customersupport@e2open.com."
   }
 ]

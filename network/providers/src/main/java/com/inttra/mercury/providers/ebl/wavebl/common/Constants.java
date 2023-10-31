@@ -9,6 +9,7 @@ public class Constants {
     public static final String WAVE_BL_ERROR_TRANSLATION_RESOURCE = "ebl/wavebl/wavebl_error_mapping.json";
 
     public static final String WAVE_BL_CARRIER_CUSTOM_NAME_KEY_PATTERN = "carrier_custom_name_%s";
+    public static final int WAVE_BL_SERVER_ERROR_CODE = 9999;
 
     public static String prepErrorMessage(String errorMessage) {
         // Some error text contains multiple spaces
