@@ -1,0 +1,157 @@
+package com.inttra.mercury.oceanschedules.client.external.swire;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.google.inject.name.Named;
+import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
+import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.external.swire.model.*;
+import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
+import com.inttra.mercury.oceanschedules.model.InttraLeg;
+import com.inttra.mercury.oceanschedules.model.InttraSchedule;
+import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
+import com.inttra.mercury.oceanschedules.util.SearchDateType;
+import lombok.extern.slf4j.Slf4j;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+
+import javax.ws.rs.client.Client;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.*;
+import static com.inttra.mercury.oceanschedules.util.SharedUtil.parseDate;
+
+@Singleton
+@Slf4j
+public class SwireClient extends ExternalClient<SwireResponse> {
+    public static final String PAYLOAD = "_PAYLOAD";
+    private static final GenericType<SwireResponse> responseType = new GenericType<SwireResponse>() {
+    };
+    private static final String SWIRE_RESPONSE_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.S";
+    private static final DateTimeFormatter SWIRE_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ofPattern(SWIRE_RESPONSE_DATE_PATTERN);
+    public static final String SWIRE_SCAC = "CHVW";
+
+    private static final String ORIGIN_DATE_TYPE = "Origin Departure Date";
+    private static final String DESTINATION_DATE_TYPE = "Destination Arrival Date";
+    private static final String LEG_DEPARTURE_DATE_TYPE = "Leg Departure Date";
+    private static final String LEG_ARRIVAL_DATE_TYPE = "Leg Arrival Date";
+
+   private final  ObjectMapper mapper = new ObjectMapper();
+
+
+    @Inject
+    public SwireClient(@Named(SWIRE_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
+                       Client client,
+                       ElasticSearchClient elasticSearchClient, RealTimeCacheDao realTimeCacheDao) {
+        super(externalServiceDefinition, client, elasticSearchClient, realTimeCacheDao);
+        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    }
+
+    @Override
+    protected MultivaluedMap<String, Object> mapInputQueryParamsToCarrierRequestQueryParams(Map<String, Object> inputQueryParam) {
+        MultivaluedMap<String, Object> paramMap = new MultivaluedHashMap<>(1);
+        SwireRequest swireRequest = new SwireRequest();
+        swireRequest.setMode("portpair");
+        swireRequest.setOrigin(inputQueryParam.get(ORIGIN_PORT).toString());
+        swireRequest.setDelivery(inputQueryParam.get(DESTINATION_PORT).toString());
+        setSwireRequestDate(swireRequest, inputQueryParam);
+        JsonNode valuesNode = mapper.valueToTree(swireRequest);
+        JsonNode jsonData = mapper.createObjectNode().set("values", valuesNode);
+        paramMap.add(SWIRE_SCAC+ PAYLOAD, jsonData);
+        return paramMap;
+    }
+    public void setSwireRequestDate(SwireRequest values, Map<String, Object> inputQueryParam) {
+        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(SEARCH_DATE_TYPE))) {
+            values.setFromdate(inputQueryParam.get(SEARCH_DATE).toString());
+        } else {
+            values.setTodate(inputQueryParam.get(SEARCH_DATE).toString());
+        }
+    }
+    @Override
+    protected GenericType<SwireResponse> getResponseType() {
+        return responseType;
+    }
+
+
+    @Override
+    protected List<InttraSchedule> mapCarrierResponseToSchedules(SwireResponse carrierResponse) {
+        if (carrierResponse == null) {
+            return Collections.emptyList();
+        }
+        List<Funresponse> swireServices = carrierResponse.getFunresponse();
+        if (swireServices == null || swireServices.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+
+        return swireServices
+                .parallelStream()
+                .map(this::createInttraSchedule)
+                .collect(Collectors.toList());
+    }
+
+    private InttraSchedule createInttraSchedule(Funresponse swireSchedule) {
+        ArrayList<SwirePortPair> swirePortPairs = swireSchedule.getSwirePortPairs();
+        int noOfPortpairs = swirePortPairs.size();
+        InttraSchedule inttraSchedule = InttraSchedule.builder()
+                .scac(SWIRE_SCAC)
+                .serviceName(swireSchedule.getServiceName())
+                .vesselName(swireSchedule.getVesselName())
+                .voyageNumber(swireSchedule.getVoyageNumber())
+                .imoNumber(swireSchedule.getVesselImo())
+                .originUnloc(swireSchedule.getOrigin())
+                .originTerminal(swirePortPairs.get(0) !=null ? swirePortPairs.get(0).getPolTerminalName(): null)
+                .originDepartureDate(parseDate(ORIGIN_DATE_TYPE, swireSchedule.getEtd(), SWIRE_RESPONSE_DATE_FORMATTER))
+                .destinationUnloc(swireSchedule.getDelivery())
+                .destinationTerminal(swirePortPairs.get(noOfPortpairs - 1)!= null ? swirePortPairs.get(noOfPortpairs - 1).getPolTerminalName():null)
+                .destinationArrivalDate(parseDate(DESTINATION_DATE_TYPE, swireSchedule.getEta(), SWIRE_RESPONSE_DATE_FORMATTER))
+                .scheduleType(DIRECT)
+                .legs(createlegs(swireSchedule))
+                .build();
+
+        if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 1) {
+            inttraSchedule.setScheduleType(TRANSSHIPMENT);
+        } else {
+            inttraSchedule.setScheduleType(DIRECT);
+            inttraSchedule.setLegs(null);
+        }
+        return inttraSchedule;
+    }
+
+    private List<InttraLeg> createlegs(Funresponse swireSchedule) {
+        List<SwirePortPair> swirePortPairs = swireSchedule.getSwirePortPairs();
+        if (swirePortPairs == null || swirePortPairs.isEmpty()) {
+            return null;
+        }
+        AtomicInteger sequence = new AtomicInteger();
+        return swirePortPairs
+                .stream()
+                .map(swirePortPair -> {
+                    sequence.getAndIncrement();
+                    return InttraLeg.builder()
+                            .sequence(sequence.get())
+                            .transportID(swirePortPair.getVesselImo())
+                            .serviceName(swirePortPair.getServiceName())
+                            .transportType(OCEAN_VESSEL.equalsIgnoreCase(swirePortPair.getScheduleType()) ? LINER : swirePortPair.getScheduleType())
+                            .transportName(swirePortPair.getVesselName())
+                            .conveyanceNumber(swirePortPair.getVoyageNumber())
+                            .departureUnloc(swirePortPair.getPol())
+                            .departureTerminal(swirePortPair.getPolTerminalName())
+                            .departureDate(parseDate(LEG_DEPARTURE_DATE_TYPE, swirePortPair.getEtd(), SWIRE_RESPONSE_DATE_FORMATTER))
+                            .arrivalUnloc(swirePortPair.getPod())
+                            .arrivalTerminal(swirePortPair.getPodTerminalName())
+                            .arrivalDate(parseDate(LEG_ARRIVAL_DATE_TYPE, swirePortPair.getEta(), SWIRE_RESPONSE_DATE_FORMATTER))
+                            .transshipmentIndicator(sequence.get() != 1)
+                            .build();
+                })
+                .collect(Collectors.toList());
+    }
+
+}

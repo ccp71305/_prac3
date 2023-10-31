@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.oceanschedules.client.ExternalCommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
@@ -303,7 +304,8 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                         carrierResponse = request.get(Response.class);
                         break;
                     case HttpMethod.POST:
-                        carrierResponse = request.post(Entity.entity(payload, APPLICATION_JSON), Response.class);
+                        Object carrierPayload = getCarrierPayload(payload);
+                        carrierResponse = request.post(Entity.entity(carrierPayload, APPLICATION_JSON), Response.class);
                         break;
                 }
 
@@ -339,6 +341,14 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         }
         throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
     }
+
+    private <P> Object getCarrierPayload(MultivaluedMap<String, P> payload) {
+        if (payload.get(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD) != null) {
+            return payload.getFirst(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD);
+        } // Other future POST Carrier requests with custom payload comes here.
+        return payload;
+    }
+
 
     private String getResponsePayload(Exception webAppError) {
         String payloadMessage = "";
