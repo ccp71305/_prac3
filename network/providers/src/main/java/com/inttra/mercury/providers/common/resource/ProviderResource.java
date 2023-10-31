@@ -13,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.security.RolesAllowed;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
@@ -56,8 +55,9 @@ public class ProviderResource {
     @Path("/")
     public List<ProviderInvocation> getInvocations(@Context SecurityContext securityContext,
                                                    @QueryParam("providertype") @Valid @NotNull ProviderType providerType,
-                                                   @QueryParam("requestorNetworkParticipantId") @Valid @Positive int requestorNetworkParticipantId) {
+                                                   @QueryParam("requestorNetworkParticipantId") @Valid  int requestorNetworkParticipantId,
+                                                   @QueryParam("requestorInttraCompanyId") @Valid  String requestorInttraCompanyId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        return providerService.getInvocations(inttraPrincipal, providerType, requestorNetworkParticipantId);
+        return providerService.getInvocations(inttraPrincipal, providerType, requestorNetworkParticipantId, requestorInttraCompanyId);
     }
 }

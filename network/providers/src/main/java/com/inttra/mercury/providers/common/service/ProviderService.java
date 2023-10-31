@@ -3,6 +3,9 @@ package com.inttra.mercury.providers.common.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.providers.common.model.ProviderIdentifierType;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
@@ -46,11 +49,21 @@ public class ProviderService {
         return getProviderInvocationService(invocation).process(inttraPrincipal, invocation);
     }
 
-    public List<ProviderInvocation> getInvocations(InttraPrincipal inttraPrincipal, @NotNull ProviderType providerType, int requestorNetworkParticipantId) {
-        validateLoggedInUserForAccess(inttraPrincipal, requestorNetworkParticipantId,
+    public List<ProviderInvocation> getInvocations(InttraPrincipal inttraPrincipal, @NotNull ProviderType providerType,
+                                                   int requestorNetworkParticipantId,
+                                                   String requestorInttraCompanyId) {
+        ParticipantIdentifier participantIdentifier = ParticipantIdentifier.builder()
+                .networkParticipantId(requestorNetworkParticipantId)
+                .type(requestorNetworkParticipantId > 0 ? ParticipantIdentifierType.NetworkParticipantId : ParticipantIdentifierType.INTTRACompanyId)
+                .inttraCompanyId(requestorInttraCompanyId)
+                .build();
+
+        NetworkParticipant requestorNetworkParticipant =  networkParticipantService.getNetworkParticipant(participantIdentifier).orElseThrow(() -> new IllegalArgumentException("Invalid requestor identifier"));
+
+        validateLoggedInUserForAccess(inttraPrincipal, requestorNetworkParticipant.getId(),
                 () -> networkParticipantService.getChildrenNetworkParticipantIds(inttraPrincipal.getNetworkParticipantId()));
 
-        List<ProviderInvocation> providerInvocationList = dao.getProviderInvocations(providerType, requestorNetworkParticipantId);
+        List<ProviderInvocation> providerInvocationList = dao.getProviderInvocations(providerType, requestorNetworkParticipant.getId());
 
         // Group by ProviderNetworkParticipantId
         Map<Integer, List<ProviderInvocation>> invocationGroupedByProviderNpId = providerInvocationList.stream().collect(Collectors.groupingBy(ProviderInvocation::getProviderNetworkParticipantId));

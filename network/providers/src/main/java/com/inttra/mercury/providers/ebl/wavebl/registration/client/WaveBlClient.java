@@ -15,16 +15,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
-import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.ProcessingException;
 import javax.ws.rs.client.Client;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.ResponseProcessingException;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_SERVER_ERROR_CODE;
 
 @Slf4j
 @Singleton
@@ -54,10 +57,19 @@ public class WaveBlClient {
         Response clientResponse = null;
         try {
             clientResponse = request.post(postEntity);
-        } catch (WebApplicationException e) {
-            clientResponse = e.getResponse();
+            return buildWaveBLResponse(clientResponse);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            if(e instanceof ResponseProcessingException) {
+                return buildWaveBLResponse(((ResponseProcessingException)e).getResponse());
+            }
+            else if(e instanceof ProcessingException) {
+                return Optional.ofNullable(WaveBLResponse.builder()
+                        .errorCode(WAVE_BL_SERVER_ERROR_CODE)
+                        .build());
+            }
         }
-        return buildWaveBLResponse(clientResponse);
+        return Optional.empty();
     }
 
     private Optional<WaveBLResponse> buildWaveBLResponse(Response response) {

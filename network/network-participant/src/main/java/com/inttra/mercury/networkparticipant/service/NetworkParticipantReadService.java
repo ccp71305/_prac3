@@ -36,6 +36,10 @@ public class NetworkParticipantReadService {
         return networkParticipantService.getNetworkParticipant(identifier);
     }
 
+    public Optional<NetworkParticipant> getNetworkParticipant(ParticipantIdentifier identifier) {
+        return networkParticipantService.getNetworkParticipant(identifier);
+    }
+
     public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
         return networkParticipantService.getNetworkParticipantChildren(parentNetworkParticipantId);
     }
