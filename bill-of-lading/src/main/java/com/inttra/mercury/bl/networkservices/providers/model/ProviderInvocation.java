@@ -1,0 +1,68 @@
+package com.inttra.mercury.bl.networkservices.providers.model;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Positive;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class ProviderInvocation {
+
+    private int id;
+
+    @NotNull
+    private ProviderType providerType;
+
+    @NotNull
+    private ProviderIdentifierType providerId;
+
+    @Positive
+    private int providerNetworkParticipantId;
+
+    @Positive
+    private int requestorNetworkParticipantId;
+
+    @NotNull
+    private RequestType requestType;
+
+    private String requestId;
+
+    @NotNull
+    private String status;
+
+    @JsonProperty(value = "statusDisplayValue", access = JsonProperty.Access.READ_ONLY)
+    private String statusDisplayValue;
+
+    private String responseId;
+
+    private boolean active;
+
+    // These attributes must be custom populated by every time and will not be persisted in DB.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Map<String, String> dynamicAttributes;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date createdDate;
+
+    private String createdBy;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    private Date lastModifiedDate;
+
+    private String lastModifiedBy;
+
+}

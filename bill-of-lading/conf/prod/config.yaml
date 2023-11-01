@@ -52,6 +52,12 @@ securityResources:
   userPrincipalUri: https://api.inttra.com/auth/principal
 
 serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    clientId: 1000-87622
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/shipping-instruction/authclientsecret}
   - name: wavebl-action-page
-    uri: https://dummy-inttra-sandbox.stage.wavebl.com/pbox/externalDocView?token=
+    uri: https://DOMAIN/pbox/externalDocView?token=
     clientSecret: '${awsps:/inttra2/prod/mercuryservices/billoflading/waveblapiprivatekey}'
+  - name: provides-get-latest-status
+    uri: https://api.inttra.com/network/provider
