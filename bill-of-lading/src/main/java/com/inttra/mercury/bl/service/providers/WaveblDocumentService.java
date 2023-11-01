@@ -17,14 +17,16 @@ import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.model.TitleSignature;
+import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
+import com.inttra.mercury.bl.networkservices.providers.model.ProviderInvocation;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
+import com.inttra.mercury.bl.persistence.S3BucketManager;
 import com.inttra.mercury.bl.resources.dto.wavebl.IdentifyingCodeDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.LightWavePayload;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleStatus;
 import com.inttra.mercury.bl.service.RSA;
-import com.inttra.mercury.bl.persistence.S3BucketManager;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -50,14 +52,17 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private final S3BucketManager s3BucketManager;
     private static final RSA rsa = new RSA();
     private final ServiceDefinition waveblServiceDefinition;
+    private final ProvidersServiceImpl providersService;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
                                  @Named("wavebl-action-page") ServiceDefinition waveblServiceDefinition,
-                                 S3BucketManager s3BucketManager) {
+                                 S3BucketManager s3BucketManager,
+                                 ProvidersServiceImpl providersService) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.waveblServiceDefinition = waveblServiceDefinition;
         this.s3BucketManager = s3BucketManager;
+        this.providersService = providersService;
     }
 
     @Override
@@ -109,6 +114,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                         .build())
                 .map(this::generateLightWaveToken)
                 .map(t -> waveblServiceDefinition.getUri() + t)
+                .map(uri -> uri.replace("DOMAIN", getOrganizationDomain(inttraCompanyId)))
                 .orElseThrow(() -> new NotFoundException("Not matching record found for company " + inttraCompanyId + " and key " + key));
     }
 
@@ -270,6 +276,21 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         // remove document before saving into DB to avoid large data
         eblDocument.setDocument(null);
         eblDocument.setS3Location(s3Uri);
+    }
+
+    private String getOrganizationDomain(int inttraCompanyId) {
+        List<ProviderInvocation> providerInvocations = providersService.getProviderInvocations(inttraCompanyId);
+        if (providerInvocations != null && !providerInvocations.isEmpty()) {
+            ProviderInvocation providerInvocation = providerInvocations.get(0);
+            String status = providerInvocation.getStatus();
+            if ("CONNECTED".equals(status)) {
+                Map<String, String> dynamicAttributes = providerInvocation.getDynamicAttributes();
+                if (dynamicAttributes != null && !dynamicAttributes.isEmpty() && dynamicAttributes.containsKey("organizationDomain")) {
+                    return dynamicAttributes.get("organizationDomain");
+                }
+            }
+        }
+        return "domain_empty";
     }
 
 }
