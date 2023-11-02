@@ -190,7 +190,7 @@ serviceDefinitions:
     uri: https://apitest.paycargo.com/signup
     retryCount: 1
   - name: wavebl-registration-by-jwt
-    uri: https://dummy-inttra-sandbox.stage.wavebl.com/register/registerOrganizationByJWT
+    uri: https://register.stage.wavebl.com/inttra/submitRegistrationForm
     clientSecret: '${awsps:/inttra2/cvt/mercuryservices/billoflading/waveblapiprivatekey}'
 
 subscriptionConfig:
