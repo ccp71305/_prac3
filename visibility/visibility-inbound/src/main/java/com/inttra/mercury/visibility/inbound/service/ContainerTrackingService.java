@@ -12,7 +12,9 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.StatusEventCodeService;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,17 +42,19 @@ public class ContainerTrackingService {
     private final NetworkParticipantService networkParticipantService;
     private final ParticipantService participantService;
 
+    private final StatusEventCodeService statusEventCodeService;
     @Inject
     public ContainerTrackingService(ContainerEventTableDao containerEventTableDao,
                                     ContainerTypeService containerTypeService,
                                     GeographyService geographyService,
                                     NetworkParticipantService networkParticipantService,
-                                    ParticipantService participantService) {
+                                    ParticipantService participantService, StatusEventCodeService statusEventCodeService) {
         this.containerEventTableDao = containerEventTableDao;
         this.containerTypeService = containerTypeService;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
         this.participantService = participantService;
+        this.statusEventCodeService= statusEventCodeService;
     }
 
     public List<Container> searchContainerEventsByBkInttraReference(String id, Integer companyId) {
@@ -113,10 +117,20 @@ public class ContainerTrackingService {
                 ? events.stream()
                 .filter(e -> e.getMessage() != null)
                 .map(ContainerTrackingEventMessage::new)
+                .map(this::populateEventClassifier)
                 .collect(Collectors.toList())
                 : Collections.emptyList();
     }
 
+     private ContainerTrackingEventMessage populateEventClassifier(ContainerTrackingEventMessage containerTrackingEventMessage){
+        if(containerTrackingEventMessage.getEventClassifierCode() == null || containerTrackingEventMessage.getEventClassifierCode().isEmpty()){
+            Optional<StatusEventCode> statusEventCode = statusEventCodeService.getStatusEventCode(containerTrackingEventMessage.getStatusCode());
+            if(statusEventCode.isPresent()) {
+                containerTrackingEventMessage.setEventClassifierCode(statusEventCode.get().getClassifier());
+            }
+        }
+         return containerTrackingEventMessage;
+     }
     private List<ContainerTrackingEventMessage> mapContainerEvent(List<ContainerEvent> events, boolean hasPremiumVisibility, Integer companyId) {
         return (events != null)
                 ? events.stream()
