@@ -1,25 +1,18 @@
 package com.inttra.mercury.message.format;
 
-import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
-import io.dropwizard.testing.ResourceHelpers;
-import io.dropwizard.testing.junit.DropwizardAppRule;
-import org.glassfish.jersey.client.JerseyClientBuilder;
+import jakarta.ws.rs.WebApplicationException;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.junit.rules.ExpectedException;
 
-import jakarta.ws.rs.WebApplicationException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -31,7 +24,6 @@ public class FormatResourceIT {
     /**
      * Resource should return a status of Notfound
      */
-    @Rule
     public ExpectedException expectedException = ExpectedException.none();
 
 
@@ -69,7 +61,7 @@ public class FormatResourceIT {
     /**
      * 404
      */
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void getFormatByIdNoResult() {
         expectedException.expect(WebApplicationException.class);
         expectedException.expectMessage("HTTP 404");

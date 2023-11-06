@@ -26,12 +26,6 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>io.dropwizard</groupId>
-            <artifactId>dropwizard-testing</artifactId>
-            <version>4.0.3</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>integration-test-commons</artifactId>
             <version>1.0</version>
