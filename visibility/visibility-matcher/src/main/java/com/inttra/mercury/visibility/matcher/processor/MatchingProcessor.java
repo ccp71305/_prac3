@@ -24,6 +24,7 @@ import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.service.SNSMapper;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
+import com.inttra.mercury.visibility.subscription.SubscriptionHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -108,6 +109,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 // Get Subscriptions for Requested Recipients and Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByParticipant(containerEvent.getEnrichedProperties().getRequestedRecipients());
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
+                subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent,subscriptions);
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
                 processOutbound(containerEvent, subscriptions, metaData, tokens);
 
