@@ -1,5 +1,5 @@
 ALTER TABLE `Module`
-ADD `orderBy` INT NOT NULL DEFAULT 99
+    ADD `orderBy` INT NOT NULL DEFAULT 99
 
 update `Module` set `orderBy` = 1 where `code` = 'Booking';
 update `Module` set `orderBy` = 2 where `code` = 'ContainerEvent';
