@@ -33,7 +33,7 @@ public class WaveBLClientTest {
         waveBlRegistrationFormRequestDto.setThirdPartyId("802443");
         waveBlRegistrationFormRequestDto.setThirdParty("INTTRA");
         waveBlRegistrationFormRequestDto.setRequestToken("123");
-        waveBlRegistrationFormRequestDto.setCampaign("Generic Wave Form");
+        waveBlRegistrationFormRequestDto.setCampaign("INTTRA");
 
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry("exporter");
@@ -84,7 +84,7 @@ public class WaveBLClientTest {
         waveBlRegistrationFormRequestDto.setThirdPartyId("802441");
         waveBlRegistrationFormRequestDto.setThirdParty("INTTRA");
         waveBlRegistrationFormRequestDto.setRequestToken("123");
-        waveBlRegistrationFormRequestDto.setCampaign("Generic Wave Form");
+        waveBlRegistrationFormRequestDto.setCampaign("INTTRA");
 
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry("exporter");
@@ -134,7 +134,7 @@ public class WaveBLClientTest {
         waveBlRegistrationFormRequestDto.setThirdPartyId("1002660");
         waveBlRegistrationFormRequestDto.setThirdParty("INTTRA");
         waveBlRegistrationFormRequestDto.setRequestToken("123");
-        waveBlRegistrationFormRequestDto.setCampaign("Generic Wave Form");
+        waveBlRegistrationFormRequestDto.setCampaign("INTTRA");
 
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry("exporter");
