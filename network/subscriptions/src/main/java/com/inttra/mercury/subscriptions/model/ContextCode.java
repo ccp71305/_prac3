@@ -7,5 +7,6 @@ public enum ContextCode {
     errorReport,
     outboundContainerEvent,
     inboundContainerEvent,
-    publishContainerEvent
+    publishContainerEvent,
+    companyInfoChangeNotification
 }
