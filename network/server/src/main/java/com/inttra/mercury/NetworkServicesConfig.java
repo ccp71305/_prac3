@@ -12,11 +12,10 @@ import com.inttra.mercury.manage.geography.model.GeographyManagementConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import io.dropwizard.db.DataSourceFactory;
-import lombok.Getter;
-import lombok.Setter;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
 
 public class NetworkServicesConfig extends ApplicationConfiguration
         implements DatabaseAppConfig {

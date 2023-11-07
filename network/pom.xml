@@ -68,6 +68,12 @@
             <artifactId>dropwizard-testing</artifactId>
             <version>${dropwizard.testing.version}</version>
             <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.dropwizard</groupId>
+                    <artifactId>dropwizard-jetty</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 
@@ -82,7 +88,6 @@
         <module>referencedata</module>
         <module>server</module>
         <module>subscriptions</module>
-        <module>transaction-tracking</module>
         <module>ums</module>
         <module>user</module>
         <module>user-service</module>
