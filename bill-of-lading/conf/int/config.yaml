@@ -55,8 +55,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api-alpha.inttra.com/auth
-    clientId: 1000-8684
-    clientSecret: ${awsps:/inttra/int/mercuryservices/shipping-instruction/authclientsecret}
+    clientId: 1000-96744
+    clientSecret: ${awsps:/inttra/int/mercuryservices/bill-of-lading/authclientsecret}
   - name: wavebl-action-page
     uri: https://DOMAIN/pbox/externalDocView?token=
     clientSecret: '${awsps:/inttra/int/mercuryservices/billoflading/waveblapiprivatekey}'
