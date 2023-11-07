@@ -532,6 +532,7 @@ public class MatchingProcessorTest {
         Set<String> ids = new HashSet<>();
         ids.add("100");
         containerEventEnrichedProperties.setRecipientCompanyIds(ids);
+        containerEventEnrichedProperties.setStatusEventCode(StatusEventCode.builder().eventCode("AE").build());
         containerEvent.setEnrichedProperties(containerEventEnrichedProperties);
 
         containerEvent.setHashKey(id);
