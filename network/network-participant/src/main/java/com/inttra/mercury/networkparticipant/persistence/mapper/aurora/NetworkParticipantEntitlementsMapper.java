@@ -24,7 +24,8 @@ public interface  NetworkParticipantEntitlementsMapper {
 
     @Select("select e.networkParticipantId, e.module, m.rootPath, e.effectiveStartDt, e.effectiveEndDt from Entitlement e " +
             "LEFT JOIN Module m ON m.code = e.module " +
-            "WHERE networkParticipantId = #{id}")
+            "WHERE networkParticipantId = #{id} " +
+            "ORDER BY m.orderBy")
     @Results(id="EntitlementResult", value = {
             @Result(column = "networkParticipantId", property = "networkParticipantId"),
             @Result(column = "module", property = "module", javaType = ModuleType.class),
