@@ -52,7 +52,7 @@ public class ProviderInvocation {
     private boolean active;
 
     // These attributes must be custom populated by every time and will not be persisted in DB.
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @JsonProperty
     private Map<String, String> dynamicAttributes;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
