@@ -99,7 +99,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -109,6 +109,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
@@ -221,7 +222,7 @@ public class OutboundServiceTest {
         bookingRequestContract.setEquipments(Arrays.asList(equipment));
 
         bookingDetail = new BookingDetail(bookingID, inttraReferenceNumber, bookingRequestContract,
-                Date.from(OffsetDateTime.now(Clock.systemUTC()).plusDays(400).toInstant()));
+                java.util.Date.from(OffsetDateTime.now(Clock.systemUTC()).plusDays(400).toInstant()));
         bookingDetail.setEnrichedAttributes(enrichedAttributes);
         bookingDetail.setCarrierId(carrierID);
         bookingDetail.setBookerId(bookerID);
@@ -1792,7 +1793,7 @@ public class OutboundServiceTest {
         String wayBillNumber = "5";
         request.setNumberOfSeaWayBills(wayBillNumber);
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
-        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new Date());
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
         detail0.setState(BookingState.REQUEST);
         detail0.setEnrichedAttributes(enrichedAttributes);
         detail0.setChannel(Channel.EDI);
@@ -2207,4 +2208,81 @@ public class OutboundServiceTest {
 
 
     }
+
+    @Test
+    public void testRequestDateSupplement(){
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+        MetaData metaData = mock(MetaData.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        Event event = mock(Event.class);
+
+        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
+
+        Date updCreationDt = Date.builder().dateValue("202312021213").dateFormat(DateFormat.CCYYMMDD).build();
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
+        
+        // Create Request
+        BookingRequestContract request = new BookingRequestContract();
+        request.setBookingState(BookingState.REQUEST);
+        request.setCreationDate(updCreationDt);
+        
+        // Create Confirm 
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.setInttraReference(inttraReferenceNumber);
+        assertThat(confirm.getRequestedDate()).isNull();
+
+        // Create BookingDetail 
+        BookingDetail detail0 = new BookingDetail(bookingId, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.EDI);
+
+        BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, confirm, new java.util.Date());
+        detail1.setState(BookingState.CONFIRM);
+        detail1.setEnrichedAttributes(enrichedAttributes);
+        detail1.setChannel(Channel.EDI);
+
+        Booking booking = new Booking(CollectionSupport.list(detail0, detail1));
+
+        when(blacklistEmailService.validate(any())).thenReturn(Collections.emptyList());
+        when(customizationHandler.applyCompanySpecificEDICustomizations(any(), any(), any(), any())).thenReturn(true);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter,
+                        serviceHelper);
+        
+        // create subscription for context confirmBooking 
+        Subscription ediSubscription = Subscription.builder()
+                .conditions(Arrays.asList(getContextCondition("confirmBooking")))
+                .actions(Arrays.asList(getEDIAction("1234")))
+                .activeFlag(true)
+                .conditionOperator(ConditionOperator.AND)
+                .inttraCompanyId(Integer.valueOf(carrierID))
+                .build();
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(ediSubscription), booking, metaData, event, detail1, confirm, channel, enrichedAttributes, true, null);
+        assertThat(actionsPerformed).isNotNull().isNotEmpty();
+
+        verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
+                any(), any(), any(), any(),  any(), anyBoolean(), any());
+        
+        Contract contract = contractArgumentCaptor.getValue();
+        assertThat(contract).isNotNull();
+        ConfirmPendingMessage confirmFromCapture = (ConfirmPendingMessage) contract;
+        assertThat(confirmFromCapture).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate()).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate().getDateFormat()).isSameAs(DateFormat.CCYYMMDD);
+        assertThat(confirmFromCapture.getRequestedDate().getDateValue()).isEqualTo("202312021213");
+        
+
+    }
 }
+   
+
