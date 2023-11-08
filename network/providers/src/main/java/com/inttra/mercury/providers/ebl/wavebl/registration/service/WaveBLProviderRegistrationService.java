@@ -77,7 +77,7 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         waveBlRegistrationFormRequestDto.setThirdPartyId(String.valueOf(request.getRequestorCompanyId()));
         waveBlRegistrationFormRequestDto.setThirdParty("INTTRA");
         waveBlRegistrationFormRequestDto.setRequestToken(providerInvocation.getRequestId());
-        waveBlRegistrationFormRequestDto.setCampaign("Generic Wave Form");
+        waveBlRegistrationFormRequestDto.setCampaign("INTTRA");
 
         OrganizationFormAdto organizationFormAdto = new OrganizationFormAdto();
         organizationFormAdto.setMainIndustry(request.getIndustry());
