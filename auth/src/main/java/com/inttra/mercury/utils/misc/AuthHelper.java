@@ -5,6 +5,7 @@ import com.google.common.net.InternetDomainName;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.net.URI;
@@ -14,23 +15,37 @@ import java.util.List;
 
 import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_EXPIRY_IN_SECONDS;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_HEADER_KEY_SET_COOKIE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_DOMAIN;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_HTTP_ONLY;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_MAX_AGE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_ONLY_FORMAT;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_PATH;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_SAME_SITE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_SECURE;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_VALUE_FORMAT;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_LANG_PREF;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_PATH;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_VALUE_SAME_SITE_NONE;
 
 public class AuthHelper {
 
-    public static Cookie buildTokenCookie(String value, String domain) {
-        Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, value);
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        cookie.setDomain(domain);
-        cookie.setPath(COOKIE_PATH);
-        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
-        cookie.setHttpOnly(true);
-        cookie.setVersion(0);
-        cookie.setValue(value);
-        return cookie;
+    public static void addTokenCookie(HttpServletResponse response, String value, String domain) {
+        response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(value, domain));
+    }
+
+    public static String buildTokenCookieString(String value, String domain) {
+        StringBuilder tokeCookieBuilder = new StringBuilder();
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_NAME_TOKEN, value));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_MAX_AGE, COOKIE_EXPIRY_IN_SECONDS));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_DOMAIN, domain));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_PATH, COOKIE_PATH));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_ONLY_FORMAT, COOKIE_KEY_HTTP_ONLY));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_ONLY_FORMAT,COOKIE_KEY_SECURE));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_SAME_SITE, COOKIE_VALUE_SAME_SITE_NONE));
+        return tokeCookieBuilder.toString();
     }
 
     public static Cookie buildScopeCookie(String scope, String domain) {

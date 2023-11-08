@@ -132,6 +132,8 @@ public class AuthResource {
                           @Context HttpServletRequest httpRequest,
                           @Context HttpServletResponse httpResponse) throws IOException, URISyntaxException {
 
+        // default the syncdomain to false -> until infra changes are ready for e2proxy.
+        syncDomain = false;
         // Validate auth token
         Token token = tokenService.validateToken(access_token);
 
@@ -140,7 +142,7 @@ public class AuthResource {
         String secondaryDomain = AuthHelper.getOtherDomain(primaryDomain);
 
         // Add cookies
-        httpResponse.addCookie(AuthHelper.buildTokenCookie(token.getAccessToken(), primaryDomain));
+        AuthHelper.addTokenCookie(httpResponse, token.getAccessToken(), primaryDomain);
         httpResponse.addCookie(AuthHelper.buildScopeCookie(token.getScope(), primaryDomain));
 
         if(token.getPrincipal() != null && token.getPrincipal() instanceof User) {
