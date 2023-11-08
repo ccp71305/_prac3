@@ -117,9 +117,7 @@ public class SIService {
             }
         }
         log.info("SI InttraReference : {}, Status : {}", siInttraRef, request.getStatus());
-        boolean done = ediReconcileDao.acceptOrRejectSI(siInttraRef, request.getStatus());
-        ediReconcileDao.insertRejectEvent(siInttraRef, request.getStatus());
-        return done;
+        return ediReconcileDao.acceptOrRejectSI(siInttraRef, request.getStatus());
     }
 
     /**
