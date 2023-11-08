@@ -23,7 +23,8 @@ public enum TargetType {
     CARRIER("Carrier", ValueType.INTTRA_COMPANY_ID),
     REQUESTER("Requester", ValueType.UNLOC, ValueType.COUNTRY_CODE, ValueType.INTTRA_COMPANY_ID),
     IDP_PROVIDER("IDP Provider", ValueType.IDP_PROVIDER),
-    EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE);
+    EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE),
+    COMPANY_LOCATION("Company Location", ValueType.UNLOC, ValueType.COUNTRY_CODE);
 
     @Getter
     private String description;
