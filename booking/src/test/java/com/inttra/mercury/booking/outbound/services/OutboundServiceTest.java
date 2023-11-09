@@ -95,6 +95,7 @@ import org.testng.annotations.Test;
 
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -2208,27 +2209,25 @@ public class OutboundServiceTest {
 
 
     }
+    
+    private Contract testRequestDateSupplementSetupCeremony(final String dateValue, final DateFormat dateFormat) {
 
-    @Test
-    public void testRequestDateSupplement(){
-
+        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
         BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
         MetaData metaData = mock(MetaData.class);
         EventLogger eventLogger = mock(EventLogger.class);
         Event event = mock(Event.class);
 
-        ArgumentCaptor<Contract> contractArgumentCaptor = ArgumentCaptor.forClass(Contract.class);
-
-        Date updCreationDt = Date.builder().dateValue("202312021213").dateFormat(DateFormat.CCYYMMDD).build();
+        Date updCreationDt = Date.builder().dateValue(dateValue).dateFormat(dateFormat).build();
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_");
-        
+
         // Create Request
         BookingRequestContract request = new BookingRequestContract();
         request.setBookingState(BookingState.REQUEST);
         request.setCreationDate(updCreationDt);
-        
+
         // Create Confirm 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
@@ -2257,7 +2256,7 @@ public class OutboundServiceTest {
                         subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
                         migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig, partyNameAddressFormatter,
                         serviceHelper);
-        
+
         // create subscription for context confirmBooking 
         Subscription ediSubscription = Subscription.builder()
                 .conditions(Arrays.asList(getContextCondition("confirmBooking")))
@@ -2267,21 +2266,71 @@ public class OutboundServiceTest {
                 .inttraCompanyId(Integer.valueOf(carrierID))
                 .build();
 
-        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(ediSubscription), booking, metaData, event, detail1, confirm, channel, enrichedAttributes, true, null);
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Collections.singletonList(ediSubscription), booking, metaData, event, detail1, confirm, channel, enrichedAttributes, true, null);
         assertThat(actionsPerformed).isNotNull().isNotEmpty();
 
         verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
                 any(), any(), any(), any(),  any(), anyBoolean(), any());
-        
+
         Contract contract = contractArgumentCaptor.getValue();
         assertThat(contract).isNotNull();
+        return contract;
+    }
+
+    @Test
+    public void testRequestDateSupplement_DateFormat_CCYYMMDDHHMM(){
+        
+        Contract contract = testRequestDateSupplementSetupCeremony("202312021213", DateFormat.CCYYMMDD);
         ConfirmPendingMessage confirmFromCapture = (ConfirmPendingMessage) contract;
+
+        assertThat(confirmFromCapture).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate()).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate().getDateFormat()).isSameAs(DateFormat.CCYYMMDDHHMM);
+        assertThat(confirmFromCapture.getRequestedDate().getDateValue()).isEqualTo("202312021213");
+        LocalDateTime ldt = confirmFromCapture.getRequestedDate().getLocalDateTime();
+        assertThat(ldt).isNotNull();
+    }
+
+    @Test
+    public void testRequestDateSupplement_DateFormat_CCYYMMDDHHMM_match(){
+
+        Contract contract = testRequestDateSupplementSetupCeremony("202312021213", DateFormat.CCYYMMDDHHMM);
+        ConfirmPendingMessage confirmFromCapture = (ConfirmPendingMessage) contract;
+
+        assertThat(confirmFromCapture).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate()).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate().getDateFormat()).isSameAs(DateFormat.CCYYMMDDHHMM);
+        assertThat(confirmFromCapture.getRequestedDate().getDateValue()).isEqualTo("202312021213");
+        LocalDateTime ldt = confirmFromCapture.getRequestedDate().getLocalDateTime();
+        assertThat(ldt).isNotNull();
+    }
+
+    @Test
+    public void testRequestDateSupplement_DateFormat_CCYYMMDD(){
+
+        Contract contract = testRequestDateSupplementSetupCeremony("20231108", DateFormat.CCYYMMDDHHMM);
+        ConfirmPendingMessage confirmFromCapture = (ConfirmPendingMessage) contract;
+
         assertThat(confirmFromCapture).isNotNull();
         assertThat(confirmFromCapture.getRequestedDate()).isNotNull();
         assertThat(confirmFromCapture.getRequestedDate().getDateFormat()).isSameAs(DateFormat.CCYYMMDD);
-        assertThat(confirmFromCapture.getRequestedDate().getDateValue()).isEqualTo("202312021213");
-        
+        assertThat(confirmFromCapture.getRequestedDate().getDateValue()).isEqualTo("20231108");
+        LocalDateTime ldt = confirmFromCapture.getRequestedDate().getLocalDateTime();
+        assertThat(ldt).isNotNull();
+    }
 
+    @Test
+    public void testRequestDateSupplement_DateFormat_CCYYMMDD_match(){
+
+        Contract contract = testRequestDateSupplementSetupCeremony("20231108", DateFormat.CCYYMMDD);
+        ConfirmPendingMessage confirmFromCapture = (ConfirmPendingMessage) contract;
+
+        assertThat(confirmFromCapture).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate()).isNotNull();
+        assertThat(confirmFromCapture.getRequestedDate().getDateFormat()).isSameAs(DateFormat.CCYYMMDD);
+        assertThat(confirmFromCapture.getRequestedDate().getDateValue()).isEqualTo("20231108");
+        LocalDateTime ldt = confirmFromCapture.getRequestedDate().getLocalDateTime();
+        assertThat(ldt).isNotNull();
     }
 }
    

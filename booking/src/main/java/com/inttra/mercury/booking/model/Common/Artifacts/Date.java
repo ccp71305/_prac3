@@ -45,7 +45,7 @@ public class Date {
     @DynamoDBIgnore
     public LocalDateTime getLocalDateTime() {
             LocalDateTime dateTime;
-            log.debug("DateFormat  used = %s, dateValue passed =%s", dateFormat != null? dateFormat.name(): null,  dateValue);
+            log.debug("DateFormat  used = {}, dateValue passed ={}", dateFormat != null? dateFormat.name(): null,  dateValue);
             try{
                 dateTime = dateFormat != null && dateValue != null ? dateFormat.toLocalDateTime(dateValue) : null;
             }catch(DateTimeParseException dpe) {
