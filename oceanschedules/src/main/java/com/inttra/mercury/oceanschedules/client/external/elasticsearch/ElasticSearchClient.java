@@ -206,10 +206,12 @@ public class ElasticSearchClient implements ExternalClientInterface {
                 .map(esSchedule -> {
                     try {
                         InttraSchedule inttraSchedule = OBJECT_MAPPER.readValue(esSchedule, InttraSchedule.class);
-                        if (inttraSchedule != null && inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
-                            inttraSchedule.setScheduleType(TRANSSHIPMENT);
-                        } else {
-                            inttraSchedule.setScheduleType(UNSPECIFIED);
+                        if (inttraSchedule !=null && StringUtils.isEmpty(inttraSchedule.getScheduleType())) {
+                            if (inttraSchedule != null && inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 0) {
+                                inttraSchedule.setScheduleType(TRANSSHIPMENT);
+                            } else {
+                                inttraSchedule.setScheduleType(UNSPECIFIED);
+                            }
                         }
                         return inttraSchedule;
                     } catch (JsonProcessingException e) {
