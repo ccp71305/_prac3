@@ -17,19 +17,21 @@ import java.util.stream.Collectors;
 
 public class SubscriptionHelper {
 
-    public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent,
-                                                         Set<Subscription> allSubscriptions) {
+    public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent, Set<Subscription> allSubscriptions) {
         Map<String, Object> valuesMap = new HashMap<>();
-        //List<String> transParties = getAllTransactionPartyId(containerEvent);
 
         String eventCode = null;
-        if (containerEvent.getEnrichedProperties() != null)
+        if (containerEvent.getEnrichedProperties() != null) {
             eventCode = containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode();
+        }
 
-        if (eventCode != null)
+        if (eventCode != null) {
             valuesMap.put(ConditionEvaluator.CONDITION_EVENT_CODE, eventCode);
+        }
 
-       /* if (!transParties.isEmpty()) {
+       /*
+        List<String> transParties = getAllTransactionPartyId(containerEvent);
+         if (!transParties.isEmpty()) {
             valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, transParties);
         }
 
@@ -38,9 +40,11 @@ public class SubscriptionHelper {
             valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_WO4F_INTTRACOMPANYID, partiesWO4F);
         }*/
 
-        return allSubscriptions.stream().filter(subscription -> ConditionEvaluator.evaluateConditions(subscription.getConditions(),
-                ConditionOperator.AND,
-                valuesMap)).collect(Collectors.toSet());
+        return allSubscriptions.stream().filter(subscription ->
+                ConditionEvaluator.evaluateConditions(subscription.getConditions(),
+                        subscription.getConditionOperator() != null ?
+                                subscription.getConditionOperator() : ConditionOperator.AND,
+                        valuesMap)).collect(Collectors.toSet());
     }
 
     private static List<String> getAllTransactionPartyId(ContainerEvent containerEvent) {
