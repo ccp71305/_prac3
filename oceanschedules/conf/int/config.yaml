@@ -211,7 +211,18 @@ externalServiceDefinitions:
     scacs:
       - MFUS
     cacheExpiryMinutes: 10
-
+  - name: swire
+    uri: https://msapi-stage.swiredigital-s3-staging.com/swire/experience/api/v1/schedule/live-schedule
+    method: POST
+    queryParams:
+    headers:
+      client_id: ${awsps:/inttra/int/oceanschedules/swire/clientId}
+      client_secret: ${awsps:/inttra/int/oceanschedules/swire/clientSecret}
+    retry: 1
+    scacs:
+      - CHVW
+    cacheExpiryMinutes: 10
+    useCacheControlHeader: true
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
   tokenUrl: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token
