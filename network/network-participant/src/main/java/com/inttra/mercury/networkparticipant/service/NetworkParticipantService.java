@@ -1,6 +1,5 @@
 package com.inttra.mercury.networkparticipant.service;
 
-import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -11,11 +10,11 @@ import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipants;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
@@ -67,12 +66,7 @@ public class NetworkParticipantService {
     }
 
     public Optional<NetworkParticipant> findNetworkParticipant(final int inttraCompanyId) {
-
-        final List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(inttraCompanyId,null,null,null,null, null, null, null, true, false);
-        if (CollectionUtils.isNullOrEmpty(results)) {
-            return Optional.empty();
-        }
-        return Optional.of(results.get(0));
+        return Optional.ofNullable(networkParticipantDao.getNetworkParticipantByInttraCompanyId(String.valueOf(inttraCompanyId)));
     }
 
     public Optional<NetworkParticipant> getNetworkParticipantById(Integer networkParticipantId) {
@@ -130,50 +124,17 @@ public class NetworkParticipantService {
         return networkParticipantDao.addNetworkParticipant(participant);
     }
 
-    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name,
-                                                             String inttraCompanyId, String carrierId, String scacCode,
-                                                             String networkFunctionCode, Integer globalParentId,
-                                                             boolean includeInactive) {
-        return searchNetworkParticipant(globalId, name, inttraCompanyId, carrierId,  scacCode, networkFunctionCode, globalParentId, includeInactive, false);
+    public List<NetworkParticipant> searchNetworkParticipant(NetworkParticipantSearchAttributes npSearchAttributes) {
+        return networkParticipantDao.getNetworkParticipant(npSearchAttributes);
     }
 
-
-    public List<NetworkParticipant> searchNetworkParticipant(String globalId, String name,
-                                                             String inttraCompanyId, String carrierId, String scacCode,
-                                                             String networkFunctionCode, Integer globalParentId,
-                                                             boolean includeInactive, boolean matchExactName) {
-
-        List<NetworkFunction> networkFunctions = new ArrayList<>();
-
-        if (!Strings.isNullOrEmpty(networkFunctionCode)) {
-            try {
-                NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode)).build();
-                networkFunctions.add(networkFunction);
-            } catch (IllegalArgumentException e) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
-        }
-
-        String status = null;
-
-        if ((!includeInactive)) {
-            status = STATUS_ACTIVE;
-        }
-
-        Integer inttraCompany = null;
-        try {
-            if (!Strings.isNullOrEmpty(inttraCompanyId)) {
-                inttraCompany = Integer.parseInt(inttraCompanyId);
-                if (inttraCompany.equals(0)) {
-                    return null;
-                }
-            }
-        } catch (NumberFormatException nfe) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-
-        return networkParticipantDao.getNetworkParticipant(inttraCompany, carrierId, scacCode, globalId, name, status,
-                networkFunctions, globalParentId, includeInactive, matchExactName);
+    public NetworkParticipants searchNetworkParticipants(NetworkParticipantSearchAttributes npSearchAttributes) {
+        List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(npSearchAttributes);
+        return NetworkParticipants.builder()
+                .totalRecords(networkParticipantDao.searchNetworkParticipantTotalCount(npSearchAttributes))
+                .batchSize(results.size())
+                .results(results)
+                .build();
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {

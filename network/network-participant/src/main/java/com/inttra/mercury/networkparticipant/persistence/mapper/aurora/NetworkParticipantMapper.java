@@ -4,6 +4,7 @@ import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
 import org.apache.ibatis.annotations.*;
 
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -56,16 +57,10 @@ public interface NetworkParticipantMapper {
 
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
-    List<NetworkParticipant> search(@Param("inttraCompanyId") final Integer inttraCompanyId,
-                                    @Param("carrierId") final String carrierId,
-                                    @Param("scacCode") final String scacCode,
-                                    @Param("globalId") final String globalId,
-                                    @Param("name") final String name,
-                                    @Param("status") final String status,
-                                    @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
-                                    @Param("globalParentId") final Integer globalParentId,
-                                    boolean includeInactive,
-                                    @Param("matchExactName") final boolean matchExactName);
+    List<NetworkParticipant> search(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
+
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQueryForTotalCount")
+    int searchCount(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
     @Select("select a.Id as id, a.NetworkParticipantId as networkParticipantId, a.type as type, " +
           "a.street1 as street1, a.street2 as street2, a.street3 as street3, a.postalCode as postalCode," +

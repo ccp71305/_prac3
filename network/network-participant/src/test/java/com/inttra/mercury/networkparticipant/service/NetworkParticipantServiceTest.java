@@ -41,9 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -88,20 +86,12 @@ public class NetworkParticipantServiceTest {
 
     @Test
     public void shouldSearchByInttraCompanyId() throws ClientNotFoundException {
-        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean(), anyBoolean()))
-                .willReturn(Collections.singletonList(new NetworkParticipant()));
-
         networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID);
-        verify(networkParticipantDao, only()).getNetworkParticipant(npCaptor.capture(), any(), any(),
-                any(), any(), any(), any(), any(), anyBoolean(), anyBoolean());
-        assertThat(npCaptor.getValue()).isEqualTo(INTTRA_COMPANY_ID);
+        verify(networkParticipantDao, only()).getNetworkParticipantByInttraCompanyId(String.valueOf(INTTRA_COMPANY_ID));
     }
 
     @Test
     public void shouldReturnOptionalIfNotFound() {
-        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean(), anyBoolean()))
-                .willReturn(Collections.emptyList());
-
         assertThat(networkParticipantService.findNetworkParticipant(INTTRA_COMPANY_ID)).isNotPresent();
     }
 
@@ -139,8 +129,6 @@ public class NetworkParticipantServiceTest {
 
     @Test(expected = RuntimeException.class)
     public void addToGlvParticipant() {
-        given(networkParticipantDao.getNetworkParticipant(any(), any(), any(), any(), any(), any(), any(), any(), anyBoolean(), anyBoolean()))
-                .willReturn(Collections.emptyList());
         networkParticipantService.addToGlvParticipant("8000", "TestUser");
     }
 

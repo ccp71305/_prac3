@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
@@ -103,8 +104,13 @@ public class NetworkParticipantDaoTest {
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null,null,null,null, npName,
-        null, networkFunctions, null, true, false);
+        NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
+                .name(npName)
+                .matchExactName(true)
+                .includeInactive(false)
+                .networkFunctions(networkFunctions)
+                .build();
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(networkParticipantSearchAttributes);
 
         NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
         assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
@@ -121,8 +127,11 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant searchBy = new NetworkParticipant();
         searchBy.setName("Nike%");
         searchBy.setHeadquarter(true);
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(null,null,null,null, "Nike%",
-                null, null, null, true, false);
+        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                .name("Nike")
+                .matchExactName(false)
+                .includeInactive(false)
+                .build());
         assertThat(networkParticipants).hasSize(1);
         NetworkParticipant matchingParticipant = networkParticipants.get(0);
         assertThat(matchingParticipant.getName()).isEqualTo(participant.getName());
@@ -137,8 +146,11 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant networkParticipant1 = addNetworkParticipant(npName1);
         NetworkParticipant networkParticipant2 = addNetworkParticipant(npName2);
 
-        List<NetworkParticipant> networkParticipantWithOutExactMatch = persistenceLayer.getNetworkParticipant(null,null,null,null, npName2,
-                null, null, null, false, false);
+        List<NetworkParticipant> networkParticipantWithOutExactMatch = persistenceLayer.getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                .name(npName2)
+                .matchExactName(false)
+                .includeInactive(false)
+                .build());
 
         assertNotNull(networkParticipantWithOutExactMatch);
         assertEquals(2, networkParticipantWithOutExactMatch.size());
@@ -147,8 +159,11 @@ public class NetworkParticipantDaoTest {
         assertTrue(networkParticipantIdList.contains(networkParticipant2.getId()));
 
 
-        List<NetworkParticipant> networkParticipantWithExactMatch = persistenceLayer.getNetworkParticipant(null,null,null,null, npName2,
-                null, null, null, true, true);
+        List<NetworkParticipant> networkParticipantWithExactMatch = persistenceLayer.getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                .name(npName2)
+                .matchExactName(true)
+                .includeInactive(false)
+                .build());
 
         assertNotNull(networkParticipantWithExactMatch);
         assertEquals(1, networkParticipantWithExactMatch.size());

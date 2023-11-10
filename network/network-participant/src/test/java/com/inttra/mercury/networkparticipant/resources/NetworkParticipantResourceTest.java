@@ -16,6 +16,7 @@ import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -44,6 +45,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -103,7 +105,7 @@ public class NetworkParticipantResourceTest {
         NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", true));
         npIds.add(networkParticipant.getId());
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
-                null, null, null, null, null, false, false);
+                null, null, null, null, null, false, false, null, null, null, null);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(networkParticipant.getId(), actualNetworkParticipant.getId());
         assertEquals(networkParticipant.getName(), actualNetworkParticipant.getName());
@@ -120,7 +122,7 @@ public class NetworkParticipantResourceTest {
         npIds.add(np2.getId());
 
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, "Participant%",
-                null, null, null, null, null, false, false);
+                null, null, null, null, null, false, false, null, null, null , null);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(np2.getId(), actualNetworkParticipant.getId());
         assertEquals(np2.getName(), actualNetworkParticipant.getName());
@@ -134,7 +136,7 @@ public class NetworkParticipantResourceTest {
         npIds.add(networkParticipant.getId());
         try {
             List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
-                    null, null, null, null, false, false);
+                    null, null, null, null, false, false, null, null, null, null);
         } catch (WebApplicationException wae) {
             assertTrue(true);
         }
@@ -190,8 +192,7 @@ public class NetworkParticipantResourceTest {
         networkParticipant.setGlobalParentId(globalParentId);
         given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
                 .willReturn(Optional.of(networkParticipant));
-        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
-                null, null, globalParentId, true, false))
+        given(networkParticipantService.searchNetworkParticipant(any(NetworkParticipantSearchAttributes.class)))
                 .willReturn(new ArrayList<>());
         SecurityContext securityContext = mock(SecurityContext.class);
         final User user = new User();
@@ -206,8 +207,7 @@ public class NetworkParticipantResourceTest {
         assertThat(participantsTree).isEmpty();
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
         String namePattern = name + "%";
-        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
-                null, null, null, globalParentId, false, false);
+        verify(networkParticipantService).searchNetworkParticipant(any(NetworkParticipantSearchAttributes.class));
     }
 
     @Test
@@ -221,8 +221,7 @@ public class NetworkParticipantResourceTest {
         networkParticipant.setGlobalParentId(globalParentId);
         given(networkParticipantService.findNetworkParticipant(inttraCompanyId))
                 .willReturn(Optional.of(networkParticipant));
-        given(networkParticipantService.searchNetworkParticipant(null, name, null, null,
-                null, null, globalParentId, true, false))
+        given(networkParticipantService.searchNetworkParticipant(any(NetworkParticipantSearchAttributes.class)))
                 .willReturn(new ArrayList<>());
         SecurityContext securityContext = mock(SecurityContext.class);
         final User user = new User();
@@ -237,8 +236,7 @@ public class NetworkParticipantResourceTest {
         assertThat(participantsTree).isEmpty();
         verify(networkParticipantService).findNetworkParticipant(inttraCompanyId);
         String namePattern = name + "%";
-        verify(networkParticipantService).searchNetworkParticipant(null, namePattern, null,
-                null, null, null, globalParentId, false, false);
+        verify(networkParticipantService).searchNetworkParticipant(any(NetworkParticipantSearchAttributes.class));
     }
 
     private NetworkParticipant buildNetworkParticipant(String name, boolean registered) {

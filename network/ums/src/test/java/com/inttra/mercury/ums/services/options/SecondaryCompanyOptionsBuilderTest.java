@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Iterables;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
@@ -59,7 +60,7 @@ public class SecondaryCompanyOptionsBuilderTest {
 
         NetworkParticipant relatedCompany1 = NetworkParticipant.builder().inttraCompanyId(Integer.parseInt(inttraCompanyId1)).build();
         NetworkParticipant relatedCompany2 = NetworkParticipant.builder().inttraCompanyId(Integer.parseInt(inttraCompanyId2)).build();
-        when(networkParticipantService.searchNetworkParticipant(any(), any(), any(), any(), any(), any(), eq(primaryCompanyGlobalId), eq(false)))
+        when(networkParticipantService.searchNetworkParticipant(any(NetworkParticipantSearchAttributes.class)))
                 .thenReturn(Arrays.asList(relatedCompany1, relatedCompany2));
     }
 

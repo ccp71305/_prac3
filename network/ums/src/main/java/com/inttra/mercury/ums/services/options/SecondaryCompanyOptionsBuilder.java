@@ -3,6 +3,7 @@ package com.inttra.mercury.ums.services.options;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.ums.model.Format;
 import com.inttra.mercury.ums.model.Options.Option;
@@ -87,8 +88,11 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
                 throw new RuntimeException("Invalid inttraCompany : "+ inttraCompanyId);
             }
             final int globalParentId = participantOptional.get().getGlobalParentId() == null ? participantOptional.get().getId() : participantOptional.get().getGlobalParentId();
-            allRelatedParticipants.addAll(networkParticipantService.searchNetworkParticipant(null, null, null, null, null, null,
-                    globalParentId, false));
+            NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
+                    .globalParentId(globalParentId)
+                    .includeInactive(false)
+                    .build();
+            allRelatedParticipants.addAll(networkParticipantService.searchNetworkParticipant(networkParticipantSearchAttributes));
 
             if (globalParentId != 0) {
                 Optional<NetworkParticipant> globalParent = networkParticipantService.getNetworkParticipantById(globalParentId);

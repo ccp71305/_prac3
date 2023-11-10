@@ -10,15 +10,16 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
-import com.mysql.cj.util.StringUtils;
 import lombok.extern.java.Log;
 import org.mybatis.guice.transactional.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
@@ -61,16 +62,12 @@ public class NetworkParticipantDao {
         return mapper.selectAllActiveParticipants();
     }
 
-    public List<NetworkParticipant> getNetworkParticipant(Integer inttraCompanyId, String carrierId, String scacCode, String globalId, String name, String status,
-                                                          List<NetworkFunction> functions, Integer globalParentId,
-                                                          boolean includeInactive, boolean matchExactName) {
-        final String WILDCARD = "%";
-        if (!StringUtils.isNullOrEmpty(name)) {
-            name = matchExactName ? name :  WILDCARD + name + WILDCARD;
-        }
+    public List<NetworkParticipant> getNetworkParticipant(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
+        return mapper.search(npSearchAtt);
+    }
 
-        return mapper.search(inttraCompanyId, carrierId, scacCode, globalId, name, status, functions,
-                 globalParentId, includeInactive, matchExactName);
+    public int searchNetworkParticipantTotalCount(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
+        return mapper.searchCount(npSearchAtt);
     }
 
     /**
