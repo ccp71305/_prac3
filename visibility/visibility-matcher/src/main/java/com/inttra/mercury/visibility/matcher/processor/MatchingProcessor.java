@@ -20,6 +20,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.service.SNSMapper;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
@@ -85,6 +86,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         ContainerEvent containerEvent = null;
         MetaData metaData = null;
         Map<String, String> tokens = null;
+        boolean isCompleted = false;
         try {
             String containerEventId = getContainerEventIdFromSqsMessage(sqsMessage);
             if (StringUtils.isBlank(containerEventId)) {
@@ -119,6 +121,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 }
                 log.info("Container Event: {} - match result: {}", containerEventId, foundMatchedTransactions);
                 eventLogHandler.logEvent(metaData, sqsMessage.getBody(), COMPONENT,true, tokens, null);
+                isCompleted = true;
             } else {
                 log.debug("Ignoring Container Event Id: {}", containerEventId);
             }
@@ -132,8 +135,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             // Any other error - can be reprocessed by moving messages from DLQ
             //      then copy to DLQ, delete SQS message
             //TODO: Consider adding auto-retry for network service outage
-            if (e instanceof ProvisionedThroughputExceededException ) {
-                log.warn("{} - Provisioning error occurred. Sending back to SQS for retry", ceId);
+            if (e instanceof ProvisionedThroughputExceededException || e instanceof RecoverableException) {
+                log.warn("{} - Provisioning or Recoverable exception occurred. Sending back to SQS for retry", ceId);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {
@@ -153,7 +156,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
             throw new ProcessingException(e);
         } finally {
             long end = System.nanoTime();
-            String message = "Completed ";
+            String message = isCompleted ? "Completed successfully" : "Completed with error";
             if (sqsMessage != null) {
                 message += "SQS ID : " + sqsMessage.getMessageId();
             }

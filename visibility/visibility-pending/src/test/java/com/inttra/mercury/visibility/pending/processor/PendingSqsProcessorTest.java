@@ -19,9 +19,9 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.A
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
 import com.inttra.mercury.visibility.common.processor.model.PendingFilter;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.processor.IntegrationSubscriptionService;
@@ -42,6 +42,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import static org.junit.Assert.assertTrue;
 
 public class PendingSqsProcessorTest {
     @Mocked
@@ -201,6 +203,28 @@ public class PendingSqsProcessorTest {
             containerEventPendingDao.delete(containerEventPending); times = 1;
         }};
 
+    }
+
+    @Test
+    public void matchWithElasticError(@Capturing Logger logger) {
+        ContainerEventPending containerEventPending = new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date());
+        List<ContainerEventPending> pendingList = List.of(containerEventPending);
+        new Expectations() {{
+            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
+            result = pendingList;
+            transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
+            result = new RecoverableException("Elastic search busy");
+        }};
+        try {
+            pendingSqsProcessor.process(sqsMessage);
+        } catch (Exception e) {
+            assertTrue( e instanceof  ProcessingException);
+            assertTrue(e.getMessage().contains("Elastic search busy"));
+            new Verifications() {{
+                logger.info("{} records found for pending filter : {}", any, any); times = 1;
+                logger.warn("Provisioning or Elastic index busy error while processing pending filter {}. Sending back to SQS for retry", any); times = 1;
+            }};
+        }
     }
 
     private Message createMessage(LocalDate date, String prefix) {
