@@ -139,7 +139,7 @@ public class SwireClient extends ExternalClient<SwireResponse> {
                             .sequence(sequence.get())
                             .transportID(swirePortPair.getVesselImo())
                             .serviceName(swirePortPair.getServiceName())
-                            .transportType(OCEAN_VESSEL.equalsIgnoreCase(swirePortPair.getScheduleType()) ? LINER : swirePortPair.getScheduleType())
+                            .transportType(MAINLINE.equalsIgnoreCase(swirePortPair.getScheduleType()) ? LINER : swirePortPair.getScheduleType())
                             .transportName(swirePortPair.getVesselName())
                             .conveyanceNumber(swirePortPair.getVoyageNumber())
                             .departureUnloc(swirePortPair.getPol())
