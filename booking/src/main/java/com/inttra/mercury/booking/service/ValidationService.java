@@ -241,13 +241,13 @@ public class ValidationService {
         if(contacts != null && !contacts.isEmpty()) {
             contacts.stream()
                     .forEach(contact -> {
-                        if(contact.getPhones() != null && !contact.getPhones().isEmpty() && contact.getPhones().size() == 1 && contact.getPhones().get(0).equalsIgnoreCase("")) {
+                        if(contact.getPhones() != null && contact.getPhones().size() == 1 && contact.getPhones().get(0) != null && contact.getPhones().get(0).equalsIgnoreCase("")) {
                             contact.setPhones(Collections.emptyList());
                         }
-                        if(contact.getFaxes() != null && !contact.getFaxes().isEmpty() && contact.getFaxes().size() == 1 && contact.getFaxes().get(0).equalsIgnoreCase("")) {
+                        if(contact.getFaxes() != null && contact.getFaxes().size() == 1 && contact.getFaxes().get(0) != null && contact.getFaxes().get(0).equalsIgnoreCase("")) {
                             contact.setFaxes(Collections.emptyList());
                         }
-                        if(contact.getEmails() != null && !contact.getEmails().isEmpty() && contact.getEmails().size() == 1 && contact.getEmails().get(0).equalsIgnoreCase("")) {
+                        if(contact.getEmails() != null && contact.getEmails().size() == 1 && contact.getEmails().get(0) != null && contact.getEmails().get(0).equalsIgnoreCase("")) {
                             contact.setEmails(Collections.emptyList());
                         }
                     });

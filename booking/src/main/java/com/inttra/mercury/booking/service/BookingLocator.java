@@ -15,6 +15,7 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -176,9 +177,10 @@ public class BookingLocator {
                                     MessageSupport.newELContext("bookingState", input.getBookingStateValue().getEmailTitle(),
                                             "bookingState1", input.getBookingStateValue().getDisplayCode(),
                                             "shipmentId", shipmentId)), input, null);
-                        } else {
+                        }  else {
                             List<Booking> activeFiltered = active.stream()
-                                    .filter(x -> x.getCarrierReferenceNumber().equals(input.getCarrierReferenceNumber()))
+                                    .filter(Objects::nonNull)
+                                    .filter(x -> x.getCarrierReferenceNumber() != null && x.getCarrierReferenceNumber().equals(input.getCarrierReferenceNumber()))
                                     .collect(Collectors.toList());
 
                             if (activeFiltered.size() == 1) {

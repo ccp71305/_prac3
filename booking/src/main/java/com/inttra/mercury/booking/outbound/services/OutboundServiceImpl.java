@@ -22,11 +22,13 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
+import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
@@ -74,12 +76,13 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.text.Normalizer;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Date;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -785,11 +788,41 @@ public class OutboundServiceImpl implements OutboundService {
             BookingDetail firstCustomerVersion = booking.getEarliestCustomerBookingDetail();
             if (null != firstCustomerVersion && null != firstCustomerVersion.getPayload()) {
                 BookingRequestContract requestContract = (BookingRequestContract) firstCustomerVersion.getPayload();
-                if (null != requestContract) {
-                    confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
+                if (requestContract.getCreationDate() != null) {
+                    DateFormat format = requestContract.getCreationDate().getDateFormat();
+                    String dateValue = requestContract.getCreationDate().getDateValue();
+                    LocalDateTime dt = requestContract.getCreationDate().getLocalDateTime();
+                    if(dt == null){
+                        log.info("Invalid DateFormat {} found in Request version for datevalue {}", format, dateValue);
+                        DateFormat dateFormat = getCorrectDateFormat(dateValue);
+                        if(dateFormat != null){
+                            Date correctRequestDate = Date.builder().dateFormat(dateFormat).dateValue(dateValue).build();
+                            confirmPendingMessage.setRequestedDate(correctRequestDate);
+                        }else{
+                            // edge scenario as there is no check of dateformat/datevalue during request creation 
+                            log.info("No valid supported DateFormat was found for given datevalue {} in request version", dateValue);
+                            confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
+                        }
+                    }else{
+                        // request version creation date's dateformat and datevalue are compatible and correct 
+                        confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
+                    }
                 }
             }
         }
+    }
+    
+    private DateFormat getCorrectDateFormat(String dateValue){
+        DateFormat df = null;
+        LocalDateTime dateTime;
+        for(DateFormat format : DateFormat.values()){
+            dateTime = Date.builder().dateFormat(format).dateValue(dateValue).build().getLocalDateTime();
+            if(dateTime != null) {
+                df = format;
+                break;
+            }
+        }
+        return df;
     }
 
     private void removeNewLineFromAddressAndComments(Contract copyOfContract) {
@@ -986,7 +1019,7 @@ public class OutboundServiceImpl implements OutboundService {
 
         if (party != null) {
 
-            BookingDetail newBookingDetail = new BookingDetail(null, null, inputContract, Date.from(OffsetDateTime.now().toInstant()));
+            BookingDetail newBookingDetail = new BookingDetail(null, null, inputContract, java.util.Date.from(OffsetDateTime.now().toInstant()));
             newBookingDetail.setState(inputContract.getBookingStateValue());
             newBookingDetail.setEnrichedAttributes(enrichedAttributes);
             newBookingDetail.setBookerId(inputContract.getBookerId());
