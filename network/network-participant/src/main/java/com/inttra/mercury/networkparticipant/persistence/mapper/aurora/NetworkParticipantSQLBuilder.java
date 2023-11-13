@@ -2,79 +2,105 @@ package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import lombok.extern.java.Log;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import java.util.List;
+import javax.validation.constraints.NotNull;
 
 @Log
 public class NetworkParticipantSQLBuilder {
 
-    public static final String WILDCARD = "%";
+    private final String WILDCARD = "%";
 
-    public String buildNetworkParticipantQuery(@Param("inttraCompanyId") final Integer inttraCompanyId,
-                                               @Param("carrierId") final String carrierId,
-                                               @Param("scacCode") final String scacCode,
-                                               @Param("globalId") final String globalId,
-                                               @Param("name") final String name,
-                                               @Param("status") final String status,
-                                               @Param("networkFunctions") final List<NetworkFunction> networkFunctions,
-                                               @Param("globalParentId") final Integer globalParentId,
-                                               final boolean includeInactive, @Param("matchExactName") final boolean matchExactName) {
+    public String buildNetworkParticipantQuery(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
 
         return new SQL() {
             {
                 SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
                         "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy ").FROM("NetworkParticipant n");
 
-                //only 1 function code at a time coming in (Refer NetworkParticipantResource)
-                if (networkFunctions != null && networkFunctions.size() > 0) {
-                    String functionSubQuery = "";
-                    for (NetworkFunction networkFunction : networkFunctions) {
-                        functionSubQuery = functionSubQuery + " and functionCode='" + networkFunction.getFunctionCode() + "'";
-                    }
-                    JOIN ("NetworkFunction i on i.networkParticipantId = n.Id " + functionSubQuery) ;
+                addNetworkParticipantQueryWhereClause(this, npSearchAtt);
+                // Pagination is considered only when batchsize is non zero value
+                if(npSearchAtt.getBatchSize() != null && npSearchAtt.getBatchSize() > 0) {
+                    LIMIT(npSearchAtt.getBatchSize());
+                    OFFSET(npSearchAtt.getOffSet() == null ? 0 : npSearchAtt.getOffSet());
                 }
-
-                if (!Strings.isNullOrEmpty(carrierId)) {
-                    JOIN ("Identifier j on j.networkParticipantId = n.Id and j.type = 'carrierId' and j.value = '" + carrierId + "'");
-                }
-
-                if (!Strings.isNullOrEmpty(scacCode)) {
-                    JOIN ("Identifier k on k.networkParticipantId = n.Id and k.type = 'scacCode' and k.value = '" + scacCode + "'");
-                }
-
-                if (inttraCompanyId != null) {
-                    WHERE("n.inttraCompanyId = #{inttraCompanyId}");
-                }
-
-                if (!Strings.isNullOrEmpty(globalId)) {
-                    WHERE("n.globalId = #{globalId}");
-                }
-
-                if (!Strings.isNullOrEmpty(name)) {
-                    if(matchExactName) {
-                        WHERE("n.name = #{name}");
-                    }
-                    else {
-                        WHERE("n.name like #{name}");
-                    }
-
-                }
-
-                if (!Strings.isNullOrEmpty(status)) {
-                    WHERE("n.status = #{status}");
-                }
-
-                if (globalParentId != null) {
-                    WHERE("n.globalParentId = #{globalParentId}");
-                }
-
-                WHERE("registered = 1");
-
             }
         }.toString();
+    }
+
+    public String buildNetworkParticipantQueryForTotalCount(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
+        return new SQL() {
+            {
+                SELECT(" count(1) ").FROM("NetworkParticipant n");
+                addNetworkParticipantQueryWhereClause(this, npSearchAtt);
+            }
+        }.toString();
+    }
+
+    private SQL addNetworkParticipantQueryWhereClause(@NotNull SQL sqlStatement, @NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
+        //only 1 function code at a time coming in (Refer NetworkParticipantResource)
+        if (npSearchAtt.getNetworkFunctions() != null && npSearchAtt.getNetworkFunctions().size() > 0) {
+            String functionSubQuery = "";
+            for (NetworkFunction networkFunction : npSearchAtt.getNetworkFunctions()) {
+                functionSubQuery = functionSubQuery + " and functionCode='" + networkFunction.getFunctionCode() + "'";
+            }
+            sqlStatement.JOIN ("NetworkFunction i on i.networkParticipantId = n.Id " + functionSubQuery) ;
+        }
+
+        if (!Strings.isNullOrEmpty(npSearchAtt.getCarrierId())) {
+            sqlStatement.JOIN ("Identifier j on j.networkParticipantId = n.Id and j.type = 'carrierId' and j.value = '" + npSearchAtt.getCarrierId() + "'");
+        }
+
+        if (!Strings.isNullOrEmpty(npSearchAtt.getScacCode())) {
+            sqlStatement.JOIN ("Identifier k on k.networkParticipantId = n.Id and k.type = 'scacCode' and k.value = '" + npSearchAtt.getScacCode() + "'");
+        }
+
+        if (npSearchAtt.getInttraCompanyId() != null) {
+            sqlStatement.WHERE(String.format("n.inttraCompanyId = %s",npSearchAtt.getInttraCompanyId()));
+        }
+
+        if (!Strings.isNullOrEmpty(npSearchAtt.getGlobalId())) {
+            sqlStatement.WHERE(String.format("n.globalId = %s", npSearchAtt.getGlobalId()));
+        }
+
+        if (!Strings.isNullOrEmpty(npSearchAtt.getName())) {
+            if(npSearchAtt.isMatchExactName()) {
+                sqlStatement.WHERE(String.format("n.name = '%s'", npSearchAtt.getName()));
+            }
+            else {
+                String name = WILDCARD + npSearchAtt.getName() + WILDCARD;
+                sqlStatement.WHERE(String.format("n.name like '%s'", name));
+            }
+        }
+
+        if(!npSearchAtt.isIncludeInactive()) {
+            sqlStatement.WHERE("n.status = 'Active'");
+        }
+
+        if (!Strings.isNullOrEmpty(npSearchAtt.getStatus())) {
+            sqlStatement.WHERE(String.format("n.status = '%s'", npSearchAtt.getStatus()));
+        }
+
+        if (npSearchAtt.getGlobalParentId() != null) {
+            sqlStatement.WHERE(String.format("n.globalParentId = %s", npSearchAtt.getGlobalParentId()));
+        }
+
+        if(!Strings.isNullOrEmpty(npSearchAtt.getCity()) || !Strings.isNullOrEmpty(npSearchAtt.getCountry())) {
+            sqlStatement.JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
+
+            if(!Strings.isNullOrEmpty(npSearchAtt.getCity())) {
+                sqlStatement.WHERE(String.format("a.city = '%s'", npSearchAtt.getCity()));
+            }
+
+            if(!Strings.isNullOrEmpty(npSearchAtt.getCountry())) {
+                sqlStatement.WHERE(String.format("a.country = '%s'", npSearchAtt.getCountry()));
+            }
+        }
+        sqlStatement.WHERE("registered = 1");
+        return sqlStatement.getSelf();
     }
 
 }

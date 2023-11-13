@@ -13,8 +13,12 @@ import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.IdentifierType;
 import com.inttra.mercury.networkparticipant.model.MigratedStatus;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipants;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
@@ -43,6 +47,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -84,14 +89,106 @@ public class NetworkParticipantResource {
                                                           @QueryParam("networkFunctionCode") String networkFunctionCode,
                                                           @QueryParam("globalParentId") Integer globalParentId,
                                                           @QueryParam("includeInactive") boolean includeInactive,
-                                                          @QueryParam("matchExactName") Boolean matchExactName) {
-        boolean emptyStringParams = Stream.of(globalId, name, inttraCompanyId, carrierId, scacCode, networkFunctionCode)
+                                                          @QueryParam("matchExactName") Boolean matchExactName,
+                                                          @QueryParam("city") String city,
+                                                          @QueryParam("country") String country,
+                                                          @QueryParam("batchSize") Integer batchSize,
+                                                          @QueryParam("offSet") Integer offSet) {
+        boolean emptyStringParams = Stream.of(globalId, name, inttraCompanyId, carrierId, scacCode, networkFunctionCode, city, country)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
-            return networkParticipantService.searchNetworkParticipant(globalId, name, inttraCompanyId, carrierId,
-                    scacCode, networkFunctionCode, globalParentId, includeInactive, matchExactName == null ? false : matchExactName.booleanValue());
+            NetworkFunction nFunction = null;
+            Integer inttraCompanyIdValue = null;
+            try {
+                if(!Strings.isNullOrEmpty(networkFunctionCode)) {
+                    nFunction = NetworkFunction.builder()
+                            .functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode))
+                            .build();
+                }
+
+                if(!Strings.isNullOrEmpty(inttraCompanyId)) {
+                    inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                }
+            }
+            catch (Exception ex) {
+                throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
+            }
+
+            NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
+                    .globalId(globalId)
+                    .name(name)
+                    .inttraCompanyId(inttraCompanyIdValue)
+                    .carrierId(carrierId)
+                    .scacCode(scacCode)
+                    .networkFunctions(nFunction != null ? Collections.singletonList(nFunction) : Collections.emptyList())
+                    .globalParentId(globalParentId)
+                    .includeInactive(includeInactive)
+                    .matchExactName(matchExactName == null ? false : matchExactName.booleanValue())
+                    .city(city)
+                    .country(country)
+                    .batchSize(batchSize)
+                    .offSet(offSet)
+                    .build();
+            return networkParticipantService.searchNetworkParticipant(networkParticipantSearchAttributes);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/search")
+    public NetworkParticipants searchNetworkParticipants(@QueryParam("globalId") String globalId,
+                                                     @QueryParam("name") String name,
+                                                     @QueryParam("inttraCompanyId") String inttraCompanyId,
+                                                     @QueryParam("carrierId") String carrierId,
+                                                     @QueryParam("scacCode") String scacCode,
+                                                     @QueryParam("networkFunctionCode") String networkFunctionCode,
+                                                     @QueryParam("globalParentId") Integer globalParentId,
+                                                     @QueryParam("includeInactive") boolean includeInactive,
+                                                     @QueryParam("matchExactName") Boolean matchExactName,
+                                                     @QueryParam("city") String city,
+                                                     @QueryParam("country") String country,
+                                                     @QueryParam("batchSize") Integer batchSize,
+                                                     @QueryParam("offSet") Integer offSet) {
+        boolean emptyStringParams = Stream.of(globalId, name, inttraCompanyId, carrierId, scacCode, networkFunctionCode, city, country)
+                .allMatch(Strings::isNullOrEmpty);
+        if (emptyStringParams && globalParentId == null) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } else {
+            NetworkFunction nFunction = null;
+            Integer inttraCompanyIdValue = null;
+            try {
+                if(!Strings.isNullOrEmpty(networkFunctionCode)) {
+                    nFunction = NetworkFunction.builder()
+                            .functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode))
+                            .build();
+                }
+
+                if(!Strings.isNullOrEmpty(inttraCompanyId)) {
+                    inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                }
+            }
+            catch (Exception ex) {
+                throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
+            }
+
+            NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
+                    .globalId(globalId)
+                    .name(name)
+                    .inttraCompanyId(inttraCompanyIdValue)
+                    .carrierId(carrierId)
+                    .scacCode(scacCode)
+                    .networkFunctions(nFunction != null ? Collections.singletonList(nFunction) : Collections.emptyList())
+                    .globalParentId(globalParentId)
+                    .includeInactive(includeInactive)
+                    .matchExactName(matchExactName == null ? false : matchExactName.booleanValue())
+                    .city(city)
+                    .country(country)
+                    .batchSize(batchSize)
+                    .offSet(offSet)
+                    .build();
+            return networkParticipantService.searchNetworkParticipants(networkParticipantSearchAttributes);
         }
     }
 
@@ -169,8 +266,13 @@ public class NetworkParticipantResource {
         if (StringUtils.isNotBlank(name)) {
             namePattern = name + WILDCARD;
         }
-        return networkParticipantService.searchNetworkParticipant(null, namePattern, null, null, null, null,
-                globalParentId, false, false);
+        NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
+                .name(namePattern)
+                .globalParentId(globalParentId)
+                .matchExactName(false)
+                .includeInactive(false)
+                .build();
+        return networkParticipantService.searchNetworkParticipant(networkParticipantSearchAttributes);
     }
 
     /**
@@ -199,8 +301,11 @@ public class NetworkParticipantResource {
         final NetworkParticipant networkParticipant = participantOptional.orElseThrow(() -> new WebApplicationException(Response.Status.NOT_FOUND));
         final int globalParentId = NetworkParticipantService.getGlobalParentId(networkParticipant);
 
-        List<NetworkParticipant> allRelatedParticipants = networkParticipantService.searchNetworkParticipant(null, null, null, null, null, null,
-                globalParentId, false, false);
+        List<NetworkParticipant> allRelatedParticipants = networkParticipantService.searchNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                .globalParentId(globalParentId)
+                .matchExactName(false)
+                .includeInactive(false)
+                .build());
 
         if (globalParentId != 0) {
             Optional<NetworkParticipant> globalParent = networkParticipantService.getNetworkParticipantById(globalParentId);
