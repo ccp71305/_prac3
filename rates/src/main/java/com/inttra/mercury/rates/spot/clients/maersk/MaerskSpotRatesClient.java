@@ -85,6 +85,7 @@ public class MaerskSpotRatesClient implements SpotRatesClient {
             log.error("Maersk Spot ScheduleRate API URL is not Configured");
             return null;
         }
+        log.info("SpotRate serviceUri with scac and departure date is {}", serviceUri);
 
         try {
             MultivaluedMap<String, String> params = buildQueryParams(containers, originUnloc, destinationUnloc);
