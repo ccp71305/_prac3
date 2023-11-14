@@ -58,6 +58,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private String vesselName;
     private String conveyanceNumber;
     private String fullEmptyIndicatorCode;
+    private String eventClassifierCode;
     private GeographyWithoutSubdivision statusLocation;
     private ContainerType equipmentType;
     private String fullEmptyIndicatorDescription;
@@ -256,6 +257,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
             if (statusEventCode != null) {
                 statusCode = statusEventCode.getEventCode();
                 statusDescription = statusEventCode.getDescription();
+                eventClassifierCode= statusEventCode.getClassifier();
             }
         }
 
