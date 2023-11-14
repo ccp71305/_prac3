@@ -31,6 +31,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class MatchingProcessor extends AbstractMatcher implements StatusEventProcessor<Message> {
@@ -109,7 +110,11 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 // Get Subscriptions for Requested Recipients and Recipients from matched products
                 Set<Subscription> subscriptions = integrationSubscriptionService.getOutboundSubscriptionsByParticipant(containerEvent.getEnrichedProperties().getRequestedRecipients());
                 subscriptions.addAll(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(containerEvent.getEnrichedProperties().getRecipientCompanyIds()));
+                log.debug("Subscriptions for Container Event id : {} before filtering {}",containerEventId,
+                        subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " "+ subscription.getHashKey()).collect(Collectors.toSet()));
                 subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent,subscriptions);
+                log.debug("Subscriptions for Container Event id : {} after filtering {}",containerEventId,
+                        subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " "+ subscription.getHashKey()).collect(Collectors.toSet()));
                 // Send outbound transactions for Requested Recipients or Recipients from matched products
                 processOutbound(containerEvent, subscriptions, metaData, tokens);
 
