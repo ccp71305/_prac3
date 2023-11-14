@@ -102,6 +102,11 @@ public class ExternalClient {
                                  int retries,
                                  final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = createWebTargetWithParameters(url, params);
+        
+        if(webTarget != null && webTarget.getUri() != null) {
+            log.info("External service URI called including params is {}",webTarget.getUri().toString());
+        }
+        
         Exception lastException = null;
         for (int i = 0; i < retries; i++) {
             final Invocation.Builder request = createRequest(webTarget, headers);
@@ -121,6 +126,7 @@ public class ExternalClient {
     }
 
     private <P> WebTarget createWebTargetWithParameters(final String url, final MultivaluedMap<String, P> params) {
+        log.info("External service url being called = {}", url);
         WebTarget target = client.target(url);
         if (params != null) {
             for (Map.Entry<String, List<P>> entry : params.entrySet()) {
