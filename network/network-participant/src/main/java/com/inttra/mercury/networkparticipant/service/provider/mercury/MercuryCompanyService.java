@@ -328,7 +328,14 @@ public class MercuryCompanyService {
             if(identifier.getValue().length() > MAX_LENGTH_GOVERNMENT_TAX_ID) {
                 throw new IllegalArgumentException(String.format("Government Tax Id cannot exceed %s characters", MAX_LENGTH_GOVERNMENT_TAX_ID));
             }
+
+            if (checkIfIdentifierValueExists(identifier.getValue(), networkParticipant.getId(), identifier.getType())) {
+                throw new IllegalArgumentException("Null and Duplicate values are not allowed.");
+            }
         }
+    }
+    public boolean checkIfIdentifierValueExists(String value, int networkParticipantId, NetworkParticipantIdentifierType networkParticipantIdentifierType){
+        return 0 != networkParticipantDao.getIdentifierCount(value, networkParticipantId, networkParticipantIdentifierType.name());
     }
 
     public Supplier<Optional<NetworkParticipant>> getLoggedInUserNetworkParticipantSupplier(InttraPrincipal inttraPrincipal) {
