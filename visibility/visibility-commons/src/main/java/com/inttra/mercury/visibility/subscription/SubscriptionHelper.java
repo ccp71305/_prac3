@@ -17,9 +17,12 @@ import java.util.stream.Collectors;
 
 public class SubscriptionHelper {
 
+    public static final String PUBLISH_CONTAINER_EVENT = "publishContainerEvent";
+
     public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent, Set<Subscription> allSubscriptions) {
         Map<String, Object> valuesMap = new HashMap<>();
 
+        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, PUBLISH_CONTAINER_EVENT);
         String eventCode = null;
         if (containerEvent.getEnrichedProperties() != null) {
             eventCode = containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode();
