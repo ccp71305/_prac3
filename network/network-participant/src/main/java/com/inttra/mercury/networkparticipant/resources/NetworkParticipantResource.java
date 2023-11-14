@@ -65,6 +65,7 @@ public class NetworkParticipantResource {
     public static final String REWARD_NOT_FOUND_ERROR_MSG = "Reward Not Found";
     public static final String INVALID_MIGRATED_STATUS = "Migration Status Not Found";
     private final NetworkParticipantService networkParticipantService;
+    private static final int NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE = 1000;
 
     @Inject
     public NetworkParticipantResource(NetworkParticipantService networkParticipantService) {
@@ -138,7 +139,8 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/search")
-    public NetworkParticipants searchNetworkParticipants(@QueryParam("globalId") String globalId,
+    public NetworkParticipants searchNetworkParticipants(@Context SecurityContext context,
+                                                     @QueryParam("globalId") String globalId,
                                                      @QueryParam("name") String name,
                                                      @QueryParam("inttraCompanyId") String inttraCompanyId,
                                                      @QueryParam("carrierId") String carrierId,
@@ -168,6 +170,9 @@ public class NetworkParticipantResource {
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
                 }
+
+                batchSize = (batchSize == null || batchSize > NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE) ?
+                        NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE : batchSize;
             }
             catch (Exception ex) {
                 throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
@@ -188,7 +193,7 @@ public class NetworkParticipantResource {
                     .batchSize(batchSize)
                     .offSet(offSet)
                     .build();
-            return networkParticipantService.searchNetworkParticipants(networkParticipantSearchAttributes);
+            return networkParticipantService.searchNetworkParticipants((InttraPrincipal) context.getUserPrincipal(), networkParticipantSearchAttributes);
         }
     }
 
