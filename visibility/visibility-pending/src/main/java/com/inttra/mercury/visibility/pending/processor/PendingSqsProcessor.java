@@ -18,6 +18,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
+import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
 import com.inttra.mercury.visibility.common.processor.model.PendingFilter;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.processor.AbstractMatcher;
@@ -115,7 +116,10 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 try {
                     transactionSearchService.bulkMatchTransactions(new ArrayList<>(pendingMap.values()));
                     pendingMap.forEach(this::updatePending);
-                } catch(Exception e) {
+                } catch (RecoverableException e) {
+                    throw e;
+                }
+                catch(Exception e) {
                     log.error("Failed to match", e);
                 }
             });
@@ -134,8 +138,8 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
             // Any other error - can be reprocessed by moving messages from DLQ
             //      then copy to DLQ, delete SQS message
             //TODO: Consider adding auto-retry for network service outage
-            if (e instanceof ProvisionedThroughputExceededException) {
-                log.warn("Provisioning error while processing pending filter {}. Sending back to SQS for retry", pendingFilter);
+            if (e instanceof ProvisionedThroughputExceededException || e instanceof  RecoverableException) {
+                log.warn("Provisioning or Elastic index busy error while processing pending filter {}. Sending back to SQS for retry", pendingFilter);
                 sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
                 sqsMessageHandler.setDoNotDelete(sqsMessage);
             } else {

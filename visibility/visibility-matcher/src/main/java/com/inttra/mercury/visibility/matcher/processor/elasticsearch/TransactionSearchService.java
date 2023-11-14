@@ -9,6 +9,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventE
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -17,7 +18,6 @@ import io.searchbox.core.Search;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.io.IOException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -39,7 +39,7 @@ public class TransactionSearchService {
         this.transactionQueryUtil = transactionQueryUtil;
     }
 
-    public boolean findMatchingTransactions(ContainerEvent containerEvent) throws IOException {
+    public boolean findMatchingTransactions(ContainerEvent containerEvent) {
         if (isInvalid(containerEvent)) {
             throw new IllegalArgumentException("Container Event is invalid");
         }
@@ -50,7 +50,7 @@ public class TransactionSearchService {
         return updateContainerEventFromElasticSearchResults(containerEvent, resultsAsMap);
     }
 
-    public void bulkMatchTransactions(List<ContainerEvent> containerEvents) throws IOException {
+    public void bulkMatchTransactions(List<ContainerEvent> containerEvents) {
         if (containerEvents == null || containerEvents.isEmpty() || containerEvents.parallelStream().anyMatch(this::isInvalid)) {
             throw new IllegalArgumentException("Container Event list is invalid");
         }
@@ -103,12 +103,20 @@ public class TransactionSearchService {
             if (result != null) {
                 log.debug("Response code = {}, error message = {}, json result = {}", result.getResponseCode(), result.getErrorMessage(), result.getJsonString());
                 if (result.getResponseCode() != 200) {
-                    throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
+                    if (result.getResponseCode() != 429) {
+                         throw new RecoverableException("Elastic search failed due to too many requests");
+                    } else {
+                        throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
+                    }
                 }
             } else {
                 log.debug("Result is null");
             }
-        } catch (Exception e) {
+        } catch (RecoverableException e) {
+            log.error("Failed to execute search", e);
+            throw e;
+        }
+        catch (Exception e) {
             log.error("Failed to execute search", e);
             result = null;
         }
