@@ -100,19 +100,19 @@ public class SwireClient extends ExternalClient<SwireResponse> {
     private InttraSchedule createInttraSchedule(Funresponse swireSchedule) {
         ArrayList<SwirePortPair> swirePortPairs = swireSchedule.getSwirePortPairs();
         int noOfPortpairs = swirePortPairs.size();
+        SwirePortPair firstLinerLeg= getFirstLinerLeg(swirePortPairs);
         InttraSchedule inttraSchedule = InttraSchedule.builder()
                 .scac(SWIRE_SCAC)
-                .serviceName(swireSchedule.getServiceName())
-                .vesselName(swireSchedule.getVesselName())
-                .voyageNumber(swireSchedule.getVoyageNumber())
-                .imoNumber(swireSchedule.getVesselImo())
-                .originUnloc(swireSchedule.getOrigin())
+                .serviceName(firstLinerLeg!=null?firstLinerLeg.getServiceName():null)
+                .vesselName(firstLinerLeg !=null ?firstLinerLeg.getVesselName():null)
+                .voyageNumber(firstLinerLeg!=null ?firstLinerLeg.getVoyageNumber():null)
+                .imoNumber(firstLinerLeg!=null?firstLinerLeg.getVesselImo():null)
+                .originUnloc(swirePortPairs.get(0) !=null? swirePortPairs.get(0).getPol():null)
                 .originTerminal(swirePortPairs.get(0) !=null ? swirePortPairs.get(0).getPolTerminalName(): null)
-                .originDepartureDate(parseDate(ORIGIN_DATE_TYPE, swireSchedule.getEtd(), SWIRE_RESPONSE_DATE_FORMATTER))
-                .destinationUnloc(swireSchedule.getDelivery())
-                .destinationTerminal(swirePortPairs.get(noOfPortpairs - 1)!= null ? swirePortPairs.get(noOfPortpairs - 1).getPolTerminalName():null)
-                .destinationArrivalDate(parseDate(DESTINATION_DATE_TYPE, swireSchedule.getEta(), SWIRE_RESPONSE_DATE_FORMATTER))
-                .scheduleType(DIRECT)
+                .originDepartureDate(parseDate(ORIGIN_DATE_TYPE, swirePortPairs.get(0) !=null? swirePortPairs.get(0).getEtd():null, SWIRE_RESPONSE_DATE_FORMATTER))
+                .destinationUnloc(swirePortPairs.get(noOfPortpairs - 1)!= null ? swirePortPairs.get(noOfPortpairs - 1).getPod():null)
+                .destinationTerminal(swirePortPairs.get(noOfPortpairs - 1)!= null ? swirePortPairs.get(noOfPortpairs - 1).getPodTerminalName():null)
+                .destinationArrivalDate(parseDate(DESTINATION_DATE_TYPE, swirePortPairs.get(noOfPortpairs - 1)!= null ? swirePortPairs.get(noOfPortpairs - 1).getEta():null, SWIRE_RESPONSE_DATE_FORMATTER))
                 .legs(createlegs(swireSchedule))
                 .build();
 
@@ -123,6 +123,10 @@ public class SwireClient extends ExternalClient<SwireResponse> {
             inttraSchedule.setLegs(null);
         }
         return inttraSchedule;
+    }
+
+    private SwirePortPair getFirstLinerLeg(ArrayList<SwirePortPair> swirePortPairs) {
+        return swirePortPairs.stream().filter(swirePortPair -> MAINLINE.equalsIgnoreCase(swirePortPair.getScheduleType())).findFirst().orElse(null);
     }
 
     private List<InttraLeg> createlegs(Funresponse swireSchedule) {
