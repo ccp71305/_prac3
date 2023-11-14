@@ -47,16 +47,18 @@ public class SubscriptionHelperTest {
     @Test
     public void testSubscriptionsWithNotInClause() {
         List<Condition> conditionList = new ArrayList<>();
-        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.NOT_IN).values(Arrays.asList("EE", "I")).build();
+        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.NOT_IN).values(Arrays.asList("OA", "I")).build();
+        Condition conditionContext = Condition.builder().targetType(TargetType.CONTEXT_CODE).valueType(ValueType.CONTEXT_CODE).operator(Operator.EQ).values(Arrays.asList("publishContainerEvent")).build();
         conditionList.add(condition);
+        conditionList.add(conditionContext);
         Subscription subscription = Subscription.builder().conditions(conditionList).build();
 
         Set<Subscription> allSubscriptions = new HashSet<>();
         allSubscriptions.add(subscription);
-        ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("EE").build()).build()).build();
+        ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("A").build()).build()).build();
 
         Set<Subscription> filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        Assert.assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
