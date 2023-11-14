@@ -66,6 +66,8 @@ public class SparkUtil {
     private static final DateTimeFormatter ES_SCHEDULE_DATE_FORMATTER = DateTimeFormatter.ofPattern(ES_SCHEDULE_DATE_FORMAT);
 
     private static final String INTTRA_SCHEDULE_DATE_FORMAT= "yyyy-MM-dd HH:mm:ss";
+    public static final String UNSPECIFIED = "unspecified";
+
     private static final DateTimeFormatter INTTRA_SCHEDULE_DATE_FORMATTER = DateTimeFormatter.ofPattern(INTTRA_SCHEDULE_DATE_FORMAT);
 
     //TODO: remove descriptions fields (those with empty values - "") if there is no impact to OS API
@@ -83,6 +85,7 @@ public class SparkUtil {
         inttraSchedule.setDestinationUnloc(row.getAs("destinationPortUnLocCode"));
         inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(row.getAs("loadPortDepartureDate") + ".0", ES_SCHEDULE_DATE_FORMATTER).format(INTTRA_SCHEDULE_DATE_FORMATTER));
         inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(row.getAs("destinationPortArrivalDate") + ".0", ES_SCHEDULE_DATE_FORMATTER).format(INTTRA_SCHEDULE_DATE_FORMATTER));
+        inttraSchedule.setScheduleType(UNSPECIFIED);
         return inttraSchedule;
     };
 
