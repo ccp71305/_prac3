@@ -23,11 +23,13 @@ import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
+import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.JSRValidator;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
@@ -42,6 +44,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 import static java.util.Collections.emptyList;
 
 @Slf4j
@@ -128,13 +132,55 @@ public class NetworkParticipantService {
         return networkParticipantDao.getNetworkParticipant(npSearchAttributes);
     }
 
-    public NetworkParticipants searchNetworkParticipants(NetworkParticipantSearchAttributes npSearchAttributes) {
-        List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(npSearchAttributes);
-        return NetworkParticipants.builder()
-                .totalRecords(networkParticipantDao.searchNetworkParticipantTotalCount(npSearchAttributes))
-                .batchSize(results.size())
-                .results(results)
-                .build();
+    public NetworkParticipants searchNetworkParticipants(@NotNull InttraPrincipal loggedInUser, NetworkParticipantSearchAttributes npSearchAttributes) {
+        if(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
+            npSearchAttributes.setInttraLogin(true);
+        }
+        else {
+            npSearchAttributes.setNetworkParticipantIdsWithAccess(getNetworkParticipantIdsWithAccess(loggedInUser));
+        }
+
+        int totalCount = networkParticipantDao.searchNetworkParticipantTotalCount(npSearchAttributes);
+        if(totalCount > 0 ) {
+            List<NetworkParticipant> results = networkParticipantDao.getNetworkParticipant(npSearchAttributes);
+            return NetworkParticipants.builder()
+                    .totalRecords(totalCount)
+                    .batchSize(results.size())
+                    .results(results)
+                    .build();
+        }
+        else {
+            return NetworkParticipants.builder()
+                    .totalRecords(totalCount)
+                    .batchSize(0)
+                    .build();
+        }
+    }
+
+    private List<Integer> getNetworkParticipantIdsWithAccess(@NotNull InttraPrincipal loggedInUser) {
+        List<Integer> networkParticipantIdWithAccess = new ArrayList<>();
+        NetworkParticipant loggedInUserNp = getNetworkParticipant(loggedInUser.getCompanyId().toString());
+        if(loggedInUserNp == null) {
+            throw new NotFoundException("NetworkParticipant not found for company: " + String.valueOf(loggedInUser.getCompanyId()));
+        }
+        if(CollectionSupport.collectionHas(loggedInUser.getAllRoles(), COMPANY_USER_ADMIN_ROLE)) {
+            /**
+             * Company Admin User
+             * Fetch all the child networkParticipants that can accessed by this loggedIn user.
+             */
+
+            networkParticipantIdWithAccess.addAll(getChildrenNetworkParticipantIds(loggedInUserNp.getId()));
+            networkParticipantIdWithAccess.add(loggedInUserNp.getId());
+        }
+        else {
+            /**
+             * regular non-admin & non-inttra user.
+             * Can only access current networkParticipant
+             */
+            networkParticipantIdWithAccess.add(loggedInUserNp.getId());
+        }
+
+        return networkParticipantIdWithAccess;
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {

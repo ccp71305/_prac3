@@ -8,6 +8,9 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
 import javax.validation.constraints.NotNull;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Log
 public class NetworkParticipantSQLBuilder {
@@ -41,6 +44,17 @@ public class NetworkParticipantSQLBuilder {
     }
 
     private SQL addNetworkParticipantQueryWhereClause(@NotNull SQL sqlStatement, @NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
+
+        if(!npSearchAtt.isInttraLogin() &&
+                npSearchAtt.getNetworkParticipantIdsWithAccess() != null &&
+                npSearchAtt.getNetworkParticipantIdsWithAccess().size() > 0) {
+            List<String> values = npSearchAtt.getNetworkParticipantIdsWithAccess().stream().filter(Objects::nonNull)
+                    .filter(val -> val > 0)
+                    .map(val -> String.valueOf(val))
+                    .collect(Collectors.toList());
+            sqlStatement.WHERE("n.id in ( " + String.join(", ", values) + " )" );
+        }
+
         //only 1 function code at a time coming in (Refer NetworkParticipantResource)
         if (npSearchAtt.getNetworkFunctions() != null && npSearchAtt.getNetworkFunctions().size() > 0) {
             String functionSubQuery = "";

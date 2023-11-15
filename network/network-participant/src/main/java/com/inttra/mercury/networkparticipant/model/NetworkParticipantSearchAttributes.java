@@ -30,4 +30,8 @@ public class NetworkParticipantSearchAttributes {
     private String country;
     private Integer batchSize;
     private Integer offSet;
+
+    // Additional filter for access
+    private List<Integer> networkParticipantIdsWithAccess;
+    private boolean isInttraLogin;
 }
