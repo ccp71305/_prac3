@@ -147,7 +147,8 @@ public class AuthResource {
 
         if(token.getPrincipal() != null && token.getPrincipal() instanceof User) {
             User user = (User) token.getPrincipal();
-            httpResponse.addCookie(AuthHelper.buildLanguagePreferenceCookie(user.getPreferredLanguage(), primaryDomain));
+            String languageCode = i18nService.toLanguageCode(user.getPreferredLanguage());
+            httpResponse.addCookie(AuthHelper.buildLanguagePreferenceCookie(languageCode, primaryDomain));
         }
 
         /**

@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 
 @SuppressWarnings({ "unchecked", "rawtypes" })
@@ -87,6 +88,14 @@ public class I18nService {
 
     public String toStandardLang(String languageCode) {
         return langMap.get(languageCode);
+    }
+
+    public String toLanguageCode(String standardLang) {
+        return langMap.entrySet()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(entry -> entry.getValue().equalsIgnoreCase(standardLang))
+                .map(entry -> entry.getKey()).findFirst().orElse("en");
     }
 
     public String langXref(String languageCode) {
