@@ -34,11 +34,8 @@ import static com.inttra.mercury.utils.sso.Constants.COOKIE_VALUE_SAME_SITE_NONE
 public class AuthHelper {
 
     public static void addTokenCookie(HttpServletResponse response, String value, String domain) {
-        response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_TOKEN, value, domain));
-    }
-
-    public static void addSessionKeyCookie(HttpServletResponse response, String value, String domain) {
-        response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_SESSION_KEY, value, domain));
+        response.addHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_TOKEN, value, domain));
+        response.addHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildSessionKeyCookieString(COOKIE_NAME_SESSION_KEY, value, domain));
     }
 
     public static String buildTokenCookieString(String name, String value, String domain) {
@@ -50,6 +47,15 @@ public class AuthHelper {
         tokeCookieBuilder.append(String.format(COOKIE_KEY_ONLY_FORMAT, COOKIE_KEY_HTTP_ONLY));
         tokeCookieBuilder.append(String.format(COOKIE_KEY_ONLY_FORMAT,COOKIE_KEY_SECURE));
         tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_SAME_SITE, COOKIE_VALUE_SAME_SITE_NONE));
+        return tokeCookieBuilder.toString();
+    }
+
+    public static String buildSessionKeyCookieString(String name, String value, String domain) {
+        StringBuilder tokeCookieBuilder = new StringBuilder();
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, name, value));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_MAX_AGE, COOKIE_EXPIRY_IN_SECONDS));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_DOMAIN, domain));
+        tokeCookieBuilder.append(String.format(COOKIE_KEY_VALUE_FORMAT, COOKIE_KEY_PATH, COOKIE_PATH));
         return tokeCookieBuilder.toString();
     }
 
