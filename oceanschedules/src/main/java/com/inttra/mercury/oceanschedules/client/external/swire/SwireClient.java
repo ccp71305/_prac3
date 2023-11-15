@@ -15,6 +15,7 @@ import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import lombok.extern.slf4j.Slf4j;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.ws.rs.client.Client;
 import javax.ws.rs.core.GenericType;
@@ -144,7 +145,7 @@ public class SwireClient extends ExternalClient<SwireResponse> {
                             .transportID(swirePortPair.getVesselImo())
                             .serviceName(swirePortPair.getServiceName())
                             .transportType(MAINLINE.equalsIgnoreCase(swirePortPair.getScheduleType()) ? LINER : swirePortPair.getScheduleType())
-                            .transportName(swirePortPair.getVesselName())
+                            .transportName(StringUtils.isNotEmpty(swirePortPair.getVesselName())?swirePortPair.getVesselName():swirePortPair.getScheduleType())
                             .conveyanceNumber(swirePortPair.getVoyageNumber())
                             .departureUnloc(swirePortPair.getPol())
                             .departureTerminal(swirePortPair.getPolTerminalName())
