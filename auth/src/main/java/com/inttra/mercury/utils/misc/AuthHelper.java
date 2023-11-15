@@ -34,11 +34,8 @@ import static com.inttra.mercury.utils.sso.Constants.COOKIE_VALUE_SAME_SITE_NONE
 public class AuthHelper {
 
     public static void addTokenCookie(HttpServletResponse response, String value, String domain) {
-        response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_TOKEN, value, domain));
-    }
-
-    public static void addSessionKeyCookie(HttpServletResponse response, String value, String domain) {
-        response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_SESSION_KEY, value, domain));
+        response.addHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_TOKEN, value, domain));
+        response.addHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_SESSION_KEY, value, domain));
     }
 
     public static String buildTokenCookieString(String name, String value, String domain) {
