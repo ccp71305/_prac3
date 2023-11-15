@@ -143,6 +143,7 @@ public class AuthResource {
 
         // Add cookies
         AuthHelper.addTokenCookie(httpResponse, token.getAccessToken(), primaryDomain);
+        AuthHelper.addSessionKeyCookie(httpResponse, token.getAccessToken(), primaryDomain);
         httpResponse.addCookie(AuthHelper.buildScopeCookie(token.getScope(), primaryDomain));
 
         if(token.getPrincipal() != null && token.getPrincipal() instanceof User) {

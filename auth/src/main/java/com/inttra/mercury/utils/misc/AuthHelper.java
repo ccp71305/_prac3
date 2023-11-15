@@ -35,6 +35,9 @@ public class AuthHelper {
 
     public static void addTokenCookie(HttpServletResponse response, String value, String domain) {
         response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_TOKEN, value, domain));
+    }
+
+    public static void addSessionKeyCookie(HttpServletResponse response, String value, String domain) {
         response.setHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_SESSION_KEY, value, domain));
     }
 
