@@ -102,6 +102,9 @@ public interface NetworkParticipantMapper {
     @ResultMap("NetworkParticipantIdentifierResult")
     Identifier<NetworkParticipantIdentifierType> getIdentifierByType(@Param("id") int id, @Param("type") String type);
 
+    @Select( "SELECT COUNT(1) FROM Network.Identifier where value = #{value} and `type` = #{type}")
+    int getIdentifierCount(@Param("value") String value, @Param("type") String type);
+
     @Select("select a.functionCode, a.lastModifiedDate, " +
           "a.lastModifiedBy from NetworkFunction a where a.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantFunctionCodeResult", value = {

@@ -258,6 +258,19 @@ public class MercuryCompanyServiceTest {
             getTestNetworkParticipantWithAddress("United States"));
   }
 
+  @Test
+  public void testIdentifierValueExists() {
+    Assert.assertFalse(mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z5", NetworkParticipantIdentifierType.governmentTaxId));
+  }
+  @Test
+  public void testIdentifierValueDoesNotExist() {
+    Assert.assertFalse(mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z4", NetworkParticipantIdentifierType.governmentTaxId));
+  }
+  @Test()
+  public void testDuplicateIdentifierValue() {
+    mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z5", NetworkParticipantIdentifierType.governmentTaxId);
+  }
+
   private Identifier<NetworkParticipantIdentifierType> getTestNetworkIdentifier(NetworkParticipantIdentifierType networkParticipantIdentifierType, String value) {
     return Identifier.<NetworkParticipantIdentifierType>builder()
             .type(networkParticipantIdentifierType)
