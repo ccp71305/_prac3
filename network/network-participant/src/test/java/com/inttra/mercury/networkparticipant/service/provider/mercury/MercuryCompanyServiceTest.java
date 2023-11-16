@@ -260,15 +260,15 @@ public class MercuryCompanyServiceTest {
 
   @Test
   public void testIdentifierValueExists() {
-    Assert.assertFalse(mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z5", 10771, NetworkParticipantIdentifierType.governmentTaxId));
+    Assert.assertFalse(mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z5", NetworkParticipantIdentifierType.governmentTaxId));
   }
   @Test
   public void testIdentifierValueDoesNotExist() {
-    Assert.assertFalse(mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z4", 200, NetworkParticipantIdentifierType.governmentTaxId));
+    Assert.assertFalse(mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z4", NetworkParticipantIdentifierType.governmentTaxId));
   }
   @Test()
   public void testDuplicateIdentifierValue() {
-    mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z5", 10770, NetworkParticipantIdentifierType.governmentTaxId);
+    mercuryCompanyService.checkIfIdentifierValueExists("29ABCDE1234F1Z5", NetworkParticipantIdentifierType.governmentTaxId);
   }
 
   private Identifier<NetworkParticipantIdentifierType> getTestNetworkIdentifier(NetworkParticipantIdentifierType networkParticipantIdentifierType, String value) {
