@@ -216,7 +216,11 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-        log.info("Outbound proccesing started for inttraRef {} with workflowId {} ",Strings.nullToEmpty(inputContract.getInttraReference()),Booking.getWorkflowId(metaData));
+        log.info("Outbound processing started for inttraRef {} with workflowId {} and JVM free memory {} MB",
+                Strings.nullToEmpty(inputContract.getInttraReference()),
+                Booking.getWorkflowId(metaData),
+                Runtime.getRuntime().freeMemory() / (1024 *1024)
+        );
         Channel channel = booking.getChannel();
 
         // get subscriptions
