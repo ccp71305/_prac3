@@ -420,7 +420,7 @@ public class BookingProcessorTask {
 
     		return applyService(cancelMessage, PartyRole.Booker, bookingService::cancel, BookingState.CANCEL, metaData);
     	default:
-			log.error("InternalException - valid booking customer state not found for workflowId:",Booking.getWorkflowId(metaData));
+			log.error("InternalException - valid booking customer state not found for workflowId: {}",Booking.getWorkflowId(metaData));
     		throw new InternalException("In context: " + contextCode +
     				", unrecognized message: " + responseString);
     	}

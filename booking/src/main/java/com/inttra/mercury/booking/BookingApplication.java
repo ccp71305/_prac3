@@ -219,6 +219,8 @@ public class BookingApplication {
 
 	public static void main(final String[] args) throws Exception {
 		logger.info("Cores available: " + Runtime.getRuntime().availableProcessors());
+		logger.info("Total max memory the JVM can grow to = {} MB ", Runtime.getRuntime().maxMemory() /(1024 * 1024));
+		logger.info("Total memory currently available = {} MB", Runtime.getRuntime().totalMemory() /(1024 * 1024));
 		InttraServer<BookingConfig> server = newServer();
 		server.run(args);
 	}
