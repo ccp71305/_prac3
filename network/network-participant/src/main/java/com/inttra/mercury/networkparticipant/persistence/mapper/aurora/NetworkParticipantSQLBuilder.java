@@ -106,7 +106,8 @@ public class NetworkParticipantSQLBuilder {
             sqlStatement.JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
 
             if(!Strings.isNullOrEmpty(npSearchAtt.getCity())) {
-                sqlStatement.WHERE(String.format("a.city = '%s'", npSearchAtt.getCity()));
+                String cityName = WILDCARD + npSearchAtt.getCity() + WILDCARD;
+                sqlStatement.WHERE(String.format("a.city like '%s'", cityName));
             }
 
             if(!Strings.isNullOrEmpty(npSearchAtt.getCountry())) {
