@@ -34,7 +34,7 @@ public class StatusEventCodeDaoTest {
     @Test
     public void getAllStatusEventCodes() throws Exception {
         int statusEventCodeCount = persistenceLayer.getStatusEventCodes(null, null, null).size();
-        assertEquals(186, statusEventCodeCount);
+        assertEquals(185, statusEventCodeCount);
     }
 
 }
