@@ -22,6 +22,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDa
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
+import com.inttra.mercury.visibility.subscription.SubscriptionHelper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -86,6 +87,11 @@ public abstract class AbstractMatcher {
                                    MetaData metaData,
                                    Map<String, String> inboundTokens) {
         subscriptions = filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
+        log.debug("Subscriptions for Container Event id : {} before filtering {}", containerEvent.getHashKey(),
+                subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " " + subscription.getHashKey()).collect(Collectors.toSet()));
+        subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, subscriptions);
+        log.debug("Subscriptions for Container Event id : {} after filtering {}", containerEvent.getHashKey(),
+                subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " " + subscription.getHashKey()).collect(Collectors.toSet()));
 
         // Create outbound transactions without saving to outbound table.
         List<ContainerEventOutbound> outboundTransactions =

@@ -5,6 +5,7 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.subscription.model.ActionType;
+import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -36,6 +37,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
@@ -149,7 +151,7 @@ public class PendingSqsProcessorTest {
     }
 
     @Test
-    public void match(@Capturing Logger logger) throws Exception {
+    public void match() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent(CE_IN_ID, true);
         ContainerEventPending containerEventPending = new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date());
         List<ContainerEventPending> pendingList = List.of(containerEventPending);
@@ -162,6 +164,8 @@ public class PendingSqsProcessorTest {
                                 .refId("1")
                                 .build()
                 ))
+                .conditionOperator(ConditionOperator.AND)
+                .conditions(new ArrayList<>())
                 .hashKey("sub-1")
                 .build();
         Set<Subscription> subscriptions = new HashSet<>();
