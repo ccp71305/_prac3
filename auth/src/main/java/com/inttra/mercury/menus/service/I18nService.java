@@ -2,6 +2,7 @@ package com.inttra.mercury.menus.service;
 
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -94,8 +95,10 @@ public class I18nService {
         return langMap.entrySet()
                 .stream()
                 .filter(Objects::nonNull)
-                .filter(entry -> entry.getValue().equalsIgnoreCase(standardLang))
-                .map(entry -> entry.getKey()).findFirst().orElse("en");
+                .filter(entry -> entry.getValue().equals(standardLang))
+                .map(entry -> entry.getKey())
+                .filter(code -> !NumberUtils.isDigits(code)) // return language codes only
+                .findFirst().orElse("en");
     }
 
     public String langXref(String languageCode) {
