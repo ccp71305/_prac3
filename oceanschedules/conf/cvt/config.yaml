@@ -242,6 +242,17 @@ externalServiceDefinitions:
       - CHVW
     cacheExpiryMinutes: 240
     useCacheControlHeader: true
+  - name: zim
+    uri: https://apigw.zim.com/vesselSchedule/v2/pointToPoint
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - ZIMU
+    cacheExpiryMinutes: 10
+    useCacheControlHeader: true
+
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
   tokenUrl: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token
@@ -253,6 +264,14 @@ mscAuthServiceDefinitions:
   expirationTime: 120
   publicCertificateHashKey: ${awsps:/inttra2/cvt/oceanschedules/msc/publiccertificatehashkey}
   privateCertificate: ${awsps:/inttra2/cvt/oceanschedules/msc/privatecertificatekey}
+
+zimAuthServiceDefinitions:
+  tokenUrl: https://apigw.zim.com/authorize/v1/
+  grant_type: client_credentials
+  scope: Vessel Schedule
+  client_id: ${awsps:/inttra2/cvt/oceanschedules/zim/clientId}
+  client_secret: ${awsps:/inttra2/cvt/oceanschedules/zim/clientSecret}
+  OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra2/cvt/oceanschedules/zim/ocpApimSubscriptionKey}
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
