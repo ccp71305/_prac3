@@ -15,9 +15,11 @@ import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.menus.model.Country;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.menus.service.CountryConfigurationService;
 import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
@@ -66,6 +68,7 @@ public class MenuResource {
     private UserService userService;
 
     private I18nService i18nService;
+    private CountryConfigurationService countryConfigurationService;
 
     private Cache<String, List<Menu>> menuCache;
     private Cache<String, List<Menu>> headerCache;
@@ -81,14 +84,17 @@ public class MenuResource {
                         TemplateEngine templateEngine,
                         UserService userService,
                         I18nService i18nService,
-                        UIConfigurationService uiConfigurationService) {
+                        UIConfigurationService uiConfigurationService,
+                        CountryConfigurationService countryConfigurationService) {
         this.templateEngine = templateEngine;
         this.uiConfigurationService = uiConfigurationService;
+
 
         try {
             this.environmentConfig = authServiceConfig.getEnvironmentConfig();
             this.userService = userService;
             this.i18nService = i18nService;
+            this.countryConfigurationService = countryConfigurationService;
             this.samlConfig = authServiceConfig.getSamlConfig();
 
             ObjectMapper objectMapper = new ObjectMapper();
@@ -184,10 +190,11 @@ public class MenuResource {
     }
 
     private boolean isPaycargoLinkEnabled(User loggedInUser){
-        return environmentConfig.getPaycargoLinkEnabled() != null && Boolean.parseBoolean(environmentConfig.getPaycargoLinkEnabled()) &&
-                loggedInUser.getAddress() != null &&
+        List<String> getCountriesList = countryConfigurationService.getProviderConfigurations(environmentConfig.getPaycargoNPId());
+        System.out.println("from resource "+getCountriesList);
+        return loggedInUser.getAddress() != null &&
                 loggedInUser.getAddress().getCountry() != null &&
-                environmentConfig.getPaycargoEnabledCountries().stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
+                getCountriesList.stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
     }
 
     @GET

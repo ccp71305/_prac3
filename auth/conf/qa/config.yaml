@@ -141,7 +141,7 @@ environmentConfig:
   paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra2/qa/mercuryservices/payment/paycargolink/enable}
-  paycargoEnabledCountries: [UNITED STATES]
+#  paycargoEnabledCountries: [UNITED STATES]
   eblDashboardUrl: https://ebl-beta.inttra.com
   shippeoUrl: https://e2open.shippeo.com
 
