@@ -12,11 +12,9 @@ public interface CountryConfigurationMapper {
     @Select("SELECT c.standardName FROM Country c INNER JOIN CountryIdentifier ci "+
             "ON c.Id  = ci.countryReferenceId AND ci.type = 'ISOAlpha2' "+
             "INNER JOIN ("+
-            "SELECT pc.attributeValue FROM ProviderConfiguration pc WHERE pc.providerType = 'FreightPayment' AND pc.networkParticipantId = #{networkNPId} "+
+            "SELECT pc.attributeValue FROM ProviderConfiguration pc WHERE pc.providerType = 'FreightPayment' AND pc.networkParticipantId = #{providerNetworkParticipantId} "+
             "AND attributeType  = 'COUNTRY') config "+
             "ON ci.value = config.attributeValue")
-    @Results(id = "ProviderConfigurationResults", value = {
-            @Result(property = "networkParticipantId", column = "networkParticipantId"),
-            @Result(property = "standardName", column = "standardName", javaType = Country.class)})
-    List<String> getProviderConfigurations(@Param("networkNPId") int networkNPId);
+
+    List<String> getCountriesConfigurations(@Param("providerNetworkParticipantId") int providerNetworkParticipantId);
 }

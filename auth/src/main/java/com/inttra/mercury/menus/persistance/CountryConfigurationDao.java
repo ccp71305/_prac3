@@ -1,5 +1,4 @@
 package com.inttra.mercury.menus.persistance;
-import com.inttra.mercury.menus.model.Country;
 
 import com.google.inject.Inject;
 
@@ -14,10 +13,8 @@ public class CountryConfigurationDao {
         this.mapper = mapper;
     }
 
-    public List<String> getProviderConfigurations(@NotNull int networkNPId) {
-        List<String> tosend = mapper.getProviderConfigurations(networkNPId);
-        System.out.println("from DAO "+tosend);
-        return tosend;
+    public List<String> getCountryConfigurations(@NotNull int providerNetworkParticipantId) {
+        return mapper.getCountriesConfigurations(providerNetworkParticipantId);
     }
 
 

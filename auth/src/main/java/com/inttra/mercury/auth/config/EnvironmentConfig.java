@@ -39,9 +39,7 @@ public class EnvironmentConfig {
 
     private String paycargoLinkEnabled;
 
-    private List<String> paycargoEnabledCountries;
-
-    private int paycargoNPId;
+    private int paycargoNetworkParticipantId;
 
     private String eblDashboardUrl;
 

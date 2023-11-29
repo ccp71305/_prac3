@@ -18,6 +18,7 @@ import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
+import com.inttra.mercury.menus.persistance.CountryConfigurationMapper;
 import com.inttra.mercury.menus.resources.MenuResource;
 import com.inttra.mercury.sso.cache.SSOCacheModule;
 import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapper;
@@ -73,7 +74,8 @@ public class AuthService {
                 UrlDetailMapper.class,
                 DatabaseHealthCheckMapper.class,
                 LegalAgreementMapper.class,
-                UserProfilePreferencesMapper.class
+                UserProfilePreferencesMapper.class,
+                CountryConfigurationMapper.class
         );
 
         List<Class<?>> classesWithTransactionalAnnotations = Arrays.asList(

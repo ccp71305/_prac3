@@ -15,7 +15,6 @@ import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.menus.model.Country;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
@@ -88,6 +87,7 @@ public class MenuResource {
                         CountryConfigurationService countryConfigurationService) {
         this.templateEngine = templateEngine;
         this.uiConfigurationService = uiConfigurationService;
+        this.countryConfigurationService = countryConfigurationService;
 
 
         try {
@@ -152,7 +152,7 @@ public class MenuResource {
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .langBundle(langBundle)
-                    .showPaycargoPaymentLink(isPaycargoLinkEnabled(loggedInUser))
+                    .showPaycargoPaymentLink(isPayCargoLinkEnabled(loggedInUser))
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
                     .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
@@ -189,12 +189,11 @@ public class MenuResource {
                 .collect(Collectors.toMap(config -> config.getName(), config -> Boolean.parseBoolean(config.getValue())));
     }
 
-    private boolean isPaycargoLinkEnabled(User loggedInUser){
-        List<String> getCountriesList = countryConfigurationService.getProviderConfigurations(environmentConfig.getPaycargoNPId());
-        System.out.println("from resource "+getCountriesList);
+    private boolean isPayCargoLinkEnabled(User loggedInUser){
+        List<String> countryNames = countryConfigurationService.getCountryConfig(environmentConfig.getPaycargoNetworkParticipantId());
         return loggedInUser.getAddress() != null &&
                 loggedInUser.getAddress().getCountry() != null &&
-                getCountriesList.stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
+                countryNames.stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
     }
 
     @GET
