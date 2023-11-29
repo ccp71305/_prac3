@@ -115,7 +115,7 @@ environmentConfig:
   paycargoShipAndPayUrl: https://apptest.paycargo.com/shipandpay?brand=inttra&region=US
   paycargoPayNowUrl: https://apitest.paycargo.com/inttra/login
   paycargoLinkEnabled: ${awsps:/inttra2/stress/mercuryservices/payment/paycargolink/enable}
-  paycargoEnabledCountries: [UNITED STATES]
+
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService

@@ -9,6 +9,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.model.Menu;
+import com.inttra.mercury.menus.persistance.CountryConfigurationDao;
+import com.inttra.mercury.menus.persistance.CountryConfigurationMapper;
+import com.inttra.mercury.menus.service.CountryConfigurationService;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
@@ -42,10 +45,14 @@ public class MenuResourceTest {
     private static AuthServiceConfig applicationConfiguration;
     private static UserService userService;
     private static UIConfigurationService uiConfigurationService;
+    private static CountryConfigurationService countryConfigurationService;
+    private static CountryConfigurationDao countryConfigurationDao;
+    private static CountryConfigurationMapper mapper;
 
 
-    private static int inttraCompanyId = 1000;
-    private static int userId = 100000;
+
+    private static final int INTTRA_COMPANY_ID = 1000;
+    private static final int USER_ID = 100000;
 
     @BeforeClass
     public static void setUp() throws Exception {
@@ -70,7 +77,7 @@ public class MenuResourceTest {
                 .visibilityPortalUrl("https://visibility.inttra.com")
                 .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
                 .paycargoPayNowUrl("https://paycargo.com/payNow")
-                .paycargoEnabledCountries(Arrays.asList("UNITED STATES"))
+                .paycargoNetworkParticipantId(USER_ID)
                 .paycargoLinkEnabled("true")
                 .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
                 .eblDashboardUrl("https://ebl-alpha.inttra.com")
@@ -79,10 +86,9 @@ public class MenuResourceTest {
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(environmentConfig);
 
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-
+        countryConfigurationService = mock(CountryConfigurationService.class);
         userService = mock(UserService.class);
-        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(), uiConfigurationService);
-
+        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(),uiConfigurationService,countryConfigurationService);
         securityContext = mock(SecurityContext.class);
         Address address = new Address();
         address.setCountry("United States");
@@ -96,6 +102,7 @@ public class MenuResourceTest {
                 .thenReturn(Arrays.asList(UIConfigurationEntry.builder().name("eblDashboardEnabled").value("true").build()));
         when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
                 .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
+        when(countryConfigurationService.getCountryConfig(100000)).thenReturn(List.of("UNITED STATES"));
     }
 
     @Test
@@ -108,8 +115,8 @@ public class MenuResourceTest {
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
                 .build());
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
 
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
@@ -125,8 +132,8 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItemsWithITVEnabled() {
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
         Address address = new Address();
         address.setCountry("United States");
@@ -153,8 +160,8 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems4EBL() {
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
         Address address = new Address();
         address.setCountry("United States");
@@ -204,8 +211,8 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems4Shippeo() {
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
 
         Address address = new Address();
@@ -235,8 +242,8 @@ public class MenuResourceTest {
 
     @Test
     public void getMenuItems4ShippeoForInttraAdmin() {
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
 
         Address address = new Address();
@@ -292,8 +299,8 @@ public class MenuResourceTest {
     public void shouldNotDiplayPaymentMenu() {
         UserService userService = mock(UserService.class);
         SecurityContext securityContext = mock(SecurityContext.class);
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
         Address address = new Address();
         address.setCountry("Canada");
@@ -313,9 +320,9 @@ public class MenuResourceTest {
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu paymentMenu = menuList.get(4);
         List<Menu> subMenuList = paymentMenu.getChildItems();
-        Assert.assertEquals("Pay Now", subMenuList.get(0).getChildItems().get(0).getItemLabel() );
+        Assert.assertEquals("Pay With ACH", subMenuList.get(0).getChildItems().get(0).getItemLabel() );
         Assert.assertEquals("https://paycargo.com/payNow", subMenuList.get(0).getChildItems().get(0).getItemLinkUrl() );
-        Assert.assertEquals("Ship & Pay", subMenuList.get(0).getChildItems().get(1).getItemLabel() );
+        Assert.assertEquals("One Time Credit Card Payment", subMenuList.get(0).getChildItems().get(1).getItemLabel() );
         Assert.assertEquals("https://paycargo.com/shipAndPay", subMenuList.get(0).getChildItems().get(1).getItemLinkUrl() );
     }
 
@@ -346,11 +353,11 @@ public class MenuResourceTest {
 
 
     private void validateMenuServiceForLanguage(int languageId) {
-        when(userService.getMigratedModulesForCompany(inttraCompanyId)).thenReturn(Collections.singletonList("Booking"));
-        when(userService.getUserCompanyFunctions(inttraCompanyId)).thenReturn(Collections.emptyList());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
 
-        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(), uiConfigurationService);
+        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(), uiConfigurationService,countryConfigurationService);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, String.valueOf(languageId), null);
         Assert.assertNotNull(menuList);
         Assert.assertEquals(5, menuList.size());

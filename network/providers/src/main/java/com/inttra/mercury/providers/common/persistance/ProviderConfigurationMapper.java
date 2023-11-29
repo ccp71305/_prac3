@@ -20,7 +20,7 @@ public interface ProviderConfigurationMapper {
             @Result(property = "attributeType", column = "attributeType", javaType = ProviderConfigurationAttributeType.class),
             @Result(property = "attributeName", column = "attributeName"),
             @Result(property = "attributeValue", column = "attributeValue"),
-            @Result(property = "multiValued", column = "multivalued", jdbcType = JdbcType.BIT, javaType = Boolean.class),
+            @Result(property = "multiValued", column = "multivalued", jdbcType = JdbcType.BIT, javaType = Boolean.class)
     })
     List<ProviderConfiguration> getProviderConfigurations(@Param("providerType") String providerType);
 

@@ -18,6 +18,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
 import com.inttra.mercury.menus.service.I18nService;
+import com.inttra.mercury.menus.service.CountryConfigurationService;
 import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
@@ -66,6 +67,7 @@ public class MenuResource {
     private UserService userService;
 
     private I18nService i18nService;
+    private CountryConfigurationService countryConfigurationService;
 
     private Cache<String, List<Menu>> menuCache;
     private Cache<String, List<Menu>> headerCache;
@@ -81,14 +83,18 @@ public class MenuResource {
                         TemplateEngine templateEngine,
                         UserService userService,
                         I18nService i18nService,
-                        UIConfigurationService uiConfigurationService) {
+                        UIConfigurationService uiConfigurationService,
+                        CountryConfigurationService countryConfigurationService) {
         this.templateEngine = templateEngine;
         this.uiConfigurationService = uiConfigurationService;
+        this.countryConfigurationService = countryConfigurationService;
+
 
         try {
             this.environmentConfig = authServiceConfig.getEnvironmentConfig();
             this.userService = userService;
             this.i18nService = i18nService;
+            this.countryConfigurationService = countryConfigurationService;
             this.samlConfig = authServiceConfig.getSamlConfig();
 
             ObjectMapper objectMapper = new ObjectMapper();
@@ -146,7 +152,7 @@ public class MenuResource {
                     .entitlements(Joiner.on(" ").join(loggedInUser.getEntitlements()) + COMMON_MODULE_ENTITLEMENTS)
                     .companyFunction(Joiner.on(" ").join(userService.getUserCompanyFunctions(loggedInUser.getCompanyId())))
                     .langBundle(langBundle)
-                    .showPaycargoPaymentLink(isPaycargoLinkEnabled(loggedInUser))
+                    .showPaycargoPaymentLink(isPayCargoLinkEnabled(loggedInUser))
                     .showIntransitvisibilityLink(enableIntransitVisibility)
                     .intransitvisibilityLink(intransitVisibilityLink)
                     .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
@@ -183,11 +189,11 @@ public class MenuResource {
                 .collect(Collectors.toMap(config -> config.getName(), config -> Boolean.parseBoolean(config.getValue())));
     }
 
-    private boolean isPaycargoLinkEnabled(User loggedInUser){
-        return environmentConfig.getPaycargoLinkEnabled() != null && Boolean.parseBoolean(environmentConfig.getPaycargoLinkEnabled()) &&
-                loggedInUser.getAddress() != null &&
+    private boolean isPayCargoLinkEnabled(User loggedInUser){
+        List<String> countryNames = countryConfigurationService.getCountryConfig(environmentConfig.getPaycargoNetworkParticipantId());
+        return loggedInUser.getAddress() != null &&
                 loggedInUser.getAddress().getCountry() != null &&
-                environmentConfig.getPaycargoEnabledCountries().stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
+                countryNames.stream().anyMatch(loggedInUser.getAddress().getCountry()::equalsIgnoreCase);
     }
 
     @GET

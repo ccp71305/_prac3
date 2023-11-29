@@ -1,0 +1,17 @@
+package com.inttra.mercury.menus.persistance;
+
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+
+public interface CountryConfigurationMapper {
+    @Select("SELECT c.standardName FROM Country c INNER JOIN CountryIdentifier ci "+
+            "ON c.Id  = ci.countryReferenceId AND ci.type = 'ISOAlpha2' "+
+            "INNER JOIN ("+
+            "SELECT pc.attributeValue FROM ProviderConfiguration pc WHERE pc.providerType = 'FreightPayment' AND pc.networkParticipantId = #{providerNetworkParticipantId} "+
+            "AND attributeType  = 'COUNTRY') config "+
+            "ON ci.value = config.attributeValue")
+
+    List<String> getCountriesConfigurations(@Param("providerNetworkParticipantId") int providerNetworkParticipantId);
+}
