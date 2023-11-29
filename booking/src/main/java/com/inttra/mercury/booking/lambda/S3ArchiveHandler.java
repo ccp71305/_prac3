@@ -237,15 +237,12 @@ public class S3ArchiveHandler {
 	}
 
 	private void writeToTrackAndTrace(BookingDetail bookingDetail, String tntAPI, String token) {
-		// process all inttra Bookings and process non Inttra with migrated parties only
-		if (!bookingDetail.isNonInttraBooking() || isNonInttraWithMigratedParty(bookingDetail)) {
 			String convertedPayload = toS3Json(bookingDetail);
 			try {
 				TrackAndTraceService.sendToTNT(convertedPayload, tntAPI, token);
 			} catch (Exception e) {
 				logger.error(String.format("Unexpected exception occurred  in track and trace call, %s", e.getMessage()));
-			}
-		}
+			}		
 	}
 
 	public List<String> writeToS3(List<BookingDetail> details) {
