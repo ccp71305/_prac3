@@ -1,9 +1,6 @@
 package com.inttra.mercury.menus.persistance;
 
-import com.inttra.mercury.menus.model.Country;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Result;
-import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
