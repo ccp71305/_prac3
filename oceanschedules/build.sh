@@ -6,7 +6,7 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P dw-2-jdk11 -P !dw-2-jdk11-auth -P !dw-2-jdk11-netowrks -P !dw-1.3.9-jdk11-java8 -P !dw-1.3.9-jdk11 -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} 2>&1
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn verify package -P dw-2-jdk11-oceanschedules  -P !dw-2-jdk11 -P !dw-2-jdk11-auth -P !dw-2-jdk11-netowrks -P !dw-1.3.9-jdk11-java8 -P !dw-1.3.9-jdk11 -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME} 2>&1
 
 bld_dir=./build_tmp
 mkdir ${bld_dir}
