@@ -1,3 +1,7 @@
+INSERT INTO Network.ProviderType
+(providerType, description, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+VALUES('FreightPayment', 'Provider for the PayCargo', 1, CURRENT_TIMESTAMP, 'Admin', CURRENT_TIMESTAMP, 'Admin');
+
 SET @PROD_Inttracompany_ID = 1021686;
 
 INSERT INTO Network.ProviderConfiguration (networkParticipantId, providerType, attributeName, attributeType, attributeValue, multivalued, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)

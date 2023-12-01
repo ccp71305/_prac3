@@ -1,3 +1,6 @@
+INSERT INTO Network.ProviderType
+(providerType, description, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy)
+VALUES('FreightPayment', 'Provider for the PayCargo', 1, CURRENT_TIMESTAMP, 'Admin', CURRENT_TIMESTAMP, 'Admin');
 
 SET @CVT_Inttracompany_ID = 808944;
 
