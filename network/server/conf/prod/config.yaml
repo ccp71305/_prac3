@@ -145,11 +145,6 @@ mailConfig:
   copyToEmailAddress: customer_service@inttra.com
   replyToEmailAddress: inttra-registration@e2open.com
 
-txTrackingElasticSearch:
-   endpointUrl: https://search-inttra2-pr-es-tx-tracker-hljpocd7add6bbosl4rxl7yy54.us-east-1.es.amazonaws.com
-   region: us-east-1
-   service: es
-
 metrics:
   frequency: 30 second                       # Default is 1 second.
   reporters:
@@ -243,10 +238,6 @@ metrics:
         #connectTimeout: <duration>          # Optional. Default is 5 seconds
         #socketTimeout: <duration>           # Optional. Default is 5 seconds
 
-reprocessConfig:
-  queues: inttra2_pr_sqs_dispatcher_pu,inttra2_pr_sqs_ident_sec_pu,inttra2_pr_sqs_splitter_pu,inttra2_pr_sqs_router,inttra2_pr_sqs_transformer_inbound,inttra2_pr_sqs_transformer_os_inbound,inttra2_pr_sqs_subscription_errors,inttra2_pr_sqs_email_outbound,inttra2_pr_sqs_file_delivery,inttra2_pr_sqs_bridgeob_pu,inttra2_pr_sqs_event,inttra2_pr_sqs_ingest
-  baseSQSUrl: https://sqs.us-east-1.amazonaws.com/642960533737/
-
 serviceDefinitions:
   - name: users
     uri: https://api.inttra.com/auth/users
@@ -283,11 +274,6 @@ rpsServiceDefinition:
 
 companyCreationConfig:
   approverUserId: 1182835
-
-txReportConfig:
-  scheduledTime: 1:00:00
-  sender: no-reply@developer.inttra.com
-  reportBucket: inttra2-pr-tx-tracking-report
 
 connectionNotificationServiceConfig:
   invokeNotificationTimeIntervalInHours: 6
