@@ -3,7 +3,6 @@ package com.inttra.mercury;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
-import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.connections.model.ConnectionNotificationServiceConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
@@ -12,9 +11,6 @@ import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.manage.geography.model.GeographyManagementConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
-import com.inttra.mercury.txtracking.config.ReprocessConfig;
-import com.inttra.mercury.txtracking.config.TxReportConfig;
-import com.inttra.mercury.txtracking.config.TxTrackingESConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,7 +19,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 public class NetworkServicesConfig extends ApplicationConfiguration
-        implements DatabaseAppConfig, ElasticSearchServiceConfig {
+        implements DatabaseAppConfig {
 
     @Valid
     @NotNull
@@ -48,27 +44,6 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private DataSourceFactory inttraDatabase;
-
-
-    @Valid
-    //@NotNull <-- Commented until all environments are setup.
-    @JsonProperty("txTrackingElasticSearch")
-    private TxTrackingESConfiguration txTrackingElasticSearch;
-    @JsonProperty("reprocessConfig")
-    private ReprocessConfig reprocessConfig;
-
-    @JsonProperty("txReportConfig")
-    private TxReportConfig txReportConfig;
-
-    @JsonProperty("txReportConfig")
-    public TxReportConfig getTxReportConfig() {
-        return txReportConfig;
-    }
-
-    @JsonProperty("txReportConfig")
-    public void setTxReportConfig(TxReportConfig config) {
-        this.txReportConfig = config;
-    }
 
     private DynamoDbConfig dynamoDbConfig;
 
@@ -118,24 +93,6 @@ public class NetworkServicesConfig extends ApplicationConfiguration
         this.database = factory;
     }
 
-    @JsonProperty("reprocessConfig")
-    public ReprocessConfig getReprocessConfig() {
-        return reprocessConfig;
-    }
-
-    public void setReprocessConfig(ReprocessConfig config) {
-        this.reprocessConfig = config;
-    }
-
-    @JsonProperty("txTrackingElasticSearch")
-    public TxTrackingESConfiguration getTxTrackingElasticSearch() {
-        return txTrackingElasticSearch;
-    }
-
-    public void setTxTrackingElasticSearch(TxTrackingESConfiguration config) {
-        this.txTrackingElasticSearch = config;
-    }
-
     @JsonProperty("subscriptionConfig")
     public SubscriptionConfig getSubscriptionConfig() {
         return subscriptionConfig;
@@ -145,40 +102,8 @@ public class NetworkServicesConfig extends ApplicationConfiguration
         this.subscriptionConfig = config;
     }
 
-    public String getEndpointUrl() {
-        return getTxTrackingElasticSearch().getEndpointUrl();
-    }
-
-    public String getRegion() {
-        return getTxTrackingElasticSearch().getRegion();
-    }
-
-    public String getService() {
-        return getTxTrackingElasticSearch().getService();
-    }
-
-    public String getUsername() {
-        return getTxTrackingElasticSearch().getUsername();
-    }
-
-    public String getPassword() {
-        return getTxTrackingElasticSearch().getPassword();
-    }
-
-    public int getConnTimeoutMillis() {
-        return getTxTrackingElasticSearch().getConnTimeoutMillis();
-    }
-
-    public int getReadTimeoutMillis() {
-        return getTxTrackingElasticSearch().getReadTimeoutMillis();
-    }
-
     public DynamoDbConfig getDynamoDbConfig() {
         return this.dynamoDbConfig;
-    }
-
-    public int getMaxRetries() {
-	return getTxTrackingElasticSearch().getMaxRetries();
     }
     
     @JsonProperty("customLocationCacheConfig")
