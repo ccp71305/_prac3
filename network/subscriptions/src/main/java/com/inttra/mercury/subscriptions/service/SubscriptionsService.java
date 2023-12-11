@@ -7,6 +7,7 @@ import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.Audit;
@@ -24,6 +25,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Collections;
+import javax.ws.rs.WebApplicationException;
+import javax.ws.rs.core.Response;
 import java.util.stream.Collectors;
 
 public class SubscriptionsService {
@@ -215,5 +219,187 @@ public class SubscriptionsService {
                     });
         }
 
+    }
+
+    /**
+     * To get list of Subscription based on search param.
+     *
+     * @param module
+     * @param inttraCompanyId
+     * @param isChildIncluded
+     * @param globalId
+     * @param ftpId
+     * @param ediId
+     * @return List of Subscription
+     * */
+    public List<Subscription> findSubscriptions(String module, Integer inttraCompanyId, Boolean isChildIncluded,
+                                                String globalId, String ftpId, String ediId) {
+
+        /*
+        * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
+        * 2. if all subscription group value not available than throw bad request exception.
+        * */
+
+        if (null != inttraCompanyId) {
+            return findSubscriptionsByCompanyId(module, inttraCompanyId, isChildIncluded);
+        } else if (null != globalId) {
+            return findSubscriptionsByGlobalId(module, globalId);
+        } else if (null != ediId) {
+            return findSubscriptionsByEDIId(module, ediId);
+        } else if (null != inttraCompanyId) {
+            return findSubscriptionsByFTPId(module, ftpId);
+        } else {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+    }
+
+    /**
+     * To get list of Subscription for inttra company and its child company if needed.
+     *
+     * @param module
+     * @param inttraCompanyId
+     * @param isChildIncluded
+     * @return List of Subscription
+     * */
+    private List<Subscription> findSubscriptionsByCompanyId(String module, Integer inttraCompanyId, Boolean isChildIncluded) {
+
+        /*
+        * 1. if child company included == true
+        *    --> call getChildrenNetworkParticipantIds method from NetworkParticipantReadService and get all child compay id
+        *    --> prepare list of inttra company ids (company and its all child company ids)
+        * 2. get related subscription for each company id from list.
+        * */
+
+        List<Subscription> subscriptionList = new ArrayList<>();
+        List<Integer> inttraCompanyIds = new ArrayList<>(inttraCompanyId);
+
+        if (isChildIncluded) {
+            inttraCompanyIds.addAll(networkParticipantService.getChildrenNetworkParticipantIds(inttraCompanyId));
+        }
+        inttraCompanyIds.stream().forEach(id -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, id)));
+        return subscriptionList;
+    }
+
+
+    /**
+     * To get list of Subscription for inttra company.
+     *
+     * @param module
+     * @param inttraCompanyId
+     * @return List of Subscription
+     * */
+    private List<Subscription> findSubscriptionsByCompanyId(String module, Integer inttraCompanyId) {
+
+        /*
+         * 1. if module is empty means we need to get all module subscription.
+         * 2. for each module we are calling findByCompanyIdAndModule from SubscriptionsDao
+         * */
+
+        /*
+            Please read.
+            Why we are calling one by one module? why not adding one more index only with inttraCompanyId?
+                There is already existing index with module and inttraCompanyId, also having 3 more other index.
+                We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
+        */
+
+        List<ModuleType> modules = Strings.isNullOrEmpty(module) ? ModuleType.getAllModuleType()
+                : new ArrayList<>(Collections.singleton(ModuleType.fromCode(module)));
+        List<Subscription> subscriptionList = new ArrayList<>();
+        modules.stream().forEach(moduleType -> subscriptionList.addAll(subscriptionsDao.findByCompanyIdAndModule(moduleType, inttraCompanyId)));
+
+        // Add submodule entitlement as readonly configuration
+        return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, modules);
+    }
+
+    /**
+     * To Add submodule entitlement as readonly configuration.
+     *
+     * @param subscriptionList
+     * @param inttraCompanyId
+     * @param modules
+     * @return List of Subscription
+     * */
+    private List<Subscription> addSubmoduleEntitlementConfiguration(List<Subscription> subscriptionList, Integer inttraCompanyId, List<ModuleType>  modules) {
+        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
+        if(networkParticipant.isPresent()) {
+            modules.stream().forEach(moduleType -> {
+                Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
+                subscriptionList.forEach(subscription -> {
+                    subscription.setReadOnlyConfigurations(subModuleEntitlements);
+                });
+            });
+        }
+        return subscriptionList;
+    }
+
+    /**
+     * To get list of Subscription for global company id.
+     *
+     * @param module
+     * @param globalId
+     * @return List of Subscription
+     * */
+    private List<Subscription> findSubscriptionsByGlobalId(String module, String globalId) {
+        /*
+         * 1. call existing searchNetworkParticipant method from NetworkParticipantReadService
+         *    --> prepare list of inttra company ids of company belong to global company.
+         * 2. get related subscription for each company id from list.
+         * */
+        List<Subscription> subscriptionList = new ArrayList<>();
+        NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder().globalId(globalId).build();
+        networkParticipantService.searchNetworkParticipant(search).stream()
+                .forEach(np -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, np.getInttraCompanyId())));
+
+        return subscriptionList;
+    }
+
+    /**
+     * To get list of Subscription for EDI id.
+     *
+     * @param module
+     * @param ediId
+     * @return List of Subscription
+     * */
+    private List<Subscription> findSubscriptionsByEDIId(String module, String ediId) {
+        /*
+         * 1. call findByEDIId from SubscriptionsDao
+         * 2. if module is given than filter with given module
+         * */
+        /*
+            Why we are filtering with module? why not adding one more index only with edi id and module type?
+                There is already existing index with ediId, also having 3 more other index.
+                We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
+        */
+        List<Subscription> subscriptionList = subscriptionsDao.findByEDIId(ediId);
+        return (!Strings.isNullOrEmpty(module)) ? filterWithModule(module, subscriptionList): subscriptionList;
+    }
+
+    /**
+     * To get list of Subscription for EDI id.
+     *
+     * @param module
+     * @param ftpId
+     * @return List of Subscription
+     * */
+    private List<Subscription> findSubscriptionsByFTPId(String module, String ftpId) {
+        /*
+         * 1. call findByFTPId from SubscriptionsDao
+         * 2. if module is given than filter with given module
+         * */
+        /*
+            Why we are filtering with module? why not adding one more index only with ftp id and module type?
+                There is already existing index with ftpId, also having 3 more other index.
+                We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
+        */
+        List<Subscription> subscriptionList = subscriptionsDao.findByFTPId(ftpId);
+        return (!Strings.isNullOrEmpty(module)) ? filterWithModule(module, subscriptionList): subscriptionList;
+    }
+
+    private List<Subscription> filterWithModule(String module, List<Subscription> subscriptionList) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        subscriptionList.stream()
+                .filter(s -> s.getModuleType().equals(moduleType))
+                .collect(Collectors.toList());
+        return subscriptionList;
     }
 }

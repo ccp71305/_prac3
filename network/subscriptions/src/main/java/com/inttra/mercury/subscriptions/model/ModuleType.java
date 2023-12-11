@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public enum ModuleType {
     BillOfLading("bill-of-lading"),
     Booking("booking"),
@@ -63,5 +66,25 @@ public enum ModuleType {
                     throw new IllegalArgumentException("No Module found for code:" + code);
                 }        
         }
+    }
+
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    public static List<ModuleType> getAllModuleType() {
+        List<ModuleType> moduleTypeList = new ArrayList<>();
+
+        moduleTypeList.add(BillOfLading);
+        moduleTypeList.add(Booking);
+        moduleTypeList.add(ContainerAllocationManagement);
+        moduleTypeList.add(ContainerEvent);
+        moduleTypeList.add(eInvoice);
+        moduleTypeList.add(OceanSchedule);
+        moduleTypeList.add(ShippingInstruction);
+        moduleTypeList.add(Network);
+        moduleTypeList.add(Pipeline);
+        moduleTypeList.add(Rates);
+        moduleTypeList.add(TxReport);
+        moduleTypeList.add(InternalSystems);
+
+        return moduleTypeList;
     }
 }

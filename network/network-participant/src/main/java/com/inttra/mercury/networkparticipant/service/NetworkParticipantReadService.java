@@ -5,6 +5,7 @@ import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -50,5 +51,9 @@ public class NetworkParticipantReadService {
 
     public Map<String, String> getSubModuleEntitlements(ModuleType moduleType, int networkParticipantId) {
         return networkParticipantService.getSubmoduleEntitlements(moduleType, networkParticipantId);
+    }
+
+    public List<NetworkParticipant> searchNetworkParticipant(NetworkParticipantSearchAttributes searchAttributes) {
+        return networkParticipantService.searchNetworkParticipant(searchAttributes);
     }
 }
