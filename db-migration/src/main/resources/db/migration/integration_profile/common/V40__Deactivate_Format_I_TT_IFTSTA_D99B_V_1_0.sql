@@ -1,0 +1,1 @@
+UPDATE Network.Format SET active = 0, lastModifiedDate = sysdate() WHERE code = 'I_TT_IFTSTA_D99B_V_1_0' and format = 'IFTSTA';
