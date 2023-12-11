@@ -150,4 +150,31 @@ public class SubscriptionsResource {
         return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
 
+
+    /**
+     * To get list of Subscription based on search param.
+     *
+     * @param module
+     * @param inttraCompanyId
+     * @param isChildIncluded
+     * @param globalId
+     * @param ftpId
+     * @param ediId
+     * @param exclusiveStartKey
+     * @param limit
+     * @return List of Subscription
+     * */
+    @GET
+    @Timed
+    @Path("/getSubscriptions")
+    public List<Subscription> getSubscriptions(@QueryParam("moduleType") String module,
+                                               @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                               @QueryParam("isChildIncluded") Boolean isChildIncluded,
+                                               @QueryParam("globalId") String globalId,
+                                               @QueryParam("ftpId") String ftpId,
+                                               @QueryParam("ediId") String ediId,
+                                               @QueryParam("exclusiveStartKey") String exclusiveStartKey,
+                                               @QueryParam("limit") String limit) {
+        return subscriptionsService.findSubscriptions(module, inttraCompanyId, isChildIncluded, globalId, ftpId, ediId);
+    }
 }

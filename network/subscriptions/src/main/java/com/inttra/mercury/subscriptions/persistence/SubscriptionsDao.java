@@ -176,4 +176,42 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscription;
     }
 
+    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_COMPANY_ID_MODULE_INDEX,
+                new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(inttraCompanyId)),
+                "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
+
+        return subscriptions
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
+                .map(this::decryptSubscription)
+                .collect(Collectors.toList());
+    }
+
+    public List<Subscription> findByEDIId(String ediId) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_EDI_ID_INDEX,
+                new AttributeValue().withS(ediId), null,
+                "ediId = :hashKeyValue");
+
+        return subscriptions
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
+                .map(this::decryptSubscription)
+                .collect(Collectors.toList());
+    }
+    public List<Subscription> findByFTPId(String ftpId) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_FTP_ID_INDEX,
+                new AttributeValue().withS(ftpId), null,
+                "ftpId = :hashKeyValue");
+
+        return subscriptions
+                .stream()
+                .map(s -> findOne(s).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
+                .map(this::decryptSubscription)
+                .collect(Collectors.toList());
+    }
+
 }
