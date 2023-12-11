@@ -29,6 +29,7 @@ import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -93,6 +94,8 @@ public class TokenServiceTest {
 
     private static SpService spService;
 
+    private static UIConfigurationService uiConfigurationService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -124,6 +127,8 @@ public class TokenServiceTest {
         emailValidator = databaseRule.getInstance(EmailValidator.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
 
+        uiConfigurationService = mock(UIConfigurationService.class);
+
         idpService = mock(IdpService.class);
         spService = mock(SpService.class);
 
@@ -146,7 +151,7 @@ public class TokenServiceTest {
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
 
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService, uiConfigurationService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
                 .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);

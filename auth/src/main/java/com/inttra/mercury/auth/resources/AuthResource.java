@@ -24,6 +24,7 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserProfilePreference;
 import com.inttra.mercury.users.model.UserRole;
@@ -103,12 +104,14 @@ public class AuthResource {
     private final IdpService idpService;
     private final SpService spService;
     private final AuthServiceConfig authServiceConfig;
+    private final UIConfigurationService uiConfigurationService;
 
     @Inject
     public AuthResource(AuthServiceConfig authServiceConfig,
                         ClientService clientService, TokenService tokenService, EntitlementsService entitlementsService,
                         UserService userService, RolesDao rolesDao, PTUIUserService ptuiUserService, I18nService i18nService,
-                        UserProfilePreferencesService userProfilePreferencesService, IdpService idpService, SpService spService) {
+                        UserProfilePreferencesService userProfilePreferencesService, IdpService idpService, SpService spService,
+                        UIConfigurationService uiConfigurationService) {
         this.clientService = clientService;
         this.tokenService = tokenService;
         this.entitlementsService = entitlementsService;
@@ -121,6 +124,7 @@ public class AuthResource {
         this.idpService = idpService;
         this.spService = spService;
         this.authServiceConfig = authServiceConfig;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     @GET
@@ -131,9 +135,6 @@ public class AuthResource {
                           @QueryParam("redirectUrl") String encodedRedirectUrl,
                           @Context HttpServletRequest httpRequest,
                           @Context HttpServletResponse httpResponse) throws IOException, URISyntaxException {
-
-        // default the syncdomain to false -> until infra changes are ready for e2proxy.
-        syncDomain = false;
         // Validate auth token
         Token token = tokenService.validateToken(access_token);
 
@@ -144,6 +145,7 @@ public class AuthResource {
         // Add cookies
         AuthHelper.addTokenCookie(httpResponse, token.getAccessToken(), primaryDomain);
         httpResponse.addCookie(AuthHelper.buildScopeCookie(token.getScope(), primaryDomain));
+        httpResponse.addCookie(AuthHelper.buildDomainSwitchCookie(uiConfigurationService.getDomainSwitchFlag(), primaryDomain));
 
         if(token.getPrincipal() != null && token.getPrincipal() instanceof User) {
             User user = (User) token.getPrincipal();

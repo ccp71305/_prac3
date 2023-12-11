@@ -16,6 +16,7 @@ public class UIConfigurationService {
     private UIConfigurationReadMapper mapper;
 
     private static final String CARRIER_CONNECTIONS_V2_ENABLED = "carrierConnectionsV2Enabled";
+    private static final String DOMAIN_SWITCH_FLAG = "domain_switch";
 
     @Inject
     public UIConfigurationService(UIConfigurationReadMapper mapper) {
@@ -23,9 +24,7 @@ public class UIConfigurationService {
     }
 
     public boolean getCarrierConnectionsV2Config() {
-        UIConfigurationEntry uiConfigurationEntry = mapper.selectSingleConfigurationNamedEntry(CARRIER_CONNECTIONS_V2_ENABLED);
-        return (uiConfigurationEntry != null && !Strings.isNullOrEmpty(uiConfigurationEntry.getValue()))
-                ? Boolean.parseBoolean(uiConfigurationEntry.getValue()) : false;
+        return getNamedConfigValueAsBoolean(CARRIER_CONNECTIONS_V2_ENABLED);
     }
 
     public List<UIConfigurationEntry> fetchAllUIConfigurations() {
@@ -38,5 +37,15 @@ public class UIConfigurationService {
             result = UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build(); // default value
         }
         return Optional.ofNullable(result);
+    }
+
+    public boolean getDomainSwitchFlag() {
+        return getNamedConfigValueAsBoolean(DOMAIN_SWITCH_FLAG);
+    }
+
+    private boolean getNamedConfigValueAsBoolean(String name) {
+        UIConfigurationEntry uiConfigurationEntry = mapper.selectSingleConfigurationNamedEntry(name);
+        return (uiConfigurationEntry != null && !Strings.isNullOrEmpty(uiConfigurationEntry.getValue()))
+                ? Boolean.parseBoolean(uiConfigurationEntry.getValue()) : false;
     }
 }
