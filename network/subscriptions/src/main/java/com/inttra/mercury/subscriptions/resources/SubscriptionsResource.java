@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -32,6 +33,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Singleton
 @Path("/subscription")
@@ -170,11 +172,17 @@ public class SubscriptionsResource {
     public List<Subscription> getSubscriptions(@QueryParam("moduleType") String module,
                                                @QueryParam("inttraCompanyId") Integer inttraCompanyId,
                                                @QueryParam("isChildIncluded") Boolean isChildIncluded,
-                                               @QueryParam("globalId") String globalId,
+                                               @QueryParam("globalId") Integer globalId,
                                                @QueryParam("ftpId") String ftpId,
                                                @QueryParam("ediId") String ediId,
                                                @QueryParam("exclusiveStartKey") String exclusiveStartKey,
                                                @QueryParam("limit") String limit) {
+
+        boolean emptyStringParams = Stream.of(ediId, ftpId).allMatch(Strings::isNullOrEmpty);
+        if (emptyStringParams && (inttraCompanyId == null || inttraCompanyId <= 0)
+                &&  (globalId == null || globalId <= 0)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
         return subscriptionsService.findSubscriptions(module, inttraCompanyId, isChildIncluded, globalId, ftpId, ediId);
     }
 }
