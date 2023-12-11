@@ -17,7 +17,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties({"networkParticipantId", "active"})
+@JsonIgnoreProperties(value = {"networkParticipantId", "active"}, ignoreUnknown = true)
 public class NetworkFunction {
 
     private Integer networkParticipantId;
