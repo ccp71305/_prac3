@@ -7,6 +7,7 @@ public class Constants {
     public static final String COOKIE_NAME_TOKEN = "TOKEN";
     public static final String COOKIE_NAME_SESSION_KEY = "SESSION_KEY";
     public static final String COOKIE_NAME_SCOPE = "SCOPE";
+    public static final String COOKIE_NAME_DOMAIN_SWITCH = "DOMAIN_SWITCH";
     public static final String COOKIE_NAME_LANG_PREF = "locale_pref";
     public static final String COOKIE_KEY_DOMAIN = "Domain";
     public static final String COOKIE_KEY_PATH = "Path";

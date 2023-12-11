@@ -38,6 +38,7 @@ import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.sso.saml.services.idp.IdpService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -136,6 +137,8 @@ public class AuthResourceTest {
 
     protected static Client newClientCreated;
 
+    private static UIConfigurationService uiConfigurationService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -183,6 +186,9 @@ public class AuthResourceTest {
         idpService = mock(IdpService.class);
         spService = mock(SpService.class);
 
+        uiConfigurationService = mock(UIConfigurationService.class);
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
+
         applicationConfiguration = mock(AuthServiceConfig.class);
 
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
@@ -199,7 +205,7 @@ public class AuthResourceTest {
                 mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService);
+        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService, uiConfigurationService);
         client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
               .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
         clientResource.addClient(client);
@@ -569,7 +575,6 @@ public class AuthResourceTest {
         authenticationResource.login(authToken.getAccessToken(), false, new String(Base64.getUrlEncoder().encode("https://www.google.com".getBytes())), httpServletRequest, httpServletResponse);
     }
 
-    /* Temp changes untill e2proxy changes are impl
     @Test
     public void testLoginInttraToE2open() throws IOException, URISyntaxException {
         Token authToken = getValidToken();
@@ -614,7 +619,7 @@ public class AuthResourceTest {
         String expectedURL = String.format("https://api.inttra.com/auth/login?syncdomain=false&authorization=%s&redirectUrl=%s", authToken.getAccessToken(), "");
         Assert.assertEquals(expectedURL, response.getLocation().toString());
     }
-     */
+
     @Test
     public void testLoginToApp() throws IOException, URISyntaxException {
         Token authToken = getValidToken();
@@ -623,7 +628,7 @@ public class AuthResourceTest {
 
         HttpServletResponse httpServletResponse = mock(HttpServletResponse.class);
         Response response = authenticationResource.login(authToken.getAccessToken(), false, new String(Base64.getUrlEncoder().encode("https://ship.inttra.com".getBytes())), httpServletRequest, httpServletResponse);
-        verify(httpServletResponse, times(2)).addCookie(any(Cookie.class));
+        verify(httpServletResponse, times(3)).addCookie(any(Cookie.class));
         Assert.assertNotNull(response);
         Assert.assertNotNull(response.getLocation());
         Assert.assertTrue(response.getLocation().toString().contains("https://ship.inttra.com"));
