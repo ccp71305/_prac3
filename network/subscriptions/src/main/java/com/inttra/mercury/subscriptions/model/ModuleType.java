@@ -82,7 +82,6 @@ public enum ModuleType {
         moduleTypeList.add(Network);
         moduleTypeList.add(Pipeline);
         moduleTypeList.add(Rates);
-        moduleTypeList.add(TxReport);
         moduleTypeList.add(InternalSystems);
 
         return moduleTypeList;

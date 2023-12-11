@@ -233,7 +233,7 @@ public class SubscriptionsService {
      * @return List of Subscription
      * */
     public List<Subscription> findSubscriptions(String module, Integer inttraCompanyId, Boolean isChildIncluded,
-                                                String globalId, String ftpId, String ediId) {
+                                                Integer globalId, String ftpId, String ediId) {
 
         /*
         * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
@@ -248,9 +248,8 @@ public class SubscriptionsService {
             return findSubscriptionsByEDIId(module, ediId);
         } else if (null != inttraCompanyId) {
             return findSubscriptionsByFTPId(module, ftpId);
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
+        return null;
     }
 
     /**
@@ -271,12 +270,14 @@ public class SubscriptionsService {
         * */
 
         List<Subscription> subscriptionList = new ArrayList<>();
-        List<Integer> inttraCompanyIds = new ArrayList<>(inttraCompanyId);
+        List<Integer> inttraCompanyIds = new ArrayList<>();
+        inttraCompanyIds.add(inttraCompanyId);
 
-        if (isChildIncluded) {
+        if (null != isChildIncluded && isChildIncluded) {
             inttraCompanyIds.addAll(networkParticipantService.getChildrenNetworkParticipantIds(inttraCompanyId));
         }
-        inttraCompanyIds.stream().forEach(id -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, id)));
+
+        inttraCompanyIds.stream().distinct().forEach(id -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, id)));
         return subscriptionList;
     }
 
@@ -289,7 +290,6 @@ public class SubscriptionsService {
      * @return List of Subscription
      * */
     private List<Subscription> findSubscriptionsByCompanyId(String module, Integer inttraCompanyId) {
-
         /*
          * 1. if module is empty means we need to get all module subscription.
          * 2. for each module we are calling findByCompanyIdAndModule from SubscriptionsDao
@@ -339,14 +339,14 @@ public class SubscriptionsService {
      * @param globalId
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByGlobalId(String module, String globalId) {
+    private List<Subscription> findSubscriptionsByGlobalId(String module, Integer globalId) {
         /*
          * 1. call existing searchNetworkParticipant method from NetworkParticipantReadService
          *    --> prepare list of inttra company ids of company belong to global company.
          * 2. get related subscription for each company id from list.
          * */
         List<Subscription> subscriptionList = new ArrayList<>();
-        NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder().globalId(globalId).build();
+        NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder().globalId(String.valueOf(globalId)).build();
         networkParticipantService.searchNetworkParticipant(search).stream()
                 .forEach(np -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, np.getInttraCompanyId())));
 
