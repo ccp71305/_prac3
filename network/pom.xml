@@ -37,6 +37,8 @@
         <junit4.version>4.13.2</junit4.version>
         <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
         <jackson-dataformat-xml>2.14.1</jackson-dataformat-xml>
+        <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
+        <maven.compiler.version>3.11.0</maven.compiler.version>
     </properties>
     <dependencies>
         <dependency>
