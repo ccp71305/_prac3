@@ -2,7 +2,9 @@ package com.inttra.mercury.watermill.bookingaperak.transformer;
 
 import com.e2open.watermill.proto.logistics.AperakEvent;
 import com.e2open.watermill.proto.logistics.BookingAperak;
+import com.e2open.watermill.proto.logistics.ExternalPartyIdentifiers;
 import com.e2open.watermill.proto.logistics.Reference;
+import com.e2open.watermill.proto.logistics.SubscriptionType;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Error;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -14,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -26,16 +30,16 @@ public class BKAperakTransformer {
         this.bkAperakPartyTransformer = bkAperakPartyTransformer;
     }
 
-    public AperakEvent transform(AperakMessage aperakMessage) {
+    public AperakEvent transform(AperakMessage aperakMessage, Map<String, Set<String>> externalIdentifiers) {
         String payloadId = UUID.randomUUID().toString();
-        BookingAperak bookingAperak = buildBookingAperakTransaction(aperakMessage,payloadId);
+        BookingAperak bookingAperak = buildBookingAperakTransaction(aperakMessage,payloadId,externalIdentifiers);
         return AperakEvent.newBuilder()
                 .setMessageId(payloadId)
                 .addUpserts(bookingAperak).
                 build();
     }
 
-    private BookingAperak buildBookingAperakTransaction(AperakMessage aperakMessage, String payloadId) {
+    private BookingAperak buildBookingAperakTransaction(AperakMessage aperakMessage, String payloadId, Map<String, Set<String>> externalIdentifiers) {
         BookingAperak.Builder bookingAperakBuilder = BookingAperak.newBuilder()
                 .setBookingState(BookingStateMap.resolve(aperakMessage.getBookingState()));
         if (StringUtils.isNotBlank(aperakMessage.getInttraReference())) {
@@ -43,6 +47,14 @@ public class BKAperakTransformer {
             bookingAperakBuilder.setVersion(aperakMessage.getInttraReference());
         }else{
             bookingAperakBuilder.setVersion(payloadId);
+        }
+        if(externalIdentifiers !=null && !externalIdentifiers.isEmpty()) {
+            externalIdentifiers.forEach((duns, maps) -> {
+                ExternalPartyIdentifiers externalPartyIdentifiers = ExternalPartyIdentifiers.newBuilder().
+                        setDuns(duns).
+                        setSubscriptionType(SubscriptionType.SUBSCRIPTION_TYPE_E2NET).addAllMaps(maps).build();
+                bookingAperakBuilder.addExternalPartyIdentifiers(externalPartyIdentifiers);
+            });
         }
         buildBookingAperak(aperakMessage, bookingAperakBuilder);
         return bookingAperakBuilder.setPayloadId(payloadId).build();

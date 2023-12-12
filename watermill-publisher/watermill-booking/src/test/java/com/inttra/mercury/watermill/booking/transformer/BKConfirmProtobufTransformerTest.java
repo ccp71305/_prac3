@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.watermill.booking.model.BookingStateModel;
+import com.inttra.mercury.watermill.booking.model.WatermillBookingDetail;
 import com.inttra.mercury.watermill.commons.support.Json;
 import org.junit.Assert;
 import org.junit.Before;
@@ -43,7 +44,7 @@ public class BKConfirmProtobufTransformerTest {
 
     @Test
     public void shouldMatchBookingState() {
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties, null);
         Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
@@ -56,9 +57,9 @@ public class BKConfirmProtobufTransformerTest {
     @Test
     public void shouldMatchBookingStateRequest() throws Exception {
         BookingRequestContract bookingRequestContract=null;
-        BookingStateModel bookingStateModel = Json.fromJsonString(helper.getFileContents("request.json"), BookingStateModel.class);
-        if(bookingStateModel.getBookingStateValue().equals(com.inttra.mercury.booking.model.BookingState.REQUEST)){
-             bookingRequestContract = Json.fromJsonString(helper.getFileContents("request.json"), BookingRequestContract.class);
+        WatermillBookingDetail bookingDetail = Json.fromJsonString(helper.getFileContents("request.json"), WatermillBookingDetail.class);
+        if(bookingDetail.getState().equals(com.inttra.mercury.booking.model.BookingState.REQUEST)){
+             bookingRequestContract = (BookingRequestContract) bookingDetail.getPayload();
         }
         Assert.assertEquals(false, bookingRequestContract.getBookingState().isCarrierStatus());
     }
@@ -67,13 +68,13 @@ public class BKConfirmProtobufTransformerTest {
     public void shouldMatchPrimaryKey() {
         ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
         confirmPendingMessage.setInttraReference("InttraReference");
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirmPendingMessage, notificationParties);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirmPendingMessage, notificationParties, null);
         Assert.assertEquals("InttraReference", transaction.getUpserts(0).getPrimaryKey());
     }
 
     @Test
     public void shouldMatchBookingAccessParties() {
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties, null);
         BookingParties bookingParties = transaction.getUpserts(0).getTransaction().getPartiesWithAccess();
         Assert.assertEquals("100", bookingParties.getBooker());
         Assert.assertEquals("101", bookingParties.getCarrier());
@@ -86,7 +87,7 @@ public class BKConfirmProtobufTransformerTest {
 
     @Test
     public void shouldMatchReferences() {
-        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties);
+        BookingConfirmationChangeEvent transaction = bkConfirmProtobufTransformer.transform(confirm, notificationParties, null);
         List<BookingConfirmationTransaction.Reference> references = transaction.getUpserts(0).getTransaction().getReferencesList();
         Assert.assertEquals(5, references.size());
     }

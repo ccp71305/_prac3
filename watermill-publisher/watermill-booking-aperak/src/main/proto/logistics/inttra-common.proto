@@ -2,20 +2,20 @@ syntax = "proto3";
 package watermill.logistics;
 
 option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
-option java_multiple_files = true;
 option java_package = "com.e2open.watermill.proto.logistics";
+option java_multiple_files = true;
 
 // Transport Mode Type Values
 enum TransportMode {
-  // Default
-  TRANSPORT_MODE_TYPE_UNSPECIFIED = 0;
-  TRANSPORT_MODE_TYPE_MARITIME_TRANSPORT = 1;
-  TRANSPORT_MODE_TYPE_RAIL_TRANSPORT = 2;
-  TRANSPORT_MODE_TYPE_ROAD_TRANSPORT = 3;
-  TRANSPORT_MODE_TYPE_INLAND_WATER_TRANSPORT = 4;
-  TRANSPORT_MODE_TYPE_RAIL_WATER_TRANSPORT = 5;
-  TRANSPORT_MODE_TYPE_RAIL_ROAD_TRANSPORT = 6;
-  TRANSPORT_MODE_TYPE_ROAD_WATER_TRANSPORT = 7;
+    // Default
+    TRANSPORT_MODE_TYPE_UNSPECIFIED = 0;
+    TRANSPORT_MODE_TYPE_MARITIME_TRANSPORT = 1;
+    TRANSPORT_MODE_TYPE_RAIL_TRANSPORT = 2;
+    TRANSPORT_MODE_TYPE_ROAD_TRANSPORT = 3;
+    TRANSPORT_MODE_TYPE_INLAND_WATER_TRANSPORT = 4;
+    TRANSPORT_MODE_TYPE_RAIL_WATER_TRANSPORT = 5;
+    TRANSPORT_MODE_TYPE_RAIL_ROAD_TRANSPORT = 6;
+    TRANSPORT_MODE_TYPE_ROAD_WATER_TRANSPORT = 7;
 }
 
 // Locations Supported with the Status Event Transport Plan.

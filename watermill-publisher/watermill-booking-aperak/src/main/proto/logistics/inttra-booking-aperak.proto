@@ -32,6 +32,8 @@ message BookingAperak {
   repeated Reference references = 7;
   repeated Party parties = 8;
   repeated Error errors = 9;
+  repeated ExternalPartyIdentifiers external_party_identifiers =10;
+
 }
 
 message Reference {

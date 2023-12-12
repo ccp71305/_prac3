@@ -1,8 +1,10 @@
 package com.inttra.mercury.watermill.booking.transformer;
 
+import com.e2open.watermill.proto.logistics.BookingAdditionalMetadata;
 import com.e2open.watermill.proto.logistics.BookingConfirmation;
 import com.e2open.watermill.proto.logistics.BookingConfirmationChangeEvent;
 import com.e2open.watermill.proto.logistics.BookingConfirmationTransaction;
+import com.e2open.watermill.proto.logistics.MultiVersionParties;
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
@@ -16,6 +18,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.ManifestFiler;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.watermill.booking.model.WatermillBookingDetail;
 import com.inttra.mercury.watermill.booking.type.BookingResponseTypeMap;
 import com.inttra.mercury.watermill.booking.type.BookingStateMap;
 import com.inttra.mercury.watermill.booking.type.ChannelTypeMap;
@@ -29,6 +33,7 @@ import com.inttra.mercury.watermill.booking.type.SplitReasonTypeMap;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -52,9 +57,9 @@ public class BKConfirmProtobufTransformer {
         this.partyTransformer = partyTransformer;
     }
 
-    public BookingConfirmationChangeEvent transform(ConfirmPendingMessage confirm, List<TransactionParty> notificationParties) {
+    public BookingConfirmationChangeEvent transform(ConfirmPendingMessage confirm, List<TransactionParty> notificationParties, WatermillBookingDetail bookingDetail) {
         String payloadId = UUID.randomUUID().toString();
-        BookingConfirmationTransaction bookingConfirmationTransaction = buildBookingConfirmationTransaction(confirm,notificationParties);
+        BookingConfirmationTransaction bookingConfirmationTransaction = buildBookingConfirmationTransaction(confirm,notificationParties,bookingDetail);
         String primaryKey = buildPrimaryKey(confirm);
         BookingConfirmation.Builder bookingConfirmationBuilder = BookingConfirmation.newBuilder()
                 .setTransaction(bookingConfirmationTransaction)
@@ -70,7 +75,7 @@ public class BKConfirmProtobufTransformer {
         return confirm.getInttraReference();
     }
 
-    public BookingConfirmationTransaction buildBookingConfirmationTransaction(ConfirmPendingMessage confirm, List<TransactionParty> notificationParties) {
+    public BookingConfirmationTransaction buildBookingConfirmationTransaction(ConfirmPendingMessage confirm, List<TransactionParty> notificationParties, WatermillBookingDetail bookingDetail) {
         BookingConfirmationTransaction.Builder confirmBuilder = BookingConfirmationTransaction.newBuilder()
                 .setBookingState(BookingStateMap.resolve(confirm.getBookingState()))
                 .setInttraReferenceNumber(confirm.getInttraReference());
@@ -181,6 +186,42 @@ public class BKConfirmProtobufTransformer {
             transformManifestFiler(confirmBuilder, manifestFiler);
         }
 
+        if(bookingDetail!=null && bookingDetail.getEnrichedAttributes() !=null && bookingDetail.getEnrichedAttributes().getMultiVersionAttributes() !=null
+                && bookingDetail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap() !=null) {
+
+            BookingAdditionalMetadata.Builder metadataBuilder = BookingAdditionalMetadata.newBuilder();
+            MultiVersionParties.Builder multiVersionPartiesBuilder = MultiVersionParties.newBuilder();
+            Map<String, List<TransactionParty>> partyMap = bookingDetail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap();
+            partyMap.forEach((role, multiVersionParties) -> {
+                if (role.equals(PartyRole.Booker.name())) {
+                    multiVersionPartiesBuilder.addAllBookers(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.Carrier.name()) {
+                    multiVersionPartiesBuilder.addAllCarriers(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.Shipper.name()) {
+                    multiVersionPartiesBuilder.addAllShippers(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.Consignee.name()) {
+                    multiVersionPartiesBuilder.addAllConsignees(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.MessageRecipient.name()) {
+                    multiVersionPartiesBuilder.addAllMessageRecipients(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.MainNotifyParty.name()) {
+                    multiVersionPartiesBuilder.addAllMainNotifyParties(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.FreightPayer.name()) {
+                    multiVersionPartiesBuilder.addAllFreightPayers(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.BookingOffice.name()) {
+                    multiVersionPartiesBuilder.addAllBookingOffices(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.ContractParty.name()) {
+                    multiVersionPartiesBuilder.addAllContractParties(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.FirstAdditionalNotifyParty.name()) {
+                    multiVersionPartiesBuilder.addAllFirstAdditionalNotifyParties(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.Forwarder.name()) {
+                    multiVersionPartiesBuilder.addAllForwarders(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                } else if (role == PartyRole.SecondAdditionalNotifyParty.name()) {
+                    multiVersionPartiesBuilder.addAllSecondAdditionalNotifyParties(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                }
+            });
+            metadataBuilder.setMultiVersionParties(multiVersionPartiesBuilder.build());
+            confirmBuilder.setBookingAdditionalMetadata(metadataBuilder.build());
+        }
         return confirmBuilder.build();
     }
 
