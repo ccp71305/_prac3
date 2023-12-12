@@ -176,63 +176,63 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscription;
     }
 
-    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId) {
+    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId, Boolean includeInactive) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
                 new AttributeValue().withN(String.valueOf(inttraCompanyId)), new AttributeValue().withS(moduleType.name()),
                 "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
 
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-                .map(this::decryptSubscription)
-                .collect(Collectors.toList());
+        return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
-    public List<Subscription> findByEDIId(String ediId) {
+    public List<Subscription> findByCompanyId(Integer inttraCompanyId, Boolean includeInactive) {
+        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+                new AttributeValue().withN(String.valueOf(inttraCompanyId)), null,
+                "inttraCompanyId = :hashKeyValue");
+
+        return decryptSubscriptionList(subscriptions, includeInactive);
+    }
+
+    public List<Subscription> findByEDIId(String ediId, Boolean includeInactive) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
                 new AttributeValue().withS(ediId), null,
                 "ediId = :hashKeyValue");
 
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-                .map(this::decryptSubscription)
-                .collect(Collectors.toList());
+        return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
-    public List<Subscription> findByEDIIdAndModule(String ediId, ModuleType moduleType) {
+    public List<Subscription> findByEDIIdAndModule(String ediId, ModuleType moduleType, Boolean includeInactive) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
                 new AttributeValue().withS(ediId), new AttributeValue().withS(moduleType.name()),
                 "ediId = :hashKeyValue and moduleType = :sortKeyValue");
 
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-                .map(this::decryptSubscription)
-                .collect(Collectors.toList());
+        return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
-    public List<Subscription> findByFTPId(String ftpId) {
+    public List<Subscription> findByFTPId(String ftpId, Boolean includeInactive) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
                 new AttributeValue().withS(ftpId), null,
                 "ftpId = :hashKeyValue");
 
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-                .map(this::decryptSubscription)
-                .collect(Collectors.toList());
+        return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
-    public List<Subscription> findByFTPIdAndModule(String ftpId, ModuleType moduleType) {
+    public List<Subscription> findByFTPIdAndModule(String ftpId, ModuleType moduleType, Boolean includeInactive) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
                 new AttributeValue().withS(ftpId), new AttributeValue().withS(moduleType.name()),
                 "ftpId = :hashKeyValue and moduleType = :sortKeyValue");
 
+        return decryptSubscriptionList(subscriptions, includeInactive);
+    }
+
+    private List<Subscription> decryptSubscriptionList(List<Subscription> subscriptions, Boolean includeInactive) {
+        if (includeInactive) {
+            return subscriptions
+                    .stream()
+                    .map(s -> findOne(s).orElse(null))
+                    .filter(s -> s != null)
+                    .map(this::decryptSubscription)
+                    .collect(Collectors.toList());
+        }
         return subscriptions
                 .stream()
                 .map(s -> findOne(s).orElse(null))

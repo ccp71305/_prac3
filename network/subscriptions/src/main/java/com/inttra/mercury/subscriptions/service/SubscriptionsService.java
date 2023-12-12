@@ -248,7 +248,7 @@ public class SubscriptionsService {
             inttraCompanyIds.addAll(networkParticipantService.getChildrenNetworkParticipantIds(inttraCompanyId));
         }
 
-        inttraCompanyIds.stream().distinct().forEach(id -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, id)));
+        inttraCompanyIds.stream().distinct().forEach(id -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, id, includeInactive)));
         return subscriptionList;
     }
 
@@ -260,26 +260,17 @@ public class SubscriptionsService {
      * @param inttraCompanyId
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByCompanyId(ModuleType module, Integer inttraCompanyId) {
+    private List<Subscription> findSubscriptionsByCompanyId(ModuleType module, Integer inttraCompanyId, Boolean includeInactive) {
         /*
          * 1. if module is empty means we need to get all module subscription.
          * 2. for each module we are calling findByCompanyIdAndModule from SubscriptionsDao
          * */
 
-        /*
-            Please read.
-            Why we are calling one by one module? why not adding one more index only with inttraCompanyId?
-                There is already existing index with module and inttraCompanyId, also having 3 more other index.
-                We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
-        */
-
-        List<ModuleType> modules = (module == null) ? ModuleType.getAllModuleType()
-                : new ArrayList<>(Collections.singleton(module));
-        List<Subscription> subscriptionList = new ArrayList<>();
-        modules.stream().forEach(moduleType -> subscriptionList.addAll(subscriptionsDao.findByCompanyIdAndModule(moduleType, inttraCompanyId)));
+        List<Subscription> subscriptionList = (module != null) ? subscriptionsDao.findByCompanyIdAndModule(module, inttraCompanyId, includeInactive)
+                : subscriptionsDao.findByCompanyId(inttraCompanyId, includeInactive);
 
         // Add submodule entitlement as readonly configuration
-        return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, modules);
+        return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, module);
     }
 
     /**
@@ -287,17 +278,16 @@ public class SubscriptionsService {
      *
      * @param subscriptionList
      * @param inttraCompanyId
-     * @param modules
+     * @param module
      * @return List of Subscription
      * */
-    private List<Subscription> addSubmoduleEntitlementConfiguration(List<Subscription> subscriptionList, Integer inttraCompanyId, List<ModuleType>  modules) {
+    private List<Subscription> addSubmoduleEntitlementConfiguration(List<Subscription> subscriptionList, Integer inttraCompanyId, ModuleType module) {
         Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
         if(networkParticipant.isPresent()) {
-            modules.stream().forEach(moduleType -> {
+            List<ModuleType> modules = (module == null) ? ModuleType.getAllModuleType() : new ArrayList<>(Collections.singleton(module));
+            modules.forEach(moduleType -> {
                 Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
-                subscriptionList.forEach(subscription -> {
-                    subscription.setReadOnlyConfigurations(subModuleEntitlements);
-                });
+                subscriptionList.forEach(subscription -> subscription.setReadOnlyConfigurations(subModuleEntitlements));
             });
         }
         return subscriptionList;
@@ -318,8 +308,8 @@ public class SubscriptionsService {
          * */
         List<Subscription> subscriptionList = new ArrayList<>();
         NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder().globalId(String.valueOf(globalId)).build();
-        networkParticipantService.searchNetworkParticipant(search).stream()
-                .forEach(np -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, np.getInttraCompanyId())));
+        networkParticipantService.searchNetworkParticipant(search)
+                .forEach(np -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, np.getInttraCompanyId(), includeInactive)));
 
         return subscriptionList;
     }
@@ -336,7 +326,8 @@ public class SubscriptionsService {
          * 1. call findByEDIId from SubscriptionsDao
          * 2. if module is given than filter with given module
          * */
-        return (module != null) ? subscriptionsDao.findByEDIIdAndModule(ediId, module): subscriptionsDao.findByEDIId(ediId);
+        return (module != null) ? subscriptionsDao.findByEDIIdAndModule(ediId, module, includeInactive)
+                : subscriptionsDao.findByEDIId(ediId, includeInactive);
     }
 
     /**
@@ -351,7 +342,8 @@ public class SubscriptionsService {
          * 1. call findByFTPId from SubscriptionsDao
          * 2. if module is given than filter with given module
          * */
-        return (module != null) ? subscriptionsDao.findByFTPIdAndModule(ftpId, module): subscriptionsDao.findByFTPId(ftpId);
+        return (module != null) ? subscriptionsDao.findByFTPIdAndModule(ftpId, module, includeInactive)
+                : subscriptionsDao.findByFTPId(ftpId, includeInactive);
     }
 
 }
