@@ -34,10 +34,11 @@ import java.util.stream.Collectors;
 @DynamoDBTable(tableName = "subscriptions")
 public class Subscription implements DynamoHashKey<String> {
 
-    public static final String SUBSCRIPTION_COMPANY_ID_MODULE_INDEX = "company_id_module_index";
-    public static final String SUBSCRIPTION_EDI_ID_INDEX = "edi_id_index";
     public static final String SUBSCRIPTION_MODULE_INDEX = "module_index";
-    public static final String SUBSCRIPTION_FTP_ID_INDEX = "ftp_id_index";
+
+    public static final String SUBSCRIPTION_MODULE_COMPANY_ID_INDEX = "company_id_module_index";
+    public static final String SUBSCRIPTION_MODULE_EDI_ID_INDEX = "edi_id_module_index";
+    public static final String SUBSCRIPTION_MODULE_FTP_ID_INDEX = "ftp_id_module_index";
 
     public static final String SUBSCRIPTION_IDENTIFIER_COMPANY = "company";
 
@@ -48,23 +49,26 @@ public class Subscription implements DynamoHashKey<String> {
 
     @Valid
     @DynamoDBAttribute
-    @DynamoDBIndexRangeKey(globalSecondaryIndexName = SUBSCRIPTION_COMPANY_ID_MODULE_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_MODULE_COMPANY_ID_INDEX)
     private Integer inttraCompanyId;
 
     @Valid
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_EDI_ID_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_MODULE_EDI_ID_INDEX)
     private String ediId;
 
     @Valid
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_FTP_ID_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_MODULE_FTP_ID_INDEX)
     private String ftpId;
 
     @Valid
     @DynamoDBTypeConvertedEnum
     @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexNames = { SUBSCRIPTION_COMPANY_ID_MODULE_INDEX, SUBSCRIPTION_MODULE_INDEX})
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_MODULE_INDEX)
+    @DynamoDBIndexRangeKey(globalSecondaryIndexNames = { SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+                                                         SUBSCRIPTION_MODULE_EDI_ID_INDEX,
+                                                         SUBSCRIPTION_MODULE_FTP_ID_INDEX })
     @NotNull
     private ModuleType moduleType;
 
