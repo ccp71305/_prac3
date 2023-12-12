@@ -231,7 +231,7 @@ public class SubscriptionsService {
      * @return List of Subscription
      * */
     public List<Subscription> findSubscriptionsByinttraCompanyId(ModuleType module, Integer inttraCompanyId,
-                                                                 Boolean isChildIncluded, Boolean includeInactive) {
+                                                                 boolean isChildIncluded, Boolean includeInactive) {
 
         /*
         * 1. if child company included == true
@@ -244,7 +244,7 @@ public class SubscriptionsService {
         List<Integer> inttraCompanyIds = new ArrayList<>();
         inttraCompanyIds.add(inttraCompanyId);
 
-        if (null != isChildIncluded && isChildIncluded) {
+        if (isChildIncluded) {
             inttraCompanyIds.addAll(networkParticipantService.getChildrenNetworkParticipantIds(inttraCompanyId));
         }
 
@@ -268,9 +268,8 @@ public class SubscriptionsService {
          * 2. Add submodule entitlement as readonly configuration
          * */
 
-        List<Subscription> subscriptionList = (module != null)
-                        ? subscriptionsDao.findByCompanyIdAndModule(module, inttraCompanyId, includeInactive)
-                        : subscriptionsDao.findByCompanyId(inttraCompanyId, includeInactive, exclusiveStartKey, limit);
+        List<Subscription> subscriptionList = subscriptionsDao.findByCompanyIdAndModule(module, inttraCompanyId,
+                                                includeInactive, exclusiveStartKey, limit);
 
         // Add submodule entitlement as readonly configuration
         return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, module);
@@ -334,8 +333,7 @@ public class SubscriptionsService {
          * 1. if module is not null we are calling findByEDIIdAndModule from subscriptionsDao with ediId as hash key and modyleType as sort key
          *    if module is null we are calling findByEDIId from subscriptionsDao with ediId as hash key
          * */
-        return (module != null) ? subscriptionsDao.findByEDIIdAndModule(ediId, module, includeInactive)
-                : subscriptionsDao.findByEDIId(ediId, includeInactive);
+        return subscriptionsDao.findByEDIIdAndModule(ediId, module, includeInactive);
     }
 
     /**
@@ -350,8 +348,7 @@ public class SubscriptionsService {
          * 1. if module is not null we are calling findByFTPIdAndModule from subscriptionsDao with ftpId as hash key and modyleType as sort key
          *    if module is null we are calling findByFTPId from subscriptionsDao with ftpId as hash key
          * */
-        return (module != null) ? subscriptionsDao.findByFTPIdAndModule(ftpId, module, includeInactive)
-                : subscriptionsDao.findByFTPId(ftpId, includeInactive);
+        return subscriptionsDao.findByFTPIdAndModule(ftpId, module, includeInactive);
     }
 
 }

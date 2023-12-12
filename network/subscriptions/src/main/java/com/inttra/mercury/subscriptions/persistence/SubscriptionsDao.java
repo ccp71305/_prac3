@@ -176,51 +176,48 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscription;
     }
 
-    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId, Boolean includeInactive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-                new AttributeValue().withN(String.valueOf(inttraCompanyId)), new AttributeValue().withS(moduleType.name()),
-                "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
-
-        return decryptSubscriptionList(subscriptions, includeInactive);
-    }
-
-    public List<Subscription> findByCompanyId(Integer inttraCompanyId, Boolean includeInactive,
-                                              String exclusiveStartKey, int limit) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-                String.valueOf(inttraCompanyId), null,
-                "inttraCompanyId = :hashKeyValue", limit, exclusiveStartKey);
-
-        return decryptSubscriptionList(subscriptions, includeInactive);
-    }
-
-    public List<Subscription> findByEDIId(String ediId, Boolean includeInactive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
-                new AttributeValue().withS(ediId), null,
-                "ediId = :hashKeyValue");
+    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId, Boolean includeInactive,
+                                                       String exclusiveStartKey, int limit) {
+        List<Subscription> subscriptions;
+        if (moduleType != null) {
+            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+                    new AttributeValue().withN(String.valueOf(inttraCompanyId)), new AttributeValue().withS(moduleType.name()),
+                    "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
+        } else {
+            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+                    String.valueOf(inttraCompanyId), null,
+                    "inttraCompanyId = :hashKeyValue", limit, exclusiveStartKey);
+        }
 
         return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
     public List<Subscription> findByEDIIdAndModule(String ediId, ModuleType moduleType, Boolean includeInactive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
-                new AttributeValue().withS(ediId), new AttributeValue().withS(moduleType.name()),
-                "ediId = :hashKeyValue and moduleType = :sortKeyValue");
-
-        return decryptSubscriptionList(subscriptions, includeInactive);
-    }
-
-    public List<Subscription> findByFTPId(String ftpId, Boolean includeInactive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
-                new AttributeValue().withS(ftpId), null,
-                "ftpId = :hashKeyValue");
+        List<Subscription> subscriptions;
+        if (moduleType != null) {
+            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
+                    new AttributeValue().withS(ediId), new AttributeValue().withS(moduleType.name()),
+                    "ediId = :hashKeyValue and moduleType = :sortKeyValue");
+        } else {
+            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
+                    new AttributeValue().withS(ediId), null,
+                    "ediId = :hashKeyValue");
+        }
 
         return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
     public List<Subscription> findByFTPIdAndModule(String ftpId, ModuleType moduleType, Boolean includeInactive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
-                new AttributeValue().withS(ftpId), new AttributeValue().withS(moduleType.name()),
-                "ftpId = :hashKeyValue and moduleType = :sortKeyValue");
+        List<Subscription> subscriptions;
+        if (moduleType != null) {
+            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
+                    new AttributeValue().withS(ftpId), new AttributeValue().withS(moduleType.name()),
+                    "ftpId = :hashKeyValue and moduleType = :sortKeyValue");
+        } else {
+            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
+                    new AttributeValue().withS(ftpId), null,
+                    "ftpId = :hashKeyValue");
+        }
 
         return decryptSubscriptionList(subscriptions, includeInactive);
     }
