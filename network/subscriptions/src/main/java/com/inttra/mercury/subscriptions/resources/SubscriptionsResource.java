@@ -178,7 +178,7 @@ public class SubscriptionsResource {
                                                @QueryParam("includeInactive") Boolean includeInactive,
                                                @QueryParam("exclusiveStartKey") String exclusiveStartKey,
                                                @QueryParam("limit") String limit,
-                                               @QueryParam("limit") String pageNumber) {
+                                               @QueryParam("pageNumber") String pageNumber) {
         /*
          * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
          * 2. if all subscription group value not available than throw bad request exception.
