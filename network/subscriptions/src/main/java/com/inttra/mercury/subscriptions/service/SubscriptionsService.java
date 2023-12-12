@@ -221,36 +221,6 @@ public class SubscriptionsService {
 
     }
 
-    /**
-     * To get list of Subscription based on search param.
-     *
-     * @param module
-     * @param inttraCompanyId
-     * @param isChildIncluded
-     * @param globalId
-     * @param ftpId
-     * @param ediId
-     * @return List of Subscription
-     * */
-    public List<Subscription> findSubscriptions(String module, Integer inttraCompanyId, Boolean isChildIncluded,
-                                                Integer globalId, String ftpId, String ediId) {
-
-        /*
-        * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
-        * 2. if all subscription group value not available than throw bad request exception.
-        * */
-
-        if (null != inttraCompanyId) {
-            return findSubscriptionsByCompanyId(module, inttraCompanyId, isChildIncluded);
-        } else if (null != globalId) {
-            return findSubscriptionsByGlobalId(module, globalId);
-        } else if (null != ediId) {
-            return findSubscriptionsByEDIId(module, ediId);
-        } else if (null != inttraCompanyId) {
-            return findSubscriptionsByFTPId(module, ftpId);
-        }
-        return null;
-    }
 
     /**
      * To get list of Subscription for inttra company and its child company if needed.
@@ -260,7 +230,7 @@ public class SubscriptionsService {
      * @param isChildIncluded
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByCompanyId(String module, Integer inttraCompanyId, Boolean isChildIncluded) {
+    public List<Subscription> findSubscriptionsByinttraCompanyId(ModuleType module, Integer inttraCompanyId, Boolean isChildIncluded) {
 
         /*
         * 1. if child company included == true
@@ -289,7 +259,7 @@ public class SubscriptionsService {
      * @param inttraCompanyId
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByCompanyId(String module, Integer inttraCompanyId) {
+    private List<Subscription> findSubscriptionsByCompanyId(ModuleType module, Integer inttraCompanyId) {
         /*
          * 1. if module is empty means we need to get all module subscription.
          * 2. for each module we are calling findByCompanyIdAndModule from SubscriptionsDao
@@ -302,8 +272,8 @@ public class SubscriptionsService {
                 We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
         */
 
-        List<ModuleType> modules = Strings.isNullOrEmpty(module) ? ModuleType.getAllModuleType()
-                : new ArrayList<>(Collections.singleton(ModuleType.fromCode(module)));
+        List<ModuleType> modules = (module == null) ? ModuleType.getAllModuleType()
+                : new ArrayList<>(Collections.singleton(module));
         List<Subscription> subscriptionList = new ArrayList<>();
         modules.stream().forEach(moduleType -> subscriptionList.addAll(subscriptionsDao.findByCompanyIdAndModule(moduleType, inttraCompanyId)));
 
@@ -339,7 +309,7 @@ public class SubscriptionsService {
      * @param globalId
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByGlobalId(String module, Integer globalId) {
+    public List<Subscription> findSubscriptionsByGlobalId(ModuleType module, Integer globalId) {
         /*
          * 1. call existing searchNetworkParticipant method from NetworkParticipantReadService
          *    --> prepare list of inttra company ids of company belong to global company.
@@ -360,7 +330,7 @@ public class SubscriptionsService {
      * @param ediId
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByEDIId(String module, String ediId) {
+    public List<Subscription> findSubscriptionsByEDIId(ModuleType module, String ediId) {
         /*
          * 1. call findByEDIId from SubscriptionsDao
          * 2. if module is given than filter with given module
@@ -371,7 +341,7 @@ public class SubscriptionsService {
                 We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
         */
         List<Subscription> subscriptionList = subscriptionsDao.findByEDIId(ediId);
-        return (!Strings.isNullOrEmpty(module)) ? filterWithModule(module, subscriptionList): subscriptionList;
+        return (module != null) ? filterWithModule(module, subscriptionList): subscriptionList;
     }
 
     /**
@@ -381,7 +351,7 @@ public class SubscriptionsService {
      * @param ftpId
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByFTPId(String module, String ftpId) {
+    public List<Subscription> findSubscriptionsByFTPId(ModuleType module, String ftpId) {
         /*
          * 1. call findByFTPId from SubscriptionsDao
          * 2. if module is given than filter with given module
@@ -392,11 +362,10 @@ public class SubscriptionsService {
                 We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
         */
         List<Subscription> subscriptionList = subscriptionsDao.findByFTPId(ftpId);
-        return (!Strings.isNullOrEmpty(module)) ? filterWithModule(module, subscriptionList): subscriptionList;
+        return (module != null) ? filterWithModule(module, subscriptionList): subscriptionList;
     }
 
-    private List<Subscription> filterWithModule(String module, List<Subscription> subscriptionList) {
-        ModuleType moduleType = ModuleType.fromCode(module);
+    private List<Subscription> filterWithModule(ModuleType moduleType, List<Subscription> subscriptionList) {
         subscriptionList.stream()
                 .filter(s -> s.getModuleType().equals(moduleType))
                 .collect(Collectors.toList());

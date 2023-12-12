@@ -169,7 +169,7 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/getSubscriptions")
-    public List<Subscription> getSubscriptions(@QueryParam("moduleType") String module,
+    public List<Subscription> getSubscriptions(@QueryParam("moduleType") ModuleType module,
                                                @QueryParam("inttraCompanyId") Integer inttraCompanyId,
                                                @QueryParam("isChildIncluded") Boolean isChildIncluded,
                                                @QueryParam("globalId") Integer globalId,
@@ -177,12 +177,20 @@ public class SubscriptionsResource {
                                                @QueryParam("ediId") String ediId,
                                                @QueryParam("exclusiveStartKey") String exclusiveStartKey,
                                                @QueryParam("limit") String limit) {
-
-        boolean emptyStringParams = Stream.of(ediId, ftpId).allMatch(Strings::isNullOrEmpty);
-        if (emptyStringParams && (inttraCompanyId == null || inttraCompanyId <= 0)
-                &&  (globalId == null || globalId <= 0)) {
+        /*
+         * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
+         * 2. if all subscription group value not available than throw bad request exception.
+         * */
+        if (null != inttraCompanyId && inttraCompanyId > 0) {
+            return subscriptionsService.findSubscriptionsByinttraCompanyId(module, inttraCompanyId, isChildIncluded);
+        } else if (null != globalId && globalId > 0) {
+            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId);
+        } else if (null != ediId) {
+            return subscriptionsService.findSubscriptionsByEDIId(module, ediId);
+        } else if (null != inttraCompanyId) {
+            return subscriptionsService.findSubscriptionsByFTPId(module, ftpId);
+        } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        return subscriptionsService.findSubscriptions(module, inttraCompanyId, isChildIncluded, globalId, ftpId, ediId);
     }
 }
