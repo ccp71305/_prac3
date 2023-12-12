@@ -184,10 +184,11 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return decryptSubscriptionList(subscriptions, includeInactive);
     }
 
-    public List<Subscription> findByCompanyId(Integer inttraCompanyId, Boolean includeInactive) {
+    public List<Subscription> findByCompanyId(Integer inttraCompanyId, Boolean includeInactive,
+                                              String exclusiveStartKey, int limit) {
         List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-                new AttributeValue().withN(String.valueOf(inttraCompanyId)), null,
-                "inttraCompanyId = :hashKeyValue");
+                String.valueOf(inttraCompanyId), null,
+                "inttraCompanyId = :hashKeyValue", limit, exclusiveStartKey);
 
         return decryptSubscriptionList(subscriptions, includeInactive);
     }

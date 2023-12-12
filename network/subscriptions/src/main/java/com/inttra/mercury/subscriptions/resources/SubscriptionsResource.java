@@ -177,7 +177,7 @@ public class SubscriptionsResource {
                                                @QueryParam("ediId") String ediId,
                                                @QueryParam("includeInactive") Boolean includeInactive,
                                                @QueryParam("exclusiveStartKey") String exclusiveStartKey,
-                                               @QueryParam("limit") String limit,
+                                               @QueryParam("limit") int limit,
                                                @QueryParam("pageNumber") String pageNumber) {
         /*
          * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
@@ -188,7 +188,7 @@ public class SubscriptionsResource {
         if (null != inttraCompanyId && inttraCompanyId > 0) {
             return subscriptionsService.findSubscriptionsByinttraCompanyId(module, inttraCompanyId, isChildIncluded, includeInactiveFlag);
         } else if (null != globalId && globalId > 0) {
-            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId, includeInactiveFlag);
+            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId, includeInactiveFlag, exclusiveStartKey, limit);
         } else if (null != ediId) {
             return subscriptionsService.findSubscriptionsByEDIId(module, ediId, includeInactiveFlag);
         } else if (null != inttraCompanyId) {
