@@ -230,7 +230,8 @@ public class SubscriptionsService {
      * @param isChildIncluded
      * @return List of Subscription
      * */
-    public List<Subscription> findSubscriptionsByinttraCompanyId(ModuleType module, Integer inttraCompanyId, Boolean isChildIncluded) {
+    public List<Subscription> findSubscriptionsByinttraCompanyId(ModuleType module, Integer inttraCompanyId,
+                                                                 Boolean isChildIncluded, Boolean includeInactive) {
 
         /*
         * 1. if child company included == true
@@ -309,7 +310,7 @@ public class SubscriptionsService {
      * @param globalId
      * @return List of Subscription
      * */
-    public List<Subscription> findSubscriptionsByGlobalId(ModuleType module, Integer globalId) {
+    public List<Subscription> findSubscriptionsByGlobalId(ModuleType module, Integer globalId, Boolean includeInactive) {
         /*
          * 1. call existing searchNetworkParticipant method from NetworkParticipantReadService
          *    --> prepare list of inttra company ids of company belong to global company.
@@ -330,18 +331,12 @@ public class SubscriptionsService {
      * @param ediId
      * @return List of Subscription
      * */
-    public List<Subscription> findSubscriptionsByEDIId(ModuleType module, String ediId) {
+    public List<Subscription> findSubscriptionsByEDIId(ModuleType module, String ediId, Boolean includeInactive) {
         /*
          * 1. call findByEDIId from SubscriptionsDao
          * 2. if module is given than filter with given module
          * */
-        /*
-            Why we are filtering with module? why not adding one more index only with edi id and module type?
-                There is already existing index with ediId, also having 3 more other index.
-                We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
-        */
-        List<Subscription> subscriptionList = subscriptionsDao.findByEDIId(ediId);
-        return (module != null) ? filterWithModule(module, subscriptionList): subscriptionList;
+        return (module != null) ? subscriptionsDao.findByEDIIdAndModule(ediId, module): subscriptionsDao.findByEDIId(ediId);
     }
 
     /**
@@ -351,24 +346,12 @@ public class SubscriptionsService {
      * @param ftpId
      * @return List of Subscription
      * */
-    public List<Subscription> findSubscriptionsByFTPId(ModuleType module, String ftpId) {
+    public List<Subscription> findSubscriptionsByFTPId(ModuleType module, String ftpId, Boolean includeInactive) {
         /*
          * 1. call findByFTPId from SubscriptionsDao
          * 2. if module is given than filter with given module
          * */
-        /*
-            Why we are filtering with module? why not adding one more index only with ftp id and module type?
-                There is already existing index with ftpId, also having 3 more other index.
-                We don't want to add more index and increase load and cost of accessing aws dynamo db indexes.
-        */
-        List<Subscription> subscriptionList = subscriptionsDao.findByFTPId(ftpId);
-        return (module != null) ? filterWithModule(module, subscriptionList): subscriptionList;
+        return (module != null) ? subscriptionsDao.findByFTPIdAndModule(ftpId, module): subscriptionsDao.findByFTPId(ftpId);
     }
 
-    private List<Subscription> filterWithModule(ModuleType moduleType, List<Subscription> subscriptionList) {
-        subscriptionList.stream()
-                .filter(s -> s.getModuleType().equals(moduleType))
-                .collect(Collectors.toList());
-        return subscriptionList;
-    }
 }

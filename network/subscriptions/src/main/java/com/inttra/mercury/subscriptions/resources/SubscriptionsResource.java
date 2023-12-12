@@ -175,20 +175,24 @@ public class SubscriptionsResource {
                                                @QueryParam("globalId") Integer globalId,
                                                @QueryParam("ftpId") String ftpId,
                                                @QueryParam("ediId") String ediId,
+                                               @QueryParam("includeInactive") Boolean includeInactive,
                                                @QueryParam("exclusiveStartKey") String exclusiveStartKey,
-                                               @QueryParam("limit") String limit) {
+                                               @QueryParam("limit") String limit,
+                                               @QueryParam("limit") String pageNumber) {
         /*
          * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
          * 2. if all subscription group value not available than throw bad request exception.
          * */
+        Boolean includeInactiveFlag = includeInactive == null ? false : includeInactive;
+
         if (null != inttraCompanyId && inttraCompanyId > 0) {
-            return subscriptionsService.findSubscriptionsByinttraCompanyId(module, inttraCompanyId, isChildIncluded);
+            return subscriptionsService.findSubscriptionsByinttraCompanyId(module, inttraCompanyId, isChildIncluded, includeInactiveFlag);
         } else if (null != globalId && globalId > 0) {
-            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId);
+            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId, includeInactiveFlag);
         } else if (null != ediId) {
-            return subscriptionsService.findSubscriptionsByEDIId(module, ediId);
+            return subscriptionsService.findSubscriptionsByEDIId(module, ediId, includeInactiveFlag);
         } else if (null != inttraCompanyId) {
-            return subscriptionsService.findSubscriptionsByFTPId(module, ftpId);
+            return subscriptionsService.findSubscriptionsByFTPId(module, ftpId, includeInactiveFlag);
         } else {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
