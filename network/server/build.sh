@@ -9,8 +9,6 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 echo "Installing Fonts dependencies"
 yum -y install freetype fontconfig dejavu-sans-fonts
 
-$M2_HOME/bin/mvn dependency:purge-local-repository -DactTransitively=false -DmanualInclude=com.inttra.mercury:commons
-
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P jdk11-ext-commons -pl ${app_dir} --also-make
 
 bld_dir=./build_tmp
