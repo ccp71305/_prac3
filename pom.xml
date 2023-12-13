@@ -502,9 +502,9 @@
             <id>jdk11-ext-commons</id>
             <properties>
                 <!-- The below property is only used for integration testing project-->
-                <mercury.commons.version.int.testing>1.R.00.002</mercury.commons.version.int.testing>
+                <mercury.commons.version.int.testing>1.R.00.003</mercury.commons.version.int.testing>
                 <!-- The below property is only used for integration testing project-->
-                <mercury.dynamodbclient.version.int.testing>1.R.00.002</mercury.dynamodbclient.version.int.testing>
+                <mercury.dynamodbclient.version.int.testing>1.R.00.003</mercury.dynamodbclient.version.int.testing>
 
                 <!-- The below property is only used for Transitive common dependencies-->
                 <lombok.version>1.18.6</lombok.version>
