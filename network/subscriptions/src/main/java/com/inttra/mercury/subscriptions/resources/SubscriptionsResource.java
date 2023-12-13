@@ -188,7 +188,7 @@ public class SubscriptionsResource {
         if (null != inttraCompanyId && inttraCompanyId > 0) {
             return subscriptionsService.findSubscriptionsByinttraCompanyId(module, inttraCompanyId, isChildIncluded, includeInactiveFlag);
         } else if (null != globalId && globalId > 0) {
-            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId, includeInactiveFlag, exclusiveStartKey, limit);
+            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId, includeInactiveFlag);
         } else if (null != ediId) {
             return subscriptionsService.findSubscriptionsByEDIId(module, ediId, includeInactiveFlag);
         } else if (null != inttraCompanyId) {

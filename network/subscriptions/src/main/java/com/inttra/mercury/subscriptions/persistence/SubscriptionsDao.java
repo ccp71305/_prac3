@@ -176,8 +176,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscription;
     }
 
-    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId, Boolean includeInactive,
-                                                       String exclusiveStartKey, int limit) {
+    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId, Boolean includeInactive) {
         List<Subscription> subscriptions;
         if (moduleType != null) {
             subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
@@ -185,8 +184,8 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
         } else {
             subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-                    String.valueOf(inttraCompanyId), null,
-                    "inttraCompanyId = :hashKeyValue", limit, exclusiveStartKey);
+                    new AttributeValue().withN(String.valueOf(inttraCompanyId)), null,
+                    "inttraCompanyId = :hashKeyValue");
         }
 
         return decryptSubscriptionList(subscriptions, includeInactive);
