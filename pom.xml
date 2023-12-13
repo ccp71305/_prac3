@@ -524,6 +524,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.10</dropwizard.version>
                 <jackson.databind.version>2.14.2</jackson.databind.version>
