@@ -37,5 +37,9 @@ public class ServerModule extends AbstractModule {
          */
         this.environment.jersey().register(XSSInterceptor.class);
         this.environment.jersey().register(XSSFilter.class);
+
+        // Register Multipart for upload features
+        this.environment.jersey().register(MultiPartFeature.class);
+
     }
 }
