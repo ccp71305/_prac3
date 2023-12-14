@@ -5,8 +5,8 @@ import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.search.SearchIndex;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.List;
 
 @Slf4j

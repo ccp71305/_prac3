@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Size;
 import java.util.Date;
 
 
@@ -46,7 +46,7 @@ public class Address {
     private String postalCode;
 
     // City has a max of 70 characters in Legacy DB.
-    @Size(max = 70, message = "City {javax.validation.constraints.Size.message}")
+    @Size(max = 70, message = "City {jakarta.validation.constraints.Size.message}")
     private String city;
 
     @Size(max = 70)

@@ -25,8 +25,8 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRe
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.ProcessingException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;

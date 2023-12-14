@@ -4,8 +4,8 @@ import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.carrierservice.model.ServiceByPortsPredicate;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.List;
 import java.util.Set;
 

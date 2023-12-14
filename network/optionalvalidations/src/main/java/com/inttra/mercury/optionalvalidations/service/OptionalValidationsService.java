@@ -15,7 +15,7 @@ import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationDefi
 import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao;
 import org.apache.commons.lang3.EnumUtils;
 
-import javax.ws.rs.BadRequestException;
+import jakarta.ws.rs.BadRequestException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

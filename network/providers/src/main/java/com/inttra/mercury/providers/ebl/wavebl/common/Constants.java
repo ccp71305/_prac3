@@ -1,6 +1,6 @@
 package com.inttra.mercury.providers.ebl.wavebl.common;
 
-import io.dropwizard.util.Strings;
+import com.google.common.base.Strings;
 
 public class Constants {
 

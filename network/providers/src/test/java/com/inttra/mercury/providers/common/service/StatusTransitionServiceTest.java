@@ -8,7 +8,7 @@ import com.inttra.mercury.providers.ebl.testProvider.service.TestProviderInvocat
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.util.Map;
 
 public class StatusTransitionServiceTest {

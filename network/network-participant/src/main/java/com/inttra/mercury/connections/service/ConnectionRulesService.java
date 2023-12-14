@@ -27,14 +27,14 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttributeTy
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.validator.JSRValidator;
+import com.inttra.mercury.validator.BeanValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -252,7 +252,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     public ParticipantExcludedCountries refreshParticipantExcludedCountries(InttraPrincipal inttraPrincipal,  ParticipantExcludedCountries pExcludedCountries) {
         log.info("Refresh Participant Excluded Countries: " + JsonSupport.toJson(pExcludedCountries));
         // Validations
-        JSRValidator.validateAndThrow(pExcludedCountries, "Participant Excluded Countries cannot be null"); // request validation
+        BeanValidator.validateAndThrow(pExcludedCountries, "Participant Excluded Countries cannot be null"); // request validation
         int networkParticipantId = pExcludedCountries.getNetworkParticipantId();
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
@@ -373,7 +373,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         log.info("Refresh Participant Custom fields: " + JsonSupport.toJson(participantCustomFields));
 
         // Validations
-        JSRValidator.validateAndThrow(participantCustomFields, "Participant Custom fields cannot be null"); // request validation
+        BeanValidator.validateAndThrow(participantCustomFields, "Participant Custom fields cannot be null"); // request validation
         int networkParticipantId = participantCustomFields.getNetworkParticipantId();
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
         validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);

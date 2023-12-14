@@ -55,9 +55,9 @@ import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import javax.validation.ConstraintViolationException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.SecurityContext;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;

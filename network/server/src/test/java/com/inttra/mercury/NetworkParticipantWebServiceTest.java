@@ -3,34 +3,35 @@ package com.inttra.mercury;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.resources.NetworkParticipantResource;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
-import io.dropwizard.testing.junit.ResourceTestRule;
-import org.junit.After;
+import io.dropwizard.testing.junit5.DropwizardExtensionsSupport;
+import io.dropwizard.testing.junit5.ResourceExtension;
 import org.junit.Assert;
-import org.junit.Before;
-import org.junit.ClassRule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 import java.util.Optional;
 
 
 /**
  * Unit Test for Network Participant Service
  */
+
+@ExtendWith(DropwizardExtensionsSupport.class)
 public class NetworkParticipantWebServiceTest {
     private static final NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
 
-    @ClassRule
-    public static final ResourceTestRule resources = ResourceTestRule.builder()
+    public static final ResourceExtension resources = ResourceExtension.builder()
             .addResource(new NetworkParticipantResource(networkParticipantService))
             .build();
 
     private NetworkParticipant expectedResultNoUid;
     private NetworkParticipant expectedResult = new NetworkParticipant();
 
-    @Before
+    @BeforeEach
     public void setUp() {
         expectedResultNoUid = new NetworkParticipant();
         expectedResultNoUid.setId(1);
@@ -41,7 +42,7 @@ public class NetworkParticipantWebServiceTest {
         expectedResult.setName("Henry the Eighth, I am");
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         Mockito.reset(networkParticipantService);
     }
@@ -69,7 +70,6 @@ public class NetworkParticipantWebServiceTest {
         // Create an actual client for the web service, go to the specified URL, and get the result
         // de-serialized as a NetworkParticipant.
         final Response result = resources
-                .client()
                 .target(String.format("/reference/participants/%s", 1))
                 .request()
                 .get();

@@ -8,9 +8,9 @@ import com.inttra.mercury.message.model.Format;
 import com.inttra.mercury.message.persistence.FormatDao;
 import lombok.extern.java.Log;
 
-import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import java.util.List;
 
 /**

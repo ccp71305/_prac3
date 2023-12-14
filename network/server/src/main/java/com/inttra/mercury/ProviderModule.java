@@ -6,7 +6,7 @@ import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.common.utils.Constants;
 import com.inttra.mercury.providers.ebl.wavebl.connection.service.WaveBLProviderConnectionService;
 import com.inttra.mercury.providers.ebl.wavebl.registration.service.WaveBLProviderRegistrationService;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class ProviderModule extends AbstractModule {
 

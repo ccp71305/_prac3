@@ -147,7 +147,6 @@ public class GuiceDatabaseRule extends ExternalResource {
         return injector.getInstance(type);
     }
 
-
     private String resourceFilePath(String resourceClassPathLocation) {
         try {
             return (new File(Resources.getResource(resourceClassPathLocation).toURI())).getAbsolutePath();

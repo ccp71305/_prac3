@@ -7,8 +7,8 @@ import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.auth.model.User;
 import org.junit.*;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.SecurityContext;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;

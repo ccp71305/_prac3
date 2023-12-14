@@ -1,9 +1,9 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
-import com.inttra.mercury.validator.JSRValidator;
+import com.inttra.mercury.validator.BeanValidator;
 import org.junit.Test;
 
-import javax.validation.ConstraintViolationException;
+import jakarta.validation.ConstraintViolationException;
 
 public class ParticipantCustomFieldsTest {
 
@@ -11,7 +11,7 @@ public class ParticipantCustomFieldsTest {
     public void ParticipantCustomFieldsValidation() {
         // Null object
         ParticipantCustomFields pCustomFields = ParticipantCustomFields.builder().build();
-        JSRValidator.validateAndThrow(pCustomFields);
+        BeanValidator.validateAndThrow(pCustomFields);
     }
 
     @Test(expected = ConstraintViolationException.class)
@@ -20,7 +20,7 @@ public class ParticipantCustomFieldsTest {
         ParticipantCustomFields pCustomFields = ParticipantCustomFields.builder()
                 .networkParticipantId(0)
                 .build();
-        JSRValidator.validateAndThrow(pCustomFields);
+        BeanValidator.validateAndThrow(pCustomFields);
     }
 
     @Test(expected = ConstraintViolationException.class)
@@ -32,7 +32,7 @@ public class ParticipantCustomFieldsTest {
                         .field01(CustomField.builder().build())
                         .build())
                 .build();
-        JSRValidator.validateAndThrow(pCustomFields);
+        BeanValidator.validateAndThrow(pCustomFields);
     }
 
     @Test(expected = ConstraintViolationException.class)
@@ -46,7 +46,7 @@ public class ParticipantCustomFieldsTest {
                                 .build())
                         .build())
                 .build();
-        JSRValidator.validateAndThrow(pCustomFields);
+        BeanValidator.validateAndThrow(pCustomFields);
     }
 
     @Test(expected = ConstraintViolationException.class)
@@ -63,6 +63,6 @@ public class ParticipantCustomFieldsTest {
                                 .build())
                         .build())
                 .build();
-        JSRValidator.validateAndThrow(pCustomFields);
+        BeanValidator.validateAndThrow(pCustomFields);
     }
 }

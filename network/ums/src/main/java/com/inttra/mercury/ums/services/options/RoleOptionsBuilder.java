@@ -9,7 +9,7 @@ import com.inttra.mercury.ums.model.selections.Selections;
 import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.services.client.UserClient;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;

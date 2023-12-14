@@ -4,7 +4,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.Multibinder;
 import com.inttra.mercury.connections.paymentproviders.PaymentProvider;
 import com.inttra.mercury.connections.paymentproviders.paycargo.PaycargoPaymentProvider;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

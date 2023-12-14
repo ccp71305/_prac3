@@ -18,6 +18,10 @@
             <id>inttra-maven</id>
             <url>https://ci.inttra.com/maven2</url>
         </repository>
+        <repository>
+            <id>projectlombok.org</id>
+            <url>http://projectlombok.org/mavenrepo</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -38,6 +42,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>1.8</java.version>
                 <dropwizard.version>1.1.0</dropwizard.version>
                 <jackson.databind.version>2.8.7</jackson.databind.version>
@@ -63,6 +71,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>1.8</java.version>
                 <dropwizard.version>1.3.28</dropwizard.version>
                 <jackson.databind.version>2.9.8</jackson.databind.version>
@@ -85,6 +97,10 @@
                 <jdk>11</jdk>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.1</dropwizard.version>
                 <jackson.databind.version>2.13.4.2</jackson.databind.version>
@@ -127,6 +143,10 @@
         <profile>
             <id>dw-1.3.9-jdk11-java8</id>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>1.8</java.version>
                 <dropwizard.version>1.3.28</dropwizard.version>
                 <jackson.databind.version>2.9.10.4</jackson.databind.version>
@@ -175,6 +195,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.5</dropwizard.version>
                 <jackson.databind.version>2.14.2</jackson.databind.version>
@@ -226,6 +250,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.10</dropwizard.version>
                 <jackson.databind.version>2.13.4.2</jackson.databind.version>
@@ -274,6 +302,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.10</dropwizard.version>
                 <jackson.databind.version>2.13.5</jackson.databind.version>
@@ -323,6 +355,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.10</dropwizard.version>
                 <jackson.databind.version>2.13.5</jackson.databind.version>
@@ -372,6 +408,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.0.32</dropwizard.version>
                 <jackson.databind.version>2.14.2</jackson.databind.version>
@@ -415,6 +455,10 @@
             <id>dw-2-jdk11-misc</id>
             <!-- meant for smaller apps like registration, self-service-report, dbmigration etc -->
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.4</dropwizard.version>
                 <jackson.databind.version>2.13.4.2</jackson.databind.version>
@@ -456,24 +500,18 @@
         </profile>
         <profile>
             <id>jdk11-ext-commons</id>
-            <!-- Used for applications using external commons dependency -->
             <properties>
-                <!-- These properties are used for transitive dependencies only
-                 DO NOT USE THIS DIRECTLY IN YOUR PRIMARY MODULE
-                 This will be removed in future-->
-                <dropwizard.version>2.1.4</dropwizard.version>
-                <jackson.databind.version>2.13.4.2</jackson.databind.version>
-                <jackson.annotations.version>2.13.4</jackson.annotations.version>
-                <guice.version>4.1.0</guice.version>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.R.00.003</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.R.00.003</mercury.dynamodbclient.version.int.testing>
+
+                <!-- The below property is only used for Transitive common dependencies-->
                 <lombok.version>1.18.6</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
                 <maven.compiler.source>11</maven.compiler.source>
                 <maven.compiler.target>11</maven.compiler.target>
-                <aws.java.sdk.version>1.12.264</aws.java.sdk.version>
-                <jknack.handlebars.version>4.3.1</jknack.handlebars.version>
                 <snakeyaml.version>1.33</snakeyaml.version>
-                <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
-                <google.guava.version>32.1.2-jre</google.guava.version>
             </properties>
         </profile>
         <profile>
@@ -486,6 +524,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.10</dropwizard.version>
                 <jackson.databind.version>2.14.2</jackson.databind.version>
@@ -534,6 +576,10 @@
                 </property>
             </activation>
             <properties>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.commons.version.int.testing>1.0</mercury.commons.version.int.testing>
+                <!-- The below property is only used for integration testing project-->
+                <mercury.dynamodbclient.version.int.testing>1.0</mercury.dynamodbclient.version.int.testing>
                 <java.version>11</java.version>
                 <dropwizard.version>2.1.10</dropwizard.version>
                 <jackson.databind.version>2.14.2</jackson.databind.version>
@@ -674,14 +720,8 @@
         <module>lambda/bounceback-email</module>
         <module>lambda/auth-tokens-archive</module>
         <module>lambda/partner-integration</module>
-        <module>network/blacklist-email</module>
-        <module>network/network-participant</module>
-        <module>network/geography</module>
-        <module>network/server</module>
+        <module>network</module>
         <module>oceanschedules</module>
-        <module>network/subscriptions</module>
-        <module>network/message-register</module>
-        <module>network/configuration-service</module>
         <module>cfast</module>
         <module>booking</module>
         <module>oceanschedules-process/common</module>
@@ -694,26 +734,20 @@
         <module>oceanschedules-process/collector</module>
         <module>oceanschedules-process/port-pair-generator</module>
         <module>partner-integrator</module>
-        <module>network/referencedata</module>
         <module>shipment</module>
         <module>rates</module>
         <module>kibisis-iot</module>
         <module>aw-uploads</module>
         <module>libs/subscriptionhelper</module>
         <module>libs/authhelper</module>
-        <module>network/optionalvalidations</module>
-        <module>network/ums</module>
         <module>shipping-instruction</module>
         <module>lambda/elasticsearch-purge</module>
         <module>value-added-service</module>
         <module>visibility</module>
-        <module>network/xlog</module>
         <module>cargo-screening</module>
         <module>report/reportbridge</module>
         <module>libs/rps</module>
-        <module>network/user-service</module>
         <module>libs/messaging-helper</module>
-        <module>network/user</module>
         <module>registration</module>
         <module>lambda/registration-archive</module>
         <module>lambda/booking-outbound</module>
@@ -721,7 +755,6 @@
         <module>tx-tracking</module>
         <module>self-service-reports/selfservicereportsengine</module>
         <module>booking-downstream-processor</module>
-        <module>network/providers</module>
         <module>bill-of-lading</module>
     </modules>
 </project>

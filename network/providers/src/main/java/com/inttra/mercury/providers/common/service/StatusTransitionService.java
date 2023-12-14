@@ -4,7 +4,7 @@ import com.inttra.mercury.providers.common.model.status.Status;
 import com.inttra.mercury.providers.common.model.status.Transition;
 import com.inttra.mercury.providers.common.model.status.TransitionResult;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.util.Map;
 import java.util.Optional;
 

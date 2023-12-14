@@ -18,7 +18,7 @@ import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStat
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.util.Map;
 
 @Slf4j

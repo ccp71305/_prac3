@@ -7,7 +7,7 @@ import com.inttra.mercury.geography.model.PartnerCustomLocation;
 import com.inttra.mercury.geography.model.PartnerCustomLocationRequest;
 import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.geography.utility.CustomLocationDataCreator;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

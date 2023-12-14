@@ -15,8 +15,8 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.validator.AccountValidator;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;

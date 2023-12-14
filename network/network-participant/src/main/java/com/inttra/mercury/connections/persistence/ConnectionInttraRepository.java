@@ -14,7 +14,7 @@ import com.inttra.mercury.connections.persistence.model.inttra.PartnershipReques
 import com.inttra.mercury.connections.persistence.model.inttra.Service;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

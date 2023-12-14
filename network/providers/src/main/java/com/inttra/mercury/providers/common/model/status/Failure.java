@@ -1,6 +1,6 @@
 package com.inttra.mercury.providers.common.model.status;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.util.Optional;
 
 public class Failure extends TransitionResult {

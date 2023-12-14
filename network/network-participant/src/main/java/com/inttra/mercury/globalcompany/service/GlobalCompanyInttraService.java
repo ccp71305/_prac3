@@ -6,8 +6,8 @@ import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyInttraRepository;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import java.util.Date;
 import java.util.Optional;
 

@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.client.JerseyClientBuilder;
 import org.junit.Assert;
 
-import javax.ws.rs.client.Client;
+import jakarta.ws.rs.client.Client;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.Optional;
 

@@ -13,7 +13,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.SecurityContext;
 import java.util.Collections;
 import java.util.Optional;
 

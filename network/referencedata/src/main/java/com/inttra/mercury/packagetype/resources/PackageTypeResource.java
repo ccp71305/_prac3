@@ -8,8 +8,8 @@ import com.inttra.mercury.packagetype.model.PackageType;
 import com.inttra.mercury.packagetype.persistence.PackageTypeDao;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;

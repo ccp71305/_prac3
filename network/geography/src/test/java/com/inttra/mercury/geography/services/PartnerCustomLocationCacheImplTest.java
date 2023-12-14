@@ -4,7 +4,7 @@ import com.codahale.metrics.MetricRegistry;
 import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.inttra.mercury.geography.utility.CustomLocationDataCreator;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
