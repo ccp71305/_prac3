@@ -8,7 +8,6 @@ import com.amazonaws.services.dynamodbv2.local.main.ServerRunner;
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer;
 import com.amazonaws.services.dynamodbv2.model.*;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 

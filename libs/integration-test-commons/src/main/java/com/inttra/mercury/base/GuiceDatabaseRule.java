@@ -10,9 +10,9 @@ import com.inttra.mercury.db.migration.ConnectionSettings;
 import com.inttra.mercury.db.migration.DbMigrationRunner;
 import com.inttra.mercury.db.migration.MigrationOptions;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.dynamo.DynamoDBModule;
+import com.inttra.mercury.dynamo.DynamoDbConfig;
 import com.inttra.mercury.dynamo.ServerSupport;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.testing.TestConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import io.dropwizard.jackson.Jackson;
@@ -111,7 +111,7 @@ public class GuiceDatabaseRule extends ExternalResource {
                     .build();
 
             startDynamo(dynamoDbConfig);
-            allModules.add(new DynamoDBModule(dynamoDbConfig, null));
+            allModules.add(new DynamoDBModule(dynamoDbConfig));
         }
         injector = Guice.createInjector(allModules);
     }
