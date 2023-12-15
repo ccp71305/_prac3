@@ -40,6 +40,7 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     private MscAuthServiceDefinition mscAuthServiceDefinitions;
     private OneAuthServiceDefinition oneAuthServiceDefinitions;
+    private ZimAuthServiceDefinition zimAuthServiceDefinitions;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
@@ -99,5 +100,14 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
 
     public void setOneAuthServiceDefinitions(OneAuthServiceDefinition oneAuthServiceDefinitions) {
         this.oneAuthServiceDefinitions = oneAuthServiceDefinitions;
+    }
+
+    @JsonProperty("zimAuthServiceDefinitions")
+    public ZimAuthServiceDefinition getZimAuthServiceDefinitions(){
+        return zimAuthServiceDefinitions;
+    }
+
+    public void setZimAuthServiceDefinitions(ZimAuthServiceDefinition zimAuthServiceDefinitions){
+        this.zimAuthServiceDefinitions = zimAuthServiceDefinitions;
     }
 }

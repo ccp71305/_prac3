@@ -223,6 +223,16 @@ externalServiceDefinitions:
       - CHVW
     cacheExpiryMinutes: 10
     useCacheControlHeader: true
+  - name: zim
+    uri: https://apigw.zim.com/vesselSchedule/v2/pointToPoint
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - ZIMU
+    cacheExpiryMinutes: 10
+    useCacheControlHeader: true
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
   tokenUrl: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token
@@ -242,6 +252,14 @@ oneAuthServiceDefinitions:
   basicAuthUserName: ${awsps:/inttra/int/oceanschedules/one/basicAuthUserName}
   basicAuthPassword: ${awsps:/inttra/int/oceanschedules/one/basicAuthPassword}
   expirationTime: 120
+
+zimAuthServiceDefinitions:
+  tokenUrl: https://apigw.zim.com/authorize/v1/
+  grant_type: client_credentials
+  scope: Vessel Schedule
+  client_id: ${awsps:/inttra/int/oceanschedules/zim/clientId}
+  client_secret: ${awsps:/inttra/int/oceanschedules/zim/clientSecret}
+  OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra/int/oceanschedules/zim/ocpApimSubscriptionKey}
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
