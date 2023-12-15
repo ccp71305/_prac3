@@ -1,8 +1,6 @@
 package com.inttra.mercury.testing;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.config.DatabaseAppConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Data;
 
@@ -10,7 +8,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @Data
-public class TestConfiguration extends ApplicationConfiguration implements DatabaseAppConfig {
+public class TestConfiguration {
     private boolean embedded;
 
     @Valid

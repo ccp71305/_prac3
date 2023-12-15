@@ -1,8 +1,6 @@
 package com.inttra.mercury.base;
 
 import com.codahale.metrics.MetricRegistry;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
@@ -15,7 +13,6 @@ import com.inttra.mercury.dynamo.DynamoDbConfig;
 import com.inttra.mercury.dynamo.ServerSupport;
 import com.inttra.mercury.testing.TestConfiguration;
 import io.dropwizard.db.DataSourceFactory;
-import io.dropwizard.jackson.Jackson;
 import io.dropwizard.util.Resources;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.rules.ExternalResource;
@@ -44,16 +41,7 @@ public class GuiceDatabaseRule extends ExternalResource {
     private final ServerSupport serverSupport = new ServerSupport();
 
     private void startMySql() {
-        try {
-            String resource = resourceFilePath("config.yaml");
-            ObjectMapper mapper = Jackson.newObjectMapper(new YAMLFactory());
-            testConfiguration = mapper.readValue(new File(resource), TestConfiguration.class);
-            System.out.println(testConfiguration.toString());
-        } catch (Exception e) {
-            System.out.println("Can't find local MySql config. Starting embedded MySql server...");
-            startEmbeddedServer();
-
-        }
+        startEmbeddedServer();
     }
 
     public GuiceDatabaseRule(Collection<Class<?>> mappers, Collection<Module> modules) {
