@@ -1,13 +1,12 @@
 package com.inttra.mercury.dynamo;
 
-import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
-import com.google.common.base.Strings;
 import com.google.inject.AbstractModule;
+
+import java.util.Objects;
 
 import static com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig.TableNameOverride.withTableNamePrefix;
 
@@ -17,11 +16,14 @@ public class DynamoDBModule extends AbstractModule {
 
     public DynamoDBModule(DynamoDbConfig config) {
         this.config = config;
+        Objects.requireNonNull(config.getRegionEndpoint());
+        Objects.requireNonNull(config.getSigningRegion());
+        Objects.requireNonNull(config.getEnvironment());
     }
 
     @Override
     protected void configure() {
-        final AmazonDynamoDB dynamoDbClient = newClient();
+        final AmazonDynamoDB dynamoDbClient = DynamoSupport.newClient(config.getRegionEndpoint(), config.getSigningRegion());
         final String prefix = config.getEnvironment() + "_";
         final DynamoDBMapperConfig dynamoDBMapperConfig = DynamoDBMapperConfig.builder()
             .withTableNameOverride(withTableNamePrefix(prefix))
@@ -32,18 +34,5 @@ public class DynamoDBModule extends AbstractModule {
         bind(AmazonDynamoDB.class).toInstance(dynamoDbClient);
         bind(DynamoDB.class).toInstance(new DynamoDB(dynamoDbClient));
         bind(DynamoDBMapper.class).toInstance(mapper);
-
-    }
-
-    private  final AmazonDynamoDB newClient() {
-        AmazonDynamoDB client;
-        if (!Strings.isNullOrEmpty(config.getRegionEndpoint()) && !Strings.isNullOrEmpty(config.getSigningRegion())) {
-            client = AmazonDynamoDBClientBuilder.standard()
-                .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration(config.getRegionEndpoint(),
-                    config.getSigningRegion())).build();
-        } else {
-            client = AmazonDynamoDBClientBuilder.standard().build();
-        }
-        return client;
     }
 }
