@@ -22,8 +22,8 @@ import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
 import com.inttra.mercury.registration.networkservices.user.UserService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
-import javax.ws.rs.BadRequestException;
+import jakarta.inject.Named;
+import jakarta.ws.rs.BadRequestException;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;

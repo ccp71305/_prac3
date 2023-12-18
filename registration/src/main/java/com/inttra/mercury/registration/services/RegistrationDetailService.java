@@ -12,7 +12,7 @@ import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.util.List;
 
 @Slf4j

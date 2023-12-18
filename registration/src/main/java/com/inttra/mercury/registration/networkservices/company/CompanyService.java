@@ -9,7 +9,7 @@ import com.inttra.mercury.registration.networkservices.company.model.CompanyCrea
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 
 @Slf4j
 public class CompanyService {
