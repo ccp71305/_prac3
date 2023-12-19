@@ -112,6 +112,11 @@ public class NetworkParticipantResource {
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
                 }
+
+                if(!Strings.isNullOrEmpty(globalId)) {
+                    // validate globalId
+                    Integer.parseInt(globalId);
+                }
             }
             catch (Exception ex) {
                 throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
@@ -169,6 +174,11 @@ public class NetworkParticipantResource {
 
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                }
+
+                if(!Strings.isNullOrEmpty(globalId)) {
+                    // validate globalId
+                    Integer.parseInt(globalId);
                 }
 
                 batchSize = (batchSize == null || batchSize > NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE) ?
