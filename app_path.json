@@ -65,7 +65,6 @@
   "partner-integrator/pi-statusevents-out-processor/": "partner-integrator/pi-statusevents-out-processor",
   "rates/": "rates",
   "registration/": "registration",
-  "report/reportbridge/": "report/reportbridge",
   "shipping-instruction/": "shipping-instruction", 
   "value-added-service/": "value-added-service", 
   "visibility/": "visibility",
