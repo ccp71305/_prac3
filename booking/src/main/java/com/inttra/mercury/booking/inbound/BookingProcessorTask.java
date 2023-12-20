@@ -193,7 +193,6 @@ public class BookingProcessorTask {
 					throw new TransformationException("Contivo Map failed with no output JSON", annotations);
 				}
     			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
-                responseString.length();
     			log.info("ResponseString" + responseString);
     		} else {
     			responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
