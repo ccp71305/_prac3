@@ -797,7 +797,8 @@ public class OutboundServiceImpl implements OutboundService {
                     String dateValue = requestContract.getCreationDate().getDateValue();
                     LocalDateTime dt = requestContract.getCreationDate().getLocalDateTime();
                     if(dt == null){
-                        log.info("Invalid DateFormat {} found in Request version for datevalue {}", format, dateValue);
+                        log.info("Invalid DateFormat {} found in Request version for datevalue {}, for InttraReference # {}",
+                                format, dateValue, requestContract.getInttraReference());
                         DateFormat dateFormat = getCorrectDateFormat(dateValue);
                         if(dateFormat != null){
                             Date correctRequestDate = Date.builder().dateFormat(dateFormat).dateValue(dateValue).build();
