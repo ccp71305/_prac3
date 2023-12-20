@@ -6,7 +6,7 @@ set -e; set -o pipefail
 echo ${ENV} ${JVM_Xmx}
 
 if [[ -z $JVM_Xmx ]]; then
-  JVM_Xmx=768m
+  JVM_Xmx=12288m
 fi
 
 cd /app
