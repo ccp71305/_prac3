@@ -108,4 +108,24 @@ public interface ProviderInvocationMapper {
     @ResultMap("ProviderInvocationResult")
     ProviderInvocation getProviderInvocationByRequestId(@Param("providerType") ProviderType providerType,
                                                     @Param("requestId") String requestId);
+
+    @Select("SELECT Id, providerType, providerId, providerNetworkParticipantId, requestorNetworkParticipantId, requestType, requestId, " +
+            " request, status, response, responseId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.ProviderInvocation pi2 where pi2.providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
+            " and pi2.providerNetworkParticipantId = #{providerNetworkParticipantId} " +
+            " and pi2.requestorNetworkParticipantId in ( " +
+            "   SELECT childNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE parentNetworkParticipantId = #{requestorNetworkParticipantId} " +  // add all children for the param (assuming param is parent)
+            "       UNION ALL " +
+            "   SELECT childNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE parentNetworkParticipantId = " +  // find the parent and then fetch all the childrens assuming param is child
+            "   (SELECT parentNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE childNetworkParticipantId = #{requestorNetworkParticipantId}) " +
+            "       UNION ALL " +
+            "   SELECT #{requestorNetworkParticipantId} AS networkParticipantId " + // add param assuming param is parent
+            "       UNION ALL " +
+            "   SELECT parentNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE childNetworkParticipantId = #{requestorNetworkParticipantId} " + // add parent fetched assuming param is child
+            "   ) AND pi2.status = #{status} ORDER BY pi2.createdDate ASC LIMIT 1")
+    @ResultMap("ProviderInvocationResult")
+    ProviderInvocation getFirstProviderInvocationForOrganization(@Param("providerType") ProviderType providerType,
+                                                                 @Param("status") String status,
+                                                                 @Param("providerNetworkParticipantId") int providerNetworkParticipantId,
+                                                                 @Param("requestorNetworkParticipantId") int requestorNetworkParticipantId);
 }
