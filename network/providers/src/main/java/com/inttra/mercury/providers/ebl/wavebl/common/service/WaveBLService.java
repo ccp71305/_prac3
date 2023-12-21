@@ -3,7 +3,6 @@ package com.inttra.mercury.providers.ebl.wavebl.common.service;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.providers.common.model.ProviderConfiguration;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
@@ -22,7 +21,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID;
@@ -37,10 +35,8 @@ public class WaveBLService extends ProviderInvocationService {
     }
 
     public Map<String, Object> getWaveBLConfigurationsByCustomer(int customerNetworkParticipantId) {
-        Map<String, Object> configuration = new HashMap<>();
-
         getNetworkParticipantById(customerNetworkParticipantId).orElseThrow(() -> new IllegalArgumentException("Invalid customer networkParticipantId : " + String.valueOf(customerNetworkParticipantId)));
-
+        Map<String, Object> configuration = new HashMap<>();
         Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization =
                 getFirstConnectedProviderInvocationForOrganization(customerNetworkParticipantId);
         String integrationType = firstConnectedProviderInvocationForOrganization.isPresent() ? RequestType.Connect.name() : RequestType.Register.name();
@@ -48,10 +44,10 @@ public class WaveBLService extends ProviderInvocationService {
         return configuration;
     }
 
-    private Optional<ProviderInvocation> getFirstConnectedProviderInvocationForOrganization(int customerNetworkParticipantId) {
-        int waveBLProviderNetworkParticipantId = getWaveBLNetworkParticipantId();
+    private Optional<ProviderInvocation> getFirstConnectedProviderInvocationForOrganization(int requestorNetworkParticipantId) {
+        int waveBLProviderNetworkParticipantId = getProviderNetworkParticipantId(ProviderType.EBillOfLadingProvider, WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID);
         return getFirstProviderInvocationForOrganization(ProviderType.EBillOfLadingProvider,
-                        WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, customerNetworkParticipantId);
+                        WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, requestorNetworkParticipantId);
     }
 
     private void validateIntegrationResponseAndUpdate(InttraPrincipal inttraPrincipal, IntegrationResponse integrationResponse) {
@@ -138,27 +134,5 @@ public class WaveBLService extends ProviderInvocationService {
     @Override
     protected Status getToStatus(String statusValue) {
         return null;
-    }
-
-    private int getWaveBLNetworkParticipantId() {
-        return getGroupedProviderConfigurations(ProviderType.EBillOfLadingProvider)
-                .entrySet()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(entry ->  configurationHasAttribute(entry.getValue(), WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID))
-                .map(Map.Entry::getKey)
-                .findFirst().orElseThrow(() -> new IllegalStateException("Wave BL Configuration is missing"));
-    }
-
-    private boolean configurationHasAttribute(List<ProviderConfiguration> providerConfigurations, String attributeName, String attributeValue) {
-        if(providerConfigurations != null &&
-                !providerConfigurations.isEmpty() &&
-                !Strings.isNullOrEmpty(attributeName) &&
-                !Strings.isNullOrEmpty(attributeValue)) {
-            return  providerConfigurations.stream().filter(Objects::nonNull)
-                    .anyMatch(config -> attributeName.equalsIgnoreCase(config.getAttributeName())
-                            && attributeValue.equalsIgnoreCase(config.getAttributeValue()));
-        }
-        return false;
     }
 }

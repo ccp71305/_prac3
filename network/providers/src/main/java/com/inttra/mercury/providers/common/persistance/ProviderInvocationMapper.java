@@ -123,6 +123,7 @@ public interface ProviderInvocationMapper {
             "       UNION ALL " +
             "   SELECT parentNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE childNetworkParticipantId = #{requestorNetworkParticipantId} " + // add parent fetched assuming param is child
             "   ) AND pi2.status = #{status} ORDER BY pi2.createdDate ASC LIMIT 1")
+    @ResultMap("ProviderInvocationResult")
     ProviderInvocation getFirstProviderInvocationForOrganization(@Param("providerType") ProviderType providerType,
                                                                  @Param("status") String status,
                                                                  @Param("providerNetworkParticipantId") int providerNetworkParticipantId,

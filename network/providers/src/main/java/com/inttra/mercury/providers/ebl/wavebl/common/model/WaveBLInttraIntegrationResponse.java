@@ -20,6 +20,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 import static com.inttra.mercury.providers.common.utils.Constants.WAVE_BL_INTEGRATION_RESPONSE;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.BUSINESS_UNIT_KEY;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.ERROR_CODE_KEY;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.ORGANIZATION_DOMAIN_KEY;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.REQUEST_TOKEN_KEY;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ERROR_TRANSLATION_RESOURCE;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.prepErrorMessage;
 
@@ -30,11 +34,6 @@ import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.prepError
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Builder(builderMethodName = "newBuilder")
 public class WaveBLInttraIntegrationResponse extends ProviderResponse {
-
-    private static final String BUSINESS_UNIT_KEY = "businessKey";
-    private static final String ERROR_CODE_KEY = "errorCode";
-    private static final String REQUEST_TOKEN_KEY = "requestToken";
-    private static final String ORGANIZATION_DOMAIN_KEY = "organizationDomain";
 
     private IntegrationResponse response;
 

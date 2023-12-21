@@ -1,5 +1,6 @@
 package com.inttra.mercury.providers.common.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -20,6 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForAccess;
@@ -182,5 +184,27 @@ public abstract class ProviderInvocationService extends StatusTransitionService 
 
     protected ProviderInvocation getProviderInvocationByRequestId(ProviderType providerType, String requestId) {
         return dao.getProviderInvocationByRequestId(providerType, requestId);
+    }
+
+    protected int getProviderNetworkParticipantId(ProviderType providerType, String filterAttributeName, String filterAttributeValue) {
+        return getGroupedProviderConfigurations(providerType)
+                .entrySet()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(entry ->  configurationHasAttribute(entry.getValue(), filterAttributeName, filterAttributeValue))
+                .map(Map.Entry::getKey)
+                .findFirst().orElseThrow(() -> new IllegalStateException("Wave BL Configuration is missing"));
+    }
+
+    private boolean configurationHasAttribute(List<ProviderConfiguration> providerConfigurations, String attributeName, String attributeValue) {
+        if(providerConfigurations != null &&
+                !providerConfigurations.isEmpty() &&
+                !Strings.isNullOrEmpty(attributeName) &&
+                !Strings.isNullOrEmpty(attributeValue)) {
+            return  providerConfigurations.stream().filter(Objects::nonNull)
+                    .anyMatch(config -> attributeName.equalsIgnoreCase(config.getAttributeName())
+                            && attributeValue.equalsIgnoreCase(config.getAttributeValue()));
+        }
+        return false;
     }
 }
