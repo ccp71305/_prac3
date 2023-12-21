@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,19 +29,22 @@ public class ProviderConfigurationService {
     }
 
     public List<Map<String, Object>> getProviderConfigurations(ProviderType providerType) {
-        List<ProviderConfiguration> providerConfigurationsFromDB = providerConfigurationDao.getProviderConfigurations(providerType);
-        Map<Integer, List<ProviderConfiguration>> providerConfigurationGroupedByNetworkParticipant =
-                providerConfigurationsFromDB.stream().collect(Collectors.groupingBy(ProviderConfiguration::getNetworkParticipantId));
-        return providerConfigurationGroupedByNetworkParticipant.entrySet().stream()
+        return getGroupedProviderConfigurations(providerType).entrySet().stream()
                 .map(entry -> buildProviderConfigurations(entry.getValue()))
                 .collect(Collectors.toList());
+    }
+
+    public Map<Integer, List<ProviderConfiguration>> getGroupedProviderConfigurations(ProviderType providerType) {
+        return providerConfigurationDao.getProviderConfigurations(providerType)
+                .stream()
+                .filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(ProviderConfiguration::getNetworkParticipantId));
     }
 
     public Map<String, Object> getProviderConfigurationByProviderId(ProviderType providerType, int providerNetworkParticipantId) {
         List<ProviderConfiguration> providerConfigurationsFromDB = providerConfigurationDao.getProviderConfigurationsByProviderId(providerType, providerNetworkParticipantId);
         return buildProviderConfigurations(providerConfigurationsFromDB);
     }
-
 
     /**
      * Build Provider Configurations from DB
