@@ -1,20 +1,25 @@
 package com.inttra.mercury.dynamo;
 
-import com.amazonaws.client.builder.AwsClientBuilder;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.local.main.ServerRunner;
 import com.amazonaws.services.dynamodbv2.local.server.DynamoDBProxyServer;
-import com.amazonaws.services.dynamodbv2.model.*;
+import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
+import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
+import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
+import com.amazonaws.services.dynamodbv2.model.SSESpecification;
+import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
 import com.amazonaws.services.dynamodbv2.util.TableUtils;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import java.net.ServerSocket;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -51,7 +56,7 @@ public class ServerSupport {
 
     public void start(List<Class> dynamoTables, DynamoDbConfig dynamoDbConfig) throws Exception {
         startDynamoServer();
-        AmazonDynamoDB client = DynamoSupport.newClient(dynamoDbConfig);
+        AmazonDynamoDB client = DynamoSupport.newClient(dynamoDbConfig.getRegionEndpoint(), dynamoDbConfig.getSigningRegion());
         DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
         dynamoTables.forEach(dynamoTable -> createTableIfNotExists(client, mapper, dynamoTable, dynamoDbConfig));
     }
@@ -105,19 +110,4 @@ public class ServerSupport {
 
         return didUpdate;
     }
-
-    public static final AmazonDynamoDB newClient(String regionEndpoint, String signingRegion) {
-        AmazonDynamoDB client;
-        if (regionEndpoint != null && !"".equals(regionEndpoint.trim())) {
-            client = AmazonDynamoDBClientBuilder.standard()
-                    .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration(
-                            regionEndpoint, signingRegion))
-                    .build();
-            log.info(String.format("Created client with region endpoint %s and signing region %s", regionEndpoint, signingRegion));
-        } else {
-            client = AmazonDynamoDBClientBuilder.standard().build();
-        }
-        return client;
-    }
-
 }

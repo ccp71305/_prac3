@@ -20,15 +20,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.validator.JSRValidator;
+import com.inttra.mercury.validator.BeanValidator;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.ProcessingException;
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.Response;
 import java.net.URLEncoder;
 import java.time.Duration;
 import java.time.Instant;
@@ -112,7 +112,7 @@ public class PaycargoPaymentProvider extends PaymentProvider {
                 throw new ProcessingException(error);
             } else {
                 PaycargoUserSignUpResponse userSignUpResponse = response.readEntity(PaycargoUserSignUpResponse.class);
-                JSRValidator.validateAndThrow(userSignUpResponse);
+                BeanValidator.validateAndThrow(userSignUpResponse);
                 if (!userSignUpResponse.getResult().getCode().equals(Response.Status.OK.getStatusCode())) {
                     String error = String.format("Error: Error response received during Paycargo user signup invocation. ResponseCode %s , Message : %s", userSignUpResponse.getResult().getCode(), userSignUpResponse.getResult().getMsg());
                     throw new ProcessingException(error);

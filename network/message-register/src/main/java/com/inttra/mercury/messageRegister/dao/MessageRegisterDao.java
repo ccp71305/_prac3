@@ -10,7 +10,7 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.messageRegister.model.MessageRegister;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 import java.util.List;
 
 @Slf4j

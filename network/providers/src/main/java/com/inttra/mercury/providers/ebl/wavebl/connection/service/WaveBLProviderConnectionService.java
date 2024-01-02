@@ -8,6 +8,7 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
+import com.inttra.mercury.providers.common.model.ProviderResponse;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.model.status.Status;
@@ -17,18 +18,23 @@ import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.connection.model.WaveBLInttraConnectRequest;
+import jakarta.ws.rs.ForbiddenException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.ProcessingException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ProcessingException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 import static com.inttra.mercury.providers.common.utils.Constants.PRINCIPAL_TYPE_USER;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.ORGANIZATION_DOMAIN_KEY;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT;
 
@@ -65,6 +71,20 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
             throw new IllegalArgumentException("Request type has to be connect");
         }
 
+        // validate the integrationType has to be Connect
+        Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization = getFirstConnectedProviderInvocationForOrganization(requestorNetworkParticipant.getId());
+        String integrationType = firstConnectedProviderInvocationForOrganization.isPresent() ? RequestType.Connect.name() : RequestType.Register.name();
+        if(!RequestType.Connect.name().equalsIgnoreCase(integrationType)) {
+            throw new ForbiddenException("The customer's org is not registered at WaveBL, please use Registrations to integrate");
+        }
+        else {
+            // firstConnectedProviderInvocationForOrganization is present
+            String organizationDomain = getOrganizationDomain(firstConnectedProviderInvocationForOrganization.get());
+            if(Strings.isNullOrEmpty(organizationDomain)) {
+                throw new IllegalArgumentException("Organization Domain missing from the Connected response");
+            }
+        }
+
         providerInvocation.setRequestId(UUID.randomUUID().toString());
 
         // Set the status
@@ -86,6 +106,28 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         else {
             providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
         }
+    }
+
+    private String getOrganizationDomain(ProviderInvocation firstApprovedProviderInvocationForOrganization) {
+        ProviderResponse providerResponse = firstApprovedProviderInvocationForOrganization.getResponse();
+        if(providerResponse != null && providerResponse.responseDetails() != null) {
+            return providerResponse.responseDetails().getOrDefault(ORGANIZATION_DOMAIN_KEY, "");
+        }
+        return null;
+    }
+
+    private void setDynamicAttribute(ProviderInvocation providerInvocation, String attributeName, String attributeValue) {
+        Objects.requireNonNull(providerInvocation);
+        if(providerInvocation.getDynamicAttributes() == null) {
+            providerInvocation.setDynamicAttributes(new HashMap<>());
+        }
+        providerInvocation.getDynamicAttributes().put(attributeName, attributeValue);
+    }
+
+    private Optional<ProviderInvocation> getFirstConnectedProviderInvocationForOrganization(int requestorNetworkParticipantId) {
+        int waveBLProviderNetworkParticipantId = getProviderNetworkParticipantId(ProviderType.EBillOfLadingProvider, WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID);
+        return getFirstProviderInvocationForOrganization(ProviderType.EBillOfLadingProvider,
+                WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, requestorNetworkParticipantId);
     }
 
     @Override
@@ -113,9 +155,7 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
     @Override
     protected ProviderInvocation getProviderInvocation(int id) {
         ProviderInvocation invocation =  super.getProviderInvocation(id);
-        Map<String, String> attributes = new HashMap<>();
-        attributes.put(WAVE_BL_CONNECTION_URL, buildQueryStringForConnectionUrl(invocation));
-        invocation.setDynamicAttributes(attributes);
+        setDynamicAttribute(invocation, WAVE_BL_CONNECTION_URL, buildQueryStringForConnectionUrl(invocation));
         return invocation;
     }
 
@@ -136,21 +176,13 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
     }
 
     private String buildQueryStringForConnectionUrl(ProviderInvocation invocation) {
-
-        Map<String, Object> providerConfigurations = getProviderConfigurationByProviderId(ProviderType.EBillOfLadingProvider, invocation.getProviderNetworkParticipantId());
-        String connectionBaseUrl = providerConfigurations.containsKey(WAVE_BL_CONNECTION_URL) ?
-                (String) providerConfigurations.getOrDefault(WAVE_BL_CONNECTION_URL, null) : null;
-
-        if (Strings.isNullOrEmpty(connectionBaseUrl)) {
-            throw new IllegalStateException("Wave BL Connection URL is not set");
-        }
-
+        String organizationDomain = getOrganizationDomain(getFirstConnectedProviderInvocationForOrganization(invocation.getRequestorNetworkParticipantId()).orElse(null));
         NetworkParticipant requestorNetworkParticipant = getNetworkParticipantById(invocation.getRequestorNetworkParticipantId())
-                                                            .orElseThrow(() -> new IllegalStateException("Wave BL Connection URL is not set"));
+                                                            .orElseThrow(() -> new IllegalStateException("Requestor not found"));
         String countryCode = geographyService.getCountryByName(requestorNetworkParticipant.getCustomerPrimaryCountry())
                                              .map(Country::getISOAlpha2Code).orElse("");
 
         String userEmailAddress = ((WaveBLInttraConnectRequest) invocation.getRequest()).getRequestorEmailAddress();
-        return String.format(WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT, connectionBaseUrl, requestorNetworkParticipant.getInttraCompanyId().toString(), countryCode, invocation.getRequestId(), Strings.nullToEmpty(userEmailAddress));
+        return String.format(WAVE_BL_CONNECTION_URL_QUERY_PARAMS_FORMAT, organizationDomain, requestorNetworkParticipant.getInttraCompanyId().toString(), countryCode, invocation.getRequestId(), Strings.nullToEmpty(userEmailAddress));
     }
 }

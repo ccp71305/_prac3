@@ -3,7 +3,7 @@ package com.inttra.mercury.ums.misc;
 import com.inttra.mercury.ums.model.workflows.Workflow;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  *  Utils class

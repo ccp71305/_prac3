@@ -1,20 +1,22 @@
 package com.inttra.mercury.filters;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.resources.util.HttpHeaderEnum;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.annotation.Priority;
+import javax.ws.rs.container.ContainerRequestContext;
+import javax.ws.rs.container.ContainerResponseContext;
+import javax.ws.rs.container.ContainerResponseFilter;
+import javax.ws.rs.core.MultivaluedMap;
+import java.io.IOException;
+
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS;
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS;
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS;
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN;
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS;
 import static com.google.common.net.HttpHeaders.ACCESS_CONTROL_MAX_AGE;
-import com.inttra.mercury.resources.util.HttpHeaderEnum;
-import java.io.IOException;
-import javax.annotation.Priority;
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.container.ContainerResponseContext;
-import javax.ws.rs.container.ContainerResponseFilter;
-import javax.ws.rs.core.MultivaluedMap;
-import lombok.extern.slf4j.Slf4j;
 
 /**
  * This filter manages browser pre-flight requests, cross-origin requests and
@@ -38,7 +40,7 @@ public class CORSCustomFilter implements ContainerResponseFilter {
         log.debug("Header Parameters: " + headers);
 
         if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches(
-                "(.*).inttra.com")) {
+                "(.*).inttra.com|(.*).inttra.e2open.com")) {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);
             headers.add(ACCESS_CONTROL_ALLOW_HEADERS,
                     "origin, content-type, accept, authorization, " +

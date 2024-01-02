@@ -8,7 +8,7 @@ import com.inttra.mercury.manage.geography.model.GeographyStagingDetail;
 import com.inttra.mercury.manage.geography.model.GeographyType;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.Optional;
 
 public abstract class GeographyImportValidator {

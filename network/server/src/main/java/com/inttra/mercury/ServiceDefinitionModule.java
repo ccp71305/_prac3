@@ -5,7 +5,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class ServiceDefinitionModule extends AbstractModule {
 

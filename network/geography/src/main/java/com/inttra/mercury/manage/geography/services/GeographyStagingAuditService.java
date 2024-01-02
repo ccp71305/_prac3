@@ -7,7 +7,7 @@ import com.inttra.mercury.manage.geography.model.ImportedFileDetails;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingAuditDao;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Optional;
 

@@ -7,7 +7,7 @@ import com.inttra.mercury.geography.persistence.PartnerCustomLocationDao;
 import com.inttra.mercury.search.SearchIndex;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;

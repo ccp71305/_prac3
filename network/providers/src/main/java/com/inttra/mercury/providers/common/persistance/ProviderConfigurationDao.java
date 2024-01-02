@@ -5,7 +5,7 @@ import com.inttra.mercury.providers.common.model.ProviderConfiguration;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Slf4j

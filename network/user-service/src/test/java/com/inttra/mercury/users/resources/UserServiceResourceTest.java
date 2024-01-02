@@ -2,12 +2,12 @@ package com.inttra.mercury.users.resources;
 
 import com.google.common.base.Strings;
 import com.inttra.mercury.users.service.UserService;
+import jakarta.ws.rs.NotFoundException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.BadRequestException;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;

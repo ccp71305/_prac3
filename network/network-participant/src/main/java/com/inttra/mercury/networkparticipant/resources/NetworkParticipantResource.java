@@ -27,25 +27,25 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.annotation.security.RolesAllowed;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Positive;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -112,6 +112,11 @@ public class NetworkParticipantResource {
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
                 }
+
+                if(!Strings.isNullOrEmpty(globalId)) {
+                    // validate globalId
+                    Integer.parseInt(globalId);
+                }
             }
             catch (Exception ex) {
                 throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
@@ -169,6 +174,11 @@ public class NetworkParticipantResource {
 
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                }
+
+                if(!Strings.isNullOrEmpty(globalId)) {
+                    // validate globalId
+                    Integer.parseInt(globalId);
                 }
 
                 batchSize = (batchSize == null || batchSize > NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE) ?

@@ -1,6 +1,6 @@
 package com.inttra.mercury.xlog.service;
 
-import com.inttra.mercury.xlog.ResourceHelper;
+import com.inttra.mercury.util.ResourceHelper;
 import com.inttra.mercury.xlog.model.Xlog;
 import com.inttra.mercury.xlog.model.XlogAttribute;
 import com.inttra.mercury.xlog.model.XlogDetail;
@@ -12,8 +12,9 @@ import com.inttra.mercury.xlog.model.XlogEventDetail;
 import com.inttra.mercury.xlog.model.XlogRevision;
 import com.inttra.mercury.xlog.model.XlogTransaction;
 import com.inttra.mercury.xlog.persistence.XlogDao;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.io.IOException;
@@ -22,8 +23,8 @@ import java.math.BigInteger;
 import java.util.Collections;
 import java.util.Random;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -40,8 +41,7 @@ public class XlogServiceTest {
 
     private static final String XLOG_SAMPLES_PATH_PATTERN = "xlogSamples/%s";
 
-
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         when(xlogDao.getXlog(any())).thenReturn(getXlogMockObject("xlog.json", Xlog.class));
         when(xlogDao.getXlogAttributelistByXlogId(any())).thenReturn(Collections.singletonList(getXlogMockObject("xlogattribute.json", XlogAttribute.class)));
@@ -99,7 +99,7 @@ public class XlogServiceTest {
     }
 
     private <T> T getXlogMockObject(String jsonFile, Class<T> tClass) throws IOException {
-        return ResourceHelper.getResourceAsObject(String.format(XLOG_SAMPLES_PATH_PATTERN, jsonFile), tClass);
+        return ResourceHelper.getJsonResource(String.format(XLOG_SAMPLES_PATH_PATTERN, jsonFile), tClass);
     }
 
     private BigDecimal getRandomNumber() {
@@ -181,9 +181,11 @@ public class XlogServiceTest {
 
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void fieldValidations() {
-        xlogService.fieldValidations(Xlog.builder().build());
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            xlogService.fieldValidations(Xlog.builder().build());
+        });
     }
 
 }

@@ -4,7 +4,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.HashMap;
 import java.util.Map;
 

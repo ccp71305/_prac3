@@ -1,22 +1,27 @@
 package com.inttra.mercury.providers.common.service;
 
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
+import com.inttra.mercury.providers.common.model.ProviderConfiguration;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
 import com.inttra.mercury.providers.common.model.status.Status;
 import com.inttra.mercury.providers.common.model.status.Transition;
 import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationDao;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.ws.rs.NotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserForAccess;
@@ -159,9 +164,47 @@ public abstract class ProviderInvocationService extends StatusTransitionService 
         return networkParticipantReadService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
     }
 
+    protected Map<Integer, List<ProviderConfiguration>> getGroupedProviderConfigurations(ProviderType providerType) {
+        return configurationService.getGroupedProviderConfigurations(providerType);
+    }
+
+
+    protected Optional<ProviderInvocation> getFirstProviderInvocationForOrganization(@NotNull ProviderType providerType,
+                                                                                     @NotNull String status,
+                                                                                     @Positive int providerNetworkParticipantId,
+                                                                                     @Positive int requestorNetworkParticipantId) {
+        return dao.getFirstProviderInvocationForOrganization(providerType, status, providerNetworkParticipantId, requestorNetworkParticipantId);
+    }
+
     protected abstract Map<Transition, TransitionResult> getStatusTransitionMap();
 
     protected abstract Status getNoneStatus();
 
     protected abstract Status getToStatus(String statusValue);
+
+    protected ProviderInvocation getProviderInvocationByRequestId(ProviderType providerType, String requestId) {
+        return dao.getProviderInvocationByRequestId(providerType, requestId);
+    }
+
+    protected int getProviderNetworkParticipantId(ProviderType providerType, String filterAttributeName, String filterAttributeValue) {
+        return getGroupedProviderConfigurations(providerType)
+                .entrySet()
+                .stream()
+                .filter(Objects::nonNull)
+                .filter(entry ->  configurationHasAttribute(entry.getValue(), filterAttributeName, filterAttributeValue))
+                .map(Map.Entry::getKey)
+                .findFirst().orElseThrow(() -> new IllegalStateException("Wave BL Configuration is missing"));
+    }
+
+    private boolean configurationHasAttribute(List<ProviderConfiguration> providerConfigurations, String attributeName, String attributeValue) {
+        if(providerConfigurations != null &&
+                !providerConfigurations.isEmpty() &&
+                !Strings.isNullOrEmpty(attributeName) &&
+                !Strings.isNullOrEmpty(attributeValue)) {
+            return  providerConfigurations.stream().filter(Objects::nonNull)
+                    .anyMatch(config -> attributeName.equalsIgnoreCase(config.getAttributeName())
+                            && attributeValue.equalsIgnoreCase(config.getAttributeValue()));
+        }
+        return false;
+    }
 }

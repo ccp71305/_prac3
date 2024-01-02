@@ -24,6 +24,7 @@ import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_PATH;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_SAME_SITE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_SECURE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_VALUE_FORMAT;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_DOMAIN_SWITCH;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_LANG_PREF;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SESSION_KEY;
@@ -61,6 +62,15 @@ public class AuthHelper {
 
     public static Cookie buildScopeCookie(String scope, String domain) {
         Cookie cookie = new Cookie(COOKIE_NAME_SCOPE, " " + scope + " ");  // Adding leading and trailing space due to double quotes.
+        cookie.setDomain(domain);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        cookie.setVersion(0);
+        return cookie;
+    }
+
+    public static Cookie buildDomainSwitchCookie(boolean switchValue, String domain) {
+        Cookie cookie = new Cookie(COOKIE_NAME_DOMAIN_SWITCH, String.valueOf(switchValue));  // Adding leading and trailing space due to double quotes.
         cookie.setDomain(domain);
         cookie.setPath(COOKIE_PATH);
         cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);

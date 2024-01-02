@@ -16,7 +16,7 @@ import com.inttra.mercury.rps.model.PartnerOutboundResponse;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.BadRequestException;
+import jakarta.ws.rs.BadRequestException;
 import java.util.ArrayList;
 import java.util.List;
 

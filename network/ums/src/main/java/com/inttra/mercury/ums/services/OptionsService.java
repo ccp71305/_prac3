@@ -22,7 +22,7 @@ import com.inttra.mercury.ums.services.options.OptionsBuilder;
 import com.inttra.mercury.ums.services.options.OptionsBuilderFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;

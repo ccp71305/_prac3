@@ -3,12 +3,13 @@ package com.inttra.mercury;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import com.inttra.mercury.security.XSSFilter;
 import com.inttra.mercury.security.XSSInterceptor;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
- /**
+/**
  * Module to server configuration
  */
 @Slf4j
@@ -26,6 +27,7 @@ public class ServerModule extends AbstractModule {
     protected void configure() {
         // Generic Binding
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.defaultClient());
+        this.environment.jersey().register(MultiPartFeature.class);
         /**
          * Adding XSS Validation implementation
          * XSS Interceptor validates the Post/Put message payloads.
@@ -35,5 +37,9 @@ public class ServerModule extends AbstractModule {
          */
         this.environment.jersey().register(XSSInterceptor.class);
         this.environment.jersey().register(XSSFilter.class);
+
+        // Register Multipart for upload features
+        this.environment.jersey().register(MultiPartFeature.class);
+
     }
 }

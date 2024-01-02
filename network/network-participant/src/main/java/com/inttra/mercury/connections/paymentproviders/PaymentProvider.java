@@ -11,7 +11,7 @@ import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;

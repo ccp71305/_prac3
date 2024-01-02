@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -25,14 +26,14 @@ import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-import com.inttra.mercury.validator.JSRValidator;
+import com.inttra.mercury.validator.BeanValidator;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
+import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -435,24 +436,24 @@ public class NetworkParticipantService {
     public NetworkParticipantAttribute addParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
         copyObj.addAudit(inttraPrincipal, true);
-        JSRValidator.validateAndThrow(networkParticipantAttribute);
+        BeanValidator.validateAndThrow(networkParticipantAttribute);
         return networkParticipantDao.addParticipantAttribute(copyObj);
     }
 
     public NetworkParticipantAttribute addParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
-        JSRValidator.validateAndThrow(networkParticipantAttribute);
+        BeanValidator.validateAndThrow(networkParticipantAttribute);
         return networkParticipantDao.addParticipantAttribute(networkParticipantAttribute);
     }
 
     public NetworkParticipantAttribute updateParticipantAttribute(InttraPrincipal inttraPrincipal, NetworkParticipantAttribute networkParticipantAttribute) {
         NetworkParticipantAttribute copyObj = JsonSupport.deepCopy(networkParticipantAttribute);
-        JSRValidator.validateAndThrow(copyObj);
+        BeanValidator.validateAndThrow(copyObj);
         copyObj.addAudit(inttraPrincipal, false);
         return updateParticipantAttribute(copyObj);
     }
 
     public NetworkParticipantAttribute updateParticipantAttribute(NetworkParticipantAttribute networkParticipantAttribute) {
-        JSRValidator.validateAndThrow(networkParticipantAttribute);
+        BeanValidator.validateAndThrow(networkParticipantAttribute);
         if(networkParticipantDao.getParticipantAttributeById(networkParticipantAttribute.getId()) == null) {
             throw new NotFoundException("No Participant Attribute found of Id " + networkParticipantAttribute.getId());
         }

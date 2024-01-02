@@ -11,7 +11,7 @@ import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.geography.config.GuavaCacheMetrics;
 import com.inttra.mercury.geography.model.CustomLocation;
 import com.mysql.cj.util.StringUtils;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

@@ -1,11 +1,8 @@
 {
   "booking": [
     "partner-integrator/pi-booking-processor", 
-    "partner-integrator/pi-statusevents-in-processor", 
-    "partner-integrator/pi-statusevents-out-processor", 
-    "partner-integrator/pi-si-out-processor", 
+    "partner-integrator/pi-statusevents-out-processor",
     "cargo-screening/cs-booking",
-    "report/reportbridge",
     "watermill-publisher/watermill-booking"
   ], 
   "cargo-screening/cs-common": [
@@ -38,7 +35,6 @@
     "value-added-service", 
     "visibility/visibility-commons",
     "network/xlog",
-    "report/reportbridge",
     "libs/rps",
     "network/user-service",
     "libs/messaging-helper",
@@ -86,10 +82,8 @@
     "booking", 
     "partner-integrator/pi-commons", 
     "partner-integrator/pi-booking-processor", 
-    "partner-integrator/pi-statusevents-in-processor", 
-    "partner-integrator/pi-statusevents-out-processor", 
-    "partner-integrator/pi-statusevents-poller", 
-    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor",
+    "partner-integrator/pi-si-in-processor",
     "partner-integrator/pi-bl-in-processor", 
     "partner-integrator/pi-si-out-processor", 
     "shipment", 
@@ -99,7 +93,6 @@
     "value-added-service",
     "visibility/visibility-commons",
     "cargo-screening/cs-booking",
-    "report/reportbridge",
     "registration"
   ], 
   "libs/email-sender": [
@@ -193,10 +186,8 @@
   ],
   "partner-integrator/pi-commons": [
     "partner-integrator/pi-booking-processor", 
-    "partner-integrator/pi-statusevents-in-processor", 
-    "partner-integrator/pi-statusevents-out-processor", 
-    "partner-integrator/pi-statusevents-poller", 
-    "partner-integrator/pi-si-in-processor", 
+    "partner-integrator/pi-statusevents-out-processor",
+    "partner-integrator/pi-si-in-processor",
     "partner-integrator/pi-bl-in-processor", 
     "partner-integrator/pi-si-out-processor"
   ], 

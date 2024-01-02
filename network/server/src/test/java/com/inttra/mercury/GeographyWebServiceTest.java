@@ -1,7 +1,14 @@
 package com.inttra.mercury;
 
 import com.google.common.collect.ImmutableList;
-import com.inttra.mercury.geography.model.*;
+import com.inttra.mercury.geography.model.Country;
+import com.inttra.mercury.geography.model.CountryIdentifierType;
+import com.inttra.mercury.geography.model.GeographyIdentifier;
+import com.inttra.mercury.geography.model.Location;
+import com.inttra.mercury.geography.model.LocationFunction;
+import com.inttra.mercury.geography.model.LocationIdentifierType;
+import com.inttra.mercury.geography.model.Subdivision;
+import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.CountryDao;
 import com.inttra.mercury.geography.persistence.LocationDao;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
@@ -10,9 +17,13 @@ import com.inttra.mercury.geography.resources.LocationResource;
 import com.inttra.mercury.geography.resources.SubdivisionResource;
 import com.inttra.mercury.geography.services.CountrySearchService;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
-import io.dropwizard.testing.junit.ResourceTestRule;
-import org.junit.*;
+import io.dropwizard.testing.junit5.DropwizardExtensionsSupport;
+import io.dropwizard.testing.junit5.ResourceExtension;
+import org.junit.Assert;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Matchers;
 import org.mockito.Mockito;
 
@@ -20,14 +31,15 @@ import org.mockito.Mockito;
 /**
  * Unit Test for Geography Service
  */
+@ExtendWith(DropwizardExtensionsSupport.class)
 public class GeographyWebServiceTest {
 
     private static final CountryDao mockCountryDao = Mockito.mock(CountryDao.class);
     private static final LocationDao mockLocationDao = Mockito.mock(LocationDao.class);
     private static final SubdivisionDao mockSubdivisionDao = Mockito.mock(SubdivisionDao.class);
     private static final CountrySearchService mockCountrySearchService = Mockito.mock(CountrySearchService.class);
-    @ClassRule
-    public static final ResourceTestRule resources = ResourceTestRule.builder()
+
+    private static final ResourceExtension resources = ResourceExtension.builder()
             .addResource(new CountryResource(mockCountryDao, mockCountrySearchService))
             .addResource(new LocationResource(mockLocationDao))
             .addResource(new SubdivisionResource(mockSubdivisionDao))
@@ -56,7 +68,7 @@ public class GeographyWebServiceTest {
             .aka(ImmutableList.<Aka>of())
             .standardName("I got married to the widow next door").build();
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Mockito.when(mockCountryDao.getCountryById(Matchers.eq(1)))
                 .thenReturn(expectedCountryResult);
@@ -66,7 +78,7 @@ public class GeographyWebServiceTest {
                 .thenReturn(expectedSubdivisionResult);
     }
 
-    @After
+    @AfterEach
     public void tearDown() {
         Mockito.reset(mockLocationDao);
     }
@@ -76,7 +88,6 @@ public class GeographyWebServiceTest {
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a Location.
         final Country result = resources
-                .client()
                 .target(String.format("/reference/country/%s", 1))
                 .request()
                 .get(Country.class);
@@ -89,7 +100,6 @@ public class GeographyWebServiceTest {
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a Location.
         final Location result = resources
-                .client()
                 .target(String.format("/reference/location/%s", 1))
                 .request()
                 .get(Location.class);
@@ -102,7 +112,6 @@ public class GeographyWebServiceTest {
         // Create an actual client for the web service, go to the specified URL, and get the result
         // deserialized as a Location.
         final Subdivision result = resources
-                .client()
                 .target(String.format("/reference/subdivision/%s", 1))
                 .request()
                 .get(Subdivision.class);

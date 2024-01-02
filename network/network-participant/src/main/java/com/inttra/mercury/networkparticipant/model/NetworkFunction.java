@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Size;
 import java.util.Date;
 
 @Data
@@ -17,7 +17,7 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties({"networkParticipantId", "active"})
+@JsonIgnoreProperties(value = {"networkParticipantId", "active"}, ignoreUnknown = true)
 public class NetworkFunction {
 
     private Integer networkParticipantId;

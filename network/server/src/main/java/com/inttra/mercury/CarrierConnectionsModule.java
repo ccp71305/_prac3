@@ -10,7 +10,7 @@ import com.inttra.mercury.connections.service.CarrierConnectionService;
 import com.inttra.mercury.connections.service.ConnectionRulesReadService;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import com.inttra.mercury.listener.FixedDelayListenerManager;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

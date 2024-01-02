@@ -96,7 +96,6 @@ import com.inttra.mercury.manage.geography.resources.GeographyManagementResource
 import com.inttra.mercury.message.persistence.FormatMapper;
 import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
-import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.module.persistence.mapper.aurora.ModuleReadOnlyMapper;
 import com.inttra.mercury.module.resources.ModuleResource;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -123,7 +122,7 @@ import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapp
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
 import com.inttra.mercury.providers.common.resource.ProviderResource;
-import com.inttra.mercury.providers.ebl.wavebl.common.resource.WaveBLResponseResource;
+import com.inttra.mercury.providers.ebl.wavebl.common.resource.WaveBLResource;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
 import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.resource.RewardsResource;
@@ -293,7 +292,7 @@ public class NetworkServices {
                 DGSResource.class,
                 ProviderConfigurationResource.class,
                 ProviderResource.class,
-                WaveBLResponseResource.class));
+                WaveBLResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -337,7 +336,6 @@ public class NetworkServices {
                 .resources(resourceList)
                 .tasks(taskList)
                 .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))
-                .moduleGenerator(JestModule::generator)
                 // With ReadOnly Connection
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-aurora-network-readonly")
@@ -377,7 +375,6 @@ public class NetworkServices {
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                 .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
-                .moduleGenerator((c, e) -> new TxTrackingModule(c, e))
                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))

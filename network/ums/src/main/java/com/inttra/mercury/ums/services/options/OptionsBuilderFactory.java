@@ -3,7 +3,7 @@ package com.inttra.mercury.ums.services.options;
 import com.inttra.mercury.ums.model.attribute.AttributeIdValues;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 /**
  * Factory class to provider OptionsBuilder

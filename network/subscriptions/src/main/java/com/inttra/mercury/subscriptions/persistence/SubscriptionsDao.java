@@ -1,10 +1,12 @@
 package com.inttra.mercury.subscriptions.persistence;
 
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.config.ParameterStoreLookup;
+import com.inttra.mercury.database.DatabaseUtils;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -14,9 +16,13 @@ import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_INDEX;
 
 @Slf4j
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
@@ -28,13 +34,15 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     public SubscriptionsDao(DynamoDBMapper dynamoDBMapper,
                             DynamoDBMapperConfig dynamoDBMapperConfig,
                             SubscriptionConfig subscriptionConfig,
-                            ParameterStoreLookup parameterStoreLookup) {
+                            ParameterStoreLookup parameterStoreLookup,
+                            AmazonDynamoDB amazonDynamoDB) {
         super(dynamoDBMapper,
             dynamoDBMapperConfig,
             DynamoRepositoryConfig
                 .builder()
                 .domainType(Subscription.class)
-                .build()
+                .build(),
+                amazonDynamoDB
         );
         this.parameterStoreLookup = parameterStoreLookup;
         this.encryptor = createEncryptor(subscriptionConfig);
@@ -47,7 +55,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
     public List<Subscription> findAll(ModuleType moduleType) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_INDEX,
+        List<Subscription> subscriptions = query(SUBSCRIPTION_MODULE_INDEX,
             moduleType.name(), null, "moduleType = :hashKeyValue");
         return subscriptions
                 .stream()
@@ -59,6 +67,28 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     return null;
                 })
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * This is a sample implementation
+     * @param moduleType
+     * @param limit
+     * @param offSet
+     * @return
+     */
+    public List<Subscription> searchSubscriptions(ModuleType moduleType, int limit, int offSet, String fieldName, String sortOrder) {
+        String selectStatement = "Select * from " + this.getOverriddenTableName() + "." + SUBSCRIPTION_MODULE_INDEX + " where moduleType = '" + moduleType.name() + "'";
+        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
+        List<Subscription> results = findAll(subscriptionListFromGSI.stream()
+                .filter(Objects::nonNull).distinct().collect(Collectors.toList()));
+
+        // Evaluate field name and build the comparator (assuming name here)
+        Comparator<Subscription> subscriptionComparator = Comparator.comparing(x -> x.getName());
+        if("desc".equalsIgnoreCase(sortOrder)) {
+            subscriptionComparator =  subscriptionComparator.reversed();
+        }
+
+        return DatabaseUtils.paginate(results.stream().sorted(subscriptionComparator).collect(Collectors.toList()), offSet, limit);
     }
 
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {

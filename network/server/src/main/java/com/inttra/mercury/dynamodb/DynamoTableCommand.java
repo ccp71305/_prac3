@@ -30,7 +30,7 @@ import com.inttra.mercury.messageRegister.model.MessageRegister;
 import com.inttra.mercury.messageRegister.support.Expires;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import org.apache.commons.lang3.tuple.Pair;

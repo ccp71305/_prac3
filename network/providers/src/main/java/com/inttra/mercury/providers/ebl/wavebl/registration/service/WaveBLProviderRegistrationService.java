@@ -23,10 +23,11 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRes
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRegisterRequest;
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
 import com.inttra.mercury.util.JsonSupport;
+import jakarta.ws.rs.ForbiddenException;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.ProcessingException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.ProcessingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -34,6 +35,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID;
+import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CARRIER_CUSTOM_NAME_KEY_PATTERN;
 
 @Slf4j
@@ -64,7 +67,19 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
             throw new IllegalArgumentException("Request type has to be Register");
         }
 
+        // validate the integrationType has to be Register
+        if(!RequestType.Register.name().equalsIgnoreCase(getIntegrationType(requestorNetworkParticipant.getId()))) {
+            throw new ForbiddenException("The customer's org is already registered at WaveBL, please use Connections to integrate");
+        }
+
         providerInvocation.setRequestId(UUID.randomUUID().toString());
+    }
+
+    private String getIntegrationType(int requestorNetworkParticipantId) {
+        int waveBLProviderNetworkParticipantId = getProviderNetworkParticipantId(ProviderType.EBillOfLadingProvider, WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID);
+        return getFirstProviderInvocationForOrganization(ProviderType.EBillOfLadingProvider,
+                WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, requestorNetworkParticipantId).isPresent() ?
+                RequestType.Connect.name() : RequestType.Register.name();
     }
 
     @Override

@@ -3,7 +3,7 @@ package com.inttra.mercury.alias.service;
 import com.inttra.mercury.alias.model.SharedAlias;
 import com.inttra.mercury.alias.persistence.SharedAliasInttraRepository;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.math.BigDecimal;
 
 public class SharedAliasInttraService {

@@ -2,7 +2,7 @@ package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.inttra.mercury.manage.geography.model.Constants.GEO_MANAGEMENT_FILE_STORAGE;
