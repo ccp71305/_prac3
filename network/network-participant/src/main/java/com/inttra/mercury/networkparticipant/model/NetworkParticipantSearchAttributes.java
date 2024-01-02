@@ -30,6 +30,8 @@ public class NetworkParticipantSearchAttributes {
     private String country;
     private Integer batchSize;
     private Integer offSet;
+    private List<String> sortFieldNames;
+    private String sortOrder;
 
     // Additional filter for access
     private List<Integer> networkParticipantIdsWithAccess;
