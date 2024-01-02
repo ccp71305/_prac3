@@ -524,7 +524,7 @@ public class EquipmentValidationsTest {
         rules.add(equipmentValidations::checkForMaxContainerCount);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
         assertThat(validationContext.getValidationErrors()).isNotNull().hasSize(1);
-        assertThat(validationContext.getValidationErrors().get(0)).hasFieldOrPropertyWithValue("key", "666666");
+        assertThat(validationContext.getValidationErrors().get(0)).hasFieldOrPropertyWithValue("key", "228008");
     }
 
 }
