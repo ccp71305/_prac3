@@ -1,14 +1,16 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.database.DatabaseUtils;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.java.Log;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -17,9 +19,16 @@ public class NetworkParticipantSQLBuilder {
 
     private final String WILDCARD = "%";
 
+    private static final Map<String, String> FIELD_COLUMN_NAMES_MAPPINGS = Map.ofEntries(
+            Map.entry("name", "n.name"),
+            Map.entry("inttraCompanyId", "n.inttraCompanyId"),
+            Map.entry("country", "a.country"),
+            Map.entry("city", "a.city")
+    );
+
     public String buildNetworkParticipantQuery(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
 
-        return new SQL() {
+        SQL querySQL = new SQL() {
             {
                 SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
                         "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy ").FROM("NetworkParticipant n");
@@ -31,7 +40,16 @@ public class NetworkParticipantSQLBuilder {
                     OFFSET(npSearchAtt.getOffSet() == null ? 0 : npSearchAtt.getOffSet());
                 }
             }
-        }.toString();
+        };
+
+        if(npSearchAtt.getSortFieldNames() != null && !npSearchAtt.getSortFieldNames().isEmpty()) {
+            List<String> dbColumnFieldNames = npSearchAtt.getSortFieldNames().stream()
+                    .filter(Objects::nonNull)
+                    .map(fieldName -> FIELD_COLUMN_NAMES_MAPPINGS.getOrDefault(fieldName, "n.name"))  // default the sort order to name
+                    .collect(Collectors.toList());
+            return DatabaseUtils.addSortFeatureAndGenerateSQLString(querySQL, dbColumnFieldNames, npSearchAtt.getSortOrder());
+        }
+        return querySQL.toString();
     }
 
     public String buildNetworkParticipantQueryForTotalCount(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
