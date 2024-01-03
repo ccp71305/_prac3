@@ -14,6 +14,7 @@ import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Comparator;
@@ -22,6 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX;
 import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_INDEX;
 
 @Slf4j
@@ -91,8 +93,19 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return DatabaseUtils.paginate(results.stream().sorted(subscriptionComparator).collect(Collectors.toList()), offSet, limit);
     }
 
+    public String getOverriddenTableName() {
+        return super.getOverriddenTableName();
+    }
+
+
+    public List<Subscription> searchSubscriptions(String selectStatement, SubscriptionSearchAttributes searchAttribute) {
+        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
+        return findAll(subscriptionListFromGSI.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList()));
+    }
+
+
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+        List<Subscription> subscriptions = query(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
             new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
             "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
 
@@ -206,22 +219,22 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscription;
     }
 
-    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId, Boolean includeInactive) {
+    public List<Subscription> findByCompanyIdAndModule(ModuleType moduleType, Integer inttraCompanyId) {
         List<Subscription> subscriptions;
         if (moduleType != null) {
-            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+            subscriptions = query(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
                     new AttributeValue().withN(String.valueOf(inttraCompanyId)), new AttributeValue().withS(moduleType.name()),
                     "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
         } else {
-            subscriptions = query(Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
+            subscriptions = query(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
                     new AttributeValue().withN(String.valueOf(inttraCompanyId)), null,
                     "inttraCompanyId = :hashKeyValue");
         }
 
-        return decryptSubscriptionList(subscriptions, includeInactive);
+        return decryptSubscriptionList(subscriptions, true);
     }
 
-    public List<Subscription> findByEDIIdAndModule(String ediId, ModuleType moduleType, Boolean includeInactive) {
+    public List<Subscription> findByEDIIdAndModule(String ediId, ModuleType moduleType) {
         List<Subscription> subscriptions;
         if (moduleType != null) {
             subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
@@ -233,10 +246,10 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     "ediId = :hashKeyValue");
         }
 
-        return decryptSubscriptionList(subscriptions, includeInactive);
+        return decryptSubscriptionList(subscriptions, true);
     }
 
-    public List<Subscription> findByFTPIdAndModule(String ftpId, ModuleType moduleType, Boolean includeInactive) {
+    public List<Subscription> findByFTPIdAndModule(String ftpId, ModuleType moduleType) {
         List<Subscription> subscriptions;
         if (moduleType != null) {
             subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
@@ -248,7 +261,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     "ftpId = :hashKeyValue");
         }
 
-        return decryptSubscriptionList(subscriptions, includeInactive);
+        return decryptSubscriptionList(subscriptions, true);
     }
 
     private List<Subscription> decryptSubscriptionList(List<Subscription> subscriptions, Boolean includeInactive) {

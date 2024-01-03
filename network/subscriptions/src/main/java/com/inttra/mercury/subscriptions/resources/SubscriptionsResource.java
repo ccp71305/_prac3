@@ -8,6 +8,7 @@ import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
@@ -17,6 +18,7 @@ import jakarta.inject.Singleton;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
@@ -33,7 +35,6 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 @Singleton
 @Path("/subscription")
@@ -162,39 +163,42 @@ public class SubscriptionsResource {
      * @param globalId
      * @param ftpId
      * @param ediId
-     * @param exclusiveStartKey
      * @param limit
      * @return List of Subscription
      * */
     @GET
     @Timed
-    @Path("/getSubscriptions")
-    public List<Subscription> getSubscriptions(@QueryParam("moduleType") ModuleType module,
+    @Path("/search")
+    public List<Subscription> searchSubscriptions(@QueryParam("moduleType") ModuleType module,
                                                @QueryParam("inttraCompanyId") Integer inttraCompanyId,
-                                               @QueryParam("isChildIncluded") Boolean isChildIncluded,
+                                               @QueryParam("isChildIncluded") boolean isChildIncluded,
                                                @QueryParam("globalId") Integer globalId,
                                                @QueryParam("ftpId") String ftpId,
                                                @QueryParam("ediId") String ediId,
-                                               @QueryParam("includeInactive") Boolean includeInactive,
-                                               @QueryParam("exclusiveStartKey") String exclusiveStartKey,
-                                               @QueryParam("limit") int limit,
-                                               @QueryParam("pageNumber") String pageNumber) {
-        /*
-         * 1. call method based on Subscription group like company id, global id, edi id, ftp id.
-         * 2. if all subscription group value not available than throw bad request exception.
-         * */
-        Boolean includeInactiveFlag = includeInactive == null ? false : includeInactive;
+                                               @DefaultValue("10") @QueryParam("limit") int limit,
+                                               @DefaultValue("0") @QueryParam("offset") int offset,
+                                               @QueryParam("sortField") String sortField,
+                                               @QueryParam("sortOrder") String sortOrder) {
 
-        if (null != inttraCompanyId && inttraCompanyId > 0) {
-            return subscriptionsService.findSubscriptionsByinttraCompanyId(module, inttraCompanyId, isChildIncluded, includeInactiveFlag);
-        } else if (null != globalId && globalId > 0) {
-            return subscriptionsService.findSubscriptionsByGlobalId(module, globalId, includeInactiveFlag);
-        } else if (null != ediId) {
-            return subscriptionsService.findSubscriptionsByEDIId(module, ediId, includeInactiveFlag);
-        } else if (null != inttraCompanyId) {
-            return subscriptionsService.findSubscriptionsByFTPId(module, ftpId, includeInactiveFlag);
-        } else {
+
+        if ( !(null != inttraCompanyId && inttraCompanyId > 0)
+                || (null != globalId && globalId > 0)
+                || !(Strings.isNullOrEmpty(ftpId))
+                || !(Strings.isNullOrEmpty(ediId)) ) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } else {
+            SubscriptionSearchAttributes searchAttribute = SubscriptionSearchAttributes.builder()
+                                                                                    .module(module)
+                                                                                    .inttraCompanyId(inttraCompanyId)
+                                                                                    .isChildIncluded(isChildIncluded)
+                                                                                    .globalId(globalId)
+                                                                                    .ediId(ediId)
+                                                                                    .ftpId(ftpId)
+                                                                                    .limit(limit)
+                                                                                    .offset(offset)
+                                                                                    .sortField(sortField)
+                                                                                    .sortOrder(sortOrder).build();
+            return subscriptionsService.searchSubscriptions(searchAttribute);
         }
     }
 }

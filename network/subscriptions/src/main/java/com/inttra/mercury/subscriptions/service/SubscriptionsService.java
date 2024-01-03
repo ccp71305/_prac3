@@ -3,6 +3,7 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.database.DatabaseUtils;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
@@ -16,6 +17,7 @@ import com.inttra.mercury.subscriptions.model.Customization;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import org.apache.commons.lang3.StringUtils;
@@ -26,10 +28,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Collections;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.subscriptions.model.Subscription.*;
 
 public class SubscriptionsService {
 
@@ -224,54 +225,124 @@ public class SubscriptionsService {
 
 
     /**
-     * To get list of Subscription for inttra company and its child company if needed.
+     * To get list of Subscription based on search criteria.
      *
-     * @param module
-     * @param inttraCompanyId
-     * @param isChildIncluded
+     * @param searchAttribute
      * @return List of Subscription
      * */
-    public List<Subscription> findSubscriptionsByinttraCompanyId(ModuleType module, Integer inttraCompanyId,
-                                                                 boolean isChildIncluded, Boolean includeInactive) {
-
-        /*
-        * 1. if child company included == true
-        *    --> call getChildrenNetworkParticipantIds method from NetworkParticipantReadService and get all child compay id
-        *    --> prepare list of inttra company ids (company and its all child company ids)
-        * 2. get related subscription for each company id from list.
-        * */
-
-        List<Subscription> subscriptionList = new ArrayList<>();
-        List<Integer> inttraCompanyIds = new ArrayList<>();
-        inttraCompanyIds.add(inttraCompanyId);
-
-        if (isChildIncluded) {
-            inttraCompanyIds.addAll(networkParticipantService.getChildrenNetworkParticipantIds(inttraCompanyId));
+    public List<Subscription> searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
+        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
+            searchAttribute.setInttraCompanyIds(networkParticipantService.getChildrenNetworkParticipantIds(searchAttribute.getInttraCompanyId())
+                    .stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(",")));
+        } else if (searchAttribute.getGlobalId() != null) {
+            NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
+                                                            .globalId(String.valueOf(searchAttribute.getGlobalId()))
+                                                            .build();
+            searchAttribute.setInttraCompanyIds(networkParticipantService.searchNetworkParticipant(search)
+                                                .stream()
+                                                .map(NetworkParticipant::getInttraCompanyId)
+                                                .map(String::valueOf)
+                                                .collect(Collectors.joining(",")));
         }
+        String selectStatement = getSearchQuery(searchAttribute);
+        List<Subscription> results = subscriptionsDao.searchSubscriptions(selectStatement, searchAttribute);
 
-        inttraCompanyIds.stream().distinct().forEach(id -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, id, includeInactive)));
-        return subscriptionList;
+        results = sortSubscription(results, searchAttribute);
+
+        return DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit());
+
+        // Add submodule entitlement as readonly configuration
+        //return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, module);
     }
 
 
     /**
-     * To get list of Subscription for inttra company.
+     * To prepare select query based on subscription search criteria.
      *
-     * @param module
-     * @param inttraCompanyId
+     * @param searchAttribute
      * @return List of Subscription
      * */
-    private List<Subscription> findSubscriptionsByCompanyId(ModuleType module, Integer inttraCompanyId, Boolean includeInactive) {
-        /*
-         * 1. if module is not null we are calling findByCompanyIdAndModule from subscriptionsDao with inttraCompanyId as hash key and modyleType as sort key
-         *    if module is null we are calling findByCompanyId from subscriptionsDao with inttraCompanyId as hash key
-         * 2. Add submodule entitlement as readonly configuration
-         * */
+    private String getSearchQuery(SubscriptionSearchAttributes searchAttribute) {
 
-        List<Subscription> subscriptionList = subscriptionsDao.findByCompanyIdAndModule(module, inttraCompanyId, includeInactive);
+        String searchStatement = "Select * from " + subscriptionsDao.getOverriddenTableName() + ".";
 
-        // Add submodule entitlement as readonly configuration
-        return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, module);
+        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getInttraCompanyId() > 0) {
+            searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
+                    + " where inttraCompanyId in [ " + searchAttribute.getInttraCompanyId();
+            if (searchAttribute.getIsChildIncluded() && !Strings.isNullOrEmpty(searchAttribute.getInttraCompanyIds())) {
+                searchStatement = searchStatement + ", " + searchAttribute.getInttraCompanyIds();
+            }
+            searchStatement = searchStatement + " ]";
+
+        } else if (searchAttribute.getGlobalId() != null && searchAttribute.getGlobalId() > 0) {
+            searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
+                    + " where inttraCompanyId in [ " + searchAttribute.getGlobalId();
+            if (!Strings.isNullOrEmpty(searchAttribute.getInttraCompanyIds())) {
+                searchStatement = searchStatement + ", " + searchAttribute.getInttraCompanyIds();
+            }
+            searchStatement = searchStatement + " ]";
+
+        } else if (!Strings.isNullOrEmpty(searchAttribute.getEdiId())) {
+            searchStatement = searchStatement + SUBSCRIPTION_MODULE_EDI_ID_INDEX;
+            searchStatement = searchStatement + " where ediId = " + searchAttribute.getEdiId();
+        } else if (!Strings.isNullOrEmpty(searchAttribute.getFtpId())) {
+            searchStatement = searchStatement + SUBSCRIPTION_MODULE_FTP_ID_INDEX;
+            searchStatement = searchStatement + " where ftpId = " + searchAttribute.getFtpId();
+        }
+
+        if (searchAttribute.getModule() != null && !Strings.isNullOrEmpty(searchAttribute.getModule().name())) {
+            searchStatement = searchStatement + " and moduleType = '" + searchAttribute.getModule().name() + "'";
+        }
+
+        System.out.println("searchStatement  " + searchStatement);
+        return searchStatement;
+    }
+
+
+    /**
+     * To sort subscription list based on sort field. Default sort field is subscription name.
+     *
+     * @param subscriptions
+     * @param searchAttribute
+     * @return List of Subscription
+     * */
+    private List<Subscription> sortSubscription(List<Subscription> subscriptions, SubscriptionSearchAttributes searchAttribute) {
+        if (Strings.isNullOrEmpty(searchAttribute.getSortField())) {
+            searchAttribute.setSortField(SUBSCRIPTION_SORT_BY_NAME);
+        }
+
+        Comparator<Subscription> subscriptionComparator = null;
+
+        switch(searchAttribute.getSortField()) {
+            case SUBSCRIPTION_SORT_BY_COMPANY_ID:
+                subscriptionComparator = Comparator.comparingInt(Subscription::getInttraCompanyId);
+                break;
+
+            case SUBSCRIPTION_SORT_BY_EDI_ID:
+                subscriptionComparator = Comparator.comparing(Subscription::getEdiId, String.CASE_INSENSITIVE_ORDER);
+                break;
+
+            case SUBSCRIPTION_SORT_BY_FTP_ID:
+                subscriptionComparator = Comparator.comparing(Subscription::getName, String.CASE_INSENSITIVE_ORDER);
+                break;
+
+            case SUBSCRIPTION_SORT_BY_MODULETYPE:
+                subscriptionComparator = Comparator.comparing(Subscription::getName, String.CASE_INSENSITIVE_ORDER);
+                break;
+
+            default:
+                subscriptionComparator = Comparator.comparing(Subscription::getName, String.CASE_INSENSITIVE_ORDER);
+                subscriptions = subscriptions.stream().filter(item -> !Strings.isNullOrEmpty(item.getName())).collect(Collectors.toList());
+                break;
+        }
+
+        if(!Strings.isNullOrEmpty(searchAttribute.getSortOrder()) && "desc".equalsIgnoreCase(searchAttribute.getSortOrder())) {
+            subscriptionComparator =  subscriptionComparator.reversed();
+        }
+
+        return subscriptions.stream().sorted(subscriptionComparator).collect(Collectors.toList());
     }
 
     /**
@@ -297,56 +368,4 @@ public class SubscriptionsService {
         }
         return subscriptionList;
     }
-
-    /**
-     * To get list of Subscription for global company id.
-     *
-     * @param module
-     * @param globalId
-     * @return List of Subscription
-     * */
-    public List<Subscription> findSubscriptionsByGlobalId(ModuleType module, Integer globalId, Boolean includeInactive) {
-        /*
-         * 1. call existing searchNetworkParticipant method from NetworkParticipantReadService
-         *    --> prepare list of inttra company ids of company belong to global company.
-         * 2. get related subscription for each company id from list.
-         * */
-        List<Subscription> subscriptionList = new ArrayList<>();
-        NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder().globalId(String.valueOf(globalId)).build();
-        networkParticipantService.searchNetworkParticipant(search)
-                .forEach(np -> subscriptionList.addAll(findSubscriptionsByCompanyId(module, np.getInttraCompanyId(), includeInactive)));
-
-        return subscriptionList;
-    }
-
-    /**
-     * To get list of Subscription for EDI id.
-     *
-     * @param module
-     * @param ediId
-     * @return List of Subscription
-     * */
-    public List<Subscription> findSubscriptionsByEDIId(ModuleType module, String ediId, Boolean includeInactive) {
-        /*
-         * 1. if module is not null we are calling findByEDIIdAndModule from subscriptionsDao with ediId as hash key and modyleType as sort key
-         *    if module is null we are calling findByEDIId from subscriptionsDao with ediId as hash key
-         * */
-        return subscriptionsDao.findByEDIIdAndModule(ediId, module, includeInactive);
-    }
-
-    /**
-     * To get list of Subscription for EDI id.
-     *
-     * @param module
-     * @param ftpId
-     * @return List of Subscription
-     * */
-    public List<Subscription> findSubscriptionsByFTPId(ModuleType module, String ftpId, Boolean includeInactive) {
-        /*
-         * 1. if module is not null we are calling findByFTPIdAndModule from subscriptionsDao with ftpId as hash key and modyleType as sort key
-         *    if module is null we are calling findByFTPId from subscriptionsDao with ftpId as hash key
-         * */
-        return subscriptionsDao.findByFTPIdAndModule(ftpId, module, includeInactive);
-    }
-
 }
