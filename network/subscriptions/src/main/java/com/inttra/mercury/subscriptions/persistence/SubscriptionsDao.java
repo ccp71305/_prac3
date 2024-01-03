@@ -98,7 +98,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
 
-    public List<Subscription> searchSubscriptions(String selectStatement, SubscriptionSearchAttributes searchAttribute) {
+    public List<Subscription> searchSubscriptions(String selectStatement) {
         List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
         return findAll(subscriptionListFromGSI.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList()));
     }

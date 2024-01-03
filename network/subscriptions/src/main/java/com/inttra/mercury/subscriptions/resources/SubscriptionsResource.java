@@ -181,8 +181,8 @@ public class SubscriptionsResource {
                                                @QueryParam("sortOrder") String sortOrder) {
 
 
-        if ( (null == inttraCompanyId && inttraCompanyId <= 0)
-                && (null == globalId && globalId <= 0)
+        if ( !(null != inttraCompanyId && inttraCompanyId > 0)
+                && !(null != globalId && globalId > 0)
                 && (Strings.isNullOrEmpty(ftpId))
                 && (Strings.isNullOrEmpty(ediId)) ) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);

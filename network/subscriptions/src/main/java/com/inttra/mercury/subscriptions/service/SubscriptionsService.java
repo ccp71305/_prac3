@@ -232,11 +232,22 @@ public class SubscriptionsService {
      * @return List of Subscription
      * */
     public List<Subscription> searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
+        /*
+        * 1. get inttra company ids for child companies or ids of companies belong to global Id.
+        * 2. set isSubmoduleRequired flag true if inttraCompanyId or globalId param present.
+        * 3. prepare select query statement based on search attribute with value.
+        * 4. get subscription list using select statement.
+        * 5. sort result subscriptions based on sort field and sort order.
+        * 6. paginate result.
+        * 7. Add submodule entitlement as readonly configuration only if search by company id or global id.
+        * */
+        boolean isSubmoduleRequired = false;
         if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
             searchAttribute.setInttraCompanyIds(networkParticipantService.getChildrenNetworkParticipantIds(searchAttribute.getInttraCompanyId())
                     .stream()
                     .map(String::valueOf)
                     .collect(Collectors.joining(",")));
+            isSubmoduleRequired = true;
         } else if (searchAttribute.getGlobalId() != null) {
             NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
                                                             .globalId(String.valueOf(searchAttribute.getGlobalId()))
@@ -246,16 +257,17 @@ public class SubscriptionsService {
                                                 .map(NetworkParticipant::getInttraCompanyId)
                                                 .map(String::valueOf)
                                                 .collect(Collectors.joining(",")));
+            isSubmoduleRequired = true;
         }
-        String selectStatement = getSearchQuery(searchAttribute);
-        List<Subscription> results = subscriptionsDao.searchSubscriptions(selectStatement, searchAttribute);
+        String selectStatement = prepareSelectQueryStatement(searchAttribute);
+        List<Subscription> results = subscriptionsDao.searchSubscriptions(selectStatement);
 
         results = sortSubscription(results, searchAttribute);
 
-        return DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit());
+        List<Subscription> paginatedResults = DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit());
 
-        // Add submodule entitlement as readonly configuration
-        //return addSubmoduleEntitlementConfiguration(subscriptionList, inttraCompanyId, module);
+        // Add submodule entitlement as readonly configuration only if search by company id
+        return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(paginatedResults, searchAttribute.getModule()) : paginatedResults;
     }
 
 
@@ -265,7 +277,7 @@ public class SubscriptionsService {
      * @param searchAttribute
      * @return List of Subscription
      * */
-    private String getSearchQuery(SubscriptionSearchAttributes searchAttribute) {
+    private String prepareSelectQueryStatement(SubscriptionSearchAttributes searchAttribute) {
 
         String searchStatement = "Select * from " + subscriptionsDao.getOverriddenTableName() + ".";
 
@@ -350,23 +362,22 @@ public class SubscriptionsService {
      * To Add submodule entitlement as readonly configuration.
      *
      * @param subscriptionList
-     * @param inttraCompanyId
      * @param module
      * @return List of Subscription
      * */
-    private List<Subscription> addSubmoduleEntitlementConfiguration(List<Subscription> subscriptionList, Integer inttraCompanyId, ModuleType module) {
-        Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(inttraCompanyId);
-        if(networkParticipant.isPresent()) {
-            List<ModuleType> modules = (module == null) ? ModuleType.getAllModuleType() : new ArrayList<>(Collections.singleton(module));
-            modules.forEach(moduleType -> {
-                Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
-                subscriptionList.forEach(subscription -> {
+    private List<Subscription> addSubmoduleEntitlementConfiguration(List<Subscription> subscriptionList, ModuleType module) {
+        subscriptionList.forEach(subscription -> {
+            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(subscription.getInttraCompanyId());
+            if(networkParticipant.isPresent()) {
+                List<ModuleType> modules = (module == null) ? ModuleType.getAllModuleType() : new ArrayList<>(Collections.singleton(module));
+                modules.forEach(moduleType -> {
+                    Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
                     if (subscription.getModuleType().equals(moduleType)) {
                         subscription.setReadOnlyConfigurations(subModuleEntitlements);
                     }
                 });
-            });
-        }
+            }
+        });
         return subscriptionList;
     }
 }
