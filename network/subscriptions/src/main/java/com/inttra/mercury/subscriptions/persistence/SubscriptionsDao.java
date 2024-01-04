@@ -6,7 +6,6 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.inject.Inject;
 import com.inttra.mercury.config.ParameterStoreLookup;
-import com.inttra.mercury.database.DatabaseUtils;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
@@ -14,10 +13,8 @@ import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -69,28 +66,6 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     return null;
                 })
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * This is a sample implementation
-     * @param moduleType
-     * @param limit
-     * @param offSet
-     * @return
-     */
-    public List<Subscription> searchSubscriptions(ModuleType moduleType, int limit, int offSet, String fieldName, String sortOrder) {
-        String selectStatement = "Select * from " + this.getOverriddenTableName() + "." + SUBSCRIPTION_MODULE_INDEX + " where moduleType = '" + moduleType.name() + "'";
-        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
-        List<Subscription> results = findAll(subscriptionListFromGSI.stream()
-                .filter(Objects::nonNull).distinct().collect(Collectors.toList()));
-
-        // Evaluate field name and build the comparator (assuming name here)
-        Comparator<Subscription> subscriptionComparator = Comparator.comparing(x -> x.getName());
-        if("desc".equalsIgnoreCase(sortOrder)) {
-            subscriptionComparator =  subscriptionComparator.reversed();
-        }
-
-        return DatabaseUtils.paginate(results.stream().sorted(subscriptionComparator).collect(Collectors.toList()), offSet, limit);
     }
 
     public String getOverriddenTableName() {

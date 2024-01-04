@@ -7,8 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -28,5 +26,6 @@ public class SubscriptionSearchAttributes {
     private String sortField;
     private String sortOrder;
 
+    // used for all related companyIds
     private String inttraCompanyIds;
 }

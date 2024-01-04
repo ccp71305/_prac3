@@ -369,7 +369,7 @@ public class SubscriptionsService {
         subscriptionList.forEach(subscription -> {
             Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(subscription.getInttraCompanyId());
             if(networkParticipant.isPresent()) {
-                List<ModuleType> modules = (module == null) ? ModuleType.getAllModuleType() : new ArrayList<>(Collections.singleton(module));
+                List<ModuleType> modules = (module == null) ? ModuleType.getModulesWithSubscriptions() : new ArrayList<>(Collections.singleton(module));
                 modules.forEach(moduleType -> {
                     Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
                     if (subscription.getModuleType().equals(moduleType)) {
