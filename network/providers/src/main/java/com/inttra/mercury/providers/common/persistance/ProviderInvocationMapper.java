@@ -114,15 +114,13 @@ public interface ProviderInvocationMapper {
             " FROM Network.ProviderInvocation pi2 where pi2.providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
             " and pi2.providerNetworkParticipantId = #{providerNetworkParticipantId} " +
             " and pi2.requestorNetworkParticipantId in ( " +
-                "SELECT DISTINCT nv1.Id as relatedNetworkParticipantId FROM ( " +
-                    "SELECT COMPANY_ID, PREDECESSOR_COMPANY_ID FROM Network.COMPANY_PREDECESSOR WHERE COMPANY_ID = @pv2 " +
-                    " UNION " +
-                    "SELECT COMPANY_ID, PREDECESSOR_COMPANY_ID FROM " +
-                        " (SELECT COMPANY_ID, PREDECESSOR_COMPANY_ID FROM Network.COMPANY_PREDECESSOR ORDER BY COMPANY_ID, PREDECESSOR_COMPANY_ID) main, " +
-                        " (SELECT @pv2 := (SELECT COMPANY_ID FROM Network.COMPANY_PREDECESSOR WHERE PREDECESSOR_COMPANY_ID = #{requestorNetworkParticipantId} ORDER BY COMPANY_LEVEL DESC LIMIT 1)) mainParent " +
-                        "    WHERE FIND_IN_SET(COMPANY_ID, @pv2) > 0 " +
-                        "    AND @pv2 := concat(@pv2,',', PREDECESSOR_COMPANY_ID)) allrelatedCompanies " +
-                        "    INNER JOIN Network.NetworkParticipant nv1 on allrelatedCompanies.PREDECESSOR_COMPANY_ID = nv1.inttraCompanyId" +
+                " SELECT Network.udf_getNetworkParticipantRootParent(#{requestorNetworkParticipantId}) AS parentNetworkParticipantId " +
+                " UNION DISTINCT" +
+                " SELECT childNetworkParticipantId FROM  " +
+                "   (SELECT parentNetworkParticipantId, childNetworkParticipantId FROM Network.V_NetworkParticipant_Hierarchy ORDER BY parentNetworkParticipantId, childNetworkParticipantId) main, " +
+                "   (SELECT @pv2 := Network.udf_getNetworkParticipantRootParent(#{requestorNetworkParticipantId})) mainParent " +
+                "   WHERE FIND_IN_SET(parentNetworkParticipantId, @pv2) > 0 " +
+                "   AND @pv2 := concat(@pv2,',', childNetworkParticipantId) " +
             "   ) AND pi2.status = #{status} ORDER BY pi2.createdDate ASC LIMIT 1")
     @ResultMap("ProviderInvocationResult")
     ProviderInvocation getFirstProviderInvocationForOrganization(@Param("providerType") ProviderType providerType,
