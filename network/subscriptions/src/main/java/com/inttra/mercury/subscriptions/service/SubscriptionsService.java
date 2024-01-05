@@ -243,10 +243,7 @@ public class SubscriptionsService {
         * */
         boolean isSubmoduleRequired = false;
         if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
-            searchAttribute.setInttraCompanyIds(networkParticipantService.getChildrenNetworkParticipantIds(searchAttribute.getInttraCompanyId())
-                    .stream()
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(",")));
+            searchAttribute.setInttraCompanyIds(networkParticipantService.getChildrenNetworkParticipantIds(searchAttribute.getInttraCompanyId()));
             isSubmoduleRequired = true;
         } else if (searchAttribute.getGlobalId() != null) {
             NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
@@ -255,108 +252,15 @@ public class SubscriptionsService {
             searchAttribute.setInttraCompanyIds(networkParticipantService.searchNetworkParticipant(search)
                                                 .stream()
                                                 .map(NetworkParticipant::getInttraCompanyId)
-                                                .map(String::valueOf)
-                                                .collect(Collectors.joining(",")));
+                                                .collect(Collectors.toList()));
             isSubmoduleRequired = true;
         }
-        String selectStatement = prepareSelectQueryStatement(searchAttribute);
-        List<Subscription> results = subscriptionsDao.searchSubscriptions(selectStatement);
-
-        results = sortSubscription(results, searchAttribute);
-
-        List<Subscription> paginatedResults = DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit());
+        List<Subscription> results = subscriptionsDao.searchSubscriptions(searchAttribute);
 
         // Add submodule entitlement as readonly configuration only if search by company id
-        return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(paginatedResults, searchAttribute.getModule()) : paginatedResults;
+        return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
     }
 
-
-    /**
-     * To prepare select query based on subscription search criteria.
-     *
-     * @param searchAttribute
-     * @return List of Subscription
-     * */
-    private String prepareSelectQueryStatement(SubscriptionSearchAttributes searchAttribute) {
-
-        String searchStatement = "Select * from " + subscriptionsDao.getOverriddenTableName() + ".";
-
-        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getInttraCompanyId() > 0) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
-                    + " where inttraCompanyId in [ " + searchAttribute.getInttraCompanyId();
-            if (searchAttribute.getIsChildIncluded() && !Strings.isNullOrEmpty(searchAttribute.getInttraCompanyIds())) {
-                searchStatement = searchStatement + ", " + searchAttribute.getInttraCompanyIds();
-            }
-            searchStatement = searchStatement + " ]";
-
-        } else if (searchAttribute.getGlobalId() != null && searchAttribute.getGlobalId() > 0) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
-                    + " where inttraCompanyId in [ " + searchAttribute.getGlobalId();
-            if (!Strings.isNullOrEmpty(searchAttribute.getInttraCompanyIds())) {
-                searchStatement = searchStatement + ", " + searchAttribute.getInttraCompanyIds();
-            }
-            searchStatement = searchStatement + " ]";
-
-        } else if (!Strings.isNullOrEmpty(searchAttribute.getEdiId())) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_EDI_ID_INDEX;
-            searchStatement = searchStatement + " where ediId = " + searchAttribute.getEdiId();
-        } else if (!Strings.isNullOrEmpty(searchAttribute.getFtpId())) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_FTP_ID_INDEX;
-            searchStatement = searchStatement + " where ftpId = " + searchAttribute.getFtpId();
-        }
-
-        if (searchAttribute.getModule() != null && !Strings.isNullOrEmpty(searchAttribute.getModule().name())) {
-            searchStatement = searchStatement + " and moduleType = '" + searchAttribute.getModule().name() + "'";
-        }
-
-        System.out.println("searchStatement  " + searchStatement);
-        return searchStatement;
-    }
-
-
-    /**
-     * To sort subscription list based on sort field. Default sort field is subscription name.
-     *
-     * @param subscriptions
-     * @param searchAttribute
-     * @return List of Subscription
-     * */
-    private List<Subscription> sortSubscription(List<Subscription> subscriptions, SubscriptionSearchAttributes searchAttribute) {
-        if (Strings.isNullOrEmpty(searchAttribute.getSortField())) {
-            searchAttribute.setSortField(SUBSCRIPTION_SORT_BY_NAME);
-        }
-
-        Comparator<Subscription> subscriptionComparator = null;
-
-        switch(searchAttribute.getSortField()) {
-            case SUBSCRIPTION_SORT_BY_COMPANY_ID:
-                subscriptionComparator = Comparator.comparingInt(Subscription::getInttraCompanyId);
-                break;
-
-            case SUBSCRIPTION_SORT_BY_EDI_ID:
-                subscriptionComparator = Comparator.comparing(Subscription::getEdiId, String.CASE_INSENSITIVE_ORDER);
-                break;
-
-            case SUBSCRIPTION_SORT_BY_FTP_ID:
-                subscriptionComparator = Comparator.comparing(Subscription::getName, String.CASE_INSENSITIVE_ORDER);
-                break;
-
-            case SUBSCRIPTION_SORT_BY_MODULETYPE:
-                subscriptionComparator = Comparator.comparing(Subscription::getName, String.CASE_INSENSITIVE_ORDER);
-                break;
-
-            default:
-                subscriptionComparator = Comparator.comparing(Subscription::getName, String.CASE_INSENSITIVE_ORDER);
-                subscriptions = subscriptions.stream().filter(item -> !Strings.isNullOrEmpty(item.getName())).collect(Collectors.toList());
-                break;
-        }
-
-        if(!Strings.isNullOrEmpty(searchAttribute.getSortOrder()) && "desc".equalsIgnoreCase(searchAttribute.getSortOrder())) {
-            subscriptionComparator =  subscriptionComparator.reversed();
-        }
-
-        return subscriptions.stream().sorted(subscriptionComparator).collect(Collectors.toList());
-    }
 
     /**
      * To Add submodule entitlement as readonly configuration.
