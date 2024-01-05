@@ -114,14 +114,13 @@ public interface ProviderInvocationMapper {
             " FROM Network.ProviderInvocation pi2 where pi2.providerType = #{providerType, typeHandler=org.apache.ibatis.type.EnumTypeHandler} " +
             " and pi2.providerNetworkParticipantId = #{providerNetworkParticipantId} " +
             " and pi2.requestorNetworkParticipantId in ( " +
-            "   SELECT childNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE parentNetworkParticipantId = #{requestorNetworkParticipantId} " +  // add all children for the param (assuming param is parent)
-            "       UNION ALL " +
-            "   SELECT childNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE parentNetworkParticipantId = " +  // find the parent and then fetch all the childrens assuming param is child
-            "   (SELECT parentNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE childNetworkParticipantId = #{requestorNetworkParticipantId}) " +
-            "       UNION ALL " +
-            "   SELECT #{requestorNetworkParticipantId} AS networkParticipantId " + // add param assuming param is parent
-            "       UNION ALL " +
-            "   SELECT parentNetworkParticipantId as networkParticipantId FROM Network.V_NetworkParticipant_Hierarchy WHERE childNetworkParticipantId = #{requestorNetworkParticipantId} " + // add parent fetched assuming param is child
+                " SELECT Network.udf_getNetworkParticipantRootParent(#{requestorNetworkParticipantId}) AS parentNetworkParticipantId " +
+                " UNION DISTINCT" +
+                " SELECT childNetworkParticipantId FROM  " +
+                "   (SELECT parentNetworkParticipantId, childNetworkParticipantId FROM Network.V_NetworkParticipant_Hierarchy ORDER BY parentNetworkParticipantId, childNetworkParticipantId) main, " +
+                "   (SELECT @pv2 := Network.udf_getNetworkParticipantRootParent(#{requestorNetworkParticipantId})) mainParent " +
+                "   WHERE FIND_IN_SET(parentNetworkParticipantId, @pv2) > 0 " +
+                "   AND @pv2 := concat(@pv2,',', childNetworkParticipantId) " +
             "   ) AND pi2.status = #{status} ORDER BY pi2.createdDate ASC LIMIT 1")
     @ResultMap("ProviderInvocationResult")
     ProviderInvocation getFirstProviderInvocationForOrganization(@Param("providerType") ProviderType providerType,
