@@ -116,6 +116,59 @@ public class InttraValidationsTest {
         Assert.assertEquals(validationErrors.get(0).getCode(), "UNAUTHORIZED_TRANSACTION");
     }
 
+    @Test
+    public void testNonConditionLoc() {
+        BookingRequestContract contract = new BookingRequestContract();
+        Map<PartyRole, TransactionParty> partyMap = new HashMap<>();
+        partyMap.put(PartyRole.Requestor, populateParty(PartyRole.Requestor, "US"));
+        Mockito.when(validationContext.getResolvedParties()).thenReturn(partyMap);
+        mockGetOptionalValidations(getConditions());
+        Set<LocationAdditionalInfo> locations = new HashSet<>();
+        LocationAdditionalInfo pod =
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).identifierValue("INDEL").countryIdentifierValue("AR").build();
+        LocationAdditionalInfo por =
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).identifierValue("ABCDE").countryIdentifierValue("IN").build();
+        locations.add(pod);
+        locations.add(por);
+        Mockito.when(validationContext.getTransactionLocationAddInfoList()).thenReturn(locations);
+
+        List<ValidationError> validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
+                validationContext);
+        Assert.assertNotNull(validationErrors);
+        Assert.assertEquals(validationErrors.size(), 0);
+
+    }
+
+    @Test
+    public void testAllConditionLoc() {
+        BookingRequestContract contract = new BookingRequestContract();
+        Map<PartyRole, TransactionParty> partyMap = new HashMap<>();
+        partyMap.put(PartyRole.Requestor, populateParty(PartyRole.Requestor, "RU"));
+        Mockito.when(validationContext.getResolvedParties()).thenReturn(partyMap);
+        mockGetOptionalValidations(getConditionsWithAllowedPLOR());
+        Set<LocationAdditionalInfo> locations = new HashSet<>();
+        LocationAdditionalInfo pod =
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).identifierValue("INDEL").countryIdentifierValue("RU").build();
+        LocationAdditionalInfo por =
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).identifierValue("ABCDE").countryIdentifierValue("BY").build();
+        locations.add(pod);
+        locations.add(por);
+        Mockito.when(validationContext.getTransactionLocationAddInfoList()).thenReturn(locations);
+
+        List<ValidationError> validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
+                validationContext);
+        Assert.assertNotNull(validationErrors);
+        Assert.assertEquals(validationErrors.size(), 1);
+        Assert.assertEquals(validationErrors.get(0).getCode(), "UNAUTHORIZED_TRANSACTION");
+
+        pod.setIdentifierValue("RUODI");
+       validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
+                validationContext);
+        Assert.assertNotNull(validationErrors);
+        Assert.assertEquals(validationErrors.size(), 0);
+
+    }
+
 
     @Test
     public void testWithAllowedUNLOC() {
@@ -225,6 +278,9 @@ public class InttraValidationsTest {
         unlocValues.add("RUREN");
         Condition plorUNLOCCondtion = Condition.builder().values(unlocValues).targetType(TargetType.PLACE_OF_RECEIPT).valueType(ValueType.UNLOC).build();
         conditions.add(plorUNLOCCondtion);
+
+        Condition plodUNLOCCondtion = Condition.builder().values(unlocValues).targetType(TargetType.PLACE_OF_DELIVERY).valueType(ValueType.UNLOC).build();
+        conditions.add(plodUNLOCCondtion);
 
         return conditions;
     }
