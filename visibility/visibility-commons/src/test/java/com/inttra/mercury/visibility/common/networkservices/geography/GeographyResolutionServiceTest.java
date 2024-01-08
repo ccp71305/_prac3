@@ -40,6 +40,7 @@ public class GeographyResolutionServiceTest {
     public void aliasToGeographyFound() {
         Alias alias = new Alias();
         alias.setRefId(2);
+        alias.setActive(true);
 
         Geography geography = new Geography();
         new Expectations() {{
@@ -89,5 +90,24 @@ public class GeographyResolutionServiceTest {
         }};
         Optional<Alias> result = geographyResolutionService.getAliasByUnlocCodeAndOwner("unloc", 1);
         assertEquals(alias, result.get());
+    }
+
+    @Test
+    public void testGetGeographyByAliasAndOwner(){
+        final Alias alias = Alias.builder().refId(1).alias("Alias").active(true).build();
+        Geography geography = Geography.builder().locationId(1).build();
+        new Expectations() {{
+            geographyAliasService.getByAliasAndOwnerId(anyString, anyInt);
+            result = Optional.of(alias);
+            geographyService.getById(anyInt);
+            result = Optional.of(geography);
+        }};
+
+        Optional<Geography> result = geographyResolutionService.getGeographyByAliasAndOwner("Alias",1);
+        assertTrue(result.isPresent());
+
+        alias.setActive(false);
+        result = geographyResolutionService.getGeographyByAliasAndOwner("Alias",1);
+        assertTrue(result.isEmpty());
     }
 }
