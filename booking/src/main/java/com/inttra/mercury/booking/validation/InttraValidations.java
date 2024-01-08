@@ -49,9 +49,11 @@ public class InttraValidations {
                 Optional<OptionalValidation> rule =
                         rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
                 if (rule.isPresent() && null != rule.get().getConditions() && !rule.get().getConditions().isEmpty()) {
-                    if (isBookerOrRequesterLocationSanctioned(context, rule)
-                            || isDisallowedLoc(context,rule, TargetType.PLACE_OF_RECEIPT)
-                            || isDisallowedLoc(context,rule, TargetType.PLACE_OF_DELIVERY)) {
+                    if (!(isAllowedUNLOC(context,rule,TargetType.PLACE_OF_DELIVERY)
+                            || isAllowedUNLOC(context,rule,TargetType.PLACE_OF_RECEIPT))
+                            && ( isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_RECEIPT)
+                            || isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_DELIVERY)
+                             || isBookerOrRequesterLocationSanctioned(context, rule))) {
                         return Collections.singletonList(ValidationError.builder(messages,
                                 ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
                     }
@@ -87,31 +89,19 @@ public class InttraValidations {
         return false;
     }
 
-    private boolean isDisallowedLoc(ValidationContext context, Optional<OptionalValidation> rule,TargetType targetType) {
+    private boolean isDisallowedCountryCode(ValidationContext context, Optional<OptionalValidation> rule,TargetType targetType) {
         Set<String> sanctionedCountryCode = rule.get().getConditions().stream()
                 .filter(condition -> targetType ==
                         condition.getTargetType() && ValueType.COUNTRY_CODE == condition.getValueType())
                 .flatMap(condition -> condition.getValues().stream())
                 .collect(Collectors.toSet());
 
-        Set<String> sanctionedUNLOC = rule.get().getConditions().stream()
-                .filter(condition -> targetType ==
-                        condition.getTargetType() && ValueType.UNLOC == condition.getValueType())
-                .flatMap(condition -> condition.getValues().stream())
-                .collect(Collectors.toSet());
-
         LocationType locType = LocationType.PlaceOfReceipt;
-         if (targetType == TargetType.PLACE_OF_DELIVERY){
-          locType = LocationType.PlaceOfDelivery;
+        if (targetType == TargetType.PLACE_OF_DELIVERY){
+            locType = LocationType.PlaceOfDelivery;
         }
 
-        if (!sanctionedUNLOC.isEmpty()) {
-            String locUnloc = getLocUNLOC(context,locType);
-            if (sanctionedUNLOC.stream().
-                    anyMatch(locUnloc::equalsIgnoreCase)) {
-                return false; //allow booking from these countries
-            }
-        }else if (!sanctionedCountryCode.isEmpty()) {
+       if (!sanctionedCountryCode.isEmpty()) {
             String locCountryCode = getLocCountryCode(context,locType);
             if (sanctionedCountryCode.stream().
                     anyMatch(locCountryCode::equalsIgnoreCase)) {
@@ -120,6 +110,29 @@ public class InttraValidations {
         }
 
 
+        return false;
+    }
+
+    private boolean isAllowedUNLOC(ValidationContext context, Optional<OptionalValidation> rule,TargetType targetType) {
+        Set<String> sanctionedUNLOC = rule.get().getConditions().stream()
+                .filter(condition -> targetType ==
+                        condition.getTargetType() && ValueType.UNLOC == condition.getValueType())
+                .flatMap(condition -> condition.getValues().stream())
+                .collect(Collectors.toSet());
+
+        LocationType locType = LocationType.PlaceOfReceipt;
+        if (targetType == TargetType.PLACE_OF_DELIVERY) {
+            locType = LocationType.PlaceOfDelivery;
+        }
+
+        if (!sanctionedUNLOC.isEmpty()) {
+            String locUnloc = getLocUNLOC(context, locType);
+            if (sanctionedUNLOC.stream().
+                    anyMatch(locUnloc::equalsIgnoreCase)) {
+                return true; //allow booking from these countries
+            }
+
+        }
         return false;
     }
 
