@@ -1,3 +1,7 @@
+-- ION-6035
+-- Adding the IntegrationProfileFormatAttrType
+-- deleting the existing two attributes.
+
 DELETE FROM Network.IntegrationProfileFormatAttrType
 WHERE code='replaceCharacterFrom';
 
