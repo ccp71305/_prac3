@@ -229,7 +229,7 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.HNAMECC315.getStringFormat()
                 , GISFileSegmentFormat.HNAMECC315.name()
                 , "CA"
-                , containerEventInbound.getContainerEventSubmission().getCarrierScac()
+                , getScacCode(containerEventOutbound, containerEventInbound)
                 , "160"
                 , "87"
                 , "EMPTY"
@@ -689,10 +689,8 @@ public class GISTransaction {
         );
     }
 
-    /* May be re-used in the future, as of now method is depreated */
-    @Deprecated
     private String getScacCode(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
-        Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        Optional<NetworkParticipant> customer = participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
             Alias participantAlias = participantService.getAliasForParticipant(customer.get().getId(), containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getId());
             if (participantAlias != null) {
@@ -703,7 +701,7 @@ public class GISTransaction {
     }
 
     private Optional<String> getLocationAlias(ContainerEventOutbound containerEventOutbound, String unloc) {
-        Optional<NetworkParticipant> customer = participantService.getByInntraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        Optional<NetworkParticipant> customer = participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
             Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyResolutionService.getAliasByUnlocCodeAndOwner(unloc, customer.get().getId());
             if (geoAlias.isPresent()) {
