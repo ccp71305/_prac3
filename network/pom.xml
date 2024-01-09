@@ -94,5 +94,6 @@
         <module>user</module>
         <module>user-service</module>
         <module>xlog</module>
+        <module>audit-trail</module>
     </modules>
 </project>
