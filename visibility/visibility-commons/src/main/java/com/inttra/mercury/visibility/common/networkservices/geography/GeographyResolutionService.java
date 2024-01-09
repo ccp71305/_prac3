@@ -27,7 +27,11 @@ public class GeographyResolutionService {
     public Optional<Geography> getGeographyByAliasAndOwner(String alias, Integer ownerId) {
         try {
             Optional<Alias> geoAlias = geographyAliasService.getByAliasAndOwnerId(alias, ownerId);
-            return geoAlias.isEmpty() ? Optional.empty() : geographyService.getById(geoAlias.get().getRefId());
+            if (geoAlias.isPresent() && geoAlias.get().isActive()) {
+                return geographyService.getById(geoAlias.get().getRefId());
+            } else {
+                return Optional.empty();
+            }
         } catch (WebApplicationException wae) {
             log.warn("Geography API Error: {}", wae.getMessage(), wae);
             return Optional.empty();
