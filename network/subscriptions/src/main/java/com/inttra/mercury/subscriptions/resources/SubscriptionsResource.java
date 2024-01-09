@@ -5,10 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
-import com.inttra.mercury.subscriptions.model.ModuleType;
-import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
+import com.inttra.mercury.subscriptions.model.*;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
@@ -169,16 +166,16 @@ public class SubscriptionsResource {
     @GET
     @Timed
     @Path("/search")
-    public List<Subscription> searchSubscriptions(@QueryParam("moduleType") ModuleType module,
-                                               @QueryParam("inttraCompanyId") Integer inttraCompanyId,
-                                               @QueryParam("isChildIncluded") boolean isChildIncluded,
-                                               @QueryParam("globalId") Integer globalId,
-                                               @QueryParam("ftpId") String ftpId,
-                                               @QueryParam("ediId") String ediId,
-                                               @DefaultValue("10") @QueryParam("limit") int limit,
-                                               @DefaultValue("0") @QueryParam("offset") int offset,
-                                               @QueryParam("sortField") String sortField,
-                                               @QueryParam("sortOrder") String sortOrder) {
+    public Subscriptions searchSubscriptions(@QueryParam("moduleType") ModuleType module,
+                                             @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                             @QueryParam("isChildIncluded") boolean isChildIncluded,
+                                             @QueryParam("globalId") Integer globalId,
+                                             @QueryParam("ftpId") String ftpId,
+                                             @QueryParam("ediId") String ediId,
+                                             @DefaultValue("10") @QueryParam("limit") int limit,
+                                             @DefaultValue("0") @QueryParam("offset") int offset,
+                                             @QueryParam("sortField") String sortField,
+                                             @QueryParam("sortOrder") String sortOrder) {
 
 
         if ( !(null != inttraCompanyId && inttraCompanyId > 0)

@@ -3,7 +3,6 @@ package com.inttra.mercury.subscriptions.service;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.database.DatabaseUtils;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
@@ -17,6 +16,7 @@ import com.inttra.mercury.subscriptions.model.Customization;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
@@ -24,14 +24,11 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static com.inttra.mercury.subscriptions.model.Subscription.*;
 
 public class SubscriptionsService {
 
@@ -68,9 +65,7 @@ public class SubscriptionsService {
 
             // Add submodule entitlement as readonly configuration
             Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
-            subscriptionList.forEach(subscription -> {
-                subscription.setReadOnlyConfigurations(subModuleEntitlements);
-            });
+            subscriptionList.forEach(subscription -> subscription.setReadOnlyConfigurations(subModuleEntitlements));
         }
         return subscriptionList;
     }
@@ -231,7 +226,7 @@ public class SubscriptionsService {
      * @param searchAttribute
      * @return List of Subscription
      * */
-    public List<Subscription> searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
+    public Subscriptions searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
         /*
         * 1. get inttra company ids for child companies or ids of companies belong to global Id.
         * 2. set isSubmoduleRequired flag true if inttraCompanyId or globalId param present.
@@ -255,7 +250,7 @@ public class SubscriptionsService {
                                                 .collect(Collectors.toList()));
             isSubmoduleRequired = true;
         }
-        List<Subscription> results = subscriptionsDao.searchSubscriptions(searchAttribute);
+        Subscriptions results = subscriptionsDao.searchSubscriptions(searchAttribute);
 
         // Add submodule entitlement as readonly configuration only if search by company id
         return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
@@ -265,12 +260,12 @@ public class SubscriptionsService {
     /**
      * To Add submodule entitlement as readonly configuration.
      *
-     * @param subscriptionList
+     * @param Subscriptions
      * @param module
      * @return List of Subscription
      * */
-    private List<Subscription> addSubmoduleEntitlementConfiguration(List<Subscription> subscriptionList, ModuleType module) {
-        subscriptionList.forEach(subscription -> {
+    private Subscriptions addSubmoduleEntitlementConfiguration(Subscriptions Subscriptions, ModuleType module) {
+        Subscriptions.getResults().forEach(subscription -> {
             Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(subscription.getInttraCompanyId());
             if(networkParticipant.isPresent()) {
                 List<ModuleType> modules = (module == null) ? ModuleType.getModulesWithSubscriptions() : new ArrayList<>(Collections.singleton(module));
@@ -282,6 +277,6 @@ public class SubscriptionsService {
                 });
             }
         });
-        return subscriptionList;
+        return Subscriptions;
     }
 }

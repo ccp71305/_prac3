@@ -16,6 +16,7 @@ import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Comparator;
@@ -24,8 +25,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.subscriptions.model.Subscription.*;
 import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_INDEX;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_COMPANY_ID_INDEX;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_SORT_BY_COMPANY_ID;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_SORT_BY_EDI_ID;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_SORT_BY_NAME;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_SORT_BY_FTP_ID;
+import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_SORT_BY_MODULETYPE;
 
 @Slf4j
 public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
@@ -72,14 +80,31 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 .collect(Collectors.toList());
     }
 
+    /**
+     * To get list of Subscription based on search criteria.
+     *
+     * @param searchAttribute
+     * @return List of Subscription
+     * */
+    public Subscriptions searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
+        Subscriptions subscriptions = Subscriptions.builder()
+                                                    .offSet(searchAttribute.getOffset())
+                                                    .batchSize(searchAttribute.getLimit())
+                                                    .build();
 
-    public List<Subscription> searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
         String selectStatement = prepareSelectQueryStatement(searchAttribute);
         List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
-        List<Subscription> results = findAll(subscriptionListFromGSI.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList()));
-        results = sortSubscription(results, searchAttribute);
 
-        return DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit());
+        List<Subscription> results = findAll(subscriptionListFromGSI.stream()
+                                                .filter(Objects::nonNull)
+                                                .distinct()
+                                                .collect(Collectors.toList()));
+        results = sortSubscription(results, searchAttribute);
+        subscriptions.setTotal(results.size());
+
+        subscriptions.setResults(DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit()));
+
+        return subscriptions;
     }
 
     /**
@@ -138,7 +163,8 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
      * @param searchAttribute
      * @return List of Subscription
      * */
-    private List<Subscription> sortSubscription(List<Subscription> subscriptions, SubscriptionSearchAttributes searchAttribute) {
+    private List<Subscription> sortSubscription(List<Subscription> subscriptions,
+                                                SubscriptionSearchAttributes searchAttribute) {
         if (Strings.isNullOrEmpty(searchAttribute.getSortField())) {
             searchAttribute.setSortField(SUBSCRIPTION_SORT_BY_NAME);
         }
