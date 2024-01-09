@@ -11,7 +11,10 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.outbound.TestUtil;
+import mockit.Expectations;
 import mockit.Mocked;
 import org.apache.commons.lang3.StringUtils;
 import org.assertj.core.api.Assertions;
@@ -20,6 +23,7 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationGeography;
@@ -369,5 +373,28 @@ public class GISTransactionTest {
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(1);
+    }
+
+    @Test
+    public void testCarrierAlias() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        new Expectations() {{
+            participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+            result = Optional.ofNullable(NetworkParticipant.builder().id(123).build());
+            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
+            result = Alias.builder().alias("ABCD Alias").build();
+        }};
+
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+
+        new Expectations() {{
+            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
+            result = null;
+        }};
+
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
     }
 }

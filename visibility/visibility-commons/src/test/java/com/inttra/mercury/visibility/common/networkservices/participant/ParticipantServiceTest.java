@@ -295,13 +295,13 @@ public class ParticipantServiceTest {
 
     @Test
     public void stringValueForInttraCompanyId() {
-        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId("A");
+        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId("A");
         assertTrue(result.isEmpty());
     }
 
     @Test
     public void invalidIntegerValueForInttraCompanyId() {
-        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId("8383838383838383");
+        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId("8383838383838383");
         assertTrue(result.isEmpty());
     }
 
@@ -312,7 +312,7 @@ public class ParticipantServiceTest {
             networkParticipantService.getByInttraCompanyId(companyId);
             result = new NetworkServicesException("mocked error");
         }};
-        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId(companyId);
+        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
     }
 
     @Test(expected = ProcessingException.class)
@@ -322,7 +322,7 @@ public class ParticipantServiceTest {
             networkParticipantService.getByInttraCompanyId(companyId);
             result = new ProcessingException("mocked error");
         }};
-        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId(companyId);
+        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
     }
 
     @Test
@@ -332,7 +332,7 @@ public class ParticipantServiceTest {
             networkParticipantService.getByInttraCompanyId(companyId);
             result = new WebApplicationException("mocked error");
         }};
-        Optional<NetworkParticipant> result = participantService.getByInntraCompanyId(companyId);
+        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
         assertTrue(result.isEmpty());
     }
 }
