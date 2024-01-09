@@ -142,10 +142,10 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
         } else if (!Strings.isNullOrEmpty(searchAttribute.getEdiId())) {
             searchStatement = searchStatement + SUBSCRIPTION_MODULE_EDI_ID_INDEX;
-            searchStatement = searchStatement + " where ediId = " + searchAttribute.getEdiId();
+            searchStatement = searchStatement + " where ediId = '" + searchAttribute.getEdiId() + "'";
         } else if (!Strings.isNullOrEmpty(searchAttribute.getFtpId())) {
             searchStatement = searchStatement + SUBSCRIPTION_MODULE_FTP_ID_INDEX;
-            searchStatement = searchStatement + " where ftpId = " + searchAttribute.getFtpId();
+            searchStatement = searchStatement + " where ftpId = '" + searchAttribute.getFtpId() + "'";
         }
 
         if (searchAttribute.getModule() != null && !Strings.isNullOrEmpty(searchAttribute.getModule().name())) {
