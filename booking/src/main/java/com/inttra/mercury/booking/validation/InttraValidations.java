@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
+import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -10,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
@@ -47,8 +50,11 @@ public class InttraValidations {
                 Optional<OptionalValidation> rule =
                         rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
                 if (rule.isPresent() && null != rule.get().getConditions() && !rule.get().getConditions().isEmpty()) {
-                    if (isBookerOrRequesterLocationSanctioned(context, rule) || isPlaceOfReceiptSanctioned(context,
-                            rule) || isPlaceOfDeliverySanctioned(context, rule)) {
+                    if (!(isAllowedUNLOC(context,rule,TargetType.PLACE_OF_DELIVERY)
+                            || isAllowedUNLOC(context,rule,TargetType.PLACE_OF_RECEIPT))// this is a unloc thats not from a sanctioned country/allowed un loc code from a sanctioned country
+                            && (isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_RECEIPT)
+                            || isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_DELIVERY)
+                             || isBookerOrRequesterLocationSanctioned(context, rule))) {
                         return Collections.singletonList(ValidationError.builder(messages,
                                 ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
                     }
@@ -84,47 +90,54 @@ public class InttraValidations {
         return false;
     }
 
-    private boolean isPlaceOfReceiptSanctioned(ValidationContext context, Optional<OptionalValidation> rule) {
-        List<String> sanctionedPlaceOfReceipts = new ArrayList<>();
-        rule.get().getConditions().stream().filter(condition -> TargetType.PLACE_OF_RECEIPT ==
-                condition.getTargetType()).forEach(condition -> {
-            if (null != condition.getValues()) {
-                sanctionedPlaceOfReceipts.addAll(condition.getValues());
-            }
-        });
+    private boolean isDisallowedCountryCode(ValidationContext context, Optional<OptionalValidation> rule,TargetType targetType) {
+        Set<String> sanctionedCountryCode = rule.get().getConditions().stream()
+                .filter(condition -> targetType ==
+                        condition.getTargetType() && ValueType.COUNTRY_CODE == condition.getValueType())
+                .flatMap(condition -> condition.getValues().stream())
+                .collect(Collectors.toSet());
 
-        if (!sanctionedPlaceOfReceipts.isEmpty()) {
-            String plor = getBookingPlaceOfReceipt(context);
-            if (sanctionedPlaceOfReceipts.stream().anyMatch(plor::equalsIgnoreCase)) {
-                log.info("Booking Rejected Carrier Id:{} Carrier Name:{} Channel:{} Booker Id:{} Booker Name:{} " +
-                                "PLOR:{} Container Count:{}",
-                        context.getCarrier().getPartyId(), context.getCarrier().getPartyName(), context.getChannel(), context.getBooker().getPartyId(), context.getBooker().getPartyName(), plor);
+        LocationType locType = LocationType.PlaceOfReceipt;
+        if (targetType == TargetType.PLACE_OF_DELIVERY){
+            locType = LocationType.PlaceOfDelivery;
+        }
+
+       if (!sanctionedCountryCode.isEmpty()) {
+            String locCountryCode = getLocCountryCode(context,locType);
+            if (sanctionedCountryCode.stream().
+                    anyMatch(locCountryCode::equalsIgnoreCase)) {
                 return true;
             }
+        }
+
+
+        return false;
+    }
+
+    private boolean isAllowedUNLOC(ValidationContext context, Optional<OptionalValidation> rule,TargetType targetType) {
+        Set<String> sanctionedUNLOC = rule.get().getConditions().stream()
+                .filter(condition -> targetType ==
+                        condition.getTargetType() && ValueType.UNLOC == condition.getValueType())
+                .flatMap(condition -> condition.getValues().stream())
+                .collect(Collectors.toSet());
+
+        LocationType locType = LocationType.PlaceOfReceipt;
+        if (targetType == TargetType.PLACE_OF_DELIVERY) {
+            locType = LocationType.PlaceOfDelivery;
+        }
+
+        if (!sanctionedUNLOC.isEmpty()) {
+            String locUnloc = getLocUNLOC(context, locType);
+            if (sanctionedUNLOC.stream().
+                    anyMatch(locUnloc::equalsIgnoreCase)) {
+                return true; //allow booking from these countries
+            }
+
         }
         return false;
     }
 
-    private boolean isPlaceOfDeliverySanctioned(ValidationContext context, Optional<OptionalValidation> rule) {
-        String bookingPlaceOfDelivery = getBookingPlaceOfDelivery(context);
-        List<String> sanctionedPlaceOfDeliveries = new ArrayList<>();
-        rule.get().getConditions().stream().filter(condition -> TargetType.PLACE_OF_DELIVERY ==
-                condition.getTargetType()).forEach(condition -> {
-            if (null != condition.getValues()) {
-                sanctionedPlaceOfDeliveries.addAll(condition.getValues());
-            }
-        });
-        if (!sanctionedPlaceOfDeliveries.isEmpty()) {
-            String plod = bookingPlaceOfDelivery;
-            if (sanctionedPlaceOfDeliveries.stream().anyMatch(plod::equalsIgnoreCase)) {
-                log.info("Booking Rejected Carrier Id:{} Carrier Name:{} Channel:{} Booker Id:{} Booker Name:{} PLOD:{}",
-                        context.getCarrier().getPartyId(), context.getCarrier().getPartyName(), context.getChannel(),
-                        context.getBooker().getPartyId(), context.getBooker().getPartyName(), plod);
-                return true;
-            }
-        }
-        return false;
-    }
+
 
     private List<String> getBookerRequesterCountries(ValidationContext context) {
         List<TransactionParty> bookerOrRequester =
@@ -142,24 +155,26 @@ public class InttraValidations {
         return countriesToEvaluate;
     }
 
-    private String getBookingPlaceOfReceipt(ValidationContext context) {
-        String plorCode = "";
-        Optional<LocationAdditionalInfo> plor = context.getTransactionLocationAddInfoList().stream().filter(location ->
-                location.getLocationType() == LocationType.PlaceOfReceipt).findFirst();
-        if (plor.isPresent() && plor.get().getCountryIdentifierValue() != null) {
-            plorCode = plor.get().getCountryIdentifierValue();
+    private String getLocCountryCode(ValidationContext context,LocationType locationType) {
+        String locCode = "";
+        Optional<LocationAdditionalInfo> loc = context.getTransactionLocationAddInfoList().stream().filter(location ->
+                location.getLocationType() == locationType).findFirst();
+        if (loc.isPresent() && loc.get().getCountryIdentifierValue() != null) {
+            locCode = loc.get().getCountryIdentifierValue();
         }
-        return plorCode;
+        return locCode;
     }
 
-    private String getBookingPlaceOfDelivery(ValidationContext context) {
-
-        String plodCode = "";
-        Optional<LocationAdditionalInfo> plod = context.getTransactionLocationAddInfoList().stream().filter(location ->
-                location.getLocationType() == LocationType.PlaceOfDelivery).findFirst();
-        if (plod.isPresent() && plod.get().getCountryIdentifierValue() != null) {
-            plodCode = plod.get().getCountryIdentifierValue();
+    private String getLocUNLOC(ValidationContext context,LocationType locationType) {
+        String locCode = "";
+        Optional<LocationAdditionalInfo> loc = context.getTransactionLocationAddInfoList().stream().filter(location ->
+                location.getLocationType() == locationType).findFirst();
+        if (loc.isPresent() && loc.get().getGeography()!= null
+                && StringUtils.isNotBlank(loc.get().getGeography().getUnLocode())) {
+            locCode = loc.get().getGeography().getUnLocode();
         }
-        return plodCode;
+        return locCode;
     }
+
+
 }
