@@ -68,6 +68,7 @@ public class EquipmentValidations {
     private static final String ERROR_215235 = "215235";
     private static final String ERROR_200616 = "200616";
     private static final String ERROR_215184 = "215184";
+    private static final String ERROR_228008 = "228008";
 
     private ReferenceDataService referenceDataService;
     private ValidationHelper validationHelper;
@@ -212,6 +213,15 @@ public class EquipmentValidations {
                         .map(Equipment::getEquipmentSizeCode).map(EquipmentSizeCode::getSizeCodeValue)
                         .orElse("")).identifierValue(equipment.getIdentifierValue()).build());
             }
+        }
+        return errorList;
+    }
+
+    public List<ValidationError> checkForMaxContainerCount(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
+        List<ValidationError> errorList = new ArrayList<>();
+        int containerCount = confirmPendingMessage.calcEquipment().size();
+        if(containerCount > 999) {
+            errorList.add(ValidationError.builder(messages, ERROR_228008).build());
         }
         return errorList;
     }

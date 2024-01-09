@@ -34,11 +34,11 @@ public class ParticipantService {
     }
 
     private NetworkParticipant getInttraCompany() {
-        Optional<NetworkParticipant> optionalNetworkParticipant = getByInntraCompanyId(INTTRA_COMPANY_ID);
+        Optional<NetworkParticipant> optionalNetworkParticipant = getByInttraCompanyId(INTTRA_COMPANY_ID);
         return optionalNetworkParticipant.orElseThrow(() -> new IllegalArgumentException("Cannot find INTTRA Company"));
     }
 
-    public Optional<NetworkParticipant> getByInntraCompanyId(String inttraCompanyId) {
+    public Optional<NetworkParticipant> getByInttraCompanyId(String inttraCompanyId) {
         try {
             // check for integer value
             Integer.parseInt(inttraCompanyId);
@@ -92,7 +92,7 @@ public class ParticipantService {
     }
 
     public Optional<NetworkParticipant> resolveAliasByInttraCompanyId(String ownerInttraCompanyId, String aliasValue) {
-        Optional<NetworkParticipant> owner = getByInntraCompanyId(ownerInttraCompanyId);
+        Optional<NetworkParticipant> owner = getByInttraCompanyId(ownerInttraCompanyId);
         return owner.flatMap(networkParticipant -> resolveAliasByOwnerId(networkParticipant.getId(), aliasValue));
     }
 
@@ -124,7 +124,7 @@ public class ParticipantService {
 
     public NetworkParticipant resolveCustomerRecipient(int ownerId, String aliasValue) {
         return resolveAliasByOwnerId(ownerId, aliasValue)
-                .orElse(getByInntraCompanyId(aliasValue).orElse(null));
+                .orElse(getByInttraCompanyId(aliasValue).orElse(null));
     }
 
     @WithLocalCache(cacheName = "PREMIUM_VISIBILITY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)

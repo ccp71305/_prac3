@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static org.assertj.core.api.Assertions.*;
+
 public class EquipmentValidationsTest {
 
     private ConfirmPendingMessage confirmPendingMessage;
@@ -496,6 +498,33 @@ public class EquipmentValidationsTest {
         Assert.assertNotNull(validationContext.getValidationErrors());
         Assert.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getKey().equals(errorKey)));
         Assert.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getMessage().equals(errorText)));
+    }
+    
+    private List<Equipment> getEquipments(int number){
+        List<Equipment> equipmentList = new ArrayList<>();
+        Equipment equipment;
+        EquipmentSizeCode eqpSizeCode;
+        for(int i=0; i<number; i++){
+            equipment = new Equipment();
+            eqpSizeCode = new EquipmentSizeCode();
+            eqpSizeCode.setSizeCodeType(EquipmentSizeCodeType.ISO.toString());
+            eqpSizeCode.setSizeCodeValue("22B0");
+            equipment.setEquipmentSizeCode(eqpSizeCode);
+            equipment.setIdentifierValue("HLCU7645231");
+            equipment.setCount(1);
+            equipmentList.add(equipment);
+        }
+        return equipmentList;
+    }
+
+    @Test
+    public void testCheckMaxNumberOfContainers() {
+
+        confirmPendingMessage.setEquipments(getEquipments(1000));
+        rules.add(equipmentValidations::checkForMaxContainerCount);
+        new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
+        assertThat(validationContext.getValidationErrors()).isNotNull().hasSize(1);
+        assertThat(validationContext.getValidationErrors().get(0)).hasFieldOrPropertyWithValue("key", "228008");
     }
 
 }

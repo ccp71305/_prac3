@@ -112,6 +112,11 @@ public class NetworkParticipantResource {
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
                 }
+
+                if(!Strings.isNullOrEmpty(globalId)) {
+                    // validate globalId
+                    Integer.parseInt(globalId);
+                }
             }
             catch (Exception ex) {
                 throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
@@ -152,7 +157,9 @@ public class NetworkParticipantResource {
                                                      @QueryParam("city") String city,
                                                      @QueryParam("country") String country,
                                                      @QueryParam("batchSize") Integer batchSize,
-                                                     @QueryParam("offSet") Integer offSet) {
+                                                     @QueryParam("offSet") Integer offSet,
+                                                     @QueryParam("sortField") String sortField,
+                                                     @QueryParam("sortOrder") String sortOrder) {
         boolean emptyStringParams = Stream.of(globalId, name, inttraCompanyId, carrierId, scacCode, networkFunctionCode, city, country)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams && globalParentId == null) {
@@ -169,6 +176,11 @@ public class NetworkParticipantResource {
 
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                }
+
+                if(!Strings.isNullOrEmpty(globalId)) {
+                    // validate globalId
+                    Integer.parseInt(globalId);
                 }
 
                 batchSize = (batchSize == null || batchSize > NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE) ?
@@ -192,6 +204,8 @@ public class NetworkParticipantResource {
                     .country(country)
                     .batchSize(batchSize)
                     .offSet(offSet)
+                    .sortFieldNames(!Strings.isNullOrEmpty(sortField) ? Collections.singletonList(sortField) : null)
+                    .sortOrder(sortOrder)
                     .build();
             return networkParticipantService.searchNetworkParticipants((InttraPrincipal) context.getUserPrincipal(), networkParticipantSearchAttributes);
         }

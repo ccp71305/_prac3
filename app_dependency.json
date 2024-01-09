@@ -3,7 +3,6 @@
     "partner-integrator/pi-booking-processor", 
     "partner-integrator/pi-statusevents-out-processor",
     "cargo-screening/cs-booking",
-    "report/reportbridge",
     "watermill-publisher/watermill-booking"
   ], 
   "cargo-screening/cs-common": [
@@ -36,7 +35,6 @@
     "value-added-service", 
     "visibility/visibility-commons",
     "network/xlog",
-    "report/reportbridge",
     "libs/rps",
     "network/user-service",
     "libs/messaging-helper",
@@ -95,7 +93,6 @@
     "value-added-service",
     "visibility/visibility-commons",
     "cargo-screening/cs-booking",
-    "report/reportbridge",
     "registration"
   ], 
   "libs/email-sender": [

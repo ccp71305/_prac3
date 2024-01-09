@@ -23,7 +23,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
-            <version>1.R.Alpha-02</version>
+            <version>1.0</version>
             <exclusions>
                 <exclusion>
                     <groupId>io.searchbox</groupId>

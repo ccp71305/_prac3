@@ -76,7 +76,7 @@ public class ProviderConfigurationServiceTest {
         Assert.assertNotNull(eblProviderConfigurationList);
         Assert.assertEquals(1, eblProviderConfigurationList.size());
         Map<String, Object> eblProviderConfig = eblProviderConfigurationList.get(0);
-        Assert.assertEquals("https://cs.wavebl.com/inttra-terms-of-conditions", eblProviderConfig.get("termsAndConditionsLink").toString());
+        Assert.assertEquals("https://wavebl.com/terms-and-conditions/", eblProviderConfig.get("termsAndConditionsLink").toString());
         Assert.assertEquals( "true", eblProviderConfig.get("useCustomCarrierList").toString());
         Assert.assertEquals(4, ((List) eblProviderConfig.get("carriers")).size());
         Assert.assertTrue(((List) eblProviderConfig.get("carriers")).get(0).getClass().equals(NetworkParticipant.class));

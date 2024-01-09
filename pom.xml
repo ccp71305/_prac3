@@ -692,7 +692,6 @@
         <module>value-added-service</module>
         <module>visibility</module>
         <module>cargo-screening</module>
-        <module>report/reportbridge</module>
         <module>libs/rps</module>
         <module>libs/messaging-helper</module>
         <module>registration</module>
