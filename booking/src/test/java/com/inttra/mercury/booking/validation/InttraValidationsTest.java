@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import org.jetbrains.annotations.NotNull;
 import org.junit.Before;
 import org.junit.Test;
@@ -125,9 +126,9 @@ public class InttraValidationsTest {
         mockGetOptionalValidations(getConditions());
         Set<LocationAdditionalInfo> locations = new HashSet<>();
         LocationAdditionalInfo pod =
-                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).identifierValue("INDEL").countryIdentifierValue("AR").build();
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).geography(Geography.builder().unLocode("INDEL").build()).countryIdentifierValue("AR").build();
         LocationAdditionalInfo por =
-                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).identifierValue("ABCDE").countryIdentifierValue("IN").build();
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).geography(Geography.builder().unLocode("ABCDE").build()).countryIdentifierValue("IN").build();
         locations.add(pod);
         locations.add(por);
         Mockito.when(validationContext.getTransactionLocationAddInfoList()).thenReturn(locations);
@@ -148,9 +149,9 @@ public class InttraValidationsTest {
         mockGetOptionalValidations(getConditionsWithAllowedPLOR());
         Set<LocationAdditionalInfo> locations = new HashSet<>();
         LocationAdditionalInfo pod =
-                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).identifierValue("INDEL").countryIdentifierValue("RU").build();
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).geography(Geography.builder().unLocode("INDEL").build()).countryIdentifierValue("RU").build();
         LocationAdditionalInfo por =
-                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).identifierValue("ABCDE").countryIdentifierValue("BY").build();
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).geography(Geography.builder().unLocode("ABCDE").build()).countryIdentifierValue("BY").build();
         locations.add(pod);
         locations.add(por);
         Mockito.when(validationContext.getTransactionLocationAddInfoList()).thenReturn(locations);
@@ -161,7 +162,7 @@ public class InttraValidationsTest {
         Assert.assertEquals(validationErrors.size(), 1);
         Assert.assertEquals(validationErrors.get(0).getCode(), "UNAUTHORIZED_TRANSACTION");
 
-        pod.setIdentifierValue("RUODI");
+        pod.setGeography(Geography.builder().unLocode("RUODI").build());
        validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
                 validationContext);
         Assert.assertNotNull(validationErrors);
@@ -181,7 +182,7 @@ public class InttraValidationsTest {
         LocationAdditionalInfo pod =
                 LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfDelivery).countryIdentifierValue("RU").build();
         LocationAdditionalInfo por =
-                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).identifierValue("RUODI").countryIdentifierValue("IN").build();
+                LocationAdditionalInfo.builder().locationType(LocationType.PlaceOfReceipt).geography(Geography.builder().unLocode("RUODI").build()).countryIdentifierValue("IN").build();
         locations.add(pod);
         locations.add(por);
         Mockito.when(validationContext.getTransactionLocationAddInfoList()).thenReturn(locations);
@@ -192,14 +193,14 @@ public class InttraValidationsTest {
         Assert.assertEquals(validationErrors.size(), 0);
 
         pod.setCountryIdentifierValue("RU");
-        por.setIdentifierValue("RUXXX");
+        por.setGeography(Geography.builder().unLocode("RUXXX").build());
         validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
                 validationContext);
         Assert.assertNotNull(validationErrors);
         Assert.assertEquals(validationErrors.size(), 1);
         Assert.assertEquals(validationErrors.get(0).getCode(), "UNAUTHORIZED_TRANSACTION");
 
-        por.setIdentifierValue("RUREN");
+        por.setGeography(Geography.builder().unLocode("RUREN").build());
         validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
                 validationContext);
         Assert.assertNotNull(validationErrors);

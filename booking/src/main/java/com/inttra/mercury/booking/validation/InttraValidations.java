@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditiona
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -50,8 +51,8 @@ public class InttraValidations {
                         rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
                 if (rule.isPresent() && null != rule.get().getConditions() && !rule.get().getConditions().isEmpty()) {
                     if (!(isAllowedUNLOC(context,rule,TargetType.PLACE_OF_DELIVERY)
-                            || isAllowedUNLOC(context,rule,TargetType.PLACE_OF_RECEIPT))
-                            && ( isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_RECEIPT)
+                            || isAllowedUNLOC(context,rule,TargetType.PLACE_OF_RECEIPT))// this is a unloc thats not from a sanctioned country/allowed un loc code from a sanctioned country
+                            && (isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_RECEIPT)
                             || isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_DELIVERY)
                              || isBookerOrRequesterLocationSanctioned(context, rule))) {
                         return Collections.singletonList(ValidationError.builder(messages,
@@ -168,8 +169,9 @@ public class InttraValidations {
         String locCode = "";
         Optional<LocationAdditionalInfo> loc = context.getTransactionLocationAddInfoList().stream().filter(location ->
                 location.getLocationType() == locationType).findFirst();
-        if (loc.isPresent() && loc.get().getIdentifierValue() != null) {
-            locCode = loc.get().getIdentifierValue();
+        if (loc.isPresent() && loc.get().getGeography()!= null
+                && StringUtils.isNotBlank(loc.get().getGeography().getUnLocode())) {
+            locCode = loc.get().getGeography().getUnLocode();
         }
         return locCode;
     }
