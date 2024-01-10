@@ -39,7 +39,11 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
-import java.util.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -126,7 +130,9 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
         this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
                     // TODO : Add more command below such as index, tables etc.
                     createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
-                    removeGsiIfNotExistsInEntityClass(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+                    deleteGsiIfExists(Subscription.class, "company_id_module_index", client, dynamoDBMapper, dynamoDBMapperConfig);
+                    deleteGsiIfExists(Subscription.class, "edi_id_index", client, dynamoDBMapper, dynamoDBMapperConfig);
+                    deleteGsiIfExists(Subscription.class, "ftp_id_index", client, dynamoDBMapper, dynamoDBMapperConfig);
                     addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, OptionalValidation.class, 25L, 10L);
@@ -241,42 +247,19 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
         );
     }
 
+    public static <T> void deleteGsiIfExists(Class<T> entityClass, String gsiName, @NonNull AmazonDynamoDB client,
+                                             DynamoDBMapper dynamoDBMapper, @NonNull DynamoDBMapperConfig config) {
+        String tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(entityClass, config);
+        Optional<GlobalSecondaryIndexDescription> gsiIndexOrEmpty = getGsiIndex(gsiName, client, tableName);
+        gsiIndexOrEmpty.ifPresent(gsiIndex -> {
+            DeleteGlobalSecondaryIndexAction deleteGlobalSecondaryIndexAction = new DeleteGlobalSecondaryIndexAction()
+                    .withIndexName(gsiIndex.getIndexName());
 
-    private <T> void removeGsiIfNotExistsInEntityClass(Class<T> entityClass, DynamoDBMapper mapper,
-                                       DynamoDBMapperConfig dynamoDBMapperConfig, AmazonDynamoDB client) {
-        // Get Entity class GSI index.
-        DynamoDBMapperTableModel<T> tableModel = mapper.getTableModel(entityClass);
-        Collection<GlobalSecondaryIndex> gsis = tableModel.globalSecondaryIndexes();
-
-        if (gsis == null || gsis.isEmpty()) {
-            return; //no gsis
-        }
-
-        // get Dynamo DB table GSI index names
-        final String tableName = dynamoDBMapperConfig.getTableNameResolver().getTableName(entityClass, dynamoDBMapperConfig);
-        List<String> existingGSIIndexNameList = getGsiIndexNames(client, tableName);
-
-        /**
-         * Remove Dynamo DB table GSI index if index not exist in Entity Class.
-         *
-         * 1. for each  existingGSIIndexName of existingGSIIndexNameList
-         * 2. check index exist in Entity class's GSI index gsis
-         * 3. if index is not exist,
-         * 4. remove index using DeleteGlobalSecondaryIndexAction and update table using UpdateTableRequest.
-         */
-        existingGSIIndexNameList.forEach(indexName -> {
-            boolean isIndexNotExist = gsis.stream().filter(gsi -> gsi.getIndexName().equals(indexName))
-                                        .collect(Collectors.toList()).size() == 0;
-
-            if (isIndexNotExist) {
-                DeleteGlobalSecondaryIndexAction deleteGSIAction = new DeleteGlobalSecondaryIndexAction().withIndexName(indexName);
-
-                UpdateTableRequest updateTableRequest = new UpdateTableRequest()
-                                                                .withTableName(tableName)
-                                                                .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
-                                                                .withDelete(deleteGSIAction));
-                client.updateTable(updateTableRequest);
-            }
+            UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                    .withTableName(tableName)
+                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
+                            .withDelete(deleteGlobalSecondaryIndexAction));
+            client.updateTable(updateTableRequest);
         });
     }
 }
