@@ -1,12 +1,11 @@
 package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
-import com.inttra.mercury.subscriptions.model.ModuleType;
-import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.*;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
@@ -16,6 +15,7 @@ import jakarta.inject.Singleton;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
@@ -150,4 +150,52 @@ public class SubscriptionsResource {
         return subscription.orElseThrow(() -> new NotFoundException(hashKey));
     }
 
+
+    /**
+     * To get list of Subscription based on search param.
+     *
+     * @param module
+     * @param inttraCompanyId
+     * @param isChildIncluded
+     * @param globalId
+     * @param ftpId
+     * @param ediId
+     * @param limit
+     * @return List of Subscription
+     * */
+    @GET
+    @Timed
+    @Path("/search")
+    public Subscriptions searchSubscriptions(@QueryParam("moduleType") ModuleType module,
+                                             @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                             @QueryParam("isChildIncluded") boolean isChildIncluded,
+                                             @QueryParam("globalId") Integer globalId,
+                                             @QueryParam("ftpId") String ftpId,
+                                             @QueryParam("ediId") String ediId,
+                                             @DefaultValue("10") @QueryParam("limit") int limit,
+                                             @DefaultValue("0") @QueryParam("offset") int offset,
+                                             @QueryParam("sortField") String sortField,
+                                             @QueryParam("sortOrder") String sortOrder) {
+
+
+        if ( !(null != inttraCompanyId && inttraCompanyId > 0)
+                && !(null != globalId && globalId > 0)
+                && (Strings.isNullOrEmpty(ftpId))
+                && (Strings.isNullOrEmpty(ediId)) ) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } else {
+            SubscriptionSearchAttributes searchAttribute = SubscriptionSearchAttributes.builder()
+                                                                                    .module(module)
+                                                                                    .inttraCompanyId(inttraCompanyId)
+                                                                                    .isChildIncluded(isChildIncluded)
+                                                                                    .globalId(globalId)
+                                                                                    .ediId(ediId)
+                                                                                    .ftpId(ftpId)
+                                                                                    .limit(limit)
+                                                                                    .offset(offset)
+                                                                                    .sortField(sortField)
+                                                                                    .sortOrder(sortOrder).build();
+            return subscriptionsService.searchSubscriptions(searchAttribute);
+        }
+    }
 }
