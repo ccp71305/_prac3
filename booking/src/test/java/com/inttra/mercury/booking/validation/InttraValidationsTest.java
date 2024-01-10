@@ -166,7 +166,8 @@ public class InttraValidationsTest {
        validationErrors = inttraValidations.isBookingFromOrToSanctionedCountry(contract,
                 validationContext);
         Assert.assertNotNull(validationErrors);
-        Assert.assertEquals(validationErrors.size(), 0);
+        Assert.assertEquals(validationErrors.size(), 1);
+        Assert.assertEquals(validationErrors.get(0).getCode(), "UNAUTHORIZED_TRANSACTION");
 
     }
 
