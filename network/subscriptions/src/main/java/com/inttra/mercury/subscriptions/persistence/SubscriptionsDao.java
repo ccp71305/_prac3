@@ -89,7 +89,6 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     public Subscriptions searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
         Subscriptions subscriptions = Subscriptions.builder()
                                                     .offSet(searchAttribute.getOffset())
-                                                    .batchSize(searchAttribute.getLimit())
                                                     .build();
 
         String selectStatement = prepareSelectQueryStatement(searchAttribute);
@@ -101,8 +100,8 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                                                 .collect(Collectors.toList()));
         results = sortSubscription(results, searchAttribute);
         subscriptions.setTotal(results.size());
-
         subscriptions.setResults(DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit()));
+        subscriptions.setBatchSize(subscriptions.getResults().size());
 
         return subscriptions;
     }
@@ -152,7 +151,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             searchStatement = searchStatement + " and moduleType = '" + searchAttribute.getModule().name() + "'";
         }
 
-        System.out.println("searchStatement  " + searchStatement);
+        log.info("searchStatement  " + searchStatement);
         return searchStatement;
     }
 
