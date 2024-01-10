@@ -50,10 +50,11 @@ public class InttraValidations {
                 Optional<OptionalValidation> rule =
                         rules.stream().filter(ov -> DISABLE_BOOKING_FOR_LOCATIONS.equalsIgnoreCase(ov.getRuleName())).findFirst();
                 if (rule.isPresent() && null != rule.get().getConditions() && !rule.get().getConditions().isEmpty()) {
-                    if (isBookerOrRequesterLocationSanctioned(context, rule) || !(isAllowedUNLOC(context,rule,TargetType.PLACE_OF_DELIVERY)
+                    if (isBookerOrRequesterLocationSanctioned(context, rule) ||
+                            (!(isAllowedUNLOC(context,rule,TargetType.PLACE_OF_DELIVERY)
                             || isAllowedUNLOC(context,rule,TargetType.PLACE_OF_RECEIPT))// this is a unloc thats not from a sanctioned country/allowed un loc code from a sanctioned country
                             && (isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_RECEIPT)
-                            || isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_DELIVERY))) {
+                            || isDisallowedCountryCode(context,rule, TargetType.PLACE_OF_DELIVERY)))) {
                         return Collections.singletonList(ValidationError.builder(messages,
                                 ERROR_UNAUTHORIZED_TRANSACTION).name(COMPANY_INTTRA).build());
                     }
