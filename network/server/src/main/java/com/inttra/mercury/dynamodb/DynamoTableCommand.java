@@ -224,15 +224,10 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                                 .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
 
                         List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
+                                .map(keySchemaElement -> tableModel.field(keySchemaElement.getAttributeName()))
                                 .map(key -> new AttributeDefinition()
-                                        .withAttributeName(key.getAttributeName())
-                                        .withAttributeType(describeTableResult.getTable()
-                                                .getAttributeDefinitions().stream()
-                                                .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
-                                                .map(a -> a.getAttributeType())
-                                                .findFirst()
-                                                .orElse(ScalarAttributeType.S.toString())
-                                        ))
+                                        .withAttributeName(key.name())
+                                        .withAttributeType(ScalarAttributeType.valueOf(key.attributeType().name())))
                                 .collect(Collectors.toList());
 
                         UpdateTableRequest updateTableRequest = new UpdateTableRequest()
