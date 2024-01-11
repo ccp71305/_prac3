@@ -100,7 +100,8 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                                                 .collect(Collectors.toList()));
         results = sortSubscription(results, searchAttribute);
         subscriptions.setTotal(results.size());
-        subscriptions.setResults(DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit()));
+        // subscriptions.setResults(DatabaseUtils.paginate(results, searchAttribute.getOffset(), searchAttribute.getLimit()));
+        subscriptions.setResults(results);
         subscriptions.setBatchSize(subscriptions.getResults().size());
 
         return subscriptions;
