@@ -201,6 +201,26 @@ public class NetworkParticipantService {
         return getEntitlements(nParticipant.getId());
     }
 
+    public List<Entitlement> getEntitlementsByGlobalId(Integer globalId) {
+
+        List<Entitlement> entitlements = new ArrayList<>();
+        entitlements.addAll(entitlementsDao.getEntitlementsByGlobalId(globalId)); // Entitlements from DB
+
+        //Add default Entitlement
+        getDefaultEntitlements().forEach(defaultEntitlement -> {
+            if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
+                entitlements.add(defaultEntitlement);
+            }
+        });
+
+        //Add SubEntitlements
+        entitlements.stream().distinct().forEach(entitlement -> {
+            entitlement.setSubModules(getSubModuleEntitlementsForGlobalId(globalId, entitlement.getModule()));
+        });
+
+        return entitlements.stream().distinct().collect(Collectors.toList());
+    }
+
     public List<Entitlement> getEntitlements(int networkParticipantId) {
 
         // validate if the NetworkParticipantId is valid.
@@ -274,6 +294,10 @@ public class NetworkParticipantService {
 
     private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
         return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType, fromParent);
+    }
+
+    private List<SubModuleEntitlement> getSubModuleEntitlementsForGlobalId(int globalId, ModuleType moduleType) {
+        return entitlementsDao.getSubModuleEntitlementsForGlobalId(globalId, moduleType);
     }
 
     public void deleteSubModuleEntitlement(int subModuleEntitlementId) {

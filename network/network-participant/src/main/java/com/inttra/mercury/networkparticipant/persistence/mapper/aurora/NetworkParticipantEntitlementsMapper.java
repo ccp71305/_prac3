@@ -34,6 +34,15 @@ public interface  NetworkParticipantEntitlementsMapper {
     })
     List<Entitlement> getEntitlements(@Param("id") int networkParticipantId);
 
+    @Select("select DISTINCT(e.module as module), e.networkParticipantId, m.rootPath, e.effectiveStartDt, e.effectiveEndDt " +
+            " from Entitlement e " +
+            " LEFT JOIN Module m ON m.code = e.module " +
+            " INNER JOIN NetworkParticipant np ON e.networkParticipantId  = np.Id " +
+            " WHERE np.globalId = #{id} " +
+            " ORDER BY m.orderBy")
+    @ResultMap("EntitlementResult")
+    List<Entitlement> getEntitlementsByGlobalId(@Param("id") Integer globalId);
+
     @Select("select m.code as module, m.rootPath as rootPath from Module m where m.code not in ('Shipment') order by m.code")
     @ResultMap("EntitlementResult")
     List<Entitlement> getAllEntitlements();
@@ -47,6 +56,12 @@ public interface  NetworkParticipantEntitlementsMapper {
             " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId =#{id} and sm.module = #{module}")
     List<SubModuleEntitlement> getSubModuleEntitlements(@Param("id") int networkParticipantId, @Param("module") String module);
 
+    @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, sm.lastModifiedBy " +
+            " FROM Network.SubModuleEntitlement sme " +
+            " INNER JOIN Network.SubModule sm ON sme.submoduleId = sm.id " +
+            " INNER JOIN NetworkParticipant np ON sme.networkParticipantId  = np.Id" +
+            " WHERE np.globalId =#{id} and sm.module = #{module}")
+    List<SubModuleEntitlement> getSubModuleEntitlementsForGlobalId(@Param("id") int globalId, @Param("module") String module);
 
     @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
             " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +

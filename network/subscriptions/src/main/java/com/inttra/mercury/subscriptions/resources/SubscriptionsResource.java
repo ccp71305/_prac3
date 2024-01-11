@@ -172,7 +172,7 @@ public class SubscriptionsResource {
                                              @QueryParam("globalId") Integer globalId,
                                              @QueryParam("ftpId") String ftpId,
                                              @QueryParam("ediId") String ediId,
-                                             @DefaultValue("10") @QueryParam("limit") int limit,
+                                             @DefaultValue("10000") @QueryParam("limit") int limit,
                                              @DefaultValue("0") @QueryParam("offset") int offset,
                                              @QueryParam("sortField") String sortField,
                                              @QueryParam("sortOrder") String sortOrder) {
