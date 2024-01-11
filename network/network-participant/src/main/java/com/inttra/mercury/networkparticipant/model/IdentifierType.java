@@ -9,6 +9,7 @@ public enum IdentifierType {
     NetworkParticipantId,
     EdiId,
     InttraCompanyId,
+    GlobalId,
     FtpId;
 
     public static void validateIdentifierValue(IdentifierType identifierType, String identifierValue) {
@@ -28,6 +29,11 @@ public enum IdentifierType {
             case InttraCompanyId:
                 validateInttraCompanyId(identifierValue);
                 break;
+
+            case GlobalId:
+                validateGlobalId(identifierValue);
+                break;
+
             case FtpId:
                 validateFtpId(identifierValue);
                 break;
@@ -62,6 +68,15 @@ public enum IdentifierType {
         }
         catch (Exception nfe) {
             throw new IllegalArgumentException("Invalid value for InttraCompanyId");
+        }
+    }
+
+    private static void validateGlobalId(String identifierValue) {
+        try {
+            validateNumericValue(identifierValue);
+        }
+        catch (Exception nfe) {
+            throw new IllegalArgumentException("Invalid value for GlobalId");
         }
     }
 

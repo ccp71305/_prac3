@@ -356,6 +356,8 @@ public class NetworkParticipantResource {
                 return networkParticipantService.getEntitlements(Integer.valueOf(identifierValue));
             case InttraCompanyId:
                 return networkParticipantService.getEntitlements(identifierValue);
+            case GlobalId:
+                return networkParticipantService.getEntitlementsByGlobalId(Integer.valueOf(identifierValue));
             case EdiId:
                 return networkParticipantService.getEntitlementsByEdiId(identifierValue);
             case FtpId:
