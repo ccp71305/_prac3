@@ -144,8 +144,8 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
             return false;
         }
 
-        return compareField(this.name, networkParticipantToCompare.name) ||
-                compareField(this.name1, networkParticipantToCompare.name1) ||
+        return compareField(this.name, networkParticipantToCompare.name) &&
+                compareField(this.name1, networkParticipantToCompare.name1) &&
                 compareField(this.name2, networkParticipantToCompare.name2);
     }
 
@@ -193,7 +193,7 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
         return diffList.stream().filter(Objects::nonNull)
                 .map(field -> {
                     AuditTrail auditTrail = AuditTrail.<NetworkParticipant>builder()
-                            .entityType(NetworkParticipant.class)
+                            .type(NetworkParticipant.class)
                             .displayName("Network participant")
                             .entityId(entityId)
                             .attributeName(field.getDisplayName())

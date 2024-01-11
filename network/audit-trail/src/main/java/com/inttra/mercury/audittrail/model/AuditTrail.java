@@ -1,8 +1,10 @@
 package com.inttra.mercury.audittrail.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.audittrail.serialize.EntitySerializer;
+import com.inttra.mercury.converter.JsonToContractTypeHandler;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -17,12 +19,13 @@ import java.util.Date;
 @AllArgsConstructor
 @Builder()
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class AuditTrail<T> {
+public class AuditTrail<T> extends JsonToContractTypeHandler<T> {
 
     private long id;
 
     @NotNull
-    private Class<T> entityType;
+    @JsonIgnore
+    private Class<T> type;
 
     @NotEmpty
     private String displayName;
@@ -51,4 +54,11 @@ public class AuditTrail<T> {
     @NotNull
     @JsonSerialize(using = EntitySerializer.class)
     private T previousEntity;
+
+    private String entityType;
+
+    public String getEntityType() {
+        return this.type.getSimpleName();
+    }
+
 }

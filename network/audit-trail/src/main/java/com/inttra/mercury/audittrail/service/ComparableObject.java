@@ -5,6 +5,7 @@ import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.audittrail.model.Field;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 
+import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -102,9 +103,17 @@ public abstract class ComparableObject<T> {
 
             for (java.lang.reflect.Field field : fieldList) {
                 CompareField compareField = field.getAnnotation(CompareField.class);
-                compareField(field.get(previousObject), field.get(newObject), field.getName(), compareField.displayName()).ifPresent(f -> diffList.add(f));
+                compareField(getObject(field, previousObject), getObject(field, newObject), field.getName(), compareField.displayName()).ifPresent(f -> diffList.add(f));
             }
         }
         return  diffList;
+    }
+
+    private Object getObject(java.lang.reflect.Field field, Object rootObject) {
+        try {
+            return new PropertyDescriptor(field.getName(), field.getDeclaringClass()).getReadMethod().invoke(rootObject);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

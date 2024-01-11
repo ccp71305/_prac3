@@ -67,10 +67,10 @@ public class CompanyResource {
     @Path("/nameandaddress")
     @Timed
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
-    public void updateNameAndAddress(@Context SecurityContext securityContext, @Valid @NotNull NetworkParticipant networkParticipantToUpdate,
+    public NetworkParticipant updateNameAndAddress(@Context SecurityContext securityContext, @Valid @NotNull NetworkParticipant networkParticipantToUpdate,
                                     @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride) throws IllegalAccessException {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.updateCompanyNameAndAddress(inttraPrincipal, networkParticipantToUpdate, ofacOverride);
+        return companyService.updateCompanyNameAndAddress(inttraPrincipal, networkParticipantToUpdate, ofacOverride);
     }
 
     @POST
