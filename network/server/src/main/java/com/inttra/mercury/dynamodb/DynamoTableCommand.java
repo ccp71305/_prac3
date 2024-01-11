@@ -259,7 +259,7 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                     .withTableName(tableName)
                     .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
                             .withDelete(deleteGlobalSecondaryIndexAction));
-            client.updateTable(updateTableRequest);
+            updateTable(client, updateTableRequest);
         });
     }
 }
