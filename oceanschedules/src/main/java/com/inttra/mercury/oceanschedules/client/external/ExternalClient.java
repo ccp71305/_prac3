@@ -309,7 +309,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                         break;
                 }
 
-                if (carrierResponse.getStatus() == HttpStatus.SC_OK) {
+                if (carrierResponse.getStatus() == HttpStatus.SC_OK || carrierResponse.getStatus() == HttpStatus.SC_PARTIAL_CONTENT) {
                     response = (T) carrierResponse.readEntity(responseType);
                 } else if (carrierResponse.getStatus() == HttpStatus.SC_BAD_REQUEST || carrierResponse.getStatus() == HttpStatus.SC_NOT_FOUND){
                     String responseMessage= carrierResponse.readEntity(String.class);
