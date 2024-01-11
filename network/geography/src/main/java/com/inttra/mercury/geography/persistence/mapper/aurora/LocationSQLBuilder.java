@@ -19,10 +19,7 @@ public class LocationSQLBuilder {
 
         return new SQL(){{
             SELECT ("s.Id, s.countryReferenceId, s.subdivisionReferenceId, s.standardName, s.latitude, s.longitude, s.statusCode, s.statusDate, s.statusBy, " +
-                  "s.createdDate, s.createdBy, s.lastModifiedDate, s.lastModifiedBy").FROM ("Location s")
-                    .LEFT_OUTER_JOIN("Country c on  c.Id = s.countryReferenceId ")
-                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId ")
-                    .WHERE("ec.Id  is NULL");
+                  "s.createdDate, s.createdBy, s.lastModifiedDate, s.lastModifiedBy").FROM ("Location s");
 
             if (location.getId() != 0) {
                 WHERE("s.Id = #{id}");

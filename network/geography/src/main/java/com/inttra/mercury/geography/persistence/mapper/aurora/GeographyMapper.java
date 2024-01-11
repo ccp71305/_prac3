@@ -26,7 +26,6 @@ public interface GeographyMapper {
             "si.value as subdivisionCode, s.standardName as subdivisionName, l.standardName as locationName, " +
             "l.statusCode as status, li.value as unLocode from Location l " +
             "Left Join Country c ON l.countryReferenceId = c.Id " +
-            "LEFT OUTER JOIN EmbargoedCountry ec ON c.Id = ec.countryId "+
             "Left Join CountryIdentifier ci on l.countryReferenceId = ci.countryReferenceId and ci.type = 'ISOAlpha2' " +
             "Left Join Subdivision s ON l.subdivisionReferenceId = s.Id " +
             "Left Join SubdivisionIdentifier si on l.subdivisionReferenceId = si.subdivisionReferenceId and ci.type = 'ISO3166_2' " +
@@ -52,7 +51,7 @@ public interface GeographyMapper {
     })
     Geography selectById(int id);
 
-    @Select(GEOGRAPHY_PROJECTION+ " WHERE ec.Id  is NULL")
+    @Select(GEOGRAPHY_PROJECTION)
     @Results(id = "GeographyResults", value = {
           @Result(column = "id", property = "locationId", id = true),
           @Result(column = "locationName", property = "locationName"),
@@ -111,7 +110,7 @@ public interface GeographyMapper {
     List<Geography> selectByCountryAndSubDivision(@Param("countryReferenceId") Integer countryReferenceId, @Param("subdivisionReferenceId") Integer subdivisionReferenceId);
 
     @Select(GEOGRAPHY_PROJECTION +
-            " Left Join LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function} AND ec.Id  is NULL")
+            " Left Join LocationFunction lf ON lf.locationReferenceId = l.Id WHERE lf.functionCode = #{function}")
     @ResultMap("GeographyResults")
     List<Geography> selectAllByFunction(String function);
 
