@@ -15,6 +15,8 @@ import com.inttra.mercury.alias.service.LocationAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailMapper;
+import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailReadOnlyMapper;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
@@ -190,7 +192,8 @@ public class NetworkServices {
                 NetworkParticipantReadOnlyMapper.class,
                 DGSMapper.class,
                 DGSPackageTypeMapper.class,
-                NetworkParticipantEntitlementsReadOnlyMapper.class));
+                NetworkParticipantEntitlementsReadOnlyMapper.class,
+                AuditTrailReadOnlyMapper.class));
 
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
@@ -225,7 +228,8 @@ public class NetworkServices {
                 ProviderInvocationMapper.class,
                 GeographyStagingMapper.class,
                 GeographyFileDetailsMapper.class,
-                GeographyStagingAuditMapper.class);
+                GeographyStagingAuditMapper.class,
+                AuditTrailMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
