@@ -1,0 +1,25 @@
+package com.inttra.mercury.audittrail.service;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.persistance.AuditTrailDao;
+
+import java.util.List;
+
+public class AuditTrailService {
+
+    private AuditTrailDao auditTrailDao;
+
+    @Inject
+    public AuditTrailService(AuditTrailDao auditTrailDao) {
+        this.auditTrailDao = auditTrailDao;
+    }
+
+    public void addAuditTrail(AuditTrail auditTrail) {
+        auditTrailDao.insertIntoAuditTrail(auditTrail);
+    }
+
+    public void addAuditTrails(List<AuditTrail> auditTrails) {
+        auditTrails.forEach(auditTrail -> auditTrailDao.insertIntoAuditTrail(auditTrail));
+    }
+}
