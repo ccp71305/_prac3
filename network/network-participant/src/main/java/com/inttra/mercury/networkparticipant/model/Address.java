@@ -4,13 +4,16 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.base.Strings;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import jakarta.validation.constraints.Size;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.stream.Collectors;
 
 
 /**
@@ -70,5 +73,13 @@ public class Address {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    @Override
+    public String toString() {
+        return Arrays.asList(type.name(), street1, street2, street3, postalCode, city, subdivision, country)
+                .stream()
+                .filter(x -> !Strings.isNullOrEmpty(x))
+                .collect(Collectors.joining(", "));
+    }
 
 }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.base.Strings;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -37,4 +38,9 @@ public class ParticipantModule {
 
     @Size(max = 35)
     private String lastModifiedBy;
+
+    @Override
+    public String toString() {
+        return !Strings.isNullOrEmpty(module) ? String.format("%s - Migrated - %s", module, String.valueOf(migrated)) : null;
+    }
 }
