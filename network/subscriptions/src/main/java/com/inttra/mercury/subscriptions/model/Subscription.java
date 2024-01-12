@@ -36,7 +36,7 @@ public class Subscription implements DynamoHashKey<String> {
 
     public static final String SUBSCRIPTION_MODULE_INDEX = "module_index";
 
-    public static final String SUBSCRIPTION_MODULE_COMPANY_ID_INDEX = "company_id_module_index";
+    public static final String SUBSCRIPTION_MODULE_COMPANY_ID_INDEX = "inttra_company_id_module_index";
     public static final String SUBSCRIPTION_MODULE_EDI_ID_INDEX = "edi_id_module_index";
     public static final String SUBSCRIPTION_MODULE_FTP_ID_INDEX = "ftp_id_module_index";
 

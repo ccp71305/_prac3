@@ -238,7 +238,11 @@ public class SubscriptionsService {
         * */
         boolean isSubmoduleRequired = false;
         if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
-            searchAttribute.setInttraCompanyIds(networkParticipantService.getChildrenNetworkParticipantIds(searchAttribute.getInttraCompanyId()));
+            Optional<NetworkParticipant> np = networkParticipantService.getNetworkParticipantByINTTRACompanyId(searchAttribute.getInttraCompanyId());
+            if (np.isPresent()) {
+                List<NetworkParticipant> childNps = networkParticipantService.getNetworkParticipantChildren(np.get().getId());
+                searchAttribute.setInttraCompanyIds(childNps.stream().map(NetworkParticipant::getInttraCompanyId).collect(Collectors.toList()));
+            }
             isSubmoduleRequired = true;
         } else if (searchAttribute.getGlobalId() != null) {
             NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()

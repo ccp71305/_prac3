@@ -34,7 +34,7 @@ public interface  NetworkParticipantEntitlementsMapper {
     })
     List<Entitlement> getEntitlements(@Param("id") int networkParticipantId);
 
-    @Select("select DISTINCT(e.module as module), e.networkParticipantId, m.rootPath, e.effectiveStartDt, e.effectiveEndDt " +
+    @Select("select DISTINCT(e.module), e.networkParticipantId, m.rootPath, e.effectiveStartDt, e.effectiveEndDt " +
             " from Entitlement e " +
             " LEFT JOIN Module m ON m.code = e.module " +
             " INNER JOIN NetworkParticipant np ON e.networkParticipantId  = np.Id " +
@@ -56,7 +56,7 @@ public interface  NetworkParticipantEntitlementsMapper {
             " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId =#{id} and sm.module = #{module}")
     List<SubModuleEntitlement> getSubModuleEntitlements(@Param("id") int networkParticipantId, @Param("module") String module);
 
-    @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, sm.lastModifiedBy " +
+    @Select("SELECT DISTINCT(sm.submodule), sme.id, sme.networkParticipantId, sme.submoduleId, sm.lastModifiedDate, sm.lastModifiedBy " +
             " FROM Network.SubModuleEntitlement sme " +
             " INNER JOIN Network.SubModule sm ON sme.submoduleId = sm.id " +
             " INNER JOIN NetworkParticipant np ON sme.networkParticipantId  = np.Id" +
