@@ -2,6 +2,7 @@ DROP TABLE IF EXISTS Network.`AuditTrail`;
 CREATE TABLE Network.`AuditTrail` (
                                       `id` int(11) NOT NULL AUTO_INCREMENT,
                                       `entityType` varchar(128) NOT NULL,
+                                      `entityClassName` varchar(128) NOT NULL,
                                       `displayName` varchar(128) NOT NULL,
                                       `entityId` varchar(64) NOT NULL,
                                       `previousEntity` json NOT NULL,
