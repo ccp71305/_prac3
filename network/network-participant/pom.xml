@@ -72,6 +72,11 @@
             <artifactId>dynamo-client</artifactId>
             <version>${mercury.dynamodbclient.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>audit-trail</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

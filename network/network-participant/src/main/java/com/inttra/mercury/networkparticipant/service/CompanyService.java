@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
 import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
@@ -17,15 +18,14 @@ import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompa
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.util.CollectionSupport;
-import lombok.extern.slf4j.Slf4j;
-import org.mybatis.guice.transactional.Transactional;
-
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.ProcessingException;
-import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
+import lombok.extern.slf4j.Slf4j;
+import org.mybatis.guice.transactional.Transactional;
+
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -54,15 +54,19 @@ public class CompanyService {
 
     protected GeographyService geographyService;
 
+    private final AuditTrailService auditTrailService;
+
     @Inject
     public CompanyService(InttraCompanyService inttraCompanyService,
                           MercuryCompanyService mercuryCompanyService,
                           ComplianceScreeningService  complianceScreeningService,
-                          GeographyService geographyService) {
+                          GeographyService geographyService,
+                          AuditTrailService auditTrailService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
         this.complianceScreeningService = complianceScreeningService;
         this.geographyService = geographyService;
+        this.auditTrailService = auditTrailService;
     }
 
     public long getNextInttraCompanyId() {
@@ -109,6 +113,7 @@ public class CompanyService {
     }
 
     @Transactional
+    @Deprecated
     public NetworkParticipant updateCompanyName(NetworkParticipant networkParticipant, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
         if (networkParticipant != null && networkParticipant.getId() > 0) {
             validateCompanyName(networkParticipant);
@@ -123,7 +128,7 @@ public class CompanyService {
 
             //ION-889
             if(!ofacOverride) {
-                performOfacCheck(networkParticipant, null, "company");
+                performOfacCheck(networkParticipant);
             }
 
             networkParticipant.setLastModifiedDateUtc(new Date());
@@ -156,6 +161,7 @@ public class CompanyService {
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
     }
 
+    @Deprecated
     public Address updateCompanyAddress(Address address, Integer networkParticipantId, InttraPrincipal inttraPrincipal, boolean ofacOverride) {
 
         if (address != null && networkParticipantId != null) {
@@ -173,7 +179,7 @@ public class CompanyService {
 
             //ION-889
             if(!ofacOverride) {
-                performOfacCheck(np, address, "address");
+                performOfacCheck(np);
             }
 
             address.setLastModifiedDateUtc(new Date());
@@ -188,20 +194,91 @@ public class CompanyService {
     }
 
 
-    private void performOfacCheck(NetworkParticipant networkParticipant,Address address,String updateType) {
+    /**
+     * Update name and address of the company.
+     * @param inttraPrincipal
+     * @param networkParticipantToUpdate
+     * @param ofacOverride
+     * @return updated networkParticipantId
+     * @throws IllegalAccessException
+     */
+    public NetworkParticipant updateCompanyNameAndAddress(InttraPrincipal inttraPrincipal,
+                                                          NetworkParticipant networkParticipantToUpdate,
+                                                          boolean ofacOverride) throws IllegalAccessException {
 
-            NPComplianceRequest npComplianceRequest =
-                    buildNpComplianceRequest(networkParticipant, address, updateType);
+        // Fetcht the NetworkParticipant before the updates.
+        NetworkParticipant networkParticipantBeforeUpdate = mercuryCompanyService.getNetworkParticipantById(networkParticipantToUpdate.getId());
+
+        // Validate name and address
+        if(networkParticipantBeforeUpdate == null) {
+            throw new IllegalArgumentException("Invalid NetworkParticipant Id");
+        }
+
+        if(networkParticipantBeforeUpdate.getPrimaryAddress() == null) {
+            throw new IllegalArgumentException("Primary address cannot be empty");
+        }
+
+        // check if the name & address is updated.
+        boolean updateNameRequired = !networkParticipantBeforeUpdate.hasSameName(networkParticipantToUpdate);
+        boolean updateAddressRequired = !networkParticipantBeforeUpdate.hasSameAddress(networkParticipantToUpdate);
+        if(!updateNameRequired && !updateAddressRequired) {
+            throw new IllegalArgumentException("Name and address are same. Nothing to be updated.");
+        }
+        /**
+         * Access Validation
+         * Validate if the loggedIn User is either inttra admin or company admin
+         * Check for parent child relation-ship between the logged-User Np and Networkparticipant that is updated
+         */
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        validateCompanyRelationship(loggedInUserNp, networkParticipantToUpdate);
+
+        // Validate the name
+        validateCompanyName(networkParticipantToUpdate);
+
+        if(!ofacOverride) {
+            performOfacCheck(networkParticipantToUpdate);
+        }
+
+        NetworkParticipant updatedNetworkParticipant = updateCompanyNameAndAddress(inttraPrincipal,
+                                                                                  networkParticipantToUpdate,
+                                                                                  updateNameRequired,
+                                                                                  updateAddressRequired);
+
+        auditTrailService.addAuditTrails(networkParticipantBeforeUpdate.getAuditTrailsOnUpdate(inttraPrincipal, updatedNetworkParticipant));
+
+        return updatedNetworkParticipant;
+    }
+
+    @Transactional
+    private NetworkParticipant updateCompanyNameAndAddress(InttraPrincipal inttraPrincipal,
+                                                           NetworkParticipant networkParticipantToUpdate,
+                                                           boolean updateName,
+                                                           boolean updateAddress) {
+        if(updateName) {
+            networkParticipantToUpdate.setLastModifiedDateUtc(new Date());
+            networkParticipantToUpdate.setLastModifiedBy(inttraPrincipal.getId());
+            mercuryCompanyService.updateCompanyName(networkParticipantToUpdate);
+            inttraCompanyService.updateCompanyName(networkParticipantToUpdate, inttraPrincipal);
+        }
+
+        if(updateAddress) {
+            Address address = networkParticipantToUpdate.getPrimaryAddress();
+            address.setLastModifiedDateUtc(new Date());
+            address.setLastModifiedBy(inttraPrincipal.getId());
+            mercuryCompanyService.updateCompanyAddress(address, networkParticipantToUpdate.getId());
+            inttraCompanyService.updateCompanyAddress(address, networkParticipantToUpdate.getInttraCompanyId());
+        }
+        return mercuryCompanyService.getNetworkParticipantById(networkParticipantToUpdate.getId());
+    }
+
+
+
+    private void performOfacCheck(NetworkParticipant networkParticipant) {
+            NPComplianceRequest npComplianceRequest = buildNpComplianceRequest(networkParticipant);
             if (null != npComplianceRequest) {
-                NPComplianceResponse npComplianceResponse =
-                        complianceScreeningService.doCompliance(npComplianceRequest);
-
+                NPComplianceResponse npComplianceResponse = complianceScreeningService.doCompliance(npComplianceRequest);
                 if (npComplianceResponse.getRpsStatus().equals(RpsStatus.HOLD)) {
-                    if(updateType.equalsIgnoreCase("company")) {
-                        throw new WebApplicationException("Company Name OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-                    }else if(updateType.equalsIgnoreCase("address")){
-                        throw new WebApplicationException("Company Address OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
-                    }
+                    throw new WebApplicationException("Company Name & Address OFAC Check Failed", Response.Status.PRECONDITION_FAILED);
                 }
             }
     }
@@ -249,35 +326,27 @@ public class CompanyService {
         return false;
     }
 
-    private NPComplianceRequest buildNpComplianceRequest(NetworkParticipant networkParticipant,Address address,String updateType) {
-
-        if(updateType.equalsIgnoreCase("company")) {
+    private NPComplianceRequest buildNpComplianceRequest(NetworkParticipant networkParticipant) {
+        Address address = networkParticipant.getPrimaryAddress();
+        Country paramCountry = new Country();
+        paramCountry.setStandardName(address.getCountry());
+        Country country = geographyService.getCountry(paramCountry);
+        if(country != null) {
+            String countryCode = country.getISOAlpha2Code();
             return NPComplianceRequest.builder()
                     .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
-                    .companyName(networkParticipant.getName()).build();
-        }else if (updateType.equalsIgnoreCase("address") && address!=null){
-            Country paramCountry = new Country();
-            paramCountry.setStandardName(address.getCountry());
-            Country country = geographyService.getCountry(paramCountry);
-            if(country != null) {
-                String countryCode = country.getISOAlpha2Code();
-                return NPComplianceRequest.builder()
-                        .inttraCompanyId(String.valueOf(networkParticipant.getInttraCompanyId()))
-                        .companyName(networkParticipant.getName())
-                        .address(com.inttra.mercury.compliance.model.Request.Address.builder()
-                                .addressLine1(address.getStreet1())
-                                .addressLine2(address.getStreet2())
-                                .addressLine3(address.getStreet3())
-                                .cityName(address.getCity())
-                                .countryCode(countryCode)
-                                .postalCode(address.getPostalCode())
-                                .build()).build();
-            }
-            else{
-                throw new WebApplicationException("Invalid Country",Response.Status.BAD_REQUEST);
-            }
-        }else {
-            return null;
+                    .companyName(networkParticipant.getName())
+                    .address(com.inttra.mercury.compliance.model.Request.Address.builder()
+                            .addressLine1(address.getStreet1())
+                            .addressLine2(address.getStreet2())
+                            .addressLine3(address.getStreet3())
+                            .cityName(address.getCity())
+                            .countryCode(countryCode)
+                            .postalCode(address.getPostalCode())
+                            .build()).build();
+        }
+        else{
+            throw new WebApplicationException("Invalid Country",Response.Status.BAD_REQUEST);
         }
     }
 
