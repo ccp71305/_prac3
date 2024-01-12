@@ -2,6 +2,8 @@ package com.inttra.mercury.audittrail.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.model.AuditTrails;
+import com.inttra.mercury.audittrail.model.EntityType;
 import com.inttra.mercury.audittrail.persistance.AuditTrailDao;
 
 import java.util.List;
@@ -21,5 +23,9 @@ public class AuditTrailService {
 
     public void addAuditTrails(List<AuditTrail> auditTrails) {
         auditTrails.forEach(auditTrail -> auditTrailDao.insertIntoAuditTrail(auditTrail));
+    }
+
+    public AuditTrails findAuditTrails(EntityType entityType, String entityId, int limit, int offset) {
+        return auditTrailDao.findAuditTrails(entityType.getTypeCode(), entityId, limit, offset);
     }
 }

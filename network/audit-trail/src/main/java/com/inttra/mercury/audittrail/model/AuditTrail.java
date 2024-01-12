@@ -1,10 +1,11 @@
 package com.inttra.mercury.audittrail.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.inttra.mercury.audittrail.serialize.EntitySerializer;
-import com.inttra.mercury.converter.JsonToContractTypeHandler;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.base.Strings;
+import com.inttra.mercury.util.JsonSupport;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -19,13 +20,16 @@ import java.util.Date;
 @AllArgsConstructor
 @Builder()
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class AuditTrail<T> extends JsonToContractTypeHandler<T> {
+public class AuditTrail {
 
     private long id;
 
     @NotNull
     @JsonIgnore
-    private Class<T> type;
+    private Class<?> type;
+
+    @JsonIgnore
+    private String entityClassName;
 
     @NotEmpty
     private String displayName;
@@ -47,18 +51,62 @@ public class AuditTrail<T> extends JsonToContractTypeHandler<T> {
     private String createdByName;
 
     @NotNull
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;
 
-    private String entityDisplay;
-
     @NotNull
-    @JsonSerialize(using = EntitySerializer.class)
-    private T previousEntity;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private Object previousEntity;
 
+    @JsonIgnore
+    private String previousEntityStr; // Only used to load the data from DB as String and cast it respective object.
+
+    // to be derived from type
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String entityType;
 
     public String getEntityType() {
-        return this.type.getSimpleName();
+        if(Strings.isNullOrEmpty(this.entityType)) {
+            this.entityType = this.type.getSimpleName();
+        }
+        return entityType;
+    }
+
+    public String getEntityClassName() {
+        if(Strings.isNullOrEmpty(this.entityClassName)) {
+            this.entityClassName = this.type.getTypeName();
+        }
+        return entityClassName;
+    }
+
+    public Class<?> getType() {
+        if(this.type == null) {
+            try {
+                this.type =  Class.forName(this.getEntityClassName());
+            } catch (ClassNotFoundException e) {
+                throw new RuntimeException("Invalid class name");
+            }
+        }
+        return this.type;
+    }
+
+    public Object getPreviousEntity() {
+        if(this.previousEntity == null || this.previousEntity.getClass() != this.getType()) {
+            this.previousEntity = buildPreviousEntity();
+        }
+        return previousEntity;
+    }
+
+    private Object buildPreviousEntity() {
+        try {
+            if(!Strings.isNullOrEmpty(this.previousEntityStr)) {
+                return JsonSupport.fromJson(this.previousEntityStr, this.getType());
+            }
+        }
+        catch (Exception ex) {
+            // error while generating previous entity
+        }
+        return null;
     }
 
 }

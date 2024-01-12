@@ -17,6 +17,7 @@ import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailMapper;
 import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailReadOnlyMapper;
+import com.inttra.mercury.audittrail.resource.AuditTrailResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
@@ -296,7 +297,8 @@ public class NetworkServices {
                 DGSResource.class,
                 ProviderConfigurationResource.class,
                 ProviderResource.class,
-                WaveBLResource.class));
+                WaveBLResource.class,
+                AuditTrailResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

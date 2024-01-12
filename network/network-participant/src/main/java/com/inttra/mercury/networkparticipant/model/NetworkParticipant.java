@@ -192,9 +192,9 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
         String entityId = String.valueOf(previousObject != null ? previousObject.getId() : newObject.getId());
         return diffList.stream().filter(Objects::nonNull)
                 .map(field -> {
-                    AuditTrail auditTrail = AuditTrail.<NetworkParticipant>builder()
+                    AuditTrail auditTrail = AuditTrail.builder()
                             .type(NetworkParticipant.class)
-                            .displayName("Network participant")
+                            .displayName("Network Participant")
                             .entityId(entityId)
                             .attributeName(field.getDisplayName())
                             .previousValue(field.getPreviousValue())
