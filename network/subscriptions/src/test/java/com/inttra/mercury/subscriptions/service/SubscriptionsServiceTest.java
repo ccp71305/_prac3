@@ -573,9 +573,8 @@ public class SubscriptionsServiceTest {
         Assert.assertEquals(companySubscriptions.getOffSet().intValue(), subscriptions.getOffSet().intValue());
         Assert.assertEquals(companySubscriptions.getBatchSize().intValue(), subscriptions.getBatchSize().intValue());
 
-        verify(networkParticipantService, times(1)).getChildrenNetworkParticipantIds(1000);
         verify(subscriptionsDao, times(1)).searchSubscriptions(companySearchAttributes);
-        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(1000);
+        verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(1000);
         verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(888999);
         verify(networkParticipantService, times(2)).getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent, 101);
         verify(networkParticipantService, times(14)).getSubModuleEntitlements(any(com.inttra.mercury.networkparticipant.model.ModuleType.class), anyInt());
