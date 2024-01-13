@@ -14,7 +14,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
 import java.util.HashMap;
 import java.util.List;

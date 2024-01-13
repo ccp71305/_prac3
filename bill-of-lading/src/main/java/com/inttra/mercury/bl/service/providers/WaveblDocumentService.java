@@ -32,7 +32,7 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;

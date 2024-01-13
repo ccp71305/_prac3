@@ -3,7 +3,7 @@ package com.inttra.mercury.bl.dynamodb;
 import com.inttra.mercury.bl.config.BillOfLadingConfig;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 
 public class DynamoDBCommand extends AbstractDynamoCommand<BillOfLadingConfig> {
