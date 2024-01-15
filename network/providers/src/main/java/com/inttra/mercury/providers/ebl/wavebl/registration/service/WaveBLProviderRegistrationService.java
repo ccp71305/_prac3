@@ -11,12 +11,14 @@ import com.inttra.mercury.providers.common.model.status.Status;
 import com.inttra.mercury.providers.common.model.status.Transition;
 import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationType;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationTypeMapping;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.WaveBlClient;
-import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.LegalEntityFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.OrganizationFormAdto;
+import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.TrustedIssuerDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.UserFormAdto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLRegistrationFormRequestDto;
 import com.inttra.mercury.providers.ebl.wavebl.registration.client.dto.WaveBLResponse;
@@ -24,10 +26,10 @@ import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraRe
 import com.inttra.mercury.providers.ebl.wavebl.registration.model.WaveBLInttraResponse;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.ws.rs.ForbiddenException;
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.ProcessingException;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -35,8 +37,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID;
-import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID;
 import static com.inttra.mercury.providers.ebl.wavebl.common.Constants.WAVE_BL_CARRIER_CUSTOM_NAME_KEY_PATTERN;
 
 @Slf4j
@@ -68,18 +68,20 @@ public class WaveBLProviderRegistrationService extends ProviderInvocationService
         }
 
         // validate the integrationType has to be Register
-        if(!RequestType.Register.name().equalsIgnoreCase(getIntegrationType(requestorNetworkParticipant.getId()))) {
-            throw new ForbiddenException("The customer's org is already registered at WaveBL, please use Connections to integrate");
+        if(!IntegrationType.Register.equals(getIntegrationType(providerInvocation.getRequestorNetworkParticipantId(), providerInvocation.getProviderNetworkParticipantId()))) {
+            throw new ForbiddenException("Only registration Integration is allowed for this integration");
         }
 
         providerInvocation.setRequestId(UUID.randomUUID().toString());
     }
 
-    private String getIntegrationType(int requestorNetworkParticipantId) {
-        int waveBLProviderNetworkParticipantId = getProviderNetworkParticipantId(ProviderType.EBillOfLadingProvider, WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID);
-        return getFirstProviderInvocationForOrganization(ProviderType.EBillOfLadingProvider,
-                WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, requestorNetworkParticipantId).isPresent() ?
-                RequestType.Connect.name() : RequestType.Register.name();
+    private IntegrationType getIntegrationType(int requestorNetworkParticipantId, int waveBLProviderNetworkParticipantId) {
+        Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization = getFirstProviderInvocationForOrganization(ProviderType.EBillOfLadingProvider,
+                WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, requestorNetworkParticipantId);
+        Optional<ProviderInvocation> latestProviderInvocationForCustomer = getLatestProviderInvocationByPartnership(ProviderType.EBillOfLadingProvider,
+                waveBLProviderNetworkParticipantId,
+                requestorNetworkParticipantId);
+        return IntegrationTypeMapping.getIntegrationTypeStatus(firstConnectedProviderInvocationForOrganization, latestProviderInvocationForCustomer);
     }
 
     @Override
