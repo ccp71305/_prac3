@@ -313,7 +313,10 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                     response = (T) carrierResponse.readEntity(responseType);
                 } else if (carrierResponse.getStatus() == HttpStatus.SC_BAD_REQUEST || carrierResponse.getStatus() == HttpStatus.SC_NOT_FOUND){
                     String responseMessage= carrierResponse.readEntity(String.class);
-                    log.error("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), responseMessage);
+                    if(StringUtils.isNotBlank(responseMessage)){
+                        responseMessage = responseMessage.replace("\r\n","").replace("\n","");
+                    }
+                    log.error("{} request made to {} took {} ms, with status {} and  response of {}", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), carrierResponse.getStatus(), responseMessage);
                     ErrorResponse emptyResponse = new ErrorResponse();
                     emptyResponse.setHttpStatus(carrierResponse.getStatus());
                     emptyResponse.setMessage(responseMessage);
