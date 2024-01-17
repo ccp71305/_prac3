@@ -6,20 +6,16 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.excel.impl.ExcelWriter;
+import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.manage.geography.model.CountryDetail;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
-import com.inttra.mercury.subscriptions.model.Action;
-import com.inttra.mercury.subscriptions.model.Audit;
-import com.inttra.mercury.subscriptions.model.ContextCode;
-import com.inttra.mercury.subscriptions.model.Customization;
-import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
-import com.inttra.mercury.subscriptions.model.ModuleType;
-import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.Subscriptions;
-import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
+import com.inttra.mercury.subscriptions.model.*;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import jakarta.ws.rs.core.StreamingOutput;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -30,9 +26,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.manage.geography.model.Constants.*;
+
 public class SubscriptionsService {
 
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 10;
 
     private SubscriptionsDao subscriptionsDao;
     private CustomizationConfigurationDao customizationConfigurationdao;
@@ -282,5 +282,44 @@ public class SubscriptionsService {
             }
         });
         return Subscriptions;
+    }
+
+    public StreamingOutput exportFile(SubscriptionSearchAttributes searchAttribute) {
+        //create excel writer
+        ExcelWriter excelWriter = new ExcelWriter();
+
+        //write location data to Excel sheet
+        //due to location data is more than 110k we are writing in chunks
+        int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
+        int offset = 0;         //location offset for fetch data from db
+        searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
+
+        while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+            counter++;
+            ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, offset);
+            if (subscriptionBatchedResults.getResults() == null || subscriptionBatchedResults.getResults().isEmpty()) {
+                break;
+            }
+            excelWriter.writeToSheet(subscriptionBatchedResults);
+            offset = offset + subscriptionBatchedResults.getResults().size();
+        }
+
+        return excelWriter.getWorkBookAsStreaming();
+    }
+
+    private ResultSheet getSubscriptionResultSheet(SubscriptionSearchAttributes searchAttribute, int offset) {
+        List<Subscription> results = subscriptionsDao.searchSubscriptions(searchAttribute).getResults();
+        List<SubscriptionDetail> resultDetail = results.stream()
+                                                    .map(item -> SubscriptionDetail.buildWithSubscription(item).build())
+                                                    .collect(Collectors.toList());
+
+
+        return ResultSheet.builder()
+                .name(searchAttribute.getModule().name())    // add module name
+                .rowsOffSet(offset + 1)  // Row offset set is DB offset + 1
+                .results(Collections.unmodifiableList(resultDetail))
+                .headerClass(SubscriptionDetail.class)
+                .addHeaders((offset == 0))
+                .build();
     }
 }

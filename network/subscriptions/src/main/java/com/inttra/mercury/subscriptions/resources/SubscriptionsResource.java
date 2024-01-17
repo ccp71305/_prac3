@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.*;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
+import jakarta.ws.rs.core.*;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
@@ -26,10 +27,9 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.SecurityContext;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +41,9 @@ import java.util.Optional;
 public class SubscriptionsResource {
 
     private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID or FTP ID is mandatory";
+    private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
+    public static final String SUBSCRIPTION_DATA_FILE_NAME = "SubscriptionExport-";
+    public static final String SUBSCRIPTION_DATA_FILE_EXTENSION = ".xlsx";
 
     private SubscriptionsService subscriptionsService;
 
@@ -196,6 +199,41 @@ public class SubscriptionsResource {
                                                                                     .sortField(sortField)
                                                                                     .sortOrder(sortOrder).build();
             return subscriptionsService.searchSubscriptions(searchAttribute);
+        }
+    }
+
+    @GET
+    @Timed
+    @Path("/export")
+    @Produces(APPLICATION_EXCEL)
+    public Response exportSubscription(@QueryParam("moduleType") ModuleType module,
+                                       @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                       @QueryParam("isChildIncluded") boolean isChildIncluded,
+                                       @QueryParam("globalId") Integer globalId,
+                                       @QueryParam("ftpId") String ftpId,
+                                       @QueryParam("ediId") String ediId) {
+
+        if ( !(null != inttraCompanyId && inttraCompanyId > 0)
+                && !(null != globalId && globalId > 0)
+                && (Strings.isNullOrEmpty(ftpId))
+                && (Strings.isNullOrEmpty(ediId)) ) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        } else {
+            SubscriptionSearchAttributes searchAttribute = SubscriptionSearchAttributes.builder()
+                    .module(module)
+                    .inttraCompanyId(inttraCompanyId)
+                    .isChildIncluded(isChildIncluded)
+                    .globalId(globalId)
+                    .ediId(ediId)
+                    .ftpId(ftpId).build();
+            StreamingOutput streamingOutput = subscriptionsService.exportFile(searchAttribute);
+            String fileName = SUBSCRIPTION_DATA_FILE_NAME +
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                    SUBSCRIPTION_DATA_FILE_EXTENSION;
+            return Response.ok(streamingOutput)
+                    .header("Content-Type", APPLICATION_EXCEL)
+                    .header("Content-Disposition", "attachment; filename=" + fileName)
+                    .build();
         }
     }
 }
