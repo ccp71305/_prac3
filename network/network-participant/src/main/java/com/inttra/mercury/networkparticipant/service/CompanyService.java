@@ -290,8 +290,6 @@ public class CompanyService {
             throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
         } else if (isCarrierCompany(np)) {
             throw new WebApplicationException(COMPANY_IS_CARRIER_MSG, Response.Status.BAD_REQUEST);
-        } else if (np.getName().equalsIgnoreCase(networkParticipant.getName())){
-            throw new WebApplicationException(COMPANY_NAME_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         }
