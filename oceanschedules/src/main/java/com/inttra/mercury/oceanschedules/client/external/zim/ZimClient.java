@@ -171,7 +171,7 @@ public class ZimClient extends ExternalClient<ZimResponse> {
                             .serviceName(routeLeg.getLine())
                             .transportType(StringUtils.isNotEmpty(routeLeg.getLloydsCode()) ? LINER : routeLeg.getVesselName())
                             .transportName(StringUtils.isNotEmpty(routeLeg.getVesselName())?routeLeg.getVesselName():null)
-                            .conveyanceNumber(routeLeg.getVoyage())
+                            .conveyanceNumber((StringUtils.isNotEmpty(routeLeg.getVoyage())?StringUtils.trim(routeLeg.getVoyage()):"") + (StringUtils.isNotEmpty(routeLeg.getLeg())?StringUtils.trim(routeLeg.getLeg()):""))
                             .departureUnloc(routeLeg.getDeparturePort())
                             .departureDate(parseDate(LEG_DEPARTURE_DATE_TYPE, formatDate(routeLeg.getDepartureDate()), ZIM_RESPONSE_DATE_FORMATTER))
                             .arrivalUnloc(routeLeg.getArrivalPort())
