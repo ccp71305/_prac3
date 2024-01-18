@@ -33,6 +33,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
@@ -232,7 +233,7 @@ public class SubscriptionsResource {
                     .ftpId(ftpId).build();
             StreamingOutput streamingOutput = subscriptionsService.exportFile(searchAttribute);
             String fileName = SUBSCRIPTION_DATA_FILE_NAME +
-                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
+                    LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
                     SUBSCRIPTION_DATA_FILE_EXTENSION;
             return Response.ok(streamingOutput)
                     .header("Content-Type", APPLICATION_EXCEL)

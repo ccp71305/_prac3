@@ -9,14 +9,19 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.subscriptions.model.Constant.CLOSE_BRACKET;
+import static com.inttra.mercury.subscriptions.model.Constant.COLON_STRING;
+import static com.inttra.mercury.subscriptions.model.Constant.COMA_STRING;
 import static com.inttra.mercury.subscriptions.model.Constant.COMPANY;
 import static com.inttra.mercury.subscriptions.model.Constant.EDI_ID;
 import static com.inttra.mercury.subscriptions.model.Constant.FTP_ID;
 import static com.inttra.mercury.subscriptions.model.Constant.EMPTY_STRING;
+import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE;
+import static com.inttra.mercury.subscriptions.model.Constant.OPEN_BRACKET;
+import static com.inttra.mercury.subscriptions.model.Constant.SPACE_STRING;
 
 @Data
 @Builder
@@ -43,7 +48,43 @@ public class SubscriptionDetail {
     @Column(index = 5, header = "Priority", columnWidth = 10)
     private String priority;
 
-    @Column(index = 6, header = "Preferences", columnWidth = 40)
+    @Column(index = 6, header = "Condition Operator", columnWidth = 20)
+    private String conditionOperator;
+
+    @Column(index = 7, header = "Condition-Context Code", columnWidth = 40)
+    private String conditionContextCode;
+
+    @Column(index = 8, header = "Condition-Requester", columnWidth = 40)
+    private String conditionRequester;
+
+    @Column(index = 9, header = "Condition-PLOR", columnWidth = 40)
+    private String conditionPLOR;
+
+    @Column(index = 10, header = "Condition-POL", columnWidth = 40)
+    private String conditionPOL;
+
+    @Column(index = 11, header = "Condition-Booker", columnWidth = 40)
+    private String conditionBooker;
+
+    @Column(index = 12, header = "Condition-BookerLocation", columnWidth = 40)
+    private String conditionBookerLocation;
+
+    @Column(index = 13, header = "Condition-BookingOffice", columnWidth = 40)
+    private String conditionBookingOffice;
+
+    @Column(index = 14, header = "Email", columnWidth = 40)
+    private String email;
+
+    @Column(index = 15, header = "Error Email", columnWidth = 40)
+    private String errorEmail;
+
+    @Column(index = 16, header = "Error Email", columnWidth = 40)
+    private String edi;
+
+    @Column(index = 17, header = "Aperak(IPFID)", columnWidth = 40)
+    private String aperakEdi;
+
+    @Column(index = 18, header = "Preferences", columnWidth = 40)
     private String preferences;
 
 
@@ -55,8 +96,20 @@ public class SubscriptionDetail {
                 .identifierValue(getIdentifierValue(subscription))
                 .subscriptionName(subscription.getName())
                 .active(getActive(subscription))
-                .preferences(getPreferences(subscription))
-                .priority(String.valueOf(subscription.getPriority()));
+                .priority(String.valueOf(subscription.getPriority()))
+                .conditionOperator(subscription.getConditionOperator().name())
+                .conditionContextCode(getCondition(subscription, TargetType.CONTEXT_CODE))
+                .conditionRequester(getCondition(subscription, TargetType.REQUESTER))
+                .conditionPLOR(getCondition(subscription, TargetType.PLACE_OF_RECEIPT))
+                .conditionPOL(getCondition(subscription, TargetType.PORT_OF_LOAD))
+                .conditionBooker(getCondition(subscription, TargetType.BOOKER))
+                .conditionBookerLocation(getCondition(subscription, TargetType.BOOKERS_LOCATION))
+                .conditionBookingOffice(getCondition(subscription, TargetType.BOOKING_OFFICE))
+                .email(getAction(subscription, ActionType.EMAIL))
+                .errorEmail(getAction(subscription, ActionType.ERROR_EMAIL))
+                .edi(getAction(subscription, ActionType.EDI))
+                .aperakEdi(getAction(subscription, ActionType.APERAK_EDI))
+                .preferences(getPreferences(subscription));
     }
 
     @JsonIgnore
@@ -96,20 +149,35 @@ public class SubscriptionDetail {
     @JsonIgnore
     public static String getPreferences(Subscription subscription) {
         String preference = subscription.getPreferences().keySet().stream()
-                .map(key -> key + ": " + subscription.getPreferences().get(key))
-                .collect(Collectors.joining(", \n"));
-        System.out.println("preference == " + preference);
+                .map(key -> key + COLON_STRING + subscription.getPreferences().get(key))
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
         return preference;
     }
 
+
     @JsonIgnore
-    public static List<Condition> getCondition(Subscription subscription, TargetType targetType) {
-        return Collections.emptyList();
+    public static String getCondition(Subscription subscription, TargetType targetType) {
+        List<Condition> conditionList = subscription.getConditions().stream()
+                .filter(item -> item.getTargetType().equals(targetType))
+                .collect(Collectors.toList());
+        return conditionList.stream()
+                .map(item -> item.getValueType().name()
+                            + SPACE_STRING
+                            + item.getOperator().name()
+                            + OPEN_BRACKET
+                            + item.getValues().stream()
+                                .map(String::valueOf)
+                                .collect(Collectors.joining(COMA_STRING))
+                            + CLOSE_BRACKET)
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
 
     @JsonIgnore
-    public static List<Action> getAction(Subscription subscription, ActionType actionType) {
-        return Collections.emptyList();
+    public static String getAction(Subscription subscription, ActionType actionType) {
+        List<Action> actionList = subscription.getActions().stream()
+                                    .filter(item -> item.getActionType().equals(actionType))
+                                    .collect(Collectors.toList());
+        return actionList.stream().map(item -> item.getRefId()).collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
 
 }
