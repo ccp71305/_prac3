@@ -8,7 +8,15 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.inttra.mercury.subscriptions.model.Constant.COMPANY;
+import static com.inttra.mercury.subscriptions.model.Constant.EDI_ID;
+import static com.inttra.mercury.subscriptions.model.Constant.FTP_ID;
+import static com.inttra.mercury.subscriptions.model.Constant.EMPTY_STRING;
 
 @Data
 @Builder
@@ -26,34 +34,81 @@ public class SubscriptionDetail {
     @Column(index = 2, header = "Identifier Value", columnWidth = 15)
     private String identifierValue;
 
-    @Column(index = 3, header = "Subscription Name", columnWidth = 15)
+    @Column(index = 3, header = "Subscription Name", columnWidth = 30)
     private String subscriptionName;
 
-    @Column(index = 4, header = "Priority", columnWidth = 15)
-    private String priority;
-
-    @Column(index = 5, header = "Active", columnWidth = 15)
+    @Column(index = 4, header = "Active", columnWidth = 10)
     private String active;
 
-    @Column(index = 6, header = "Preferences", columnWidth = 15)
+    @Column(index = 5, header = "Priority", columnWidth = 10)
+    private String priority;
+
+    @Column(index = 6, header = "Preferences", columnWidth = 40)
     private String preferences;
 
 
     @JsonIgnore
     public static SubscriptionDetailBuilder buildWithSubscription(Subscription subscription) {
-        //.type(this.getType(subscription))
         return SubscriptionDetail.builder()
-                .type("ACER")
+                .type(getType(subscription))
+                .identifierType(getIdentifierType(subscription))
+                .identifierValue(getIdentifierValue(subscription))
                 .subscriptionName(subscription.getName())
-                .active(subscription.getActiveFlag().toString())
-                .identifierType("Company")
-                .identifierValue(String.valueOf(subscription.getInttraCompanyId()))
-                .preferences("preference")
+                .active(getActive(subscription))
+                .preferences(getPreferences(subscription))
                 .priority(String.valueOf(subscription.getPriority()));
     }
 
     @JsonIgnore
-    public String getType(Subscription subscription) {
+    public static String getType(Subscription subscription) {
         return (Strings.isNullOrEmpty(subscription.getGroupName())) ? "ACER" : "AER";
     }
+
+    @JsonIgnore
+    public static String getIdentifierType(Subscription subscription) {
+        if (subscription.getInttraCompanyId() != null && subscription.getInttraCompanyId() > 0) {
+            return COMPANY;
+        } else if (!Strings.isNullOrEmpty(subscription.getEdiId())) {
+            return EDI_ID;
+        } else if (!Strings.isNullOrEmpty(subscription.getFtpId())) {
+            return FTP_ID;
+        }
+        return EMPTY_STRING;
+    }
+
+    @JsonIgnore
+    public static String getIdentifierValue(Subscription subscription) {
+        if (subscription.getInttraCompanyId() != null && subscription.getInttraCompanyId() > 0) {
+            return String.valueOf(subscription.getInttraCompanyId());
+        } else if (!Strings.isNullOrEmpty(subscription.getEdiId())) {
+            return subscription.getEdiId();
+        } else if (!Strings.isNullOrEmpty(subscription.getFtpId())) {
+            return subscription.getFtpId();
+        }
+        return EMPTY_STRING;
+    }
+
+    @JsonIgnore
+    public static String getActive(Subscription subscription) {
+        return subscription.getActiveFlag() ? "Yes" : "No";
+    }
+
+    @JsonIgnore
+    public static String getPreferences(Subscription subscription) {
+        String preference = subscription.getPreferences().keySet().stream()
+                .map(key -> key + ": " + subscription.getPreferences().get(key))
+                .collect(Collectors.joining(", \n"));
+        return preference;
+    }
+
+    @JsonIgnore
+    public static List<Condition> getCondition(Subscription subscription, TargetType targetType) {
+        return Collections.emptyList();
+    }
+
+    @JsonIgnore
+    public static List<Action> getAction(Subscription subscription, ActionType actionType) {
+        return Collections.emptyList();
+    }
+
 }
