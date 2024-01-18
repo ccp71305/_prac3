@@ -298,35 +298,40 @@ public class SubscriptionsService {
         //write location data to Excel sheet
         //due to location data is more than 110k we are writing in chunks
         int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
-        int offset = 0;         //location offset for fetch data from db
+        searchAttribute.setOffset(0);
         searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
 
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, offset);
-            if (subscriptionBatchedResults.getResults() == null || subscriptionBatchedResults.getResults().isEmpty()) {
+            Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
+            if (subscriptions.getResults() == null
+                    || subscriptions.getResults().isEmpty()
+                    || subscriptions.getResults().size() == 0 ) {
                 break;
+            } else {
+                ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, subscriptions.getResults());
+                excelWriter.writeToSheet(subscriptionBatchedResults);
+                searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
+                if (subscriptions.getTotal() <= searchAttribute.getOffset()) {
+                    break;
+                }
             }
-            excelWriter.writeToSheet(subscriptionBatchedResults);
-            offset = offset + subscriptionBatchedResults.getResults().size();
         }
 
         return excelWriter.getWorkBookAsStreaming();
     }
 
-    private ResultSheet getSubscriptionResultSheet(SubscriptionSearchAttributes searchAttribute, int offset) {
-        List<Subscription> results = subscriptionsDao.searchSubscriptions(searchAttribute).getResults();
-        List<SubscriptionDetail> resultDetail = results.stream()
+    private ResultSheet getSubscriptionResultSheet(SubscriptionSearchAttributes searchAttribute, List<Subscription> subscriptionList) {
+        List<SubscriptionDetail> resultDetail = subscriptionList.stream()
                                                     .map(item -> SubscriptionDetail.buildWithSubscription(item).build())
                                                     .collect(Collectors.toList());
 
-
         return ResultSheet.builder()
                 .name(searchAttribute.getModule().name())    // add module name
-                .rowsOffSet(offset + 1)  // Row offset set is DB offset + 1
+                .rowsOffSet(searchAttribute.getOffset() + 1)  // Row offset set is DB offset + 1
                 .results(Collections.unmodifiableList(resultDetail))
                 .headerClass(SubscriptionDetail.class)
-                .addHeaders((offset == 0))
+                .addHeaders((searchAttribute.getOffset() == 0))
                 .build();
     }
 }

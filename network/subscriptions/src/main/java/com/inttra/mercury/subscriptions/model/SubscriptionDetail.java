@@ -98,6 +98,7 @@ public class SubscriptionDetail {
         String preference = subscription.getPreferences().keySet().stream()
                 .map(key -> key + ": " + subscription.getPreferences().get(key))
                 .collect(Collectors.joining(", \n"));
+        System.out.println("preference == " + preference);
         return preference;
     }
 
