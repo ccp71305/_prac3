@@ -18,9 +18,9 @@ import com.inttra.mercury.subscriptions.model.Customization;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.model.SubscriptionDetail;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
-import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import jakarta.ws.rs.core.StreamingOutput;
@@ -33,7 +33,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 
 public class SubscriptionsService {
 
