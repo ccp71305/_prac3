@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -20,6 +21,7 @@ import static com.inttra.mercury.subscriptions.model.Constant.EDI_ID;
 import static com.inttra.mercury.subscriptions.model.Constant.FTP_ID;
 import static com.inttra.mercury.subscriptions.model.Constant.EMPTY_STRING;
 import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE;
+import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE_TAB;
 import static com.inttra.mercury.subscriptions.model.Constant.OPEN_BRACKET;
 import static com.inttra.mercury.subscriptions.model.Constant.SPACE_STRING;
 
@@ -78,7 +80,7 @@ public class SubscriptionDetail {
     @Column(index = 15, header = "Error Email", columnWidth = 40)
     private String errorEmail;
 
-    @Column(index = 16, header = "Error Email", columnWidth = 40)
+    @Column(index = 16, header = "EDI(IPFID)", columnWidth = 40)
     private String edi;
 
     @Column(index = 17, header = "Aperak(IPFID)", columnWidth = 40)
@@ -148,15 +150,23 @@ public class SubscriptionDetail {
 
     @JsonIgnore
     public static String getPreferences(Subscription subscription) {
+        if (null == subscription.getPreferences() || subscription.getPreferences().isEmpty()) {
+            return EMPTY_STRING;
+        }
+
         String preference = subscription.getPreferences().keySet().stream()
                 .map(key -> key + COLON_STRING + subscription.getPreferences().get(key))
-                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE_TAB));
         return preference;
     }
 
 
     @JsonIgnore
     public static String getCondition(Subscription subscription, TargetType targetType) {
+        if (null == subscription.getConditions() || subscription.getConditions().isEmpty()) {
+            return EMPTY_STRING;
+        }
+
         List<Condition> conditionList = subscription.getConditions().stream()
                 .filter(item -> item.getTargetType().equals(targetType))
                 .collect(Collectors.toList());
@@ -174,6 +184,9 @@ public class SubscriptionDetail {
 
     @JsonIgnore
     public static String getAction(Subscription subscription, ActionType actionType) {
+        if (null == subscription.getActions() || subscription.getActions().isEmpty()) {
+            return EMPTY_STRING;
+        }
         List<Action> actionList = subscription.getActions().stream()
                                     .filter(item -> item.getActionType().equals(actionType))
                                     .collect(Collectors.toList());

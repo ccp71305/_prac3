@@ -13,5 +13,6 @@ public class Constant {
     public static String SPACE_STRING = " ";
     public static String OPEN_BRACKET = " (";
     public static String CLOSE_BRACKET = ") ";
-    public static String NEW_LINE = "\r\n";
+    public static String NEW_LINE = System.getProperty("line.separator");
+    public static String NEW_LINE_TAB = "\r" + System.getProperty("line.separator");
 }

@@ -243,28 +243,30 @@ public class SubscriptionsService {
         * 6. paginate result.
         * 7. Add submodule entitlement as readonly configuration only if search by company id or global id.
         * */
-        boolean isSubmoduleRequired = false;
-        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
-            Optional<NetworkParticipant> np = networkParticipantService.getNetworkParticipantByINTTRACompanyId(searchAttribute.getInttraCompanyId());
-            if (np.isPresent()) {
-                List<NetworkParticipant> childNps = networkParticipantService.getNetworkParticipantChildren(np.get().getId());
-                searchAttribute.setInttraCompanyIds(childNps.stream().map(NetworkParticipant::getInttraCompanyId).collect(Collectors.toList()));
-            }
-            isSubmoduleRequired = true;
-        } else if (searchAttribute.getGlobalId() != null) {
-            NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
-                                                            .globalId(String.valueOf(searchAttribute.getGlobalId()))
-                                                            .build();
-            searchAttribute.setInttraCompanyIds(networkParticipantService.searchNetworkParticipant(search)
-                                                .stream()
-                                                .map(NetworkParticipant::getInttraCompanyId)
-                                                .collect(Collectors.toList()));
-            isSubmoduleRequired = true;
-        }
+        boolean isSubmoduleRequired = (searchAttribute.getInttraCompanyId() != null || searchAttribute.getGlobalId() != null) ? true : false;
+        assignRelatedCompanyIds(searchAttribute);
         Subscriptions results = subscriptionsDao.searchSubscriptions(searchAttribute);
 
         // Add submodule entitlement as readonly configuration only if search by company id
         return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
+    }
+
+    private void assignRelatedCompanyIds(SubscriptionSearchAttributes searchAttribute) {
+        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
+            Optional<NetworkParticipant> np = networkParticipantService.getNetworkParticipantByINTTRACompanyId(searchAttribute.getInttraCompanyId());
+            if (np.isPresent()) {
+                List<NetworkParticipant> childNps = networkParticipantService.getNetworkParticipantChildren(np.get().getId());
+                searchAttribute.setRelatedCompanyIds(childNps.stream().map(NetworkParticipant::getInttraCompanyId).collect(Collectors.toList()));
+            }
+        } else if (searchAttribute.getGlobalId() != null) {
+            NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
+                    .globalId(String.valueOf(searchAttribute.getGlobalId()))
+                    .build();
+            searchAttribute.setRelatedCompanyIds(networkParticipantService.searchNetworkParticipant(search)
+                    .stream()
+                    .map(NetworkParticipant::getInttraCompanyId)
+                    .collect(Collectors.toList()));
+        }
     }
 
 
@@ -295,28 +297,33 @@ public class SubscriptionsService {
         //create excel writer
         ExcelWriter excelWriter = new ExcelWriter();
 
-        //write location data to Excel sheet
-        //due to location data is more than 110k we are writing in chunks
-        int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
-        searchAttribute.setOffset(0);
-        searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
+        assignRelatedCompanyIds(searchAttribute);
 
-        while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
-            counter++;
-            Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
-            if (subscriptions.getResults() == null
-                    || subscriptions.getResults().isEmpty()
-                    || subscriptions.getResults().size() == 0 ) {
-                break;
-            } else {
-                ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, subscriptions.getResults());
-                excelWriter.writeToSheet(subscriptionBatchedResults);
-                searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
-                if (subscriptions.getTotal() <= searchAttribute.getOffset()) {
+        List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
+                                                                : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
+        modules.forEach(moduleType -> {
+            searchAttribute.setModule(moduleType);
+
+            // we are writing subscription data in file in chunks
+            int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
+            searchAttribute.setOffset(0);
+            searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
+
+            while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                counter++;
+                Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
+                if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
                     break;
+                } else {
+                    ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, subscriptions.getResults());
+                    excelWriter.writeToSheet(subscriptionBatchedResults);
+                    searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
+                    if (subscriptions.getTotal() <= searchAttribute.getOffset()) {
+                        break;
+                    }
                 }
             }
-        }
+        });
 
         return excelWriter.getWorkBookAsStreaming();
     }
