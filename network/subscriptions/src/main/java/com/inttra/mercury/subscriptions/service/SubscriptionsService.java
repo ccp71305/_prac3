@@ -38,7 +38,7 @@ public class SubscriptionsService {
 
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
     public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
-    public static final int BATCH_SIZE_FOR_EXPORTS = 10;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 100;
 
     private SubscriptionsDao subscriptionsDao;
     private CustomizationConfigurationDao customizationConfigurationdao;
@@ -293,6 +293,20 @@ public class SubscriptionsService {
     }
 
     public StreamingOutput exportFile(SubscriptionSearchAttributes searchAttribute) {
+        /*
+         * 1. create excel writer
+         * 2. assign related company ids for child company and global company
+         * 3. set isSubmoduleRequired flag true if inttraCompanyId or globalId param present.
+         * 4. if module is null in SubscriptionSearchAttributes, get all module list
+         * 5. for each module create new sheet and write data
+         *      1. writing subscription data in worksheet in chunks.
+         *      2. if subscription result is empty, braking while loop - no more data to write in sheet.
+         *      3. if subscription result is not empty, creating result sheet and writing using excel writer.
+         *      4. assign next offset = current offset + result size.
+         *      5. new offset is more than total than breaking while loop - no more data to write in sheet.
+         * 6. call excelWriter.getWorkBookAsStreaming() to write workbook as streaming.
+         * */
+
         //create excel writer
         ExcelWriter excelWriter = new ExcelWriter();
 
@@ -303,7 +317,7 @@ public class SubscriptionsService {
         modules.forEach(moduleType -> {
             searchAttribute.setModule(moduleType);
 
-            // we are writing subscription data in file in chunks
+            // we are writing subscription data in worksheet in chunks
             int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
             searchAttribute.setOffset(0);
             searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
@@ -316,7 +330,9 @@ public class SubscriptionsService {
                 } else {
                     ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, subscriptions.getResults());
                     excelWriter.writeToSheet(subscriptionBatchedResults);
+                    // assign next offset = current offset + result size
                     searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
+
                     if (subscriptions.getTotal() <= searchAttribute.getOffset()) {
                         break;
                     }
@@ -333,8 +349,8 @@ public class SubscriptionsService {
                                                     .collect(Collectors.toList());
 
         return ResultSheet.builder()
-                .name(searchAttribute.getModule().name())    // add module name
-                .rowsOffSet(searchAttribute.getOffset() + 1)  // Row offset set is DB offset + 1
+                .name(searchAttribute.getModule().name())    // add module name as a sheet name
+                .rowsOffSet(searchAttribute.getOffset() + 1)  // Row offset set is DB offset + 1 // due to we are entering header in sheet
                 .results(Collections.unmodifiableList(resultDetail))
                 .headerClass(SubscriptionDetail.class)
                 .addHeaders((searchAttribute.getOffset() == 0))

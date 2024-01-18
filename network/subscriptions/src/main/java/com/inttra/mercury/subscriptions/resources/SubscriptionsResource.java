@@ -207,6 +207,18 @@ public class SubscriptionsResource {
         }
     }
 
+
+    /**
+     * To get list of Subscription based on search param.
+     *
+     * @param module
+     * @param inttraCompanyId
+     * @param isChildIncluded
+     * @param globalId
+     * @param ftpId
+     * @param ediId
+     * @return Response
+     * */
     @GET
     @Timed
     @Path("/export")
@@ -217,6 +229,13 @@ public class SubscriptionsResource {
                                        @QueryParam("globalId") Integer globalId,
                                        @QueryParam("ftpId") String ftpId,
                                        @QueryParam("ediId") String ediId) {
+        /*
+         * 1. throw exception if mandatory query param is null.
+         * 2. prepare SubscriptionSearchAttributes from query param.
+         * 3. call exportFile method from service and get StreamingOutput object
+         * 4. create fileName with current timestamp
+         * 5. return response with file name and StreamingOutput object
+         * */
 
         if ( !(null != inttraCompanyId && inttraCompanyId > 0)
                 && !(null != globalId && globalId > 0)
