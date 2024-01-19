@@ -119,26 +119,28 @@ public class ZimClient extends ExternalClient<ZimResponse> {
     private InttraSchedule createInttraSchedule(Route route){
 
         List<RouteLeg> routeLegs = route.getRouteLegs();
-        int noOfLegs = routeLegs.size();
-        Optional<RouteLeg> firstLinerLeg = getFirstLinerLeg(routeLegs);
-        Optional<RouteLeg> firstLeg = Optional.ofNullable(routeLegs.get(0));
-        Optional<RouteLeg> lastLeg = Optional.ofNullable(routeLegs.get(noOfLegs - 1));
+        List<InttraLeg> inttraLegs = createlegs(route);
+        int noOfLegs = inttraLegs.size();
+        Optional<InttraLeg> firstLinerInttraLeg = getFirstLinerLeg(inttraLegs);
+        Optional<InttraLeg> firstInttraLeg = Optional.ofNullable(inttraLegs.get(0));
+        Optional<RouteLeg> firstZimLeg = Optional.ofNullable(routeLegs.get(0));
+        Optional<InttraLeg> lastInttraLeg = Optional.ofNullable(inttraLegs.get(noOfLegs - 1));
         InttraSchedule inttraSchedule = InttraSchedule.builder()
                 .scac(ZIM_SCAC)
-                .serviceName(firstLinerLeg.map(RouteLeg::getLine).orElse(null))
-                .vesselName(firstLinerLeg.map(RouteLeg::getVesselName).orElse(null))
-                .voyageNumber(firstLinerLeg.map(RouteLeg::getVoyage).orElse(null))
-                .imoNumber(firstLinerLeg.map(RouteLeg::getLloydsCode).orElse(null))
-                .originUnloc(firstLeg.map(RouteLeg::getDeparturePort).orElse(null))
-                .destinationUnloc(lastLeg.map(RouteLeg::getArrivalPort).orElse(null))
-                .originDepartureDate(parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getDepartureDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .destinationArrivalDate(parseDate(DESTINATION_DATE_TYPE, formatDate(lastLeg.map(RouteLeg::getArrivalDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .terminalCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getContainerClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .siCutoff(countryIsUSorNot(routeLegs.get(noOfLegs - 1).getArrivalPort()) ? parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getUsDocClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER) : parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getDocClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .hazBkCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getHazardousDocsCutOff).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .vgmCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getVgmClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .reeferCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstLeg.map(RouteLeg::getReeferEntryPortCutOffDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
-                .legs(createlegs(route))
+                .serviceName(firstLinerInttraLeg.map(InttraLeg::getServiceName).orElse(null))
+                .vesselName(firstLinerInttraLeg.map(InttraLeg::getTransportName).orElse(null))
+                .voyageNumber(firstLinerInttraLeg.map(InttraLeg::getConveyanceNumber).orElse(null))
+                .imoNumber(firstLinerInttraLeg.map(InttraLeg::getTransportID).orElse(null))
+                .originUnloc(firstInttraLeg.map(InttraLeg::getDepartureUnloc).orElse(null))
+                .destinationUnloc(lastInttraLeg.map(InttraLeg::getArrivalUnloc).orElse(null))
+                .originDepartureDate(firstInttraLeg.map(InttraLeg::getDepartureDate).orElse(null))
+                .destinationArrivalDate(lastInttraLeg.map(InttraLeg::getArrivalDate).orElse(null))
+                .terminalCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstZimLeg.map(RouteLeg::getContainerClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
+                .siCutoff(countryIsUSorNot(routeLegs.get(noOfLegs - 1).getArrivalPort()) ? parseDate(ORIGIN_DATE_TYPE, formatDate(firstZimLeg.map(RouteLeg::getUsDocClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER) : parseDate(ORIGIN_DATE_TYPE, formatDate(firstZimLeg.map(RouteLeg::getDocClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
+                .hazBkCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstZimLeg.map(RouteLeg::getHazardousDocsCutOff).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
+                .vgmCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstZimLeg.map(RouteLeg::getVgmClosingDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
+                .reeferCutoff(parseDate(ORIGIN_DATE_TYPE, formatDate(firstZimLeg.map(RouteLeg::getReeferEntryPortCutOffDate).orElse(null)), ZIM_RESPONSE_DATE_FORMATTER))
+                .legs(inttraLegs)
                 .build();
 
         if(inttraSchedule.getLegs()!=null && inttraSchedule.getLegs().size() > 1){
@@ -150,8 +152,8 @@ public class ZimClient extends ExternalClient<ZimResponse> {
         return inttraSchedule;
     }
 
-    private Optional<RouteLeg> getFirstLinerLeg(List<RouteLeg> zimRouteLegs){
-        return Optional.ofNullable(zimRouteLegs.stream().filter(zimRouteLeg -> StringUtils.isNotEmpty(zimRouteLeg.getLloydsCode())).findFirst().orElse(null));
+    private Optional<InttraLeg> getFirstLinerLeg(List<InttraLeg> inttraLegs){
+        return Optional.ofNullable(inttraLegs.stream().filter(inttraLeg -> LINER.equals(inttraLeg.getTransportType())).findFirst().orElse(null));
     }
 
 
@@ -171,7 +173,7 @@ public class ZimClient extends ExternalClient<ZimResponse> {
                             .serviceName(routeLeg.getLine())
                             .transportType(StringUtils.isNotEmpty(routeLeg.getLloydsCode()) ? LINER : routeLeg.getVesselName())
                             .transportName(StringUtils.isNotEmpty(routeLeg.getVesselName())?routeLeg.getVesselName():null)
-                            .conveyanceNumber((StringUtils.isNotEmpty(routeLeg.getVoyage())?StringUtils.trim(routeLeg.getVoyage()):"") + (StringUtils.isNotEmpty(routeLeg.getLeg())?StringUtils.trim(routeLeg.getLeg()):""))
+                            .conveyanceNumber(getConveyanceNumber(routeLeg))
                             .departureUnloc(routeLeg.getDeparturePort())
                             .departureDate(parseDate(LEG_DEPARTURE_DATE_TYPE, formatDate(routeLeg.getDepartureDate()), ZIM_RESPONSE_DATE_FORMATTER))
                             .arrivalUnloc(routeLeg.getArrivalPort())
@@ -180,6 +182,11 @@ public class ZimClient extends ExternalClient<ZimResponse> {
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    private String getConveyanceNumber(RouteLeg routeLeg) {
+        String conveyanceNumber = (StringUtils.isNotEmpty(routeLeg.getVoyage())?StringUtils.trim(routeLeg.getVoyage()):"") + (StringUtils.isNotEmpty(routeLeg.getLeg())?StringUtils.trim(routeLeg.getLeg()):"");
+        return StringUtils.isNotBlank(conveyanceNumber)?conveyanceNumber:null;
     }
 
     private String formatDate(String date){
