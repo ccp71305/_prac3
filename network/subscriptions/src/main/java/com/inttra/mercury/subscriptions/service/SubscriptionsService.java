@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
+import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.Customization;
@@ -19,7 +20,7 @@ import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.Subscriptions;
-import com.inttra.mercury.subscriptions.model.SubscriptionDetail;
+import com.inttra.mercury.subscriptions.model.export.SubscriptionHelper;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
@@ -33,6 +34,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.subscriptions.model.Constant.COMA_STRING;
+import static com.inttra.mercury.subscriptions.model.Constant.EMPTY_STRING;
+import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE;
 
 public class SubscriptionsService {
 
@@ -343,17 +348,54 @@ public class SubscriptionsService {
         return excelWriter.getWorkBookAsStreaming();
     }
 
-    private ResultSheet getSubscriptionResultSheet(SubscriptionSearchAttributes searchAttribute, List<Subscription> subscriptionList) {
-        List<SubscriptionDetail> resultDetail = subscriptionList.stream()
-                                                    .map(item -> SubscriptionDetail.buildWithSubscription(item).build())
+    private ResultSheet getSubscriptionResultSheet(SubscriptionSearchAttributes searchAttribute,
+                                                   List<Subscription> subscriptionList) {
+        Class<?> headerClass = SubscriptionHelper.getSubscriptionDetailClass(subscriptionList.get(0));
+
+        List<Object> resultDetail = subscriptionList.stream()
+                                                    .map(item -> createSubscriptionDetail(item))
                                                     .collect(Collectors.toList());
 
         return ResultSheet.builder()
                 .name(searchAttribute.getModule().name())    // add module name as a sheet name
                 .rowsOffSet(searchAttribute.getOffset() + 1)  // Row offset set is DB offset + 1 // due to we are entering header in sheet
                 .results(Collections.unmodifiableList(resultDetail))
-                .headerClass(SubscriptionDetail.class)
+                .headerClass(headerClass)
                 .addHeaders((searchAttribute.getOffset() == 0))
                 .build();
+    }
+
+    private Object createSubscriptionDetail(Subscription subscription) {
+        String ediInformation = getEDIRelatedInformation(subscription);
+        String aperakEDIInformation = getAPERAKEDIRelatedInformation(subscription);
+        return SubscriptionHelper.getSubscriptionDetail(subscription, ediInformation, aperakEDIInformation);
+    }
+
+    private String getEDIRelatedInformation(Subscription subscription) {
+        if (null == subscription.getActions() || subscription.getActions().isEmpty()) {
+            return EMPTY_STRING;
+        }
+        List<Action> actionList = subscription.getActions().stream()
+                .filter(item -> item.getActionType().equals(ActionType.EDI))
+                .collect(Collectors.toList());
+
+        // call dao method and get information related
+        // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
+
+        return actionList.stream().map(Action::getRefId).collect(Collectors.joining(COMA_STRING + NEW_LINE));
+    }
+
+    private String getAPERAKEDIRelatedInformation(Subscription subscription) {
+        if (null == subscription.getActions() || subscription.getActions().isEmpty()) {
+            return EMPTY_STRING;
+        }
+        List<Action> actionList = subscription.getActions().stream()
+                .filter(item -> item.getActionType().equals(ActionType.APERAK_EDI))
+                .collect(Collectors.toList());
+
+        // call dao method and get information related
+        // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
+
+        return actionList.stream().map(Action::getRefId).collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
 }

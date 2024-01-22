@@ -15,4 +15,6 @@ public class Constant {
     public static String CLOSE_BRACKET = ") ";
     public static String NEW_LINE = System.getProperty("line.separator");
     public static String NEW_LINE_TAB = "\r" + System.getProperty("line.separator");
+
+    public static String FOR_CARRIER = " for Carrier";
 }
