@@ -17,6 +17,7 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantNotificationService;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
@@ -73,6 +74,8 @@ public class CompanyResourceTest {
 
     private static AuditTrailService auditTrailService;
 
+    private static NetworkParticipantNotificationService notificationService;
+
     @BeforeClass
     public static void before() {
         networkParticipantDao = mock(NetworkParticipantDao.class);
@@ -82,8 +85,9 @@ public class CompanyResourceTest {
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
         auditTrailService = mock(AuditTrailService.class);
+        notificationService = mock(NetworkParticipantNotificationService.class);
 
-        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService, auditTrailService);
+        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService, auditTrailService, notificationService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)
