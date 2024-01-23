@@ -1,0 +1,1 @@
+ALTER TABLE Network.AuditTrail ADD COLUMN `additionalInfo` json NULL AFTER `newValue`;

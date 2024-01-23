@@ -14,7 +14,7 @@ public class AuditTrailSQLProvider {
                                              int limit, int offset) {
         SQL query = new SQL() {{
             SELECT("id, entityType, entityClassName, displayName, entityId, previousEntity, attributeName, previousValue, " +
-                    "newValue, createdById, createdByName, createdDate ");
+                    "newValue, additionalInfo, createdById, createdByName, createdDate ");
             FROM("Network.AuditTrail");
             WHERE(" entityType = #{entityType} and entityId = #{entityId}");
             if(limit > 0) {

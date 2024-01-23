@@ -3,6 +3,10 @@ package com.inttra.mercury;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
+import com.inttra.mercury.subscriptions.service.SubscriptionReadOnlyService;
+import com.inttra.mercury.subscriptions.service.SubscriptionsService;
+import com.inttra.mercury.user.service.UserReadOnlyService;
+import com.inttra.mercury.user.service.UserService;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import com.inttra.mercury.security.XSSFilter;
@@ -40,6 +44,10 @@ public class ServerModule extends AbstractModule {
 
         // Register Multipart for upload features
         this.environment.jersey().register(MultiPartFeature.class);
+
+        // Add binding to dependency Interfaces # to avoid circular dependencies.
+        bind(SubscriptionReadOnlyService.class).to(SubscriptionsService.class);
+        bind(UserReadOnlyService.class).to(UserService.class);
 
     }
 }

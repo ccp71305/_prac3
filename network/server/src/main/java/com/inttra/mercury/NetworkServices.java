@@ -101,6 +101,7 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.persistence.mapper.aurora.ModuleReadOnlyMapper;
 import com.inttra.mercury.module.resources.ModuleResource;
+import com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -334,6 +335,8 @@ public class NetworkServices {
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
         emailTemplatesList.addAll(ConnectionsEmailConstants.CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST);
+        emailTemplatesList.addAll(NetworkParticipantConstants.NETWORK_PARTICIPANT_NOTIFICATION_TEMPLATE_LIST);
+
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)

@@ -30,7 +30,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class SubscriptionsService {
+public class SubscriptionsService implements SubscriptionReadOnlyService {
 
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
 

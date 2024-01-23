@@ -55,18 +55,21 @@ public class CompanyService {
     protected GeographyService geographyService;
 
     private final AuditTrailService auditTrailService;
+    private final NetworkParticipantNotificationService notificationService;
 
     @Inject
     public CompanyService(InttraCompanyService inttraCompanyService,
                           MercuryCompanyService mercuryCompanyService,
                           ComplianceScreeningService  complianceScreeningService,
                           GeographyService geographyService,
-                          AuditTrailService auditTrailService) {
+                          AuditTrailService auditTrailService,
+                          NetworkParticipantNotificationService networkParticipantNotificationService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
         this.complianceScreeningService = complianceScreeningService;
         this.geographyService = geographyService;
         this.auditTrailService = auditTrailService;
+        this.notificationService = networkParticipantNotificationService;
     }
 
     public long getNextInttraCompanyId() {
@@ -246,7 +249,14 @@ public class CompanyService {
 
         auditTrailService.addAuditTrails(networkParticipantBeforeUpdate.getAuditTrailsOnUpdate(inttraPrincipal, updatedNetworkParticipant));
 
+        notificationService.notifyNetworkParticipantNameAndAddressUpdates(inttraPrincipal, updatedNetworkParticipant);
+
         return updatedNetworkParticipant;
+    }
+
+    public void notifyCompanyNameAndAddressChange(InttraPrincipal loggedInUser, int networkParticipantId) {
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        notificationService.notifyNetworkParticipantNameAndAddressUpdates(loggedInUser, networkParticipant);
     }
 
     @Transactional

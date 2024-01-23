@@ -1,6 +1,7 @@
 package com.inttra.mercury.audittrail.persistance.mapper;
 
 import com.inttra.mercury.audittrail.model.AuditTrail;
+import com.inttra.mercury.audittrail.model.EntityHandler;
 import jakarta.validation.constraints.NotNull;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
@@ -12,10 +13,10 @@ import java.util.List;
 
 public interface AuditTrailMapper {
 
-    @Insert("INSERT INTO Network.AuditTrail (entityType, entityClassName, displayName, entityId, previousEntity, attributeName, previousValue, newValue, createdById, createdByName, createdDate) " +
+    @Insert("INSERT INTO Network.AuditTrail (entityType, entityClassName, displayName, entityId, previousEntity, attributeName, previousValue, newValue, additionalInfo, createdById, createdByName, createdDate) " +
             " VALUES(#{at.entityType}, #{at.entityClassName}, #{at.displayName}, #{at.entityId}, " +
             " #{at.previousEntity, typeHandler=com.inttra.mercury.audittrail.model.EntityHandler}, #{at.attributeName}, #{at.previousValue}, " +
-            " #{at.newValue}, #{at.createdById}, #{at.createdByName}, CURRENT_TIMESTAMP)")
+            " #{at.newValue}, #{at.additionalInfo , typeHandler=com.inttra.mercury.audittrail.model.EntityHandler}, #{at.createdById}, #{at.createdByName}, CURRENT_TIMESTAMP)")
     int insertIntoAuditTrail(@Param("at") AuditTrail auditTrail);
 
     @SelectProvider(type = AuditTrailSQLProvider.class, method = "buildAuditTrailSelectQuery")
@@ -27,6 +28,7 @@ public interface AuditTrailMapper {
             @Result(column = "attributeName", property = "attributeName"),
             @Result(column = "previousValue", property = "previousValue"),
             @Result(column = "newValue", property = "newValue"),
+            @Result(column = "additionalInfo", property = "additionalInfo", typeHandler = EntityHandler.class),
             @Result(column = "createdById", property = "createdById"),
             @Result(column = "createdByName", property = "createdByName"),
             @Result(column = "createdDate", property = "createdDate"),
