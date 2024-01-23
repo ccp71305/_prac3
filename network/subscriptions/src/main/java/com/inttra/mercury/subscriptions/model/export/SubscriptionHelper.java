@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Condition;
+import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.TargetType;
 
@@ -48,24 +49,24 @@ public class SubscriptionHelper {
     }
 
 
-    public static Class<?> getSubscriptionDetailClass(Subscription subscription) {
-        switch (subscription.getModuleType()) {
+    public static Class<?> getSubscriptionDetailClass(ModuleType moduleType) {
+        switch (moduleType) {
             case BillOfLading:
-                return SubscriptionBookingDetail.class;
+                return SubscriptionBillOfLadingDetail.class;
             case Booking:
                 return SubscriptionBookingDetail.class;
             case ContainerEvent:
-                return SubscriptionBookingDetail.class;
+                return SubscriptionContainerEventDetail.class;
             case OceanSchedule:
-                return SubscriptionBookingDetail.class;
+                return SubscriptionOceanScheduleDetail.class;
             case ShippingInstruction:
-                return SubscriptionBookingDetail.class;
+                return SubscriptionShippingInstructionDetail.class;
             case Network:
-                return SubscriptionBookingDetail.class;
+                return SubscriptionNetworkDetail.class;
             case InternalSystems:
-                return SubscriptionBookingDetail.class;
+                return SubscriptionInternalSystemsDetail.class;
             default:
-                throw new IllegalArgumentException("Invalid module type " + subscription.getModuleType());
+                throw new IllegalArgumentException("Invalid module type " + moduleType);
         }
     }
 

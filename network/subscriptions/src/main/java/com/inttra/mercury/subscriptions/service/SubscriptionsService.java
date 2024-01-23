@@ -333,7 +333,7 @@ public class SubscriptionsService {
                 if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
                     break;
                 } else {
-                    ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(searchAttribute, subscriptions.getResults());
+                    ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(moduleType, searchAttribute, subscriptions.getResults());
                     excelWriter.writeToSheet(subscriptionBatchedResults);
                     // assign next offset = current offset + result size
                     searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
@@ -348,9 +348,10 @@ public class SubscriptionsService {
         return excelWriter.getWorkBookAsStreaming();
     }
 
-    private ResultSheet getSubscriptionResultSheet(SubscriptionSearchAttributes searchAttribute,
+    private ResultSheet getSubscriptionResultSheet(ModuleType moduleType,
+                                                   SubscriptionSearchAttributes searchAttribute,
                                                    List<Subscription> subscriptionList) {
-        Class<?> headerClass = SubscriptionHelper.getSubscriptionDetailClass(subscriptionList.get(0));
+        Class<?> headerClass = SubscriptionHelper.getSubscriptionDetailClass(moduleType);
 
         List<Object> resultDetail = subscriptionList.stream()
                                                     .map(item -> createSubscriptionDetail(item))
