@@ -203,23 +203,15 @@ public class NetworkParticipantService {
     }
 
     public List<Entitlement> getEntitlementsByGlobalId(Integer globalId) {
+        return entitlementsDao.getAllEntitlements();
+    }
 
-        List<Entitlement> entitlements = new ArrayList<>();
-        entitlements.addAll(entitlementsDao.getEntitlementsByGlobalId(globalId)); // Entitlements from DB
+    public List<Entitlement> getEntitlementsByNetworkParticipantId(int networkParticipantId) {
+        // validate if the NetworkParticipantId is valid.
+        getNetworkParticipantById(networkParticipantId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
 
-        //Add default Entitlement
-        getDefaultEntitlements().forEach(defaultEntitlement -> {
-            if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
-                entitlements.add(defaultEntitlement);
-            }
-        });
-
-        //Add SubEntitlements
-        entitlements.stream().distinct().forEach(entitlement -> {
-            entitlement.setSubModules(getSubModuleEntitlementsForGlobalId(globalId, entitlement.getModule()));
-        });
-
-        return entitlements.stream().distinct().collect(Collectors.toList());
+        return entitlementsDao.getAllEntitlements();
     }
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
