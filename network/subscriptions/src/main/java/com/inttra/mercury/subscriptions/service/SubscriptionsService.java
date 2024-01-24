@@ -319,7 +319,7 @@ public class SubscriptionsService {
 
         List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
                                                                 : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
-        modules.forEach(moduleType -> {
+        for (ModuleType moduleType : modules) {
             searchAttribute.setModule(moduleType);
 
             // we are writing subscription data in worksheet in chunks
@@ -343,7 +343,7 @@ public class SubscriptionsService {
                     }
                 }
             }
-        });
+        }
 
         return excelWriter.getWorkBookAsStreaming();
     }
