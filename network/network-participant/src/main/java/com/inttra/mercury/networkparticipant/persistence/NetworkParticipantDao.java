@@ -3,6 +3,7 @@ package com.inttra.mercury.networkparticipant.persistence;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -310,5 +311,9 @@ public class NetworkParticipantDao {
 
     public int getIdentifierCount(String value, String type){
         return mapper.getIdentifierCount(value, type);
+    }
+
+    public SubscriptionIPF getSubscriptionIPF(String ipfId) {
+        return mapper.getSubscriptionIPF(ipfId);
     }
 }

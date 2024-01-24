@@ -29,5 +29,5 @@ public class SubscriptionSearchAttributes {
     private String sortOrder;
 
     // used for all related companyIds
-    private List<Integer> inttraCompanyIds;
+    private List<Integer> relatedCompanyIds;
 }

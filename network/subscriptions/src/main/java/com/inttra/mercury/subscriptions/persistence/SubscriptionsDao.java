@@ -100,7 +100,8 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                                                 .collect(Collectors.toList()));
         results = sortSubscription(results, searchAttribute);
         subscriptions.setTotal(results.size());
-        Integer batchSize = searchAttribute.getLimit() > results.size() ? results.size() : searchAttribute.getLimit();
+        Integer batchSize = searchAttribute.getLimit() > (results.size() - searchAttribute.getOffset()) ?
+                    (results.size() - searchAttribute.getOffset()) : searchAttribute.getLimit();
         subscriptions.setResults(DatabaseUtils.paginate(results, searchAttribute.getOffset(), batchSize));
         subscriptions.setBatchSize(subscriptions.getResults().size());
 
@@ -120,10 +121,10 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getInttraCompanyId() > 0) {
             searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
                     + " where inttraCompanyId in [ " + searchAttribute.getInttraCompanyId();
-            if (searchAttribute.getIsChildIncluded() && null != searchAttribute.getInttraCompanyIds()
-                    && searchAttribute.getInttraCompanyIds().size() > 0) {
+            if (searchAttribute.getIsChildIncluded() && null != searchAttribute.getRelatedCompanyIds()
+                    && searchAttribute.getRelatedCompanyIds().size() > 0) {
                 searchStatement = searchStatement + ", "
-                        + searchAttribute.getInttraCompanyIds() .stream()
+                        + searchAttribute.getRelatedCompanyIds() .stream()
                                 .map(String::valueOf)
                                 .collect(Collectors.joining(","));
             }
@@ -132,9 +133,9 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         } else if (searchAttribute.getGlobalId() != null && searchAttribute.getGlobalId() > 0) {
             searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
                     + " where inttraCompanyId in [ " + searchAttribute.getGlobalId();
-            if (null != searchAttribute.getInttraCompanyIds() && searchAttribute.getInttraCompanyIds().size() > 0) {
+            if (null != searchAttribute.getRelatedCompanyIds() && searchAttribute.getRelatedCompanyIds().size() > 0) {
                 searchStatement = searchStatement + ", "
-                        + searchAttribute.getInttraCompanyIds() .stream()
+                        + searchAttribute.getRelatedCompanyIds() .stream()
                                 .map(String::valueOf)
                                 .collect(Collectors.joining(","));
             }

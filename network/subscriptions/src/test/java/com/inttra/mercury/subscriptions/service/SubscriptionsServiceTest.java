@@ -21,6 +21,7 @@ import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import jakarta.ws.rs.core.StreamingOutput;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -36,12 +37,14 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static junit.framework.TestCase.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 public class SubscriptionsServiceTest {
 
@@ -62,6 +65,10 @@ public class SubscriptionsServiceTest {
     private Subscriptions globalIdSubscriptions;
     private Subscriptions ediIdSubscriptions;
     private Subscriptions ftpIdSubscriptions;
+    private SubscriptionSearchAttributes exportCompanySearchAttributes;
+    private SubscriptionSearchAttributes exportGlobalIdSearchAttributes;
+    private SubscriptionSearchAttributes exportEdiIdSearchAttributes;
+    private SubscriptionSearchAttributes exportFtpIdSearchAttributes;
 
     private CustomizationConfigurationDao customizationConfigurationDAO;
     private NetworkParticipantReadService networkParticipantService;
@@ -136,6 +143,24 @@ public class SubscriptionsServiceTest {
                 .ftpId("TESTFTP")
                 .offset(0)
                 .limit(2)
+                .build();
+
+        exportCompanySearchAttributes = SubscriptionSearchAttributes.builder()
+                .inttraCompanyId(1000)
+                .isChildIncluded(true)
+                .module(ModuleType.Booking)
+                .build();
+
+        exportGlobalIdSearchAttributes = SubscriptionSearchAttributes.builder()
+                .globalId(100100)
+                .build();
+
+        exportEdiIdSearchAttributes = SubscriptionSearchAttributes.builder()
+                .ediId("TESTEDI")
+                .build();
+
+        exportFtpIdSearchAttributes = SubscriptionSearchAttributes.builder()
+                .ftpId("TESTFTP")
                 .build();
 
         Subscription companySubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
@@ -643,4 +668,48 @@ public class SubscriptionsServiceTest {
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
 
+
+    @Test
+    public void testExportSubscriptionWithCompany() {
+        Mockito.when(networkParticipantService.getChildrenNetworkParticipantIds(Mockito.eq(1000)))
+                .thenReturn(Arrays.asList(888999));
+        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(1000))).thenReturn(Optional.of(NetworkParticipant.builder().id(100).build()));
+        Mockito.when(networkParticipantService.getNetworkParticipantChildren(Mockito.eq(100))).thenReturn(Arrays.asList(NetworkParticipant.builder().id(101).build()));
+
+        Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportCompanySearchAttributes)))
+                .thenReturn(companySubscriptions);
+
+        StreamingOutput streamingOutput = subscriptionsService.exportFile(exportCompanySearchAttributes);
+
+        assertNotNull(streamingOutput);
+        verify(subscriptionsDao, times(2)).searchSubscriptions(exportCompanySearchAttributes);
+        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(1000);
+        verify(networkParticipantService, times(1)).getNetworkParticipantChildren(100);
+        verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
+    }
+    
+
+    @Test
+    public void testExportSubscriptionWithEdiId() {
+        Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportEdiIdSearchAttributes)))
+                .thenReturn(ediIdSubscriptions);
+
+        StreamingOutput streamingOutput = subscriptionsService.exportFile(exportEdiIdSearchAttributes);
+
+        assertNotNull(streamingOutput);
+        verify(subscriptionsDao, times(21)).searchSubscriptions(exportEdiIdSearchAttributes);
+        verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
+    }
+
+    @Test
+    public void testExportSubscriptionWithFtpId() {
+        Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportFtpIdSearchAttributes)))
+                .thenReturn(ftpIdSubscriptions);
+
+        StreamingOutput streamingOutput = subscriptionsService.exportFile(exportFtpIdSearchAttributes);
+
+        assertNotNull(streamingOutput);
+        verify(subscriptionsDao, times(28)).searchSubscriptions(exportFtpIdSearchAttributes);
+        verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
+    }
 }
