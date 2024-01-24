@@ -203,23 +203,7 @@ public class NetworkParticipantService {
     }
 
     public List<Entitlement> getEntitlementsByGlobalId(Integer globalId) {
-
-        List<Entitlement> entitlements = new ArrayList<>();
-        entitlements.addAll(entitlementsDao.getEntitlementsByGlobalId(globalId)); // Entitlements from DB
-
-        //Add default Entitlement
-        getDefaultEntitlements().forEach(defaultEntitlement -> {
-            if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
-                entitlements.add(defaultEntitlement);
-            }
-        });
-
-        //Add SubEntitlements
-        entitlements.stream().distinct().forEach(entitlement -> {
-            entitlement.setSubModules(getSubModuleEntitlementsForGlobalId(globalId, entitlement.getModule()));
-        });
-
-        return entitlements.stream().distinct().collect(Collectors.toList());
+        return entitlementsDao.getAllEntitlements();
     }
 
     public List<Entitlement> getEntitlements(int networkParticipantId) {
@@ -228,22 +212,7 @@ public class NetworkParticipantService {
         getNetworkParticipantById(networkParticipantId)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
 
-        List<Entitlement> entitlements = new ArrayList<>();
-        entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
-
-        //Add default Entitlement
-        getDefaultEntitlements().forEach(defaultEntitlement -> {
-            if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
-                entitlements.add(defaultEntitlement);
-            }
-        });
-
-        //Add SubEntitlements
-        entitlements.forEach(entitlement -> {
-            entitlement.setSubModules(getSubModuleEntitlements(networkParticipantId, entitlement.getModule(), false));
-        });
-
-        return entitlements.stream().distinct().collect(Collectors.toList());
+        return entitlementsDao.getAllEntitlements();
     }
 
     public void addEntitlement(Entitlement entitlement) {
