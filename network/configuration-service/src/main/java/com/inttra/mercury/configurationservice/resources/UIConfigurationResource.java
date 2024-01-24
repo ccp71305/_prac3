@@ -2,7 +2,7 @@ package com.inttra.mercury.configurationservice.resources;
 
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
-import com.inttra.mercury.configurationservice.service.UIConfigurationService;
+import com.inttra.mercury.configurationservice.service.ConfigurationService;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -20,18 +20,18 @@ public class UIConfigurationResource {
 
     private static final String CARRIER_CONNECTIONS_V2_ENABLED = "carrierConnectionsV2Enabled";
 
-    private UIConfigurationService uiConfigurationService;
+    private ConfigurationService configurationService;
 
     @Inject
-    public UIConfigurationResource(UIConfigurationService uiConfigurationService) {
-        this.uiConfigurationService = uiConfigurationService;
+    public UIConfigurationResource(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
     }
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response get(@QueryParam("name") String name) {
         Map<String, String> configurations = !Strings.isNullOrEmpty(name) ?
-                uiConfigurationService.getNamedConfiguration(name) : uiConfigurationService.getAllConfigurations();
+                configurationService.getNamedConfiguration(name) : configurationService.getAllConfigurations();
         return Response.status(Response.Status.OK).entity(configurations).build();
     }
 
@@ -39,14 +39,14 @@ public class UIConfigurationResource {
     @Path("/chatbot-config")
     @Produces(MediaType.APPLICATION_JSON)
     public Response getChatbotConfig() {
-        return Response.status(Response.Status.OK).entity(uiConfigurationService.getChatbotConfig()).build();
+        return Response.status(Response.Status.OK).entity(configurationService.getChatbotConfig()).build();
     }
 
     @GET
     @Path("/carrierconnections-v2-config")
     @Produces(MediaType.APPLICATION_JSON)
     public Response carrierConnectionsV2Config() {
-        Map<String, String> configuration = uiConfigurationService.getNamedConfiguration(CARRIER_CONNECTIONS_V2_ENABLED);
+        Map<String, String> configuration = configurationService.getNamedConfiguration(CARRIER_CONNECTIONS_V2_ENABLED);
         if(configuration == null || configuration.isEmpty()) {
             configuration = new HashMap<>();
             configuration.put(CARRIER_CONNECTIONS_V2_ENABLED, "false");

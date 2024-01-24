@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
-public class UIConfigurationService implements UIConfigurationReadOnlyService {
+public class ConfigurationService implements ConfigurationReadOnlyService {
 
     private UIConfigurationDao uiConfigurationDao;
 

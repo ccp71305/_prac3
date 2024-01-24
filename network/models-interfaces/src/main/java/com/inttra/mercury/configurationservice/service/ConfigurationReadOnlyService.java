@@ -2,7 +2,7 @@ package com.inttra.mercury.configurationservice.service;
 
 import java.util.Map;
 
-public interface UIConfigurationReadOnlyService {
+public interface ConfigurationReadOnlyService {
 
     Map<String, String> getNamedConfiguration(String configurationName);
 
