@@ -61,3 +61,5 @@ serviceDefinitions:
     clientSecret: '${awsps:/inttra2/qa/mercuryservices/billoflading/waveblapiprivatekey}'
   - name: provides-get-latest-status
     uri: https://api-beta.inttra.com/network/provider
+  - name: network-participants
+    uri: https://api-beta.inttra.com/network/reference/participants

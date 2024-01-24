@@ -58,6 +58,9 @@ public class CompanyServiceTest {
     @Mock
     private AuditTrailService auditTrailService;
 
+    @Mock
+    private NetworkParticipantNotificationService notificationService;
+
     @BeforeClass
     public static void before() {
         securityContext = mock(SecurityContext.class);
@@ -66,7 +69,7 @@ public class CompanyServiceTest {
 
     @Before
     public void setUp() {
-        companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService, geographyService, auditTrailService);
+        companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService, geographyService, auditTrailService, notificationService);
     }
 
     /**

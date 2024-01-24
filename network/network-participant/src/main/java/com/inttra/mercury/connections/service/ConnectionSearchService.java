@@ -16,6 +16,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -86,6 +87,29 @@ public class ConnectionSearchService {
                 .map(this::enrichAliasInformation)
                 .sorted(participantNameComparator)
                 .collect(toList());
+    }
+
+    /**
+     * Get Connected Carriers.
+     * @param customerNetworkParticipantId
+     * @return
+     */
+    public List<NetworkParticipant> getConnectedCarriers(int customerNetworkParticipantId) {
+        List<ConnectionDetails> connectionDetailsList = connectionsDao.getConnections(ConnectionType.CARRIER, customerNetworkParticipantId);
+        Map<Integer, NetworkParticipant> firstLevelParticipants = loadParticipants(connectionDetailsList);
+        Map<Integer, NetworkParticipant> nestedParticipants = loadNestedParticipants(connectionDetailsList, firstLevelParticipants);
+
+        Map<Integer, NetworkParticipant> loadedParticipants = new HashMap<>();
+        loadedParticipants.putAll(firstLevelParticipants);
+        loadedParticipants.putAll(nestedParticipants);
+
+        List<Connection> approvedConnections = connectionDetailsList.stream()
+                .map(connectionDetails -> toConnection(connectionDetails, loadedParticipants))
+                .collect(toList());
+
+        return Arrays.asList(approvedConnections.stream().map(Connection::getParticipant).filter(Objects::nonNull).collect(toList()),
+                             approvedConnections.stream().map(Connection::getParentParticipant).filter(Objects::nonNull).collect(toList()))
+                .stream().flatMap(List::stream).distinct().collect(Collectors.toList());
     }
 
     private Map<Integer, NetworkParticipant> loadNestedParticipants(List<ConnectionDetails> connectionDetailsList, Map<Integer, NetworkParticipant> firstLevelParticipants) {
