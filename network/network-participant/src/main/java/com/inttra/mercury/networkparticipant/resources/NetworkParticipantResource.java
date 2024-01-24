@@ -353,7 +353,7 @@ public class NetworkParticipantResource {
         IdentifierType.validateIdentifierValue(identifierType, identifierValue);
         switch (identifierType) {
             case NetworkParticipantId:
-                return networkParticipantService.getEntitlements(Integer.valueOf(identifierValue));
+                return networkParticipantService.getEntitlementsByNetworkParticipantId(Integer.valueOf(identifierValue));
             case InttraCompanyId:
                 return networkParticipantService.getEntitlements(identifierValue);
             case GlobalId:
