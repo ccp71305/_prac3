@@ -2,8 +2,6 @@ package com.inttra.mercury.subscriptions.model.export;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Strings;
-import com.inttra.mercury.subscriptions.model.Action;
-import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Condition;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
@@ -12,37 +10,31 @@ import com.inttra.mercury.subscriptions.model.TargetType;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.subscriptions.model.Constant.CLOSE_BRACKET;
-import static com.inttra.mercury.subscriptions.model.Constant.COLON_STRING;
 import static com.inttra.mercury.subscriptions.model.Constant.COMA_STRING;
 import static com.inttra.mercury.subscriptions.model.Constant.COMPANY;
 import static com.inttra.mercury.subscriptions.model.Constant.EDI_ID;
-import static com.inttra.mercury.subscriptions.model.Constant.FOR_CARRIER;
 import static com.inttra.mercury.subscriptions.model.Constant.FTP_ID;
 import static com.inttra.mercury.subscriptions.model.Constant.EMPTY_STRING;
 import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE;
-import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE_TAB;
-import static com.inttra.mercury.subscriptions.model.Constant.OPEN_BRACKET;
-import static com.inttra.mercury.subscriptions.model.Constant.SPACE_STRING;
 
 public class SubscriptionHelper {
 
-    public static Object getSubscriptionDetail(Subscription subscription, String ediInformation, String aperakEDIInformation) {
+    public static Object getSubscriptionDetail(Subscription subscription) {
         switch (subscription.getModuleType()) {
             case BillOfLading:
-                return SubscriptionBillOfLadingDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionBillOfLadingDetail.buildWithSubscription(subscription).build();
             case Booking:
-                return SubscriptionBookingDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionBookingDetail.buildWithSubscription(subscription).build();
             case ContainerEvent:
-                return SubscriptionContainerEventDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionContainerEventDetail.buildWithSubscription(subscription).build();
             case OceanSchedule:
-                return SubscriptionOceanScheduleDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionOceanScheduleDetail.buildWithSubscription(subscription).build();
             case ShippingInstruction:
-                return SubscriptionShippingInstructionDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionShippingInstructionDetail.buildWithSubscription(subscription).build();
             case Network:
-                return SubscriptionNetworkDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionNetworkDetail.buildWithSubscription(subscription).build();
             case InternalSystems:
-                return SubscriptionInternalSystemsDetail.buildWithSubscription(subscription, ediInformation, aperakEDIInformation).build();
+                return SubscriptionInternalSystemsDetail.buildWithSubscription(subscription).build();
             default:
                 throw new IllegalArgumentException("Invalid module type " + subscription.getModuleType());
         }
@@ -111,8 +103,8 @@ public class SubscriptionHelper {
         }
 
         return subscription.getPreferences().keySet().stream()
-                .map(key -> key + COLON_STRING + subscription.getPreferences().get(key))
-                .collect(Collectors.joining(COMA_STRING + NEW_LINE_TAB));
+                .map(key -> String.format("%s: %s", key, subscription.getPreferences().get(key)))
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
 
 
@@ -126,26 +118,9 @@ public class SubscriptionHelper {
                 .filter(item -> item.getTargetType().equals(targetType))
                 .collect(Collectors.toList());
         return conditionList.stream()
-                .map(item -> item.getValueType().name()
-                            + SPACE_STRING
-                            + item.getOperator().name()
-                            + OPEN_BRACKET
-                            + item.getValues().stream()
-                                .map(String::valueOf)
-                                .collect(Collectors.joining(COMA_STRING))
-                            + CLOSE_BRACKET)
+                .map(item -> String.format("%s %s (%s)" , item.getValueType().name(), item.getOperator().name(),
+                            item.getValues().stream().map(String::valueOf).collect(Collectors.joining(COMA_STRING))))
                 .collect(Collectors.joining(COMA_STRING + NEW_LINE));
-    }
-
-    @JsonIgnore
-    public static String getAction(Subscription subscription, ActionType actionType) {
-        if (null == subscription.getActions() || subscription.getActions().isEmpty()) {
-            return EMPTY_STRING;
-        }
-        List<Action> actionList = subscription.getActions().stream()
-                                    .filter(item -> item.getActionType().equals(actionType))
-                                    .collect(Collectors.toList());
-        return actionList.stream().map(Action::getRefId).collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
 
     public static String getCustomization(Subscription subscription) {
@@ -157,8 +132,17 @@ public class SubscriptionHelper {
                 .map(item -> {
                     String carrierSCAC = item.getCarrierSCACs().stream().collect(Collectors.joining(COMA_STRING));
                     return carrierSCAC.isEmpty() ? item.getName()
-                                                 : item.getName() + FOR_CARRIER + OPEN_BRACKET + carrierSCAC + CLOSE_BRACKET;
+                                                 : String.format("%s for (%s)", item.getName(), carrierSCAC);
                 })
                 .collect(Collectors.joining(COMA_STRING + NEW_LINE));
+    }
+
+    public static String getIPFAction(String ipfId, String mftId, String ediId, String formatDescription, String map) {
+        return String.format("IPF ID(%s) MFT ID(%s) EDI ID(%s) Format Description(%s) MAP(%s)",
+                ipfId, mftId, ediId, formatDescription, map);
+    }
+
+    public static String joiningWithComma(List<String> values) {
+        return values.stream().collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
 }

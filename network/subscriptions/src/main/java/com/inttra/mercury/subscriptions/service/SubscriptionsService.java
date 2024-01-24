@@ -8,11 +8,11 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
-import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Audit;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.Customization;
@@ -34,10 +34,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static com.inttra.mercury.subscriptions.model.Constant.COMA_STRING;
-import static com.inttra.mercury.subscriptions.model.Constant.EMPTY_STRING;
-import static com.inttra.mercury.subscriptions.model.Constant.NEW_LINE;
 
 public class SubscriptionsService implements SubscriptionReadOnlyService {
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
@@ -366,36 +362,50 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     }
 
     private Object createSubscriptionDetail(Subscription subscription) {
-        String ediInformation = getEDIRelatedInformation(subscription);
-        String aperakEDIInformation = getAPERAKEDIRelatedInformation(subscription);
-        return SubscriptionHelper.getSubscriptionDetail(subscription, ediInformation, aperakEDIInformation);
+        subscription.setEdiIdDescription(getEDIRelatedInformation(subscription));
+        subscription.setAperakEdiIdDescription(getAPERAKEDIRelatedInformation(subscription));
+        return SubscriptionHelper.getSubscriptionDetail(subscription);
     }
 
-    private String getEDIRelatedInformation(Subscription subscription) {
-        if (null == subscription.getActions() || subscription.getActions().isEmpty()) {
-            return EMPTY_STRING;
+    private List<String> getEDIRelatedInformation(Subscription subscription) {
+
+        List<Action> actionList = subscription.getEDIIDActions();
+
+        if (!actionList.isEmpty()) {
+            // call dao method and get information related
+            // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
+            List<String> ipfIds = actionList.stream().map(Action::getRefId).collect(Collectors.toList());
+            List<String> result = new ArrayList<>();
+            for (String ipfId : ipfIds) {
+                SubscriptionIPF ipf = networkParticipantService.getSubscriptionIPF(ipfId);
+                if (null != ipf) {
+                    result.add(SubscriptionHelper.getIPFAction(String.valueOf(ipf.getIntegrationProfileFormatId()), ipf.getMftId(),
+                            ipf.getEdiId(), ipf.getFormatDescription(), ipf.getTransformerName()));
+                }
+            }
+            return result;
         }
-        List<Action> actionList = subscription.getActions().stream()
-                .filter(item -> item.getActionType().equals(ActionType.EDI))
-                .collect(Collectors.toList());
-
-        // call dao method and get information related
-        // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
-
-        return actionList.stream().map(Action::getRefId).collect(Collectors.joining(COMA_STRING + NEW_LINE));
+        return Collections.emptyList();
     }
 
-    private String getAPERAKEDIRelatedInformation(Subscription subscription) {
-        if (null == subscription.getActions() || subscription.getActions().isEmpty()) {
-            return EMPTY_STRING;
+    private List<String> getAPERAKEDIRelatedInformation(Subscription subscription) {
+        List<Action> actionList = subscription.getAPERAKEDIIDActions();
+
+        if (!actionList.isEmpty()) {
+            // call dao method and get information related
+            // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
+            List<String> ipfIds = actionList.stream().map(Action::getRefId).collect(Collectors.toList());
+            List<String> result = new ArrayList<>();
+            for (String ipfId : ipfIds) {
+                SubscriptionIPF ipf = networkParticipantService.getSubscriptionIPF(ipfId);
+                if (null != ipf) {
+                    result.add(SubscriptionHelper.getIPFAction(String.valueOf(ipf.getIntegrationProfileFormatId()), ipf.getMftId(),
+                            ipf.getEdiId(), ipf.getFormatDescription(), ipf.getTransformerName()));
+                }
+            }
+            return result;
         }
-        List<Action> actionList = subscription.getActions().stream()
-                .filter(item -> item.getActionType().equals(ActionType.APERAK_EDI))
-                .collect(Collectors.toList());
-
-        // call dao method and get information related
-        // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
-
-        return actionList.stream().map(Action::getRefId).collect(Collectors.joining(COMA_STRING + NEW_LINE));
+        return Collections.emptyList();
+        
     }
 }

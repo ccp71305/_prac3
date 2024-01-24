@@ -3,7 +3,6 @@ package com.inttra.mercury.subscriptions.model.export;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.excel.impl.Column;
-import com.inttra.mercury.subscriptions.model.ActionType;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import lombok.AllArgsConstructor;
@@ -91,9 +90,7 @@ public class SubscriptionContainerEventDetail {
     private String preferences;
 
     @JsonIgnore
-    public static SubscriptionContainerEventDetailBuilder buildWithSubscription(Subscription subscription,
-                                                                                                   String ediInformation,
-                                                                                                   String aperakEDIInformation) {
+    public static SubscriptionContainerEventDetailBuilder buildWithSubscription(Subscription subscription) {
         return SubscriptionContainerEventDetail.builder()
                 .type(SubscriptionHelper.getType(subscription))
                 .identifierType(SubscriptionHelper.getIdentifierType(subscription))
@@ -113,10 +110,10 @@ public class SubscriptionContainerEventDetail {
                 .conditionCarrier(SubscriptionHelper.getCondition(subscription, TargetType.CARRIER))
                 .conditionEventCode(SubscriptionHelper.getCondition(subscription, TargetType.EVENT_CODE))
                 .conditionCompanyLocation(SubscriptionHelper.getCondition(subscription, TargetType.COMPANY_LOCATION))
-                .email(SubscriptionHelper.getAction(subscription, ActionType.EMAIL))
-                .errorEmail(SubscriptionHelper.getAction(subscription, ActionType.ERROR_EMAIL))
-                .edi(ediInformation)
-                .aperakEdi(aperakEDIInformation)
+                .email(SubscriptionHelper.joiningWithComma(subscription.getEmails()))
+                .errorEmail(SubscriptionHelper.joiningWithComma(subscription.getErrorEmail()))
+                .edi(SubscriptionHelper.joiningWithComma(subscription.getEdiIdDescription()))
+                .aperakEdi(SubscriptionHelper.joiningWithComma(subscription.getAperakEdiIdDescription()))
                 .customization(SubscriptionHelper.getCustomization(subscription))
                 .preferences(SubscriptionHelper.getPreferences(subscription));
     }

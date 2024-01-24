@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -541,5 +542,9 @@ public class NetworkParticipantService {
                     subModuleEntitlments.put(subModule.getSubModule(), String.valueOf(subModuleEntitlementList.stream().anyMatch(sme -> subModule.getSubModule().equalsIgnoreCase(sme.getSubModule()))));
                 });
         return subModuleEntitlments;
+    }
+
+    public SubscriptionIPF getSubscriptionIPF(String ipfId) {
+        return networkParticipantDao.getSubscriptionIPF(ipfId);
     }
 }
