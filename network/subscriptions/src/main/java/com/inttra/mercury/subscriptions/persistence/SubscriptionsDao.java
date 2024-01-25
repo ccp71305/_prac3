@@ -126,6 +126,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 searchStatement = searchStatement + ", "
                         + searchAttribute.getRelatedCompanyIds() .stream()
                                 .map(String::valueOf)
+                                .distinct()
                                 .collect(Collectors.joining(","));
             }
             searchStatement = searchStatement + " ]";
@@ -137,6 +138,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                 searchStatement = searchStatement + ", "
                         + searchAttribute.getRelatedCompanyIds() .stream()
                                 .map(String::valueOf)
+                                .distinct()
                                 .collect(Collectors.joining(","));
             }
             searchStatement = searchStatement + " ]";
