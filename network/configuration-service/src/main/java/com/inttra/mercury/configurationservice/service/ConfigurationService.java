@@ -1,6 +1,7 @@
 package com.inttra.mercury.configurationservice.service;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.inttra.mercury.configurationservice.model.UIConfigurationEntry;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationDao;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +14,11 @@ import java.util.stream.Collectors;
 public class ConfigurationService implements ConfigurationReadOnlyService {
 
     private UIConfigurationDao uiConfigurationDao;
+
+    @Inject
+    public ConfigurationService(UIConfigurationDao uiConfigurationDao) {
+        this.uiConfigurationDao = uiConfigurationDao;
+    }
 
     @Override
     public Map<String, String> getNamedConfiguration(String configurationName) {
