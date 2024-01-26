@@ -11,6 +11,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
+import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
 import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailSendResult;
@@ -37,6 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.audittrail.model.AuditTrail.VALUES_MAX_LENGTH;
@@ -49,6 +51,7 @@ import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantCons
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS_PROVIDED;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_INTTRA_COMPANY_ID;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_PRIMARY_ADDRESS;
+import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.TEMPLATE_NAME_NETWORK_PARTICIPANT_CUSTOMER_NOTIFICATION_EMAIL;
 import static com.inttra.mercury.subscriptions.Utils.ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT;
@@ -65,6 +68,7 @@ public class NetworkParticipantNotificationService {
     private GeographyService geographyService;
     private ParticipantAliasService participantAliasService;
     private UserReadOnlyService userReadOnlyService;
+    private ConfigurationReadOnlyService configurationService;
 
     @Inject
     public NetworkParticipantNotificationService(SubscriptionReadOnlyService subscriptionReadOnlyService,
@@ -74,7 +78,9 @@ public class NetworkParticipantNotificationService {
                                                  ParticipantAliasService participantAliasService,
                                                  AuditTrailService auditTrailService,
                                                  TemplateEmailSender templateEmailSender,
-                                                 ApplicationConfiguration applicationConfiguration) {
+                                                 ApplicationConfiguration applicationConfiguration,
+                                                 ConfigurationReadOnlyService configurationService
+                                                 ) {
         this.subscriptionReadOnlyService = subscriptionReadOnlyService;
         this.auditTrailService = auditTrailService;
         this.connectionSearchService = connectionSearchService;
@@ -83,6 +89,7 @@ public class NetworkParticipantNotificationService {
         this.participantAliasService = participantAliasService;
         this.emailSender = templateEmailSender;
         this.mailConfig = applicationConfiguration.getMailConfig();
+        this.configurationService = configurationService;
     }
 
     public void notifyNetworkParticipantNameAndAddressUpdates(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
@@ -93,8 +100,15 @@ public class NetworkParticipantNotificationService {
             if(networkParticipant.hasCarrierFunctions()) {
                 throw new ForbiddenException("Carrier notifications not allowed");
             }
-            List<NetworkParticipant> listOfCarrierNotified = notifyConnectedCarriers(loggedInUser, networkParticipant);
-            notifyCompany(loggedInUser, networkParticipant, listOfCarrierNotified);
+
+            // temp implementation
+            boolean notificationEnabled = "true".equalsIgnoreCase(Optional.ofNullable(configurationService.getNamedConfiguration(NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED))
+            .orElse(Map.of(NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED, "false")).getOrDefault(NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED, "false"));
+
+            if(notificationEnabled) {
+                List<NetworkParticipant> listOfCarrierNotified = notifyConnectedCarriers(loggedInUser, networkParticipant);
+                notifyCompany(loggedInUser, networkParticipant, listOfCarrierNotified);
+            }
         }
         catch (Exception ex) {
             log.error("Exception in NetworkParticipantNotificationService", ex);

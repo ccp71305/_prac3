@@ -21,4 +21,6 @@ public class NetworkParticipantConstants {
     public static final String EMAIL_PARAM_KEY_CUSTOMER_ALIAS = "customerAlias";
     public static final String EMAIL_PARAM_KEY_CARRIERS_NOTIFIED = "carriersNotified";
 
+    public static final String NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED = "networkParticipantCompanyNotificationEnabled";
+
 }
