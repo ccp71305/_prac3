@@ -10,9 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 @Data
-//@GroupHeader(value = {//    @GroupHeader(row = 0,title = "INTTRA" , mergeCells = true , mergeCellsStartAt = "A1",mergeCellsEndAt = "E1");
-//    No Group Headers
-//})
+
 public class SIDetail {
     private String bookingId;
 

@@ -1,6 +1,5 @@
 package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper;
 
-import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import org.apache.ibatis.annotations.Param;
@@ -11,7 +10,7 @@ import org.apache.ibatis.annotations.SelectProvider;
 import java.util.List;
 
 public interface SIMapper {
-    @SelectProvider(type = SISqlBuilder.class,method = "buildFiltredSqlQuery")
+    @SelectProvider(type = SISqlBuilder.class ,method = "buildFiltredSqlQuery")
     List<String> getBookingFilteredIdList(RequestParameters requestParameters);
 
     @SelectProvider(type = SISqlBuilder.class, method = "buildQueryToGetSiDetails")

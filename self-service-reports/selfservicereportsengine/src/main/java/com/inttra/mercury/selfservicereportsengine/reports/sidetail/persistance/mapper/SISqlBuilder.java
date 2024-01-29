@@ -14,20 +14,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAM_VALUE_OCEAN_END_DATE;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.PARAM_VALUE_OCEAN_START_DATE;
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REDSHIFT_DATETIME_FORMAT;
 
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.*;
 
 
 public class SISqlBuilder {
-    private static final String POL_ETD_COLUMN_NAME = "vesmd.first_revision_date";
-    private static final String POD_ETA_COLUMN_NAME = "vesmd.revision_date";
-
-    private static final String REQUESTOR_FILTER_CLAUSE = " exists (select 1 from edw.v_edw_si_management_detail vesmd where brp.inttra_reference = vesmd.inttra_reference and brp.company_id in (%s))";
+    private static final String REQUESTOR_FILTER_CLAUSE = " exists (select 1 from edw.v_edw_si_management_detail vesmd)";
 
     private static final String SI_DETAIL_SQL = "templates/sql/si_detail/getsidetail.sql";
-    
+
     public String buildQueryToGetSiDetails(@Param("OriginalSiIdList") List<String> idList) {
         try {
             if (idList == null || idList.isEmpty()) {
@@ -42,24 +37,35 @@ public class SISqlBuilder {
     }
 
     public String buildFiltredSqlQuery(RequestParameters requestParameters) {
-        if(requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
+        if (requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
             throw new IllegalArgumentException("Request Parameters cannot be empty.");
         }
         SQL sql = new SQL() {
             {
 
                 SELECT("distinct vesmd.original_si_id").FROM("edw.v_edw_si_management_detail vesmd");
-
                 //getting the start and end date with the date format
                 String siDateTypeParam = requestParameters.getString(Parameter.SI_DATE_TYPE);
-                DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.StartToEnd);
+
+                DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.SiCreation);
                 if (startToEndRange == null || !startToEndRange.hasBoth()) {
                     throw new IllegalArgumentException("Missing start - to end date values");
                 }
+                if (siDateTypeParam.equals("REQUESTED_DATE")) {
 
-                WHERE(SqlUtils.buildDateClause(getSIDateTypeColumnName(siDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
+                    WHERE(SqlUtils.buildDateClause("vesmd.first_revision_date", startToEndRange, REDSHIFT_DATETIME_FORMAT));
 
-                //add si creation date range
+                } else if (siDateTypeParam.equals("ACK_DATE")) {
+
+                    WHERE(SqlUtils.buildDateClause("vesmd.si_ack_datetime", startToEndRange, REDSHIFT_DATETIME_FORMAT));
+
+                } else {
+
+                    throw new IllegalArgumentException(String.format("%s datetype is not supported"));
+
+                }
+
+//                //add si creation date range
                 DateRange siCreationDateRange = requestParameters.getDateRange(DateRangeName.SiCreation);
                 if (siCreationDateRange == null || !siCreationDateRange.hasBoth()) {
                     throw new IllegalArgumentException("Missing SI Creation date values");
@@ -69,30 +75,18 @@ public class SISqlBuilder {
                 //carrier IDs
                 List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
                 if (carrierIdList != null && !carrierIdList.isEmpty()) {
-                    WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
+                    WHERE(SqlUtils.buildClause("vesmd.carrier_name", carrierIdList));
                 }
 
                 //add requestorID
                 List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
-                if(requestorIdList != null && !requestorIdList.isEmpty()) {
+                if (requestorIdList != null && !requestorIdList.isEmpty()) {
                     WHERE(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
                 }
 
             }
         };
         return sql.toString();
-    }
-    private String getSIDateTypeColumnName(String value) {
-        switch (value.toUpperCase()) {
-            case PARAM_VALUE_OCEAN_START_DATE:
-                return POL_ETD_COLUMN_NAME;
-
-            case PARAM_VALUE_OCEAN_END_DATE:
-                return POD_ETA_COLUMN_NAME;
-
-            default:
-                throw new IllegalArgumentException(String.format("%s datetype is not supported", value));
-        }
     }
 
 }
