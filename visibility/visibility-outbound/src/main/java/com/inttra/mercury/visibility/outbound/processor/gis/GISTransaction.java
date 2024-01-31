@@ -693,7 +693,7 @@ public class GISTransaction {
         Optional<NetworkParticipant> customer = participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
             Alias participantAlias = participantService.getAliasForParticipant(customer.get().getId(), containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getId());
-            if (participantAlias != null) {
+            if (participantAlias != null && participantAlias.isActive() && participantAlias.isPrime()) {
                 return participantAlias.getAlias();
             }
         }
