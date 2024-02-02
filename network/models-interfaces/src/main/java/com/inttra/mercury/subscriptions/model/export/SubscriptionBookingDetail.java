@@ -81,37 +81,40 @@ public class SubscriptionBookingDetail {
     @Column(index = 20, header = "Condition-Cargo Type", columnWidth = 40)
     private String conditionCargoType;
 
-    @Column(index = 21, header = "Condition-Notify Party", columnWidth = 40)
+    @Column(index = 21, header = "Condition-Shipper", columnWidth = 40)
+    private String conditionShipper;
+
+    @Column(index = 22, header = "Condition-Notify Party", columnWidth = 40)
     private String conditionNotifyParty;
 
-    @Column(index = 22, header = "Condition-Transaction Party", columnWidth = 40)
+    @Column(index = 23, header = "Condition-Transaction Party", columnWidth = 40)
     private String conditionTransactionParty;
 
-    @Column(index = 23, header = "Condition-Transaction Party WO 4F", columnWidth = 40)
+    @Column(index = 24, header = "Condition-Transaction Party WO 4F", columnWidth = 40)
     private String conditionTransactionPartyWO4F;
 
-    @Column(index = 24, header = "Condition-Carrier", columnWidth = 40)
+    @Column(index = 25, header = "Condition-Carrier", columnWidth = 40)
     private String conditionCarrier;
 
-    @Column(index = 25, header = "Condition-Company Location", columnWidth = 40)
+    @Column(index = 26, header = "Condition-Company Location", columnWidth = 40)
     private String conditionCompanyLocation;
 
-    @Column(index = 26, header = "Email", columnWidth = 40)
+    @Column(index = 27, header = "Email", columnWidth = 40)
     private String email;
 
-    @Column(index = 27, header = "Error Email", columnWidth = 40)
+    @Column(index = 28, header = "Error Email", columnWidth = 40)
     private String errorEmail;
 
-    @Column(index = 28, header = "EDI(IPFID)", columnWidth = 40)
+    @Column(index = 29, header = "EDI(IPFID)", columnWidth = 40)
     private String edi;
 
-    @Column(index = 29, header = "Aperak(IPFID)", columnWidth = 40)
+    @Column(index = 30, header = "Aperak(IPFID)", columnWidth = 40)
     private String aperakEdi;
 
-    @Column(index = 30, header = "Customization", columnWidth = 40)
+    @Column(index = 31, header = "Customization", columnWidth = 40)
     private String customization;
 
-    @Column(index = 31, header = "Preferences", columnWidth = 40)
+    @Column(index = 32, header = "Preferences", columnWidth = 40)
     private String preferences;
 
     @JsonIgnore
@@ -138,6 +141,7 @@ public class SubscriptionBookingDetail {
                 .conditionBookingOriginatedChannel(SubscriptionHelper.getCondition(subscription, TargetType.BOOKING_ORIGINATED_CHANNEL))
                 .conditionIDPProvider(SubscriptionHelper.getCondition(subscription, TargetType.IDP_PROVIDER))
                 .conditionCargoType(SubscriptionHelper.getCondition(subscription, TargetType.CARGO_TYPE))
+                .conditionShipper(SubscriptionHelper.getCondition(subscription, TargetType.SHIPPER))
                 .conditionNotifyParty(SubscriptionHelper.getCondition(subscription, TargetType.NOTIFY_PARTY))
                 .conditionTransactionParty(SubscriptionHelper.getCondition(subscription, TargetType.TRANSACTION_PARTY))
                 .conditionTransactionPartyWO4F(SubscriptionHelper.getCondition(subscription, TargetType.TRANSACTION_PARTY_WO_4F))
