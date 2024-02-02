@@ -24,7 +24,6 @@ import com.inttra.mercury.subscriptions.model.export.SubscriptionHelper;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
-import jakarta.validation.Valid;
 import jakarta.ws.rs.core.StreamingOutput;
 import org.apache.commons.lang3.StringUtils;
 
@@ -253,7 +252,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
 
     private void assignRelatedCompanyIds(SubscriptionSearchAttributes searchAttribute) {
         if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
-            Optional<NetworkParticipant> np = getNetworkParticipant(searchAttribute.getInttraCompanyId());
+            Optional<NetworkParticipant> np = networkParticipantService.getNetworkParticipantByINTTRACompanyId(searchAttribute.getInttraCompanyId());
             if (np.isPresent()) {
                 List<NetworkParticipant> childNps = networkParticipantService.getNetworkParticipantChildren(np.get().getId());
                 searchAttribute.setRelatedCompanyIds(childNps.stream().map(NetworkParticipant::getInttraCompanyId).collect(Collectors.toList()));
@@ -279,7 +278,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
      * */
     private Subscriptions addSubmoduleEntitlementConfiguration(Subscriptions Subscriptions, ModuleType module) {
         Subscriptions.getResults().forEach(subscription -> {
-            Optional<NetworkParticipant> networkParticipant = getNetworkParticipant(subscription.getInttraCompanyId());
+            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(subscription.getInttraCompanyId());
             if(networkParticipant.isPresent()) {
                 List<ModuleType> modules = (module == null) ? ModuleType.getModulesWithSubscriptions() : new ArrayList<>(Collections.singleton(module));
                 modules.forEach(moduleType -> {
@@ -291,18 +290,6 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
             }
         });
         return Subscriptions;
-    }
-
-    private Optional<NetworkParticipant> getNetworkParticipant(Integer inttraCompanyId) {
-        NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
-                .inttraCompanyId(inttraCompanyId)
-                .includeInactive(false)
-                .build();
-        List<NetworkParticipant> searchResult = networkParticipantService.searchNetworkParticipant(search);
-        if (!searchResult.isEmpty()) {
-            return Optional.ofNullable(searchResult.get(0));
-        }
-        return Optional.empty();
     }
 
     public StreamingOutput exportFile(SubscriptionSearchAttributes searchAttribute) {
