@@ -581,8 +581,12 @@ public class SubscriptionsServiceTest {
     public void searchCompanyIdSubscriptions() {
         Mockito.when(networkParticipantService.getChildrenNetworkParticipantIds(Mockito.eq(1000)))
                 .thenReturn(Arrays.asList(888999));
-        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(1000))).thenReturn(Optional.empty());
-        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(888999))).thenReturn(Optional.of(NetworkParticipant.builder().id(101).build()));
+        Mockito.when(networkParticipantService.searchNetworkParticipant(
+                        Mockito.eq(NetworkParticipantSearchAttributes.builder().inttraCompanyId(1000).includeInactive(false).build())))
+                .thenReturn(List.of());
+        Mockito.when(networkParticipantService.searchNetworkParticipant(
+                        Mockito.eq(NetworkParticipantSearchAttributes.builder().inttraCompanyId(888999).includeInactive(false).build())))
+                .thenReturn(List.of(NetworkParticipant.builder().id(101).build()));
         Map<String, String> subModuleEntitlements = new HashMap<>();
         subModuleEntitlements.put("PremiumVisibility", "true");
         Mockito.when(networkParticipantService.getSubModuleEntitlements(Mockito.eq(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent), Mockito.eq(101))).thenReturn(subModuleEntitlements);
@@ -599,8 +603,10 @@ public class SubscriptionsServiceTest {
         Assert.assertEquals(companySubscriptions.getBatchSize().intValue(), subscriptions.getBatchSize().intValue());
 
         verify(subscriptionsDao, times(1)).searchSubscriptions(companySearchAttributes);
-        verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(1000);
-        verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(888999);
+        verify(networkParticipantService, times(2)).searchNetworkParticipant(
+                NetworkParticipantSearchAttributes.builder().inttraCompanyId(1000).includeInactive(false).build());
+        verify(networkParticipantService, times(2)).searchNetworkParticipant(
+                NetworkParticipantSearchAttributes.builder().inttraCompanyId(888999).includeInactive(false).build());
         verify(networkParticipantService, times(2)).getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent, 101);
         verify(networkParticipantService, times(14)).getSubModuleEntitlements(any(com.inttra.mercury.networkparticipant.model.ModuleType.class), anyInt());
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
@@ -628,7 +634,8 @@ public class SubscriptionsServiceTest {
 
         verify(networkParticipantService, times(1)).searchNetworkParticipant(search);
         verify(subscriptionsDao, times(1)).searchSubscriptions(globalIdSearchAttributes);
-        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(anyInt());
+        verify(networkParticipantService, times(1)).searchNetworkParticipant(
+                NetworkParticipantSearchAttributes.builder().inttraCompanyId(1000).includeInactive(false).build());
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
 
@@ -673,7 +680,9 @@ public class SubscriptionsServiceTest {
     public void testExportSubscriptionWithCompany() {
         Mockito.when(networkParticipantService.getChildrenNetworkParticipantIds(Mockito.eq(1000)))
                 .thenReturn(Arrays.asList(888999));
-        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(1000))).thenReturn(Optional.of(NetworkParticipant.builder().id(100).build()));
+        Mockito.when(networkParticipantService.searchNetworkParticipant(
+                Mockito.eq(NetworkParticipantSearchAttributes.builder().inttraCompanyId(1000).includeInactive(false).build())))
+                .thenReturn(List.of(NetworkParticipant.builder().id(100).build()));
         Mockito.when(networkParticipantService.getNetworkParticipantChildren(Mockito.eq(100))).thenReturn(Arrays.asList(NetworkParticipant.builder().id(101).build()));
 
         Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportCompanySearchAttributes)))
@@ -683,7 +692,8 @@ public class SubscriptionsServiceTest {
 
         assertNotNull(streamingOutput);
         verify(subscriptionsDao, times(2)).searchSubscriptions(exportCompanySearchAttributes);
-        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(1000);
+        verify(networkParticipantService, times(1)).searchNetworkParticipant(
+                NetworkParticipantSearchAttributes.builder().inttraCompanyId(1000).includeInactive(false).build());
         verify(networkParticipantService, times(1)).getNetworkParticipantChildren(100);
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
