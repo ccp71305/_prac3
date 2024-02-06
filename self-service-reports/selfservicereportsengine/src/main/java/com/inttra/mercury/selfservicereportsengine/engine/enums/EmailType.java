@@ -9,8 +9,8 @@ public enum EmailType {
     ABR("Auto BK Reminder Email","AutoBookingReminderEmail", "\"Auto Booking Reminder\" was sent to email address %s"),
     GEN("SSR General Notification Email","GeneralNotificationEmail", "\"SSR Notification\" was sent to email address %s"),
 
-    SID("Si Detail Report","SIDetailReort", "\"SI Detail Report\" was sent to email address %s");
-
+    SID_CUS("Si Detail Report","SIDetailReortCus", "\"SI Detail Report\" was sent to email address %s"),
+    SID_CAR("Si Detail Report","SIDetailReortCar","\"SI Detail Report\" was sent to email address %s");
 
     @Getter
     private String templateName;

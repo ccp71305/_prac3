@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface SIMapper {
     @SelectProvider(type = SISqlBuilder.class ,method = "buildFiltredSqlQuery")
-    List<String> getBookingFilteredIdList(RequestParameters requestParameters);
+    List<String> getSiFilteredIdList(RequestParameters requestParameters);
 
     @SelectProvider(type = SISqlBuilder.class, method = "buildQueryToGetSiDetails")
     @Results(id = "siDetails",value = {
@@ -55,7 +55,7 @@ public interface SIMapper {
             @Result(property = "shipmentType", column = "shipment_type"),
             @Result(property = "mainVessel", column = "main_vessel_name"),
             @Result(property = "mainVoyage", column = "main_conveyance_number"),
-            @Result(property = "containerId", column = "main_conveyance_number"),
+//            @Result(property = "containerId", column = "carrier_id"),
             @Result(property = "mainIMO", column = "main_vessel_imo"),
             @Result(property = "PlaceOfCarrierReceiptPLOR", column = "place_of_carrier_receipt"),
             @Result(property = "mainPortOfLoad", column = "main_port_of_load"),
@@ -76,6 +76,11 @@ public interface SIMapper {
             @Result(property = "refferComments",column = "reefer_comments"),
             @Result(property = "temperature",column = "transport_temp"),
             @Result(property = "weight", column = "weight")
+//            carrier_company_name
+            //container id
+
     })
     List<SIDetail> getSiDetails(@Param("OriginalSiIdList") List<String> idList);
+
+    <T> Object getSiFilteredIdList(T any, List<T> ts);
 }

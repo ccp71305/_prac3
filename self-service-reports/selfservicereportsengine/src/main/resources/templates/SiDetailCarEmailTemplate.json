@@ -1,0 +1,9 @@
+{
+  "Source": "{{ sourceEmail }}",
+  "Template": {
+    "TemplateName": "SIDetailReortCar",
+    "SubjectPart": "{{> templates/email/SiDetailCarEmailTemplate/SubjectPart}}",
+    "HtmlPart": "{{> templates/email/SiDetailCarEmailTemplate/HtmlPart}}",
+    "TextPart": null
+  }
+}

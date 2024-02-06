@@ -83,17 +83,15 @@ import lombok.NoArgsConstructor;
         private String mainVessel;
         @Column(index = 32,header = "Main Voyage",columnWidth = 10)
         private String mainVoyage;
-        @Column(index = 33,header = "Container ID",columnWidth = 10)
-        private String containerId;
-        @Column(index = 34,header = "Main IMO",columnWidth = 10)
+        @Column(index = 33,header = "Main IMO",columnWidth = 10)
         private String mainIMO;
-        @Column(index = 35,header = "Place of Carrier Receipt (PLOR)",columnWidth = 10)
+        @Column(index = 34,header = "Place of Carrier Receipt (PLOR)",columnWidth = 10)
         private String PlaceOfCarrierReceiptPLOR;
-        @Column(index = 36,header = "Main Port of Load",columnWidth = 10)
+        @Column(index = 35,header = "Main Port of Load",columnWidth = 10)
         private String mainPortOfLoad;
-        @Column(index = 37,header = "Main Port of Discharge",columnWidth = 10)
+        @Column(index = 36,header = "Main Port of Discharge",columnWidth = 10)
         private String mainPortOfDischarge;
-        @Column(index = 38,header = "Place of Carrier Delivery (PLOD)",columnWidth = 10)
+        @Column(index = 37,header = "Place of Carrier Delivery (PLOD)",columnWidth = 10)
         private String placeOfCarrierDeliveryPLOD;
 
 }

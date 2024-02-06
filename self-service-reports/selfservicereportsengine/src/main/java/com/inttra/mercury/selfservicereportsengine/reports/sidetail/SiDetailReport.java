@@ -10,6 +10,8 @@ import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -35,6 +37,7 @@ public class SiDetailReport extends Report {
     private static final String SHEET_NAME_SUMMARY = "Summary";
     private static final String  SHEET_NAME_DETAIL = "Details";
     private static final String REPORT_FILE_NAME = "SIDetailsReport";
+    private List<String> emailTypeFromParametesList= new ArrayList<>();
 
     @Inject
     public SiDetailReport(ReportRequestService reportRequestService,
@@ -50,13 +53,9 @@ public class SiDetailReport extends Report {
 
     @Override
     protected Report getNewInstance() {
-        return new SiDetailReport(
-        this.reportRequestService,
-        this.siDetailDao,
-        this.revisionBatchSize,
-        this.excelWriter,
-        this.emailSender,
-        this.blacklistEmailService);
+        return new SiDetailReport(this.reportRequestService,
+                this.siDetailDao,this.revisionBatchSize,
+                this.excelWriter,this.emailSender,this.blacklistEmailService);
     }
 
     @Override
@@ -76,6 +75,12 @@ public class SiDetailReport extends Report {
             for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )){
                 siDetailList.addAll(siDetailDao.getSiDetails(batchedFilterIdList));
             }
+            if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
+                emailTypeFromParametesList.add("SID_CUS");
+            } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
+                emailTypeFromParametesList.add("SID_CAR");
+            }
+            System.out.println("this is email type "+emailTypeFromParametesList.get(0));
             siSummaryList = siDetailList.stream().map(this:: mapDetailToSummary).collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -153,7 +158,6 @@ private SISummary mapDetailToSummary(SIDetail siDetail) {
             .shipmentType(siDetail.getShipmentType())
             .mainVessel(siDetail.getMainVessel())
             .mainVoyage(siDetail.getMainVoyage())
-            .containerId(siDetail.getContainerId())
             .mainIMO(siDetail.getMainIMO())
             .PlaceOfCarrierReceiptPLOR(siDetail.getPlaceOfCarrierReceiptPLOR())
             .mainPortOfLoad(siDetail.getMainPortOfLoad())
@@ -161,9 +165,14 @@ private SISummary mapDetailToSummary(SIDetail siDetail) {
             .placeOfCarrierDeliveryPLOD(siDetail.getPlaceOfCarrierDeliveryPLOD())
             .build();
 }
+
+
     @Override
     public EmailType getEmailType() {
-        return EmailType.SID;
+        if (emailTypeFromParametesList.get(0).equals("SID_CUS"))
+            return EmailType.SID_CUS;
+        else
+            return EmailType.SID_CAR;
     }
     /**
      * Create the map to be sent to the email sender module

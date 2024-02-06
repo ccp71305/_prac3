@@ -16,15 +16,22 @@ public SiDetailDao(SIMapper siMapper){
     this.siMapper = siMapper;
 
 }
+    /**
+     * @param batchedFilterIdList
+     * @return
+     */
 
 
     public List<SIDetail> getSiDetails(List<String> batchedFilterIdList){
         List<SIDetail> siDetailsList = siMapper.getSiDetails(batchedFilterIdList);
         return siDetailsList;
     }
-
+    /**
+     * @param requestParameters
+     * @return
+     */
     public  List<String> getSiFilteredIdList(RequestParameters requestParameters){
-    return siMapper.getBookingFilteredIdList(requestParameters);
+    return siMapper.getSiFilteredIdList(requestParameters);
     }
 
 

@@ -30,12 +30,12 @@ public class BookingDetailRSDao extends BookingDetailDao {
 
     @Override
     public List<String> getBookingFilteredIdList(RequestParameters requestParameters, List<LocationCode> locationCodeList) {
-        return bookingDetailRSMapper.getBookingFilteredIdList(requestParameters, locationCodeList);//------------small
+        return bookingDetailRSMapper.getBookingFilteredIdList(requestParameters, locationCodeList);
     }
 
     @Override
     public List<BookingDetail> getBookingDetails(List<String> batchedFilterIdList) {
-        List<BookingDetail> bookingDetailList = bookingDetailRSMapper.getBookingDetails(batchedFilterIdList);//-------big
+        List<BookingDetail> bookingDetailList = bookingDetailRSMapper.getBookingDetails(batchedFilterIdList);
         prepBookingDetails(bookingDetailList);
         return bookingDetailList;
     }

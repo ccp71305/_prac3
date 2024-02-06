@@ -19,8 +19,6 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 
 
 public class SISqlBuilder {
-    private static final String REQUESTOR_FILTER_CLAUSE = " exists (select 1 from edw.v_edw_si_management_detail vesmd)";
-
     private static final String SI_DETAIL_SQL = "templates/sql/si_detail/getsidetail.sql";
 
     public String buildQueryToGetSiDetails(@Param("OriginalSiIdList") List<String> idList) {
@@ -32,7 +30,7 @@ public class SISqlBuilder {
             String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
             return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
         } catch (Exception ex) {
-            throw new RuntimeException("Error while building GetBookingDetails Sql : " + SI_DETAIL_SQL, ex);
+            throw new RuntimeException("Error while building GetSiDetails Sql : " + SI_DETAIL_SQL, ex);
         }
     }
 
@@ -65,13 +63,6 @@ public class SISqlBuilder {
 
                 }
 
-//                //add si creation date range
-                DateRange siCreationDateRange = requestParameters.getDateRange(DateRangeName.SiCreation);
-                if (siCreationDateRange == null || !siCreationDateRange.hasBoth()) {
-                    throw new IllegalArgumentException("Missing SI Creation date values");
-                }
-                WHERE(SqlUtils.buildDateClause("vesmd.first_revision_date", siCreationDateRange, REDSHIFT_DATETIME_FORMAT));
-
                 //carrier IDs
                 List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
                 if (carrierIdList != null && !carrierIdList.isEmpty()) {
@@ -81,11 +72,13 @@ public class SISqlBuilder {
                 //add requestorID
                 List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                 if (requestorIdList != null && !requestorIdList.isEmpty()) {
-                    WHERE(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
+                    WHERE(SqlUtils.buildClause("vesmd.requester",requestorIdList));
+                    System.out.println(requestParameters.getLongCollection(Parameter.REQUESTOR_ID));
                 }
 
             }
         };
+        System.out.println(sql.toString());
         return sql.toString();
     }
 
