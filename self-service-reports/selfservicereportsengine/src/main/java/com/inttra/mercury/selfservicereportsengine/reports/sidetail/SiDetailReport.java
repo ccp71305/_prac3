@@ -32,8 +32,8 @@ public class SiDetailReport extends Report {
     private ExcelWriter excelWriter;
     private List<SIDetail> siDetailList = new ArrayList<>();
     private List<SISummary> siSummaryList = new ArrayList<>();
-    private static final int DETAIL_SHEET_INITIAL_OFFSET = 2;
-    private static final int SUMMARY_SHEET_INITIAL_OFFSET = 2;
+    private static final int DETAIL_SHEET_INITIAL_OFFSET = 1;
+    private static final int SUMMARY_SHEET_INITIAL_OFFSET = 1;
     private static final String SHEET_NAME_SUMMARY = "Summary";
     private static final String  SHEET_NAME_DETAIL = "Details";
     private static final String REPORT_FILE_NAME = "SIDetailsReport";
@@ -80,7 +80,7 @@ public class SiDetailReport extends Report {
             } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
                 emailTypeFromParametesList.add("SID_CAR");
             }
-            System.out.println("this is email type "+emailTypeFromParametesList.get(0));
+            System.out.println("eMailType is = "+emailTypeFromParametesList.get(0));
             siSummaryList = siDetailList.stream().map(this:: mapDetailToSummary).collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -109,7 +109,7 @@ public class SiDetailReport extends Report {
     private ResultSheet getDetailedSheet(){
         return ResultSheet.builder()
                 .name(SHEET_NAME_DETAIL)
-                .rowsOffSet(SUMMARY_SHEET_INITIAL_OFFSET)
+                .rowsOffSet(DETAIL_SHEET_INITIAL_OFFSET)
                 .results(Arrays.asList(siDetailList.toArray()))
                 .headerClass(SIDetail.class)
                 .build();

@@ -83,8 +83,8 @@ public class SiDetailReportTest extends TestCase {
 
 
 //        load the si details
-        List<String> sidetailsIDs = Arrays.asList("254088426","254088425","254088424","254088423");
-        when(mapper.getSiFilteredIdList(any(RequestParameters.class), anyList())).thenReturn(sidetailsIDs);
+        List<String> sidetailsIDs = Arrays.asList("254088426","254088423","254088422");
+        when(mapper.getSiFilteredIdList(any(RequestParameters.class))).thenReturn(sidetailsIDs);
 
         List<SIDetail> testSiDetails = JsonSupport.fromJsonArrayString(ResourceHelper.getResourceAsString("samples/sidetails.json"), new TypeReference<List<SIDetail>>() {});
         doAnswer(instance ->{
@@ -123,7 +123,7 @@ public class SiDetailReportTest extends TestCase {
         siDetailReport.createReport(request);
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
         verify(reportRequestService, times(1)).getRequestParameters(eq(requestId));
-        verify(mapper, times(1)).getSiFilteredIdList(any(RequestParameters.class),anyList());
+        verify(mapper, times(2)).getSiFilteredIdList(any(RequestParameters.class));
         verify(mapper, times(1)).getSiDetails(anyList());
         verify(reportRequestService,times(1)).persistReportResults(eq(requestId),eq("XLSX"),any());
         verify(reportRequestService,times(1)).updateStatusToEndProcessing(eq(requestId));
