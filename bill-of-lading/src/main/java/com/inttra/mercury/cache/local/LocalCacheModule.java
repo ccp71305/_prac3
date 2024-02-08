@@ -2,7 +2,7 @@ package com.inttra.mercury.cache.local;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.matcher.Matchers;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import org.aopalliance.intercept.MethodInterceptor;
