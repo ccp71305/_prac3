@@ -10,7 +10,7 @@ import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantServi
 import com.inttra.mercury.bl.networkservices.providers.ProvidersService;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class BillOfLadingInjector extends AbstractModule {
 
