@@ -33,17 +33,14 @@ public interface CustomLocationMapperReadOnly {
             " cl.lastModifiedBy FROM CustomLocation cl " +
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
             " LEFT JOIN Country c on cl.countryReferenceId = c.Id "+
-            " LEFT OUTER JOIN EmbargoedCountry ec ON c.Id = ec.countryId "+
-            " WHERE ec.Id  is NULL AND cl.unlocCode = #{unlocCode}" )
+            " WHERE cl.unlocCode = #{unlocCode}" )
     CustomLocation selectIgnoreStatus(String unlocCode);
 
     @Select("SELECT cl.Id, cl.unlocCode, cl.countryReferenceId, c.standardName as countryName, cl.subdivisionReferenceId, " +
             " s.standardName as subdivisionName, cl.standardName, cl.statusCode, cl.createdDate, cl.createdBy, " +
             " cl.lastModifiedDate, cl.lastModifiedBy FROM CustomLocation cl " +
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
-            " LEFT JOIN Country c on cl.countryReferenceId = c.Id"+
-            " LEFT OUTER JOIN EmbargoedCountry ec ON c.Id = ec.countryId "+
-            " WHERE ec.Id  is NULL ;")
+            " LEFT JOIN Country c on cl.countryReferenceId = c.Id")
     @ResultMap("CustomLocationResult")
     List<CustomLocation> selectAll();
 
@@ -52,8 +49,7 @@ public interface CustomLocationMapperReadOnly {
             " cl.lastModifiedDate, cl.lastModifiedBy FROM CustomLocation cl " +
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id " +
             " LEFT JOIN Country c on cl.countryReferenceId = c.Id "+
-            " LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId"+
-            " where (cl.standardName RLIKE #{standardName} or cl.unlocCode RLIKE #{standardName}) AND cl.statusCode='Active' AND ec.Id  is NULL")
+            " where (cl.standardName RLIKE #{standardName} or cl.unlocCode RLIKE #{standardName}) AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     List<CustomLocation> selectCustomLocationsByName(String standardName);
 
@@ -62,8 +58,7 @@ public interface CustomLocationMapperReadOnly {
             " cl.lastModifiedBy FROM CustomLocation cl" +
             " LEFT JOIN Subdivision s on cl.subdivisionReferenceId = s.Id" +
             " LEFT JOIN Country c on cl.countryReferenceId = c.Id"+
-            " LEFT OUTER JOIN  EmbargoedCountry ec ON c.Id = ec.countryId"+
-            " WHERE cl.unlocCode = #{unlocCode} AND ec.Id  is NULL AND cl.statusCode='Active'")
+            " WHERE cl.unlocCode = #{unlocCode} AND cl.statusCode='Active'")
     @ResultMap("CustomLocationResult")
     CustomLocation select(String unlocCode);
 

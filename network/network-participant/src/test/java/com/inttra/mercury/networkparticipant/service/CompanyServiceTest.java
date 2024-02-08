@@ -3,6 +3,7 @@ package com.inttra.mercury.networkparticipant.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
@@ -54,6 +55,12 @@ public class CompanyServiceTest {
 
     private CompanyService companyService;
 
+    @Mock
+    private AuditTrailService auditTrailService;
+
+    @Mock
+    private NetworkParticipantNotificationService notificationService;
+
     @BeforeClass
     public static void before() {
         securityContext = mock(SecurityContext.class);
@@ -62,7 +69,7 @@ public class CompanyServiceTest {
 
     @Before
     public void setUp() {
-        companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService, geographyService);
+        companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService, geographyService, auditTrailService, notificationService);
     }
 
     /**

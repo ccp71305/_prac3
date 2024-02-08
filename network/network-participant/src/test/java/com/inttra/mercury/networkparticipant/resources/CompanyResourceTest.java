@@ -6,6 +6,7 @@ import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
 import com.inttra.mercury.compliance.model.Response.NPComplianceResponse;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
@@ -16,24 +17,23 @@ import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.inttra.InttraCompanyDao;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantNotificationService;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.SecurityContext;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 import org.mockito.Mock;
 
-import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.SecurityContext;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -72,6 +72,10 @@ public class CompanyResourceTest {
 
     private static GeographyService geographyService;
 
+    private static AuditTrailService auditTrailService;
+
+    private static NetworkParticipantNotificationService notificationService;
+
     @BeforeClass
     public static void before() {
         networkParticipantDao = mock(NetworkParticipantDao.class);
@@ -80,8 +84,10 @@ public class CompanyResourceTest {
         mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao, geographyService);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
+        auditTrailService = mock(AuditTrailService.class);
+        notificationService = mock(NetworkParticipantNotificationService.class);
 
-        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService);
+        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService, auditTrailService, notificationService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)

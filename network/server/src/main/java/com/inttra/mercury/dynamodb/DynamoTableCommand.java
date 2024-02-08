@@ -8,6 +8,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperTableModel;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.AttributeDefinition;
 import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
+import com.amazonaws.services.dynamodbv2.model.DeleteGlobalSecondaryIndexAction;
 import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
 import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexDescription;
@@ -31,12 +32,15 @@ import com.inttra.mercury.messageRegister.support.Expires;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import io.dropwizard.core.setup.Bootstrap;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import org.apache.commons.lang3.tuple.Pair;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -106,6 +110,17 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
         return Optional.empty();
     }
 
+    private static List<String> getGsiIndexNames(AmazonDynamoDB client, String tableName) {
+        DescribeTableResult describeTableResult = client.describeTable(tableName);
+
+        if (describeTableResult.getTable().getGlobalSecondaryIndexes() != null) {
+            return describeTableResult.getTable().getGlobalSecondaryIndexes().stream()
+                                        .map(GlobalSecondaryIndexDescription::getIndexName)
+                                        .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
     @Override
     public void run(
             Bootstrap<NetworkServicesConfig> bootstrap,
@@ -115,6 +130,9 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
         this.execute((client, dynamoDBMapper, dynamoDBMapperConfig) -> {
                     // TODO : Add more command below such as index, tables etc.
                     createTableAndWaitUntilActive(client, dynamoDBMapper, Subscription.class);
+                    deleteGsiIfExists(Subscription.class, "company_id_module_index", client, dynamoDBMapper, dynamoDBMapperConfig);
+                    deleteGsiIfExists(Subscription.class, "edi_id_index", client, dynamoDBMapper, dynamoDBMapperConfig);
+                    deleteGsiIfExists(Subscription.class, "ftp_id_index", client, dynamoDBMapper, dynamoDBMapperConfig);
                     addGsiIfNotExists(Subscription.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                     createTableAndWaitUntilActive(client, dynamoDBMapper, OptionalValidation.class, 25L, 10L);
@@ -206,15 +224,10 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                                 .withProvisionedThroughput(new ProvisionedThroughput(10L, 5L));
 
                         List<AttributeDefinition> attributes = gsi.getKeySchema().stream()
+                                .map(keySchemaElement -> tableModel.field(keySchemaElement.getAttributeName()))
                                 .map(key -> new AttributeDefinition()
-                                        .withAttributeName(key.getAttributeName())
-                                        .withAttributeType(describeTableResult.getTable()
-                                                .getAttributeDefinitions().stream()
-                                                .filter(a -> a.getAttributeName().equals(key.getAttributeName()))
-                                                .map(a -> a.getAttributeType())
-                                                .findFirst()
-                                                .orElse(ScalarAttributeType.S.toString())
-                                        ))
+                                        .withAttributeName(key.name())
+                                        .withAttributeType(ScalarAttributeType.valueOf(key.attributeType().name())))
                                 .collect(Collectors.toList());
 
                         UpdateTableRequest updateTableRequest = new UpdateTableRequest()
@@ -227,5 +240,21 @@ public class DynamoTableCommand extends AbstractDynamoCommand<NetworkServicesCon
                     }
                 }
         );
+    }
+
+    public static <T> void deleteGsiIfExists(Class<T> entityClass, String gsiName, @NonNull AmazonDynamoDB client,
+                                             DynamoDBMapper dynamoDBMapper, @NonNull DynamoDBMapperConfig config) {
+        String tableName = new DynamoDBMapperConfig.DefaultTableNameResolver().getTableName(entityClass, config);
+        Optional<GlobalSecondaryIndexDescription> gsiIndexOrEmpty = getGsiIndex(gsiName, client, tableName);
+        gsiIndexOrEmpty.ifPresent(gsiIndex -> {
+            DeleteGlobalSecondaryIndexAction deleteGlobalSecondaryIndexAction = new DeleteGlobalSecondaryIndexAction()
+                    .withIndexName(gsiIndex.getIndexName());
+
+            UpdateTableRequest updateTableRequest = new UpdateTableRequest()
+                    .withTableName(tableName)
+                    .withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate()
+                            .withDelete(deleteGlobalSecondaryIndexAction));
+            updateTable(client, updateTableRequest);
+        });
     }
 }

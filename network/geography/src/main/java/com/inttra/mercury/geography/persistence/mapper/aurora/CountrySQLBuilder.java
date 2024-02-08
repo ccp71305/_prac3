@@ -19,9 +19,7 @@ public class CountrySQLBuilder {
 
         return new SQL(){{
             SELECT ("c.Id, c.standardName, c.latitude, c.longitude, c.statusCode as status, c.statusDate as statusDateUtc, c.statusBy, c.createdDate as createdDateUtc,"+
-                    "c.createdBy, c.lastModifiedDate as lastModifiedDateUtc, c.lastModifiedBy").FROM ("Country c ")
-                    .LEFT_OUTER_JOIN("EmbargoedCountry ec ON c.Id = ec.countryId")
-                    .WHERE("ec.id IS NULL ");
+                    "c.createdBy, c.lastModifiedDate as lastModifiedDateUtc, c.lastModifiedBy").FROM ("Country c ");
 
             if (country.getId() != 0) {
                 WHERE("c.Id = #{id}");

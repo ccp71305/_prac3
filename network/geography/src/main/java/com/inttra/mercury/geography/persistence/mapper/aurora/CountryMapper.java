@@ -45,9 +45,7 @@ public interface CountryMapper {
     })
     Country selectById(int id);
     @Select("SELECT c.Id ,c.standardName ,c.latitude ,c.longitude ,c.statusCode ,c.statusDate ,c.statusBy ,c.createdDate ,"+
-            "c.createdBy ,c.lastModifiedDate ,c.lastModifiedBy FROM Network.Country c "+
-            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
-            "WHERE ec.id IS NULL" )
+            "c.createdBy ,c.lastModifiedDate ,c.lastModifiedBy FROM Network.Country c ")
     @ResultMap("CountryResult")
     List<Country> selectAll();
 

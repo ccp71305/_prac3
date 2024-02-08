@@ -37,4 +37,9 @@ public class NetworkFunction {
     public String getDisplayValue() {
         return this.functionCode.getDisplayValue();
     }
+
+    @Override
+    public String toString() {
+        return functionCode != null ? functionCode.getDisplayValue() : null;
+    }
 }

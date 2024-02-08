@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -201,6 +202,18 @@ public class NetworkParticipantService {
         return getEntitlements(nParticipant.getId());
     }
 
+    public List<Entitlement> getEntitlementsByGlobalId(Integer globalId) {
+        return entitlementsDao.getAllEntitlements();
+    }
+
+    public List<Entitlement> getEntitlementsByNetworkParticipantId(int networkParticipantId) {
+        // validate if the NetworkParticipantId is valid.
+        getNetworkParticipantById(networkParticipantId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid Network Participant Identifier"));
+
+        return entitlementsDao.getAllEntitlements();
+    }
+
     public List<Entitlement> getEntitlements(int networkParticipantId) {
 
         // validate if the NetworkParticipantId is valid.
@@ -274,6 +287,10 @@ public class NetworkParticipantService {
 
     private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
         return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType, fromParent);
+    }
+
+    private List<SubModuleEntitlement> getSubModuleEntitlementsForGlobalId(int globalId, ModuleType moduleType) {
+        return entitlementsDao.getSubModuleEntitlementsForGlobalId(globalId, moduleType);
     }
 
     public void deleteSubModuleEntitlement(int subModuleEntitlementId) {
@@ -517,5 +534,9 @@ public class NetworkParticipantService {
                     subModuleEntitlments.put(subModule.getSubModule(), String.valueOf(subModuleEntitlementList.stream().anyMatch(sme -> subModule.getSubModule().equalsIgnoreCase(sme.getSubModule()))));
                 });
         return subModuleEntitlments;
+    }
+
+    public SubscriptionIPF getSubscriptionIPF(String ipfId) {
+        return networkParticipantDao.getSubscriptionIPF(ipfId);
     }
 }

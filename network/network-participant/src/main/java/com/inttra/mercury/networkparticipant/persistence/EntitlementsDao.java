@@ -26,6 +26,10 @@ public class EntitlementsDao {
         return mapper.getEntitlements(networkParticipantId);
     }
 
+    public List<Entitlement> getEntitlementsByGlobalId(Integer globalId) {
+        return mapper.getEntitlementsByGlobalId(globalId);
+    }
+
     public List<Entitlement> getAllEntitlements() {
         return mapper.getAllEntitlements();
     }
@@ -49,6 +53,10 @@ public class EntitlementsDao {
 
     public List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
         return getSubModuleEntitlements(networkParticipantId, moduleType, fromParent, true);
+    }
+
+    public List<SubModuleEntitlement> getSubModuleEntitlementsForGlobalId(int networkParticipantId, ModuleType moduleType) {
+        return mapper.getSubModuleEntitlementsForGlobalId(networkParticipantId, moduleType.name());
     }
 
     public List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent, boolean readConsistent) {

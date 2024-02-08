@@ -74,5 +74,6 @@ public class SharedConstants {
     public static final String CMA_TERMINAL_FACILITY = "Shipping Terminal";
     public static final String SWIRE_DEF_KEY = "swire";
     public static final String ZIM_DEF_KEY = "zim";
+    public static final String SEALEAD_DEF_KEY = "sealead";
 
 }

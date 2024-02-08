@@ -5,12 +5,13 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.providers.common.model.ProviderInvocation;
 import com.inttra.mercury.providers.common.model.ProviderType;
-import com.inttra.mercury.providers.common.model.RequestType;
 import com.inttra.mercury.providers.common.model.status.Status;
 import com.inttra.mercury.providers.common.model.status.Transition;
 import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationResponse;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationType;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationTypeMapping;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInttraIntegrationResponse;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
@@ -37,17 +38,23 @@ public class WaveBLService extends ProviderInvocationService {
     public Map<String, Object> getWaveBLConfigurationsByCustomer(int customerNetworkParticipantId) {
         getNetworkParticipantById(customerNetworkParticipantId).orElseThrow(() -> new IllegalArgumentException("Invalid customer networkParticipantId : " + String.valueOf(customerNetworkParticipantId)));
         Map<String, Object> configuration = new HashMap<>();
+        int waveBLProviderNetworkParticipantId = getProviderNetworkParticipantId(ProviderType.EBillOfLadingProvider, WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID);
         Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization =
-                getFirstConnectedProviderInvocationForOrganization(customerNetworkParticipantId);
-        String integrationType = firstConnectedProviderInvocationForOrganization.isPresent() ? RequestType.Connect.name() : RequestType.Register.name();
-        configuration.put(WAVE_BL_CONFIG_INTEGRATION_TYPE, integrationType);
+                getFirstConnectedProviderInvocationForOrganization(waveBLProviderNetworkParticipantId, customerNetworkParticipantId);
+        Optional<ProviderInvocation> latestProviderInvocationForCustomer = getLatestProviderInvocationByPartnership(ProviderType.EBillOfLadingProvider,
+                waveBLProviderNetworkParticipantId,
+                customerNetworkParticipantId);
+        configuration.put(WAVE_BL_CONFIG_INTEGRATION_TYPE, getIntegrationType(firstConnectedProviderInvocationForOrganization, latestProviderInvocationForCustomer).name());
         return configuration;
     }
 
-    private Optional<ProviderInvocation> getFirstConnectedProviderInvocationForOrganization(int requestorNetworkParticipantId) {
-        int waveBLProviderNetworkParticipantId = getProviderNetworkParticipantId(ProviderType.EBillOfLadingProvider, WAVE_BL_ATTRIBUTE_NAME_PROVIDER_ID, WAVE_BL_ATTRIBUTE_VALUE_PROVIDER_ID);
+    private Optional<ProviderInvocation> getFirstConnectedProviderInvocationForOrganization(int waveBLProviderNetworkParticipantId,  int requestorNetworkParticipantId) {
         return getFirstProviderInvocationForOrganization(ProviderType.EBillOfLadingProvider,
                         WaveBLInvocationStatus.CONNECTED.name(), waveBLProviderNetworkParticipantId, requestorNetworkParticipantId);
+    }
+
+    private IntegrationType getIntegrationType(Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization, Optional<ProviderInvocation> currentCompanyProviderInvocation) {
+        return IntegrationTypeMapping.getIntegrationTypeStatus(firstConnectedProviderInvocationForOrganization, currentCompanyProviderInvocation);
     }
 
     private void validateIntegrationResponseAndUpdate(InttraPrincipal inttraPrincipal, IntegrationResponse integrationResponse) {

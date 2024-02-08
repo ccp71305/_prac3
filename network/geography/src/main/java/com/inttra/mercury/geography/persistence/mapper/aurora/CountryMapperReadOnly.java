@@ -35,8 +35,7 @@ public interface CountryMapperReadOnly {
 
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
             "LEFT OUTER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId " +
-            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
-            "WHERE ci.`type` = 'ISOAlpha2' AND ec.Id  is NULL")
+            "WHERE ci.`type` = 'ISOAlpha2'")
     @Results(id="CountryBasicsResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "standardName", property = "name"),
@@ -45,8 +44,7 @@ public interface CountryMapperReadOnly {
     List<CountryBasics> selectAllCountryBasics();
     @Select("SELECT c.Id , c.standardName , ci.value FROM Network.Country c " +
             "INNER JOIN Network.CountryIdentifier ci ON c.Id = ci.countryReferenceId and ci.`type` = 'ISOAlpha2' " +
-            "LEFT OUTER JOIN Network.EmbargoedCountry ec ON c.Id = ec.countryId "+
-            "WHERE ec.id IS NULL and ci.value = #{countryCode, jdbcType=VARCHAR}")
+            "WHERE ci.value = #{countryCode, jdbcType=VARCHAR}")
     @ResultMap("CountryBasicsResult")
     CountryBasics getCountryBasicsFromCode(@Param("countryCode") String countryCode);
 }

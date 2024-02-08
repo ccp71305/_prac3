@@ -10,6 +10,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
+import jakarta.validation.constraints.Positive;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -64,6 +65,25 @@ public class CompanyResource {
     }
 
     @POST
+    @Path("/nameandaddress")
+    @Timed
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public NetworkParticipant updateNameAndAddress(@Context SecurityContext securityContext, @Valid @NotNull NetworkParticipant networkParticipantToUpdate,
+                                    @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride) throws IllegalAccessException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return companyService.updateCompanyNameAndAddress(inttraPrincipal, networkParticipantToUpdate, ofacOverride);
+    }
+
+    @POST
+    @Path("/notify/nameandaddress")
+    @Timed
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    public void notifyNameAndAddressChange(@Context SecurityContext securityContext, @Positive @QueryParam("networkParticipantId") int networkParticipantId) throws IllegalAccessException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.notifyCompanyNameAndAddressChange(inttraPrincipal, networkParticipantId);
+    }
+
+    @POST
     @Timed
     @Path("/{networkparticipantid}/{status}")
     @RolesAllowed({"NETWORK_ADMIN"})
@@ -82,6 +102,7 @@ public class CompanyResource {
     @Timed
     @Path("/companyname")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @Deprecated
     public NetworkParticipant updateCompanyName(@Context SecurityContext context,
                                                 @Valid @NotNull NetworkParticipant networkParticipant,
                                                 @DefaultValue("false") @QueryParam("ofacOverride") boolean ofacOverride) {
@@ -93,6 +114,7 @@ public class CompanyResource {
     @Timed
     @Path("/companyaddress/{networkparticipantid}")
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @Deprecated
     public Address updateCompanyAddress(@Context SecurityContext context,
                                         @Valid @NotNull Address address,
                                         @NotNull @PathParam("networkparticipantid") Integer networkParticipantId,

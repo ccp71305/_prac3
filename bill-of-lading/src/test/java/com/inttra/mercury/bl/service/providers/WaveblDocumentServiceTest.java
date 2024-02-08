@@ -4,6 +4,8 @@ import com.amazonaws.util.Base64;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
+import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.model.ProviderInvocation;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
@@ -53,9 +55,10 @@ public class WaveblDocumentServiceTest {
                                 .status("CONNECTED")
                                 .dynamicAttributes(dynamicAttributes)
                                 .build()));
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService);
         WaveblDocumentService spyWaveblDocumentService = spy(waveblDocumentService);
         when(spyWaveblDocumentService.getCurrentMilliTimestamp()).thenReturn("123");
         String url1 = spyWaveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -96,9 +99,11 @@ public class WaveblDocumentServiceTest {
                         .status("CONNECTED")
                         .dynamicAttributes(dynamicAttributes)
                         .build()));
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService);
         boolean thrown = false;
         try {
             String url = waveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -154,9 +159,10 @@ public class WaveblDocumentServiceTest {
                         .status("CONNECTED")
                         .dynamicAttributes(dynamicAttributes)
                         .build()));
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService);
         EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
         log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
 

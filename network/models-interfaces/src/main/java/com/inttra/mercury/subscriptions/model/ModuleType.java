@@ -4,26 +4,34 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 public enum ModuleType {
-    BillOfLading("bill-of-lading"),
-    Booking("booking"),
-    ContainerAllocationManagement("cfast"),
-    ContainerEvent("container-event"),
-    eInvoice("e-invoice"),
-    OceanSchedule("ocean-schedules"),
-    ShippingInstruction("shipping-instruction"),
-    Network("network"),
-    Pipeline("pipeline"),
-    Rates("rates"),
-    TxReport("tx-report"),
-    InternalSystems("internalSystems");
+    BillOfLading("bill-of-lading", true),
+    Booking("booking", true),
+    ContainerAllocationManagement("cfast", false),
+    ContainerEvent("container-event", true),
+    eInvoice("e-invoice", false),
+    OceanSchedule("ocean-schedules", true),
+    ShippingInstruction("shipping-instruction", true),
+    Network("network", true),
+    Pipeline("pipeline", false),
+    Rates("rates", false),
+    TxReport("tx-report", false),
+    InternalSystems("internalSystems", true);
 
 
     @Getter
     private String code;
 
-    private ModuleType(String code) {
+    @Getter
+    private boolean subscriptionsEnabled;
+
+    private ModuleType(String code, boolean subscriptionsEnabled) {
         this.code = code;
+        this.subscriptionsEnabled = subscriptionsEnabled;
     }
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
@@ -63,5 +71,11 @@ public enum ModuleType {
                     throw new IllegalArgumentException("No Module found for code:" + code);
                 }        
         }
+    }
+
+    public static List<ModuleType> getModulesWithSubscriptions() {
+        return Arrays.stream(ModuleType.values())
+                .filter(moduleType -> moduleType.isSubscriptionsEnabled())
+                .collect(Collectors.toList());
     }
 }

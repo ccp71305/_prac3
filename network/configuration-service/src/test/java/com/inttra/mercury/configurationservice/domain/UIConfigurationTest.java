@@ -2,6 +2,7 @@ package com.inttra.mercury.configurationservice.domain;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.configurationservice.model.UIConfigurationEntry;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationMapper;
 import com.inttra.mercury.db.migration.ServiceName;
 import org.junit.BeforeClass;

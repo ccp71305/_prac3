@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
 import org.apache.ibatis.annotations.*;
@@ -308,4 +309,23 @@ public interface NetworkParticipantMapper {
             " FROM Network.ParticipantAttributes where networkParticipantId = #{npId, jdbcType=NUMERIC} and active = 1" +
             " and name = #{attName, jdbcType=VARCHAR}")
     List<NetworkParticipantAttribute> getParticipantAttributes(@Param("npId") int networkParticipantId, @Param("attName") String attributeName);
+
+    @Select("SELECT ipf.Id integrationProfileFormatId, ipf.integrationProfileId , ipf.formatId , ipf.transformerName," +
+            " ip.name AS integrationProfileName, f.description AS formatDescription," +
+            " (SELECT ipa.value FROM Network.IntegrationProfileAttribute ipa " +
+            " WHERE ipa.integrationProfileId = ip.Id AND ipa.integrationProfileAttrTypeCode = 'ediId' LIMIT 1) AS ediId," +
+            " (SELECT ipa2.value FROM Network.IntegrationProfileAttribute ipa2 " +
+            " WHERE ipa2.integrationProfileId = ip.Id AND ipa2.integrationProfileAttrTypeCode = 'mftId' LIMIT 1) AS mftId" +
+            " FROM Network.IntegrationProfileFormat ipf  " +
+            " INNER JOIN Network.IntegrationProfile ip ON ipf.integrationProfileId  = ip.Id AND ip.status = 'Active'" +
+            " INNER JOIN Network.Format f ON ipf.formatId = f.Id AND f.active = true" +
+            " WHERE ipf.Id = #{ipfId, jdbcType=VARCHAR}")
+    @Results(id="SubscriptionIPFIDResult", value = {
+            @Result(property = "integrationProfileFormatId", column = "integrationProfileFormatId"),
+            @Result(property = "formatDescription", column = "formatDescription"),
+            @Result(property = "transformerName", column = "transformerName"),
+            @Result(property = "ediId", column = "ediId"),
+            @Result(property = "mftId", column = "mftId"),
+    })
+    SubscriptionIPF getSubscriptionIPF(@Param("ipfId")String ipfId);
 }

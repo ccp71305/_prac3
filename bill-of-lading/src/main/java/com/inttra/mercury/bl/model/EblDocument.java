@@ -88,6 +88,9 @@ public class EblDocument implements DynamoHashKey<String> {
     private String carrierScac;
 
     @DynamoDBAttribute
+    private Integer carrierCompanyId;
+
+    @DynamoDBAttribute
     private String shipperName;
 
     @DynamoDBAttribute

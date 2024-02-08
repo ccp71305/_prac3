@@ -16,6 +16,7 @@ import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
+import static com.inttra.mercury.user.persistence.mercury.UserConstant.SELECT_COMPANY_ADMINS;
 import static com.inttra.mercury.user.persistence.mercury.UserConstant.SELECT_USER;
 
 public interface UserReadOnlyMapper {
@@ -122,5 +123,8 @@ public interface UserReadOnlyMapper {
   @Select("SELECT id, userId, linkedUserId, active, createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
           " FROM Network.LinkedUsers where userId = #{userId} and linkedUserId = #{linkedUserId}")
   LinkedUser getLinkedUser(@Param("userId") int userId, @Param("linkedUserId") int linkedUserId );
+
+  @Select(SELECT_COMPANY_ADMINS)
+  List<User> getCompanyAdmins(@Param("networkParticipantId") int networkParticipantId);
 
 }

@@ -15,6 +15,9 @@ import com.inttra.mercury.alias.service.LocationAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasInttraService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
+import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailMapper;
+import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailReadOnlyMapper;
+import com.inttra.mercury.audittrail.resource.AuditTrailResource;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.carrierservice.resources.CarrierServiceAutocompleteResource;
@@ -98,6 +101,7 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.persistence.mapper.aurora.ModuleReadOnlyMapper;
 import com.inttra.mercury.module.resources.ModuleResource;
+import com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -190,7 +194,8 @@ public class NetworkServices {
                 NetworkParticipantReadOnlyMapper.class,
                 DGSMapper.class,
                 DGSPackageTypeMapper.class,
-                NetworkParticipantEntitlementsReadOnlyMapper.class));
+                NetworkParticipantEntitlementsReadOnlyMapper.class,
+                AuditTrailReadOnlyMapper.class));
 
 
         List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
@@ -225,7 +230,8 @@ public class NetworkServices {
                 ProviderInvocationMapper.class,
                 GeographyStagingMapper.class,
                 GeographyFileDetailsMapper.class,
-                GeographyStagingAuditMapper.class);
+                GeographyStagingAuditMapper.class,
+                AuditTrailMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -292,7 +298,8 @@ public class NetworkServices {
                 DGSResource.class,
                 ProviderConfigurationResource.class,
                 ProviderResource.class,
-                WaveBLResource.class));
+                WaveBLResource.class,
+                AuditTrailResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
@@ -328,6 +335,8 @@ public class NetworkServices {
         List<String> emailTemplatesList = new ArrayList<>();
         emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
         emailTemplatesList.addAll(ConnectionsEmailConstants.CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST);
+        emailTemplatesList.addAll(NetworkParticipantConstants.NETWORK_PARTICIPANT_NOTIFICATION_TEMPLATE_LIST);
+
 
         InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                 .configurationClass(NetworkServicesConfig.class)

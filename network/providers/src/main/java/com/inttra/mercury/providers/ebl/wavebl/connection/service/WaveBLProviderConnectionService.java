@@ -15,6 +15,8 @@ import com.inttra.mercury.providers.common.model.status.Status;
 import com.inttra.mercury.providers.common.model.status.Transition;
 import com.inttra.mercury.providers.common.model.status.TransitionResult;
 import com.inttra.mercury.providers.common.service.ProviderInvocationService;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationType;
+import com.inttra.mercury.providers.ebl.wavebl.common.model.IntegrationTypeMapping;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLInvocationStatus;
 import com.inttra.mercury.providers.ebl.wavebl.common.model.WaveBLTransitionMapping;
 import com.inttra.mercury.providers.ebl.wavebl.connection.model.WaveBLInttraConnectRequest;
@@ -72,10 +74,13 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         }
 
         // validate the integrationType has to be Connect
+        Optional<ProviderInvocation> latestProviderInvocationFromDB = getLatestProviderInvocationByPartnership(providerInvocation.getProviderType(),
+                providerInvocation.getProviderNetworkParticipantId(),
+                providerInvocation.getRequestorNetworkParticipantId());
         Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization = getFirstConnectedProviderInvocationForOrganization(requestorNetworkParticipant.getId());
-        String integrationType = firstConnectedProviderInvocationForOrganization.isPresent() ? RequestType.Connect.name() : RequestType.Register.name();
-        if(!RequestType.Connect.name().equalsIgnoreCase(integrationType)) {
-            throw new ForbiddenException("The customer's org is not registered at WaveBL, please use Registrations to integrate");
+
+        if(!IntegrationType.Connect.equals(getIntegrationType(firstConnectedProviderInvocationForOrganization, latestProviderInvocationFromDB))) {
+            throw new ForbiddenException("Invalid Integration type, only connection is allowed.");
         }
         else {
             // firstConnectedProviderInvocationForOrganization is present
@@ -88,10 +93,6 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         providerInvocation.setRequestId(UUID.randomUUID().toString());
 
         // Set the status
-        Optional<ProviderInvocation> latestProviderInvocationFromDB = getLatestProviderInvocationByPartnership(providerInvocation.getProviderType(),
-                providerInvocation.getProviderNetworkParticipantId(),
-                providerInvocation.getRequestorNetworkParticipantId());
-
         // Once the previous status is Connected, All future requests should be connected.
         if(latestProviderInvocationFromDB.isPresent() &&
                 (WaveBLInvocationStatus.CONNECTED.name().equalsIgnoreCase(latestProviderInvocationFromDB.get().getStatus()))) {
@@ -106,6 +107,10 @@ public class WaveBLProviderConnectionService extends ProviderInvocationService {
         else {
             providerInvocation.setStatus(WaveBLInvocationStatus.CONNECTION_REQUESTED.name());
         }
+    }
+
+    private IntegrationType getIntegrationType(Optional<ProviderInvocation> firstConnectedProviderInvocationForOrganization, Optional<ProviderInvocation> latestCustomerProviderInvocation) {
+        return IntegrationTypeMapping.getIntegrationTypeStatus(firstConnectedProviderInvocationForOrganization, latestCustomerProviderInvocation);
     }
 
     private String getOrganizationDomain(ProviderInvocation firstApprovedProviderInvocationForOrganization) {

@@ -6,7 +6,11 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
+import com.inttra.mercury.excel.impl.ExcelWriter;
+import com.inttra.mercury.excel.impl.ResultSheet;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.Audit;
@@ -15,20 +19,26 @@ import com.inttra.mercury.subscriptions.model.Customization;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Subscription;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
+import com.inttra.mercury.subscriptions.model.export.SubscriptionHelper;
+import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import jakarta.ws.rs.core.StreamingOutput;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class SubscriptionsService {
-
+public class SubscriptionsService implements SubscriptionReadOnlyService {
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 100;
 
     private SubscriptionsDao subscriptionsDao;
     private CustomizationConfigurationDao customizationConfigurationdao;
@@ -61,9 +71,7 @@ public class SubscriptionsService {
 
             // Add submodule entitlement as readonly configuration
             Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
-            subscriptionList.forEach(subscription -> {
-                subscription.setReadOnlyConfigurations(subModuleEntitlements);
-            });
+            subscriptionList.forEach(subscription -> subscription.setReadOnlyConfigurations(subModuleEntitlements));
         }
         return subscriptionList;
     }
@@ -215,5 +223,189 @@ public class SubscriptionsService {
                     });
         }
 
+    }
+
+
+    /**
+     * To get list of Subscription based on search criteria.
+     *
+     * @param searchAttribute
+     * @return List of Subscription
+     * */
+    public Subscriptions searchSubscriptions(SubscriptionSearchAttributes searchAttribute) {
+        /*
+        * 1. get inttra company ids for child companies or ids of companies belong to global Id.
+        * 2. set isSubmoduleRequired flag true if inttraCompanyId or globalId param present.
+        * 3. prepare select query statement based on search attribute with value.
+        * 4. get subscription list using select statement.
+        * 5. sort result subscriptions based on sort field and sort order.
+        * 6. paginate result.
+        * 7. Add submodule entitlement as readonly configuration only if search by company id or global id.
+        * */
+        boolean isSubmoduleRequired = (searchAttribute.getInttraCompanyId() != null || searchAttribute.getGlobalId() != null) ? true : false;
+        assignRelatedCompanyIds(searchAttribute);
+        Subscriptions results = subscriptionsDao.searchSubscriptions(searchAttribute);
+
+        // Add submodule entitlement as readonly configuration only if search by company id
+        return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
+    }
+
+    private void assignRelatedCompanyIds(SubscriptionSearchAttributes searchAttribute) {
+        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
+            Optional<NetworkParticipant> np = networkParticipantService.getNetworkParticipantByINTTRACompanyId(searchAttribute.getInttraCompanyId());
+            if (np.isPresent()) {
+                List<NetworkParticipant> childNps = networkParticipantService.getNetworkParticipantChildren(np.get().getId());
+                searchAttribute.setRelatedCompanyIds(childNps.stream().map(NetworkParticipant::getInttraCompanyId).collect(Collectors.toList()));
+            }
+        } else if (searchAttribute.getGlobalId() != null) {
+            NetworkParticipantSearchAttributes search = NetworkParticipantSearchAttributes.builder()
+                    .globalId(String.valueOf(searchAttribute.getGlobalId()))
+                    .build();
+            searchAttribute.setRelatedCompanyIds(networkParticipantService.searchNetworkParticipant(search)
+                    .stream()
+                    .map(NetworkParticipant::getInttraCompanyId)
+                    .collect(Collectors.toList()));
+        }
+    }
+
+
+    /**
+     * To Add submodule entitlement as readonly configuration.
+     *
+     * @param Subscriptions
+     * @param module
+     * @return List of Subscription
+     * */
+    private Subscriptions addSubmoduleEntitlementConfiguration(Subscriptions Subscriptions, ModuleType module) {
+        Subscriptions.getResults().forEach(subscription -> {
+            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(subscription.getInttraCompanyId());
+            if(networkParticipant.isPresent()) {
+                List<ModuleType> modules = (module == null) ? ModuleType.getModulesWithSubscriptions() : new ArrayList<>(Collections.singleton(module));
+                modules.forEach(moduleType -> {
+                    Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
+                    if (subscription.getModuleType().equals(moduleType)) {
+                        subscription.setReadOnlyConfigurations(subModuleEntitlements);
+                    }
+                });
+            }
+        });
+        return Subscriptions;
+    }
+
+    public StreamingOutput exportFile(SubscriptionSearchAttributes searchAttribute) {
+        /*
+         * 1. create excel writer
+         * 2. assign related company ids for child company and global company
+         * 3. set isSubmoduleRequired flag true if inttraCompanyId or globalId param present.
+         * 4. if module is null in SubscriptionSearchAttributes, get all module list
+         * 5. for each module create new sheet and write data
+         *      1. writing subscription data in worksheet in chunks.
+         *      2. if subscription result is empty, braking while loop - no more data to write in sheet.
+         *      3. if subscription result is not empty, creating result sheet and writing using excel writer.
+         *      4. assign next offset = current offset + result size.
+         *      5. new offset is more than total than breaking while loop - no more data to write in sheet.
+         * 6. call excelWriter.getWorkBookAsStreaming() to write workbook as streaming.
+         * */
+
+        //create excel writer
+        ExcelWriter excelWriter = new ExcelWriter();
+
+        assignRelatedCompanyIds(searchAttribute);
+
+        List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
+                                                                : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
+        for (ModuleType moduleType : modules) {
+            searchAttribute.setModule(moduleType);
+
+            // we are writing subscription data in worksheet in chunks
+            int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
+            searchAttribute.setOffset(0);
+            searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
+
+            while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+                counter++;
+                Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
+                if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
+                    break;
+                } else {
+                    ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(moduleType, searchAttribute, subscriptions.getResults());
+                    excelWriter.writeToSheet(subscriptionBatchedResults);
+                    // assign next offset = current offset + result size
+                    searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
+
+                    if (subscriptions.getTotal() <= searchAttribute.getOffset()) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        return excelWriter.getWorkBookAsStreaming();
+    }
+
+    private ResultSheet getSubscriptionResultSheet(ModuleType moduleType,
+                                                   SubscriptionSearchAttributes searchAttribute,
+                                                   List<Subscription> subscriptionList) {
+        Class<?> headerClass = SubscriptionHelper.getSubscriptionDetailClass(moduleType);
+
+        List<Object> resultDetail = subscriptionList.stream()
+                                                    .map(item -> createSubscriptionDetail(item))
+                                                    .collect(Collectors.toList());
+
+        return ResultSheet.builder()
+                .name(searchAttribute.getModule().name())    // add module name as a sheet name
+                .rowsOffSet(searchAttribute.getOffset() + 1)  // Row offset set is DB offset + 1 // due to we are entering header in sheet
+                .results(Collections.unmodifiableList(resultDetail))
+                .headerClass(headerClass)
+                .addHeaders((searchAttribute.getOffset() == 0))
+                .build();
+    }
+
+    private Object createSubscriptionDetail(Subscription subscription) {
+        subscription.setEdiIdDescription(getEDIRelatedInformation(subscription));
+        subscription.setAperakEdiIdDescription(getAPERAKEDIRelatedInformation(subscription));
+        return SubscriptionHelper.getSubscriptionDetail(subscription);
+    }
+
+    private List<String> getEDIRelatedInformation(Subscription subscription) {
+
+        List<Action> actionList = subscription.getEDIIDActions();
+
+        if (!actionList.isEmpty()) {
+            // call dao method and get information related
+            // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
+            List<String> ipfIds = actionList.stream().map(Action::getRefId).collect(Collectors.toList());
+            List<String> result = new ArrayList<>();
+            for (String ipfId : ipfIds) {
+                SubscriptionIPF ipf = networkParticipantService.getSubscriptionIPF(ipfId);
+                if (null != ipf) {
+                    result.add(SubscriptionHelper.getIPFAction(String.valueOf(ipf.getIntegrationProfileFormatId()), ipf.getMftId(),
+                            ipf.getEdiId(), ipf.getFormatDescription(), ipf.getTransformerName()));
+                }
+            }
+            return result;
+        }
+        return Collections.emptyList();
+    }
+
+    private List<String> getAPERAKEDIRelatedInformation(Subscription subscription) {
+        List<Action> actionList = subscription.getAPERAKEDIIDActions();
+
+        if (!actionList.isEmpty()) {
+            // call dao method and get information related
+            // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
+            List<String> ipfIds = actionList.stream().map(Action::getRefId).collect(Collectors.toList());
+            List<String> result = new ArrayList<>();
+            for (String ipfId : ipfIds) {
+                SubscriptionIPF ipf = networkParticipantService.getSubscriptionIPF(ipfId);
+                if (null != ipf) {
+                    result.add(SubscriptionHelper.getIPFAction(String.valueOf(ipf.getIntegrationProfileFormatId()), ipf.getMftId(),
+                            ipf.getEdiId(), ipf.getFormatDescription(), ipf.getTransformerName()));
+                }
+            }
+            return result;
+        }
+        return Collections.emptyList();
+        
     }
 }

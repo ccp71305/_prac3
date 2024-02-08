@@ -232,4 +232,8 @@ public class UserDao {
         userMapper.deleteUserCompanies(userId);
         userMapper.deleteUser(userId);
     }
+
+    public List<User> getCompanyAdmins(int networkParticpantId) {
+        return userReadOnlyMapper.getCompanyAdmins(networkParticpantId);
+    }
 }
