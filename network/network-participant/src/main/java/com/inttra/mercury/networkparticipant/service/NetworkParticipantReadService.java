@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -55,5 +56,9 @@ public class NetworkParticipantReadService {
 
     public List<NetworkParticipant> searchNetworkParticipant(NetworkParticipantSearchAttributes searchAttributes) {
         return networkParticipantService.searchNetworkParticipant(searchAttributes);
+    }
+
+    public SubscriptionIPF getSubscriptionIPF(String ipfId) {
+        return networkParticipantService.getSubscriptionIPF(ipfId);
     }
 }

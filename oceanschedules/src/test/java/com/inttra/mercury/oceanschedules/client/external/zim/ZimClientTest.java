@@ -224,7 +224,7 @@ public class ZimClientTest {
         assertEquals(ZIMU, schedule.getScac());
         assertEquals("ZEX", schedule.getServiceName());
         assertEquals("FELIXSTOWE", schedule.getVesselName());
-        assertEquals("41", schedule.getVoyageNumber());
+        assertEquals("41W", schedule.getVoyageNumber());
         assertEquals("9227039", schedule.getImoNumber());
         assertEquals("USUYU", schedule.getOriginUnloc());
         assertNull(schedule.getOriginTerminal());
@@ -265,7 +265,7 @@ public class ZimClientTest {
         assertEquals("ZEX", inttraLeg.getServiceName());
         assertEquals("FELIXSTOWE", inttraLeg.getTransportName());
         assertEquals(SharedConstants.LINER, inttraLeg.getTransportType());
-        assertEquals("41", inttraLeg.getConveyanceNumber());
+        assertEquals("41W", inttraLeg.getConveyanceNumber());
         assertEquals("USLAX", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
         assertEquals("2023-12-06 20:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
@@ -281,7 +281,7 @@ public class ZimClientTest {
         assertEquals("ZAX", inttraLeg.getServiceName());
         assertEquals("ZIM GANGES", inttraLeg.getTransportName());
         assertEquals(SharedConstants.LINER, inttraLeg.getTransportType());
-        assertEquals("1", inttraLeg.getConveyanceNumber());
+        assertEquals("1S", inttraLeg.getConveyanceNumber());
         assertEquals("CNYTN", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
         assertEquals("2024-01-02 08:30:00", inttraLeg.getDepartureDate().format(scheduleFormatter));

@@ -32,6 +32,7 @@ public class NetworkParticipantSQLBuilder {
             {
                 SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
                         "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy ").FROM("NetworkParticipant n");
+                JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
 
                 addNetworkParticipantQueryWhereClause(this, npSearchAtt);
                 // Pagination is considered only when batchsize is non zero value
@@ -56,6 +57,7 @@ public class NetworkParticipantSQLBuilder {
         return new SQL() {
             {
                 SELECT(" count(1) ").FROM("NetworkParticipant n");
+                JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
                 addNetworkParticipantQueryWhereClause(this, npSearchAtt);
             }
         }.toString();
@@ -121,8 +123,6 @@ public class NetworkParticipantSQLBuilder {
         }
 
         if(!Strings.isNullOrEmpty(npSearchAtt.getCity()) || !Strings.isNullOrEmpty(npSearchAtt.getCountry())) {
-            sqlStatement.JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
-
             if(!Strings.isNullOrEmpty(npSearchAtt.getCity())) {
                 String cityName = WILDCARD + npSearchAtt.getCity() + WILDCARD;
                 sqlStatement.WHERE(String.format("a.city like '%s'", cityName));

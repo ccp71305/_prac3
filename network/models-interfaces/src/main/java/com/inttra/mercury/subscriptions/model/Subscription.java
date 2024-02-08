@@ -134,6 +134,14 @@ public class Subscription implements DynamoHashKey<String> {
 
     private Map<String, String> readOnlyConfigurations;
 
+    @DynamoDBIgnore
+    @JsonIgnore
+    private List<String> ediIdDescription;
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    private List<String> aperakEdiIdDescription;
+
     public Boolean getActiveFlag() {
         return activeFlag == null ? true : activeFlag;
     }
@@ -208,5 +216,38 @@ public class Subscription implements DynamoHashKey<String> {
                 .collect(Collectors.toList());
     }
 
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<Action> getEDIIDActions(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.EDI))
+                .collect(Collectors.toList());
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<Action> getAPERAKEDIIDActions(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.APERAK_EDI))
+                .collect(Collectors.toList());
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<String> getEmails(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.EMAIL))
+                .map(Action::getRefId)
+                .collect(Collectors.toList());
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public List<String> getErrorEmail(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.ERROR_EMAIL))
+                .map(Action::getRefId)
+                .collect(Collectors.toList());
+    }
 
 }

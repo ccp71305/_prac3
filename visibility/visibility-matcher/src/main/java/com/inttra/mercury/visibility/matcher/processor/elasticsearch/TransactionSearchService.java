@@ -103,7 +103,7 @@ public class TransactionSearchService {
             if (result != null) {
                 log.debug("Response code = {}, error message = {}, json result = {}", result.getResponseCode(), result.getErrorMessage(), result.getJsonString());
                 if (result.getResponseCode() != 200) {
-                    if (result.getResponseCode() != 429) {
+                    if (result.getResponseCode() == 429) {
                          throw new RecoverableException("Elastic search failed due to too many requests");
                     } else {
                         throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));

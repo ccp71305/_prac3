@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -21,6 +22,8 @@ import java.util.Date;
 @Builder()
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AuditTrail {
+
+    public static final int VALUES_MAX_LENGTH = 512;
 
     private long id;
 
@@ -61,9 +64,11 @@ public class AuditTrail {
     @JsonIgnore
     private String previousEntityStr; // Only used to load the data from DB as String and cast it respective object.
 
-    // to be derived from type
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String entityType;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Map<String, Object> additionalInfo;
 
     public String getEntityType() {
         if(Strings.isNullOrEmpty(this.entityType)) {
