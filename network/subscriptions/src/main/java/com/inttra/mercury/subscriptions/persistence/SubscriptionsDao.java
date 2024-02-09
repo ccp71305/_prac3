@@ -98,7 +98,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                                                 .filter(Objects::nonNull)
                                                 .distinct()
                                                 .collect(Collectors.toList()));
-        results = sortSubscription(results, searchAttribute);
+        // results = sortSubscription(results, searchAttribute);
         subscriptions.setTotal(results.size());
         Integer batchSize = searchAttribute.getLimit() > (results.size() - searchAttribute.getOffset()) ?
                     (results.size() - searchAttribute.getOffset()) : searchAttribute.getLimit();
