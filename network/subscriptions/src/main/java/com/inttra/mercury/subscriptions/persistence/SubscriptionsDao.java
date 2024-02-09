@@ -207,7 +207,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
         List<Subscription> subscriptions = query(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-            new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
+            new AttributeValue().withN(String.valueOf(companyId)), new AttributeValue().withS(moduleType.name()),
             "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
 
         if (includeInActive) {
