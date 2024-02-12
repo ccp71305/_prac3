@@ -78,7 +78,7 @@ public interface SIMapper {
             @Result(property = "weight", column = "weight")
 
     })
-    List<SIDetail> getSiDetails(@Param("OriginalSiIdList") List<String> idList);
+    List<SIDetail> getSiDetails(@Param("originalSiIdList") List<String> idList);
 
     <T> Object getSiFilteredIdList(T any, List<T> ts);
 }

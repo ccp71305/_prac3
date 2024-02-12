@@ -1,6 +1,6 @@
 package com.inttra.mercury.selfservicereportsengine.reports.sidetail;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
@@ -8,7 +8,6 @@ import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
-import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -18,7 +17,6 @@ import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.SIMapper;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
-import jdk.dynalink.linker.LinkerServices;
 import junit.framework.TestCase;
 import org.junit.Assert;
 
@@ -58,7 +56,6 @@ public class SiDetailReportTest extends TestCase {
 
     public void tearDown() throws Exception {
     }
-    @JsonIgnoreProperties(ignoreUnknown = true)
 
     public void testCreateReport() throws Exception {
         long requestId = 123456L;

@@ -7,6 +7,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import com.inttra.mercury.util.ResourceHelper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
@@ -17,7 +18,7 @@ import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.*;
 
-
+@Slf4j
 public class SISqlBuilder {
     private static final String SI_DETAIL_SQL = "templates/sql/si_detail/getsidetail.sql";
 
@@ -28,7 +29,11 @@ public class SISqlBuilder {
             }
             String siDetailSql = ResourceHelper.getResourceAsString(SI_DETAIL_SQL);
             String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
+            if(!siDetailSql.isEmpty() && siDetailSql != null)
             return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
+            else
+                throw new IllegalArgumentException("Parameters are empty");
+
         } catch (Exception ex) {
             throw new RuntimeException("Error while building GetSiDetails Sql : " + SI_DETAIL_SQL, ex);
         }
@@ -73,12 +78,12 @@ public class SISqlBuilder {
                 List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                 if (requestorIdList != null && !requestorIdList.isEmpty()) {
                     WHERE(SqlUtils.buildClause("vesmd.requester",requestorIdList));
-                    System.out.println(requestParameters.getLongCollection(Parameter.REQUESTOR_ID));
+                    log.info("Requestparameters requester Id ",requestParameters.getLongCollection(Parameter.REQUESTOR_ID));
                 }
 
             }
         };
-        System.out.println(sql.toString());
+        log.info(sql.toString());
         return sql.toString();
     }
 

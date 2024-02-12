@@ -19,6 +19,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequest
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailDao;
+import org.apache.commons.math3.analysis.function.Cos;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -28,8 +29,8 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
 public class SiDetailReport extends Report {
-    private SiDetailDao siDetailDao;
-    private ExcelWriter excelWriter;
+    private final SiDetailDao siDetailDao;
+    private final ExcelWriter excelWriter;
     private List<SIDetail> siDetailList = new ArrayList<>();
     private List<SISummary> siSummaryList = new ArrayList<>();
     private static final int DETAIL_SHEET_INITIAL_OFFSET = 1;
@@ -38,6 +39,8 @@ public class SiDetailReport extends Report {
     private static final String  SHEET_NAME_DETAIL = "Details";
     private static final String REPORT_FILE_NAME = "SIDetailsReport";
     private List<String> emailTypeFromParametesList= new ArrayList<>();
+    private static final String EMAIL_TYPE_CUSTOMER = "SID_CUS";
+    private static final String EMAIL_TYPE_CARRIERS = "SID_CAR";
 
     @Inject
     public SiDetailReport(ReportRequestService reportRequestService,
@@ -76,9 +79,9 @@ public class SiDetailReport extends Report {
                 siDetailList.addAll(siDetailDao.getSiDetails(batchedFilterIdList));
             }
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
-                emailTypeFromParametesList.add("SID_CUS");
+                emailTypeFromParametesList.add(EMAIL_TYPE_CUSTOMER);
             } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
-                emailTypeFromParametesList.add("SID_CAR");
+                emailTypeFromParametesList.add(EMAIL_TYPE_CARRIERS);
             }
             System.out.println("eMailType is = "+emailTypeFromParametesList.get(0));
             siSummaryList = siDetailList.stream().map(this:: mapDetailToSummary).collect(Collectors.toList());
