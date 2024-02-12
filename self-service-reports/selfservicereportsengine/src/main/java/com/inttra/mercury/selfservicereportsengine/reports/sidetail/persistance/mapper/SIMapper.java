@@ -19,7 +19,6 @@ public interface SIMapper {
             @Result(property = "firstRevesionDate", column = "first_revision_date"),//            start date
             @Result(property = "revisionDate", column = "revision_date"),
             @Result(property = "Document Status", column = "si_status"),
-            @Result(property = "status", column = "last_status"),
             @Result(property = "ackStatus", column = "si_ack_status"),
             @Result(property = "ackDate", column = "si_ack_datetime"),
             @Result(property = "shipmentId", column = "shipment_id"),
