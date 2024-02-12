@@ -119,7 +119,7 @@ public class SiDetailReportTest extends TestCase {
         siDetailReport.createReport(request);
         verify(reportRequestService, times(1)).updateStatusToEndProcessing(eq(requestId));
         verify(reportRequestService, times(1)).getRequestParameters(eq(requestId));
-        verify(mapper, times(2)).getSiFilteredIdList(any(RequestParameters.class));
+        verify(mapper, times(1)).getSiFilteredIdList(any(RequestParameters.class));
         verify(mapper, times(1)).getSiDetails(anyList());
         verify(reportRequestService,times(1)).persistReportResults(eq(requestId),eq("XLSX"),any());
         verify(reportRequestService,times(1)).updateStatusToEndProcessing(eq(requestId));
