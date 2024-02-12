@@ -15,9 +15,14 @@ public interface SIMapper {
 
     @SelectProvider(type = SISqlBuilder.class, method = "buildQueryToGetSiDetails")
     @Results(id = "siDetails",value = {
-            @Result(property = "siId", column = "original_si_id"),//            inttra reference Number.
+            @Result(property = "siId", column = "original_si_id"),//           like inttra reference Number.
             @Result(property = "firstRevesionDate", column = "first_revision_date"),//            start date
             @Result(property = "revisionDate", column = "revision_date"),
+            @Result(property = "Document Status", column = "si_status"),
+            @Result(property = "status", column = "last_status"),
+            @Result(property = "ackStatus", column = "si_ack_status"),
+            @Result(property = "ackDate", column = "si_ack_datetime"),
+            @Result(property = "shipmentId", column = "shipment_id"),
             @Result(property = "ackStatus", column = "si_ack_status"),
             @Result(property = "ackDate", column = "si_ack_datetime"),
             @Result(property = "shipmentId", column = "shipment_id"),
@@ -55,7 +60,6 @@ public interface SIMapper {
             @Result(property = "shipmentType", column = "shipment_type"),
             @Result(property = "mainVessel", column = "main_vessel_name"),
             @Result(property = "mainVoyage", column = "main_conveyance_number"),
-//            @Result(property = "containerId", column = "carrier_id"),
             @Result(property = "mainIMO", column = "main_vessel_imo"),
             @Result(property = "PlaceOfCarrierReceiptPLOR", column = "place_of_carrier_receipt"),
             @Result(property = "mainPortOfLoad", column = "main_port_of_load"),
@@ -76,8 +80,6 @@ public interface SIMapper {
             @Result(property = "refferComments",column = "reefer_comments"),
             @Result(property = "temperature",column = "transport_temp"),
             @Result(property = "weight", column = "weight")
-//            carrier_company_name
-            //container id
 
     })
     List<SIDetail> getSiDetails(@Param("OriginalSiIdList") List<String> idList);

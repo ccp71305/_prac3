@@ -16,7 +16,6 @@ select
     consignee_order_reference,
     itn_reference,
     fmc_reference,
-    carrier_company_name,
     carrier_name,
     carrier_id,
     requester,
