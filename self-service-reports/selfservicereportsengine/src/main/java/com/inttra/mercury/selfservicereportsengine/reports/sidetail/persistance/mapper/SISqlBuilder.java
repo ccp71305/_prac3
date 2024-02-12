@@ -3,7 +3,6 @@ package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRangeName;
-import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import com.inttra.mercury.util.ResourceHelper;
@@ -11,9 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.*;

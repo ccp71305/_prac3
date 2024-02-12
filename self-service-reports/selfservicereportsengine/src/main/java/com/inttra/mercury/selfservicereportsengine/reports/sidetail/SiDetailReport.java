@@ -10,8 +10,6 @@ import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
-import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
-import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -19,7 +17,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequest
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailDao;
-import org.apache.commons.math3.analysis.function.Cos;
+
 
 import java.text.SimpleDateFormat;
 import java.util.*;

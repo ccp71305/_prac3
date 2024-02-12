@@ -20,7 +20,6 @@ import com.inttra.mercury.util.ResourceHelper;
 import junit.framework.TestCase;
 import org.junit.Assert;
 
-import javax.annotation.Resource;
 
 import java.util.Arrays;
 import java.util.HashSet;
