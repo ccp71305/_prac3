@@ -17,6 +17,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequest
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailDao;
+import lombok.extern.slf4j.Slf4j;
 
 
 import java.text.SimpleDateFormat;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
+@Slf4j
 public class SiDetailReport extends Report {
     private final SiDetailDao siDetailDao;
     private final ExcelWriter excelWriter;
@@ -81,7 +83,7 @@ public class SiDetailReport extends Report {
             } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
                 emailTypeFromParametesList.add(EMAIL_TYPE_CARRIERS);
             }
-            System.out.println("eMailType is = "+emailTypeFromParametesList.get(0));
+            log.info("eMailType is = ",emailTypeFromParametesList.get(0));
             siSummaryList = siDetailList.stream().map(this:: mapDetailToSummary).collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException(e);
