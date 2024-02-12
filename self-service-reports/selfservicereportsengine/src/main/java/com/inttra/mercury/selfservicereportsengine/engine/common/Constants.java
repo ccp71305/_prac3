@@ -10,7 +10,9 @@ public class Constants {
 
     // Name of the reports
     public static final String REPORT_BK_DETAIL = "BK_DETAIL";
+    public static final String REPORT_SI_DETAIL = "SI_MGMT_WITH_CONTAINER";
     public static final String REPORT_CARRIER_BK_DETAIL = "CAR_BK_DETAIL";
+    public static final String REPORT_CARRIER_SI_DETAIL = "CAR_SI_MGMT_WITH_CONTAINER";
 
     public static final String REPORT_BK_CONTAINER_STATUS = "CONT_STATUS";
     public static final String REPORT_CARRIER_BK_CONTAINER_STATUS = "CAR_CONT_STATUS";

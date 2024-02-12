@@ -14,5 +14,5 @@ import java.lang.annotation.RetentionPolicy;
 public @interface Column {
     int index() default 0;
     String header() default "";
-    int columnWidth() default 25;
+    int columnWidth() default 35;
 }

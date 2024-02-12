@@ -1,0 +1,158 @@
+{
+  "requestParameterList": [
+    {
+      "name": "P_DATETIME_TYPE",
+      "value": "REQUESTED_DATE",
+      "displayValue": "Requested",
+      "displayName": "Date Type"
+    },
+    {
+      "name": "P_DATETIME_FROM",
+      "value": "01-01-2024 00:00",
+      "displayValue": "01-01-2024 00:00",
+      "displayName": "From Date"
+    },
+    {
+      "name": "P_DATETIME_TO",
+      "value": "01-29-2024 23:59",
+      "displayValue": "01-29-2024 23:59",
+      "displayName": "To Date"
+    },
+    {
+      "name": "P_VESSEL",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Vessel"
+    },
+    {
+      "name": "P_VOYAGE",
+      "value": "<ANY>",
+      "displayValue": "<ANY>",
+      "displayName": "Voyage"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 800388,
+      "displayValue": "CMA CGM",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 821973,
+      "displayValue": "COSCO CONTAINER LINES",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 835943,
+      "displayValue": "EDI Carrier 4",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 818882,
+      "displayValue": "K LINE",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 800000,
+      "displayValue": "MAERSK LINE",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 800541,
+      "displayValue": "MSC",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 835966,
+      "displayValue": "QA AUTO CARRIER EDIF",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 835965,
+      "displayValue": "QA AUTO CARRIER X12",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 877447,
+      "displayValue": "QA_Carrier_01",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 815866,
+      "displayValue": "TASMAN ORIENT LINE",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 877911,
+      "displayValue": "testcarrier11",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 802435,
+      "displayValue": "TESTqaCARRIER EDIF",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 802434,
+      "displayValue": "TESTqaCARRIER X12",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_CARRIER_ID",
+      "value": 877504,
+      "displayValue": "TESTQCQA_CAR",
+      "displayName": "Carrier"
+    },
+    {
+      "name": "P_REQUESTOR_ID",
+      "value": 802442,
+      "displayValue": "Rest1365",
+      "displayName": "Requestor"
+    },
+    {
+      "name": "P_REQUESTOR_ACTIVITIES",
+      "value": "REQUESTOR",
+      "displayValue": "REQUESTOR",
+      "displayName": "Requestor Role"
+    },
+    {
+      "name": "P_CARRIER_ACTIVITIES",
+      "value": "CARRIER",
+      "displayValue": "CARRIER",
+      "displayName": "Carrier Activity"
+    },
+    {
+      "name": "P_REQUESTOR_ACTIVITIES",
+      "value": "REQUESTOR",
+      "displayValue": "REQUESTOR",
+      "displayName": "Requestor Role"
+    },
+    {
+      "name": "P_CARRIER_ACTIVITIES",
+      "value": "CARRIER",
+      "displayValue": "CARRIER",
+      "displayName": "Carrier Activity"
+    },
+    {
+      "name": "P_REPORT_SHORT_NAME",
+      "value": "SI_MGMT_WITH_CONTAINER",
+      "displayValue": "SI_MGMT_WITH_CONTAINER",
+      "displayName": "Report Short Name"
+    }
+  ],
+  "reportName": "SI Management Report for Customers",
+  "reportShortName": "SI_MGMT_WITH_CONTAINER",
+  "reportDescription": "SI Management report for Customers with container field",
+  "requestId": 300948
+}
