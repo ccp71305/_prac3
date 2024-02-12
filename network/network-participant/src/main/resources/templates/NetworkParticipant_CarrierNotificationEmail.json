@@ -1,0 +1,9 @@
+{
+  "Source": "{{sourceEmail}}",
+  "Template": {
+    "TemplateName": "NetworkParticipant_CustomerNotificationEmail",
+    "SubjectPart": "{{> templates/NetworkParticipant_CustomerNotificationEmail/SubjectPart}}",
+    "HtmlPart": "{{> templates/NetworkParticipant_CustomerNotificationEmail/HtmlPart}}",
+    "TextPart": null
+  }
+}

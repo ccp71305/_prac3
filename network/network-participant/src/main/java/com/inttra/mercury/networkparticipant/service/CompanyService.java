@@ -55,18 +55,21 @@ public class CompanyService {
     protected GeographyService geographyService;
 
     private final AuditTrailService auditTrailService;
+    private final NetworkParticipantNotificationService notificationService;
 
     @Inject
     public CompanyService(InttraCompanyService inttraCompanyService,
                           MercuryCompanyService mercuryCompanyService,
                           ComplianceScreeningService  complianceScreeningService,
                           GeographyService geographyService,
-                          AuditTrailService auditTrailService) {
+                          AuditTrailService auditTrailService,
+                          NetworkParticipantNotificationService networkParticipantNotificationService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
         this.complianceScreeningService = complianceScreeningService;
         this.geographyService = geographyService;
         this.auditTrailService = auditTrailService;
+        this.notificationService = networkParticipantNotificationService;
     }
 
     public long getNextInttraCompanyId() {
@@ -246,7 +249,14 @@ public class CompanyService {
 
         auditTrailService.addAuditTrails(networkParticipantBeforeUpdate.getAuditTrailsOnUpdate(inttraPrincipal, updatedNetworkParticipant));
 
+        notificationService.notifyNetworkParticipantNameAndAddressUpdates(inttraPrincipal, updatedNetworkParticipant);
+
         return updatedNetworkParticipant;
+    }
+
+    public void notifyCompanyNameAndAddressChange(InttraPrincipal loggedInUser, int networkParticipantId) {
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        notificationService.notifyNetworkParticipantNameAndAddressUpdates(loggedInUser, networkParticipant);
     }
 
     @Transactional
@@ -290,8 +300,6 @@ public class CompanyService {
             throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
         } else if (isCarrierCompany(np)) {
             throw new WebApplicationException(COMPANY_IS_CARRIER_MSG, Response.Status.BAD_REQUEST);
-        } else if (np.getName().equalsIgnoreCase(networkParticipant.getName())){
-            throw new WebApplicationException(COMPANY_NAME_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         }

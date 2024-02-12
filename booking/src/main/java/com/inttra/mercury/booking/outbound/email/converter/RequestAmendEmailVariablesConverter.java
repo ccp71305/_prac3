@@ -113,13 +113,15 @@ public class RequestAmendEmailVariablesConverter {
 
     private void firstAndLastMainCarriage(Map<String, Object> vars) {
         BookingRequestContract contract = (BookingRequestContract) vars.get("Contract");
-        List<Leg> mainCarriages = contract.getTransportLegs().stream()
-            .filter(l -> l.getStage() == TransportStageType.MainCarriage)
-            .collect(Collectors.toList());
+        if(contract.getTransportLegs() != null && !contract.getTransportLegs().isEmpty()) {
+            List<Leg> mainCarriages = contract.getTransportLegs().stream()
+                    .filter(l -> l.getStage() == TransportStageType.MainCarriage)
+                    .collect(Collectors.toList());
 
-        if (!mainCarriages.isEmpty()) {
-            vars.put("FirstMainCarriage", mainCarriages.get(0));
-            vars.put("LastMainCarriage", mainCarriages.get(mainCarriages.size() - 1));
+            if (!mainCarriages.isEmpty()) {
+                vars.put("FirstMainCarriage", mainCarriages.get(0));
+                vars.put("LastMainCarriage", mainCarriages.get(mainCarriages.size() - 1));
+            }
         }
     }
 

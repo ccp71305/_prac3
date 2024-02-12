@@ -1110,5 +1110,45 @@ public class OutBoundEmailSenderTest {
                 "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
                 "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent),vars);
     }
+    
+    @Test
+    public void testConfirmWithNullTransportLegsThrowsNoNPE() throws Exception{
+        
+        Channel channel = Channel.API;
+        
+        ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        Map<String,Object> vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
+
+        assertThat(vars).isNotNull();
+        assertThat(vars.get("FirstMainCarriage")).isNotNull();
+        assertThat(vars.get("LastMainCarriage")).isNotNull();
+        
+        // set the transport legs to null and retest 
+        confirm.setTransportLegs(null);
+        vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
+        assertThat(vars).isNotNull();
+        assertThat(vars.get("FirstMainCarriage")).isNull();
+        assertThat(vars.get("LastMainCarriage")).isNull();
+
+    }
+    
+    @Test
+    public void testRequestWithNullTransportLegsThrowsNoNPE() {
+        Channel channel = Channel.API;
+        BookingRequestContract requestAmend = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        Map<String,Object> vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel,1,Collections.emptyList());
+        
+        assertThat(vars).isNotNull();
+        assertThat(vars.get("FirstMainCarriage")).isNotNull();
+        assertThat(vars.get("LastMainCarriage")).isNotNull();
+
+        // set the transport legs to null and retest 
+        requestAmend.setTransportLegs(null);
+        vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, 1, Collections.emptyList());
+        assertThat(vars).isNotNull();
+        assertThat(vars.get("FirstMainCarriage")).isNull();
+        assertThat(vars.get("LastMainCarriage")).isNull();
+        
+    }
 
 }

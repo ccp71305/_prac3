@@ -17,13 +17,13 @@ import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
 import com.inttra.mercury.user.utils.Utils;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 import org.mybatis.guice.transactional.Transactional;
 
-import jakarta.ws.rs.ForbiddenException;
-import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.Response;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -38,7 +38,7 @@ import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
 import static com.inttra.mercury.user.utils.Constants.NETWORK_ADMIN_ROLE;
 
 @Slf4j
-public class UserService {
+public class UserService implements UserReadOnlyService {
 
     public static final List<String> EMAIL_TEMPLATE_LIST = Arrays.asList("ActivateUserEmailTemplate.json", "ChangePasswordConfirmationEmailTemplate.json",
             "MigrateUserEmailTemplate.json", "MigrationConfirmationEmailTemplate.json", "ResetPasswordEmailTemplate.json");
@@ -352,6 +352,30 @@ public class UserService {
             }
         }
         throw new WebApplicationException(Response.Status.FORBIDDEN);
+    }
+
+    @Override
+    public List<User> getCompanyAdmins(InttraPrincipal loggedInUser, int networkParticipantId) {
+        if(isInttraAdmin(loggedInUser) || isCustomerAdmin(loggedInUser, networkParticipantId)) {
+            return mercuryUserService.getCompanyAdmins(networkParticipantId);
+        }
+        throw new WebApplicationException(Response.Status.FORBIDDEN);
+    }
+
+    /**
+     * Logged in user is INTTRA admin of the loggedInUser inttraCompany ID is 1000
+     *  And has (NetworkAdminRole Or Client Principal type)
+     * @param loggedInUser
+     * @return
+     */
+    private boolean isInttraAdmin(InttraPrincipal loggedInUser) {
+        return (INTTRA_COMPANY_ID.equalsIgnoreCase(loggedInUser.getCompanyId().toString())) &&
+                (loggedInUser.getRoles().contains(NETWORK_ADMIN_ROLE) || loggedInUser.getPrincipalType().equalsIgnoreCase(CLIENT_PRINCIPAL_TYPE));
+    }
+
+    private boolean isCustomerAdmin(InttraPrincipal loggedInUser, int requestNetworkParticipantId) {
+        int loggedInUserNpId = loggedInUser.getNetworkParticipantId() != null ? loggedInUser.getNetworkParticipantId().intValue() : 0;
+        return loggedInUser.getRoles().contains(COMPANY_USER_ADMIN_ROLE) && requestNetworkParticipantId == loggedInUserNpId;
     }
 
     public LinkedUser addLinkedUser(InttraPrincipal loggedInUser, int userId, int linkedUserId) {

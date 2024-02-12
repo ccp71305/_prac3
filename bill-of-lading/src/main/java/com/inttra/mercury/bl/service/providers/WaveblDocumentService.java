@@ -17,6 +17,7 @@ import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.model.TitleSignature;
+import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.model.ProviderInvocation;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
@@ -32,7 +33,7 @@ import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -53,16 +54,19 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private static final RSA rsa = new RSA();
     private final ServiceDefinition waveblServiceDefinition;
     private final ProvidersServiceImpl providersService;
+    private final NetworkParticipantService networkParticipantService;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
                                  @Named("wavebl-action-page") ServiceDefinition waveblServiceDefinition,
                                  S3BucketManager s3BucketManager,
-                                 ProvidersServiceImpl providersService) {
+                                 ProvidersServiceImpl providersService,
+                                 NetworkParticipantService networkParticipantService) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.waveblServiceDefinition = waveblServiceDefinition;
         this.s3BucketManager = s3BucketManager;
         this.providersService = providersService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     @Override
@@ -158,6 +162,10 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                     eblDocument.setCarrierScac(code.getPartyCode());
                 }
             }
+        }
+        if (eblDocument.getCarrierScac() != null) {
+            networkParticipantService.getByScacCode(eblDocument.getCarrierScac())
+                .ifPresent(p -> eblDocument.setCarrierCompanyId(Integer.valueOf(p.getInttraCompanyId())));
         }
 
         if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {

@@ -1,4 +1,4 @@
-package com.inttra.mercury.configurationservice.domain;
+package com.inttra.mercury.configurationservice.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @EqualsAndHashCode
 @Builder
-public class UIConfigurationEntry {
+public class    UIConfigurationEntry {
     private String name;
     private String value;
 }

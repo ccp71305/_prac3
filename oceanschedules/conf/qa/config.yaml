@@ -252,7 +252,17 @@ externalServiceDefinitions:
       - ZIMU
     cacheExpiryMinutes: 10
     useCacheControlHeader: true
-
+  - name: sealead
+    uri: https://prd.fullsteam.online/sap/opu/odata/sap/ZTM_GWA_INTTRA_SRV/ScheduleSet
+    queryParams:
+    method: GET
+    headers:
+      Authorization: ${awsps:/inttra2/qa/oceanschedules/sealead/authorization}
+    retry: 1
+    scacs:
+      - SJHH
+    cacheExpiryMinutes: 10
+    
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
   tokenUrl: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token

@@ -484,4 +484,8 @@ public class MercuryUserService {
                         cookieConsentAttributes.put(CookieConsentAttributeType.valueOf(userAttribute.getAttributeTypeCode()), Boolean.valueOf(userAttribute.getValue())));
         return cookieConsentAttributes;
     }
+
+    public List<User> getCompanyAdmins(int networkParticipantId) {
+        return userDao.getCompanyAdmins(networkParticipantId);
+    }
 }

@@ -5,10 +5,12 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
+import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersService;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.config.ServiceDefinition;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class BillOfLadingInjector extends AbstractModule {
 
@@ -45,5 +47,6 @@ public class BillOfLadingInjector extends AbstractModule {
         bind(AmazonS3.class).toInstance(s3);
 
         bind(ProvidersService.class).to(ProvidersServiceImpl.class);
+        bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
     }
 }

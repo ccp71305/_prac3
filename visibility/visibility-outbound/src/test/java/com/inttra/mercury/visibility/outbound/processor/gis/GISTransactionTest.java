@@ -383,11 +383,11 @@ public class GISTransactionTest {
             participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
             result = Optional.ofNullable(NetworkParticipant.builder().id(123).build());
             participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
-            result = Alias.builder().alias("ABCD Alias").build();
+            result = Alias.builder().alias("ABCD Alias").active(true).build();
         }};
 
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+        Assertions.assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
 
         new Expectations() {{
             participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
@@ -396,5 +396,13 @@ public class GISTransactionTest {
 
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         Assertions.assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+
+        new Expectations() {{
+            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
+            result = Alias.builder().alias("ABCD Alias").active(true).prime(true).build();
+        }};
+
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
     }
 }
