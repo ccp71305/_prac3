@@ -39,10 +39,6 @@ public class WatermillService {
         this.s3Service = s3WorkspaceService;
     }
 
-
-
-
-
     public Map<String, String> sendToWatermill(Contract payload,
                                                List<Action> actions,
                                                MetaData metaData,
@@ -77,7 +73,7 @@ public class WatermillService {
         return tokenAccumulator;
     }
 
-    private BookingDetail createWatermillPayload(Contract payload, BookingDetail detail) {
+    public BookingDetail createWatermillPayload(Contract payload, BookingDetail detail) {
 
         BookingDetail watermillPayload = BookingDetail.builder().payload(payload).state(detail.getState())
                 .enrichedAttributes(EnrichedAttributes.builder()
@@ -92,7 +88,6 @@ public class WatermillService {
         return watermillPayload;
 
     }
-
 
     public void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
         try {

@@ -1,5 +1,17 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.PropertyAccessor;
+import com.fasterxml.jackson.core.JacksonException;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.TestSupport;
@@ -15,6 +27,7 @@ import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
+import com.inttra.mercury.booking.dynamodb.BookingStateConverter;
 import com.inttra.mercury.booking.exceptions.InternalException;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -95,6 +108,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import javax.ws.rs.core.MultivaluedHashMap;
+import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -1884,6 +1898,10 @@ public class OutboundServiceTest {
         return Action.builder().actionType(ActionType.EDI).refId(ipfId).build();
     }
 
+    private Action getSQSAction(String sqs) {
+        return Action.builder().actionType(ActionType.SQS).refId(sqs).build();
+    }
+
     @Test
     public void processTransformationErrors() {
         EventLogger eventLogger = mock(EventLogger.class);
@@ -2338,6 +2356,131 @@ public class OutboundServiceTest {
         LocalDateTime ldt = confirmFromCapture.getRequestedDate().getLocalDateTime();
         assertThat(ldt).isNotNull();
     }
+
+
+    @Test
+    public void testMultiversionParties() throws IOException {
+
+        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+                .actions(Arrays.asList(getSQSAction("https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_bk")))
+                .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
+                .inttraCompanyId(-100)
+                .priority(1).build();
+
+
+        ArgumentCaptor<String> contractArgumentCaptor = ArgumentCaptor.forClass(String.class);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        ValueAddedServiceOffer vasOffer = new ValueAddedServiceOffer();
+        request.setValueAddedServiceOffers(Arrays.asList(vasOffer));
+        BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
+        detail0.setState(BookingState.REQUEST);
+        detail0.setEnrichedAttributes(enrichedAttributes);
+        detail0.setChannel(Channel.WEB);
+
+        enrichedAttributes.getMultiVersionAttributes().addCodedParty(PartyRole.MainNotifyParty, OutboundSupport.getTransactionParty("001234", PartyRole.MainNotifyParty));
+        enrichedAttributes.getMultiVersionAttributes().addCodedParty(PartyRole.SecondAdditionalNotifyParty, OutboundSupport.getTransactionParty("004567", PartyRole.SecondAdditionalNotifyParty));
+
+        Booking booking = new Booking(CollectionSupport.list(detail0));
+        Map<String, String> projections = new HashMap();
+        projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "1");
+        projections.put(MetaData.Projection.FORMAT_ID, "1");
+
+        MetaData metadata = new MetaData();
+        metadata.setProjections(projections);
+
+        Event event = mock(Event.class);
+        EventLogger eventLogger = mock(EventLogger.class);
+        when(eventLogger.logStartRunEvent(any(), any())).thenReturn(event);
+
+        BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
+
+        subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
+        HashMap<String, Object> conditionValueMap = new HashMap<>();
+        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
+        when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
+        when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
+        when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
+            @Override
+            public List<String> answer(InvocationOnMock invocation) throws Throwable {
+                Object[] args = invocation.getArguments();
+                return new ArrayList<String>((HashSet)args[0]);
+            }
+        });
+        when(customizationHandler.applyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
+        when(watermillService.sendToWatermill(any(),any(),any(),any(),any())).thenCallRealMethod();
+        //doCallRealMethod().when(watermillService).sendToS3(any(),any(),any());
+        AppianWayConfig appianWayConfig = new AppianWayConfig();
+        appianWayConfig.setS3WorkSpaceLocation(TestSupport.genRandomString("S3_BUCKET_"));
+
+        SQSClient sqsClient = Mockito.mock(SQSClient.class);
+        S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
+
+         WatermillService watermillService1 = new WatermillService(appianWayConfig,
+                sqsClient,s3Service);
+
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, bookingDetailDao, Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService1);
+
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionA),
+                booking, metadata, event, detail0, bookingRequestContract, channel, enrichedAttributes, false, null);
+
+        verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
+        verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
+        Assert.assertNotNull(actionsPerformed);
+        Assert.assertEquals(actionsPerformed.size(),1);
+        List<String> sqs = actionsPerformed.stream().map(Action::getRefId).collect(Collectors.toList());
+        Assert.assertTrue(sqs.contains("https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_bk"));
+
+        verify(s3Service).putObject(any(),any(),contractArgumentCaptor.capture());
+        ObjectMapper mapper= new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.setVisibility(PropertyAccessor.FIELD, JsonAutoDetect.Visibility.ANY);
+        mapper.registerModule(new JavaTimeModule());
+        SimpleModule module = new SimpleModule();
+        module.addDeserializer(BookingState.class, new BookingStateConverter());
+        module.addDeserializer(Contract.class, new ContractDeserializer());
+        mapper.registerModule(module);
+        JsonNode actualObj = mapper.readTree(contractArgumentCaptor.getValue());
+        ((ObjectNode)actualObj).put("expiresOn", new java.util.Date().getTime());
+        BookingDetail detail = mapper.convertValue(actualObj,BookingDetail.class);
+
+        assertThat(detail).isNotNull();
+        assertThat(detail.getEnrichedAttributes()).isNotNull();
+        assertThat(detail.getEnrichedAttributes().getMultiVersionAttributes()).isNotNull();
+        assertThat(detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap()).isNotNull();
+        assertTrue(detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap().containsKey(PartyRole.SecondAdditionalNotifyParty.toString()));
+        assertTrue(detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap().containsKey(PartyRole.MainNotifyParty.toString()));
+        assertTrue(detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap().get(PartyRole.MainNotifyParty.toString()).get(0).getPartyINTTRACompanyId().equals("001234"));
+        assertTrue(detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap().get(PartyRole.SecondAdditionalNotifyParty.toString()).get(0).getPartyINTTRACompanyId().equals("004567"));
+        assertTrue(detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap().size() == enrichedAttributes.getMultiVersionAttributes().getPartyMap().size());
+    }
+
+    public class ContractDeserializer extends JsonDeserializer<Contract> {
+        @Override
+        public Contract deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) throws IOException, JacksonException {
+            ObjectMapper mapper = (ObjectMapper) jsonParser.getCodec();
+            ObjectNode root = mapper.readTree(jsonParser);
+            Class<? extends Contract> instanceClass = null;
+            String state = root.get("bookingState").textValue();
+            if(org.apache.commons.lang3.StringUtils.equalsIgnoreCase(state, "Request")) {
+                instanceClass = BookingRequestContract.class;
+            } else {
+                instanceClass = ConfirmPendingMessage.class;
+            }
+            if (instanceClass == null){
+                return null;
+            }
+            return mapper.readValue(root.toString(), instanceClass );
+        }
+
+    }
+
 }
    
 
