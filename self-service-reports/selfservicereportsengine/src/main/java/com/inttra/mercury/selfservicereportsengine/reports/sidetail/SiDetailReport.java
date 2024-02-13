@@ -83,7 +83,7 @@ public class SiDetailReport extends Report {
             } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
                 emailTypeFromParametesList.add(EMAIL_TYPE_CARRIERS);
             }
-            log.info("eMailType is = ",emailTypeFromParametesList.get(0));
+            log.info("email type is = " + emailTypeFromParametesList.get(0));
             siSummaryList = siDetailList.stream().map(this:: mapDetailToSummary).collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException(e);

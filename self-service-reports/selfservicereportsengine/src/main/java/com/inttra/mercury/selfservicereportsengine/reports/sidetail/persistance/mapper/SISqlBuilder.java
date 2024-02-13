@@ -19,7 +19,7 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 public class SISqlBuilder {
     private static final String SI_DETAIL_SQL = "templates/sql/si_detail/getsidetail.sql";
 
-    public String buildQueryToGetSiDetails(@Param("OriginalSiIdList") List<String> idList) {
+    public String buildQueryToGetSiDetails(@Param("originalSiIdList") List<String> idList) {
         try {
             if (idList == null || idList.isEmpty()) {
                 throw new IllegalArgumentException("IDList to the query cannot be empty.");
@@ -75,7 +75,7 @@ public class SISqlBuilder {
                 List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                 if (requestorIdList != null && !requestorIdList.isEmpty()) {
                     WHERE(SqlUtils.buildClause("vesmd.requester_id",requestorIdList));
-                    log.info("Requestparameters requester Id ",requestParameters.getLongCollection(Parameter.REQUESTOR_ID));
+                    log.info("Requestparameters requester Id "+requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
                 }
 
             }
