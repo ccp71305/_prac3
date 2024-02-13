@@ -68,13 +68,13 @@ public class SISqlBuilder {
                 //carrier IDs
                 List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
                 if (carrierIdList != null && !carrierIdList.isEmpty()) {
-                    WHERE(SqlUtils.buildClause("vesmd.carrier_name", carrierIdList));
+                    WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
                 }
 
                 //add requestorID
                 List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                 if (requestorIdList != null && !requestorIdList.isEmpty()) {
-                    WHERE(SqlUtils.buildClause("vesmd.requester",requestorIdList));
+                    WHERE(SqlUtils.buildClause("vesmd.requester_id",requestorIdList));
                     log.info("Requestparameters requester Id ",requestParameters.getLongCollection(Parameter.REQUESTOR_ID));
                 }
 
