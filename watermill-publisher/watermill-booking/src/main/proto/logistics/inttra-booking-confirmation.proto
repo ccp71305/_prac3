@@ -1,14 +1,14 @@
 syntax = "proto3";
 package watermill.logistics;
 
-option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
-option java_package = "com.e2open.watermill.proto.logistics";
-option java_multiple_files = true;
-
 import "audit.proto";
 import "generic.proto";
 import "google/protobuf/timestamp.proto";
 import "logistics/inttra-booking-common.proto";
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_multiple_files = true;
+option java_package = "com.e2open.watermill.proto.logistics";
 
 message BookingConfirmationChangeEvent {
   string start_time = 1;
@@ -79,6 +79,7 @@ message BookingConfirmationTransaction {
   Split split_details = 29;
   ManifestFiler compliance_details = 30;
   Channel channel = 31;
+  BookingAdditionalMetadata booking_additional_metadata =33;
 
   message Party {
     PartyType party_type = 1;
@@ -134,4 +135,3 @@ enum BCHdrLocationType {
   BC_LOCATION_TYPE_FIRST_FOREIGN_PORT_OF_ACCEPTANCE = 11;
   BC_LOCATION_TYPE_FINAL_PORT_FOR_AMS_DOCUMENTATION = 12;
 }
-

@@ -6,12 +6,13 @@ import com.e2open.watermill.proto.api.PublisherGrpc;
 import com.e2open.watermill.proto.logistics.BookingChangeEvent;
 import com.google.inject.Inject;
 import com.googlecode.protobuf.format.JsonFormat;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.PublisherInitializer;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.grpc.AuthCredentials;
 import com.inttra.mercury.watermill.booking.grpc.MessageKeys;
-import com.inttra.mercury.watermill.booking.model.BookingStateModel;
+import com.inttra.mercury.watermill.booking.model.WatermillBookingDetail;
 import com.inttra.mercury.watermill.booking.transformer.bookingtransformer.BKProtobufTransformer;
 import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
@@ -55,11 +56,11 @@ public class BookingGrpcClient {
 
     public void invoke(BookingChangeEvent bkChangeEvent,
                        MetaData metaData,
-                       String sqsReceiptHandle, BookingStateModel bookingStateModel) {
+                       String sqsReceiptHandle, WatermillBookingDetail bookingDetail) {
         responseObserver.addMessageKeys(bkChangeEvent.getMessageId(),
                 new MessageKeys(bkChangeEvent.getMessageId(),
                         sqsReceiptHandle,
-                        System.currentTimeMillis(), metaData,bookingStateModel.getInttraReference(),bookingStateModel.getBookingStateValue().name(),"BookingChangeEvent"));
+                        System.currentTimeMillis(), metaData,bookingDetail.getPayload().getInttraReference(),bookingDetail.getState().name(),"BookingChangeEvent"));
         log.info("Sending booking message " + bkChangeEvent.getMessageId());
         log.info("Generic Booking Message :" + jsonFormat.printToString(bkChangeEvent).replace("\n", "").replace("\r", ""));
         try {

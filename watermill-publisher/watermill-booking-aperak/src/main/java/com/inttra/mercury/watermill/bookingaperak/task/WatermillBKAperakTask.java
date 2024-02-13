@@ -18,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class WatermillBKAperakTask implements Task {
@@ -55,13 +57,15 @@ public class WatermillBKAperakTask implements Task {
         for (Message message : messages) {
             log.info("Metadata {} ",message.getBody());
             final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+            final com.inttra.mercury.booking.util.MetaData bookingAperakMetaData = Json.fromJsonString(message.getBody(), com.inttra.mercury.booking.util.MetaData.class);
+            Map<String, Set<String>> externalIdentifiers= bookingAperakMetaData.getExternalIdentifiers();
             log.info("Processing workflowId :" + metaData.getWorkflowId());
             try {
                 String fileContent = workspaceService.getContent(metaData.getBucket(), metaData.getFileName(),
                         StandardCharsets.ISO_8859_1);
                 log.info("workflowId: {} s3Payload: {}",metaData.getWorkflowId(),fileContent);
                 try {
-                    transformAndPublishBookingAperak(message, metaData, fileContent);
+                    transformAndPublishBookingAperak(message, metaData, fileContent,externalIdentifiers);
                 } catch (Exception ex) {
                     sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
                     ex.printStackTrace();
@@ -80,9 +84,9 @@ public class WatermillBKAperakTask implements Task {
         }
     }
 
-    private void transformAndPublishBookingAperak(Message message, MetaData metaData, String fileContent) {
+    private void transformAndPublishBookingAperak(Message message, MetaData metaData, String fileContent, Map<String, Set<String>> externalIdentifiers) {
         AperakMessage aperakMessage = Json.fromJsonString(fileContent, AperakMessage.class);
-        AperakEvent aperakEvent=bkAperakTransformer.transform(aperakMessage);
+        AperakEvent aperakEvent=bkAperakTransformer.transform(aperakMessage,externalIdentifiers);
         if(aperakEvent!=null){
             bookingAperakGrpcClient.invoke(aperakEvent, metaData,
                     message.getReceiptHandle(),aperakMessage);

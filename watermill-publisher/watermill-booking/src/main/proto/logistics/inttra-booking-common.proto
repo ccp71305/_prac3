@@ -1,12 +1,12 @@
 syntax = "proto3";
 package watermill.logistics;
 
-option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
-option java_package = "com.e2open.watermill.proto.logistics";
-option java_multiple_files = true;
-
-import "logistics/inttra-common.proto";
 import "generic.proto";
+import "logistics/inttra-common.proto";
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_multiple_files = true;
+option java_package = "com.e2open.watermill.proto.logistics";
 
 message LocationDetails {
   string identifier_value = 1;
@@ -15,6 +15,7 @@ message LocationDetails {
   string sub_division = 4;
   Country country = 5;
   string location_system_literal = 6;
+  string location_type = 7;
 }
 
 message Carriage {
@@ -30,6 +31,7 @@ message Carriage {
   string conveyance_number = 11;
   CarriageLocation start_location = 12;
   CarriageLocation end_location = 13;
+  string means_description = 14;
 
   message CarriageLocation {
     CarriageLocationType locationType = 1;
@@ -72,7 +74,14 @@ message PackageDetails {
   repeated GoodsReference goods_references = 8;
   OutOfGaugeDetails out_of_gauge_details = 9;
   repeated DangerousGoods dangerous_goods = 10;
+  string package_type_value = 11;
+  string goods_classification_sched_b_value = 12;
+  Weight goods_net_weight = 13;
+  repeated MarksAndNumbers marksAndNumbers = 14;
 
+  message MarksAndNumbers {
+    repeated string marks = 1;
+  }
   message GoodsReference {
     GoodsReferenceType reference_type = 1;
     string reference_value = 2;
@@ -135,8 +144,9 @@ message DangerousGoods {
   string shipment_flash_point = 43;
   string inhalant_hazard_indicator_code = 44;
   repeated SegregationGroup segregation_groups = 45;
-
-
+  string substance_number = 46;
+  string additional_information = 47;
+  repeated SplitGoodsDetail split_good_details = 48;
 
   message RadioactivityMeasure {
     RadioactivityMeasureType type = 1;
@@ -149,11 +159,19 @@ message DangerousGoods {
   }
 
   message HazardousGoodsContact {
-    string name = 1 ;
+    string name = 1;
     repeated string phones = 3;
     repeated string faxes = 4;
     repeated string emails = 5;
+    ContactType contact_type = 6;
   }
+}
+
+message SplitGoodsDetail {
+  string equipment_identifier = 1;
+  string package_count = 2;
+  Weight gross_weight = 3;
+  Volume gross_volume = 4;
 }
 
 message PartyDetails {
@@ -166,6 +184,8 @@ message PartyDetails {
   string party_scac = 7;
   Address address = 8;
   repeated Contact contacts = 9;
+  repeated Charge charges = 10;
+  string party_alias = 11;
 
   message Address {
     string unstructured_address01 = 1;
@@ -181,9 +201,21 @@ message PartyDetails {
   }
 }
 
+message Charge {
+  ChargeType charge_type = 1;
+  PaymentTermType payment_term = 2;
+  LocationDetails charge_location = 3;
+  TransactionLocationType charge_location_type = 4;
+}
+
 message Country {
   string code_value = 1;
   string country_name = 2;
+  CountryCodeType code_type = 3;
+  enum CountryCodeType {
+    COUNTRY_CODE_TYPE_UNSPECIFIED = 0;
+    COUNTRY_CODE_TYPE_ISO = 1;
+  }
 }
 
 message Equipment {
@@ -216,7 +248,6 @@ message Equipment {
   //DGS addition
   string fumigation_type_and_amount = 16;
   LocalDateTime fumigation_date_and_time = 17;
-
 
   message EquipmentReference {
     EquipmentReferenceType reference_type = 1;
@@ -289,6 +320,7 @@ message ReeferHandling {
   message AirFlow {
     AirFlowType type = 1;
     double value = 2;
+    string valueString = 3;
   }
 
   message Atmosphere {
@@ -304,7 +336,7 @@ message ReeferHandling {
 }
 
 message Contact {
-  string name = 1 ;
+  string name = 1;
   ContactType contact_type = 2;
   repeated string phones = 3;
   repeated string faxes = 4;
@@ -321,21 +353,25 @@ message OutOfGaugeDetails {
 message Dimension {
   DimensionType type = 1;
   double value = 2;
+  string valueString = 3;
 }
 
 message Temperature {
   TemperatureType type = 1;
   double value = 2;
+  string valueString = 3;
 }
 
 message Weight {
   WeightType type = 1;
   double value = 2;
+  string valueString = 3;
 }
 
 message Volume {
   VolumeType type = 1;
   double value = 2;
+  string valueString = 3;
 }
 
 message BookingParties {
@@ -443,6 +479,9 @@ enum HaulageDateType {
   CLOSING_DATE = 5;
   EMPTY_PICKUP_DATE = 6;
   STOPOFF_POSITIONING_DATE = 7;
+  REQUESTED_POSITION_DATE_AT_STOPOFF = 8;
+  REQUESTED_EMPTY_PICKUP_DATE = 9;
+  REQUESTED_DOOR_DELIVERY_DATE = 10;
 }
 
 enum CarriageDateType {
@@ -459,7 +498,10 @@ enum LocationDateType {
   ESTIMATED_ARRIVAL_DATE = 1;
   AMS_FILING_DUE_DATE = 2;
   EARLIEST_DEPARTURE_DATE = 3;
-
+  LATEST_DELIVERY_DATE = 4;
+  BL_RELEASE_DATE = 5;
+  ESTIMATED_DEPARTURE_DATE = 6;
+  LOC_DATE_TYPE_CLOSING_DATE = 7;
 }
 
 enum PartyType {
@@ -587,7 +629,6 @@ enum ReferenceType {
   BC_REFERENCE_TYPE_INTERNAL_TRANSACTION_NUMBER = 23;
 }
 
-
 enum BKReferenceType {
   // Default
   REFERENCE_TYPE_UNSPECIFIED = 0;
@@ -687,7 +728,7 @@ enum ContactType {
   CONTACT_TYPE_NOTIFICATION_CONTACT = 3;
   CONTACT_TYPE_CONFIRMED_WITH = 4;
   CONTACT_TYPE_EQUIPMENT_CONTACT = 5;
-  //CONTACT_TYPE_EMERGENCY_DANGEROUS_GOODS_CONTACT =6;
+  CONTACT_TYPE_EMERGENCY_DANGEROUS_GOODS_CONTACT = 6;
 }
 
 enum GoodsClassificationType {
@@ -697,7 +738,7 @@ enum GoodsClassificationType {
   GOODS_CLASSIFICATION_TYPE_SCHEDB = 2;
 }
 
-enum  PackageType {
+enum PackageType {
   // Default
   PACKAGE_TYPE_UNSPECIFIED = 0;
   PACKAGE_TYPE_OUTER = 1;
@@ -735,6 +776,7 @@ enum GasType {
   GAS_TYPE_NITROGEN = 1;
   GAS_TYPE_OXYGEN = 2;
   GAS_TYPE_CARBON_DIOXIDE = 3;
+  GAS_TYPE_HUMIDITY = 4;
 }
 
 enum AirFlowType {
@@ -795,4 +837,34 @@ enum LocationIdentifierType {
   LOCATION_IDENTIFIER_TYPE_UNSPECIFIED = 0;
   LOCATION_IDENTIFIER_TYPE_UNLOC = 1;
   LOCATION_IDENTIFIER_TYPE_PARTNER_ALIAS = 2;
+}
+
+message ExternalPartyIdentifiers {
+  SubscriptionType subscription_type = 1;
+  string duns = 2;
+  repeated string maps = 3;
+}
+enum SubscriptionType {
+  SUBSCRIPTION_TYPE_UNSPECIFIED = 0;
+  SUBSCRIPTION_TYPE_E2NET = 1;
+}
+
+message BookingAdditionalMetadata {
+  MultiVersionParties multi_version_parties = 1;
+  map <string, string> metadata = 2;
+}
+
+message MultiVersionParties {
+  repeated string bookers = 1;
+  repeated string carriers = 2;
+  repeated string shippers = 3;
+  repeated string consignees = 4;
+  repeated string message_recipients = 5;
+  repeated string main_notify_parties = 6;
+  repeated string freight_payers = 7;
+  repeated string booking_offices = 8;
+  repeated string contract_parties = 9;
+  repeated string forwarders = 10;
+  repeated string first_additional_notify_parties = 11;
+  repeated string second_additional_notify_parties = 12;
 }

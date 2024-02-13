@@ -33,7 +33,7 @@ public class BKAperakTransformerTest {
     @Test
     public void shouldMatchBookingState() {
         AperakMessage aperakMessage = Json.fromJsonString(fileContent, AperakMessage.class);
-        AperakEvent transaction = bkAperakTransformer.transform(aperakMessage);
+        AperakEvent transaction = bkAperakTransformer.transform(aperakMessage, null);
         log.info(jsonFormat.printToString(transaction));
         Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getBookingState());
     }

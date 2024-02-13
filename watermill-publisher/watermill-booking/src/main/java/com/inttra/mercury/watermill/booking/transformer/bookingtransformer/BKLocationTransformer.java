@@ -6,6 +6,7 @@ import com.e2open.watermill.proto.logistics.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.watermill.booking.transformer.TransformerHelper;
+import com.inttra.mercury.watermill.booking.type.CountryCodeTypeMap;
 import com.inttra.mercury.watermill.booking.type.LocationDateTypeMap;
 import com.inttra.mercury.watermill.booking.type.TransactionLocationTypeMap;
 
@@ -60,6 +61,9 @@ public class BKLocationTransformer {
             }
             if(location.getCountry().getCountryCodeValue() != null) {
                 countryBuilder.setCodeValue(location.getCountry().getCountryCodeValue());
+            }
+            if(location.getCountry().getCountryCodeType() != null) {
+                countryBuilder.setCodeType(CountryCodeTypeMap.resolve(location.getCountry().getCountryCodeType()));
             }
             Country country = countryBuilder.build();
             locationDetailsBuilder.setCountry(country);
