@@ -144,7 +144,7 @@ public class S3ArchiveHandler {
 
 						processArchive(bookingDetail);
 						processTrackNTrace(bookingDetail);
-						processReporting(bookingDetail);
+						logger.info("Completed Archive and Track n Trace");
 
 					} else {
 						throw new IllegalArgumentException(String.format("Can't find detail %s for booking %s", sequenceNumber, bookingId));
@@ -193,20 +193,7 @@ public class S3ArchiveHandler {
 			}
 		}
 	}
-
-	private void processReporting(BookingDetail bookingDetail) {
-		if (!Strings.isNullOrEmpty(reportbridgeSNSTopicArn) && !bookingDetail.isCoreBooking() && !bookingDetail.isSOBooking()) {
-			String key = calcKey(bookingDetail.getAudit().getCreatedDateUtc(), bookingDetail.getBookingId(), bookingDetail.getSequenceNumber());
-			ReportBridgeMessage bridgeMessage = ReportBridgeMessage.builder()
-					.bookingId(bookingDetail.getBookingId())
-					.sequenceNumber(bookingDetail.getSequenceNumber())
-					.s3FileKey(key)
-					.build();
-			String snsMessage = JsonSupport.toJson(bridgeMessage);
-			snsClient.sendMessage(reportbridgeSNSTopicArn, snsMessage);
-			logger.info(String.format("Message with BookingId: %s, SequenceNumber: %s, key: %s published to SNS", bridgeMessage.getBookingId(), bridgeMessage.getSequenceNumber(), bridgeMessage.getS3FileKey()));
-		}
-	}
+	
 
 	private void convertXMLPayloadToJSON(BookingDetail bookingDetail) {
 		if(bookingDetail.getPayload() instanceof SOBookingRequestContract
