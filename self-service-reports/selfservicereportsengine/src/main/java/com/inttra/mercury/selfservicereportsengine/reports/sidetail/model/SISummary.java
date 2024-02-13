@@ -31,7 +31,7 @@ import lombok.NoArgsConstructor;
         private String ackDate;
         @Column(index = 6,header = "Shipment ID",columnWidth = 18)
         private String shipmentId;
-        @Column(index = 7,header = "Carrier Booking Number",columnWidth = 24)
+        @Column(index = 7,header = "Carrier Booking Number",columnWidth = 34)
         private String carrierBookingNumber;
         @Column(index = 8,header = "Bill of Lading Number",columnWidth = 24)
         private String billOfLadingNumber;
@@ -85,13 +85,13 @@ import lombok.NoArgsConstructor;
         private String mainVoyage;
         @Column(index = 33,header = "Main IMO",columnWidth = 15)
         private String mainIMO;
-        @Column(index = 34,header = "Place of Carrier Receipt (PLOR)",columnWidth = 30)
+        @Column(index = 34,header = "Place of Carrier Receipt (PLOR)",columnWidth = 34)
         private String PlaceOfCarrierReceiptPLOR;
         @Column(index = 35,header = "Main Port of Load",columnWidth = 24)
         private String mainPortOfLoad;
         @Column(index = 36,header = "Main Port of Discharge",columnWidth = 30)
         private String mainPortOfDischarge;
-        @Column(index = 37,header = "Place of Carrier Delivery (PLOD)",columnWidth = 30)
+        @Column(index = 37,header = "Place of Carrier Delivery (PLOD)",columnWidth = 34)
         private String placeOfCarrierDeliveryPLOD;
 
 }

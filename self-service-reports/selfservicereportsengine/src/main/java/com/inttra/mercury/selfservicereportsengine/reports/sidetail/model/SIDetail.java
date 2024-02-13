@@ -28,7 +28,7 @@ public class SIDetail {
     private String ackDate;
     @Column(index = 6,header = "Shipment ID",columnWidth = 18)
     private String shipmentId;
-    @Column(index = 7,header = "Carrier Booking Number",columnWidth = 30)
+    @Column(index = 7,header = "Carrier Booking Number",columnWidth = 34)
     private String carrierBookingNumber;
     @Column(index = 8,header = "Bill of Lading Number",columnWidth = 24)
     private String billOfLadingNumber;
@@ -98,19 +98,19 @@ public class SIDetail {
     private String mainVoyage;
     @Column(index = 41,header = "Main IMO",columnWidth = 16)
     private String mainIMO;
-    @Column(index = 42,header = "Place of Carrier Receipt (PLOR)",columnWidth = 30)
+    @Column(index = 42,header = "Place of Carrier Receipt (PLOR)",columnWidth = 34)
     private String PlaceOfCarrierReceiptPLOR;
     @Column(index = 43,header = "Main Port of Load",columnWidth = 20)
     private String mainPortOfLoad;
     @Column(index = 44,header = "Main Port of Discharge",columnWidth = 28)
     private String mainPortOfDischarge;
-    @Column(index = 45,header = "Place of Carrier Delivery (PLOD)",columnWidth = 30)
+    @Column(index = 45,header = "Place of Carrier Delivery (PLOD)",columnWidth = 34)
     private String placeOfCarrierDeliveryPLOD;
     @Column(index = 46,header = "Container Number",columnWidth = 16)
     private String containerNumber;
     @Column(index = 47,header = "Container Type Code",columnWidth = 24)
     private String containerTypeCode;
-    @Column(index = 48,header = "Container Type Description",columnWidth = 30)
+    @Column(index = 48,header = "Container Type Description",columnWidth = 34)
     private String containerTypeDescription;
     @Column(index = 49,header = "Package Level",columnWidth = 16)
     private String packageLevel;
@@ -120,7 +120,7 @@ public class SIDetail {
     private String packageCount;
     @Column(index = 52,header = "Package Type",columnWidth = 16)
     private String packageType;
-    @Column(index = 53,header = "Cargo Description",columnWidth = 18)
+    @Column(index = 53,header = "Cargo Description",columnWidth = 34)
     private String cargoDescription;
     @Column(index = 54,header = "HS Code",columnWidth = 14)
     private String hsCode;
@@ -130,7 +130,7 @@ public class SIDetail {
     private String scheduleBCode;
     @Column(index = 57,header = "Dangerous Goods Number",columnWidth = 30)
     private String dangerousGoodsNumber;
-    @Column(index = 58,header = "Reefer Comments",columnWidth = 16)
+    @Column(index = 58,header = "Reefer Comments",columnWidth = 34)
     private String refferComments;
     @Column(index = 59,header = "Temperature",columnWidth = 20)
     private String temperature;
