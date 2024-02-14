@@ -3,7 +3,7 @@ package com.inttra.mercury.selfservicereportsengine.engine.common;
 import com.inttra.mercury.listener.Listener;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
