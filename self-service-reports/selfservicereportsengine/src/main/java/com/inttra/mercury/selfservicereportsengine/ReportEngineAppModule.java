@@ -16,7 +16,7 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.Booking
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.DetentionAndDemurrageReport;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.DefaultTempFileCreationStrategy;

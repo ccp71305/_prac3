@@ -9,7 +9,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.persistence.GeographyD
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.ReportRequestDao;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.BadRequestException;
+import jakarta.ws.rs.BadRequestException;
 import java.util.List;
 
 @Slf4j

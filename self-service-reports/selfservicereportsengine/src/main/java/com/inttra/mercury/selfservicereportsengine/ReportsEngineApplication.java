@@ -18,7 +18,7 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persist
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.persistance.mapper.DetentionAndDemurrageMapper;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.Arrays;
