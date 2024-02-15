@@ -662,6 +662,34 @@ public class OutboundServiceImpl implements OutboundService {
                                     }
                                 }
                             }
+                            //TODO temp fix - ION-5754 - Remove in May 2024 - 24.1.3
+                            //supplement MR and MN from customer version parties for ITV watermill confirm - specific use case
+                            //other parties are not supplemented
+                            //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
+                            //assumption for ITV is that all customer versions will have the required MR or MN parties.
+                            if(metaData.getNotificationParties() != null){
+                                metaData.getNotificationParties().clear();
+                            }
+                            if (copyOfContract.getBookingStateValue().isCarrierStatus() && isWatermillSubscription(subscription)) {
+
+                                List<TransactionParty> notificationParties = new ArrayList<>();
+
+                                //non inttra with no customer version will be handled in internal null check in calcLatestCustomerVersionPartyByRole
+                                TransactionParty custMNParty = booking.calcCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
+                                TransactionParty custMRParty = booking.calcCustomerVersionPartyByRole(PartyRole.MessageRecipient);
+
+                                //if no main notify party/ MR party exists in latest customer contract - do nothing, else
+                                if (custMNParty != null) {
+                                    // add the customer provided main notify party
+                                    notificationParties.add(custMNParty);
+                                }
+                                if (custMRParty != null) {
+                                    // add the customer provided message recipient party
+                                    notificationParties.add(custMRParty);
+                                }
+                                metaData.setNotificationParties(notificationParties);
+                                log.info("MR and MN parties set for workflowId {} : {}",Booking.getWorkflowId(metaData),notificationParties);
+                            }
                         }
 
                         if (subscription.concatenateHeaderPartyNames()) {
