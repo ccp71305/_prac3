@@ -19,7 +19,7 @@ import com.inttra.mercury.vas.client.cma.CmaValueAddedServiceClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydContractClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapagLloydRoutingClient;
 import com.inttra.mercury.vas.client.hapaglloyd.HapaglloydValueAddedServiceClient;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 import java.time.Clock;
 

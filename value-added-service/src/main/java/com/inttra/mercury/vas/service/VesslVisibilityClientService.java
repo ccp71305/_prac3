@@ -13,7 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
 import org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;

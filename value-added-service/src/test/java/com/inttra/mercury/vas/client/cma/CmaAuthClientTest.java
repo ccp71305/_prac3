@@ -8,7 +8,7 @@ import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.util.Map;
 import java.util.function.Function;
 

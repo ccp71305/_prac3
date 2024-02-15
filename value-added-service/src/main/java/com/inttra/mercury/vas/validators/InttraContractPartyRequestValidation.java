@@ -2,7 +2,7 @@ package com.inttra.mercury.vas.validators;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 /**
  * Validates INTTRA Contract Party Request to Carriers
