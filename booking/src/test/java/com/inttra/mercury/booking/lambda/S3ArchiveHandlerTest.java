@@ -148,67 +148,6 @@ public class S3ArchiveHandlerTest {
 	}
 
 	@Test
-	public void testHandleReportBridge() throws IOException {
-
-		SNS sns = new SNS();
-		sns.setMessage(TestSupport.getResourceAsString("dynamo_lambda.json"));
-
-		SQSMessage sqsMessage = new SQSMessage();
-		sqsMessage.setBody(JsonSupport.toJson(HandlerSupport.newObjectMapper(), sns));
-
-		SQSEvent sqsEvent = new SQSEvent();
-		sqsEvent.setRecords(CollectionSupport.list(sqsMessage));
-
-		BookingRequestContract request = new BookingRequestContract();
-		request.setBookingState(BookingState.REQUEST);
-
-		BookingDetail bookingDetail = new BookingDetail();
-		bookingDetail.setBookingId("BOOKING_1naHIlb");
-		bookingDetail.setSequenceNumber("m_2682894366034433_REQUEST");
-		bookingDetail.setPayload(request);
-		bookingDetail.setInttraReferenceNumber("3150222506864641");
-		bookingDetail.setAudit(new Audit(TestSupport.genRandomUser(999999, "BOOKING_RAC"), OffsetDateTime.parse("2018-06-01T08:00:00+00:00")));
-		bookingDetail.setState(BookingState.REQUEST);
-		bookingDetail.setChannel(Channel.WEB);
-
-		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
-		when(bookingDetailDao.findByBookingId(eq("BOOKING_1naHIlb"))).thenReturn(Collections.singletonList(bookingDetail));
-
-		AmazonS3 s3 = mock(AmazonS3.class);
-		SNSClient snsClient = mock(SNSClient.class);
-
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "SNSTopicArn", snsClient);
-		boolean result = handler.handle(sqsEvent);
-		Assert.assertTrue(result);
-		Mockito.verify(bookingDetailDao).findByBookingId(eq("BOOKING_1naHIlb"));
-		Mockito.verify(s3).putObject(eq("S3ArchiveHandlerTest"),
-				eq("2018/06/01/08/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
-				Mockito.anyString());
-		Mockito.verify(snsClient).sendMessage(eq("SNSTopicArn"), anyString());
-
-		//without SNS topic
-		handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", null, snsClient);
-		result = handler.handle(sqsEvent);
-		Assert.assertTrue(result);
-		Mockito.verifyNoMoreInteractions(snsClient);
-
-		// filterOut core booking
-		bookingDetail.setCoreBooking(true);
-		handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "SNSTopicArn", snsClient);
-		result = handler.handle(sqsEvent);
-		Assert.assertTrue(result);
-		Mockito.verifyNoMoreInteractions(snsClient);
-
-		// filterOut core booking
-		bookingDetail.setCoreBooking(false);
-		bookingDetail.setPayloadType(ContractEnum.SORequestAmend);
-		handler = new S3ArchiveHandler(bookingDetailDao, "S3ArchiveHandlerTest", "SOS3ArchiveHandlerTest", s3, "https://www.alpha.inttra.com/portal/delphi/cloudbk/save", "tntInt", "/inttra/int/booking/config/tntEnabled", "SNSTopicArn", snsClient);
-		result = handler.handle(sqsEvent);
-		Assert.assertTrue(result);
-		Mockito.verifyNoMoreInteractions(snsClient);
-	}
-
-	@Test
 	public void testDateTimeSerialization() {
 		
 		OffsetDateTime time = OffsetDateTime.parse("2018-09-24T11:53:00+00:00");

@@ -55,6 +55,9 @@ public class BKEquipmentTransformer {
                     if (equipment.getEquipmentSizeCode().getSizeCodeValue() != null) {
                         equipmentSizeCodeBuilder.setValue(equipment.getEquipmentSizeCode().getSizeCodeValue());
                     }
+                    if (equipment.getEquipmentSizeCode().getSizeCodeType() != null) {
+                        equipmentSizeCodeBuilder.setType(equipment.getEquipmentSizeCode().getSizeCodeType().name());
+                    }
                     equipmentBuilder.setEquipmentSizeCode(equipmentSizeCodeBuilder.build());
                 }
 
@@ -69,6 +72,7 @@ public class BKEquipmentTransformer {
                     com.e2open.watermill.proto.logistics.Weight weight = com.e2open.watermill.proto.logistics.Weight.newBuilder()
                             .setType(WeightTypeMap.resolve(equipment.getNetWeight().getWeightType()))
                             .setValue(Double.parseDouble(equipment.getNetWeight().getWeightValue()))
+                            .setValueString(equipment.getNetWeight().getWeightValue())
                             .build();
                     equipmentBuilder.setNetWeight(weight);
                 }
@@ -77,6 +81,7 @@ public class BKEquipmentTransformer {
                     com.e2open.watermill.proto.logistics.Volume volume = com.e2open.watermill.proto.logistics.Volume.newBuilder()
                             .setType(VolumeTypeMap.resolve(equipment.getNetVolume().getVolumeType()))
                             .setValue(Double.parseDouble(equipment.getNetVolume().getVolumeValue()))
+                            .setValueString(equipment.getNetVolume().getVolumeValue())
                             .build();
                     equipmentBuilder.setNetVolume(volume);
                 }
@@ -143,6 +148,7 @@ public class BKEquipmentTransformer {
             com.e2open.watermill.proto.logistics.Temperature temp = com.e2open.watermill.proto.logistics.Temperature.newBuilder()
                     .setType(TemperatureTypeMap.resolve(equipment.getTemperature().getType()))
                     .setValue(Double.parseDouble(equipment.getTemperature().getValue()))
+                    .setValueString(equipment.getTemperature().getValue())
                     .build();
             reeferBuilder.setTemperature(temp);
         }
@@ -157,7 +163,7 @@ public class BKEquipmentTransformer {
         List<Atmosphere> atmosphereList = equipment.getAtmosphere();
         if (atmosphereList != null) {
             for (Atmosphere atmosphere : atmosphereList) {
-                if (atmosphere.getGasType() != HUMIDITY) {
+
                     com.e2open.watermill.proto.logistics.ReeferHandling.Atmosphere.Builder atmosphereBuilder
                             = com.e2open.watermill.proto.logistics.ReeferHandling.Atmosphere.newBuilder();
                     if (atmosphere.getAtmosphereSettingType() != null) {
@@ -170,7 +176,7 @@ public class BKEquipmentTransformer {
                         atmosphereBuilder.setAtmosphereSettingValue(atmosphere.getSettingValue());
                     }
                     reeferBuilder.addAtmosphereSettings(atmosphereBuilder.build());
-                }
+
             }
         }
 

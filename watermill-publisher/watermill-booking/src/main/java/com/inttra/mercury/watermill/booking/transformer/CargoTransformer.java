@@ -269,6 +269,7 @@ public class CargoTransformer {
             }
             if(dangerousGood.getLimitedQuantities() !=null ){
                 dangerousBuilder.setLimitedQuantitiesIndicator(dangerousGood.getLimitedQuantities());
+
             }
             if(dangerousGood.getInhalantHazard()!=null){
           

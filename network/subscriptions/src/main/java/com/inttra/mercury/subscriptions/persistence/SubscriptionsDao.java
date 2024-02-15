@@ -98,7 +98,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                                                 .filter(Objects::nonNull)
                                                 .distinct()
                                                 .collect(Collectors.toList()));
-        results = sortSubscription(results, searchAttribute);
+        // results = sortSubscription(results, searchAttribute);
         subscriptions.setTotal(results.size());
         Integer batchSize = searchAttribute.getLimit() > (results.size() - searchAttribute.getOffset()) ?
                     (results.size() - searchAttribute.getOffset()) : searchAttribute.getLimit();
@@ -207,8 +207,8 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
         List<Subscription> subscriptions = query(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-            new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
-            "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
+            new AttributeValue().withN(String.valueOf(companyId)), new AttributeValue().withS(moduleType.name()),
+            "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
 
         if (includeInActive) {
             return subscriptions

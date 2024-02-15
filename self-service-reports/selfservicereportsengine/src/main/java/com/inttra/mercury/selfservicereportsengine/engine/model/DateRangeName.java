@@ -6,6 +6,7 @@ public enum DateRangeName {
 
     StartToEnd(Parameter.START_DATE, Parameter.END_DATE),
     BookingCreation(Parameter.BOOKING_CREATION_FROM_DATE, Parameter.BOOKING_CREATION_TO_DATE),
+    SiCreation(Parameter.SI_FROM_DATE, Parameter.SI_TO_DATE),
     OceanStartDate(Parameter.P_FROM_OCEAN_START_DATE, Parameter.P_TO_OCEAN_START_DATE);
 
     private String startName;

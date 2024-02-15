@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
 import com.inttra.mercury.booking.config.BookingConfig;
+import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.BookingNotFoundException;
@@ -82,7 +83,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -131,6 +131,8 @@ public class OutboundServiceImpl implements OutboundService {
     private final EmailSenderConfig emailSenderConfig;
     private final PartyNameAddressFormatter partyNameAddressFormatter;
     private final ServiceHelper serviceHelper;
+    private WatermillConfig watermillConfig;
+    private WatermillService watermillService;
 
 
     @Inject
@@ -155,7 +157,8 @@ public class OutboundServiceImpl implements OutboundService {
             BookingConfig bookingConfig,
             EmailSenderConfig emailSenderConfig,
             PartyNameAddressFormatter partyNameAddressFormatter,
-            ServiceHelper serviceHelper) {
+            ServiceHelper serviceHelper, WatermillConfig watermillConfig,
+            WatermillService watermillService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -177,6 +180,8 @@ public class OutboundServiceImpl implements OutboundService {
         this.emailSenderConfig = emailSenderConfig;
         this.partyNameAddressFormatter = partyNameAddressFormatter;
         this.serviceHelper = serviceHelper;
+        this.watermillConfig = watermillConfig;
+        this.watermillService = watermillService;
     }
 
     @Override
@@ -634,8 +639,7 @@ public class OutboundServiceImpl implements OutboundService {
                             removeNewLineFromAddressAndComments(copyOfContract);
                         }
 
-
-
+                        boolean isWatermillSubscription = isWatermillSubscription(subscription);
                         if (enrichContract) {
                             Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                             copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
@@ -658,7 +662,7 @@ public class OutboundServiceImpl implements OutboundService {
                                     }
                                 }
                             }
-                            //temp fix - ION-5754
+                            //TODO temp fix - ION-5754 - Remove in May 2024 - 24.1.3
                             //supplement MR and MN from customer version parties for ITV watermill confirm - specific use case
                             //other parties are not supplemented
                             //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
@@ -686,7 +690,6 @@ public class OutboundServiceImpl implements OutboundService {
                                 metaData.setNotificationParties(notificationParties);
                                 log.info("MR and MN parties set for workflowId {} : {}",Booking.getWorkflowId(metaData),notificationParties);
                             }
-
                         }
 
                         if (subscription.concatenateHeaderPartyNames()) {
@@ -717,11 +720,21 @@ public class OutboundServiceImpl implements OutboundService {
                             }
                             if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
                                     subscription.getCustomizations(), customerReferences)) {
-                                subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
-                                        metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
+                                if(isWatermillSubscription){
+                                    subscriptionTokens = watermillService.sendToWatermill(copyOfContract, ediAndEdiWebHookActions,
+                                            metaData, subscriptionTokens, detail);
+                                    log.info("Watermill OB sent for workflowId {} and subscription {}",
+                                            Booking.getWorkflowId(metaData), subscription.getHashKey());
+                                }else {
+                                    subscriptionTokens = transformerService.sendToTransformer(copyOfContract, ediAndEdiWebHookActions,
+                                            metaData, subscriptionEvent, subscriptionTokens, copyOfContract.getBookingStateValue(), detail.isSOBooking(), subscription.getHashKey());
+                                    log.info("EDI/SQS OB sent for workflowId {} and subscription {}",
+                                            Booking.getWorkflowId(metaData), subscription.getHashKey());
+                                }
                                 actionsPerformed.addAll(ediAndEdiWebHookActions);
-                                log.info("EDI/SQS OB sent for workflowId {} and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
                             }else{
+                                log.error("Customization failed for workflowId {} and subscription {} .",
+                                        Booking.getWorkflowId(metaData), subscription.getHashKey());
                                 subscriptionTokens.put(EventGenerator.TOKEN_ERRORS,"Customization Failed.Outbound not sent for subscription "+subscription.getHashKey());
                             }
                         }

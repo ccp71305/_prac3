@@ -77,7 +77,8 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 if (dynamodbStreamRecord == null) {
                     log.warn("Invalid DynamoDB Event {}", sns.getMessage());
                     return true;
-                } else if (OperationType.REMOVE == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
+                } else if (OperationType.REMOVE == OperationType.fromValue(dynamodbStreamRecord.getEventName()) ||
+                        OperationType.INSERT == OperationType.fromValue(dynamodbStreamRecord.getEventName())) {
                     log.warn("Remove DynamoDB Event - skip archive");
                     return true;
                 } else if (dynamodbStreamRecord.getDynamodb() == null) {

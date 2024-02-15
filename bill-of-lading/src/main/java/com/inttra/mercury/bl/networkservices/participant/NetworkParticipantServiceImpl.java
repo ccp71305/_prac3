@@ -8,11 +8,11 @@ import com.inttra.mercury.bl.networkservices.participant.model.NetworkParticipan
 import com.inttra.mercury.bl.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

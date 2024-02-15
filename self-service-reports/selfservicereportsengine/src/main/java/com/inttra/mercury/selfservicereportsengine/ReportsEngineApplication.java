@@ -4,7 +4,6 @@ import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
-import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.selfservicereportsengine.engine.common.FontsModule;
 import com.inttra.mercury.selfservicereportsengine.engine.common.OracleDBListener;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
@@ -12,13 +11,14 @@ import com.inttra.mercury.selfservicereportsengine.engine.common.TempFilesPurgeP
 import com.inttra.mercury.selfservicereportsengine.engine.listener.ListenerManager;
 import com.inttra.mercury.selfservicereportsengine.engine.persistence.mapper.ReportMapper;
 import com.inttra.mercury.selfservicereportsengine.engine.resources.SelfServiceEngineAdminResource;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.SIMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.persistance.mapper.AutoBookingReminderDetailsMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.persistance.mapper.BookingContainerStatusMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.BookingDetailIWHMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.oracle.GeographyMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.mapper.redshift.BookingDetailRSMapper;
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.persistance.mapper.DetentionAndDemurrageMapper;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.Arrays;
@@ -34,7 +34,7 @@ public class ReportsEngineApplication {
         List<Class<?>> iwhDBMapperClasses = Arrays.asList(BookingDetailIWHMapper.class);
         List<Class<?>> redShiftDBMapperClasses = Arrays.asList(BookingDetailRSMapper.class,
                 BookingContainerStatusMapper.class,AutoBookingReminderDetailsMapper.class,
-                DetentionAndDemurrageMapper.class);
+                DetentionAndDemurrageMapper.class, SIMapper.class);
         List<Class<?>> selfServiceReportResources = Arrays.asList(SelfServiceEngineAdminResource.class);
 
 

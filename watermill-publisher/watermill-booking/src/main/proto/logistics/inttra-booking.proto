@@ -1,15 +1,15 @@
 syntax = "proto3";
 package watermill.logistics;
 
-option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
-option java_package = "com.e2open.watermill.proto.logistics";
-option java_multiple_files = true;
-
 import "audit.proto";
 import "generic.proto";
 import "google/protobuf/timestamp.proto";
 import "logistics/inttra-booking-common.proto";
 import "logistics/inttra-common.proto";
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_multiple_files = true;
+option java_package = "com.e2open.watermill.proto.logistics";
 
 message BookingChangeEvent {
   string start_time = 1;
@@ -81,6 +81,19 @@ message BookingTransaction {
   ManifestFiler compliance_details = 30;
   Channel channel = 31;
   string number_of_seaway_bills = 33;
+  string sender_id = 34;
+  string payload_id = 35;
+  string shipment_id = 36;
+  bool cargo_hazardous_indicator = 37;
+  bool cargo_environmental_pollutant_indicator = 38;
+  bool cargo_controlled_environment_indicator = 39;
+  bool cargo_out_of_gauge_indicator = 40;
+  repeated string customer_change_summaries = 41;
+  bool per_container_release_flag = 42;
+  repeated ExternalPartyIdentifiers external_party_identifiers = 43;
+  string to_e2net_duns = 100001;
+  map<string, string> additional_e2net_ds_properties = 100002;
+  BookingAdditionalMetadata booking_additional_metadata =44;
 
   message Party {
     PartyType party_type = 1;

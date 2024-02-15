@@ -37,6 +37,9 @@ public class TransformerHelper {
         if (party.getPassThroughCode() != null) {
             builder.setPassThroughCode(party.getPassThroughCode());
         }
+        if(party.getDunsNumber() !=null){
+            builder.setDunsNumber(party.getDunsNumber());
+        }
 
         if (party.getAddress() != null) {
             Address address = party.getAddress();

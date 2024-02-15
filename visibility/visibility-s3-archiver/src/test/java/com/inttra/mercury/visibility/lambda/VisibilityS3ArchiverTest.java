@@ -23,8 +23,6 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,12 +30,8 @@ import java.util.Map;
 import static org.junit.Assert.assertTrue;
 
 public class VisibilityS3ArchiverTest {
-    private ObjectMapper mapper = new ObjectMapper();
-    private String containerEventId = "ce:ca07f5c9-6651-43a9-9ba7-c84144ae8a77";
-    private OffsetDateTime lastModifyDateTime = OffsetDateTime.of(2021, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
-
-    private String s3ArchiveBucket = "bucket";
-    private String containerEventTableName = "table";
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final String containerEventId = "ce:ca07f5c9-6651-43a9-9ba7-c84144ae8a77";
 
     @Mocked
     private AmazonS3 s3Client;
@@ -53,6 +47,8 @@ public class VisibilityS3ArchiverTest {
 
     @Before
     public void setup() {
+        String s3ArchiveBucket = "bucket";
+        String containerEventTableName = "table";
         visibilityS3Archiver = new VisibilityS3Archiver(s3ArchiveBucket, containerEventTableName, dynamoDB, s3Client, mapper);
     }
 
@@ -69,9 +65,18 @@ public class VisibilityS3ArchiverTest {
             containerEventItem.asMap();
             result = containerEventMap;
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 1;
+        }};
+    }
+
+    @Test
+    public void insertItemTest() {
+        Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
+        new Verifications() {{
+            s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
     }
 
@@ -88,7 +93,7 @@ public class VisibilityS3ArchiverTest {
             containerEventItem.asMap();
             result = containerEventMap;
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 1;
         }};
@@ -116,7 +121,7 @@ public class VisibilityS3ArchiverTest {
             containerEventItem.asMap();
             result = containerEventMap;
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
@@ -128,17 +133,8 @@ public class VisibilityS3ArchiverTest {
         String enrichedPropertiesJson = (String)containerEventMap.get("enrichedProperties");
         String newEnrichedPropertiesJson = enrichedPropertiesJson.replace("\"statusEventCode\":{\"eventCode\":\"A\"", "\"statusEventCode\":{\"eventCode\":\"" + ProcessingConstants.GPS_EVENT_CODE + "\"");
         containerEventMap.put("enrichedProperties", newEnrichedPropertiesJson);
-        new Expectations() {{
-            dynamoDB.getTable(anyString);
-            result = table;
 
-            table.getItem(anyString, anyString);
-            result = containerEventItem;
-
-            containerEventItem.asMap();
-            result = containerEventMap;
-        }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 0;
         }};
@@ -157,7 +153,7 @@ public class VisibilityS3ArchiverTest {
             containerEventItem.asMap();
             result = containerEventMap;
         }};
-        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, "ce:d83c70be-b46a-4b64-8087-950d4307bdf2"), null));
+        assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, "ce:d83c70be-b46a-4b64-8087-950d4307bdf2"), null));
         new Verifications() {{
             s3Client.putObject(anyString, anyString, anyString); times = 1;
         }};

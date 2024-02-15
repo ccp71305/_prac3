@@ -9,13 +9,14 @@ import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.SiDetailReport;
 import com.inttra.mercury.selfservicereportsengine.reports.autobookingreminder.AutoBookingReminderReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingcontainerstatus.BookingContainerStatusReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.BookingDetailReport;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.DetentionAndDemurrageReport;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.util.DefaultTempFileCreationStrategy;
@@ -40,7 +41,7 @@ public class ReportEngineAppModule extends AbstractModule {
     private SelfServiceReportConfig config;
     private Environment environment;
 
-    private final List<String> emailTemplateList = Arrays.asList("AutoBookingReminderEmailTemplate.json",
+    private final List<String> emailTemplateList = Arrays.asList("SiDetailCustomerEmailTemplate.json","SiDetailCarrierEmailTemplate.json","AutoBookingReminderEmailTemplate.json",
             "DetentionDemurrageNotificationEmailTemplate.json","GeneralNotificationEmailTemplate.json");
 
     public ReportEngineAppModule(SelfServiceReportConfig config, Environment environment) {
@@ -77,6 +78,11 @@ public class ReportEngineAppModule extends AbstractModule {
         //AUTO BK REMINDER
         reportMapBinder.addBinding(Constants.REPORT_AUTO_BK_REMINDER).to(AutoBookingReminderReport.class);
         reportMapBinder.addBinding(Constants.REPORT_DETENTION_DEMURRAGE).to(DetentionAndDemurrageReport.class);
+
+        //SI Detail Report
+        reportMapBinder.addBinding(Constants.REPORT_SI_DETAIL).to(SiDetailReport.class);
+        reportMapBinder.addBinding(Constants.REPORT_CARRIER_SI_DETAIL).to(SiDetailReport.class);
+
 
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift

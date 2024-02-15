@@ -5,7 +5,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.registration.config.RegistrationConfig;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import io.dropwizard.util.Duration;
 
 import java.util.Arrays;

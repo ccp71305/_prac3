@@ -36,7 +36,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>
-            <version>1.0.2.M</version>
+            <version>2.1.5.M</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.fasterxml.jackson.core</groupId>
@@ -129,7 +129,7 @@
                             <goal>get</goal>
                         </goals>
                         <configuration>
-                            <artifact>com.inttra.mercury:booking:1.0.2.M</artifact>
+                            <artifact>com.inttra.mercury:booking:2.1.5.M</artifact>
                         </configuration>
                     </execution>
                 </executions>

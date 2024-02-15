@@ -10,7 +10,7 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.booking.grpc.BookingConfirmGrpcClient;
 import com.inttra.mercury.watermill.booking.grpc.booking.BookingGrpcClient;
-import com.inttra.mercury.watermill.booking.model.BookingStateModel;
+import com.inttra.mercury.watermill.booking.model.WatermillBookingDetail;
 import com.inttra.mercury.watermill.booking.transformer.BKConfirmProtobufTransformer;
 import com.inttra.mercury.watermill.booking.transformer.bookingtransformer.BKProtobufTransformer;
 import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
@@ -23,6 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class WatermillBKTask implements Task {
@@ -68,28 +70,28 @@ public class WatermillBKTask implements Task {
         bookingGrpcClient.handleStreamTermination();
         for (Message message : messages) {
             final MetaData metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+            final com.inttra.mercury.booking.util.MetaData bookingMetaData = Json.fromJsonString(message.getBody(), com.inttra.mercury.booking.util.MetaData.class);
+            Map<String, Set<String>> externalIdentifiers = bookingMetaData.getExternalIdentifiers();
             log.info("Processing workflowId :" + metaData.getWorkflowId());
             try {
                 String fileContent = workspaceService.getContent(metaData.getBucket(), metaData.getFileName(),
                         StandardCharsets.ISO_8859_1);
 
-                log.info("workflowId: {} s3Payload: {}",metaData.getWorkflowId(),fileContent);
+                log.info("workflowId: {} , s3Payload: {} , Metadata:  {} ",metaData.getWorkflowId(),fileContent,message.getBody());
 
                 try {
-                    BookingStateModel bookingStateModel = Json.fromJsonString(fileContent, BookingStateModel.class);
-                    tokens.put("inttraRef",bookingStateModel.getInttraReference());
-                    tokens.put("bookingStatus",bookingStateModel.getBookingStateValue().name());
+                    WatermillBookingDetail bookingDetail = Json.fromJsonString(fileContent, WatermillBookingDetail.class);
+                    tokens.put("inttraRef",bookingDetail.getPayload().getInttraReference());
+                    tokens.put("bookingStatus",bookingDetail.getState().name());
 
-                    final com.inttra.mercury.booking.util.MetaData bookingMetaData =
-                            Json.fromJsonString(message.getBody(), com.inttra.mercury.booking.util.MetaData.class);
                     List<TransactionParty> notificationParties = bookingMetaData.getNotificationParties();
 
                     //Retaining this confirm publish for backward compatability
-                    if(bookingStateModel.getBookingStateValue().isCarrierStatus()){
-                        transformAndPublishConfirm(message, metaData, fileContent,notificationParties);
+                    if(bookingDetail.getState().isCarrierStatus()){
+                        transformAndPublishConfirm(message, metaData, bookingDetail,notificationParties);
                     }
 
-                    transformAndPublishBooking(message, metaData, fileContent,bookingStateModel,notificationParties);
+                    transformAndPublishBooking(message, metaData, bookingDetail,notificationParties,externalIdentifiers);
 
 
                 } catch (Exception ex) {
@@ -110,20 +112,20 @@ public class WatermillBKTask implements Task {
         }
     }
 
-    private void transformAndPublishBooking(Message message, MetaData metaData, String fileContent, BookingStateModel bookingStateModel, List<TransactionParty> notificationParties) {
-        BookingChangeEvent bookingChangeEvent=bkProtobufTransformer.transform(fileContent,bookingStateModel,notificationParties);
+    private void transformAndPublishBooking(Message message, MetaData metaData, WatermillBookingDetail bookingDetail, List<TransactionParty> notificationParties,Map<String, Set<String>> externalIdentifiers) {
+        BookingChangeEvent bookingChangeEvent=bkProtobufTransformer.transform(bookingDetail,notificationParties,externalIdentifiers);
         if(bookingChangeEvent!=null){
             bookingGrpcClient.invoke(bookingChangeEvent, metaData,
-                    message.getReceiptHandle(),bookingStateModel);
+                    message.getReceiptHandle(),bookingDetail);
         }
 
 
     }
 
-    private void transformAndPublishConfirm(Message message, MetaData metaData, String fileContent,List<TransactionParty> notificationParties) {
-        ConfirmPendingMessage confirm = Json.fromJsonString(fileContent, ConfirmPendingMessage.class);
+    private void transformAndPublishConfirm(Message message, MetaData metaData, WatermillBookingDetail bookingDetail,List<TransactionParty> notificationParties) {
+        ConfirmPendingMessage confirm = (ConfirmPendingMessage) bookingDetail.getPayload();
         BookingConfirmationChangeEvent bkConfirmStatusChangeEvent = null;
-        bkConfirmStatusChangeEvent = transformer.transform(confirm,notificationParties);
+        bkConfirmStatusChangeEvent = transformer.transform(confirm,notificationParties,bookingDetail);
         if (bkConfirmStatusChangeEvent != null)
             grpcClient.invoke(bkConfirmStatusChangeEvent, metaData,
                     message.getReceiptHandle(),confirm);
