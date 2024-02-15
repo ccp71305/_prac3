@@ -4,7 +4,7 @@ import com.inttra.mercury.dynamo.respository.TimeToLive;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.model.RegistrationDetail;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 
 import java.util.function.Predicate;

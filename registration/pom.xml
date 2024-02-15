@@ -12,46 +12,30 @@
     <version>1.0</version>
 
     <properties>
-        <maven.compiler.version>3.8.1</maven.compiler.version>
+        <mercury.commons.version>1.R.00.008</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.00.008</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.00.008</mercury.emailsender.version>
+        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
+        <maven.compiler.version>3.11.0</maven.compiler.version>
+
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
-            <version>1.R.Alpha-02</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>io.searchbox</groupId>
-                    <artifactId>jest</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.mariadb.jdbc</groupId>
-                    <artifactId>mariadb-java-client</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>${mercury.commons.version}</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
-            <version>1.0</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
-                    <artifactId>commons</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>${mercury.dynamodbclient.version}</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>email-sender</artifactId>
-            <version>1.0</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
-                    <artifactId>commons</artifactId>
-                </exclusion>
-            </exclusions>
+            <version>${mercury.emailsender.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -81,6 +65,12 @@
             <groupId>org.bitbucket.cowwoc</groupId>
             <artifactId>diff-match-patch</artifactId>
             <version>1.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
