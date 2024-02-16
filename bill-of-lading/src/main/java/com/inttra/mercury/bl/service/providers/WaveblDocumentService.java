@@ -7,6 +7,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.bl.elasticsearch.Searcher;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.CompressorType;
 import com.inttra.mercury.bl.model.DatastoreType;
@@ -16,6 +17,7 @@ import com.inttra.mercury.bl.model.DocumentType;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
+import com.inttra.mercury.bl.model.IndexedBooking;
 import com.inttra.mercury.bl.model.TitleSignature;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
@@ -30,10 +32,11 @@ import com.inttra.mercury.bl.resources.dto.wavebl.TitleStatus;
 import com.inttra.mercury.bl.service.RSA;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
+import io.searchbox.core.SearchResult;
+import jakarta.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 
-import jakarta.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -55,18 +58,21 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private final ServiceDefinition waveblServiceDefinition;
     private final ProvidersServiceImpl providersService;
     private final NetworkParticipantService networkParticipantService;
+    private final Searcher searcher;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
                                  @Named("wavebl-action-page") ServiceDefinition waveblServiceDefinition,
                                  S3BucketManager s3BucketManager,
                                  ProvidersServiceImpl providersService,
-                                 NetworkParticipantService networkParticipantService) {
+                                 NetworkParticipantService networkParticipantService,
+                                 Searcher searcher) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.waveblServiceDefinition = waveblServiceDefinition;
         this.s3BucketManager = s3BucketManager;
         this.providersService = providersService;
         this.networkParticipantService = networkParticipantService;
+        this.searcher = searcher;
     }
 
     @Override
@@ -156,6 +162,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         String issuerName = titleDocumentSummaryADto.getIssuerName();
         eblDocument.setIssuerName(issuerName);
         IdentifyingCodeDto[] identifyingCodes = titleDocumentSummaryADto.getIdentifyingCodes();
+
         if (identifyingCodes != null) {
             for (IdentifyingCodeDto code : identifyingCodes) {
                 if ("SCAC".equals(code.getDCSAResponsibleAgencyCode()) && code.getPartyCode() != null) {
@@ -166,6 +173,19 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         if (eblDocument.getCarrierScac() != null) {
             networkParticipantService.getByScacCode(eblDocument.getCarrierScac())
                 .ifPresent(p -> eblDocument.setCarrierCompanyId(Integer.valueOf(p.getInttraCompanyId())));
+
+            // enriched booking info
+            SearchResult searchResult = searcher.findBooking(eblDocument.getEblNumber(), eblDocument.getCarrierScac());
+            if (searchResult.getTotal() != null &&  searchResult.getTotal() > 0) {
+                log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
+                IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
+                eblDocument.setShipperReferenceNumbers(indexedBooking.getShipperReferenceNumbers());
+                eblDocument.setForwarderReferenceNumbers(indexedBooking.getForwarderReferenceNumbers());
+                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+                eblDocument.setPortOfLoadLocation(indexedBooking.getPortOfLoad());
+                eblDocument.setPortOfDischargeLocation(indexedBooking.getPortOfDischarge());
+                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+            }
         }
 
         if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {
@@ -176,7 +196,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
         // References data
         eblDocument.setShipmentReference(titleDocumentSummaryADto.getShipmentReference());
-        eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
+        //eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
 
         if (titleDocumentSummaryADto.getTitleSignatures() != null) {
             List<TitleSignature> titleSignatureList = new ArrayList<>();

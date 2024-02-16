@@ -8,6 +8,7 @@ import com.inttra.mercury.bl.resources.EblDocumentCommonResource;
 import com.inttra.mercury.bl.resources.EblDocumentWaveblResource;
 import com.inttra.mercury.cache.local.LocalCacheModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
+import com.inttra.mercury.module.JestModule;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +24,11 @@ public class BillOfLadingApplication {
         InttraServer<BillOfLadingConfig> server = InttraServer.<BillOfLadingConfig>builder()
                 .moduleGenerator(BillOfLadingInjector::generator)
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
-                //.moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .configurationClass(BillOfLadingConfig.class)
                 .command(new DynamoDBCommand())
                 .resources(resourceList)
                 .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
                 .build();
 
         server.run(args);

@@ -100,10 +100,16 @@ public class EblDocument implements DynamoHashKey<String> {
     private String issuerName;
 
     @DynamoDBAttribute
-    private String shippersReference;
+    private String shipmentReference;
 
     @DynamoDBAttribute
-    private String shipmentReference;
+    private List<String> shipperReferenceNumbers;
+
+    @DynamoDBAttribute
+    private List<String> forwarderReferenceNumbers;
+
+    @DynamoDBAttribute
+    private String inttraReferenceNumber;
 
     @DynamoDBAttribute
     private String accessToken;
@@ -124,10 +130,10 @@ public class EblDocument implements DynamoHashKey<String> {
     private Integer documentSize;
 
     @DynamoDBAttribute
-    private String portOfLoad;
+    private Location portOfLoadLocation;
 
     @DynamoDBAttribute
-    private String portOfDischarge;
+    private Location portOfDischargeLocation;
 
     @DynamoDBAttribute
     private Audit audit;

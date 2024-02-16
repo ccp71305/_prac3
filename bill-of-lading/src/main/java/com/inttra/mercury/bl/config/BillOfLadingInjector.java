@@ -46,6 +46,8 @@ public class BillOfLadingInjector extends AbstractModule {
                 .build();
         bind(AmazonS3.class).toInstance(s3);
 
+        bind(ElasticsearchConfig.class).toInstance(config.getElasticsearchConfig());
+
         bind(ProvidersService.class).to(ProvidersServiceImpl.class);
         bind(NetworkParticipantService.class).to(NetworkParticipantServiceImpl.class);
     }
