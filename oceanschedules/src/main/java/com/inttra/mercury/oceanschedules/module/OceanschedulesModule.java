@@ -29,7 +29,7 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.dynamodb.DynamoSupport;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class OceanschedulesModule  extends AbstractModule {
     private final OceanSchedulesConfig configuration;

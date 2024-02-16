@@ -3,7 +3,7 @@ package com.inttra.mercury.oceanschedules.client.networkservices.geography.model
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.io.Serializable;
 import java.util.Date;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 /**

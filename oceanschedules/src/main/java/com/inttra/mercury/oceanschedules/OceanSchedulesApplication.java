@@ -23,10 +23,10 @@ import com.inttra.mercury.oceanschedules.resources.ScheduleResource;
 import com.inttra.mercury.oceanschedules.resources.SubscribedCarrierResource;
 import com.inttra.mercury.oceanschedules.resources.UserPreferenceResource;
 import com.inttra.mercury.oceanschedules.resources.VesselDetailsResource;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
-import javax.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
