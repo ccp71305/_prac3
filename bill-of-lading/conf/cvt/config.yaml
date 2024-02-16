@@ -17,6 +17,13 @@ dynamoDbConfig:
   readCapacityUnits: 5
   writeCapacityUnits: 5
 
+elasticsearchConfig:
+  endpointUrl: https://search-inttra2-cv-es-bk-search-gzjtzu5v2lkdhfwucwm43f5x5e.us-east-1.es.amazonaws.com
+  numberOfShards: 3
+  numberOfReplicas: 1
+  region: us-east-1
+  indexingEnabled: false
+
 eblJsonS3ArchiveBucket: inttra2-cv-s3-ebldocuments
 
 eblEtlS3ArchiveBucket: inttra2-cv-s3-ebldetail-s3archive

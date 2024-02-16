@@ -17,6 +17,12 @@ dynamoDbConfig:
   readCapacityUnits: 5
   writeCapacityUnits: 5
 
+elasticsearchConfig:
+  endpointUrl: https://search-inttra-int-es-bk-search-nbigubh4436bqk67srjemj25uu.us-east-1.es.amazonaws.com
+  numberOfShards: 3
+  numberOfReplicas: 1
+  region: us-east-1
+  indexingEnabled: false
 
 eblJsonS3ArchiveBucket: inttra-int-s3-ebldocuments
 

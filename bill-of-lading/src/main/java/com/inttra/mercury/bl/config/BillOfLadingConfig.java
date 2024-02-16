@@ -7,6 +7,7 @@ import lombok.Data;
 @Data
 public class BillOfLadingConfig extends ApplicationConfiguration {
     private DynamoDbConfig dynamoDbConfig;
+    private ElasticsearchConfig elasticsearchConfig;
     private String eblJsonS3ArchiveBucket;
     private String eblEtlS3ArchiveBucket;
 }

@@ -15,8 +15,8 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.00.008</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.00.008</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.00.009</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
         <maven.compiler.version>3.11.0</maven.compiler.version>
