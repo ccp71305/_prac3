@@ -23,8 +23,6 @@
         <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <junit4.version>4.13.2</junit4.version>
-        <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <maven.compiler.version>3.11.0</maven.compiler.version>
     </properties>
     <dependencies>
         <dependency>
@@ -51,12 +49,6 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>dynamo-client</artifactId>
             <version>${mercury.dynamodbclient.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.amazonaws</groupId>
-                    <artifactId>aws-java-sdk-dynamodb</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.jmockit</groupId>
