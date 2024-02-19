@@ -1,0 +1,23 @@
+{
+  "messageId": "aa72f4bb-4811-4243-8fe9-60855cbd702a",
+  "workflowId": "aa72f4bb-4811-4243-8fe9-60855cbd702a",
+  "rootWorkflowId": "aa72f4bb-4811-4243-8fe9-60855cbd702a",
+  "parentWorkflowId": "aa72f4bb-4811-4243-8fe9-60855cbd702a",
+  "bucket": "inttra-int-workspace",
+  "fileName": "aa72f4bb-4811-4243-8fe9-60855cbd702a/aa72f4bb-4811-4243-8fe9-60855cbd702a",
+  "component": "dispatcher",
+  "exitStatus": "success",
+  "timestamp": "2024-02-27 10:11:07.87",
+  "projections": {
+    "originalFileName": "EGLV_6141411234567890.pdf",
+    "inboundS3FileName": "WEBBL_PDF/20240227/carriers/CA2000/EGLV_6141411234567890.pdf",
+    "pickupFileName": "WEBBL_PDF/20240227/carriers/CA2000/EGLV_6141411234567890.pdf",
+    "originalFileSize": "483",
+    "mftId": "CA2000",
+    "s3EventCreationTime": "2024-02-27 10:11:06.64",
+    "dispatcherStartRunTime": "2024-02-27 10:11:07.73",
+    "inftpfilepickuptime": "2024-02-27 10:11:00.00",
+    "xlogId": "9000000000000000000237923488",
+    "fileType": "WEBBL_PDF"
+  }
+}

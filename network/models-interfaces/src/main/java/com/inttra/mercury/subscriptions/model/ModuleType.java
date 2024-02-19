@@ -20,7 +20,8 @@ public enum ModuleType {
     Pipeline("pipeline", false),
     Rates("rates", false),
     TxReport("tx-report", false),
-    InternalSystems("internalSystems", true);
+    InternalSystems("internalSystems", true),
+    WebBL("webBL", true);
 
 
     @Getter
@@ -63,6 +64,8 @@ public enum ModuleType {
                 return Rates;
             case "internalSystems":
                 return InternalSystems;
+            case "webBL":
+                return WebBL;
 
             default:
                 try {

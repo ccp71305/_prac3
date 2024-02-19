@@ -1,0 +1,16 @@
+WebBL PDF {{fileName}} processing to generate ZIP file failed due to below errors
+
+--------------------------------------------------
+ERROR MESSAGES:  (LOG ID: {{ workflowId }})
+--------------------------------------------------
+{{~#if message }}
+    Error: {{message}}
+{{/if}}
+{{~#if stacktrace}}
+    Stacktrace:
+    ----------------------------------------------
+    {{stacktrace}}
+{{/if}}
+{{~#each ValidationErrors}}
+        Error {{code}}: {{message}}
+{{~/each~}}

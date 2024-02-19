@@ -82,5 +82,6 @@
   "watermill-publisher/watermill-booking/": "watermill-publisher/watermill-booking",
   "watermill-publisher/watermill-commons/": "watermill-publisher/watermill-commons",
   "tx-tracking/": "tx-tracking",
-  "bill-of-lading/": "bill-of-lading"
+  "bill-of-lading/": "bill-of-lading",
+  "webbl/": "webbl"
 }
