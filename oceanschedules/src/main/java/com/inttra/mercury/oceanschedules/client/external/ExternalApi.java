@@ -1,7 +1,7 @@
 package com.inttra.mercury.oceanschedules.client.external;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedMap;
 
 /**
  * This interface is intended to be used with CommonClient class

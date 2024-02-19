@@ -11,10 +11,10 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.HttpMethod;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.HttpMethod;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.List;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.MAERSK_LOCATION_KEY;

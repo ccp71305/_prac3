@@ -15,7 +15,7 @@ import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.dynamo.respository.TimeToLive;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 

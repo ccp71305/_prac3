@@ -14,7 +14,7 @@ import com.inttra.mercury.oceanschedules.config.S3Config;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 
-import javax.ws.rs.HttpMethod;
+import jakarta.ws.rs.HttpMethod;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
