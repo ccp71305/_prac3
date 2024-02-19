@@ -10,7 +10,7 @@ import com.inttra.mercury.booking.cargoscreen.processor.Processor;
 import com.inttra.mercury.booking.cargoscreen.processor.CargoScreenProcessorManagedHandler;
 import com.inttra.mercury.messaging.config.SNSModule;
 import com.inttra.mercury.messaging.config.SQSModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Set;

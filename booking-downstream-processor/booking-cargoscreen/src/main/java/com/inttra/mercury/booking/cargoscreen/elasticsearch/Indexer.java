@@ -8,14 +8,14 @@ import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
 import com.github.rholder.retry.WaitStrategies;
-import com.inttra.mercury.messaging.util.Json;
+import com.google.inject.Inject;
+import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Update;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
 import java.util.Collections;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -33,7 +33,7 @@ public class Indexer {
 
 
     public JestResult updateCargoScreenStatus(String inttraReference, boolean complianceRisk) {
-        String str = "{ \"doc\" : " + Json.toJsonString(Collections.singletonMap("complianceRisk", complianceRisk)) +
+        String str = "{ \"doc\" : " + JsonSupport.toJsonString(Collections.singletonMap("complianceRisk", complianceRisk)) +
                 ", \"doc_as_upsert\" : true}";
         Action action = new Update.Builder(str).index("booking")
                 .type("Booking")

@@ -19,7 +19,7 @@ import com.inttra.mercury.messaging.sns.SNSClient;
 
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.module.JestModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 import java.time.Clock;
 
