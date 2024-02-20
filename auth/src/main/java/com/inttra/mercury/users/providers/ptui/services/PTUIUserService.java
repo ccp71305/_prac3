@@ -132,6 +132,10 @@ public class PTUIUserService {
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.searchUsers(userSearchRequest);
         List<User> userList = new ArrayList<>();
         ptuiUserDetailsList.forEach(ptuiUserDetails -> userList.add(buildUserFromLegacyUser(ptuiUserDetails)));
+        userList.forEach(legacyUser -> {
+            Set<String> legacyRoles = getUserRoles(legacyUser.getLegacyUserId()).stream().map(UserRole::getRole).collect(Collectors.toSet());
+            legacyUser.setLegacyRoles(legacyRoles);
+        });
         return userList;
     }
 
