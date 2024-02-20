@@ -78,7 +78,7 @@ public class CompanyResource {
     @Path("/notify/nameandaddress")
     @Timed
     @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
-    public void notifyNameAndAddressChange(@Context SecurityContext securityContext, @Positive @QueryParam("networkParticipantId") int networkParticipantId) throws IllegalAccessException {
+    public void notifyNameAndAddressChange(@Context SecurityContext securityContext, @Positive(message = "NetworkParticipantId has to be greater than 0") @QueryParam("networkParticipantId") int networkParticipantId) throws IllegalAccessException {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.notifyCompanyNameAndAddressChange(inttraPrincipal, networkParticipantId);
     }
