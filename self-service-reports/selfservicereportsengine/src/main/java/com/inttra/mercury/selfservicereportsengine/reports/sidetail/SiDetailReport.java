@@ -94,7 +94,7 @@ public class SiDetailReport extends Report {
     @Override
     protected void postExecute() {
         try {
-            log.info(String.format("RequestId: %s - Booking Container Summary count - %s; Booking Container Details count - %s", this.getRequestId()));
+            log.info(String.format("RequestId: %s ", this.getRequestId()));
             byte[] resultData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()));
             ReportFile reportFile = ReportFile.builder()
                     .data(resultData)
