@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
@@ -17,8 +18,10 @@ import com.inttra.mercury.email.constants.EmailContants;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.emailservice.service.BlacklistEmailReadOnlyService;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ContextCode;
@@ -28,7 +31,6 @@ import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
 import com.inttra.mercury.subscriptions.service.SubscriptionReadOnlyService;
 import com.inttra.mercury.user.service.UserReadOnlyService;
-import com.inttra.mercury.util.CommonConstants;
 import jakarta.ws.rs.ForbiddenException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,6 +62,9 @@ import static com.inttra.mercury.subscriptions.Utils.ConditionEvaluator.evaluate
 @Slf4j
 public class NetworkParticipantNotificationService {
 
+    private static final String CARRIER_NOTIFICATION_PATTERN = "Carrier Notifications (%s)";
+    private static final int MAX_BATCHED_NOTIFY_LIMIT = 10;
+
     private SubscriptionReadOnlyService subscriptionReadOnlyService;
     private AuditTrailService auditTrailService;
     private ConnectionSearchService connectionSearchService;
@@ -70,6 +75,8 @@ public class NetworkParticipantNotificationService {
     private UserReadOnlyService userReadOnlyService;
     private ConfigurationReadOnlyService configurationService;
 
+    private BlacklistEmailReadOnlyService blacklistEmailService;
+
     @Inject
     public NetworkParticipantNotificationService(SubscriptionReadOnlyService subscriptionReadOnlyService,
                                                  ConnectionSearchService connectionSearchService,
@@ -79,8 +86,8 @@ public class NetworkParticipantNotificationService {
                                                  AuditTrailService auditTrailService,
                                                  TemplateEmailSender templateEmailSender,
                                                  ApplicationConfiguration applicationConfiguration,
-                                                 ConfigurationReadOnlyService configurationService
-                                                 ) {
+                                                 ConfigurationReadOnlyService configurationService,
+                                                 BlacklistEmailReadOnlyService blacklistEmailService) {
         this.subscriptionReadOnlyService = subscriptionReadOnlyService;
         this.auditTrailService = auditTrailService;
         this.connectionSearchService = connectionSearchService;
@@ -90,6 +97,7 @@ public class NetworkParticipantNotificationService {
         this.emailSender = templateEmailSender;
         this.mailConfig = applicationConfiguration.getMailConfig();
         this.configurationService = configurationService;
+        this.blacklistEmailService = blacklistEmailService;
     }
 
     public void notifyNetworkParticipantNameAndAddressUpdates(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
@@ -120,15 +128,27 @@ public class NetworkParticipantNotificationService {
         List<NetworkParticipant> listOfCarrierNotified = new ArrayList<>();
         for (NetworkParticipant connectedCarrier : connectedCarriers) {
             List<String> recipientEmailAddresses = getEmailNotificationSubscriptions(connectedCarrier.getInttraCompanyId(), networkParticipant);
+            recipientEmailAddresses = filterBlacklistedEmails(recipientEmailAddresses);
             if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
-                EmailResultCollector<EmailSendResult> results = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL,
-                        recipientEmailAddresses,
-                        getTemplateVariables(loggedInUser, networkParticipant, connectedCarrier, null));
-                auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, "Carrier Notifications"));
+
+                for(List<String> batchedRecipientEmailAddresses : Lists.partition(recipientEmailAddresses, MAX_BATCHED_NOTIFY_LIMIT)) {
+                    EmailResultCollector<EmailSendResult> results = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL,
+                                                                    batchedRecipientEmailAddresses,
+                                                                    getTemplateVariables(loggedInUser, networkParticipant, connectedCarrier, null));
+                    auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, String.format(CARRIER_NOTIFICATION_PATTERN, String.valueOf(connectedCarrier.getInttraCompanyId()))));
+                }
+
                 listOfCarrierNotified.add(connectedCarrier);
             }
         }
         return listOfCarrierNotified;
+    }
+
+    private List<String> filterBlacklistedEmails(List<String> recipientEmailAddresses) {
+        if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
+            return blacklistEmailService.filterBlacklistedEmails(recipientEmailAddresses);
+        }
+        return Collections.emptyList();
     }
 
     private void notifyCompany(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant, List<NetworkParticipant> carriersNotified) {
@@ -136,10 +156,14 @@ public class NetworkParticipantNotificationService {
         if(recipientEmailAddresses == null || recipientEmailAddresses.isEmpty()) {
             recipientEmailAddresses = getCompanyAdminsEmailAddresses(loggedInUser, networkParticipant);
         }
+        recipientEmailAddresses = filterBlacklistedEmails(recipientEmailAddresses);
         if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
-            EmailResultCollector<EmailSendResult> results = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CUSTOMER_NOTIFICATION_EMAIL,
-                    recipientEmailAddresses, getTemplateVariables(loggedInUser, networkParticipant, null, carriersNotified));
-            auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, "Customer Notifications"));
+            for(List<String> batchedRecipientEmailAddresses : Lists.partition(recipientEmailAddresses, MAX_BATCHED_NOTIFY_LIMIT)) {
+                EmailResultCollector<EmailSendResult> results = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CUSTOMER_NOTIFICATION_EMAIL,
+                                                                batchedRecipientEmailAddresses,
+                                                                getTemplateVariables(loggedInUser, networkParticipant, null, carriersNotified));
+                auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, "Customer Notifications"));
+            }
         }
     }
 
@@ -224,7 +248,7 @@ public class NetworkParticipantNotificationService {
     }
 
     private String getNetworkParticipantCountry(NetworkParticipant networkParticipant) {
-        if(networkParticipant != null && Strings.isNullOrEmpty(networkParticipant.getCustomerPrimaryCountry())) {
+        if(networkParticipant != null && !Strings.isNullOrEmpty(networkParticipant.getCustomerPrimaryCountry())) {
             return geographyService.getCountryByName(networkParticipant.getCustomerPrimaryCountry()).map(Country::getISOAlpha2Code).orElse(null);
         }
         return null;
@@ -236,8 +260,8 @@ public class NetworkParticipantNotificationService {
                                                      List<NetworkParticipant> carriersNotified) {
         Objects.requireNonNull(customerNetworkParticipant);
 
-        boolean customerEmailAddressAvailable = !CommonConstants.INTTRA_COMPANY_ID_INTEGER.equals(loggedInUser.getCompanyId())
-                && "User".equalsIgnoreCase(loggedInUser.getPrincipalType());
+        String customerEmailAddress = Optional.ofNullable(customerNetworkParticipant.getContact()).map(Contact::getEmailAddress).orElse("");
+        boolean customerEmailAddressAvailable = true; // send for all
 
         Map<String, Object> templateVariables = new HashMap<>();
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_COMPANY_NAME, customerNetworkParticipant.getName());
@@ -246,7 +270,7 @@ public class NetworkParticipantNotificationService {
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_PRIMARY_ADDRESS, customerNetworkParticipant.getPrimaryAddress());
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS_PROVIDED, customerEmailAddressAvailable ? "yes" : "no");
         if(customerEmailAddressAvailable) {
-            templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS, ((User)loggedInUser).getEmailAddress());
+            templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS, customerEmailAddress);
         }
 
         if(carrierNetworkParticipant != null) {

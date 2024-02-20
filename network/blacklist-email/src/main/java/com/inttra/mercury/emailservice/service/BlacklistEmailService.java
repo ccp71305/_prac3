@@ -10,27 +10,22 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.persistence.BlacklistEmailDao;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import jakarta.inject.Singleton;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Optional;
-import java.util.Set;
-import java.util.Objects;
-import java.util.Date;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
-public class BlacklistEmailService {
+public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
 
     private static final Logger logger = LoggerFactory.getLogger(BlacklistEmailService.class);
     private BlacklistEmailDao blacklistEmailDao;

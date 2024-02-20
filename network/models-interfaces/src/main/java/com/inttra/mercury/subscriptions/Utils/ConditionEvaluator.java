@@ -28,12 +28,6 @@ public class ConditionEvaluator {
      * @return
      */
     public static boolean evaluateConditions(List<Condition> conditionList, ConditionOperator conditionOperator, Map<String, Object> sourceValueMap) {
-
-        // If no condition exists , then its defaulted to true.
-        if (conditionList == null || conditionList.isEmpty()) {
-            return true;
-        }
-
         boolean subscriptionStatus = false;
 
         // check for Contextcode.
