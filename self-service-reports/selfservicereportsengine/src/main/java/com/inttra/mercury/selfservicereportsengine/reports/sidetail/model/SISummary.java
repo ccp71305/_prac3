@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.reports.sidetail.model;
 
 
+//import com.inttra.mercury.selfservicereportsengine.engine.output.excel.Column;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.Column;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.GroupHeader;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.GroupHeaders;
@@ -93,5 +94,7 @@ import lombok.NoArgsConstructor;
         private String mainPortOfDischarge;
         @Column(index = 37,header = "Place of Carrier Delivery (PLOD)",columnWidth = 34)
         private String placeOfCarrierDeliveryPLOD;
+        @Column(index = 38,header = "Total Container Count",columnWidth = 26)
+        private String latestEventLocation;
 
 }
