@@ -34,6 +34,7 @@ import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
+import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -66,6 +67,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -1030,5 +1032,14 @@ public class UserService {
 
     public boolean isUserSuperAdmin(User user) {
         return user.getRoles() != null && user.getRoles().stream().anyMatch(role -> SUPER_ADMIN_ROLE.equalsIgnoreCase(role));
+    }
+
+    public List<User> searchUser(UserSearchRequest userSearchRequest) {
+        List<User> userList = userDao.searchUsers(userSearchRequest);
+        userList.forEach(user -> {
+            user.setRoles(Optional.ofNullable(userDao.getUserRoles(user.getUserId())).stream().flatMap(List::stream).map(UserRole::getRole).collect(Collectors.toSet()));
+            user.setLegacyRoles(Optional.ofNullable(ptuiUserService.getUserRoles(user.getLegacyUserId())).stream().flatMap(List::stream).map(UserRole::getRole).collect(Collectors.toSet()));
+        });
+        return userList;
     }
 }

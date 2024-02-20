@@ -630,9 +630,9 @@ public class UserResource {
                                                 .build();
         List<User> userList = new ArrayList<User>();
         if(legacyUser != null && offset != null){
-            userList = !legacyUser ? persistenceLayer.searchUsers(userSearchRequest) : ptuiUserService.searchUsers(userSearchRequest);
+            userList = !legacyUser ? userService.searchUser(userSearchRequest) : ptuiUserService.searchUsers(userSearchRequest);
         }else {
-            userList = persistenceLayer.searchUsers(userSearchRequest);
+            userList = userService.searchUser(userSearchRequest);
             List<User> legacyUserList = ptuiUserService.searchUsers(userSearchRequest);
             userList.addAll(legacyUserList);
         }
