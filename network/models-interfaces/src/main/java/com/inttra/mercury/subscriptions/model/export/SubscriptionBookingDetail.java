@@ -99,22 +99,31 @@ public class SubscriptionBookingDetail {
     @Column(index = 26, header = "Condition-Company Location", columnWidth = 40)
     private String conditionCompanyLocation;
 
-    @Column(index = 27, header = "Email", columnWidth = 40)
+    @Column(index = 27, header = "Condition-Webhook", columnWidth = 40)
+    private String conditionWebhook;
+
+    @Column(index = 28, header = "Condition-Watermill", columnWidth = 40)
+    private String conditionWatermill;
+
+    @Column(index = 29, header = "Condition-Aperak Watermill", columnWidth = 40)
+    private String conditionAperakWatermill;
+
+    @Column(index = 30, header = "Email", columnWidth = 40)
     private String email;
 
-    @Column(index = 28, header = "Error Email", columnWidth = 40)
+    @Column(index = 31, header = "Error Email", columnWidth = 40)
     private String errorEmail;
 
-    @Column(index = 29, header = "EDI(IPFID)", columnWidth = 40)
+    @Column(index = 32, header = "EDI(IPFID)", columnWidth = 40)
     private String edi;
 
-    @Column(index = 30, header = "Aperak(IPFID)", columnWidth = 40)
+    @Column(index = 33, header = "Aperak(IPFID)", columnWidth = 40)
     private String aperakEdi;
 
-    @Column(index = 31, header = "Customization", columnWidth = 40)
+    @Column(index = 34, header = "Customization", columnWidth = 40)
     private String customization;
 
-    @Column(index = 32, header = "Preferences", columnWidth = 40)
+    @Column(index = 35, header = "Preferences", columnWidth = 40)
     private String preferences;
 
     @JsonIgnore
@@ -147,6 +156,9 @@ public class SubscriptionBookingDetail {
                 .conditionTransactionPartyWO4F(SubscriptionHelper.getCondition(subscription, TargetType.TRANSACTION_PARTY_WO_4F))
                 .conditionCarrier(SubscriptionHelper.getCondition(subscription, TargetType.CARRIER))
                 .conditionCompanyLocation(SubscriptionHelper.getCondition(subscription, TargetType.COMPANY_LOCATION))
+                .conditionWebhook(SubscriptionHelper.getWebhook(subscription))
+                .conditionWatermill(SubscriptionHelper.getWatermill(subscription))
+                .conditionAperakWatermill(SubscriptionHelper.getAperakWatermill(subscription))
                 .email(SubscriptionHelper.joiningWithComma(subscription.getEmails()))
                 .errorEmail(SubscriptionHelper.joiningWithComma(subscription.getErrorEmail()))
                 .edi(SubscriptionHelper.joiningWithComma(subscription.getEdiIdDescription()))

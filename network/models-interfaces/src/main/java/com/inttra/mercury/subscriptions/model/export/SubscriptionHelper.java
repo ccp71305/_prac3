@@ -145,4 +145,37 @@ public class SubscriptionHelper {
     public static String joiningWithComma(List<String> values) {
         return values.stream().collect(Collectors.joining(COMA_STRING + NEW_LINE));
     }
+
+    public static String getWebhook(Subscription subscription) {
+        return subscription.getWebhookActions().stream()
+                .map(item -> getWebhookAction(item.getRefId(), item.getHeaders(), item.getParameters()))
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
+    }
+
+    private static String getWebhookAction(String refId, List<String> headers, List<String> parameters) {
+        String result = refId;
+
+        if (!headers.isEmpty()) {
+            result = result + String.format(" (Headers: %s)", headers.stream().collect(Collectors.joining(COMA_STRING)));
+        }
+
+        if (!parameters.isEmpty()) {
+            result = result + String.format(" (Parameters: %s) ", parameters.stream().collect(Collectors.joining(COMA_STRING)));
+        }
+
+        return result;
+    }
+
+    public static String getWatermill(Subscription subscription) {
+        return subscription.getWatermillActions().stream()
+                .map(item -> getWebhookAction(item.getRefId(), item.getHeaders(), item.getParameters()))
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
+    }
+
+    public static String getAperakWatermill(Subscription subscription) {
+        return subscription.getAperakWatermillActions().stream()
+                .map(item -> getWebhookAction(item.getRefId(), item.getHeaders(), item.getParameters()))
+                .collect(Collectors.joining(COMA_STRING + NEW_LINE));
+    }
 }
+
