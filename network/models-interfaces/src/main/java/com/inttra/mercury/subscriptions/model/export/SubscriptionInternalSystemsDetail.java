@@ -68,26 +68,26 @@ public class SubscriptionInternalSystemsDetail {
     @Column(index = 16, header = "Condition-Company Location", columnWidth = 40)
     private String conditionCompanyLocation;
 
-    @Column(index = 17, header = "Condition-Webhook", columnWidth = 40)
-    private String conditionWebhook;
-
-    @Column(index = 18, header = "Condition-Watermill", columnWidth = 40)
-    private String conditionWatermill;
-
-    @Column(index = 19, header = "Condition-Aperak Watermill", columnWidth = 40)
-    private String conditionAperakWatermill;
-
-    @Column(index = 20, header = "Email", columnWidth = 40)
+    @Column(index = 17, header = "Email", columnWidth = 40)
     private String email;
 
-    @Column(index = 21, header = "Error Email", columnWidth = 40)
+    @Column(index = 18, header = "Error Email", columnWidth = 40)
     private String errorEmail;
 
-    @Column(index = 22, header = "EDI(IPFID)", columnWidth = 40)
+    @Column(index = 19, header = "EDI(IPFID)", columnWidth = 40)
     private String edi;
 
-    @Column(index = 23, header = "Aperak(IPFID)", columnWidth = 40)
+    @Column(index = 20, header = "Aperak(IPFID)", columnWidth = 40)
     private String aperakEdi;
+
+    @Column(index = 21, header = "Webhook", columnWidth = 40)
+    private String webhook;
+
+    @Column(index = 22, header = "Watermill", columnWidth = 40)
+    private String watermill;
+
+    @Column(index = 23, header = "Aperak Watermill", columnWidth = 40)
+    private String aperakWatermill;
 
     @Column(index = 24, header = "Customization", columnWidth = 40)
     private String customization;
@@ -115,13 +115,13 @@ public class SubscriptionInternalSystemsDetail {
                 .conditionTransactionPartyWO4F(SubscriptionHelper.getCondition(subscription, TargetType.TRANSACTION_PARTY_WO_4F))
                 .conditionCarrier(SubscriptionHelper.getCondition(subscription, TargetType.CARRIER))
                 .conditionCompanyLocation(SubscriptionHelper.getCondition(subscription, TargetType.COMPANY_LOCATION))
-                .conditionWebhook(SubscriptionHelper.getWebhook(subscription))
-                .conditionWatermill(SubscriptionHelper.getWatermill(subscription))
-                .conditionAperakWatermill(SubscriptionHelper.getAperakWatermill(subscription))
                 .email(SubscriptionHelper.joiningWithComma(subscription.getEmails()))
                 .errorEmail(SubscriptionHelper.joiningWithComma(subscription.getErrorEmail()))
                 .edi(SubscriptionHelper.joiningWithComma(subscription.getEdiIdDescription()))
                 .aperakEdi(SubscriptionHelper.joiningWithComma(subscription.getAperakEdiIdDescription()))
+                .webhook(SubscriptionHelper.getWebhook(subscription))
+                .watermill(SubscriptionHelper.getWatermill(subscription))
+                .aperakWatermill(SubscriptionHelper.getAperakWatermill(subscription))
                 .customization(SubscriptionHelper.getCustomization(subscription))
                 .preferences(SubscriptionHelper.getPreferences(subscription));
     }
