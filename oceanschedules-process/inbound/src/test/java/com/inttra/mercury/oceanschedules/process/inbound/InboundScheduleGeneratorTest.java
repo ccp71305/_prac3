@@ -170,7 +170,60 @@ public class InboundScheduleGeneratorTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         Assert.assertEquals("Expected Schedule Object to be returned", 1, canonicalScheduleList.size());
     }
+    @Test
+    public void dateWithinRangeTest() throws Exception {
+        System.out.println("Test date within Range(within 3 years from current date)");
+        String responseString = "{\n" +
+                "\"schedules\": [{\n" +
+                "\"interchangeTimestamp\": \"1801040255\",\n" +
+                "\"actionType\": \"18\",\n" +
+                "\"documentDate\": {\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"137\",\n" +
+                "\"dateValue\": \"203501040255\"\n" +
+                "},\n" +
+                "\"scacCode\": \"CMDU\",\n" +
+                "\"conveyanceReferenceNumber\": \"NGBLST129AJS\",\n" +
+                "\"vesselOwner\": \"CMDU\",\n" +
+                "\"lloydsNumber\": \"9235103\",\n" +
+                "\"vesselName\": \"ANL WAHROONGA\",\n" +
+                "\"voyageNumbers\": [{\n" +
+                "\"voyageType\": \"VON\",\n" +
+                "\"voyageValue\": \"129AJS\"\n" +
+                "}],\n" +
+                "\"serviceName\": [\"A3CANL\"],\n" +
+                "\"ports\": [{\n" +
+                "\"portType\": \"9\",\n" +
+                "\"unLocCode\": \"CNNGB\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"133\",\n" +
+                "\"dateValue\": \"99990106200000\"\n" +
+                "}]\n" +
+                "},\n" +
+                "{\"portType\": \"11\",\n" +
+                "\"unLocCode\": \"AULST\",\n" +
+                "\"locResponsibleAgencyCode\": \"6\",\n" +
+                "\"name\": \"LAUNCESTON\",\n" +
+                "\"dates\": [{\n" +
+                "\"dateFormatId\": \"203\",\n" +
+                "\"dateType\": \"132\",\n" +
+                "\"dateValue\": \"20500207000000\"\n" +
+                "}]\n" +
+                "}],\n" +
+                "\"nadCodeQualifier\": \"CA\",\n" +
+                "\"nadIdentificationCode\": \"160\",\n" +
+                "\"nadResponsibleAgencyCode\": \"87\",\n" +
+                "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
+                "}]\n" +
+                "}";
 
+        List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
+        canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
+        Assert.assertEquals("Expected Schedule Object to be returned", "The ESTIMATED_DEPARTURE_DATE 9999-01-06 is beyond the threshold date 2027-02-21", canonicalScheduleList.get(0).getPorts().get(0).getErrors().get(1));
+    }
     @Test
     public void testgetCanonicalSchedulesInterchangeDateFailure() throws IOException {
         System.out.println("testgetCanonicalSchedulesInterchangeDateFailure");
