@@ -78,6 +78,7 @@ public abstract class InboundToCanonicalMapper {
     protected static final String LOCATION_DATETIME_INVALID_LENGTH = "Location date/time %s has invalid length %d, for %s-%s";
     protected static final String LOCATION_DATETIME_INVALID_FORMAT = "Could not transform location date/time value %s using format %s, for %s-%s";
     protected static final String INVALID_PORT_DATE_TYPE = "Invalid date type %s was received for port %s-%s";
+    protected static final String DATE_OUTOF_BOUNDS = "The %s %s is beyond the threshold date %s";
 
     protected static final String ORIGIN_PORT_MISSING = "Origin Port missing";
     protected static final String DESTINATION_PORT_MISSING = "Destination Port missing";
@@ -279,24 +280,36 @@ public abstract class InboundToCanonicalMapper {
 
     protected void mapPortDate(CanonicalPort canonicalPort, String inboundDateType, String inboundDateValue, Map<String, String> canonicalDateTypes) {
         LocalDateTime dateValue = stringToLocationTimestamp(inboundDateValue, canonicalPort);
-        if (CanonicalDateType.ESTIMATED_ARRIVAL_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
-            if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
+        if (dateWithinRange(inboundDateType,canonicalDateTypes, dateValue, canonicalPort)) {
+            if (CanonicalDateType.ESTIMATED_ARRIVAL_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
+                if (canonicalPort.getActualArrivalIndicator() == null || !canonicalPort.getActualArrivalIndicator()) {
+                    canonicalPort.setArrivalDate(dateValue);
+                    canonicalPort.setActualArrivalIndicator(false);
+                }
+            } else if (CanonicalDateType.ACTUAL_ARRIVAL_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
                 canonicalPort.setArrivalDate(dateValue);
-                canonicalPort.setActualArrivalIndicator(false);
-            }
-        } else if (CanonicalDateType.ACTUAL_ARRIVAL_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
-            canonicalPort.setArrivalDate(dateValue);
-            canonicalPort.setActualArrivalIndicator(true);
-        } else if (CanonicalDateType.ESTIMATED_DEPARTURE_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
-            if (canonicalPort.getActualDepartureIndicator() == null || !canonicalPort.getActualDepartureIndicator()) {
+                canonicalPort.setActualArrivalIndicator(true);
+            } else if (CanonicalDateType.ESTIMATED_DEPARTURE_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
+                if (canonicalPort.getActualDepartureIndicator() == null || !canonicalPort.getActualDepartureIndicator()) {
+                    canonicalPort.setDepartureDate(dateValue);
+                    canonicalPort.setActualDepartureIndicator(false);
+                }
+            } else if (CanonicalDateType.ACTUAL_DEPARTURE_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
                 canonicalPort.setDepartureDate(dateValue);
-                canonicalPort.setActualDepartureIndicator(false);
+                canonicalPort.setActualDepartureIndicator(true);
+            } else {
+                log.warn(String.format(INVALID_PORT_DATE_TYPE, inboundDateType, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
             }
-        } else if (CanonicalDateType.ACTUAL_DEPARTURE_DATE.name().equalsIgnoreCase(canonicalDateTypes.getOrDefault(inboundDateType, null))) {
-            canonicalPort.setDepartureDate(dateValue);
-            canonicalPort.setActualDepartureIndicator(true);
+        }
+    }
+
+    private boolean dateWithinRange(String inboundDateType,Map<String, String> canonicalDateTypes, LocalDateTime dateValue, CanonicalPort canonicalPort) {
+        LocalDateTime thresholdDate = LocalDateTime.now().plusYears(3);
+        if (dateValue == null || dateValue.isBefore(thresholdDate)) {
+            return true;
         } else {
-            log.warn(String.format(INVALID_PORT_DATE_TYPE, inboundDateType, canonicalPort.getUnLocCode(), canonicalPort.getPortType()));
+            canonicalPort.addError(String.format(DATE_OUTOF_BOUNDS, canonicalDateTypes.getOrDefault(inboundDateType, null), dateValue.toLocalDate(), thresholdDate.toLocalDate()));
+            return false;
         }
     }
 
