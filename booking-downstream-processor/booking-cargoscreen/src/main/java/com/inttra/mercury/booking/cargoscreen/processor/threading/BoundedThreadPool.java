@@ -1,8 +1,8 @@
 package com.inttra.mercury.booking.cargoscreen.processor.threading;
 
+import com.google.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadPoolExecutor;
