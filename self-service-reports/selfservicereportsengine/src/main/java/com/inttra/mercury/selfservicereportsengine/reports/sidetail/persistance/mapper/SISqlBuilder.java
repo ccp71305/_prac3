@@ -87,41 +87,43 @@ public class SISqlBuilder{
                 }
 
 //                carrier ids
-                requestParameters.getRequestParameterList().forEach(n -> {
-                    if (requestParameters.getReportShortName().toString().equals("SI_MGMT_WITH_CONTAINER")) {
+
+                boolean isRequesterRole =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
+
+                if (requestParameters.getReportShortName().toString().equals("SI_MGMT_WITH_CONTAINER")) {
 //                        CUSTOMER
-                        //carrier IDs
-                        List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
+                    //carrier IDs
+                    List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
+                    if (carrierIdList != null && !carrierIdList.isEmpty()) {
+                        WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
+                    }
+                    //add requestorID
+                    List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+                    if (requestorIdList != null && !requestorIdList.isEmpty()) {
+                        WHERE(SqlUtils.buildClause("vesmd.requester_id", requestorIdList));
+                        log.info("Requestparameters requester Id " + requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
+
+                    }
+                }
+                else
+                {
+                    //CARRIER
+                    //requester as carrier IDs
+                    if (isRequesterRole) {
+                        List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                         if (carrierIdList != null && !carrierIdList.isEmpty()) {
                             WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
                         }
-                        //add requestorID
-                        List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
-                        if (requestorIdList != null && !requestorIdList.isEmpty()) {
-                            WHERE(SqlUtils.buildClause("vesmd.requester_id", requestorIdList));
-                            log.info("Requestparameters requester Id " + requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
-
-                        }
-                    }
-                    else
+                    } else
+                    //requester as requester IDs
                     {
-                        //CARRIER
-                        //requester as carrier IDs
-                        if (n.getName().toString().equals("P_REQUESTOR_ACTIVITIES") && n.getValue().toString().equals("CARRIER")) {
-                            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
-                            if (carrierIdList != null && !carrierIdList.isEmpty()) {
-                                WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
-                            }
-                        } else
-                        //requester as requester IDs
-                        {
-                            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
-                            if (carrierIdList != null && !carrierIdList.isEmpty()) {
-                                WHERE(SqlUtils.buildClause("vesmd.requester_id", carrierIdList));
-                            }
+                        List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+                        if (carrierIdList != null && !carrierIdList.isEmpty()) {
+                            WHERE(SqlUtils.buildClause("vesmd.requester_id", carrierIdList));
                         }
                     }
-                });
+                }
+
 
 //              Vovage and vessel
                 requestParameters.getRequestParameterList().forEach(n -> {
