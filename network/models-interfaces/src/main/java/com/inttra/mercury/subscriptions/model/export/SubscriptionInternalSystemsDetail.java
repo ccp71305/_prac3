@@ -80,10 +80,19 @@ public class SubscriptionInternalSystemsDetail {
     @Column(index = 20, header = "Aperak(IPFID)", columnWidth = 40)
     private String aperakEdi;
 
-    @Column(index = 21, header = "Customization", columnWidth = 40)
+    @Column(index = 21, header = "Webhook", columnWidth = 40)
+    private String webhook;
+
+    @Column(index = 22, header = "Watermill", columnWidth = 40)
+    private String watermill;
+
+    @Column(index = 23, header = "Aperak Watermill", columnWidth = 40)
+    private String aperakWatermill;
+
+    @Column(index = 24, header = "Customization", columnWidth = 40)
     private String customization;
 
-    @Column(index = 22, header = "Preferences", columnWidth = 40)
+    @Column(index = 25, header = "Preferences", columnWidth = 40)
     private String preferences;
 
     @JsonIgnore
@@ -110,6 +119,9 @@ public class SubscriptionInternalSystemsDetail {
                 .errorEmail(SubscriptionHelper.joiningWithComma(subscription.getErrorEmail()))
                 .edi(SubscriptionHelper.joiningWithComma(subscription.getEdiIdDescription()))
                 .aperakEdi(SubscriptionHelper.joiningWithComma(subscription.getAperakEdiIdDescription()))
+                .webhook(SubscriptionHelper.getWebhook(subscription))
+                .watermill(SubscriptionHelper.getWatermill(subscription))
+                .aperakWatermill(SubscriptionHelper.getAperakWatermill(subscription))
                 .customization(SubscriptionHelper.getCustomization(subscription))
                 .preferences(SubscriptionHelper.getPreferences(subscription));
     }

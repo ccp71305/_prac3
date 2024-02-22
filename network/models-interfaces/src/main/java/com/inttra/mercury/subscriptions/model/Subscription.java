@@ -218,6 +218,14 @@ public class Subscription implements DynamoHashKey<String> {
 
     @DynamoDBIgnore
     @JsonIgnore
+    public List<Action> getWebhookActions(){
+        return  actions.stream()
+                .filter(action -> action.getActionType().equals(ActionType.WEBHOOK))
+                .collect(Collectors.toList());
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
     public List<Action> getEDIIDActions(){
         return  actions.stream()
                 .filter(action -> action.getActionType().equals(ActionType.EDI))
