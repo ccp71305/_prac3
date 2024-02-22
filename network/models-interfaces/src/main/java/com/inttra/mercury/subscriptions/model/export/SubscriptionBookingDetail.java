@@ -108,17 +108,17 @@ public class SubscriptionBookingDetail {
     @Column(index = 29, header = "EDI(IPFID)", columnWidth = 40)
     private String edi;
 
-    @Column(index = 30, header = "Webhook", columnWidth = 40)
+    @Column(index = 30, header = "Aperak(IPFID)", columnWidth = 40)
+    private String aperakEdi;
+
+    @Column(index = 31, header = "Webhook", columnWidth = 40)
     private String webhook;
 
-    @Column(index = 31, header = "Watermill", columnWidth = 40)
+    @Column(index = 32, header = "Watermill", columnWidth = 40)
     private String watermill;
 
-    @Column(index = 32, header = "Aperak Watermill", columnWidth = 40)
+    @Column(index = 33, header = "Aperak Watermill", columnWidth = 40)
     private String aperakWatermill;
-
-    @Column(index = 33, header = "Aperak(IPFID)", columnWidth = 40)
-    private String aperakEdi;
 
     @Column(index = 34, header = "Customization", columnWidth = 40)
     private String customization;
