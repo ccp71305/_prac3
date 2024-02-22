@@ -95,6 +95,6 @@ import lombok.NoArgsConstructor;
         @Column(index = 37,header = "Place of Carrier Delivery (PLOD)",columnWidth = 34)
         private String placeOfCarrierDeliveryPLOD;
         @Column(index = 38,header = "Total Container Count",columnWidth = 26)
-        private String latestEventLocation;
+        private String totalContainerCount;
 
 }
