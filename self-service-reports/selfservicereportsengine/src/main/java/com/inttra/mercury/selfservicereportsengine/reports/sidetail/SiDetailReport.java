@@ -77,14 +77,15 @@ public class SiDetailReport extends Report {
             List<String> filteredSiIdList = siDetailDao.getSiFilteredIdList(requestParameters);
             for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )){
                 siDetailList.addAll(siDetailDao.getSiDetails(batchedFilterIdList));
+                siSummaryList.addAll(siDetailDao.getSiSummary(batchedFilterIdList));
             }
+
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
                 emailTypeFromParametesList.add(EMAIL_TYPE_CUSTOMER);
             } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
                 emailTypeFromParametesList.add(EMAIL_TYPE_CARRIERS);
             }
             log.info("email type is = " + emailTypeFromParametesList.get(0));
-            siSummaryList = siDetailList.stream().map(this:: mapDetailToSummary).collect(Collectors.toList());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -92,13 +93,18 @@ public class SiDetailReport extends Report {
 
     @Override
     protected void postExecute() {
-        byte[] resultData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()));
-        ReportFile reportFile = ReportFile.builder()
-                .data(resultData)
-                .name(REPORT_FILE_NAME)
-                .fileExtension(EXT_XLSX)
-                .build();
-        this.getReportOutput().addReportFile(reportFile);
+        try {
+            log.info(String.format("RequestId: %s ", this.getRequestId()));
+            byte[] resultData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()));
+            ReportFile reportFile = ReportFile.builder()
+                    .data(resultData)
+                    .name(REPORT_FILE_NAME)
+                    .fileExtension(EXT_XLSX)
+                    .build();
+            this.getReportOutput().addReportFile(reportFile);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
     }
 
     private ResultSheet getSummarySheet(){
@@ -126,48 +132,6 @@ public class SiDetailReport extends Report {
         }
     }
 
-private SISummary mapDetailToSummary(SIDetail siDetail) {
-    return SISummary.builder()
-            .siId(siDetail.getSiId())
-            .firstRevesionDate(siDetail.getFirstRevesionDate())
-            .revisionDate(siDetail.getRevisionDate())
-            .documentStatus(siDetail.getDocumentStatus())
-            .ackStatus(siDetail.getAckStatus())
-            .ackDate(siDetail.getAckDate())
-            .shipmentId(siDetail.getShipmentId())
-            .carrierBookingNumber(siDetail.getCarrierBookingNumber())
-            .billOfLadingNumber(siDetail.getBillOfLadingNumber())
-            .carrierName(siDetail.getCarrierName())
-            .carrierId(siDetail.getCarrierId())
-            .requester(siDetail.getRequester())
-            .requesterId(siDetail.getRequesterId())
-            .shipper(siDetail.getShipper())
-            .shipperId(siDetail.getShipperId())
-            .forwarder(siDetail.getForwarder())
-            .forwarderId(siDetail.getForwarderId())
-            .consignee(siDetail.getConsignee())
-            .consigneeId(siDetail.getConsigneeId())
-            .notifyParty(siDetail.getNotifyParty())
-            .notifyPartyId(siDetail.getNotifyPartyId())
-            .additionalNotifyParty(siDetail.getAdditionalNotifyParty())
-            .additionalNotifyPartyId(siDetail.getAdditionalNotifyPartyId())
-            .additionalNotifyParty2(siDetail.getAdditionalNotifyParty2())
-            .additionalNotifyParty2Id(siDetail.getAdditionalNotifyParty2Id())
-            .contractParty(siDetail.getContractParty())
-            .contractPartyId(siDetail.getContractPartyId())
-            .freightPayer(siDetail.getFreightPayer())
-            .freightPayerId(siDetail.getFreightPayerId())
-            .moveType(siDetail.getMoveType())
-            .shipmentType(siDetail.getShipmentType())
-            .mainVessel(siDetail.getMainVessel())
-            .mainVoyage(siDetail.getMainVoyage())
-            .mainIMO(siDetail.getMainIMO())
-            .PlaceOfCarrierReceiptPLOR(siDetail.getPlaceOfCarrierReceiptPLOR())
-            .mainPortOfLoad(siDetail.getMainPortOfLoad())
-            .mainPortOfDischarge(siDetail.getMainPortOfDischarge())
-            .placeOfCarrierDeliveryPLOD(siDetail.getPlaceOfCarrierDeliveryPLOD())
-            .build();
-}
 
 
     @Override

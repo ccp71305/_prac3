@@ -9,16 +9,17 @@ import com.inttra.mercury.util.ResourceHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
-
 import java.util.List;
 import java.util.stream.Collectors;
-
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.*;
 
 @Slf4j
-public class SISqlBuilder {
+public class SISqlBuilder{
     private static final String SI_DETAIL_SQL = "templates/sql/si_detail/getsidetail.sql";
+    private static final String SI_SUMMARY_SQL = "templates/sql/si_detail/getsisummary.sql";
 
+
+//    BUILD DETAILS
     public String buildQueryToGetSiDetails(@Param("originalSiIdList") List<String> idList) {
         try {
             if (idList == null || idList.isEmpty()) {
@@ -36,6 +37,25 @@ public class SISqlBuilder {
         }
     }
 
+//BUILD SUMMARY
+
+    public String buildQueryToGetSiSummary(@Param("originalSiIdList") List<String> idList) {
+        try {
+            if (idList == null || idList.isEmpty()) {
+                throw new IllegalArgumentException("IDList to the query cannot be empty.");
+            }
+            String siDetailSql = ResourceHelper.getResourceAsString(SI_SUMMARY_SQL);
+            String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
+            if(!siDetailSql.isEmpty() && siDetailSql != null)
+                return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
+            else
+                throw new IllegalArgumentException("Parameters are empty");
+
+        } catch (Exception ex) {
+            throw new RuntimeException("Error while building GetSiDetails Sql : " + SI_SUMMARY_SQL, ex);
+        }
+    }
+//    BUILD FILTERED QUERY
     public String buildFiltredSqlQuery(RequestParameters requestParameters) {
         if (requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
             throw new IllegalArgumentException("Request Parameters cannot be empty.");
