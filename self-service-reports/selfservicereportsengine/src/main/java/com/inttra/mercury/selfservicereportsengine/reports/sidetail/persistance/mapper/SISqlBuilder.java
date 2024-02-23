@@ -127,18 +127,20 @@ public class SISqlBuilder{
 
 
 //              Vovage and vessel
-                requestParameters.getRequestParameterList().forEach(n -> {
-                    if (n.getName().toString().equals("P_VESSEL") && !n.getValue().toString().equals("<ANY>")) {
+
+                boolean isVesselNameNotEmpty = requestParameters.getRequestParameterList().stream().anymatch(param -> param.getName().toString().equals("P_VESSEL") && !param.getValue().toString().equals("<ANY>"));
+                boolean isVoyageNameNotEmpty = requestParameters.getRequestParameterList().stream().anymatch(param -> param.getName().toString().equals("P_VOYAGE") && !param.getValue().toString().equals("<ANY>"));
+                if (isVesselNameNotEmpty) {
                         List<String> vessesl = new ArrayList<String>();
-                        vessesl.add(n.getValue().toString());
+                        vessesl.add(requestParameters.getRequestParameterList().stream().filter(requestParameter -> requestParameter.getValue()).collect(Collectors.toList()));
                         WHERE(SqlUtils.buildClause("vesmd.main_vessel_name", vessesl));
                     }
-                    if (n.getName().toString().equals("P_VOYAGE") && !n.getValue().toString().equals("<ANY>")) {
+                    if (isVoyageNameNotEmpty) {
                         List<String> vovage = new ArrayList<String>();
-                        vovage.add(n.getValue().toString());
+                        vovage.add(requestParameters.getRequestParameterList().stream().filter(requestParameter -> requestParameter.getValue()).collect(Collectors.toList()));
                         WHERE(SqlUtils.buildClause("vesmd.main_conveyance_number", vovage));
                     }
-                });
+
             }};
 
         log.info(sql.toString());
