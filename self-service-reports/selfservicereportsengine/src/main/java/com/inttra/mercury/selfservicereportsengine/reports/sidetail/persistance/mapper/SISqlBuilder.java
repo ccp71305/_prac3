@@ -88,7 +88,6 @@ public class SISqlBuilder{
 
 //                carrier ids
 
-                boolean isRequesterRole =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
 
                 if (requestParameters.getReportShortName().toString().equals("SI_MGMT_WITH_CONTAINER")) {
 //                        CUSTOMER
@@ -107,9 +106,11 @@ public class SISqlBuilder{
                 }
                 else
                 {
+                    boolean isReportRequestedByCarrier =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
+
                     //CARRIER
                     //requester as carrier IDs
-                    if (isRequesterRole) {
+                    if (isReportRequestedByCarrier) {
                         List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                         if (carrierIdList != null && !carrierIdList.isEmpty()) {
                             WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
@@ -135,7 +136,7 @@ public class SISqlBuilder{
                     if (n.getName().toString().equals("P_VOYAGE") && !n.getValue().toString().equals("<ANY>")) {
                         List<String> vovage = new ArrayList<String>();
                         vovage.add(n.getValue().toString());
-                        WHERE(SqlUtils.buildClause("vesmd.main_vessel_name", vovage));
+                        WHERE(SqlUtils.buildClause("vesmd.main_conveyance_number", vovage));
                     }
                 });
             }};
