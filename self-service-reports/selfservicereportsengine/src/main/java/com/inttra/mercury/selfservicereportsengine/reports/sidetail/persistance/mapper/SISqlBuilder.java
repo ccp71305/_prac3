@@ -3,9 +3,11 @@ package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRangeName;
+import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import com.inttra.mercury.util.ResourceHelper;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.jdbc.SQL;
@@ -22,39 +24,31 @@ public class SISqlBuilder{
 
     //    BUILD DETAILS
     public String buildQueryToGetSiDetails(@Param("originalSiIdList") List<String> idList) {
+        return getString(idList, SI_DETAIL_SQL);
+    }
+
+    @NotNull
+    private String getString(@Param("originalSiIdList") List<String> idList, String siDetailSql2) {
         try {
             if (idList == null || idList.isEmpty()) {
                 throw new IllegalArgumentException("IDList to the query cannot be empty.");
             }
-            String siDetailSql = ResourceHelper.getResourceAsString(SI_DETAIL_SQL);
+            String siDetailSql = ResourceHelper.getResourceAsString(siDetailSql2);
             String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
-            if(!siDetailSql.isEmpty() && siDetailSql != null)
+            if(!siDetailSql.isEmpty())
                 return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
             else
                 throw new IllegalArgumentException("Parameters are empty");
 
         } catch (Exception ex) {
-            throw new RuntimeException("Error while building GetSiDetails Sql : " + SI_DETAIL_SQL, ex);
+            throw new RuntimeException("Error while building GetSiDetails Sql : " + siDetailSql2, ex);
         }
     }
 
 //BUILD SUMMARY
 
     public String buildQueryToGetSiSummary(@Param("originalSiIdList") List<String> idList) {
-        try {
-            if (idList == null || idList.isEmpty()) {
-                throw new IllegalArgumentException("IDList to the query cannot be empty.");
-            }
-            String siDetailSql = ResourceHelper.getResourceAsString(SI_SUMMARY_SQL);
-            String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
-            if(!siDetailSql.isEmpty() && siDetailSql != null)
-                return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
-            else
-                throw new IllegalArgumentException("Parameters are empty");
-
-        } catch (Exception ex) {
-            throw new RuntimeException("Error while building GetSiDetails Sql : " + SI_SUMMARY_SQL, ex);
-        }
+        return getString(idList, SI_SUMMARY_SQL);
     }
     //    BUILD FILTERED QUERY
     public String buildFiltredSqlQuery(RequestParameters requestParameters) {
@@ -82,15 +76,14 @@ public class SISqlBuilder{
 
                 } else {
 
-                    throw new IllegalArgumentException(String.format("%s datetype is not supported"));
+                    throw new IllegalArgumentException("%s datetype is not supported");
 
                 }
 
 //                carrier ids
 
-                boolean isRequesterRole =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
 
-                if (requestParameters.getReportShortName().toString().equals("SI_MGMT_WITH_CONTAINER")) {
+                if (requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")) {
 //                        CUSTOMER
                     //carrier IDs
                     List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
@@ -107,17 +100,18 @@ public class SISqlBuilder{
                 }
                 else
                 {
+                    boolean isReportRequestedByCarrier =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
+
                     //CARRIER
                     //requester as carrier IDs
-                    if (isRequesterRole) {
-                        List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+                    List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+                    if (isReportRequestedByCarrier) {
                         if (carrierIdList != null && !carrierIdList.isEmpty()) {
                             WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
                         }
                     } else
                     //requester as requester IDs
                     {
-                        List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                         if (carrierIdList != null && !carrierIdList.isEmpty()) {
                             WHERE(SqlUtils.buildClause("vesmd.requester_id", carrierIdList));
                         }
@@ -126,18 +120,20 @@ public class SISqlBuilder{
 
 
 //              Vovage and vessel
-                requestParameters.getRequestParameterList().forEach(n -> {
-                    if (n.getName().toString().equals("P_VESSEL") && !n.getValue().toString().equals("<ANY>")) {
-                        List<String> vessesl = new ArrayList<String>();
-                        vessesl.add(n.getValue().toString());
+
+                boolean isVesselNameNotEmpty = requestParameters.getRequestParameterList().stream().anyMatch(param -> "P_VESSEL".equals(param.getName()) && !"<ANY>".equals(param.getValue()));
+                boolean isVoyageNameNotEmpty = requestParameters.getRequestParameterList().stream().anyMatch(param -> "P_VOYAGE".equals(param.getName()) && !"<ANY>".equals(param.getValue()));
+                if (isVesselNameNotEmpty) {
+                        List<String> vessesl = new ArrayList<>();
+                        vessesl.add(requestParameters.getRequestParameterList().stream().filter(parameter -> "P_VESSEL".equals(parameter.getName()) && !"<ANY>".equals(parameter.getValue())).map(RequestParameter::getValue).findFirst().orElse(""));
                         WHERE(SqlUtils.buildClause("vesmd.main_vessel_name", vessesl));
                     }
-                    if (n.getName().toString().equals("P_VOYAGE") && !n.getValue().toString().equals("<ANY>")) {
-                        List<String> vovage = new ArrayList<String>();
-                        vovage.add(n.getValue().toString());
-                        WHERE(SqlUtils.buildClause("vesmd.main_vessel_name", vovage));
+                    if (isVoyageNameNotEmpty) {
+                        List<String> vovage = new ArrayList<>();
+                        vovage.add(requestParameters.getRequestParameterList().stream().filter(parameter -> "P_VOYAGE".equals(parameter.getName()) && !"<ANY>".equals(parameter.getValue())).map(RequestParameter::getValue).findFirst().orElse(""));
+                        WHERE(SqlUtils.buildClause("vesmd.main_conveyance_number", vovage));
                     }
-                });
+
             }};
 
         log.info(sql.toString());
