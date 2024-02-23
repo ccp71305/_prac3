@@ -23,6 +23,9 @@
         <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <junit4.version>4.13.2</junit4.version>
+        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.release>17</maven.compiler.release>
+        <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
     </properties>
     <dependencies>
         <dependency>
@@ -69,10 +72,9 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
+                <version>${maven.compiler.version}</version>
                 <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
             <plugin>
@@ -93,7 +95,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.2.1</version>
+                <version>${maven-shade-plugin.version}</version>
                 <configuration>
                     <createDependencyReducedPom>true</createDependencyReducedPom>
                     <filters>
