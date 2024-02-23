@@ -88,7 +88,6 @@ public class SISqlBuilder{
 
 //                carrier ids
 
-                boolean isRequesterRole =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
 
                 if (requestParameters.getReportShortName().toString().equals("SI_MGMT_WITH_CONTAINER")) {
 //                        CUSTOMER
@@ -107,9 +106,11 @@ public class SISqlBuilder{
                 }
                 else
                 {
+                    boolean isReportRequestedByCarrier =  requestParameters.getRequestParameterList().stream().anyMatch( requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
+
                     //CARRIER
                     //requester as carrier IDs
-                    if (isRequesterRole) {
+                    if (isReportRequestedByCarrier) {
                         List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                         if (carrierIdList != null && !carrierIdList.isEmpty()) {
                             WHERE(SqlUtils.buildClause("vesmd.carrier_id", carrierIdList));
@@ -126,18 +127,20 @@ public class SISqlBuilder{
 
 
 //              Vovage and vessel
-                requestParameters.getRequestParameterList().forEach(n -> {
-                    if (n.getName().toString().equals("P_VESSEL") && !n.getValue().toString().equals("<ANY>")) {
+
+                boolean isVesselNameNotEmpty = requestParameters.getRequestParameterList().stream().anymatch(param -> param.getName().toString().equals("P_VESSEL") && !param.getValue().toString().equals("<ANY>"));
+                boolean isVoyageNameNotEmpty = requestParameters.getRequestParameterList().stream().anymatch(param -> param.getName().toString().equals("P_VOYAGE") && !param.getValue().toString().equals("<ANY>"));
+                if (isVesselNameNotEmpty) {
                         List<String> vessesl = new ArrayList<String>();
-                        vessesl.add(n.getValue().toString());
+                        vessesl.add(requestParameters.getRequestParameterList().stream().filter(requestParameter -> requestParameter.getValue()).collect(Collectors.toList()));
                         WHERE(SqlUtils.buildClause("vesmd.main_vessel_name", vessesl));
                     }
-                    if (n.getName().toString().equals("P_VOYAGE") && !n.getValue().toString().equals("<ANY>")) {
+                    if (isVoyageNameNotEmpty) {
                         List<String> vovage = new ArrayList<String>();
-                        vovage.add(n.getValue().toString());
-                        WHERE(SqlUtils.buildClause("vesmd.main_vessel_name", vovage));
+                        vovage.add(requestParameters.getRequestParameterList().stream().filter(requestParameter -> requestParameter.getValue()).collect(Collectors.toList()));
+                        WHERE(SqlUtils.buildClause("vesmd.main_conveyance_number", vovage));
                     }
-                });
+
             }};
 
         log.info(sql.toString());
