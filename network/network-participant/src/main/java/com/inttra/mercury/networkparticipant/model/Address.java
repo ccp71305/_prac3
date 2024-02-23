@@ -76,7 +76,7 @@ public class Address {
 
     @Override
     public String toString() {
-        return Arrays.asList(type.name(), street1, street2, street3, postalCode, city, subdivision, country)
+        return Arrays.asList(street1, street2, street3, postalCode, city, subdivision, country)
                 .stream()
                 .filter(x -> !Strings.isNullOrEmpty(x))
                 .collect(Collectors.joining(", "));

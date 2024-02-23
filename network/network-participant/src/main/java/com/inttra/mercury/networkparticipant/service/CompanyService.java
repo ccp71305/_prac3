@@ -29,6 +29,7 @@ import org.mybatis.guice.transactional.Transactional;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -205,6 +206,7 @@ public class CompanyService {
      * @return updated networkParticipantId
      * @throws IllegalAccessException
      */
+    @Transactional
     public NetworkParticipant updateCompanyNameAndAddress(InttraPrincipal inttraPrincipal,
                                                           NetworkParticipant networkParticipantToUpdate,
                                                           boolean ofacOverride) throws IllegalAccessException {
@@ -254,9 +256,9 @@ public class CompanyService {
         return updatedNetworkParticipant;
     }
 
-    public void notifyCompanyNameAndAddressChange(InttraPrincipal loggedInUser, int networkParticipantId) {
+    public Map<String, Boolean> notifyCompanyNameAndAddressChange(InttraPrincipal loggedInUser, int networkParticipantId) {
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-        notificationService.notifyNetworkParticipantNameAndAddressUpdates(loggedInUser, networkParticipant);
+        return notificationService.notifyNetworkParticipantNameAndAddressUpdates(loggedInUser, networkParticipant);
     }
 
     @Transactional
@@ -298,7 +300,8 @@ public class CompanyService {
         NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
         if (np == null) {
             throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
-        } else if (isCarrierCompany(np)) {
+        } else if (isCarrierCompany(np) && !networkParticipant.hasSameName(np)) {
+            // Name updates are not supported for Carriers.
             throw new WebApplicationException(COMPANY_IS_CARRIER_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);

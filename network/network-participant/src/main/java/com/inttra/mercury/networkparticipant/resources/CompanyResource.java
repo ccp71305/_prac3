@@ -31,6 +31,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 
+import java.util.Map;
+
 import static com.inttra.mercury.user.utils.Constants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 
@@ -77,10 +79,10 @@ public class CompanyResource {
     @POST
     @Path("/notify/nameandaddress")
     @Timed
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
-    public void notifyNameAndAddressChange(@Context SecurityContext securityContext, @Positive(message = "NetworkParticipantId has to be greater than 0") @QueryParam("networkParticipantId") int networkParticipantId) throws IllegalAccessException {
+    @RolesAllowed({NETWORK_ADMIN_ROLE})
+    public Map<String, Boolean> notifyNameAndAddressChange(@Context SecurityContext securityContext, @Positive(message = "NetworkParticipantId has to be greater than 0") @QueryParam("networkParticipantId") int networkParticipantId) throws IllegalAccessException {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.notifyCompanyNameAndAddressChange(inttraPrincipal, networkParticipantId);
+        return companyService.notifyCompanyNameAndAddressChange(inttraPrincipal, networkParticipantId);
     }
 
     @POST
