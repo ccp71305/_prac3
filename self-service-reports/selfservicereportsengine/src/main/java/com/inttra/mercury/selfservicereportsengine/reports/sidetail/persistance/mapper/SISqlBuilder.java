@@ -24,11 +24,11 @@ public class SISqlBuilder{
 
     //    BUILD DETAILS
     public String buildQueryToGetSiDetails(@Param("originalSiIdList") List<String> idList) {
-        return getString(idList, SI_DETAIL_SQL);
+        return getSIDetails(idList, SI_DETAIL_SQL);
     }
 
     @NotNull
-    private String getString(@Param("originalSiIdList") List<String> idList, String siDetailSql2) {
+    private String getSIDetails(@Param("originalSiIdList") List<String> idList, String siDetailSql2) {
         try {
             if (idList == null || idList.isEmpty()) {
                 throw new IllegalArgumentException("IDList to the query cannot be empty.");
@@ -48,7 +48,7 @@ public class SISqlBuilder{
 //BUILD SUMMARY
 
     public String buildQueryToGetSiSummary(@Param("originalSiIdList") List<String> idList) {
-        return getString(idList, SI_SUMMARY_SQL);
+        return getSIDetails(idList, SI_SUMMARY_SQL);
     }
     //    BUILD FILTERED QUERY
     public String buildFiltredSqlQuery(RequestParameters requestParameters) {
