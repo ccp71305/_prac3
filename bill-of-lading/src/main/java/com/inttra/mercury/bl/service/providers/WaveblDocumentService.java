@@ -176,8 +176,8 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
             // enriched booking info
             SearchResult searchResult = searcher.findBooking(eblDocument.getEblNumber(), eblDocument.getCarrierScac());
+            log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
             if (searchResult.getTotal() != null &&  searchResult.getTotal() > 0) {
-                log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
                 IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
                 eblDocument.setShipperReferenceNumbers(indexedBooking.getShipperReferenceNumbers());
                 eblDocument.setForwarderReferenceNumbers(indexedBooking.getForwarderReferenceNumbers());
