@@ -4,7 +4,7 @@ import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractP
 import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 import java.util.UUID;
 
 public class HapagLloydToInttraPartyResponseMapper {

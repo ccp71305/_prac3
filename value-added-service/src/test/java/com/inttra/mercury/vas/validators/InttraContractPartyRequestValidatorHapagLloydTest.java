@@ -3,7 +3,7 @@ package com.inttra.mercury.vas.validators;
 import org.junit.Assert;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 public class InttraContractPartyRequestValidatorHapagLloydTest {
 

@@ -4,7 +4,7 @@ import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationCommandConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbGsiConfig;
 import com.inttra.mercury.vas.model.dynamodb.DynamoDBValueAddedService;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 

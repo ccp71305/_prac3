@@ -3,6 +3,7 @@ package com.inttra.mercury.subscriptions.model;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -48,6 +49,7 @@ public class Action {
     private Boolean secure;
 
 
+    @DynamoDBIgnore
     @JsonIgnore
     public List<String> getHeaders() {
         if (null != actionParameters ) {
@@ -60,6 +62,7 @@ public class Action {
         return Collections.emptyList();
     }
 
+    @DynamoDBIgnore
     @JsonIgnore
     public List<String> getParameters() {
         if (null != actionParameters ) {

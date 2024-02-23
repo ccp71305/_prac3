@@ -12,7 +12,7 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.message.internal.MessageBodyProviderNotFoundException;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
