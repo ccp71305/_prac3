@@ -3,7 +3,7 @@ package com.inttra.mercury.vas.validators;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 /**
  * Validates INTTRA Routing Request to Carriers

@@ -13,8 +13,8 @@ import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;

@@ -7,7 +7,7 @@ import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingRequest;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;

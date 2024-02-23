@@ -8,7 +8,7 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P dw-2-jdk11-booking -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P jdk11-ext-commons -pl ${app_dir} --also-make
 
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}

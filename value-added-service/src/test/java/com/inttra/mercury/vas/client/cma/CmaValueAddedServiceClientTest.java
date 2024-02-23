@@ -16,8 +16,8 @@ import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.function.Function;
 
 import static com.inttra.mercury.vas.TestUtil.createExternalVasDefinition;
