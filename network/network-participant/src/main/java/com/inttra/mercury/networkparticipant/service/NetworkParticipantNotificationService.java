@@ -100,7 +100,11 @@ public class NetworkParticipantNotificationService {
         this.blacklistEmailService = blacklistEmailService;
     }
 
-    public void notifyNetworkParticipantNameAndAddressUpdates(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
+    public Map<String, Boolean> notifyNetworkParticipantNameAndAddressUpdates(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
+        Map<String, Boolean> results = new HashMap<>();
+        // default values
+        results.put("carriersNotified", false);
+        results.put("customerNotified", false);
         try {
             Objects.requireNonNull(networkParticipant);
 
@@ -115,12 +119,15 @@ public class NetworkParticipantNotificationService {
 
             if(notificationEnabled) {
                 List<NetworkParticipant> listOfCarrierNotified = notifyConnectedCarriers(loggedInUser, networkParticipant);
-                notifyCompany(loggedInUser, networkParticipant, listOfCarrierNotified);
+                results.put("carriersNotified", listOfCarrierNotified != null && !listOfCarrierNotified.isEmpty());
+                boolean atleastOneRecipientNotified = notifyCompany(loggedInUser, networkParticipant, listOfCarrierNotified);
+                results.put("customerNotified", atleastOneRecipientNotified);
             }
         }
         catch (Exception ex) {
             log.error("Exception in NetworkParticipantNotificationService", ex);
         }
+        return results;
     }
 
     private List<NetworkParticipant> notifyConnectedCarriers(InttraPrincipal loggedInUser,NetworkParticipant networkParticipant) {
@@ -151,7 +158,8 @@ public class NetworkParticipantNotificationService {
         return Collections.emptyList();
     }
 
-    private void notifyCompany(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant, List<NetworkParticipant> carriersNotified) {
+    private boolean notifyCompany(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant, List<NetworkParticipant> carriersNotified) {
+        boolean atleastOneRecipientNotified = false;
         List<String> recipientEmailAddresses = getEmailNotificationSubscriptions(networkParticipant.getInttraCompanyId(), networkParticipant);
         if(recipientEmailAddresses == null || recipientEmailAddresses.isEmpty()) {
             recipientEmailAddresses = getCompanyAdminsEmailAddresses(loggedInUser, networkParticipant);
@@ -164,7 +172,9 @@ public class NetworkParticipantNotificationService {
                                                                 getTemplateVariables(loggedInUser, networkParticipant, null, carriersNotified));
                 auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, "Customer Notifications"));
             }
+            atleastOneRecipientNotified = true;
         }
+        return atleastOneRecipientNotified;
     }
 
     private List<String> getCompanyAdminsEmailAddresses(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
