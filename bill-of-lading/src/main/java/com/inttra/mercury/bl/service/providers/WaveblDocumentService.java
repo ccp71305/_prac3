@@ -41,12 +41,16 @@ import java.security.interfaces.RSAPrivateKey;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.TimeZone;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -176,15 +180,19 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
             // enriched booking info
             SearchResult searchResult = searcher.findBooking(eblDocument.getEblNumber(), eblDocument.getCarrierScac());
+            log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
             if (searchResult.getTotal() != null &&  searchResult.getTotal() > 0) {
-                log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
                 IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
-                eblDocument.setShipperReferenceNumbers(indexedBooking.getShipperReferenceNumbers());
-                eblDocument.setForwarderReferenceNumbers(indexedBooking.getForwarderReferenceNumbers());
-                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
-                eblDocument.setPortOfLoadLocation(indexedBooking.getPortOfLoad());
-                eblDocument.setPortOfDischargeLocation(indexedBooking.getPortOfDischarge());
-                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+                eblDocument.setShipperReferenceNumbers(distinct(indexedBooking.getShipperReferenceNumbers()));
+                eblDocument.setForwarderReferenceNumbers(distinct(indexedBooking.getForwarderReferenceNumbers()));
+                //eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+                eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
+                eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
+
+                // TODO: location
+                // eblDocument.setPortOfLoadLocation(indexedBooking.getPortOfLoad());
+                // eblDocument.setPortOfDischargeLocation(indexedBooking.getPortOfDischarge());
+
             }
         }
 
@@ -196,7 +204,6 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
         // References data
         eblDocument.setShipmentReference(titleDocumentSummaryADto.getShipmentReference());
-        //eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
 
         if (titleDocumentSummaryADto.getTitleSignatures() != null) {
             List<TitleSignature> titleSignatureList = new ArrayList<>();
@@ -229,6 +236,14 @@ public class WaveblDocumentService implements EblProviderDocumentService {
             }
         }
         return eblDocument;
+    }
+
+    private List<String> distinct(List<String> lists) {
+        return Optional.ofNullable(lists).stream()
+                .flatMap(Collection::stream)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
     }
 
     private void populateDynamodbFileFields(TitleDocumentSummaryADto titleDocumentSummaryADto, EblDocument eblDocument) {

@@ -103,6 +103,12 @@ public class EblDocument implements DynamoHashKey<String> {
     private String shipmentReference;
 
     @DynamoDBAttribute
+    private String customerShipmentId;
+
+    @DynamoDBAttribute
+    private String carrierBookingNumber;
+
+    @DynamoDBAttribute
     private List<String> shipperReferenceNumbers;
 
     @DynamoDBAttribute
