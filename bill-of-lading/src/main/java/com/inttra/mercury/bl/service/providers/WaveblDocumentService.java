@@ -181,10 +181,14 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
                 eblDocument.setShipperReferenceNumbers(indexedBooking.getShipperReferenceNumbers());
                 eblDocument.setForwarderReferenceNumbers(indexedBooking.getForwarderReferenceNumbers());
-                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
-                eblDocument.setPortOfLoadLocation(indexedBooking.getPortOfLoad());
-                eblDocument.setPortOfDischargeLocation(indexedBooking.getPortOfDischarge());
-                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+                //eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+                eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
+                eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
+
+                // TODO: location
+                // eblDocument.setPortOfLoadLocation(indexedBooking.getPortOfLoad());
+                // eblDocument.setPortOfDischargeLocation(indexedBooking.getPortOfDischarge());
+
             }
         }
 
@@ -196,7 +200,6 @@ public class WaveblDocumentService implements EblProviderDocumentService {
 
         // References data
         eblDocument.setShipmentReference(titleDocumentSummaryADto.getShipmentReference());
-        //eblDocument.setShippersReference(titleDocumentSummaryADto.getShippersReference());
 
         if (titleDocumentSummaryADto.getTitleSignatures() != null) {
             List<TitleSignature> titleSignatureList = new ArrayList<>();
