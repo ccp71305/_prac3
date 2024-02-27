@@ -185,14 +185,11 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
                 eblDocument.setShipperReferenceNumbers(distinct(indexedBooking.getShipperReferenceNumbers()));
                 eblDocument.setForwarderReferenceNumbers(distinct(indexedBooking.getForwarderReferenceNumbers()));
-                //eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
                 eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
                 eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
-
-                // TODO: location
-                // eblDocument.setPortOfLoadLocation(indexedBooking.getPortOfLoad());
-                // eblDocument.setPortOfDischargeLocation(indexedBooking.getPortOfDischarge());
-
+                eblDocument.setOriginLocation(Optional.ofNullable(indexedBooking.getPlaceOfCarrierReceipt()).orElse(indexedBooking.getPortOfLoad()));
+                eblDocument.setDestinationLocation(Optional.ofNullable(indexedBooking.getPlaceOfCarrierDelivery()).orElse(indexedBooking.getPortOfDischarge()));
             }
         }
 
