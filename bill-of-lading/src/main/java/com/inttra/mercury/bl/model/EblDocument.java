@@ -135,11 +135,15 @@ public class EblDocument implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private Integer documentSize;
 
-    @DynamoDBAttribute
     private Location portOfLoadLocation;
 
-    @DynamoDBAttribute
     private Location portOfDischargeLocation;
+
+    @DynamoDBAttribute
+    private Location originLocation;
+
+    @DynamoDBAttribute
+    private Location destinationLocation;
 
     @DynamoDBAttribute
     private Audit audit;
