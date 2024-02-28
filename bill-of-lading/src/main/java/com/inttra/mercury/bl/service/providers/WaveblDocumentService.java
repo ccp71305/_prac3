@@ -18,6 +18,7 @@ import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.model.IndexedBooking;
+import com.inttra.mercury.bl.model.Location;
 import com.inttra.mercury.bl.model.TitleSignature;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
@@ -188,8 +189,9 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
                 eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
                 eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
-                eblDocument.setOriginLocation(Optional.ofNullable(indexedBooking.getPlaceOfCarrierReceipt()).orElse(indexedBooking.getPortOfLoad()));
-                eblDocument.setDestinationLocation(Optional.ofNullable(indexedBooking.getPlaceOfCarrierDelivery()).orElse(indexedBooking.getPortOfDischarge()));
+
+                eblDocument.setOriginLocation(getOriginLocation(indexedBooking));
+                eblDocument.setDestinationLocation(getDestinationLocation(indexedBooking));
             }
         }
 
@@ -233,6 +235,16 @@ public class WaveblDocumentService implements EblProviderDocumentService {
             }
         }
         return eblDocument;
+    }
+
+    private Location getOriginLocation(IndexedBooking indexedBooking) {
+        Location searchedOriginLocation = Optional.ofNullable(indexedBooking.getPlaceOfCarrierReceipt()).orElse(indexedBooking.getPortOfLoad());
+        return searchedOriginLocation.clone();
+    }
+
+    private Location getDestinationLocation(IndexedBooking indexedBooking) {
+        Location searchedOriginLocation = Optional.ofNullable(indexedBooking.getPlaceOfCarrierDelivery()).orElse(indexedBooking.getPortOfDischarge());
+        return searchedOriginLocation.clone();
     }
 
     private List<String> distinct(List<String> lists) {
