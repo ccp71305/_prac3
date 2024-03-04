@@ -23,7 +23,7 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AuditTrail {
 
-    public static final int VALUES_MAX_LENGTH = 512;
+    public static final int VALUES_MAX_LENGTH = 5120;
 
     private long id;
 
