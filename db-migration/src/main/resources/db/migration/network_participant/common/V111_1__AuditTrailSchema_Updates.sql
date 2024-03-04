@@ -1,0 +1,1 @@
+ALTER TABLE Network.AuditTrail MODIFY COLUMN `newValue` varchar(5120) DEFAULT NULL;

@@ -9,7 +9,9 @@
     {{~#equals customerEmailAddressProvided 'yes' ~}}
         Contact email: {{customerEmailAddress}}<br/>
     {{~/equals ~}}
-        Alias: {{customerAlias}}<br/>
+    {{#if carrierOwnedCustomerAlias}}
+        Alias: {{carrierOwnedCustomerAlias}}<br/>
+    {{/if}}
     </p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">If you have any questions regarding this customer request or the information above, please contact <a href="https://www.inttra.com/contact-us"> INTTRA Customer Service.</a></p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">Thank you for your cooperation <br/>INTTRA Customer Service</p>

@@ -23,6 +23,7 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipantNotificationResult;
 import com.inttra.mercury.subscriptions.model.Action;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.ModuleType;
@@ -46,12 +47,13 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.audittrail.model.AuditTrail.VALUES_MAX_LENGTH;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CARRIERS_NOTIFIED;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CARRIER_COMPANY_NAME;
-import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_ALIAS;
+import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CARRIER_OWNED_CUSTOMER_ALIAS;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_COMPANY_NAME;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_COUNTRY;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS_PROVIDED;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_INTTRA_COMPANY_ID;
+import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_OWNED_CUSTOMER_ALIAS;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.EMAIL_PARAM_KEY_CUSTOMER_PRIMARY_ADDRESS;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED;
 import static com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants.TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL;
@@ -63,7 +65,7 @@ import static com.inttra.mercury.subscriptions.Utils.ConditionEvaluator.evaluate
 public class NetworkParticipantNotificationService {
 
     private static final String CARRIER_NOTIFICATION_PATTERN = "Carrier Notifications (%s)";
-    private static final int MAX_BATCHED_NOTIFY_LIMIT = 10;
+    private static final int MAX_BATCHED_NOTIFY_LIMIT = 100;
 
     private SubscriptionReadOnlyService subscriptionReadOnlyService;
     private AuditTrailService auditTrailService;
@@ -108,6 +110,10 @@ public class NetworkParticipantNotificationService {
         try {
             Objects.requireNonNull(networkParticipant);
 
+            if(!"Active".equalsIgnoreCase(networkParticipant.getStatus())) {
+                throw new ForbiddenException("Notification is not allowed for Inactive company");
+            }
+
             // No notifications are sent when carrier is updated.
             if(networkParticipant.hasCarrierFunctions()) {
                 throw new ForbiddenException("Carrier notifications not allowed");
@@ -138,11 +144,12 @@ public class NetworkParticipantNotificationService {
             recipientEmailAddresses = filterBlacklistedEmails(recipientEmailAddresses);
             if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
 
+                Map<String, Object> templateVar = getTemplateVariables(loggedInUser, networkParticipant, connectedCarrier, null);
                 for(List<String> batchedRecipientEmailAddresses : Lists.partition(recipientEmailAddresses, MAX_BATCHED_NOTIFY_LIMIT)) {
-                    EmailResultCollector<EmailSendResult> results = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL,
-                                                                    batchedRecipientEmailAddresses,
-                                                                    getTemplateVariables(loggedInUser, networkParticipant, connectedCarrier, null));
-                    auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, String.format(CARRIER_NOTIFICATION_PATTERN, String.valueOf(connectedCarrier.getInttraCompanyId()))));
+                    NetworkParticipantNotificationResult networkParticipantNotificationResult = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CARRIER_NOTIFICATION_EMAIL,
+                                                                    batchedRecipientEmailAddresses, templateVar);
+                    auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, networkParticipantNotificationResult,
+                            String.format(CARRIER_NOTIFICATION_PATTERN, String.valueOf(connectedCarrier.getInttraCompanyId()))));
                 }
 
                 listOfCarrierNotified.add(connectedCarrier);
@@ -166,11 +173,11 @@ public class NetworkParticipantNotificationService {
         }
         recipientEmailAddresses = filterBlacklistedEmails(recipientEmailAddresses);
         if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
+            Map<String, Object> templateVar = getTemplateVariables(loggedInUser, networkParticipant, null, carriersNotified);
             for(List<String> batchedRecipientEmailAddresses : Lists.partition(recipientEmailAddresses, MAX_BATCHED_NOTIFY_LIMIT)) {
-                EmailResultCollector<EmailSendResult> results = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CUSTOMER_NOTIFICATION_EMAIL,
-                                                                batchedRecipientEmailAddresses,
-                                                                getTemplateVariables(loggedInUser, networkParticipant, null, carriersNotified));
-                auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, results, "Customer Notifications"));
+                NetworkParticipantNotificationResult networkParticipantNotificationResult = sendEmail(TEMPLATE_NAME_NETWORK_PARTICIPANT_CUSTOMER_NOTIFICATION_EMAIL,
+                                                                batchedRecipientEmailAddresses, templateVar);
+                auditTrailService.addAuditTrails(buildAuditTrails(loggedInUser, networkParticipant, networkParticipantNotificationResult, "Customer Notifications"));
             }
             atleastOneRecipientNotified = true;
         }
@@ -180,7 +187,9 @@ public class NetworkParticipantNotificationService {
     private List<String> getCompanyAdminsEmailAddresses(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
         List<User> companyAdmins = userReadOnlyService.getCompanyAdmins(loggedInUser, networkParticipant.getId());
         if(companyAdmins != null) {
-            return companyAdmins.stream().filter(Objects::nonNull).map(User::getEmailAddress)
+            return companyAdmins.stream().filter(Objects::nonNull)
+                    .filter(user -> "Active".equalsIgnoreCase(user.getUserStatus()))
+                    .map(User::getEmailAddress)
                     .filter(email -> !Strings.isNullOrEmpty(email))
                     .distinct()
                     .collect(Collectors.toList());
@@ -188,34 +197,47 @@ public class NetworkParticipantNotificationService {
         return Collections.emptyList();
     }
 
-    private List<AuditTrail> buildAuditTrails(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant, EmailResultCollector<EmailSendResult> results, String attributeName) {
+    private List<AuditTrail> buildAuditTrails(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant, NetworkParticipantNotificationResult networkParticipantNotificationResult, String attributeName) {
         List<AuditTrail> auditTrailList = new ArrayList<>();
-        if(!results.getSucceededEmailList().isEmpty()) {
-            String emailAddresses = results.getSucceededEmailList().stream().filter(Objects::nonNull).map(EmailSendResult::getEmailAddress).collect(Collectors.joining(", "));
+        if(!networkParticipantNotificationResult.getRecipientsWithSuccessFullDeliveries().isEmpty()) {
+            String emailAddresses = networkParticipantNotificationResult.getRecipientsWithSuccessFullDeliveries().stream().filter(Objects::nonNull).collect(Collectors.joining(", "));
             emailAddresses = emailAddresses.length() > VALUES_MAX_LENGTH ? emailAddresses.substring(0, VALUES_MAX_LENGTH - 1) : emailAddresses;
+
+            NetworkParticipantNotificationResult successResult = NetworkParticipantNotificationResult.builder()
+                    .recipientsWithSuccessFullDeliveries(networkParticipantNotificationResult.getRecipientsWithSuccessFullDeliveries())
+                    .emailContent(networkParticipantNotificationResult.getEmailContent())
+                    .build();
+
             auditTrailList.add(AuditTrail.builder()
                     .type(NetworkParticipant.class)
                     .displayName(EntityType.NetworkParticipant.getTypeCode())
                     .entityId(String.valueOf(networkParticipant.getId()))
                     .attributeName(attributeName)
                     .newValue("Email delivered to : " + emailAddresses)
-                    .additionalInfo(Map.of("SucceededEmailedDeliveries", results.getSucceededEmailList()))
+                    .additionalInfo(Map.of("SucceededEmailedDeliveries", successResult))
                     .previousEntity(networkParticipant)
                     .createdById(loggedInUser.getId())
                     .createdByName(loggedInUser.getName())
                     .build());
         }
 
-        if(!results.getFailedEmailList().isEmpty()) {
-            String emailAddresses = results.getFailedEmailList().stream().filter(Objects::nonNull).map(EmailSendResult::getEmailAddress).collect(Collectors.joining(", "));
+        if(!networkParticipantNotificationResult.getRecipientsWithFailedDeliveries().isEmpty()) {
+            String emailAddresses = networkParticipantNotificationResult.getRecipientsWithFailedDeliveries().stream().filter(Objects::nonNull).collect(Collectors.joining(", "));
             emailAddresses = emailAddresses.length() > VALUES_MAX_LENGTH ? emailAddresses.substring(0, VALUES_MAX_LENGTH - 1) : emailAddresses;
+
+            NetworkParticipantNotificationResult failedResult = NetworkParticipantNotificationResult.builder()
+                    .recipientsWithFailedDeliveries(networkParticipantNotificationResult.getRecipientsWithFailedDeliveries())
+                    .exceptions(networkParticipantNotificationResult.getExceptions())
+                    .emailContent(networkParticipantNotificationResult.getEmailContent())
+                    .build();
+
             auditTrailList.add(AuditTrail.builder()
                     .type(NetworkParticipant.class)
                     .displayName(EntityType.NetworkParticipant.getTypeCode())
                     .entityId(String.valueOf(networkParticipant.getId()))
                     .attributeName(attributeName)
                     .newValue("Email not delivered to : " + emailAddresses)
-                    .additionalInfo(Map.of("FailedEmailedDeliveries", results.getFailedEmailList()))
+                    .additionalInfo(Map.of("FailedEmailedDeliveries", failedResult))
                     .previousEntity(networkParticipant)
                     .createdById(loggedInUser.getId())
                     .createdByName(loggedInUser.getName())
@@ -224,15 +246,15 @@ public class NetworkParticipantNotificationService {
         return auditTrailList;
     }
 
-    private EmailResultCollector<EmailSendResult> sendEmail(String templateName, List<String> recipientEmailAddresses, Map<String, Object> templateVariables) {
-        EmailResultCollector<EmailSendResult> resultCollector = emailSender.sendTemplateEmail(templateName,
-                recipientEmailAddresses, templateVariables);
-        if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
-            log.error(String.format("Error while sending  %s email : %s", templateName,
-                    resultCollector.getFailedEmailList().stream().map(EmailSendResult::getException)
-                            .map(Exception::getMessage).collect(Collectors.joining("|"))));
+    private NetworkParticipantNotificationResult sendEmail(String templateName, List<String> recipientEmailAddresses, Map<String, Object> templateVariables) {
+        NetworkParticipantNotificationResult networkParticipantNotificationResult = NetworkParticipantNotificationResult.builder()
+                .emailContentLoaded(false).build();
+        for(String recipient: recipientEmailAddresses) {
+            EmailResultCollector<EmailSendResult> resultCollector = emailSender.sendTemplateEmail(templateName,
+                    Collections.singletonList(recipient), templateVariables);
+            networkParticipantNotificationResult.addEmailSendResult(resultCollector);
         }
-        return resultCollector;
+        return networkParticipantNotificationResult;
     }
 
     private List<String> getEmailNotificationSubscriptions(Integer inttraCompanyId, NetworkParticipant customerNetworkParticipant) {
@@ -283,12 +305,18 @@ public class NetworkParticipantNotificationService {
             templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS, customerEmailAddress);
         }
 
+        String carrierOwnedCustomerAlias = "";
         if(carrierNetworkParticipant != null) {
             templateVariables.put(EMAIL_PARAM_KEY_CARRIER_COMPANY_NAME, carrierNetworkParticipant.getName());
-            String aliasValue = participantAliasService.getParticipantAlias(carrierNetworkParticipant.getId(), customerNetworkParticipant.getId(), true)
+            carrierOwnedCustomerAlias = participantAliasService.getParticipantAlias(carrierNetworkParticipant.getId(), customerNetworkParticipant.getId(), true)
                     .map(Alias::getAlias).orElse("");
-            templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_ALIAS, aliasValue);
         }
+        templateVariables.put(EMAIL_PARAM_KEY_CARRIER_OWNED_CUSTOMER_ALIAS, carrierOwnedCustomerAlias);
+
+        String customerOwnedCustomerAlias = participantAliasService.getParticipantAlias(customerNetworkParticipant.getId(), customerNetworkParticipant.getId(), true)
+                .map(Alias::getAlias).orElse("");
+        templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_OWNED_CUSTOMER_ALIAS, customerOwnedCustomerAlias);
+
         if(carriersNotified != null && !carriersNotified.isEmpty()) {
             templateVariables.put(EMAIL_PARAM_KEY_CARRIERS_NOTIFIED, carriersNotified);
         }

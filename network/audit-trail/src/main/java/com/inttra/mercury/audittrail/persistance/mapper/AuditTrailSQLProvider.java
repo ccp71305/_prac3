@@ -23,6 +23,6 @@ public class AuditTrailSQLProvider {
             }
         }};
 
-        return DatabaseUtils.addSortFeatureAndGenerateSQLString(query, Collections.singletonList("createdDate"), "desc");
+        return DatabaseUtils.addSortFeatureAndGenerateSQLString(query, Collections.singletonList("id"), "desc");
     }
 }
