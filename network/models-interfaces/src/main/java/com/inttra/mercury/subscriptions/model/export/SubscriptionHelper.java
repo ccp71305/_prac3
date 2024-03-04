@@ -57,6 +57,8 @@ public class SubscriptionHelper {
                 return SubscriptionNetworkDetail.class;
             case InternalSystems:
                 return SubscriptionInternalSystemsDetail.class;
+            case WebBL:
+                return  SubscriptionWebBLDetail.class;
             default:
                 throw new IllegalArgumentException("Invalid module type " + moduleType);
         }

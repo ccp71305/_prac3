@@ -15,8 +15,8 @@ import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
 import com.inttra.mercury.subscriptions.model.ModuleType;
 import com.inttra.mercury.subscriptions.model.Operator;
 import com.inttra.mercury.subscriptions.model.Subscription;
-import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
@@ -44,7 +44,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
 
 public class SubscriptionsServiceTest {
 
@@ -602,7 +601,7 @@ public class SubscriptionsServiceTest {
         verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(1000);
         verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(888999);
         verify(networkParticipantService, times(2)).getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent, 101);
-        verify(networkParticipantService, times(14)).getSubModuleEntitlements(any(com.inttra.mercury.networkparticipant.model.ModuleType.class), anyInt());
+        verify(networkParticipantService, times(16)).getSubModuleEntitlements(any(com.inttra.mercury.networkparticipant.model.ModuleType.class), anyInt());
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
 
@@ -697,7 +696,7 @@ public class SubscriptionsServiceTest {
         StreamingOutput streamingOutput = subscriptionsService.exportFile(exportEdiIdSearchAttributes);
 
         assertNotNull(streamingOutput);
-        verify(subscriptionsDao, times(21)).searchSubscriptions(exportEdiIdSearchAttributes);
+        verify(subscriptionsDao, times(24)).searchSubscriptions(exportEdiIdSearchAttributes);
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
 
@@ -709,7 +708,7 @@ public class SubscriptionsServiceTest {
         StreamingOutput streamingOutput = subscriptionsService.exportFile(exportFtpIdSearchAttributes);
 
         assertNotNull(streamingOutput);
-        verify(subscriptionsDao, times(28)).searchSubscriptions(exportFtpIdSearchAttributes);
+        verify(subscriptionsDao, times(32)).searchSubscriptions(exportFtpIdSearchAttributes);
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
 }
