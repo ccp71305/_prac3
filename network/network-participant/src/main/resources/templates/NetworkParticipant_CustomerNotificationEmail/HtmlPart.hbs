@@ -9,11 +9,18 @@
         {{~#equals customerEmailAddressProvided 'yes' ~}}
             Contact email: {{customerEmailAddress}}<br/>
         {{~/equals ~}}
+        {{#if customerOwnedCustomerAlias}}
+            Alias: {{customerOwnedCustomerAlias}}<br/>
+        {{/if}}
     </p>
-    <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">This change has been notified to the following carriers:</p>
+    {{#if carriersNotified}}
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">This change has been notified to the following carriers:</p>
+    {{/if}}
     <ul>
     {{#each carriersNotified}}
-        <li><p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">{{this.name}}</p></li>
+        <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">
+        <li>{{this.name}}.</li>
+        </p>
     {{/each}}
     </ul>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">If you have any questions regarding this customer request or the information above, please contact <a href="https://www.inttra.com/contact-us"> INTTRA Customer Service.</a></p>

@@ -18,7 +18,8 @@ public class NetworkParticipantConstants {
     public static final String EMAIL_PARAM_KEY_CUSTOMER_PRIMARY_ADDRESS = "customerPrimaryAddress";
     public static final String EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS_PROVIDED = "customerEmailAddressProvided";
     public static final String EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS = "customerEmailAddress";
-    public static final String EMAIL_PARAM_KEY_CUSTOMER_ALIAS = "customerAlias";
+    public static final String EMAIL_PARAM_KEY_CARRIER_OWNED_CUSTOMER_ALIAS = "carrierOwnedCustomerAlias";
+    public static final String EMAIL_PARAM_KEY_CUSTOMER_OWNED_CUSTOMER_ALIAS = "customerOwnedCustomerAlias";
     public static final String EMAIL_PARAM_KEY_CARRIERS_NOTIFIED = "carriersNotified";
 
     public static final String NETWORK_PARTICIPANT_COMPANY_NOTIFICATION_ENABLED = "networkParticipantCompanyNotificationEnabled";
