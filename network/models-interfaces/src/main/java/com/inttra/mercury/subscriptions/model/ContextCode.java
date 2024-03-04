@@ -8,5 +8,8 @@ public enum ContextCode {
     outboundContainerEvent,
     inboundContainerEvent,
     publishContainerEvent,
-    companyInfoChangeNotification
+    companyInfoChangeNotification,
+    submitWebBLPDF,
+    submitWebBLZIP,
+    publishWebBLZIP
 }
