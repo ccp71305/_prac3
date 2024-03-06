@@ -134,17 +134,6 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - SPNU
-  - name: hs
-    uri: https://api.hamburgsud-line.com/v1/schedules/point-to-point
-    method: GET
-    queryParams:
-    headers:
-      x-api-key: xxLEnUAN5KlC56w0DaEZj69HxUmEcgTf
-    retry: 1
-    scacs:
-      - SUDU
-      - ANRM
-    cacheExpiryMinutes: 10
   - name: wecc
     uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
     queryParams:
@@ -183,9 +172,6 @@ externalServiceDefinitions:
     scacs:
       - MAEU
       - MAEI
-      - MCCQ
-      - SEAU
-      - SEJJ
     cacheExpiryMinutes: 10
   - name: maersk-location
     uri: https://api.maersk.com/reference-data/locations
@@ -197,9 +183,6 @@ externalServiceDefinitions:
     scacs:
       - MAEU
       - MAEI
-      - MCCQ
-      - SEAU
-      - SEJJ
     cacheExpiryMinutes: 10
   - name: mf
     uri: https://marfret-uat-api.dr.locussoftware.com/Odyssey/seam/resource/rest/schedules

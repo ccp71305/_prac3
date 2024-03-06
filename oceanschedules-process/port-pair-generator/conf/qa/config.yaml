@@ -81,9 +81,6 @@ portPairGeneratorConfig:
       scacs:
         - MAEU
         - MAEI
-        - MCCQ
-        - SEAU
-        - SEJJ
   esConfiguration:
     endpointUrl: https://search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
     region: us-east-1
