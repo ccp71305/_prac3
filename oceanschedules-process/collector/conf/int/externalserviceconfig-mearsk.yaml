@@ -9,9 +9,6 @@ externalServiceDefinition:
   scacs:
     - MAEU
     - MAEI
-    - MCCQ
-    - SEAU
-    - SEJJ
   throttlingConfig:
     tokenCount: 1
     interval: 230
