@@ -3,6 +3,7 @@ package com.inttra.mercury.webbl.util;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.webbl.model.BLContract;
 import com.inttra.mercury.webbl.model.BLVersion;
+import com.inttra.mercury.webbl.model.Date;
 import com.inttra.mercury.webbl.model.Location;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.TransactionParty;
@@ -42,6 +43,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -292,8 +294,7 @@ public class FileUtils {
     private static void populateDocumentType(BLVersion blVersion, BLContract contract, BlCrossReferenceType blCrossReferenceType) {
         DocumentType documentType = new DocumentType();
         documentType.setDocumentNumber(blVersion.getBlNumber());
-        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.S");
-        LocalDateTime dateTime = LocalDateTime.parse(contract.getCreationDate().getDateValue(), inputFormatter);
+        LocalDateTime dateTime = getDateInLocalDateTime(contract.getCreationDate());
         documentType.setCreateDateTime(DateFormat.CCYYMMDDHHMMSS.toString(dateTime));
         if (contract.getDocumentType() == SeaWayBill)
             documentType.setDocumentType("SEAWAY_BILL");
@@ -314,6 +315,24 @@ public class FileUtils {
         }
 
         blCrossReferenceType.setDocument(documentType);
+    }
+
+    private static LocalDateTime getDateInLocalDateTime(Date date) {
+        DateTimeFormatter inputFormatter;
+        LocalDateTime dateTime;
+        try {
+            inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.S");
+            dateTime = LocalDateTime.parse(date.getDateValue(), inputFormatter);
+        } catch (DateTimeParseException exception) {
+            try {
+                inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
+                dateTime = LocalDateTime.parse(date.getDateValue(), inputFormatter);
+            } catch (DateTimeParseException e) {
+                inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                dateTime = LocalDateTime.parse(date.getDateValue(), inputFormatter);
+            }
+        }
+        return dateTime;
     }
 
     private static void populateControlType(MetaData metaData, BLContract contract, BlCrossReferenceType blCrossReferenceType) {
