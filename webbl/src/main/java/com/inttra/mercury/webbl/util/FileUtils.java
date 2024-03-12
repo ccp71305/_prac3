@@ -1,0 +1,378 @@
+package com.inttra.mercury.webbl.util;
+
+import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.webbl.model.BLContract;
+import com.inttra.mercury.webbl.model.BLVersion;
+import com.inttra.mercury.webbl.model.Location;
+import com.inttra.mercury.webbl.model.Reference;
+import com.inttra.mercury.webbl.model.TransactionParty;
+import com.inttra.mercury.webbl.model.Transport;
+import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
+import com.inttra.mercury.webbl.model.schema.CarrierBookingNumberType;
+import com.inttra.mercury.webbl.model.schema.CarrierType;
+import com.inttra.mercury.webbl.model.schema.CommentsType;
+import com.inttra.mercury.webbl.model.schema.ConsigneeType;
+import com.inttra.mercury.webbl.model.schema.ControlType;
+import com.inttra.mercury.webbl.model.schema.DocumentType;
+import com.inttra.mercury.webbl.model.schema.EquipmentType;
+import com.inttra.mercury.webbl.model.schema.ForwarderType;
+import com.inttra.mercury.webbl.model.schema.INTTRAShippingInstructionIdType;
+import com.inttra.mercury.webbl.model.schema.NotifyType;
+import com.inttra.mercury.webbl.model.schema.ReferencesType;
+import com.inttra.mercury.webbl.model.schema.RequestorType;
+import com.inttra.mercury.webbl.model.schema.SailingType;
+import com.inttra.mercury.webbl.model.schema.ShipperReferenceNumberType;
+import com.inttra.mercury.webbl.model.schema.ShipperType;
+import com.inttra.mercury.webbl.model.types.CompanyPartyType;
+import com.inttra.mercury.webbl.model.types.DateFormat;
+import com.inttra.mercury.webbl.model.types.ReferenceType;
+import com.inttra.mercury.webbl.model.types.State;
+import com.inttra.mercury.webbl.model.types.TransportStageType;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FilenameUtils;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.StringWriter;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import static com.inttra.mercury.webbl.model.types.DocumentType.BillOfLading;
+import static com.inttra.mercury.webbl.model.types.DocumentType.MemoBill;
+import static com.inttra.mercury.webbl.model.types.DocumentType.SeaWayBill;
+import static com.inttra.mercury.webbl.model.types.LocationType.PlaceOfDelivery;
+import static com.inttra.mercury.webbl.model.types.LocationType.PlaceOfReceipt;
+import static com.inttra.mercury.webbl.model.types.LocationType.PortOfDischarge;
+import static com.inttra.mercury.webbl.model.types.LocationType.PortOfLoading;
+
+@Slf4j
+public class FileUtils {
+    public static final String ZIP = ".zip";
+    public static final String INTTRA = "INTTRA";
+
+    public static File createZipFile(File xmlFile, File pdfFile) throws IOException {
+        String filepath = "./" + FilenameUtils.removeExtension(pdfFile.getName()) + ZIP;
+        File zipFile = new File(filepath);
+        ZipOutputStream zipOut;
+        try (FileOutputStream fileOut = new FileOutputStream(zipFile)) {
+            zipOut = new ZipOutputStream(fileOut);
+            addToZipFile(pdfFile, zipOut);
+            addToZipFile(xmlFile, zipOut);
+            zipOut.finish();
+            zipOut.flush();
+            zipOut.close();
+            return  zipFile;
+        }catch (Exception e) {
+            log.error("Zip File creation failed",e);
+            throw e;
+        }
+    }
+
+    private static void addToZipFile(File file, ZipOutputStream zipOut) throws IOException {
+        try (FileInputStream fis = new FileInputStream(file)) {
+            ZipEntry zipEntry = new ZipEntry(file.getName());
+            zipOut.putNextEntry(zipEntry);
+            byte[] bytes = new byte[1024];
+            int length;
+            while ((length = fis.read(bytes)) >= 0) {
+                zipOut.write(bytes, 0, length);
+            }
+        } finally {
+            if(zipOut != null) {
+                zipOut.closeEntry();
+                zipOut.flush();
+            }
+        }
+    }
+
+    public static File createFileFromBytes(byte[] bytes, String name) throws IOException {
+        File file = null;
+        if (name != null && bytes != null && bytes.length>0) {
+            file = new File(name);
+            file.createNewFile();
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+        }
+        return file;
+    }
+
+    public static File getXMLFile(BLVersion blVersion, MetaData metaData) throws IOException {
+
+        BLContract contract = Json.fromJsonString(blVersion.getMessage(), BLContract.class);
+        BlCrossReferenceType blCrossReferenceType = new BlCrossReferenceType();
+        blCrossReferenceType.setMessageNo(UUID.randomUUID().toString());
+        populateControlType(metaData, contract, blCrossReferenceType);
+        populateDocumentType(blVersion, contract, blCrossReferenceType);
+        populateSailingType(contract, blCrossReferenceType);
+        populateComments(contract, blCrossReferenceType);
+        populateReferences(contract, blCrossReferenceType);
+        populateEquipments(contract, blCrossReferenceType);
+        populateParties(contract, blCrossReferenceType);
+        String originalFileName = metaData.getProjections().get("originalFileName");
+        File file = new File("./" + trimFileExtension(originalFileName) + ".xml");
+        try (FileWriter fw = new FileWriter(file)) {
+            fw.write(marshalAnnotatedObject(blCrossReferenceType));
+        } catch (JAXBException e) {
+            throw new RuntimeException(e);
+        }
+
+        return  file;
+    }
+
+    private static void populateParties(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        populateCarrier(contract, blCrossReferenceType);
+        populateShipper(contract, blCrossReferenceType);
+        populateConsignee(contract, blCrossReferenceType);
+        populateRequestor(contract, blCrossReferenceType);
+        populateNotifyParty(contract, blCrossReferenceType);
+        populateForwarder(contract, blCrossReferenceType);
+    }
+
+    private static void populateForwarder(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> forwarder = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Forwarder).findFirst();
+        if(forwarder.isPresent()) {
+            ForwarderType forwarderType = new ForwarderType();
+            forwarderType.setForwarderName(forwarder.get().getPartyName());
+            if (forwarder.get().getPartyINTTRACompanyId() != null) {
+                forwarderType.setIdType(INTTRA);
+                forwarderType.setCompanyId(forwarder.get().getPartyINTTRACompanyId());
+            }
+            blCrossReferenceType.setForwarder(forwarderType);
+        }
+    }
+
+    private static void populateNotifyParty(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> notifyParty = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.MainNotifyParty).findFirst();
+        if(notifyParty.isPresent()) {
+            NotifyType notifyType = new NotifyType();
+            notifyType.setNotifyName(notifyParty.get().getPartyName());
+            if (notifyParty.get().getPartyINTTRACompanyId() != null) {
+                notifyType.setIdType(INTTRA);
+                notifyType.setCompanyId(notifyParty.get().getPartyINTTRACompanyId());
+            }
+            blCrossReferenceType.setNotify(notifyType);
+        }
+    }
+
+    private static void populateRequestor(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> requestor = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Requestor).findFirst();
+        if (requestor.isPresent() && requestor.get().getPartyINTTRACompanyId() != null) {
+                RequestorType requestorType = new RequestorType();
+                requestorType.setIdType(INTTRA);
+                requestorType.setCompanyId(requestor.get().getPartyINTTRACompanyId());
+                blCrossReferenceType.setRequestor(requestorType);
+
+        }
+    }
+
+    private static void populateConsignee(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> consignee = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Consignee).findFirst();
+        if(consignee.isPresent()) {
+            ConsigneeType consigneeType = new ConsigneeType();
+            consigneeType.setConsigneeName(consignee.get().getPartyName());
+            if (consignee.get().getPartyINTTRACompanyId() != null) {
+                consigneeType.setIdType(INTTRA);
+                consigneeType.setCompanyId(consignee.get().getPartyINTTRACompanyId());
+            }
+            blCrossReferenceType.setConsignee(consigneeType);
+        }
+    }
+
+    private static void populateShipper(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> shipper = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Shipper).findFirst();
+        if(shipper.isPresent()) {
+            ShipperType shipperType = new ShipperType();
+            shipperType.setShipperName(shipper.get().getPartyName());
+            if (shipper.get().getPartyINTTRACompanyId() != null) {
+                shipperType.setIdType(INTTRA);
+                shipperType.setCompanyId(shipper.get().getPartyINTTRACompanyId());
+            } else if(shipper.get().getPartyAlias() != null) {
+                shipperType.setIdType("CARRIER");
+                shipperType.setCompanyId(shipper.get().getPartyAlias());
+            }
+            blCrossReferenceType.setShipper(shipperType);
+        }
+    }
+
+    private static void populateCarrier(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> carrier = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Carrier).findFirst();
+        if(carrier.isPresent()) {
+            CarrierType carrierType = new CarrierType();
+            carrierType.setScac(carrier.get().getPartyScac());
+            blCrossReferenceType.setCarrier(carrierType);
+        }
+    }
+
+    private static void populateEquipments(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        if (contract.getEquipments() != null) {
+            blCrossReferenceType.setEquipment(
+                    contract.getEquipments().stream().map(equipment -> {
+                        EquipmentType equipmentType = new EquipmentType();
+                        equipmentType.setEquipmentType(equipment.getContainerProfileCode());
+                        equipmentType.setContainerNumber(equipment.getContainerNumber());
+                        return equipmentType;
+                    }).collect(Collectors.toList()));
+        }
+    }
+
+    private static void populateReferences(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        if (contract.getReferences() != null && !contract.getReferences().isEmpty()) {
+            ReferencesType referenceType = new ReferencesType();
+
+            Optional<Reference>  bookingNumber = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.BookingNumber).findFirst();
+            if(bookingNumber.isPresent()) {
+                CarrierBookingNumberType carrierBookingNumberType = new CarrierBookingNumberType();
+                carrierBookingNumberType.setCbn(bookingNumber.get().getReferenceValue());
+                referenceType.setCarrierBookingNumber(carrierBookingNumberType);
+            }
+
+            Optional<Reference>  shippingReferenceNumber = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.ShipperReferenceNumber).findFirst();
+            if(shippingReferenceNumber.isPresent()) {
+                ShipperReferenceNumberType shipperReferenceNumberType = new ShipperReferenceNumberType();
+                shipperReferenceNumberType.setSrn(shippingReferenceNumber.get().getReferenceValue());
+                referenceType.setShipperReferenceNumber(shipperReferenceNumberType);
+            }
+
+            Optional<Reference>  siId = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.INTTRASINumber).findFirst();
+            if(siId.isPresent()) {
+                INTTRAShippingInstructionIdType inttraShippingInstructionIdType = new INTTRAShippingInstructionIdType();
+                inttraShippingInstructionIdType.setSiId(siId.get().getReferenceValue());
+                referenceType.setINTTRAShippingInstructionId(inttraShippingInstructionIdType);
+            }
+            blCrossReferenceType.setReferences(referenceType);
+        }
+    }
+
+    private static void populateComments(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        CommentsType commentsType = new CommentsType();
+        if(contract.getGeneralComments() != null) {
+            commentsType.setComments(String.join(" ", contract.getGeneralComments()));
+            blCrossReferenceType.setComments(commentsType);
+        }
+    }
+
+    private static void populateSailingType(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        SailingType sailingType = new SailingType();
+        Optional<Transport> mainCarriage = contract.getTransports().stream().filter(transport -> transport.getStage() == TransportStageType.MainCarriage).findFirst();
+        if(mainCarriage.isPresent()) {
+            Transport transport = mainCarriage.get();
+            sailingType.setMainVessel(transport.getVesselName());
+            sailingType.setMainVoyage(transport.getConveyanceNumber());
+
+        }
+
+        Optional<Location> portOfLoad = contract.getTransactionLocations().stream().filter(location -> PortOfLoading == location.getLocationType()).findFirst();
+        portOfLoad.ifPresent(location -> sailingType.setPortOfLoad(location.getIdentifierValue()));
+
+        Optional<Location> portOfDischarge = contract.getTransactionLocations().stream().filter(location -> PortOfDischarge == location.getLocationType()).findFirst();
+        portOfDischarge.ifPresent(location -> sailingType.setPortOfDischarge(location.getIdentifierValue()));
+
+        Optional<Location> placeOfReceipt = contract.getTransactionLocations().stream().filter(location -> PlaceOfReceipt == location.getLocationType()).findFirst();
+        placeOfReceipt.ifPresent(location -> sailingType.setPlaceOfReciept(location.getIdentifierValue()));
+
+        Optional<Location> placeOfDelivery = contract.getTransactionLocations().stream().filter(location -> PlaceOfDelivery == location.getLocationType()).findFirst();
+        placeOfDelivery.ifPresent(location -> sailingType.setPlaceOfDelivery(location.getIdentifierValue()));
+
+        blCrossReferenceType.setSailing(sailingType);
+    }
+
+    private static void populateDocumentType(BLVersion blVersion, BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        DocumentType documentType = new DocumentType();
+        documentType.setDocumentNumber(blVersion.getBlNumber());
+        DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.S");
+        LocalDateTime dateTime = LocalDateTime.parse(contract.getCreationDate().getDateValue(), inputFormatter);
+        documentType.setCreateDateTime(DateFormat.CCYYMMDDHHMMSS.toString(dateTime));
+        if (contract.getDocumentType() == SeaWayBill)
+            documentType.setDocumentType("SEAWAY_BILL");
+        else if (contract.getDocumentType() == BillOfLading) {
+            documentType.setDocumentType("NEGOTIABLE");
+        }
+        else if (contract.getDocumentType() == MemoBill) {
+            documentType.setDocumentType("EXPRESS");
+        }
+        documentType.setRatedIndicator(getRatedIndicator(contract));
+        documentType.setCopyIndicator("U");
+
+        if (contract.getDocumentType() == SeaWayBill) {
+            documentType.setStockRequired("N");
+        }
+        else if (contract.getDocumentType() == BillOfLading){
+            documentType.setStockRequired("Y");
+        }
+
+        blCrossReferenceType.setDocument(documentType);
+    }
+
+    private static void populateControlType(MetaData metaData, BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        ControlType controlType = new ControlType();
+        controlType.setSenderId(contract.getParties().stream().filter(tp -> tp.getPartyRole() == CompanyPartyType.Carrier).findFirst().get().getPartyAlias());
+        controlType.setDocumentStatus(contract.getState() == State.FinalTransmission ? "FINAL" : "DRAFT");
+        controlType.setPdfFileName(metaData.getProjections().get("originalFileName"));
+        blCrossReferenceType.setControl(controlType);
+    }
+
+    private static String getRatedIndicator(BLContract contract) {
+        String ratedIndicator = "N";
+        if(contract.getParties() != null) {
+            boolean anyPartiesHaveCharges = contract.getParties().stream().anyMatch(transactionParty -> transactionParty.getCharges() != null && !transactionParty.getCharges().isEmpty());
+            if (anyPartiesHaveCharges) {
+                ratedIndicator = "Y";
+            }
+        }
+
+        return  ratedIndicator;
+    }
+
+    public static String trimFileExtension(String fileName) {
+        String trimmedFileName;
+        int pos = fileName.lastIndexOf('.');
+        if (pos > 0 && pos < (fileName.length() - 1)) {
+            trimmedFileName = fileName.substring(0, pos);
+        } else {
+            trimmedFileName = fileName;
+        }
+
+        return  trimmedFileName;
+    }
+
+    public static String marshalAnnotatedObject(Object annotatedObject) throws JAXBException {
+        long start;
+        long end;
+        String payload;
+        start = System.currentTimeMillis();
+        try {
+            JAXBContext context = JAXBContext.newInstance(annotatedObject.getClass());
+            Marshaller marshaller = context.createMarshaller();
+            marshaller.setProperty(Marshaller.JAXB_FRAGMENT, false);
+            marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
+            marshaller.setProperty(Marshaller.JAXB_ENCODING, "ISO-8859-1");
+
+            StringWriter sw = new StringWriter();
+            marshaller.marshal(annotatedObject, sw);
+            end = System.currentTimeMillis();
+            log.debug("JAXBContext Marshaller takes " + (end - start) + " milliseconds ");
+            payload = sw.toString();
+        } catch (JAXBException e) {
+            log.error("XML Creation failed" + e.getMessage());
+            throw e;
+        }
+
+        log.info("Payload generated \n" + payload);
+        log.debug("generating BL payload takes " + (end - start) + " milliseconds ");
+
+        return payload;
+    }
+}

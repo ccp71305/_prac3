@@ -1,0 +1,84 @@
+server:
+  type: default
+  rootPath: /webbl
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+dynamoDbConfig:
+  environment: inttra2_prod
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+  sseEnabled: false
+
+logging:
+  level: ERROR
+  loggers:
+    "com.inttra.mercury.webbl":
+      level: INFO
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: true
+  timeout: 10s
+  connectionTimeout: 5s
+  retries: 1
+
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+  userInfoUri: https://api.inttra.com/auth/validate-user
+  userPrincipalUri: https://api.inttra.com/auth/principal
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    clientId: 1000-69311
+    clientSecret: ${awsps:/inttra2/pr/mercuryservices/webbl/authclientsecret}
+  - name: subscription
+    uri: https://api.inttra.com/network/subscription
+  - name: blacklist-email
+    uri: https://api.inttra.com/network/blacklist-email
+  - name: integration-profile-format
+    uri: https://api.inttra.com/network/participant/integrationProfile/format
+
+appianWayConfig:
+  s3WorkSpaceLocation: inttra2-pr-workspace
+  inPDFQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra_pr_sqs_webbl_pdf_inbound
+  inZIPQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra_pr_sqs_webbl_zip_inbound
+  distributorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_file_delivery
+  snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
+  transformerSQSUrl: test
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  parallelism: 3
+
+blElasticSearchConfig:
+  endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com/
+  numberOfShards: 3
+  numberOfReplicas: 1
+  region: us-east-1
+  service: es
+
+emailSenderConfig:
+  sourceEmail: no-reply@webbl.inttra.com
+  internalEmails:
+    - appianway@inttra.com
+    -
+snsEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event

@@ -712,6 +712,7 @@
         <module>self-service-reports/selfservicereportsengine</module>
         <module>booking-downstream-processor</module>
         <module>bill-of-lading</module>
+        <module>webbl</module>
     </modules>
 </project>
 

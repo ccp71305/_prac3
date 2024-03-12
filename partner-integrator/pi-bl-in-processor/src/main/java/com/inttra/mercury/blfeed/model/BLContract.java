@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.blfeed.model.types.Channel;
+import com.inttra.mercury.blfeed.model.types.DocumentType;
 import com.inttra.mercury.blfeed.model.types.MoveType;
 import com.inttra.mercury.blfeed.model.types.ServiceType;
 import com.inttra.mercury.blfeed.model.types.State;
@@ -21,6 +22,8 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BLContract {
     private State state;
+
+    private DocumentType documentType;
 
     @DynamoDBTypeConvertedEnum
     private Channel channel;

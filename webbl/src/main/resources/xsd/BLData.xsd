@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://tempuri.org/BLData.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="bl_cross_reference" type="bld:bl_cross_referenceType" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+  <xs:complexType name="controlType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="sender_id"/>
+        <xs:attribute type="xs:string" name="document_status"/>
+        <xs:attribute type="xs:string" name="pdf_file_name"/>
+        <xs:attribute type="xs:string" name="document_sequence_number"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="documentType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="document_number"/>
+        <xs:attribute type="xs:string" name="create_date_time"/>
+        <xs:attribute type="xs:string" name="document_type"/>
+        <xs:attribute type="xs:string" name="rated_indicator"/>
+        <xs:attribute type="xs:string" name="copy_indicator"/>
+        <xs:attribute type="xs:string" name="stock_required"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="commentsType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="comments"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="sailingType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="main_vessel"/>
+        <xs:attribute type="xs:string" name="main_voyage"/>
+        <xs:attribute type="xs:string" name="main_transport_sail_date"/>
+        <xs:attribute type="xs:string" name="port_of_load"/>
+        <xs:attribute type="xs:string" name="port_of_discharge"/>
+        <xs:attribute type="xs:string" name="place_of_reciept"/>
+        <xs:attribute type="xs:string" name="place_of_delivery"/>
+        <xs:attribute type="xs:string" name="issuing_office"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="equipmentType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="container_number"/>
+        <xs:attribute type="xs:string" name="equipment_type"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="letter_of_creditType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="number"/>
+        <xs:attribute type="xs:string" name="date_of_issue"/>
+        <xs:attribute type="xs:string" name="date_of_expiration"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="carrier_notification_routingType">
+    <xs:sequence>
+      <xs:element name="carrier_email">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value=" carrier@email.com "/>
+            <xs:enumeration value=" carrier@email.com"/>
+            <xs:enumeration value="carrier@email.com"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="type" use="optional"/>
+  </xs:complexType>
+  <xs:complexType name="carrierType">
+    <xs:sequence>
+      <xs:element type="bld:carrier_notification_routingType" name="carrier_notification_routing" maxOccurs="unbounded" minOccurs="0" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="scac"/>
+  </xs:complexType>
+  <xs:complexType name="requestorType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="company_id"/>
+        <xs:attribute type="xs:string" name="id_type"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="requestor_notification_routingType">
+    <xs:sequence>
+      <xs:element name="requestor_email">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="requestor@email.com"/>
+            <xs:enumeration value=" requestor@email.com "/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="type" use="optional"/>
+  </xs:complexType>
+  <xs:complexType name="shipperType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="shipper_name"/>
+        <xs:attribute type="xs:string" name="company_id"/>
+        <xs:attribute type="xs:string" name="id_type"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="forwarderType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="forwarder_name"/>
+        <xs:attribute type="xs:string" name="company_id"/>
+        <xs:attribute type="xs:string" name="id_type"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="consigneeType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="consignee_name"/>
+        <xs:attribute type="xs:string" name="company_id"/>
+        <xs:attribute type="xs:string" name="id_type"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="notifyType">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute type="xs:string" name="notify_name"/>
+        <xs:attribute type="xs:string" name="company_id"/>
+        <xs:attribute type="xs:string" name="id_type"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:complexType name="INTTRA_shipping_instruction_idType">
+    <xs:sequence>
+      <xs:element type="xs:string" name="si_id"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="shipper_reference_numberType">
+    <xs:sequence>
+      <xs:element type="xs:string" name="srn"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="other_reference_numberType">
+    <xs:sequence>
+      <xs:element type="xs:string" name="orn"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="carrier_booking_numberType">
+    <xs:sequence>
+      <xs:element type="xs:string" name="cbn"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="referencesType">
+    <xs:sequence>
+      <xs:element type="bld:INTTRA_shipping_instruction_idType" name="INTTRA_shipping_instruction_id" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:shipper_reference_numberType" name="shipper_reference_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:other_reference_numberType" name="other_reference_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:carrier_booking_numberType" name="carrier_booking_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="bl_cross_referenceType">
+    <xs:sequence>
+      <xs:element type="bld:controlType" name="control" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:documentType" name="document" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:commentsType" name="comments" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:sailingType" name="sailing" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:equipmentType" name="equipment" maxOccurs="unbounded" minOccurs="0" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:letter_of_creditType" name="letter_of_credit" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:carrierType" name="carrier" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:requestorType" name="requestor" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:requestor_notification_routingType" name="requestor_notification_routing" maxOccurs="unbounded" minOccurs="0" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:shipperType" name="shipper" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:forwarderType" name="forwarder" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:consigneeType" name="consignee" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:notifyType" name="notify" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:referencesType" name="references" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="xs:string" name="image_url"/>
+    </xs:sequence>
+    <xs:attribute type="xs:string" name="MessageNo"/>
+  </xs:complexType>
+</xs:schema>

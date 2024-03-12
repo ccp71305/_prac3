@@ -123,4 +123,6 @@ public class SQL {
 
     final static String SI_LOCATION_DATE = "select location_date_type_id, date_format_id, location_date " +
             " from SI2.SI_LOCATION_DATE where location_id = ? ";
+
+    final static String BL_DOCUMENT_TYPE = "select bl_type_id  from SI2.BL where si_id = ?";
 }

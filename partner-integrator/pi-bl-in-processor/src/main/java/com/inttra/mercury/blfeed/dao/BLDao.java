@@ -24,34 +24,9 @@ import com.inttra.mercury.blfeed.model.TransactionParty;
 import com.inttra.mercury.blfeed.model.Transport;
 import com.inttra.mercury.blfeed.model.Volume;
 import com.inttra.mercury.blfeed.model.Weight;
-import com.inttra.mercury.blfeed.model.types.AirFlowType;
-import com.inttra.mercury.blfeed.model.types.Channel;
-import com.inttra.mercury.blfeed.model.types.ChargeReferenceType;
-import com.inttra.mercury.blfeed.model.types.CompanyPartyType;
-import com.inttra.mercury.blfeed.model.types.ContactType;
-import com.inttra.mercury.blfeed.model.types.CountryCodeType;
-import com.inttra.mercury.blfeed.model.types.DangerType;
-import com.inttra.mercury.blfeed.model.types.DateFormat;
-import com.inttra.mercury.blfeed.model.types.EquipmentReferenceType;
-import com.inttra.mercury.blfeed.model.types.GoodsClassificationType;
-import com.inttra.mercury.blfeed.model.types.GoodsReferenceType;
-import com.inttra.mercury.blfeed.model.types.LocationDateType;
-import com.inttra.mercury.blfeed.model.types.LocationIdentifierType;
-import com.inttra.mercury.blfeed.model.types.LocationType;
-import com.inttra.mercury.blfeed.model.types.MoveType;
-import com.inttra.mercury.blfeed.model.types.PackageType;
-import com.inttra.mercury.blfeed.model.types.PaymentTermType;
-import com.inttra.mercury.blfeed.model.types.ReferenceType;
-import com.inttra.mercury.blfeed.model.types.SealIssuerType;
-import com.inttra.mercury.blfeed.model.types.ServiceType;
-import com.inttra.mercury.blfeed.model.types.State;
-import com.inttra.mercury.blfeed.model.types.TemperatureType;
-import com.inttra.mercury.blfeed.model.types.TransportMeansType;
-import com.inttra.mercury.blfeed.model.types.TransportModeType;
-import com.inttra.mercury.blfeed.model.types.TransportStageType;
-import com.inttra.mercury.blfeed.model.types.VolumeType;
-import com.inttra.mercury.blfeed.model.types.WeightType;
+import com.inttra.mercury.blfeed.model.types.*;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.skife.jdbi.v2.DBI;
 import org.skife.jdbi.v2.Handle;
 
@@ -79,6 +54,7 @@ public class BLDao {
     public BLContract loadBL(String blId) {
         BLContract blContract = new BLContract();
         blContract.setVersionId(blId);
+        setDocumentType(blContract);
         setHeaderValues(blContract);
         setReferences(blContract);
         setParties(blContract);
@@ -426,7 +402,13 @@ public class BLDao {
             List<Equipment> equipments = new ArrayList<>();
             while (resultSet.next()) {
                 Equipment equipment = new Equipment();
-                equipment.setContainerNumber(resultSet.getString("container_number"));
+                String containerInitial = resultSet.getString("container_initial");
+                String containerNumber = resultSet.getString("container_number");
+                if (StringUtils.isNotBlank(containerInitial)) {
+                    equipment.setContainerNumber(containerInitial+containerNumber);
+                } else {
+                    equipment.setContainerNumber(containerNumber);
+                }
                 equipment.setContainerProfileCode(resultSet.getString("container_profile_code"));
                 int suppliedType = resultSet.getInt("container_supplier_type_id");
                 if (suppliedType == 1)
@@ -1026,5 +1008,25 @@ public class BLDao {
             } catch (Exception e) {
                 log.error("Error while closing connection", e);
             }
+    }
+
+    private void setDocumentType(BLContract blContract) {
+        Handle handle = jdbi.open();
+        Connection conn = handle.getConnection();
+        PreparedStatement preparedStatement = null;
+        ResultSet resultSet = null;
+        try {
+            preparedStatement = conn.prepareStatement(SQL.BL_DOCUMENT_TYPE);
+            preparedStatement.setString(1, blContract.getVersionId());
+            resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                blContract.setDocumentType(DocumentType.fromValue(resultSet.getInt("bl_type_id")));
+            }
+        } catch (Exception ex) {
+            throw new RuntimeException(ex);
+        } finally {
+            close(handle, conn, preparedStatement, resultSet);
+        }
     }
 }

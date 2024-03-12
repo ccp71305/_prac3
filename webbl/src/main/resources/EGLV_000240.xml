@@ -1,0 +1,52 @@
+<?xml version="1.0" standalone="yes"?>
+<bl_cross_reference xmlns="http://tempuri.org/BLData.xsd" MessageNo="693344722">
+    <control sender_id="CA2000" document_status="FINAL" pdf_file_name="CA2000170612.pdf" document_sequence_number="SAMPLE0001" />
+    <document document_number="98437412" create_date_time="20170612000000" document_type="SEAWAY_BILL" rated_indicator="Y" copy_indicator="U" stock_required="Y" />
+    <comments comments="comments from carrier" />
+    <sailing main_vessel="LUTETIA" main_voyage="185GBN" main_transport_sail_date="20170617" port_of_load="INMAA" port_of_discharge="USEWR" place_of_reciept="INMAA" place_of_delivery="USEWR" issuing_office="USEWR" />
+    <equipment container_number="JOHA1234567" equipment_type="40HC" />
+    <letter_of_credit number="LC123456" date_of_issue="20170601" date_of_expiration="20171231" />
+    <carrier scac="CA20">
+        <carrier_notification_routing type="ERROR">
+            <carrier_email> carrier@email.com </carrier_email>
+        </carrier_notification_routing>
+        <carrier_notification_routing type="APPROVAL">
+            <carrier_email> carrier@email.com</carrier_email>
+        </carrier_notification_routing>
+        <carrier_notification_routing type="CHANGEREQUEST">
+            <carrier_email>carrier@email.com</carrier_email>
+        </carrier_notification_routing>
+        <carrier_notification_routing type="WORKFLOW">
+            <carrier_email> carrier@email.com </carrier_email>
+        </carrier_notification_routing>
+    </carrier>
+    <requestor company_id="804544" id_type="INTTRA" />
+    <requestor_notification_routing type="ALL">
+        <requestor_email>requestor@email.com</requestor_email>
+    </requestor_notification_routing>
+    <requestor_notification_routing type="ARRIVAL">
+        <requestor_email> requestor@email.com </requestor_email>
+    </requestor_notification_routing>
+    <requestor_notification_routing type="WORKFLOW">
+        <requestor_email> requestor@email.com </requestor_email>
+    </requestor_notification_routing>
+    <shipper shipper_name="Testqashipper EDI" company_id="804544" id_type="INTTRA" />
+    <forwarder forwarder_name="Testqashipper EDI" company_id="804544" id_type="INTTRA" />
+    <consignee consignee_name="Testqashipper EDI" company_id="804544" id_type="INTTRA" />
+    <notify notify_name="Testqashipper EDI" company_id="804544" id_type="INTTRA" />
+    <references>
+        <INTTRA_shipping_instruction_id>
+            <si_id>347476</si_id>
+        </INTTRA_shipping_instruction_id>
+        <shipper_reference_number>
+            <srn>0029690140</srn>
+        </shipper_reference_number>
+        <other_reference_number>
+            <orn>98437412</orn>
+        </other_reference_number>
+        <carrier_booking_number>
+            <cbn>98437412</cbn>
+        </carrier_booking_number>
+    </references>
+    <image_url>https://www.inttraworks.inttra.com/inttra.ecocp?action=blDetails&amp;if$bl_id$bl$C BL=2332&amp;content_type=text/html</image_url>
+</bl_cross_reference>

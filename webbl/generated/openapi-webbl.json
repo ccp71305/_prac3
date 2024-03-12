@@ -1,0 +1,85 @@
+{
+  "openapi" : "3.0.1",
+  "tags" : [ {
+    "name" : "Web BL",
+    "description" : "Web BL Service APIs"
+  } ],
+  "paths" : {
+    "/{blNumber}" : {
+      "get" : {
+        "tags" : [ "Web BL" ],
+        "summary" : "Retrieve webbl by bl number. ",
+        "operationId" : "getBillofLading",
+        "parameters" : [ {
+          "name" : "Authorization",
+          "in" : "header",
+          "description" : "Provide your access token for authorization",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "Bearer <your-token-here>"
+        }, {
+          "name" : "blNumber",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "default" : {
+            "description" : "default response",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BLVersion"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "BLVersion" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "sequenceNumber" : {
+            "type" : "string"
+          },
+          "blInttraReferenceNumber" : {
+            "type" : "string"
+          },
+          "carrierId" : {
+            "type" : "string"
+          },
+          "requestorId" : {
+            "type" : "string"
+          },
+          "shipperId" : {
+            "type" : "string"
+          },
+          "bookingNumber" : {
+            "type" : "string"
+          },
+          "blNumber" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "expiresOn" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      }
+    }
+  }
+}
