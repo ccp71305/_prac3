@@ -60,8 +60,8 @@ serviceDefinitions:
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-pr-workspace
-  inPDFQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra_pr_sqs_webbl_pdf_inbound
-  inZIPQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra_pr_sqs_webbl_zip_inbound
+  inPDFQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_webbl_pdf_inbound
+  inZIPQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_webbl_zip_inbound
   distributorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_file_delivery
   snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
   transformerSQSUrl: test
