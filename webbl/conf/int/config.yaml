@@ -57,6 +57,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/blacklist-email
   - name: integration-profile-format
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
+  - name: network-participants
+    uri: https://api-alpha.inttra.com/network/reference/participants
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra-int-workspace

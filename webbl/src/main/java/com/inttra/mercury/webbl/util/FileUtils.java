@@ -5,6 +5,7 @@ import com.inttra.mercury.webbl.model.BLContract;
 import com.inttra.mercury.webbl.model.BLVersion;
 import com.inttra.mercury.webbl.model.Date;
 import com.inttra.mercury.webbl.model.Location;
+import com.inttra.mercury.webbl.model.NetworkParticipant;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.TransactionParty;
 import com.inttra.mercury.webbl.model.Transport;
@@ -29,11 +30,13 @@ import com.inttra.mercury.webbl.model.types.DateFormat;
 import com.inttra.mercury.webbl.model.types.ReferenceType;
 import com.inttra.mercury.webbl.model.types.State;
 import com.inttra.mercury.webbl.model.types.TransportStageType;
+import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -111,7 +114,7 @@ public class FileUtils {
         return file;
     }
 
-    public static File getXMLFile(BLVersion blVersion, MetaData metaData) throws IOException {
+    public static File getXMLFile(BLVersion blVersion, MetaData metaData, CacheNetworkParticipantService networkParticipantService) throws IOException {
 
         BLContract contract = Json.fromJsonString(blVersion.getMessage(), BLContract.class);
         BlCrossReferenceType blCrossReferenceType = new BlCrossReferenceType();
@@ -122,7 +125,7 @@ public class FileUtils {
         populateComments(contract, blCrossReferenceType);
         populateReferences(contract, blCrossReferenceType);
         populateEquipments(contract, blCrossReferenceType);
-        populateParties(contract, blCrossReferenceType);
+        populateParties(contract, blCrossReferenceType, networkParticipantService);
         String originalFileName = metaData.getProjections().get("originalFileName");
         File file = new File("./" + trimFileExtension(originalFileName) + ".xml");
         try (FileWriter fw = new FileWriter(file)) {
@@ -134,8 +137,8 @@ public class FileUtils {
         return  file;
     }
 
-    private static void populateParties(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
-        populateCarrier(contract, blCrossReferenceType);
+    private static void populateParties(BLContract contract, BlCrossReferenceType blCrossReferenceType, CacheNetworkParticipantService networkParticipantService) {
+        populateCarrier(contract, blCrossReferenceType, networkParticipantService);
         populateShipper(contract, blCrossReferenceType);
         populateConsignee(contract, blCrossReferenceType);
         populateRequestor(contract, blCrossReferenceType);
@@ -209,11 +212,16 @@ public class FileUtils {
         }
     }
 
-    private static void populateCarrier(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+    private static void populateCarrier(BLContract contract, BlCrossReferenceType blCrossReferenceType, CacheNetworkParticipantService networkParticipantService) {
         Optional<TransactionParty> carrier = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Carrier).findFirst();
         if(carrier.isPresent()) {
             CarrierType carrierType = new CarrierType();
-            carrierType.setScac(carrier.get().getPartyScac());
+            if(StringUtils.isNotEmpty(carrier.get().getPartyScac())) {
+                carrierType.setScac(carrier.get().getPartyScac());
+            } else if(StringUtils.isNotEmpty(carrier.get().getPartyINTTRACompanyId())){
+                Optional<NetworkParticipant> participant = networkParticipantService.getNetworkParticipantByCompanyId(carrier.get().getPartyINTTRACompanyId());
+                participant.ifPresent(networkParticipant -> carrierType.setScac(networkParticipant.getScacCode()));
+            }
             blCrossReferenceType.setCarrier(carrierType);
         }
     }

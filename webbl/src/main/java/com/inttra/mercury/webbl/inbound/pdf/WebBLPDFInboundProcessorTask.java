@@ -109,6 +109,7 @@ public class WebBLPDFInboundProcessorTask {
                     List<BLVersion> blVersions = dao.load(searchResult.get().getId());
                     if (blVersions != null && !blVersions.isEmpty()) {
                        BLVersion blVersion = getRelavantBLVersion(blVersions);
+                       log.info("Outbound processing starting for bl Number: "+searchResult.get().getBlReferenceNumbers());
                        outboundService.processOutbound(blVersion, metaData,errors);
                     }
                 } else {
@@ -134,6 +135,7 @@ public class WebBLPDFInboundProcessorTask {
                 workFlowId = String.valueOf(UUID.randomUUID());
             }
             eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW, workFlowId, message.getBody(), "pdfProcessor",LocalDateTime.now(),status, tokens);
+            successCallback.accept(message);
         }
         return WebBLResult.builder().errors(errors).build();
     }

@@ -20,6 +20,7 @@ import com.inttra.mercury.webbl.model.BLVersion;
 import com.inttra.mercury.webbl.model.TransactionParty;
 import com.inttra.mercury.webbl.networkservices.integrationprofileformat.CacheIntegrationProfileFormatService;
 import com.inttra.mercury.webbl.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.networkservices.subscription.CacheSubscriptionService;
 import com.inttra.mercury.webbl.networkservices.subscription.SubscriptionHelper;
 import com.inttra.mercury.webbl.outbound.email.OutboundEmailSender;
@@ -57,6 +58,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final EventLogger eventLogger;
     private final CacheSubscriptionService cacheSubscriptionService;
     private final CacheIntegrationProfileFormatService ipfService;
+    private final CacheNetworkParticipantService networkParticipantService;
     private final S3WorkspaceService s3WorkspaceService;
     private final SQSClient sqsClient;
     private final WebBLConfig webBLConfig;
@@ -64,11 +66,12 @@ public class OutboundServiceImpl implements OutboundService {
 
 
     @Inject
-    public OutboundServiceImpl(@Named("outbound") ExecutorService executor, EventLogger eventLogger, CacheSubscriptionService cacheSubscriptionService, CacheIntegrationProfileFormatService cacheIPFService, S3WorkspaceService s3WorkspaceService, SQSClient sqsClient, WebBLConfig webBLConfig, OutboundEmailSender emailSender) {
+    public OutboundServiceImpl(@Named("outbound") ExecutorService executor, EventLogger eventLogger, CacheSubscriptionService cacheSubscriptionService, CacheIntegrationProfileFormatService cacheIPFService, CacheNetworkParticipantService networkParticipantService, S3WorkspaceService s3WorkspaceService, SQSClient sqsClient, WebBLConfig webBLConfig, OutboundEmailSender emailSender) {
         this.executorService = executor;
         this.eventLogger = eventLogger;
         this.cacheSubscriptionService = cacheSubscriptionService;
         this.ipfService = cacheIPFService;
+        this.networkParticipantService = networkParticipantService;
         this.s3WorkspaceService = s3WorkspaceService;
         this.sqsClient = sqsClient;
         this.webBLConfig = webBLConfig;
@@ -109,7 +112,9 @@ public class OutboundServiceImpl implements OutboundService {
         if (!blPartiesWithAccess.isEmpty()) {
             List<Subscription> subscriptions = blPartiesWithAccess.stream()
                     .map(cacheSubscriptionService::getSubscriptions).flatMap(List::stream).collect(Collectors.toList());
+            log.info("Found "+subscriptions.size()+" subscriptions for BL Number "+blVersion.getBlNumber());
             subscriptions = SubscriptionHelper.filterSubscriptions(blVersion,SUBSCRIPTION_DIRECTION_OUTBOUND,subscriptions);
+            log.info("Found "+subscriptions.size()+" subscriptions after filtering for BL Number "+blVersion.getBlNumber());
             if (!subscriptions.isEmpty()) {
                 File pdfFile = null;
                 File xmlFile = null;
@@ -118,7 +123,7 @@ public class OutboundServiceImpl implements OutboundService {
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     pdfFile = FileUtils.createFileFromBytes(s3WorkspaceService.getContentAsBytes(bucketName, fileName), metaData.getProjections().get("originalFileName"));
-                    xmlFile = FileUtils.getXMLFile(blVersion, metaData);
+                    xmlFile = FileUtils.getXMLFile(blVersion, metaData, networkParticipantService);
                     zipFile = FileUtils.createZipFile(xmlFile, pdfFile);
                     final String zipFileName = fileName+ FILE_SEPARATOR +zipFile.getName();
                     s3WorkspaceService.putObject(bucketName, zipFileName, zipFile);
@@ -255,6 +260,7 @@ public class OutboundServiceImpl implements OutboundService {
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_FORMAT_ID, String.valueOf(ipf.getFormatId()));
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_ID, String.valueOf(ipf.getIntegrationProfileId()));
                 sendToSqs(metaData, sqsUrl,action);
+                log.info("Sent message to distributor "+action.getRefId());
                 tokenAccumulator.put(EventGenerator.DROP_OFF_QUEUE,sqsUrl);
                 tokenAccumulator.put("integrationProfileFormatId", String.valueOf(action.getRefId()));
                 tokenAccumulator.put("outboundFileName", metaData.getFileName());
