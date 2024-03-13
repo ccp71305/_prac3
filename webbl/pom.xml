@@ -19,10 +19,12 @@
         <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
         <mercury.emailsender.version>1.R.00.009</mercury.emailsender.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <maven.compiler.version>3.11.0</maven.compiler.version>
+        <maven.compiler.version>3.12.1</maven.compiler.version>
         <swagger.version>2.2.20</swagger.version>
         <swagger.plugin.version>2.1.5</swagger.plugin.version>
-        <jakarta.ws.rs-api.version>3.1.0</jakarta.ws.rs-api.version>
+        <elasticsearch.version>6.6.2</elasticsearch.version>
+        <org.testing.version>7.9.0</org.testing.version>
+        <assertj-core.version>3.25.3</assertj-core.version>
     </properties>
 
     <dependencies>
@@ -50,12 +52,6 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>messaging-helper</artifactId>
-            <version>1.0</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.inttra.mercury</groupId>
             <artifactId>subscriptionhelper</artifactId>
             <version>1.0</version>
             <scope>compile</scope>
@@ -66,20 +62,9 @@
             <version>${swagger.version}</version>
         </dependency>
         <dependency>
-            <groupId>jakarta.ws.rs</groupId>
-            <artifactId>jakarta.ws.rs-api</artifactId>
-            <version>${jakarta.ws.rs-api.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>javax.el</groupId>
-            <artifactId>javax.el-api</artifactId>
-            <scope>provided</scope>
-            <version>3.0.0</version>
-        </dependency>
-        <dependency>
             <groupId>org.elasticsearch</groupId>
             <artifactId>elasticsearch</artifactId>
-            <version>6.6.2</version>
+            <version>${elasticsearch.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.yaml</groupId>
@@ -94,24 +79,19 @@
         <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
-            <version>7.9.0</version>
+            <version>${org.testing.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
-            <version>3.25.3</version>
+            <version>${assertj-core.version}</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
-            <version>2.16.1</version>
         </dependency>
     </dependencies>
     <build>
         <plugins>
-            <!-- <plugin>
+             <!--<plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>jaxb2-maven-plugin</artifactId>
                 <version>3.1.0</version>
@@ -131,11 +111,11 @@
                     <outputDirectory>${basedir}/src/main/java</outputDirectory>
                     <clearOutputDir>false</clearOutputDir>
                 </configuration>
-            </plugin> -->
+            </plugin>-->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>2.3</version>
+                <version>${maven-shade-plugin.version}</version>
                 <configuration>
                     <finalName>webbl-${project.version}</finalName>
                     <createDependencyReducedPom>true</createDependencyReducedPom>
