@@ -533,4 +533,7 @@ mailConfig:
 
 watermillConfig:
   aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_watermill_aperak_bk
-
+  watermillInttraCompanyId : 879986
+  reprocessBatchSize : 50
+  reprocessS3OutputLocation : inttra-int-reprocess-out
+  reprocessOutputFileName : reprocess_result

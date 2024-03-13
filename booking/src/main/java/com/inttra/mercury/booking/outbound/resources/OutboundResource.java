@@ -87,4 +87,15 @@ public class OutboundResource {
 														  @NotNull @QueryParam("piInttraCompanyId") Integer piInttraCompanyId) {
 		return outboundService.processPartnerIntegrationSubscriptions(bookingId, sequenceNumber, piInttraCompanyId);
 	}
+
+
+	@POST
+	@Path("/reprocess-watermill-batch")
+	@RolesAllowed({"BOOKING_ADMIN"})
+	@ApiOperation(value = "Reprocess the watermill outbound message for indicated booking message, returning the actions that were performed")
+	@ApiImplicitParams({ @ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header") })
+	public String reprocessWatermillOutbound(@Context SecurityContext sc,
+												   @Valid List<WatermillReprocessOutboundRequest> input) {
+		return outboundService.batchReprocessWatermillOutbound(input);
+	}
 }

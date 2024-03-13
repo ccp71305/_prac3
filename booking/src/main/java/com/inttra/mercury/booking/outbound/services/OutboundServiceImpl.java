@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.s3.S3SignatureService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.WatermillConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -52,8 +53,10 @@ import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
 import com.inttra.mercury.booking.outbound.model.AperakMessage;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.outbound.model.NotificationCollector;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
+import com.inttra.mercury.booking.outbound.resources.WatermillReprocessOutboundRequest;
 import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -77,14 +80,18 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.ws.rs.core.MultivaluedHashMap;
 import java.text.Normalizer;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -110,6 +117,7 @@ public class OutboundServiceImpl implements OutboundService {
     static final String CODE_999999 = "999999";
     private static final MessageSupport messages = new MessageSupport("BookingLocator");
     public static final String COMPONENT_SUFFIX_OUTBOUND = "-outbound";
+    public static final String COMPONENT_SUFFIX_OUTBOUND_WATERMILL = "-watermill-outbound";
     private static boolean REMOVE_NESTED_EMAIL_TAG = false;
     private final ExecutorService executorService;
     private final EnrichmentService enrichmentService;
@@ -133,7 +141,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final ServiceHelper serviceHelper;
     private WatermillConfig watermillConfig;
     private WatermillService watermillService;
-
+    private S3SignatureService s3SignatureService;
 
     @Inject
     public OutboundServiceImpl(
@@ -157,8 +165,10 @@ public class OutboundServiceImpl implements OutboundService {
             BookingConfig bookingConfig,
             EmailSenderConfig emailSenderConfig,
             PartyNameAddressFormatter partyNameAddressFormatter,
-            ServiceHelper serviceHelper, WatermillConfig watermillConfig,
-            WatermillService watermillService) {
+            ServiceHelper serviceHelper,
+            WatermillConfig watermillConfig,
+            WatermillService watermillService,
+            S3SignatureService s3SignatureService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -182,6 +192,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.serviceHelper = serviceHelper;
         this.watermillConfig = watermillConfig;
         this.watermillService = watermillService;
+        this.s3SignatureService = s3SignatureService;
     }
 
     @Override
@@ -192,7 +203,7 @@ public class OutboundServiceImpl implements OutboundService {
         executorService.submit(() -> {
             try {
                 log.debug("Outbound executor: {}", executorService);
-                process(booking, metaData, errors);
+                process(booking, metaData, errors,false);
             } catch (Exception ex) {
                 log.error("Exception while processing booking with workflowId {}.Message {}"
                         ,Booking.getWorkflowId(metaData),ex.getMessage(), ex);
@@ -206,7 +217,8 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Timed
-    void process(Booking booking, MetaData metaData, List<ValidationError> errors) {
+    void process(Booking booking, MetaData metaData, List<ValidationError> errors,boolean isReprocess) {
+        boolean bkCompanyObComplete = true;
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         Contract inputContract = detail.getPayload();
@@ -228,7 +240,193 @@ public class OutboundServiceImpl implements OutboundService {
         );
         Channel channel = booking.getChannel();
 
-        // get subscriptions
+        Map<String, List<Action>> watermillActionMap = new LinkedHashMap<>();
+
+        try{
+            // get parties
+            Set<Integer> inttraCompanyIdList = getOutboundParties(booking);
+            for (Integer inttraCompanyId : inttraCompanyIdList) {
+                fetchAndProcessSubscriptions(booking, metaData, errors, detail,
+                        enrichedAttributes, inputContract, channel, inttraCompanyId, watermillActionMap,bkCompanyObComplete);
+            }
+            //bkCompanyObComplete = true;
+            eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
+
+        }catch(Exception e){
+            bkCompanyObComplete = false;
+            throw e;
+        }
+        /**
+         * outbound to watermill should happen even if any bk ob to a subscribed company encounters any
+         * error. Hence the code is contained in a finally block. Exceptions that may occur in the finally block are handled
+         * in a separate try-catch. These exceptions will not be propagated but be logged as events which can be tracked/monitored
+         * via kibana.Since watermill related exceptions will not be propagated, the notification flow that succeeds will get
+         * executed as it was being done before.
+         **/
+        finally {
+            if(!isReprocess) { // no need to send to watermill again if the normal booking ob is being reprocessed.
+                Event watermillEvent = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND_WATERMILL);
+                try {
+                    if (!bkCompanyObComplete) {
+                        //Exception has occurred in the booking outbound flow. All identifiers might not have been captured.
+                        watermillActionMap.clear();
+                        log.info("Recalculating identifiers for workflow id " + Booking.getWorkflowId(metaData));
+                        watermillActionMap = fetchWatermillIdentifiers(metaData, booking, detail);
+                    }
+                    //watermill flow - watermill company id
+                    watermillService.populateWatermillIdentifiers(metaData, watermillActionMap);
+
+                    fetchAndProcessSubscriptions(booking, metaData, errors, detail,
+                            enrichedAttributes, inputContract, channel, watermillConfig.getWatermillInttraCompanyId(), null, bkCompanyObComplete);
+
+                    eventLogger.logCloseRunEvent(watermillEvent, metaData, true, tokenAccumalator);
+
+                    log.info("Outbound processing completed for workflowId {}", Booking.getWorkflowId(metaData));
+                } catch (Exception ex) {
+                    log.error("Exception while processing watermill out bound for booking with workflowId {}.Message {}"
+                            , Booking.getWorkflowId(metaData), ex.getMessage(), ex);
+                    tokenAccumalator.put(EventGenerator.TOKEN_WM_OB_ERROR, ExceptionUtils.getStackTrace(ex));
+                    tokenAccumalator.put(EventGenerator.EXTERNAL_IDENTIFIERS, String.valueOf(watermillActionMap));
+                    eventLogger.logCloseRunEvent(watermillEvent, metaData, false, tokenAccumalator);
+                }
+            }
+        }
+
+            Event notificationEvent = eventLogger.logStartRunEvent(metaData, "-notifcation");
+            Map<String, String> notificationTokens = new HashMap<>();
+
+            // send notification(Push & NotifyMe).
+            List<String> filteredRecipients = new ArrayList<>();
+            Contract latestCustomerContract = null;
+            List<String> pushNotificationEmailAddresses;
+
+            if (detail.getState().isCarrierStatus()) {
+                // get the aggregated push NT emails for all customer versions from MVA
+                pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(nc -> !nc.isCarrierStatus())
+                        .map(NotificationCollector::getPushNTEmails)
+                        .flatMap(Collection::stream)
+                        .distinct()
+                        .collect(Collectors.toList());
+
+                // add all the carrier Push NT from latest carrier version payload
+                pushNotificationEmailAddresses.addAll(
+                        detail.getPayload().getTransactionParties()
+                                .stream()
+                                .map(TransactionParty::getPushNotificationEmailAddresses)
+                                .flatMap(Collection::stream)
+                                .distinct()
+                                .collect(Collectors.toList()));
+            } else {
+                // booking state is customer version Request/Amend so get aggregated list of push NT emails from MVA
+                pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
+                        .stream()
+                        .filter(Objects::nonNull)
+                        .filter(nc -> !nc.isCarrierStatus())
+                        .map(NotificationCollector::getPushNTEmails)
+                        .flatMap(Collection::stream)
+                        .distinct()
+                        .collect(Collectors.toList());
+            }
+
+            // filter blacklisted email
+            pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
+            log.info("Push notification email addresses processed are for workflow Id {} are {}"
+                    , Booking.getWorkflowId(metaData), pushNotificationEmailAddresses);
+
+            // Add to filtered list.
+            filteredRecipients.addAll(pushNotificationEmailAddresses);
+
+            /**
+             *
+             * 6/12/20
+             * Notify Me feature will now be sent on any type of message to match logic in BK2.
+             * Previously it only sent notifications for Carrier Status messages.
+             *
+             */
+            Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
+
+            // fetch latest notifyme flag for each email address in Request/Amend transactions
+            booking.getDetails().stream()
+                    .map(BookingDetail::getPayload)
+                    .filter(contract -> contract.getBookingStateValue().isActive() && !contract.getBookingStateValue().isCarrierStatus())
+                    .map(BookingRequestContract.class::cast)
+                    .forEach(contract -> {
+                        if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
+                            contract.getTransactionContact().getEmails()
+                                    .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
+                        }
+                    });
+
+            List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
+                    .filter(Map.Entry::getValue).map(Map.Entry::getKey)
+                    .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
+
+            // filter blacklisted email
+            notifyMeEmailAddresses = filterBlackListEmails(notifyMeEmailAddresses);
+            // Add to filtered list.
+            filteredRecipients.addAll(notifyMeEmailAddresses);
+
+            // enrich it with 0 as the ownerid , No alias resolution
+            SupplementationUtil.supplementOutboundContract(inputContract, booking);
+            inputContract = enrichmentService.enrich(inputContract, enrichedAttributes, null, 0, false, false, false);
+
+            // remove carrierScac
+            inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
+                    .forEach(transactionParty -> {
+                        transactionParty.setPartyScac(null);
+                        transactionParty.setPartyResolvedAlias(null);
+                    });
+
+
+            BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
+
+            if (latestCustomerBookingDetail != null) {
+                latestCustomerContract = latestCustomerBookingDetail.getPayload();
+                EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
+                SupplementationUtil.supplementOutboundContract(latestCustomerContract, booking);
+                partyNameAddressFormatter.formatPartyAddressGeneralComments(latestCustomerContract);
+                latestCustomerContract = enrichmentService.enrich(latestCustomerContract,
+                        latestCustomerEnrichedAttributes, null, 0, false, false, false);
+                // remove carrierScac
+                latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
+                        .forEach(transactionParty -> {
+                            transactionParty.setPartyScac(null);
+                            transactionParty.setPartyResolvedAlias(null);
+                        });
+            }
+
+            EmailResultCollector<EmailSendResult> sendResults;
+            ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
+            List<String> distinctFilteredRecipients = filteredRecipients.stream().distinct().collect(Collectors.toList());
+            sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
+                    latestCarrierContract, distinctFilteredRecipients, channel,
+                    detail.getOriginalInttraReferenceNumber(),
+                    booking.getDetails().size(), errors);
+
+            log.info("Push / notify me emails sent to addresses {} workflow Id {} "
+                    , distinctFilteredRecipients, Booking.getWorkflowId(metaData));
+
+            final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
+            notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
+            log.debug(String.format("NotifyMe emails: %s", tokenNotifyEmails));
+
+            final String tokenPushNotifEmails = StringUtils.join(pushNotificationEmailAddresses, ";");
+            notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, tokenPushNotifEmails);
+            log.debug(String.format("PushNotificationEmails: %s", tokenPushNotifEmails));
+
+            if (sendResults != null && sendResults.getFailCount() > 0) {
+                final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
+                notificationTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
+            }
+            eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+
+    }
+
+    private static Set<Integer> getOutboundParties(Booking booking) {
         List<TransactionParty> transactionPartyList = booking.calcAllHeaderPartiesFromEnrichedAttributes();
 
         // Override Carrier from calcCarrier for Brand swap
@@ -260,148 +458,18 @@ public class OutboundServiceImpl implements OutboundService {
                 }
             }
         }
+        return inttraCompanyIdList;
+    }
 
-        eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
-
-        for (Integer inttraCompanyId : inttraCompanyIdList) {
-            log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));
-            List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
-            processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors);
-            log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId, Booking.getWorkflowId(metaData)));
-        }
-
-        // send notification(Push & NotifyMe).
-        List<String> filteredRecipients = new ArrayList<>();
-        Event notificationEvent = eventLogger.logStartRunEvent(metaData, "-notifcation");
-        Map<String, String> notificationTokens = new HashMap<>();
-        Contract latestCustomerContract = null;
-
-        List<String> pushNotificationEmailAddresses; 
-        if (detail.getState().isCarrierStatus()) {
-            // get the aggregated push NT emails for all customer versions from MVA 
-            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(nc -> !nc.isCarrierStatus())
-                .map(NotificationCollector::getPushNTEmails)
-                .flatMap(Collection::stream)
-                .distinct()
-                .collect(Collectors.toList());
-            
-            // add all the carrier Push NT from latest carrier version payload     
-            pushNotificationEmailAddresses.addAll(
-                detail.getPayload().getTransactionParties()
-                    .stream()
-                    .map(TransactionParty::getPushNotificationEmailAddresses)
-                    .flatMap(Collection::stream)
-                    .distinct()
-                    .collect(Collectors.toList()));
-        } else {
-            // booking state is customer version Request/Amend so get aggregated list of push NT emails from MVA
-            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(nc -> !nc.isCarrierStatus())
-                .map(NotificationCollector::getPushNTEmails)
-                .flatMap(Collection::stream)
-                .distinct()
-                .collect(Collectors.toList());
-        }
-
-        // filter blacklisted email
-        pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
-        log.info("Push notification email addresses processed are for workflow Id {} are {}"
-                ,Booking.getWorkflowId(metaData), pushNotificationEmailAddresses);
-
-        // Add to filtered list.
-        filteredRecipients.addAll(pushNotificationEmailAddresses);
-
-
-        /**
-         *
-         * 6/12/20
-         * Notify Me feature will now be sent on any type of message to match logic in BK2.
-         * Previously it only sent notifications for Carrier Status messages.
-         *
-         */
-        Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
-
-        // fetch latest notifyme flag for each email address in Request/Amend transactions
-        booking.getDetails().stream()
-                .map(BookingDetail::getPayload)
-                .filter(contract -> contract.getBookingStateValue().isActive() && !contract.getBookingStateValue().isCarrierStatus())
-                .map(BookingRequestContract.class::cast)
-                .forEach(contract -> {
-                    if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
-                        contract.getTransactionContact().getEmails()
-                                .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
-                    }
-                });
-
-        List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
-                .filter(Map.Entry::getValue).map(Map.Entry::getKey)
-                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
-
-        // filter blacklisted email
-        notifyMeEmailAddresses = filterBlackListEmails(notifyMeEmailAddresses);
-        // Add to filtered list.
-        filteredRecipients.addAll(notifyMeEmailAddresses);
-
-        // enrich it with 0 as the ownerid , No alias resolution
-        SupplementationUtil.supplementOutboundContract(inputContract, booking);
-        inputContract = enrichmentService.enrich(inputContract, enrichedAttributes, null, 0, false, false, false);
-
-        // remove carrierScac
-        inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                .forEach(transactionParty -> {
-                    transactionParty.setPartyScac(null);
-                    transactionParty.setPartyResolvedAlias(null);
-                });
-
-
-        BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
-
-        if (latestCustomerBookingDetail != null) {
-            latestCustomerContract = latestCustomerBookingDetail.getPayload();
-            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
-            SupplementationUtil.supplementOutboundContract(latestCustomerContract, booking);
-            partyNameAddressFormatter.formatPartyAddressGeneralComments(latestCustomerContract);
-            latestCustomerContract = enrichmentService.enrich(latestCustomerContract,
-                    latestCustomerEnrichedAttributes, null, 0, false, false, false);
-            // remove carrierScac
-            latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                    .forEach(transactionParty -> {
-                        transactionParty.setPartyScac(null);
-                        transactionParty.setPartyResolvedAlias(null);
-                    });
-        }
-
-        EmailResultCollector<EmailSendResult> sendResults;
-        ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        List<String> distinctFilteredRecipients = filteredRecipients.stream().distinct().collect(Collectors.toList());
-        sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-                latestCarrierContract, distinctFilteredRecipients, channel,
-                detail.getOriginalInttraReferenceNumber(),
-                booking.getDetails().size(), errors);
-
-        log.info("Push / notify me emails sent to addresses {} workflow Id {} "
-                ,distinctFilteredRecipients,Booking.getWorkflowId(metaData));
-
-        final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
-        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
-        log.debug(String.format("NotifyMe emails: %s", tokenNotifyEmails));
-
-        final String tokenPushNotifEmails = StringUtils.join(pushNotificationEmailAddresses, ";");
-        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, tokenPushNotifEmails);
-        log.debug(String.format("PushNotificationEmails: %s", tokenPushNotifEmails));
-
-        if (sendResults != null && sendResults.getFailCount() > 0) {
-            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-            notificationTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-            log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
-        }
-        eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
-        log.info("Outbound processing completed for workflowId {}", Booking.getWorkflowId(metaData));
+    private void fetchAndProcessSubscriptions(Booking booking, MetaData metaData,
+                                              List<ValidationError> errors, BookingDetail detail,
+                                              EnrichedAttributes enrichedAttributes, Contract inputContract,
+                                              Channel channel, Integer inttraCompanyId,
+                                              Map<String,List<Action>> watermillActionMap, boolean bkCompanyObComplete) {
+        log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));
+        List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);//TODO check if below line can be a lambda
+        processSubscriptions(subscriptionList, booking, metaData, detail, inputContract, channel, enrichedAttributes, true, errors,watermillActionMap,bkCompanyObComplete);
+        log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workFlowId %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));
     }
 
     /*
@@ -436,7 +504,8 @@ public class OutboundServiceImpl implements OutboundService {
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
         BackwardCompatibilityUtil.mergeSegregationGroups(detail.getPayload());
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
-        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
+        processSubscriptions(subscriptionList, booking, metadata, detail, detail.getPayload(), detail.getChannel(),
+                detail.getEnrichedAttributes(), false, null,null, true);
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;
     }
@@ -475,13 +544,23 @@ public class OutboundServiceImpl implements OutboundService {
             BackwardCompatibilityUtil.mergeSegregationGroups(bookingDetail.getPayload());
             //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
             if (subscriptionHashKey != null) {
+                List<Subscription> watermillSubs = subscriptionService.
+                        getSubscriptions(watermillConfig.getWatermillInttraCompanyId());
+                if(watermillSubs != null){
+                    for(Subscription subscription : watermillSubs){
+                        if(subscription.getHashKey().equals(subscriptionHashKey)){
+                            //this is a watermill reprocess
+                            return reprocessWatermill(inttraReferenceNumber,sequenceNumber,metaData,booking,bookingDetail,subscription);
+                        }
+                    }
+                }
                 return processSubscription(booking, metaData, bookingDetail, subscriptionHashKey, null);
             } else if (inttraCompanyId != null) {
                 return processAllSubscriptions(booking, metaData, bookingDetail, inttraCompanyId, null);
             } else {
                 //Improve in future to respond with executed Actions.
                 // Warnings will not be handled in Phase 1 for reprocess. We will implement this at a later date.
-                process(booking, metaData, null);
+                process(booking, metaData, null,true);
                 return Collections.emptyList();
             }
         });
@@ -489,11 +568,13 @@ public class OutboundServiceImpl implements OutboundService {
 
     List<Action> processSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail, String subscriptionHashKey, List<ValidationError> errors) {
         Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
+        List<Action> actions;
         if (subscription != null) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
+            actions = processSubscriptions(CollectionSupport.list(subscription), booking, metaData, bookingDetail, bookingDetail.getPayload(),
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,null,true);
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
-            return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
+            return actions;
         } else {
             throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
@@ -501,11 +582,13 @@ public class OutboundServiceImpl implements OutboundService {
 
     List<Action> processAllSubscriptions(Booking booking, MetaData metaData, BookingDetail bookingDetail, Integer inttraCompanyId, List<ValidationError> errors) {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
+        List<Action> actions;
         if (!subscriptionList.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
+            actions = processSubscriptions(subscriptionList, booking, metaData, bookingDetail, bookingDetail.getPayload(),
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,null, true);
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
-            return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
+            return actions;
         } else {
             throw new IllegalArgumentException("No subscriptions found");
         }
@@ -568,47 +651,24 @@ public class OutboundServiceImpl implements OutboundService {
         return tokenAccumulator;
     }
 
-    List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event,
+    List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData,
                                       BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes,
-                                      boolean enrichContract, List<ValidationError> errors) {
+                                      boolean enrichContract, List<ValidationError> errors, Map<String, List<Action>> watermillActionMap, boolean bkCompanyObComplete) {
         log.debug("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
-    
-        List<Action> actionsPerformed = new ArrayList<Action>();
-        
-        if(subscriptionList != null && !subscriptionList.isEmpty()) {
-            List<Subscription> resultSubscriptionList = new ArrayList<>();
 
-            // Get values from Booking.
-            Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
-    
+        List<Action> actionsPerformed = new ArrayList<>();
+
+        if(subscriptionList != null && !subscriptionList.isEmpty()) {
             Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
-    
-            // fetch non-grouped subscriptions.
-            List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
-            
-            List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
-            
-            log.info("Subscriptions count after condition evaluation (Non-Grouped ) {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size() ,Booking.getWorkflowId(metaData));
-            log.info("Non-grouped subscriptions with condition evaluation true are : {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
-            
-            resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
-    
-            // fetch Grouped Subscriptions.
-            Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
-                .collect(groupingBy(Subscription::getGroupName));
-    
-            // evaluated grouped subscriptions.
-            List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
-            log.info("Subscriptions count after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size(),Booking.getWorkflowId(metaData));
-            log.info("Subscriptions after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? "0" : evaluatedGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
-            resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
+
+            List<Subscription> resultSubscriptionList = getApplicableSubscriptions(subscriptionList, booking, metaData, detail);
 
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
                 log.info("Begin Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
                 log.info("End Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
-        
+
                 for (Subscription subscription : resultSubscriptionList) {
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
                     boolean subscriptionProcessingStatus = true;
@@ -617,18 +677,19 @@ public class OutboundServiceImpl implements OutboundService {
 
                     try {
                         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                        
+
                         Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract);
                         if(vars != null && !vars.isEmpty()){
                             String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
                             if(StringUtils.isNotEmpty(payload)){
-                                log.info("Payload returned from check subscription preferences for workflowId {} and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
+                                log.info("Payload returned from check subscription preferences for workflowId {} " +
+                                        "and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
                                 copyOfContract = Json.fromJsonString(payload, inputContract.getClass());
                             }
                         }
-                        
+
                         if (!ServiceHelper.carrierScacHasSpecialCharConfig(copyOfContract) && subscription.isRemoveAccentCharacters() ) {
-                            // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent. 
+                            // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent.
                             // When Carrier Scac has Spl Char translations in config splchar.yaml that takes precedence over removing Accent chars
                             log.info("No Special char translation was found for carrier scac and REMOVE_ACCENT preference is ON, " +
                                     "removing diacritics for workflowId {}  and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
@@ -639,57 +700,20 @@ public class OutboundServiceImpl implements OutboundService {
                             removeNewLineFromAddressAndComments(copyOfContract);
                         }
 
-                        boolean isWatermillSubscription = isWatermillSubscription(subscription);
                         if (enrichContract) {
-                            Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
-                            copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
-                                    ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+
+                            if(watermillConfig.getWatermillInttraCompanyId().equals(subscription.getInttraCompanyId())){
+                                copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes,
+                                        null, 0, false, false, false);
+                                piWatermillPartyResolution(enrichedAttributes, copyOfContract);
+                                //add location resolution here after merge from march 2024 release
+                            }else {
+                                Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
+                                copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
+                                        ownerNetworkParticipantId, subscription.isConvertContainerCodes());
+                            }
                         } else {
-                            // Partner Intergrator needs Company Ids
-                            if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
-                                for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
-                                    copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
-                                        y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                                    });
-                                    if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
-                                        for (Equipment equipment : copyOfContract.calcEquipment()) {
-                                            if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
-                                                equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
-                                                    y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
-                                                });
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            //TODO temp fix - ION-5754 - Remove in May 2024 - 24.1.3
-                            //supplement MR and MN from customer version parties for ITV watermill confirm - specific use case
-                            //other parties are not supplemented
-                            //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
-                            //assumption for ITV is that all customer versions will have the required MR or MN parties.
-                            if(metaData.getNotificationParties() != null){
-                                metaData.getNotificationParties().clear();
-                            }
-                            if (copyOfContract.getBookingStateValue().isCarrierStatus() && isWatermillSubscription(subscription)) {
-
-                                List<TransactionParty> notificationParties = new ArrayList<>();
-
-                                //non inttra with no customer version will be handled in internal null check in calcLatestCustomerVersionPartyByRole
-                                TransactionParty custMNParty = booking.calcCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
-                                TransactionParty custMRParty = booking.calcCustomerVersionPartyByRole(PartyRole.MessageRecipient);
-
-                                //if no main notify party/ MR party exists in latest customer contract - do nothing, else
-                                if (custMNParty != null) {
-                                    // add the customer provided main notify party
-                                    notificationParties.add(custMNParty);
-                                }
-                                if (custMRParty != null) {
-                                    // add the customer provided message recipient party
-                                    notificationParties.add(custMRParty);
-                                }
-                                metaData.setNotificationParties(notificationParties);
-                                log.info("MR and MN parties set for workflowId {} : {}",Booking.getWorkflowId(metaData),notificationParties);
-                            }
+                            piWatermillDataSuplementation(booking, metaData, enrichedAttributes, subscription, copyOfContract);
                         }
 
                         if (subscription.concatenateHeaderPartyNames()) {
@@ -705,6 +729,11 @@ public class OutboundServiceImpl implements OutboundService {
                         List<Action> ediAndEdiWebHookActions = subscription.getEDIAndSQSActions();
                         List<Action> emailActions = subscription.getEmailActions();
                         List<Action> webHookActions = subscription.getWebHookActions();
+                        List<Action> watermillActions = subscription.getWatermillActions();
+
+                        if(watermillActions!=null && !watermillActions.isEmpty() && watermillActionMap!=null){
+                            watermillActionMap.put(subscription.getHashKey(),watermillActions);
+                        }
 
                         //process subscription preferences
                         SubscriptionPreferenceProcessor.process(copyOfContract, subscription);
@@ -720,7 +749,7 @@ public class OutboundServiceImpl implements OutboundService {
                             }
                             if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
                                     subscription.getCustomizations(), customerReferences)) {
-                                if(isWatermillSubscription){
+                                if(watermillConfig.getWatermillInttraCompanyId().equals(subscription.getInttraCompanyId())){
                                     subscriptionTokens = watermillService.sendToWatermill(copyOfContract, ediAndEdiWebHookActions,
                                             metaData, subscriptionTokens, detail);
                                     log.info("Watermill OB sent for workflowId {} and subscription {}",
@@ -732,6 +761,7 @@ public class OutboundServiceImpl implements OutboundService {
                                             Booking.getWorkflowId(metaData), subscription.getHashKey());
                                 }
                                 actionsPerformed.addAll(ediAndEdiWebHookActions);
+                                log.info("EDI/SQS OB sent for workflowId {} and subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
                             }else{
                                 log.error("Customization failed for workflowId {} and subscription {} .",
                                         Booking.getWorkflowId(metaData), subscription.getHashKey());
@@ -752,27 +782,125 @@ public class OutboundServiceImpl implements OutboundService {
                         if (booker.isPresent() && subscription.getInttraCompanyId()
                                 .equals(Integer.parseInt(booker.get().getPartyId()))){
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
+                            //same map is used for ob external identifiers. Clear it once aperak is sent.
+                            metaData.setExternalIdentifiers(null);
+                            metaData.getProjections().remove(MetaData.Projection.APERAK_ACTION);
                         }
 
                         actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens,
                                 emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
                                 subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
-                            log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
+                        log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
                     }catch (Exception e) {
                         log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s and workflowId: %s",
                                 booking.getInttraReferenceNumber(), subscription.getHashKey(),Booking.getWorkflowId(metaData)), e);
                         subscriptionTokens.put(EventGenerator.TOKEN_ERRORS, Json.toJsonString(e));
                         subscriptionProcessingStatus = false;
+                        bkCompanyObComplete = false;
                     } finally {
                         eventLogger.logCloseRunEvent(subscriptionEvent, metaData, subscriptionProcessingStatus, subscriptionTokens);
                     }
                 }
             }
-    
+
             actionsPerformed.removeIf(a -> a.getActionType() == null);
             return actionsPerformed;
         }
         return actionsPerformed;
+    }
+
+    private void piWatermillDataSuplementation(Booking booking, MetaData metaData, EnrichedAttributes enrichedAttributes, Subscription subscription, Contract copyOfContract) {
+        // Partner Intergrator needs Company Ids
+        piWatermillPartyResolution(enrichedAttributes, copyOfContract);
+        //temp fix - ION-5754
+        //supplement MR and MN from customer version parties for ITV watermill confirm - specific use case
+        //other parties are not supplemented
+        //carrier version MR and MN parties will be overwritten with latest customer version for MR and MN
+        //assumption for ITV is that all customer versions will have the required MR or MN parties.
+        if(metaData.getNotificationParties() != null){
+            metaData.getNotificationParties().clear();
+        }
+        if (copyOfContract.getBookingStateValue().isCarrierStatus() && watermillService.isWatermillSubscription(subscription)) {
+
+            List<TransactionParty> notificationParties = new ArrayList<>();
+
+            //non inttra with no customer version will be handled in internal null check in calcLatestCustomerVersionPartyByRole
+            TransactionParty custMNParty = booking.calcCustomerVersionPartyByRole(PartyRole.MainNotifyParty);
+            TransactionParty custMRParty = booking.calcCustomerVersionPartyByRole(PartyRole.MessageRecipient);
+
+            //if no main notify party/ MR party exists in latest customer contract - do nothing, else
+            if (custMNParty != null) {
+                // add the customer provided main notify party
+                notificationParties.add(custMNParty);
+            }
+            if (custMRParty != null) {
+                // add the customer provided message recipient party
+                notificationParties.add(custMRParty);
+            }
+            metaData.setNotificationParties(notificationParties);
+            log.info("MR and MN parties set for workflowId {} : {}",Booking.getWorkflowId(metaData),notificationParties);
+        }
+
+        if(booking.isCoreBooking() &&
+                (enrichedAttributes == null
+                        || enrichedAttributes.getMultiVersionAttributes() == null
+                        || enrichedAttributes.getMultiVersionAttributes().getPartyMap()==null
+                        || enrichedAttributes.getMultiVersionAttributes().getPartyMap().isEmpty())){
+            MultiVersionAttributes coreBookingMVA = new MultiVersionAttributes();
+            copyOfContract.getTransactionParties().forEach(transactionParty -> {
+                coreBookingMVA.addCodedParty(PartyRole.valueOf(transactionParty.getPartyRole()), transactionParty);
+            });
+        }
+    }
+
+    private static void piWatermillPartyResolution(EnrichedAttributes enrichedAttributes, Contract copyOfContract) {
+        if (enrichedAttributes.getTransactionPartyList() != null && !enrichedAttributes.getTransactionPartyList().isEmpty()) {
+            for (TransactionParty party : enrichedAttributes.getTransactionPartyList()) {
+                copyOfContract.getTransactionParties().stream().filter(x -> x.calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                    y.setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                });
+                if (copyOfContract.calcEquipment() != null && !copyOfContract.calcEquipment().isEmpty()) {
+                    for (Equipment equipment : copyOfContract.calcEquipment()) {
+                        if (equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null) {
+                            equipment.getHaulage().getPoints().stream().filter(x -> x.getHaulageParty() != null && x.getHaulageParty().calcPartyRole().equals(party.calcPartyRole())).forEach(y -> {
+                                y.getHaulageParty().setPartyINTTRACompanyId(party.getPartyINTTRACompanyId());
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private List<Subscription> getApplicableSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, BookingDetail detail) {
+
+        List<Subscription> resultSubscriptionList = new ArrayList<>();
+        // Get values from Booking.
+        Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
+
+        // fetch non-grouped subscriptions.
+        List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
+
+        List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
+
+        log.info("Subscriptions count after condition evaluation (Non-Grouped ) {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size() ,Booking.getWorkflowId(metaData));
+        log.info("Non-grouped subscriptions with condition evaluation true are : {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
+
+        resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
+
+        // fetch Grouped Subscriptions.
+        Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
+                .collect(groupingBy(Subscription::getGroupName));
+
+        // evaluated grouped subscriptions.
+        List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
+        log.info("Subscriptions count after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size(),Booking.getWorkflowId(metaData));
+        log.info("Subscriptions after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? "0" : evaluatedGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
+        resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
+
+        //to send legacy bk/so to watermill and not process watermill for cloud bk via PI flow.
+        resultSubscriptionList.removeIf(sub->sub.getInttraCompanyId().equals(-100) && !detail.isCoreBooking() && sub.getWatermillSQSActions() != null && !sub.getWatermillSQSActions().isEmpty());
+        return resultSubscriptionList;
     }
 
     private Map<String, Object> checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
@@ -781,7 +909,7 @@ public class OutboundServiceImpl implements OutboundService {
             if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
                vars = serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
             }
-    
+
             if (!subscription.isPreferenceEnabled(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI)) {
                vars = serviceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
             }
@@ -817,19 +945,19 @@ public class OutboundServiceImpl implements OutboundService {
                             Date correctRequestDate = Date.builder().dateFormat(dateFormat).dateValue(dateValue).build();
                             confirmPendingMessage.setRequestedDate(correctRequestDate);
                         }else{
-                            // edge scenario as there is no check of dateformat/datevalue during request creation 
+                            // edge scenario as there is no check of dateformat/datevalue during request creation
                             log.info("No valid supported DateFormat was found for given datevalue {} in request version", dateValue);
                             confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
                         }
                     }else{
-                        // request version creation date's dateformat and datevalue are compatible and correct 
+                        // request version creation date's dateformat and datevalue are compatible and correct
                         confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
                     }
                 }
             }
         }
     }
-    
+
     private DateFormat getCorrectDateFormat(String dateValue){
         DateFormat df = null;
         LocalDateTime dateTime;
@@ -1054,7 +1182,6 @@ public class OutboundServiceImpl implements OutboundService {
 
             //Send Emails.
             if (subscriptionList != null) {
-                boolean aperakDone = false;
                 for (Subscription subscription : subscriptionList) {
                     List<Action> actions = subscription.getErrorEmailActions();
                     Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
@@ -1085,6 +1212,8 @@ public class OutboundServiceImpl implements OutboundService {
                         //no need to filter aperaks if only watermill aperaks go to watermill sqs
                        // filterWatermillAperaks(null,subscription,aperakDone);
                         sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                        metaData.setExternalIdentifiers(null);
+                        metaData.getProjections().remove(MetaData.Projection.APERAK_ACTION);
                     }
                 }
             }
@@ -1396,7 +1525,8 @@ public class OutboundServiceImpl implements OutboundService {
                 || action.getActionType() == ActionType.WEBHOOK
                 || action.getActionType() == ActionType.EDI_WEBHOOK
                 || action.getActionType() == ActionType.APERAK_EDI
-                || action.getActionType() == ActionType.APERAK_WATERMILL);
+                || action.getActionType() == ActionType.APERAK_WATERMILL
+                || action.getActionType() == ActionType.EDI_WATERMILL);
     }
 
     private boolean failurePredicate(List<Action> actions) {
@@ -1409,11 +1539,11 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private List<Action> sendOutboundAperak(Contract enrichedContract,
-                                               MultivaluedHashMap<String, ValidationMessage> errors,
-                                               Event event,
-                                               Subscription subscription,
-                                               MetaData metaData,
-                                               Map<String, String> tokenAccumalator) {
+                                            MultivaluedHashMap<String, ValidationMessage> errors,
+                                            Event event,
+                                            Subscription subscription,
+                                            MetaData metaData,
+                                            Map<String, String> tokenAccumalator) {
         if (!subscription.getAperakActions().isEmpty() || subscription.hasWatermillAperak()) {
             AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
             aperakMessage.setBookingState(enrichedContract.getBookingStateValue());
@@ -1424,7 +1554,8 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
             metaData.getProjections().put(MetaData.Projection.APERAK_ACTION, "true");
-            log.info("Sending aperak for workflowId {} for subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
+            log.info("Sending Aperak for workflowId {} for subscription {}",Booking.getWorkflowId(metaData),subscription.getHashKey());
+            watermillService.populateExternalIdentifiersForAperak(subscription.getWatermillAperakActions(),metaData);
             return sendAperakMessageToTransformer(event, subscription, metaData, tokenAccumalator, aperakMessage);
         }
         return Collections.emptyList();
@@ -1441,7 +1572,8 @@ public class OutboundServiceImpl implements OutboundService {
         aperakActions.addAll(subscription.getWatermillAperakActions());
 
         for (Action action : aperakActions) {
-            if (transformerService.isWatermillAperak(action) || isAperakForB2BOnly(action.getRefId(), ediId, mftId)) {
+            if (action.getActionType()==ActionType.APERAK_WATERMILL
+                    || isAperakForB2BOnly(action.getRefId(), ediId, mftId)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
@@ -1515,7 +1647,7 @@ public class OutboundServiceImpl implements OutboundService {
                 String subscriptionMftId = mftIddAttribute.get().getValue();
 
                 log.info("APERAK ==> subscription EDI id: " + subscriptionEdiId);
-                log.info("APERAK ==> subscription ftp id: " + subscriptionMftId);
+                log.info("APERAK ==> subscription FTP id: " + subscriptionMftId);
 
                 return subscriptionMftId.equalsIgnoreCase(mftId)
                         && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId));
@@ -1672,24 +1804,105 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
+    Map<String, List<Action>> fetchWatermillIdentifiers(MetaData metaData, Booking booking, BookingDetail bookingDetail) {
 
-    private static void filterWatermillAperaks(List<Action> actionsPerformed, Subscription subscription,boolean aperakDone) {
+        //all parties involved in the booking - multiversion
+        Set<Integer> transactionCompanyIds = getOutboundParties(booking);
+        Map<String, List<Action>> watermillActionMap = new LinkedHashMap<>();
+        if (transactionCompanyIds != null) {
+            for (Integer inttraCompanyId : transactionCompanyIds) {
+                List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
+                List<Subscription> applicableSubscriptions = getApplicableSubscriptions(subscriptionList, booking,
+                        metaData, bookingDetail);
 
-        /*if aperak action has already been performed in a previous subscription then it would have been sent
-        to watermill already no need to evaluate aperak_watermill action */
-        if( (actionsPerformed != null && actionsPerformed.stream().anyMatch(action->action.getActionType() == ActionType.APERAK_WATERMILL
-                || action.getActionType() == ActionType.APERAK_EDI)) || aperakDone){
-            subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL);
-        }else { /* if the same subscription has both edi and watermill aperak actions then watermill need not be evaluated */
-            subscription.getActions().removeIf(action->action.getActionType()==ActionType.APERAK_WATERMILL
-                    && subscription.getActions().stream().anyMatch(ediAct -> ediAct.getActionType()==ActionType.APERAK_EDI));
+                for (Subscription subscription : applicableSubscriptions) {
+                    List<Action> watermillActions = subscription.getWatermillActions();
+                    watermillActionMap.put(subscription.getHashKey(), watermillActions);
+                }
+
+            }
+        }
+        return watermillActionMap;
+    }
+    /**WM REPROCESSING LOGIC STARTS**/
+
+    public List<Action> reprocessWatermillOutbound(WatermillReprocessOutboundRequest request) {
+        if(StringUtils.isNotBlank(request.getInttraReferenceNumber())) {
+            MetaData metaData;
+            if(StringUtils.isNotBlank(request.getWorkflowId())) {
+                 metaData = eventLogger.buildInitialMetaData(
+                        StringUtils.isBlank(request.getRootWorkflowId()) ? request.getWorkflowId() : request.getRootWorkflowId(),
+                        StringUtils.isBlank(request.getParentWorkflowId()) ? request.getWorkflowId() : request.getParentWorkflowId(),
+                         request.getWorkflowId());
+            }else {
+                 metaData = eventLogger.logStartRootWorkflowEvent(true);
+            }
+            if(StringUtils.isBlank(request.getWorkflowId())) {
+                request.setWorkflowId(metaData.getWorkflowId());
+            }
+            metaData.getProjections().put(MetaData.Projection.WATERMILL_REPROCESS, "true");
+            List<Subscription> subscriptionList = subscriptionService.getSubscriptions(watermillConfig.getWatermillInttraCompanyId());
+            return withBooking(request.getInttraReferenceNumber(), request.getSequenceNumber(), (booking, bookingDetail) ->
+            {
+                if (subscriptionList != null) {
+                    List<Action> executedActions = new ArrayList<>();
+                    for (Subscription subscription : subscriptionList) {
+                        executedActions = reprocessWatermill(request.getInttraReferenceNumber(), request.getSequenceNumber(), metaData, booking, bookingDetail, subscription);
+                    }
+                    return executedActions;
+                } else {
+                    return Collections.emptyList();
+                }
+            });
+        }
+        return Collections.emptyList();
+    }
+
+    private List<Action> reprocessWatermill(String inttraReferenceNumber, String sequenceNumber, MetaData metaData, Booking booking, BookingDetail bookingDetail, Subscription subscription) {
+       log.info("Reprocessing watermill OB for inttraRefernce {} , sequenceNumber {}, workflowId {} ", inttraReferenceNumber, sequenceNumber, Booking.getWorkflowId(metaData));
+       watermillService.populateWatermillIdentifiers(metaData, fetchWatermillIdentifiers(metaData, booking, bookingDetail));
+       return processWatermillSubscription(booking, metaData, bookingDetail, subscription.getHashKey(), null);
+    }
+
+    List<Action> processWatermillSubscription(Booking booking, MetaData metaData, BookingDetail bookingDetail,
+                                              String subscriptionHashKey, List<ValidationError> errors) {
+        Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
+        if (subscription != null) {
+
+            Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND_WATERMILL);
+            List<Action> actions = processSubscriptions(CollectionSupport.list(subscription), booking, metaData, bookingDetail, bookingDetail.getPayload(),
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,null, true);
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
+            return actions;
+        } else {
+            throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
     }
 
-    private boolean isWatermillSubscription(Subscription subscription) {
 
-        return subscription != null && subscription.getActions().stream().
-                anyMatch(action->action.getActionType()==ActionType.SQS && action.getRefId().contains("watermill"));
+
+    @Override
+    public String batchReprocessWatermillOutbound(List<WatermillReprocessOutboundRequest> input) {
+        List<WatermillReprocessOutboundRequest> processedTransactions = new LinkedList<>();
+        if(input.size() <= watermillConfig.getReprocessBatchSize()) {
+            for (WatermillReprocessOutboundRequest request : input) {
+                List<Action> actions = reprocessWatermillOutbound(request);
+                if(actions != null && actions.size()>0) {
+                    processedTransactions.add(request);
+                }
+            }
+        }else{
+            return "Only "+watermillConfig.getReprocessBatchSize() +
+                    " or less transaction outbounds can be processed at a time.";
+        }
+        if(processedTransactions.size()>0) {
+            String fileName = watermillConfig.getReprocessOutputFileName() + "_" + Instant.now().toEpochMilli();
+            watermillService.sendToS3(watermillConfig.getReprocessS3OutputLocation(), fileName
+                    , Json.toJsonStringPretty(processedTransactions));
+            return s3SignatureService.getPresignedUrl(watermillConfig.getReprocessS3OutputLocation(), fileName);
+        }else{
+            return "Could not reprocess transactions.";
+        }
     }
-
+          /**WM REPROCESSING LOGIC ENDS**/
 }

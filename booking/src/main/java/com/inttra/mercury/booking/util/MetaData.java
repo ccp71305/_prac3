@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -49,6 +50,8 @@ public class MetaData implements WorkflowAware {
     @Singular
     private Map<String, String> projections = new HashMap<>();
 
+    private Map<String, Set<String>> externalIdentifiers = new HashMap<>();
+
     //this is only a band-aid that will be ripped off as part of booking watermill integration
     //- decision taken as part of discussion on 21-09-2023 to resolve ITV issues.
     private List<TransactionParty> notificationParties = new ArrayList<>();
@@ -60,24 +63,24 @@ public class MetaData implements WorkflowAware {
     }
 
     public String toString() {
-        return "com.inttra.mercury.booking.util.MetaData(messageId=" + this.getMessageId() + ", workflowId=" + this.getWorkflowId() 
+        return "com.inttra.mercury.booking.util.MetaData(messageId=" + this.getMessageId() + ", workflowId=" + this.getWorkflowId()
                 + ", rootWorkflowId=" + this.getRootWorkflowId() + ", parentWorkflowId=" + this.getParentWorkflowId()
                 + ", bucket=" + this.getBucket() + ", fileName=" + this.getFileName() + ", component=" + this.getComponent()
                 + ", exitStatus=" + this.getExitStatus() + ", timestamp=" + this.getTimestamp() + ", projections=" + this.getProjections() + ")";
     }
     
     public MetaData subWorkflowClone() {
-       return MetaData.builder()
-               .messageId(messageId)
-               .rootWorkflowId(rootWorkflowId)
-               .parentWorkflowId(rootWorkflowId)
-               .bucket(bucket)
-               .fileName(fileName)
-               .component(component)
-               .exitStatus(exitStatus)
-               .timestamp(timestamp)
-               .projections(projections)
-               .build();
+        return MetaData.builder()
+                .messageId(messageId)
+                .rootWorkflowId(rootWorkflowId)
+                .parentWorkflowId(rootWorkflowId)
+                .bucket(bucket)
+                .fileName(fileName)
+                .component(component)
+                .exitStatus(exitStatus)
+                .timestamp(timestamp)
+                .projections(projections)
+                .build();
     }
 
     public static class Projection {
@@ -117,6 +120,7 @@ public class MetaData implements WorkflowAware {
         public static final String ORIGINAL_FILENAME = "originalFileName";
         public static final String IS_NON_INTTRA_BOOKING = "isNonInttraBooking";
         public static final String APERAK_ACTION = "aperakAction";
+        public static final String WATERMILL_REPROCESS = "watermill-reprocess";
     }
     
 }

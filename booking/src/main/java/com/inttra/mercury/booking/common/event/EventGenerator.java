@@ -14,6 +14,8 @@ import java.util.UUID;
 @Singleton
 public class EventGenerator {
 
+    public static final String TOKEN_WM_OB_ERROR = "wmOBErrors";
+    public static final String EXTERNAL_IDENTIFIERS = "externalIdentifiers";
     private static final String START_RUN = "startRun";
     private static final String CLOSE_RUN = "closeRun";
     private static final String START_WORKLOW = "startWorkflow";
@@ -26,8 +28,6 @@ public class EventGenerator {
     private static final String STATUS_SUCCESS = "success";
     private static final String STATUS_FAILURE = "failure";
     private static final String RUN_POSTFIX = "Run";
-    
-    
     public static final String TOKEN_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber";
     public static final String TOKEN_BOOKING_ID = "bookingId";
     public static final String TOKEN_BOOKING_SEQUNCE_NR = "sequenceNr";
@@ -52,7 +52,7 @@ public class EventGenerator {
     public static final String TOKEN_SUBSCRIPTION_EDI = "subscriptionEdi";
     public static final String TOKEN_SUBSCRIPTION_EMAILS = "subscriptionEmails";
     public static final String TOKEN_EMAIL_SEND_FAILURES = "emailSendFailures";
-    
+
     public static final String TOKEN_PUSHNOTIFICATION_EMAILS = "pushNotificationEmails";
     public static final String TOKEN_BUSINESS_ERROR_EMAILS = "businessErrorEmails";
 
@@ -67,13 +67,13 @@ public class EventGenerator {
 
     public static final String TOKEN_OUTBOUND_JSON_FILE = "outboundJsonFile";
     public static final String TOKEN_INTEGRATION_PROFILE_FORMAT_ID = "integrationProfileFormatId";
-    
+
     public static final String TOKEN_IGNORED = "ignored";
     public static final String TOKEN_SPLIT = "split";
-    
+
     public static final String TOKEN_NON_INTTRA_BOOKING = "nonInttraBooking";
     public static final String TOKEN_PARTNER_INTEGRATOR = "partnerIntegrator";
-    
+
     public static final String RR_ALERT_REPLENISH_AT = "replenishAt";
     public static final String RR_ALERT_NEXT_NUMBER = "nextNumber";
     public static final String RR_ALERT_INTTRA_COMPANY_ID = "inttraCompanyId";
@@ -113,7 +113,7 @@ public class EventGenerator {
                 .setStatus(success ? STATUS_SUCCESS : STATUS_FAILURE)
                 .build();
     }
-    
+
     public Event getStartRunEvent(final WorkflowAware workflowAware,
                                   final String runId,
                                   final String content,

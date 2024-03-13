@@ -1,11 +1,10 @@
 package com.inttra.mercury.booking.outbound.resources;
 
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.validator.constraints.NotEmpty;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.constraints.NotNull;
 
 @Data
 @NoArgsConstructor
@@ -26,4 +25,5 @@ public class ReprocessOutboundRequest {
 	private String parentWorkflowId;
 	
 	private String rootWorkflowId;
+
 }

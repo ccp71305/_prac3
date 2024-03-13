@@ -13,6 +13,18 @@ import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionType;
+import com.inttra.mercury.subscription.model.Subscription;
+import lombok.extern.slf4j.Slf4j;
+
+import javax.inject.Inject;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -37,6 +49,45 @@ public class WatermillService {
         this.appianWayConfig = appianWayConfig;
         this.sqsClient = sqsClient;
         this.s3Service = s3WorkspaceService;
+    }
+
+
+     void populateWatermillIdentifiers(MetaData metaData, Map<String, List<Action>> watermillActionMap) {
+        if(watermillActionMap != null && !watermillActionMap.isEmpty()){
+            Map<String, Set<String>> watermillIdentifiers = new LinkedHashMap<>();
+            for(Map.Entry actionEntry : watermillActionMap.entrySet()){
+
+                List<Action> actions = (List<Action>)actionEntry.getValue();
+                populateIdentifiersFromActionParam(actions,watermillIdentifiers);
+
+            }
+            metaData.setExternalIdentifiers(watermillIdentifiers);
+        }
+    }
+
+    private static Map<String,Set<String>> populateIdentifiersFromActionParam(List<Action> actions,Map<String,Set<String>> watermillIdentifiers) {
+        for(Action action : actions){
+            Set<String> formats = Arrays.stream(action.getActionParameters().get(0).getValue().split(",")).collect(Collectors.toSet());;
+            if(watermillIdentifiers.containsKey(action.getRefId())){
+                watermillIdentifiers.get(action.getRefId()).addAll(formats);
+            }else{
+                watermillIdentifiers.put(action.getRefId(),formats);
+            }
+        }
+        return watermillIdentifiers;
+    }
+
+
+    void populateExternalIdentifiersForAperak(List<Action> actions, MetaData metaData) {
+        if(actions != null && !actions.isEmpty()){
+            Map<String,Set<String>> watermillIdentifiers = new LinkedHashMap<>();
+            metaData.setExternalIdentifiers(populateIdentifiersFromActionParam(actions,watermillIdentifiers));
+        }
+    }
+    boolean isWatermillSubscription(Subscription subscription) {
+
+        return subscription != null && subscription.getActions().stream().
+                anyMatch(action->action.getActionType()==ActionType.SQS && action.getRefId().contains("watermill"));
     }
 
     public Map<String, String> sendToWatermill(Contract payload,
@@ -112,5 +163,4 @@ public class WatermillService {
             throw ex;
         }
     }
-
 }
