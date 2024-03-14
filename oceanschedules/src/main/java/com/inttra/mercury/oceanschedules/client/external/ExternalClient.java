@@ -64,6 +64,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
     public static final String INPUT_SCACS = "scacs";
     public static final String CARRIER_SCAC = "carrierScac";
     public static final String CARRIER_CACHE_CONTROL = "CARRIER-CACHE-CONTROL";
+    public static final String SKIP_CACHING = "skip-caching";
     private final ObjectMapper objectMapper = new ObjectMapper();
     protected final ExternalServiceDefinition externalServiceDefinition;
     protected final ElasticSearchClient elasticSearchClient;
@@ -197,39 +198,42 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
     }
 
     private void cacheInttraSchedules(List<InttraSchedule> schedules, String cacheKey, Map<String, Object> carrierResponseHeaders) {
-
-        log.info("Start Caching for key {}. CarrierAPI response headers {} ", cacheKey, carrierResponseHeaders);
-        long writeTime = System.currentTimeMillis();
-        long expiryTime = 0;
-        if (externalServiceDefinition.isUseCacheControlHeader()) {
-            boolean carrierExpiryFound = false;
-            if (carrierResponseHeaders.containsKey(CARRIER_CACHE_CONTROL)) {
-                if (carrierResponseHeaders.get(CARRIER_CACHE_CONTROL) != null) {
-                    String cacheControlHeader = carrierResponseHeaders.get(CARRIER_CACHE_CONTROL).toString();
-                    CacheControl cacheControl = CacheControl.valueOf(cacheControlHeader);
-                    long maxAgeInSeconds = cacheControl.getMaxAge();
-                    expiryTime = writeTime + TimeUnit.SECONDS.toMillis(maxAgeInSeconds);
-                    carrierExpiryFound = true;
+        if (carrierResponseHeaders.containsKey(SKIP_CACHING)) {
+            log.info("Skipping caching for key {} since skip-caching is set {}", cacheKey, carrierResponseHeaders);
+        } else {
+            log.info("Start Caching for key {}. CarrierAPI response headers {} ", cacheKey, carrierResponseHeaders);
+            long writeTime = System.currentTimeMillis();
+            long expiryTime = 0;
+            if (externalServiceDefinition.isUseCacheControlHeader()) {
+                boolean carrierExpiryFound = false;
+                if (carrierResponseHeaders.containsKey(CARRIER_CACHE_CONTROL)) {
+                    if (carrierResponseHeaders.get(CARRIER_CACHE_CONTROL) != null) {
+                        String cacheControlHeader = carrierResponseHeaders.get(CARRIER_CACHE_CONTROL).toString();
+                        CacheControl cacheControl = CacheControl.valueOf(cacheControlHeader);
+                        long maxAgeInSeconds = cacheControl.getMaxAge();
+                        expiryTime = writeTime + TimeUnit.SECONDS.toMillis(maxAgeInSeconds);
+                        carrierExpiryFound = true;
+                    }
                 }
-            }
-            if (!carrierExpiryFound) {
+                if (!carrierExpiryFound) {
+                    expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
+                }
+            } else {
                 expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
             }
-        } else {
-            expiryTime = writeTime + TimeUnit.MINUTES.toMillis(externalServiceDefinition.getCacheExpiryMinutes());
-        }
-        RealTimeCache cache = new RealTimeCache();
-        cache.setExpiresOn(new Date(expiryTime));
-        cache.setWriteDateTime(new Date(writeTime));
-        cache.setHashKey(cacheKey);
-        cache.setCarrierConfigName(externalServiceDefinition.getName());
-        try {
-            cache.setInttraSchedules(objectMapper.writeValueAsString(schedules));
-        } catch (JsonProcessingException e) {
-            log.error("Exception creating cache value for request params {}  Exception {} ", cacheKey, e);
-        }
+            RealTimeCache cache = new RealTimeCache();
+            cache.setExpiresOn(new Date(expiryTime));
+            cache.setWriteDateTime(new Date(writeTime));
+            cache.setHashKey(cacheKey);
+            cache.setCarrierConfigName(externalServiceDefinition.getName());
+            try {
+                cache.setInttraSchedules(objectMapper.writeValueAsString(schedules));
+            } catch (JsonProcessingException e) {
+                log.error("Exception creating cache value for request params {}  Exception {} ", cacheKey, e);
+            }
 
-        realTimeCacheDao.addCache(cache);
+            realTimeCacheDao.addCache(cache);
+        }
     }
 
     protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType, Map<String, Object> carrierResponseHeaders) {
@@ -309,27 +313,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                         break;
                 }
 
-                if (carrierResponse.getStatus() == HttpStatus.SC_OK || carrierResponse.getStatus() == HttpStatus.SC_PARTIAL_CONTENT) {
-                    response = (T) carrierResponse.readEntity(responseType);
-                } else if (carrierResponse.getStatus() == HttpStatus.SC_BAD_REQUEST || carrierResponse.getStatus() == HttpStatus.SC_NOT_FOUND){
-                    String responseMessage= carrierResponse.readEntity(String.class);
-                    if(StringUtils.isNotBlank(responseMessage)){
-                        responseMessage = responseMessage.replace("\r\n","").replace("\n","");
-                    }
-                    log.error("{} request made to {} took {} ms, with status {} and  response of {}", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), carrierResponse.getStatus(), responseMessage);
-                    ErrorResponse emptyResponse = new ErrorResponse();
-                    emptyResponse.setHttpStatus(carrierResponse.getStatus());
-                    emptyResponse.setMessage(responseMessage);
-                    return (T) emptyResponse;
-                }else {
-                    throw new WebApplicationException(carrierResponse);
-                }
-                MultivaluedMap<String, Object> responseHeaders = carrierResponse.getHeaders();
-                carrierResponseHeaders.putAll(responseHeaders);
-                carrierResponseHeaders.put(CARRIER_CACHE_CONTROL, carrierResponse.getHeaderString(HttpHeaders.CACHE_CONTROL));
-                long durationInMillis = System.currentTimeMillis() - startTime;
-                log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis, response.toString());
-                return response;
+                return processResponse(webTarget, method, responseType, startTime, carrierResponseHeaders, carrierResponse);
 
 
             } catch (Exception e) {
@@ -345,6 +329,31 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
     }
 
+    protected  <T> T processResponse(WebTarget webTarget, String method, GenericType<T> responseType, long startTime, Map<String, Object> carrierResponseHeaders, Response carrierResponse) {
+        T response;
+        if (carrierResponse.getStatus() == HttpStatus.SC_OK || carrierResponse.getStatus() == HttpStatus.SC_PARTIAL_CONTENT) {
+            response = (T) carrierResponse.readEntity(responseType);
+        } else if (carrierResponse.getStatus() == HttpStatus.SC_BAD_REQUEST || carrierResponse.getStatus() == HttpStatus.SC_NOT_FOUND){
+            String responseMessage= carrierResponse.readEntity(String.class);
+            if(StringUtils.isNotBlank(responseMessage)){
+                responseMessage = responseMessage.replace("\r\n","").replace("\n","");
+            }
+            log.error("{} request made to {} took {} ms, with status {} and  response of {}", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), carrierResponse.getStatus(), responseMessage);
+            ErrorResponse emptyResponse = new ErrorResponse();
+            emptyResponse.setHttpStatus(carrierResponse.getStatus());
+            emptyResponse.setMessage(responseMessage);
+            return (T) emptyResponse;
+        }else {
+            throw new WebApplicationException(carrierResponse);
+        }
+        MultivaluedMap<String, Object> responseHeaders = carrierResponse.getHeaders();
+        carrierResponseHeaders.putAll(responseHeaders);
+        carrierResponseHeaders.put(CARRIER_CACHE_CONTROL, carrierResponse.getHeaderString(HttpHeaders.CACHE_CONTROL));
+        long durationInMillis = System.currentTimeMillis() - startTime;
+        log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis, response.toString());
+        return response;
+    }
+
     private <P> Object getCarrierPayload(MultivaluedMap<String, P> payload) {
         if (payload.get(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD) != null) {
             return payload.getFirst(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD);
@@ -353,7 +362,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
     }
 
 
-    private String getResponsePayload(Exception webAppError) {
+    protected String getResponsePayload(Exception webAppError) {
         String payloadMessage = "";
         if (webAppError instanceof WebApplicationException) {
             Response response = ((WebApplicationException) webAppError).getResponse();

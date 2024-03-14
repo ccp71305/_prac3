@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.oceanschedules.client.external.ErrorResponse;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.CmaResult;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.CodificationType;
@@ -19,23 +20,39 @@ import com.inttra.mercury.oceanschedules.client.external.cma.model.Vehicle;
 import com.inttra.mercury.oceanschedules.client.external.cma.model.Voyage;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
+import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
+import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
+import jakarta.ws.rs.HttpMethod;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.client.Invocation;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpStatus;
+
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.CMA_DEF_KEY;
@@ -54,10 +71,15 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.SCACS;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.SEARCH_DATE_TYPE;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.WEEKS_OUT;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Singleton
 @Slf4j
 public class CmaClient extends ExternalClient<List<CmaResult>> {
+    public static final String RETRY_AFTER = "retry-after-";
+
+    public static final String RETRY_AFTER_HEADER = "Retry-After";
+
     private static final GenericType<List<CmaResult>> responseType = new GenericType<List<CmaResult>>(){};
     private static final DateTimeFormatter CMA_RESPONSE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     private static final ImmutableMap<String, String> scacToShippingCompany =
@@ -79,6 +101,18 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                      Client client,
                      ElasticSearchClient elasticSearchClient,RealTimeCacheDao realTimeCacheDao) {
         super(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao);
+    }
+
+    @Override
+    protected List<CmaResult> getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<List<CmaResult>> responseType, Map<String, Object> carrierResponseHeaders) {
+
+        RealTimeCache retryAfterCache = realTimeCacheDao.findCacheByCacheKey(RETRY_AFTER+externalServiceDefinition.getName());
+        if(retryAfterCache == null){
+            return super.getCarrierResponse(requestQueryParams, responseType, carrierResponseHeaders);
+
+        }
+        carrierResponseHeaders.put(SKIP_CACHING,"true");
+        return null;
     }
 
     @Override
@@ -256,5 +290,58 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
         return (location != null && location.getFacility() != null && CMA_TERMINAL_FACILITY.equalsIgnoreCase(location.getFacility().getFacilityType()))
                 ? location.getFacility().getName()
                 : null;
+    }
+
+
+    @Override
+    protected <T,P> T handleRequestAndResponse(final WebTarget webTarget,
+                                               final String method,
+                                               final int retries,
+                                               final MultivaluedMap<String, Object> headers,
+                                               MultivaluedMap<String, P> payload,
+                                               final GenericType<T> responseType,
+                                               final long startTime, Map<String, Object> carrierResponseHeaders) {
+        Exception lastException = null;
+        for (int i = 0; i < retries; i++) {
+            Invocation.Builder request = prepareRequest(webTarget, headers);
+            try {
+                Response carrierResponse = request.get(Response.class);
+
+                if (carrierResponse.getStatus() == 429) {
+                    String responseMessage = carrierResponse.readEntity(String.class);
+                    if (StringUtils.isNotBlank(responseMessage)) {
+                        responseMessage = responseMessage.replace("\r\n", "").replace("\n", "");
+                    }
+                    log.error("{} request made to {} took {} ms, with status {} and  response of {} and response_headers {} ", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), carrierResponse.getStatus(), responseMessage,carrierResponse.getHeaders());
+                    if (carrierResponse.getHeaders().containsKey(RETRY_AFTER_HEADER)) {
+                        String retryAfterSeconds = carrierResponse.getHeaders().getFirst(RETRY_AFTER_HEADER).toString();
+                        RealTimeCache cacheObject = new RealTimeCache();
+                        cacheObject.setHashKey(RETRY_AFTER + externalServiceDefinition.getName());
+                        long writeTime = System.currentTimeMillis();
+                        long expiryTime = writeTime + TimeUnit.SECONDS.toMillis(Long.parseLong(retryAfterSeconds));
+                        cacheObject.setExpiresOn(new Date(expiryTime));
+                        cacheObject.setWriteDateTime(new Date(writeTime));
+                        cacheObject.setCarrierConfigName(externalServiceDefinition.getName());
+                        realTimeCacheDao.addCache(cacheObject);
+                        carrierResponseHeaders.put(SKIP_CACHING, "true");
+
+
+                    }
+                    return null;
+                } else {
+                    return super.processResponse(webTarget, method, responseType, startTime, carrierResponseHeaders, carrierResponse);
+                }
+
+            } catch (Exception e) {
+                long durationInMillis = System.currentTimeMillis() - startTime;
+                log.error("{} request made to {} took {} ms, with error {}"
+                        , method
+                        , webTarget.getUri().toString()
+                        , durationInMillis
+                        , e.getMessage() + getResponsePayload(e));
+                return null;
+            }
+        }
+        throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
     }
 }

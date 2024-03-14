@@ -28,11 +28,11 @@ public abstract class ExternalCommonClient {
         this.client = client;
     }
 
-    public <T, P> T post(final String url, final MultivaluedMap<String, P> payload, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> responseType,Map<String,Object> carrierResponseHeaders) {
+    public <T, P> T post(final String url, final MultivaluedMap<String, P> payload, final int retries, final MultivaluedMap<String, Object> headers, final GenericType<T> responseType, Map<String,Object> carrierResponseHeaders) {
         return makeRequest(url, HttpMethod.POST, null,payload, retries, headers, responseType, carrierResponseHeaders);
     }
 
-    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final int retries, final MultivaluedMap<String, Object> headers,  final GenericType<T> responseType,Map<String,Object> carrierResponseHeaders) {
+    public <T, P> T get(final String url, final MultivaluedMap<String, P> params, final int retries, final MultivaluedMap<String, Object> headers, final GenericType<T> responseType, Map<String,Object> carrierResponseHeaders) {
         return makeRequest(url, HttpMethod.GET, params, null,retries, headers,responseType, carrierResponseHeaders);
     }
 
