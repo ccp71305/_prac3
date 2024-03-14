@@ -40,6 +40,7 @@ public class CarrierService {
     private static final int SCAC_INDEX = 2;
     private static final String HYPHEN = "-";
     private static final String ASTERISK = "*";
+    private static final String PRE_FETCH_INDEX = "os-pre-fetch-";
     private static final String PURGE_ES_INDEX_SUCCESS = "Successfully deleted Elasticsearch index";
     private static final String PURGE_ES_INDEX_FAILURE = "Failed to delete Elasticsearch index due to %s";
     private static final String PURGE_S3_PATH_SUCCESS = "Successfully deleted %s objects";
@@ -146,13 +147,11 @@ public class CarrierService {
         return esConfig.getOceanschedulesIndex() + HYPHEN + scac.toLowerCase() + HYPHEN + ASTERISK;
     }
 
-    /**
-     * Remove indices from Elastic Search for given scac
-     * @param scac - SCAC code to purge from ElasticSearch
-     * @return Map of scac code and result of deleting any indices
-     */
-    public Map<String, String> purgeElasticSearchData(String scac)  {
-        String indexName = buildIndexName(scac);
+    private String buildPreFetchIndexName(String scac) {
+        return PRE_FETCH_INDEX + scac.toLowerCase() + HYPHEN + ASTERISK;
+    }
+
+    private Map<String, String> purgeElasticsearchIndexes(String indexName) {
         DeleteIndex indicesToDelete = new DeleteIndex.Builder(indexName).build();
         String deleteResult;
         try {
@@ -169,6 +168,26 @@ public class CarrierService {
             log.error("Index: {}, delete results: {}", indexName, deleteResult, io);
         }
         return ImmutableMap.of(indexName, deleteResult);
+
+    }
+
+    /**
+     * Remove indices from Elastic Search for given scac
+     * @param scac - SCAC code to purge from ElasticSearch
+     * @return Map of scac code and result of deleting any indices
+     */
+    public Map<String, String> purgeElasticSearchData(String scac)  {
+        Map<String, String> results = new HashMap<>();
+
+        // remove standard index name "oceanschedulesdata-SCAC-*"
+        String indexName = buildIndexName(scac);
+        results.putAll(purgeElasticsearchIndexes(indexName));
+
+        // remove prefetch index name "os-pre-fetch-SCAC-*"
+        indexName = buildPreFetchIndexName(scac);
+        results.putAll(purgeElasticsearchIndexes(indexName));
+
+        return results;
     }
 
     /**
