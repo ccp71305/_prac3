@@ -87,7 +87,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -705,15 +704,18 @@ public class OutboundServiceImpl implements OutboundService {
                             if(watermillConfig.getWatermillInttraCompanyId().equals(subscription.getInttraCompanyId())){
                                 copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes,
                                         null, 0, false, false, false);
-                                piWatermillPartyResolution(enrichedAttributes, copyOfContract);
-                                //add location resolution here after merge from march 2024 release
+                                supplementParties(booking, metaData, subscription, copyOfContract);
+                                supplementMVAForExistingLegacyBk(booking, enrichedAttributes, copyOfContract);
                             }else {
                                 Integer ownerNetworkParticipantId = getNetworkParticipant(subscription.getInttraCompanyId());
                                 copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
                                         ownerNetworkParticipantId, subscription.isConvertContainerCodes());
                             }
                         } else {
-                            piWatermillDataSuplementation(booking, metaData, enrichedAttributes, subscription, copyOfContract);
+                            copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes,
+                                    null, 0, false, false, false);
+                            supplementParties(booking, metaData, subscription, copyOfContract);
+                            supplementMVAForExistingLegacyBk(booking, enrichedAttributes, copyOfContract);
                         }
 
                         if (subscription.concatenateHeaderPartyNames()) {
@@ -809,9 +811,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
 
-    private void piWatermillDataSuplementation(Booking booking, MetaData metaData, EnrichedAttributes enrichedAttributes, Subscription subscription, Contract copyOfContract) {
-        // Partner Intergrator needs Company Ids
-        piWatermillPartyResolution(enrichedAttributes, copyOfContract);
+    private void supplementParties(Booking booking, MetaData metaData, Subscription subscription, Contract copyOfContract) {
         //temp fix - ION-5754
         //supplement MR and MN from customer version parties for ITV watermill confirm - specific use case
         //other parties are not supplemented
@@ -840,7 +840,9 @@ public class OutboundServiceImpl implements OutboundService {
             metaData.setNotificationParties(notificationParties);
             log.info("MR and MN parties set for workflowId {} : {}",Booking.getWorkflowId(metaData),notificationParties);
         }
+    }
 
+    private static void supplementMVAForExistingLegacyBk(Booking booking, EnrichedAttributes enrichedAttributes, Contract copyOfContract) {
         if(booking.isCoreBooking() &&
                 (enrichedAttributes == null
                         || enrichedAttributes.getMultiVersionAttributes() == null
