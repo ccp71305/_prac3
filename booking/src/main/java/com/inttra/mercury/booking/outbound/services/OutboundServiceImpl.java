@@ -776,7 +776,7 @@ public class OutboundServiceImpl implements OutboundService {
                         if (!webHookActions.isEmpty()) {
                             log.info("Webhooks found for workflowId {} and subscription {} is {} :"
                                     ,Booking.getWorkflowId(metaData),subscription.getHashKey(),webHookActions.size());
-                            processWebHooks(copyOfContract, webHookActions);
+                            processWebHooks(copyOfContract, webHookActions,metaData);
                             actionsPerformed.addAll(webHookActions);
                         }
 
@@ -1615,17 +1615,17 @@ public class OutboundServiceImpl implements OutboundService {
         return diff;
     }
 
-    private void processWebHooks(Contract inputContract, List<Action> webHookActions) {
+    private void processWebHooks(Contract inputContract, List<Action> webHookActions,MetaData metaData) {
         for (Action action : webHookActions) {
             try {
                 if (Strings.isNullOrEmpty(action.getRefId())) {
-                    log.error("URL not provided in Web Hook Subscription");
+                    log.error("URL not provided in Web Hook Subscription for workflowId {}",Booking.getWorkflowId(metaData));
                 }
                 else {
-                    webHookService.postToWebHookUrl(action, inputContract);
+                    webHookService.postToWebHookUrl(action, inputContract,metaData);
                 }
             } catch (Exception ex) {
-                log.error("Error in WebHook :" + ExceptionUtils.getStackTrace(ex));
+                log.error("Error in WebHook for workflowId " +Booking.getWorkflowId(metaData)+ ":" + ExceptionUtils.getStackTrace(ex));
             }
         }
     }
