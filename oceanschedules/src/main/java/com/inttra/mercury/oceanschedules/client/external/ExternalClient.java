@@ -151,36 +151,51 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                     MDC.setContextMap(contextMap);
                     String id = mdcTagIdValue + " - " + counter.incrementAndGet();
                     MDC.put(MDC_TAG_ID, id);
-                    String cacheValue=realTimeCacheDao.findByCacheKey(cacheKey);
-                    if(cacheValue!=null && StringUtils.isNotBlank(cacheValue)){
-                        try {
-                            log.info("Cache Hit for key  {} . Cache value {} ",cacheKey,cacheValue);
-                            List<InttraSchedule> cachedSchedules = objectMapper.readValue(cacheValue, new TypeReference<List<InttraSchedule>>() {});
-                            return cachedSchedules;
-                        } catch (JsonProcessingException e) {
-                            log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}",cacheKey,cacheValue,e);
-                        }
-                    }
-                    Map<String,Object> carrierResponseHeaders = new HashMap<>();
-                    T carrierResponse = getCarrierResponse(request, responseType,carrierResponseHeaders);
+                     String cacheValue = realTimeCacheDao.findByCacheKey(cacheKey);
+                     if (cacheValue != null && StringUtils.isNotBlank(cacheValue)) {
+                         try {
+                             log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cacheValue);
+                             List<InttraSchedule> cachedSchedules = objectMapper.readValue(cacheValue, new TypeReference<List<InttraSchedule>>() {
+                             });
+                             return cachedSchedules;
+                         } catch (JsonProcessingException e) {
+                             log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cacheValue, e);
+                         }
+                     }
                     List<InttraSchedule> schedules = null;
-                    boolean errorResponse= false;
-                    if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
-                        schedules = mapCarrierResponseToSchedules(carrierResponse);
-                    } else if (errorResponse){
-                        schedules = new ArrayList<>();
-                    }else{
+                     RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
+                    if (cache!=null && cache.getLocked()){
+                        log.info("Request locked for params {}", cacheKey);
                         schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
-
+                        return schedules;
                     }
-
-                    MDC.setContextMap(contextMap);
-                    MDC.put(MDC_TAG_ID, mdcTagIdValue);
-                    cacheInttraSchedules(schedules,cacheKey,carrierResponseHeaders);
+                        acquireLock(cacheKey);
+                        Map<String, Object> carrierResponseHeaders = new HashMap<>();
+                        T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
+                        boolean errorResponse = false;
+                        if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
+                            schedules = mapCarrierResponseToSchedules(carrierResponse);
+                        } else if (errorResponse) {
+                            schedules = new ArrayList<>();
+                        } else {
+                            schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                        }
+                        MDC.setContextMap(contextMap);
+                        MDC.put(MDC_TAG_ID, mdcTagIdValue);
+                        cacheInttraSchedules(schedules, cacheKey, carrierResponseHeaders);
                     return schedules;
                 })
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
+    }
+    private void acquireLock(String cacheKey) {
+        long writeTime = System.currentTimeMillis();
+        RealTimeCache cache = new RealTimeCache();
+        cache.setWriteDateTime(new Date(writeTime));
+        cache.setHashKey(cacheKey);
+        cache.setLocked(Boolean.TRUE);
+        cache.setExpiresOn(new Date(writeTime + TimeUnit.SECONDS.toMillis(180)));
+        realTimeCacheDao.addCache(cache);
     }
 
     private String buildCacheKey(Map<String, Object> request) {
@@ -199,6 +214,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
 
     private void cacheInttraSchedules(List<InttraSchedule> schedules, String cacheKey, Map<String, Object> carrierResponseHeaders) {
         if (carrierResponseHeaders.containsKey(SKIP_CACHING)) {
+            removeLock(cacheKey);
             log.info("Skipping caching for key {} since skip-caching is set {}", cacheKey, carrierResponseHeaders);
         } else {
             log.info("Start Caching for key {}. CarrierAPI response headers {} ", cacheKey, carrierResponseHeaders);
@@ -225,6 +241,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
             cache.setExpiresOn(new Date(expiryTime));
             cache.setWriteDateTime(new Date(writeTime));
             cache.setHashKey(cacheKey);
+            cache.setLocked(Boolean.FALSE);
             cache.setCarrierConfigName(externalServiceDefinition.getName());
             try {
                 cache.setInttraSchedules(objectMapper.writeValueAsString(schedules));
@@ -235,7 +252,13 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
             realTimeCacheDao.addCache(cache);
         }
     }
-
+    private void removeLock(String cacheKey) {
+        RealTimeCache cache = new RealTimeCache();
+        cache.setHashKey(cacheKey);
+        cache.setExpiresOn(new Date(System.currentTimeMillis()));
+        cache.setLocked(Boolean.FALSE);
+        realTimeCacheDao.addCache(cache);
+    }
     protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType, Map<String, Object> carrierResponseHeaders) {
         MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
         MultivaluedMap<String, Object> mergedCarrierQueryParams = combineCarrierAndRequestedParams(carrierQueryParams);
