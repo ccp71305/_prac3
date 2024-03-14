@@ -23,6 +23,7 @@ import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import freemarker.template.TemplateException;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +40,7 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -122,13 +124,11 @@ public class MenuResource {
         String cacheKey = buildCacheKey(loggedInUser, lang);
 
         List<Menu> menu = menuCache.getIfPresent(cacheKey);
-        if (menu != null) {
-            return menu;
-        } else {
+        if(menu == null) {
             menu = getMenus(loggedInUser, i18nService.getBundles(lang));
             menuCache.put(cacheKey, menu);
-            return menu;
         }
+        return prepMenu(menu, uiConfigurationService.getDomainSwitchFlag());
     }
 
     private List<Menu> getMenus(User loggedInUser, Map<String, String> langBundle) {
@@ -207,13 +207,11 @@ public class MenuResource {
         String cacheKey = buildCacheKey(loggedInUser, lang);
 
         List<Menu> header = headerCache.getIfPresent(cacheKey);
-        if (header != null) {
-            return header;
-        } else {
+        if(header == null) {
             header = getHeaders(loggedInUser, i18nService.getBundles(lang));
             headerCache.put(cacheKey, header);
-            return header;
         }
+        return prepMenu(header, uiConfigurationService.getDomainSwitchFlag());
     }
 
     private List<Menu> getHeaders(User loggedInUser, Map<String, String> langBundle) {
@@ -292,4 +290,19 @@ public class MenuResource {
         return lang;
     }
 
+    private List<Menu> prepMenu(List<Menu> menuList, boolean domainSwitch) {
+        if(menuList != null && !menuList.isEmpty()) {
+            return menuList.stream().map(mnu -> updateMenuItemUrl(mnu, domainSwitch)).collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    private Menu updateMenuItemUrl(Menu menu, boolean domainSwitch) {
+        Objects.requireNonNull(menu);
+        menu.setItemLinkUrl(AuthHelper.prepUrlForDomainSwitch(menu.getItemLinkUrl(), domainSwitch));
+        if(menu.getChildItems() != null && !menu.getChildItems().isEmpty()) {
+            menu.setChildItems(prepMenu(menu.getChildItems(), domainSwitch));
+        }
+        return menu;
+    }
 }
