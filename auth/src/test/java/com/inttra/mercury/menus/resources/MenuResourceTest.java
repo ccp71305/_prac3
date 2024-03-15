@@ -190,6 +190,7 @@ public class MenuResourceTest {
                 .build());
         when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
                 .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
 
