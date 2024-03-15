@@ -10,4 +10,7 @@ public class Constants {
     public static final List<String> ACCEPTED_DOMAINS = Arrays.asList(".inttra.com", ".inttra.e2open.com");
     public static final String PROTOCOL_HTTP = "http://";
     public static final String PROTOCOL_HTTPS = "https://";
+
+    public static final String INTTRA_DOMAIN = ".inttra.com";
+    public static final String INTTRA_E2OPEN_DOMAIN = ".inttra.e2open.com";
 }

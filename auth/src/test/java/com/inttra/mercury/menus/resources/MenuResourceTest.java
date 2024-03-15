@@ -17,7 +17,10 @@ import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import lombok.extern.slf4j.Slf4j;
+import org.assertj.core.util.Strings;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -33,10 +36,14 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
+import static com.inttra.mercury.utils.misc.Constants.INTTRA_DOMAIN;
+import static com.inttra.mercury.utils.misc.Constants.INTTRA_E2OPEN_DOMAIN;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@Slf4j
 public class MenuResourceTest {
 
     private static MenuResource menuResource;
@@ -58,7 +65,7 @@ public class MenuResourceTest {
     public static void setUp() throws Exception {
 
         ConsumerServiceConfig consumerServiceConfig = ConsumerServiceConfig.builder().serviceName("intransitvisibility")
-                .serviceUrl("https://linktoitv")
+                .serviceUrl("https://linktoitv.com")
                 .entityId("itventityid").build();
 
         applicationConfiguration = mock(AuthServiceConfig.class);
@@ -117,6 +124,7 @@ public class MenuResourceTest {
                 .build());
         when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
 
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
@@ -128,6 +136,43 @@ public class MenuResourceTest {
         Assert.assertEquals(1, trackMenu.getChildItems().get(0).getChildItems().size());
         Assert.assertEquals("https://visibility.inttra.com", trackMenu.getChildItems().get(0).getChildItems().get(0).getItemLinkUrl());
 
+    }
+
+    @Test
+    public void getMenuItemsWithDomainSwitch() {
+        Address address = new Address();
+        address.setCountry("United States");
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
+                .companyId(802441).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
+                .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
+                .build());
+        when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+        when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
+
+        // Domain Switch disabled
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
+        List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Assert.assertNotNull(menuList);
+        flattenMenuItems(menuList).stream().filter(mnu -> !Strings.isNullOrEmpty(mnu.getItemLinkUrl()))
+                .forEach(mnu -> validateForDomain(mnu.getItemLinkUrl(), INTTRA_DOMAIN));
+
+        // Domain Switch enabled
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(true);
+        menuList = menuResource.getMenuItems(securityContext, "1", "en");
+        Assert.assertNotNull(menuList);
+        flattenMenuItems(menuList).stream().filter(mnu -> !Strings.isNullOrEmpty(mnu.getItemLinkUrl()))
+                .forEach(mnu -> validateForDomain(mnu.getItemLinkUrl(), INTTRA_E2OPEN_DOMAIN));
+
+    }
+
+    private void validateForDomain(String url, String domainToBe) {
+        log.info(url);
+        String domainFromURL = AuthHelper.getDomainForLinksWithPlaceHolders(url);
+        if(ACCEPTED_DOMAINS.stream().anyMatch(acptDmn -> acptDmn.equalsIgnoreCase(domainFromURL))) {
+            Assert.assertEquals(domainToBe, domainFromURL);
+        }
     }
 
     @Test
@@ -145,6 +190,7 @@ public class MenuResourceTest {
                 .build());
         when(uiConfigurationService.getPremiumVisibilityFlag(any(User.class)))
                 .thenReturn(Optional.of(UIConfigurationEntry.builder().name("premiumVisibilityEnabled").value("false").build()));
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
         Menu trackMenu = menuList.stream().filter(menu -> "track".equalsIgnoreCase(menu.getItemName())).findFirst().orElse(null);
 
@@ -154,7 +200,7 @@ public class MenuResourceTest {
         Assert.assertEquals(1, trackMenu.getChildItems().size());
         Assert.assertEquals(2, trackMenu.getChildItems().get(0).getChildItems().size());
         Assert.assertEquals("https://visibility.inttra.com", trackMenu.getChildItems().get(0).getChildItems().get(0).getItemLinkUrl());
-        Assert.assertEquals("https://linktoitv", trackMenu.getChildItems().get(0).getChildItems().get(1).getItemLinkUrl());
+        Assert.assertEquals("https://linktoitv.com", trackMenu.getChildItems().get(0).getChildItems().get(1).getItemLinkUrl());
 
     }
 
