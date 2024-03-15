@@ -66,8 +66,8 @@
       <xs:element name="carrier_email">
         <xs:simpleType>
           <xs:restriction base="xs:string">
-            <xs:enumeration value=" carrier@email.com "/>
             <xs:enumeration value=" carrier@email.com"/>
+            <xs:enumeration value="carrier@email.com"/>
             <xs:enumeration value="carrier@email.com"/>
           </xs:restriction>
         </xs:simpleType>
@@ -140,22 +140,27 @@
   </xs:complexType>
   <xs:complexType name="INTTRA_shipping_instruction_idType">
     <xs:sequence>
-      <xs:element type="xs:string" name="si_id"/>
+      <xs:element type="xs:string" name="si_id" maxOccurs="100"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="shipper_reference_numberType">
     <xs:sequence>
-      <xs:element type="xs:string" name="srn"/>
+      <xs:element type="xs:string" name="srn" maxOccurs="100"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="other_reference_numberType">
     <xs:sequence>
-      <xs:element type="xs:string" name="orn"/>
+      <xs:element type="xs:string" name="orn" maxOccurs="100"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="carrier_booking_numberType">
     <xs:sequence>
-      <xs:element type="xs:string" name="cbn"/>
+      <xs:element type="xs:string" name="cbn" maxOccurs="100"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="forwarder_reference_numberType">
+    <xs:sequence>
+      <xs:element type="xs:string" name="frn" maxOccurs="100"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="referencesType">
@@ -164,6 +169,7 @@
       <xs:element type="bld:shipper_reference_numberType" name="shipper_reference_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
       <xs:element type="bld:other_reference_numberType" name="other_reference_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
       <xs:element type="bld:carrier_booking_numberType" name="carrier_booking_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
+      <xs:element type="bld:forwarder_reference_numberType" name="forwarder_reference_number" xmlns:bld="http://tempuri.org/BLData.xsd"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="bl_cross_referenceType">

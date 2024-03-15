@@ -17,9 +17,11 @@ import com.inttra.mercury.webbl.model.schema.ConsigneeType;
 import com.inttra.mercury.webbl.model.schema.ControlType;
 import com.inttra.mercury.webbl.model.schema.DocumentType;
 import com.inttra.mercury.webbl.model.schema.EquipmentType;
+import com.inttra.mercury.webbl.model.schema.ForwarderReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ForwarderType;
 import com.inttra.mercury.webbl.model.schema.INTTRAShippingInstructionIdType;
 import com.inttra.mercury.webbl.model.schema.NotifyType;
+import com.inttra.mercury.webbl.model.schema.OtherReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ReferencesType;
 import com.inttra.mercury.webbl.model.schema.RequestorType;
 import com.inttra.mercury.webbl.model.schema.SailingType;
@@ -29,7 +31,6 @@ import com.inttra.mercury.webbl.model.types.CompanyPartyType;
 import com.inttra.mercury.webbl.model.types.DateFormat;
 import com.inttra.mercury.webbl.model.types.ReferenceType;
 import com.inttra.mercury.webbl.model.types.State;
-import com.inttra.mercury.webbl.model.types.TransportStageType;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -47,6 +48,8 @@ import java.io.StringWriter;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -60,6 +63,7 @@ import static com.inttra.mercury.webbl.model.types.LocationType.PlaceOfDelivery;
 import static com.inttra.mercury.webbl.model.types.LocationType.PlaceOfReceipt;
 import static com.inttra.mercury.webbl.model.types.LocationType.PortOfDischarge;
 import static com.inttra.mercury.webbl.model.types.LocationType.PortOfLoading;
+import static com.inttra.mercury.webbl.model.types.TransportStageType.MainCarriage;
 
 @Slf4j
 public class FileUtils {
@@ -119,7 +123,7 @@ public class FileUtils {
         BLContract contract = Json.fromJsonString(blVersion.getMessage(), BLContract.class);
         BlCrossReferenceType blCrossReferenceType = new BlCrossReferenceType();
         blCrossReferenceType.setMessageNo(UUID.randomUUID().toString());
-        populateControlType(metaData, contract, blCrossReferenceType);
+        populateControlType(metaData, contract, blCrossReferenceType, networkParticipantService);
         populateDocumentType(blVersion, contract, blCrossReferenceType);
         populateSailingType(contract, blCrossReferenceType);
         populateComments(contract, blCrossReferenceType);
@@ -141,7 +145,7 @@ public class FileUtils {
         populateCarrier(contract, blCrossReferenceType, networkParticipantService);
         populateShipper(contract, blCrossReferenceType);
         populateConsignee(contract, blCrossReferenceType);
-        populateRequestor(contract, blCrossReferenceType);
+        populateRequester(contract, blCrossReferenceType);
         populateNotifyParty(contract, blCrossReferenceType);
         populateForwarder(contract, blCrossReferenceType);
     }
@@ -172,12 +176,12 @@ public class FileUtils {
         }
     }
 
-    private static void populateRequestor(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
-        Optional<TransactionParty> requestor = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Requestor).findFirst();
-        if (requestor.isPresent() && requestor.get().getPartyINTTRACompanyId() != null) {
+    private static void populateRequester(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+        Optional<TransactionParty> requester = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Requestor).findFirst();
+        if (requester.isPresent() && requester.get().getPartyINTTRACompanyId() != null) {
                 RequestorType requestorType = new RequestorType();
                 requestorType.setIdType(INTTRA);
-                requestorType.setCompanyId(requestor.get().getPartyINTTRACompanyId());
+                requestorType.setCompanyId(requester.get().getPartyINTTRACompanyId());
                 blCrossReferenceType.setRequestor(requestorType);
 
         }
@@ -228,7 +232,7 @@ public class FileUtils {
 
     private static void populateEquipments(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
         if (contract.getEquipments() != null) {
-            blCrossReferenceType.setEquipment(
+            blCrossReferenceType.getEquipment().addAll(
                     contract.getEquipments().stream().map(equipment -> {
                         EquipmentType equipmentType = new EquipmentType();
                         equipmentType.setEquipmentType(equipment.getContainerProfileCode());
@@ -242,26 +246,46 @@ public class FileUtils {
         if (contract.getReferences() != null && !contract.getReferences().isEmpty()) {
             ReferencesType referenceType = new ReferencesType();
 
-            Optional<Reference>  bookingNumber = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.BookingNumber).findFirst();
-            if(bookingNumber.isPresent()) {
+            List<ReferenceType> referencesTypes = new ArrayList<>();
+            referencesTypes.add(ReferenceType.BookingNumber);
+            List<Reference> bookingNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.BookingNumber).collect(Collectors.toList());
+            if(!bookingNumbers.isEmpty()) {
                 CarrierBookingNumberType carrierBookingNumberType = new CarrierBookingNumberType();
-                carrierBookingNumberType.setCbn(bookingNumber.get().getReferenceValue());
+                bookingNumbers.forEach(ocbn -> carrierBookingNumberType.getCbn().add(ocbn.getReferenceValue()));
                 referenceType.setCarrierBookingNumber(carrierBookingNumberType);
             }
 
-            Optional<Reference>  shippingReferenceNumber = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.ShipperReferenceNumber).findFirst();
-            if(shippingReferenceNumber.isPresent()) {
+            referencesTypes.add(ReferenceType.ShipperReferenceNumber);
+            List<Reference>  shippingReferenceNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.ShipperReferenceNumber).collect(Collectors.toList());
+            if(!shippingReferenceNumbers.isEmpty()) {
                 ShipperReferenceNumberType shipperReferenceNumberType = new ShipperReferenceNumberType();
-                shipperReferenceNumberType.setSrn(shippingReferenceNumber.get().getReferenceValue());
+                shippingReferenceNumbers.forEach(shippingReferenceNumber -> shipperReferenceNumberType.getSrn().add(shippingReferenceNumber.getReferenceValue()));
                 referenceType.setShipperReferenceNumber(shipperReferenceNumberType);
             }
 
-            Optional<Reference>  siId = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.INTTRASINumber).findFirst();
-            if(siId.isPresent()) {
+            referencesTypes.add(ReferenceType.INTTRASINumber);
+            List<Reference>  siIds = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.INTTRASINumber).collect(Collectors.toList());
+            if(!siIds.isEmpty()) {
                 INTTRAShippingInstructionIdType inttraShippingInstructionIdType = new INTTRAShippingInstructionIdType();
-                inttraShippingInstructionIdType.setSiId(siId.get().getReferenceValue());
+                siIds.forEach(siId -> inttraShippingInstructionIdType.getSiId().add(siId.getReferenceValue()));
                 referenceType.setINTTRAShippingInstructionId(inttraShippingInstructionIdType);
             }
+
+            referencesTypes.add(ReferenceType.FreightForwarderRefNumber);
+            List<Reference>  forwarderReferenceNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType()== ReferenceType.FreightForwarderRefNumber).collect(Collectors.toList());
+            if(!forwarderReferenceNumbers.isEmpty()) {
+                ForwarderReferenceNumberType forwarderReferenceNumberType = new ForwarderReferenceNumberType();
+                forwarderReferenceNumbers.forEach(forwrderReferenceNumber -> forwarderReferenceNumberType.getFrn().add(forwrderReferenceNumber.getReferenceValue()));
+                referenceType.setForwarderReferenceNumber(forwarderReferenceNumberType);
+            }
+
+            List<Reference>  references = contract.getReferences().stream().filter(reference -> !referencesTypes.contains(reference.getReferenceType())).collect(Collectors.toList());
+            if(!references.isEmpty()) {
+                OtherReferenceNumberType otherReferenceNumberType = new OtherReferenceNumberType();
+                references.forEach(reference -> otherReferenceNumberType.getOrn().add(reference.getReferenceValue()));
+                referenceType.setOtherReferenceNumber(otherReferenceNumberType);
+            }
+
             blCrossReferenceType.setReferences(referenceType);
         }
     }
@@ -269,14 +293,17 @@ public class FileUtils {
     private static void populateComments(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
         CommentsType commentsType = new CommentsType();
         if(contract.getGeneralComments() != null) {
-            commentsType.setComments(String.join(" ", contract.getGeneralComments()));
-            blCrossReferenceType.setComments(commentsType);
+            String comments = String.join(" ", contract.getGeneralComments());
+            if(comments.trim().length() >1) {
+                commentsType.setComments(comments.trim());
+                blCrossReferenceType.setComments(commentsType);
+            }
         }
     }
 
     private static void populateSailingType(BLContract contract, BlCrossReferenceType blCrossReferenceType) {
         SailingType sailingType = new SailingType();
-        Optional<Transport> mainCarriage = contract.getTransports().stream().filter(transport -> transport.getStage() == TransportStageType.MainCarriage).findFirst();
+        Optional<Transport> mainCarriage = contract.getTransports().stream().filter(transport -> transport.getStage() == MainCarriage).findFirst();
         if(mainCarriage.isPresent()) {
             Transport transport = mainCarriage.get();
             sailingType.setMainVessel(transport.getVesselName());
@@ -284,16 +311,23 @@ public class FileUtils {
 
         }
 
-        Optional<Location> portOfLoad = contract.getTransactionLocations().stream().filter(location -> PortOfLoading == location.getLocationType()).findFirst();
+        List<Location> locations = contract.getTransactionLocations();
+        contract.getTransports().stream()
+                .filter(transport -> MainCarriage == transport.getStage())
+                .findFirst()
+                .map(Transport::getLocations)
+                .ifPresent(locations::addAll);
+
+        Optional<Location> portOfLoad = locations.stream().filter(location -> PortOfLoading == location.getLocationType()).findFirst();
         portOfLoad.ifPresent(location -> sailingType.setPortOfLoad(location.getIdentifierValue()));
 
-        Optional<Location> portOfDischarge = contract.getTransactionLocations().stream().filter(location -> PortOfDischarge == location.getLocationType()).findFirst();
+        Optional<Location> portOfDischarge = locations.stream().filter(location -> PortOfDischarge == location.getLocationType()).findFirst();
         portOfDischarge.ifPresent(location -> sailingType.setPortOfDischarge(location.getIdentifierValue()));
 
-        Optional<Location> placeOfReceipt = contract.getTransactionLocations().stream().filter(location -> PlaceOfReceipt == location.getLocationType()).findFirst();
+        Optional<Location> placeOfReceipt = locations.stream().filter(location -> PlaceOfReceipt == location.getLocationType()).findFirst();
         placeOfReceipt.ifPresent(location -> sailingType.setPlaceOfReciept(location.getIdentifierValue()));
 
-        Optional<Location> placeOfDelivery = contract.getTransactionLocations().stream().filter(location -> PlaceOfDelivery == location.getLocationType()).findFirst();
+        Optional<Location> placeOfDelivery = locations.stream().filter(location -> PlaceOfDelivery == location.getLocationType()).findFirst();
         placeOfDelivery.ifPresent(location -> sailingType.setPlaceOfDelivery(location.getIdentifierValue()));
 
         blCrossReferenceType.setSailing(sailingType);
@@ -343,11 +377,20 @@ public class FileUtils {
         return dateTime;
     }
 
-    private static void populateControlType(MetaData metaData, BLContract contract, BlCrossReferenceType blCrossReferenceType) {
+    private static void populateControlType(MetaData metaData, BLContract contract, BlCrossReferenceType blCrossReferenceType, CacheNetworkParticipantService networkParticipantService) {
         ControlType controlType = new ControlType();
-        controlType.setSenderId(contract.getParties().stream().filter(tp -> tp.getPartyRole() == CompanyPartyType.Carrier).findFirst().get().getPartyAlias());
         controlType.setDocumentStatus(contract.getState() == State.FinalTransmission ? "FINAL" : "DRAFT");
         controlType.setPdfFileName(metaData.getProjections().get("originalFileName"));
+        Optional<TransactionParty> carrier = contract.getParties().stream().filter(transactionParty -> transactionParty.getPartyRole() == CompanyPartyType.Carrier).findFirst();
+
+        if(carrier.isPresent()) {
+            if(StringUtils.isNotEmpty(carrier.get().getPartyScac())) {
+                controlType.setSenderId(carrier.get().getPartyScac());
+            } else if(StringUtils.isNotEmpty(carrier.get().getPartyINTTRACompanyId())){
+                Optional<NetworkParticipant> participant = networkParticipantService.getNetworkParticipantByCompanyId(carrier.get().getPartyINTTRACompanyId());
+                participant.ifPresent(networkParticipant -> controlType.setSenderId(networkParticipant.getScacCode()));
+            }
+        }
         blCrossReferenceType.setControl(controlType);
     }
 
