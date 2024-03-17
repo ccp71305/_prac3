@@ -544,5 +544,5 @@ watermillConfig:
   aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_watermill_aperak_bk
   watermillInttraCompanyId : 1003191
   reprocessBatchSize : 50
-  reprocessS3OutputLocation : inttra-int-reprocess-out
+  reprocessS3OutputLocation : inttra2-qa-reprocess-out
   reprocessOutputFileName : reprocess_result
