@@ -163,7 +163,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                          }
                      }
                     List<InttraSchedule> schedules = null;
-                    if (cache!=null && cache.getLocked()){
+                    if (cache!=null && "locked".equals(cache.getLocked())){
                         log.info("Request locked for params {}", cacheKey);
                         schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
                         return schedules;
@@ -198,7 +198,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         RealTimeCache cache = new RealTimeCache();
         cache.setWriteDateTime(new Date(writeTime));
         cache.setHashKey(cacheKey);
-        cache.setLocked(Boolean.TRUE);
+        cache.setLocked("locked");
         cache.setExpiresOn(new Date(writeTime + TimeUnit.SECONDS.toMillis(180)));
         return realTimeCacheDao.acquireLock(cache);
     }
@@ -246,7 +246,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
             cache.setExpiresOn(new Date(expiryTime));
             cache.setWriteDateTime(new Date(writeTime));
             cache.setHashKey(cacheKey);
-            cache.setLocked(Boolean.FALSE);
+            cache.setLocked("unlocked");
             cache.setCarrierConfigName(externalServiceDefinition.getName());
             try {
                 cache.setInttraSchedules(objectMapper.writeValueAsString(schedules));
@@ -261,7 +261,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         RealTimeCache cache = new RealTimeCache();
         cache.setHashKey(cacheKey);
         cache.setExpiresOn(new Date(System.currentTimeMillis()));
-        cache.setLocked(Boolean.FALSE);
+        cache.setLocked("unlocked");
         realTimeCacheDao.addCache(cache);
     }
     protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType, Map<String, Object> carrierResponseHeaders) {

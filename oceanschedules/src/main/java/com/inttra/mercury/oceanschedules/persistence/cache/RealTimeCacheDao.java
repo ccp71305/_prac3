@@ -48,7 +48,7 @@ public class RealTimeCacheDao<T> extends DynamoDBCrudRepository<RealTimeCache, D
         DynamoDBSaveExpression saveExpression = new DynamoDBSaveExpression();
         Map<String, ExpectedAttributeValue> expectedAttributes =
                 ImmutableMap.<String, ExpectedAttributeValue>builder()
-                        .put("locked", new ExpectedAttributeValue(new AttributeValue().withBOOL(true)).withComparisonOperator(ComparisonOperator.NE))
+                        .put("locked", new ExpectedAttributeValue(new AttributeValue(String.valueOf("locked"))).withComparisonOperator(ComparisonOperator.NE))
                         .build();
         saveExpression.setExpected(expectedAttributes);
         try {
