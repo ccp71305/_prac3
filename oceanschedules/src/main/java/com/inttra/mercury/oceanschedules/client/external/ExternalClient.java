@@ -151,51 +151,56 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                     MDC.setContextMap(contextMap);
                     String id = mdcTagIdValue + " - " + counter.incrementAndGet();
                     MDC.put(MDC_TAG_ID, id);
-                     String cacheValue = realTimeCacheDao.findByCacheKey(cacheKey);
-                     if (cacheValue != null && StringUtils.isNotBlank(cacheValue)) {
+                    RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
+                     if (cache!=null && cache.getInttraSchedules() != null && StringUtils.isNotBlank(cache.getInttraSchedules())) {
                          try {
-                             log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cacheValue);
-                             List<InttraSchedule> cachedSchedules = objectMapper.readValue(cacheValue, new TypeReference<List<InttraSchedule>>() {
+                             log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cache.getInttraSchedules());
+                             List<InttraSchedule> cachedSchedules = objectMapper.readValue(cache.getInttraSchedules(), new TypeReference<List<InttraSchedule>>() {
                              });
                              return cachedSchedules;
                          } catch (JsonProcessingException e) {
-                             log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cacheValue, e);
+                             log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cache.getInttraSchedules(), e);
                          }
                      }
                     List<InttraSchedule> schedules = null;
-                     RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
                     if (cache!=null && cache.getLocked()){
                         log.info("Request locked for params {}", cacheKey);
                         schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
                         return schedules;
                     }
-                        acquireLock(cacheKey);
-                        Map<String, Object> carrierResponseHeaders = new HashMap<>();
-                        T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
-                        boolean errorResponse = false;
-                        if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
-                            schedules = mapCarrierResponseToSchedules(carrierResponse);
-                        } else if (errorResponse) {
-                            schedules = new ArrayList<>();
-                        } else {
+                        boolean lockAcquired= acquireLock(cacheKey);
+                        if(lockAcquired){
+                            Map<String, Object> carrierResponseHeaders = new HashMap<>();
+                            T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
+                            boolean errorResponse = false;
+                            if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
+                                schedules = mapCarrierResponseToSchedules(carrierResponse);
+                            } else if (errorResponse) {
+                                schedules = new ArrayList<>();
+                            } else {
+                                schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                            }
+                            MDC.setContextMap(contextMap);
+                            MDC.put(MDC_TAG_ID, mdcTagIdValue);
+                            cacheInttraSchedules(schedules, cacheKey, carrierResponseHeaders);
+                            return schedules;
+                        }else{
                             schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                            return schedules;
                         }
-                        MDC.setContextMap(contextMap);
-                        MDC.put(MDC_TAG_ID, mdcTagIdValue);
-                        cacheInttraSchedules(schedules, cacheKey, carrierResponseHeaders);
-                    return schedules;
+
                 })
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
     }
-    private void acquireLock(String cacheKey) {
+    private boolean acquireLock(String cacheKey) {
         long writeTime = System.currentTimeMillis();
         RealTimeCache cache = new RealTimeCache();
         cache.setWriteDateTime(new Date(writeTime));
         cache.setHashKey(cacheKey);
         cache.setLocked(Boolean.TRUE);
         cache.setExpiresOn(new Date(writeTime + TimeUnit.SECONDS.toMillis(180)));
-        realTimeCacheDao.addCache(cache);
+        return realTimeCacheDao.acquireLock(cache);
     }
 
     private String buildCacheKey(Map<String, Object> request) {
