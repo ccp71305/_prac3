@@ -14,6 +14,7 @@ import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.persistence.cache.RealTimeCacheDao;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
@@ -147,29 +148,28 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         final String mdcTagIdValue = MDC.get(MDC_TAG_ID);
         return requests.parallelStream()
                 .map(request -> {
-                    String cacheKey= buildCacheKey(request);
+                    String cacheKey = buildCacheKey(request);
                     MDC.setContextMap(contextMap);
                     String id = mdcTagIdValue + " - " + counter.incrementAndGet();
                     MDC.put(MDC_TAG_ID, id);
                     RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
-                     if (cache!=null && cache.getInttraSchedules() != null && StringUtils.isNotBlank(cache.getInttraSchedules())) {
-                         try {
-                             log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cache.getInttraSchedules());
-                             List<InttraSchedule> cachedSchedules = objectMapper.readValue(cache.getInttraSchedules(), new TypeReference<List<InttraSchedule>>() {
-                             });
-                             return cachedSchedules;
-                         } catch (JsonProcessingException e) {
-                             log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cache.getInttraSchedules(), e);
-                         }
-                     }
+                    if (cache != null && cache.getInttraSchedules() != null && StringUtils.isNotBlank(cache.getInttraSchedules())) {
+                        try {
+                            log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cache.getInttraSchedules());
+                            List<InttraSchedule> cachedSchedules = objectMapper.readValue(cache.getInttraSchedules(), new TypeReference<List<InttraSchedule>>() {
+                            });
+                            return cachedSchedules;
+                        } catch (JsonProcessingException e) {
+                            log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cache.getInttraSchedules(), e);
+                        }
+                    }
                     List<InttraSchedule> schedules = null;
-                    if (cache!=null && "locked".equals(cache.getLocked())){
+                    if (cache != null && SharedConstants.LOCKED.equals(cache.getLocked())) {
                         log.info("Request locked for params {}", cacheKey);
                         schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
-                        return schedules;
-                    }
-                        boolean lockAcquired= acquireLock(cacheKey);
-                        if(lockAcquired){
+                    } else {
+                        boolean lockAcquired = acquireLock(cacheKey);
+                        if (lockAcquired) {
                             Map<String, Object> carrierResponseHeaders = new HashMap<>();
                             T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
                             boolean errorResponse = false;
@@ -183,11 +183,12 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                             MDC.setContextMap(contextMap);
                             MDC.put(MDC_TAG_ID, mdcTagIdValue);
                             cacheInttraSchedules(schedules, cacheKey, carrierResponseHeaders);
-                            return schedules;
-                        }else{
+                        } else {
                             schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
-                            return schedules;
                         }
+                    }
+                    return schedules;
+
 
                 })
                 .flatMap(Collection::stream)
@@ -198,7 +199,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         RealTimeCache cache = new RealTimeCache();
         cache.setWriteDateTime(new Date(writeTime));
         cache.setHashKey(cacheKey);
-        cache.setLocked("locked");
+        cache.setLocked(SharedConstants.LOCKED);
         cache.setExpiresOn(new Date(writeTime + TimeUnit.SECONDS.toMillis(180)));
         return realTimeCacheDao.acquireLock(cache);
     }
@@ -246,7 +247,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
             cache.setExpiresOn(new Date(expiryTime));
             cache.setWriteDateTime(new Date(writeTime));
             cache.setHashKey(cacheKey);
-            cache.setLocked("unlocked");
+            cache.setLocked(SharedConstants.UNLOCKED);
             cache.setCarrierConfigName(externalServiceDefinition.getName());
             try {
                 cache.setInttraSchedules(objectMapper.writeValueAsString(schedules));
@@ -261,7 +262,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         RealTimeCache cache = new RealTimeCache();
         cache.setHashKey(cacheKey);
         cache.setExpiresOn(new Date(System.currentTimeMillis()));
-        cache.setLocked("unlocked");
+        cache.setLocked(SharedConstants.UNLOCKED);
         realTimeCacheDao.addCache(cache);
     }
     protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType, Map<String, Object> carrierResponseHeaders) {

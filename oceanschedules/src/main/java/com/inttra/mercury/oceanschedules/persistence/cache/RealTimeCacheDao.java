@@ -15,6 +15,8 @@ import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
+import com.inttra.mercury.oceanschedules.util.SharedConstants;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
 import java.util.List;
@@ -25,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 /**
  *
  */
+@Slf4j
 public class RealTimeCacheDao extends DynamoDBCrudRepository<RealTimeCache, DynamoHashKey<String>> {
 
     @Inject
@@ -48,7 +51,7 @@ public class RealTimeCacheDao extends DynamoDBCrudRepository<RealTimeCache, Dyna
         DynamoDBSaveExpression saveExpression = new DynamoDBSaveExpression();
         Map<String, ExpectedAttributeValue> expectedAttributes =
                 ImmutableMap.<String, ExpectedAttributeValue>builder()
-                        .put("locked", new ExpectedAttributeValue(new AttributeValue(String.valueOf("locked"))).withComparisonOperator(ComparisonOperator.NE))
+                        .put(SharedConstants.LOCKED, new ExpectedAttributeValue(new AttributeValue(SharedConstants.LOCKED)).withComparisonOperator(ComparisonOperator.NE))
                         .build();
         saveExpression.setExpected(expectedAttributes);
         try {
@@ -56,17 +59,10 @@ public class RealTimeCacheDao extends DynamoDBCrudRepository<RealTimeCache, Dyna
             lockAcquired = true;
         } catch (ConditionalCheckFailedException e) {
             lockAcquired = false;
+            log.error("ConditionalCheckFailedException on acquiring lock for cacheKey {} ", realTimeCache.getHashKey());
+
         }
         return lockAcquired;
-    }
-    public String findByCacheKey(String cacheKey) {
-        List<RealTimeCache> cacheList =  query(cacheKey, "cacheKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
-        if(cacheList!=null && cacheList.size()==1){
-            RealTimeCache cache = cacheList.get(0);
-            return cache.getInttraSchedules();
-        }
-        return null;
-
     }
 
     public RealTimeCache findCacheByCacheKey(String cacheKey) {
