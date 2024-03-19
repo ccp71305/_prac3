@@ -21,10 +21,14 @@ public class AccountValidator {
      *
      */
     public static void validateUserAuthorization(@NotNull InttraPrincipal loggedInUser, @NotNull @NotEmpty Map<String, String> roleCompanyIdMap) {
-        validateRolesAndCompanyId(roleCompanyIdMap);
-        if(!roleCompanyIdMap.entrySet().stream().anyMatch(entry -> validate(loggedInUser, entry.getKey(), entry.getValue()))) {
+        if(!isAuthorizedUser(loggedInUser, roleCompanyIdMap)) {
             throw new ForbiddenException("Logged user is not allowed to perform this action.");
         }
+    }
+
+    public static boolean isAuthorizedUser(@NotNull InttraPrincipal loggedInUser, @NotNull @NotEmpty Map<String, String> roleCompanyIdMap) {
+        validateRolesAndCompanyId(roleCompanyIdMap);
+        return roleCompanyIdMap.entrySet().stream().anyMatch(entry -> validate(loggedInUser, entry.getKey(), entry.getValue()));
     }
 
     private static void validateRolesAndCompanyId(Map<String, String> roleCompanyIdMap) {
