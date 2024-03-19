@@ -146,53 +146,52 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         final Map<String, String> contextMap = MDC.getCopyOfContextMap();
         final AtomicLong counter = new AtomicLong();
         final String mdcTagIdValue = MDC.get(MDC_TAG_ID);
-        return requests.parallelStream()
-                .map(request -> {
-                    String cacheKey = buildCacheKey(request);
+        return requests.parallelStream().map(request -> {
+            String cacheKey = buildCacheKey(request);
+            MDC.setContextMap(contextMap);
+            String id = mdcTagIdValue + " - " + counter.incrementAndGet();
+            MDC.put(MDC_TAG_ID, id);
+            RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
+            if (cache != null && cache.getInttraSchedules() != null && StringUtils.isNotBlank(cache.getInttraSchedules())) {
+                try {
+                    log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cache.getInttraSchedules());
+                    List<InttraSchedule> cachedSchedules = objectMapper.readValue(cache.getInttraSchedules(), new TypeReference<List<InttraSchedule>>() {
+                    });
                     MDC.setContextMap(contextMap);
-                    String id = mdcTagIdValue + " - " + counter.incrementAndGet();
-                    MDC.put(MDC_TAG_ID, id);
-                    RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
-                    if (cache != null && cache.getInttraSchedules() != null && StringUtils.isNotBlank(cache.getInttraSchedules())) {
-                        try {
-                            log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cache.getInttraSchedules());
-                            List<InttraSchedule> cachedSchedules = objectMapper.readValue(cache.getInttraSchedules(), new TypeReference<List<InttraSchedule>>() {
-                            });
-                            return cachedSchedules;
-                        } catch (JsonProcessingException e) {
-                            log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cache.getInttraSchedules(), e);
-                        }
-                    }
-                    List<InttraSchedule> schedules = null;
-                    if (cache != null && SharedConstants.LOCKED.equals(cache.getLocked())) {
-                        log.info("Request locked for params {}", cacheKey);
-                        schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                    MDC.put(MDC_TAG_ID, mdcTagIdValue);
+                    return cachedSchedules;
+                } catch (JsonProcessingException e) {
+                    log.error("ERROR in mapping Cache value to InttraSchedules for cache key {}. Value {} Exception {}", cacheKey, cache.getInttraSchedules(), e);
+                }
+            }
+            List<InttraSchedule> schedules = null;
+            if (cache != null && SharedConstants.LOCKED.equals(cache.getLocked())) {
+                log.info("Request locked for params {}", cacheKey);
+                schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+            } else {
+                boolean lockAcquired = acquireLock(cacheKey);
+                if (lockAcquired) {
+                    Map<String, Object> carrierResponseHeaders = new HashMap<>();
+                    T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
+                    boolean errorResponse = false;
+                    if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
+                        schedules = mapCarrierResponseToSchedules(carrierResponse);
+                    } else if (errorResponse) {
+                        schedules = new ArrayList<>();
                     } else {
-                        boolean lockAcquired = acquireLock(cacheKey);
-                        if (lockAcquired) {
-                            Map<String, Object> carrierResponseHeaders = new HashMap<>();
-                            T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
-                            boolean errorResponse = false;
-                            if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
-                                schedules = mapCarrierResponseToSchedules(carrierResponse);
-                            } else if (errorResponse) {
-                                schedules = new ArrayList<>();
-                            } else {
-                                schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
-                            }
-                            MDC.setContextMap(contextMap);
-                            MDC.put(MDC_TAG_ID, mdcTagIdValue);
-                            cacheInttraSchedules(schedules, cacheKey, carrierResponseHeaders);
-                        } else {
-                            schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
-                        }
+                        schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
                     }
-                    return schedules;
+                    cacheInttraSchedules(schedules, cacheKey, carrierResponseHeaders);
+                } else {
+                    schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                }
+            }
+            MDC.setContextMap(contextMap);
+            MDC.put(MDC_TAG_ID, mdcTagIdValue);
+            return schedules;
 
 
-                })
-                .flatMap(Collection::stream)
-                .collect(Collectors.toList());
+        }).flatMap(Collection::stream).collect(Collectors.toList());
     }
     private boolean acquireLock(String cacheKey) {
         long writeTime = System.currentTimeMillis();
