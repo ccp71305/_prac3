@@ -153,6 +153,7 @@ externalServiceDefinitions:
       - APLU
       - CHNL
     cacheExpiryMinutes: 240
+    useCacheControlHeader: true
   - name: spil
     uri: http://api.spil.co.id:6492/spilapi/api/services.json
     method: POST
@@ -224,7 +225,6 @@ externalServiceDefinitions:
     scacs:
       - CHVW
     cacheExpiryMinutes: 240
-    useCacheControlHeader: true
   - name: zim
     uri: https://apigw.zim.com/vesselSchedule/v2/pointToPoint
     method: GET
@@ -233,8 +233,7 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - ZIMU
-    cacheExpiryMinutes: 10
-    useCacheControlHeader: true
+    cacheExpiryMinutes: 240
   - name: sealead
     uri: https://prd.fullsteam.online/sap/opu/odata/sap/ZTM_GWA_INTTRA_SRV/ScheduleSet
     queryParams:
@@ -244,7 +243,7 @@ externalServiceDefinitions:
     retry: 1
     scacs:
       - SJHH
-    cacheExpiryMinutes: 10
+    cacheExpiryMinutes: 240
     
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com

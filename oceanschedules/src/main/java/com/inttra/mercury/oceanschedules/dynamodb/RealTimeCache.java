@@ -51,6 +51,8 @@ public class RealTimeCache<T> implements TimeToLive,DynamoHashKey<String> {
     @DynamoDBAttribute
     private String inttraSchedules;
 
+    @DynamoDBAttribute
+    private String locked;
 
 
     @Override
