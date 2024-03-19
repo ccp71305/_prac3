@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
 /**
  *
  */
-public class RealTimeCacheDao<T> extends DynamoDBCrudRepository<RealTimeCache, DynamoHashKey<String>> {
+public class RealTimeCacheDao extends DynamoDBCrudRepository<RealTimeCache, DynamoHashKey<String>> {
 
     @Inject
     public RealTimeCacheDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
