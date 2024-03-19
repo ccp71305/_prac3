@@ -14,24 +14,43 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 public class CacheNetworkParticipantService {
-    private static final int CACHE_EXPIRY_IN_MINUTES = 15;
+    private static final int CACHE_EXPIRY_IN_MINUTES = 120;
     private static final int CACHE_MAX_SIZE = 1000;
-    private final LoadingCache<String, Optional<NetworkParticipant>> networkParticipantLoadingCache;
+    private final LoadingCache<String, Optional<NetworkParticipant>> networkParticipantCompanyIdCache;
+
+    private final LoadingCache<String, Optional<NetworkParticipant>> networkParticipantSCACCodeCache;
 
     @Inject
     public CacheNetworkParticipantService(NetworkParticipantService networkParticipantService) {
-        this.networkParticipantLoadingCache = CacheBuilder.newBuilder()
+        this.networkParticipantCompanyIdCache = CacheBuilder.newBuilder()
                 .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
                 .maximumSize(CACHE_MAX_SIZE).build(new CacheLoader<String, Optional<NetworkParticipant>>() {
                     public Optional<NetworkParticipant> load(String companyId) {
                         return networkParticipantService.getNetworkParticipanByCompanyId(companyId);
                     }
                 });
+
+        this.networkParticipantSCACCodeCache = CacheBuilder.newBuilder()
+                .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
+                .maximumSize(CACHE_MAX_SIZE).build(new CacheLoader<String, Optional<NetworkParticipant>>() {
+                    public Optional<NetworkParticipant> load(String scacCode) {
+                        return networkParticipantService.getNetworkParticipanBySCACCode(scacCode);
+                    }
+                });
     }
 
     public Optional<NetworkParticipant> getNetworkParticipantByCompanyId(String companyId) {
         try {
-            return networkParticipantLoadingCache.get(companyId);
+            return networkParticipantCompanyIdCache.get(companyId);
+        } catch (ExecutionException | UncheckedExecutionException e) {
+            if (e.getCause() instanceof RecoverableException) throw new RecoverableException(e.getMessage(), e);
+            throw new NetworkServicesException(e);
+        }
+    }
+
+    public Optional<NetworkParticipant> getNetworkParticipantBySCACCode(String scacCode) {
+        try {
+            return networkParticipantSCACCodeCache.get(scacCode);
         } catch (ExecutionException | UncheckedExecutionException e) {
             if (e.getCause() instanceof RecoverableException) throw new RecoverableException(e.getMessage(), e);
             throw new NetworkServicesException(e);

@@ -45,11 +45,11 @@ public class ElasticSearchService {
         this.jestClient = jestClient;
     }
 
-    public Optional<BLSearchResult> findBillOfLadingIdByReference(Reference reference) {
+    public Optional<BLSearchResult> findBillOfLadingIdByReference(Reference reference, Integer carrierId) {
         if (!isValidReferenceForSearch(reference)) {
             throw new IllegalArgumentException("Reference is invalid "+reference);
         }
-        Search referenceSearch = buildSearch(reference);
+        Search referenceSearch = buildSearch(reference, carrierId);
         JestResult result = getElasticsearchResults(referenceSearch);
         if (result != null) {
             SearchResult  searchResult = Json.fromJsonString(result.getJsonString(), SearchResult.class);
@@ -89,7 +89,7 @@ public class ElasticSearchService {
         return result;
     }
 
-    private BoolQueryBuilder buildIndexQuery(String indexType, BillOfLadingIndexAttributes indexAttributes, Reference reference) {
+    private BoolQueryBuilder buildIndexQuery(String indexType, BillOfLadingIndexAttributes indexAttributes, Reference reference, Integer carrierId) {
 
         BoolQueryBuilder indexQuery = new BoolQueryBuilder();
 
@@ -97,8 +97,8 @@ public class ElasticSearchService {
         indexQuery.must(QueryBuilders.termQuery(BillOfLadingIndexAttributes.TYPE_ATTRIBUTE, indexType));
 
         // Date Range
-        indexQuery.must(QueryBuilders.rangeQuery(indexAttributes.getAttributeName(BillOfLadingIndexAttributes.LAST_MODIFIED_ATTRIBUTE_KEY)).gte("now-600d/d").to("now/d"));
-
+        indexQuery.must(QueryBuilders.rangeQuery(indexAttributes.getAttributeName(BillOfLadingIndexAttributes.LAST_MODIFIED_ATTRIBUTE_KEY)).gte("now-365d/d").to("now/d"));
+        indexQuery.must(QueryBuilders.termQuery(BillOfLadingIndexAttributes.CARRIER_ID_ATTRIBUTE_KEY,carrierId));
         String attributeName = indexAttributes.getAttributeName(reference.getReferenceType().name());
         if (attributeName != null) {
             indexQuery.should(QueryBuilders.matchPhraseQuery(attributeName, reference.getReferenceValue()));
@@ -108,10 +108,10 @@ public class ElasticSearchService {
         return indexQuery;
     }
 
-    public Search buildSearch(Reference reference) {
+    public Search buildSearch(Reference reference, Integer carrierId) {
         if (isValidReferenceForSearch(reference))
         {
-            Search.Builder searchBuilder = buildSearchCriteria(reference);
+            Search.Builder searchBuilder = buildSearchCriteria(reference, carrierId);
             searchBuilder.setParameter(Parameters.SCROLL, SCROLL_TIMEOUT);
             return searchBuilder.build();
         } else {
@@ -119,11 +119,11 @@ public class ElasticSearchService {
         }
     }
 
-    private Search.Builder buildSearchCriteria(Reference reference) {
+    private Search.Builder buildSearchCriteria(Reference reference, Integer carrierId) {
         BoolQueryBuilder combinedQuery = new BoolQueryBuilder();
 
         // Create query for each searchable index
-        indexAttributesMap.forEach((index, attributes) -> combinedQuery.should(buildIndexQuery(index, attributes, reference)));
+        indexAttributesMap.forEach((index, attributes) -> combinedQuery.should(buildIndexQuery(index, attributes, reference, carrierId)));
 
         // At least one index must return a match
         combinedQuery.minimumShouldMatch(1);

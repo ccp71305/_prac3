@@ -13,10 +13,13 @@ import com.inttra.mercury.webbl.elasticsearch.ElasticSearchService;
 import com.inttra.mercury.webbl.elasticsearch.model.BLSearchResult;
 import com.inttra.mercury.webbl.exceptions.BLNumberNotFound;
 import com.inttra.mercury.webbl.exceptions.BillOfLadingNotFound;
+import com.inttra.mercury.webbl.exceptions.CarrierNotFound;
 import com.inttra.mercury.webbl.model.BLVersion;
+import com.inttra.mercury.webbl.model.NetworkParticipant;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.WebBLResult;
 import com.inttra.mercury.webbl.model.types.ReferenceType;
+import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.outbound.services.OutboundService;
 import com.inttra.mercury.webbl.util.Json;
 import com.inttra.mercury.webbl.util.MessageSupport;
@@ -35,13 +38,10 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
 
 @Singleton
 @Slf4j
 public class WebBLPDFInboundProcessorTask {
-
-    public static final String EVERGREEN_PDF_FILE_NAME_START = "EGLV_";
     public static final String PDF_FILE_EXTENSION_SMALL = ".pdf";
     public static final String PDF = ".PDF";
     protected final MessageSupport messages = new MessageSupport("ValidationError");
@@ -50,17 +50,16 @@ public class WebBLPDFInboundProcessorTask {
     private final ElasticSearchService elasticSearchService;
     private final BLDao dao;
     private final OutboundService outboundService;
-
-    public static final Pattern PDF_EGLV_WEB_BL = Pattern.compile("EGLV(_.*)?\\.[pP][dD][fF]$");
-    public static final String FILE_NAME_TOKEN = "_";
+    private final CacheNetworkParticipantService networkParticipantService;
 
     @Inject
-    public WebBLPDFInboundProcessorTask(@Named("pdfProcessor") ExecutorService executor, EventLogger eventLogger, ElasticSearchService elasticSearchService, BLDao dao, OutboundService outboundService) {
+    public WebBLPDFInboundProcessorTask(@Named("pdfProcessor") ExecutorService executor, EventLogger eventLogger, ElasticSearchService elasticSearchService, BLDao dao, OutboundService outboundService, CacheNetworkParticipantService networkParticipantService) {
         this.executor = executor;
         this.eventLogger = eventLogger;
         this.elasticSearchService = elasticSearchService;
         this.dao = dao;
         this.outboundService = outboundService;
+        this.networkParticipantService = networkParticipantService;
     }
 
     @Timed
@@ -99,11 +98,16 @@ public class WebBLPDFInboundProcessorTask {
             String fileName = metaData.getFileName();
             String originalFileName = metaData.getProjections().get("originalFileName");
             Optional<String> blNumber = extractBlNumber(originalFileName);
-            if (blNumber.isPresent()) {
+            Optional<String> scacCode = extractSCACCode(originalFileName);
+            if (blNumber.isPresent() && scacCode.isPresent()) {
                 log.info(String.format("BL Number extracted from file name %s as %s", originalFileName, blNumber.get()));
                 tokens.put("blNumber", blNumber.get());
                 Reference blReference = Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue(blNumber.get()).build();
-                Optional<BLSearchResult> searchResult = elasticSearchService.findBillOfLadingIdByReference(blReference);
+                Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantBySCACCode(scacCode.get());
+                if (networkParticipant.isEmpty())
+                    throw new CarrierNotFound();
+
+                Optional<BLSearchResult> searchResult = elasticSearchService.findBillOfLadingIdByReference(blReference, networkParticipant.get().getInttraCompanyId());
                 if (searchResult.isPresent()) {
                     List<BLVersion> blVersions = dao.load(searchResult.get().getId());
                     if (blVersions != null && !blVersions.isEmpty()) {
@@ -117,12 +121,12 @@ public class WebBLPDFInboundProcessorTask {
                     throw new BillOfLadingNotFound(String.format("Bill of lading could not be found %s", blNumber.get()));
                 }
             } else {
-                errors.add(ValidationError.builder().key("2000").code("2000").message("BL Number could not be extracted from the file name"+fileName).messages(messages).build());
-                String errorMessage = String.format("BL Number could not be extracted from file name %s", originalFileName);
+                errors.add(ValidationError.builder().key("2000").code("2000").message("BL Number or Carrier could not be extracted from the file name"+fileName).messages(messages).build());
+                String errorMessage = String.format("BL Number or Carrier could not be extracted from file name %s", originalFileName);
                 log.error(errorMessage);
                 throw new BLNumberNotFound(errorMessage);
             }
-        } catch (BillOfLadingNotFound | BLNumberNotFound e) {
+        } catch (BillOfLadingNotFound | BLNumberNotFound | CarrierNotFound e) {
             status = false;
             outboundService.processError(metaData,errors);
         } catch (Exception e) {
@@ -142,13 +146,25 @@ public class WebBLPDFInboundProcessorTask {
     private Optional<String> extractBlNumber(String fileName) {
         Optional<String> blNumber = Optional.empty();
         if (StringUtils.isNotBlank(fileName)) {
-            int start = EVERGREEN_PDF_FILE_NAME_START.length();
+            int start = fileName.indexOf("_")+1;
             int end = fileName.lastIndexOf(PDF_FILE_EXTENSION_SMALL)  > start ?  fileName.lastIndexOf(PDF_FILE_EXTENSION_SMALL) : fileName.lastIndexOf(PDF);
             if (end > start) {
                 blNumber = Optional.of(fileName.substring(start, end));
             }
         }
         return blNumber;
+    }
+
+    private Optional<String> extractSCACCode(String fileName) {
+        Optional<String> scac = Optional.empty();
+        if (StringUtils.isNotBlank(fileName)) {
+            int start = 0;
+            int end = fileName.indexOf("_");
+            if (end > start) {
+                scac = Optional.of(fileName.substring(start, end));
+            }
+        }
+        return scac;
     }
 
     private BLVersion getRelavantBLVersion(List<BLVersion> blVersions){
