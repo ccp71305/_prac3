@@ -75,7 +75,7 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 
 @Singleton
 @Slf4j
-public class CmaClient extends ExternalClient<List<CmaResult>> {
+public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
     public static final String RETRY_AFTER = "retry-after-";
 
     public static final String RETRY_AFTER_HEADER = "Retry-After";
@@ -106,12 +106,16 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
     @Override
     protected List<CmaResult> getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<List<CmaResult>> responseType, Map<String, Object> carrierResponseHeaders) {
 
-        RealTimeCache retryAfterCache = realTimeCacheDao.findCacheByCacheKey(RETRY_AFTER+externalServiceDefinition.getName());
-        if(retryAfterCache == null){
-            return super.getCarrierResponse(requestQueryParams, responseType, carrierResponseHeaders);
-
+        RealTimeCache retryAfterCache = realTimeCacheDao.findCacheByCacheKey(RETRY_AFTER + externalServiceDefinition.getName());
+        if (retryAfterCache == null) {
+            T carrierResponse = (T) super.getCarrierResponse(requestQueryParams, responseType, carrierResponseHeaders);
+            if (List.class.isAssignableFrom(carrierResponse.getClass())) {
+                return (List<CmaResult>) carrierResponse;
+            } else {
+                return new ArrayList<>();
+            }
         }
-        carrierResponseHeaders.put(SKIP_CACHING,"true");
+        carrierResponseHeaders.put(SKIP_CACHING, "true");
         return null;
     }
 
@@ -312,7 +316,7 @@ public class CmaClient extends ExternalClient<List<CmaResult>> {
                     if (StringUtils.isNotBlank(responseMessage)) {
                         responseMessage = responseMessage.replace("\r\n", "").replace("\n", "");
                     }
-                    log.error("{} request made to {} took {} ms, with status {} and  response of {} and response_headers {} ", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), carrierResponse.getStatus(), responseMessage,carrierResponse.getHeaders());
+                    log.error("{} request made to {} took {} ms, with status {} and  response of {} and response_headers {} ", method, webTarget.getUri().toString(), (System.currentTimeMillis() - startTime), carrierResponse.getStatus(), responseMessage, carrierResponse.getHeaders());
                     if (carrierResponse.getHeaders().containsKey(RETRY_AFTER_HEADER)) {
                         String retryAfterSeconds = carrierResponse.getHeaders().getFirst(RETRY_AFTER_HEADER).toString();
                         RealTimeCache cacheObject = new RealTimeCache();
