@@ -9,8 +9,8 @@ import com.inttra.mercury.txtracking.model.ContextForDownload;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.Context;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Context;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;

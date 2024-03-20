@@ -1,15 +1,15 @@
 package com.inttra.mercury.txtracking.report;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionParameter;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.txtracking.model.Subscription;
+import com.inttra.mercury.txtracking.model.ActionParameter;
+import com.inttra.mercury.txtracking.model.Action;
 import com.inttra.mercury.txtracking.config.TxReportConfig;
 import com.inttra.mercury.txtracking.service.S3SignatureService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

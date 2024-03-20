@@ -2,8 +2,8 @@ package com.inttra.mercury.txtracking.report;
 
 import com.inttra.mercury.txtracking.config.TxReportConfig;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;

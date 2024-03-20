@@ -2,7 +2,7 @@ package com.inttra.mercury.txtracking.report;
 
 import com.google.inject.Singleton;
 
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;

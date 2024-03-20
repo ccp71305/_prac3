@@ -3,8 +3,8 @@ package com.inttra.mercury.txtracking.service.elasticsearch;
 import org.junit.Assert;
 import org.junit.Test;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

@@ -6,7 +6,7 @@ import com.inttra.mercury.txtracking.config.TxTrackingConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingModule;
 import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.resources.TxTrackingResource;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j

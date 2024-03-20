@@ -1,7 +1,7 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.txtracking.config.TxReportConfig;
+import com.inttra.mercury.txtracking.model.Subscription;
 import com.inttra.mercury.txtracking.report.EmailSender;
 import com.inttra.mercury.txtracking.report.ReportService;
 import com.inttra.mercury.txtracking.report.S3QueryService;
@@ -19,8 +19,8 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.net.URI;
 import java.nio.file.Paths;
 import java.util.Arrays;
