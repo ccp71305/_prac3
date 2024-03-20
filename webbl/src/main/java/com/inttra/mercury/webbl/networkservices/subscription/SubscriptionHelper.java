@@ -14,14 +14,16 @@ public class SubscriptionHelper {
 
     public static final String SUBSCRIPTION_DIRECTION_OUTBOUND = "outbound";
 
-    public static List<Subscription> filterSubscriptions(BLVersion version, String direction, List<Subscription> listSubscriptions) {
+    public static List<Subscription> filterSubscriptions(BLVersion version, String direction, List<Subscription> subscriptionsList) {
         List<Subscription> subscriptions = new ArrayList<>();
         Map<String, Object> valuesMap = new HashMap<>();
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, SUBSCRIPTION_DIRECTION_OUTBOUND.equalsIgnoreCase(direction) ? "publishWebBLZIP" : "");
+        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, SUBSCRIPTION_DIRECTION_OUTBOUND.equalsIgnoreCase(direction) ? "publishWebBL" : "");
 
-        if (listSubscriptions != null) for (Subscription subscription : listSubscriptions) {
-            if (ConditionEvaluator.evaluateConditions(subscription.getConditions(), ConditionOperator.AND, valuesMap)) {
-                subscriptions.add(subscription);
+        if (subscriptionsList != null) {
+            for (Subscription subscription : subscriptionsList) {
+                if (ConditionEvaluator.evaluateConditions(subscription.getConditions(), ConditionOperator.AND, valuesMap)) {
+                    subscriptions.add(subscription);
+                }
             }
         }
         return subscriptions;
