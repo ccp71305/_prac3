@@ -96,5 +96,11 @@ import lombok.NoArgsConstructor;
         private String placeOfCarrierDeliveryPLOD;
         @Column(index = 38,header = "Total Container Count",columnWidth = 26)
         private String totalContainerCount;
+        @Column(index = 39, header = "SI Name",columnWidth = 34)
+        private String siName;
+        @Column(index = 40 ,header = "Channel",columnWidth = 34)
+        private String channel;
+        @Column(index = 41,header = "Time Sent Out to Carrier",columnWidth = 34)
+        private String timeSentOutToCarrier;
 
 }

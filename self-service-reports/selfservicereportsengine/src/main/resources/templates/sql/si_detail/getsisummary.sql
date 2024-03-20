@@ -37,5 +37,8 @@ select
     main_port_of_load,
     main_port_of_discharge,
     place_of_carrier_delivery,
-    container_count
+    container_count,
+    si_name,
+    channel,
+    out_gentran_date_time
 from edw.v_edw_si_management_summary where original_si_id in ($ORIGINAL_SI_ID_LIST)

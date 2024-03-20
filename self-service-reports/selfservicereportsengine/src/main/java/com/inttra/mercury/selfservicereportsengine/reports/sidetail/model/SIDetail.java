@@ -136,5 +136,10 @@ public class SIDetail {
     private String temperature;
     @Column(index = 60,header = "Weight",columnWidth = 34)
     private String weight;
-
+    @Column(index = 61, header = "SI Name",columnWidth = 34)
+    private String siName;
+    @Column(index = 62 ,header = "Channel",columnWidth = 34)
+    private String channel;
+    @Column(index = 63,header = "Time Sent Out to Carrier",columnWidth = 34)
+    private String timeSentOutToCarrier;
 }
