@@ -59,5 +59,8 @@ select
     hazmat_undg_number,
     reefer_comments,
     transport_temp,
-    weight
+    weight,
+    si_name,
+    channel,
+    out_gentran_date_time
 from edw.v_edw_si_management_detail where original_si_id in ($ORIGINAL_SI_ID_LIST)
