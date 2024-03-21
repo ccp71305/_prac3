@@ -151,4 +151,9 @@ public interface UserMapperReadOnly {
             "createdDate, createdBy, lastModifiedDate, lastModifiedBy " +
             "FROM Network.UserAttribute where userId = #{userId} and legacyUser = #{legacyUser} and attributeTypeCode = #{code} limit 1")
     UserAttribute getUserAttribute(@Param("userId") int userId, @Param("legacyUser") boolean isLegacyUser, @Param("code") String attributeCodeType);
+
+
+    @Select("SELECT nphv.childInttraCompanyId FROM Network.V_NetworkParticipant_Hierarchy nphv WHERE " +
+            " nphv.parentInttraCompanyId = #{parentInttraCompanyId}")
+    List<Integer> getChildrenInttraCompanyIds(@Param("parentInttraCompanyId") int parentInttraCompanyId);
 }

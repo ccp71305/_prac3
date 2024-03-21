@@ -9,7 +9,6 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserExport;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
@@ -24,7 +23,6 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 
@@ -749,39 +747,8 @@ public class UserResource {
         if(userCompanyId == null || userCompanyId.equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        List<Entitlement> entitlementListForCompany = entitlementsService.getEntitlements(String.valueOf(userCompanyId));
-        final List<String> modulesFromEntitlements = new ArrayList<>();
-        if(entitlementListForCompany != null && !entitlementListForCompany.isEmpty()) {
-            modulesFromEntitlements.addAll(entitlementListForCompany.stream().filter(Objects::nonNull)
-                    .map(Entitlement::getModule).filter(module -> !Strings.isNullOrEmpty(module))
-                    .collect(Collectors.toList()));
-        }
-        modulesFromEntitlements.add(EntitlementsService.AUTH_ENTITLEMENT);
-
-        final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
-
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        boolean displayOnlyRoles = !inttraPrincipal.getRoles().stream().anyMatch(role -> SUPER_ADMIN_ROLE.equalsIgnoreCase(role));
-        List<UserRole> userRoles = persistenceLayer.getAllRoles(displayOnlyRoles);
-        userRoles = userRoles.stream().filter(userRole -> modulesFromEntitlements.contains(userRole.getModule())).collect(Collectors.toList());
-
-        if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
-            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
-        }
-
-        if (!userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
-        }
-
-        if(!entitlementsService.isCompanyEBillOfLadingProvider(userCompanyId)) {
-            // remove EBLProvider specific roles
-            userRoles = userRoles.stream().filter(userRole -> !CollectionSupport.collectionHas(EBL_PROVIDER_ROLES, userRole.getRole())).collect(Collectors.toList());
-        }
-
-        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
-        userRoles.addAll(legacyUserRoles);
-        return userRoles;
+        return userService.listUserRolesByCompany(inttraPrincipal, userCompanyId);
     }
 
     /* legacyUserId will be present as part of the uers object
@@ -815,21 +782,6 @@ public class UserResource {
                 .lastRequestDate(new Date())
                 .loginName(loggedInUser.getLoginName())
                 .build();
-    }
-
-    private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
-        List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
-        if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
-            legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
-        } else {
-            if (userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
-            } else {
-                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
-            }
-        }
-
-        return legacyRoles;
     }
 
     private String padWildcard(String string) {

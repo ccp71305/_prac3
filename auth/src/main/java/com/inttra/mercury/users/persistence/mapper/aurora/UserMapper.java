@@ -56,6 +56,7 @@ public interface UserMapper {
     @Insert("INSERT INTO UserCompany " +
             "(userId, inttraCompanyId, preferred, lastModifiedBy, lastModifiedDate) " +
             "VALUES(#{userId}, #{inttraCompanyId}, #{preferred}, #{lastModifiedBy}, CURRENT_TIMESTAMP) ")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
     void addUserCompany(UserCompany userCompany);
 
     @Update("Update UserCompany set preferred = #{preferred}, lastModifiedBy = #{lastModifiedBy}, lastModifiedDate = CURRENT_TIMESTAMP " +
