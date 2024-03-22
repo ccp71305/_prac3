@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.base.Strings;
 import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.audittrail.model.Field;
@@ -66,6 +67,7 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
     @CompareField(displayName = "Network Function")
     private List<NetworkFunction> networkFunction;
 
+    @CompareField(displayName = "Contact")
     private Contact contact;
 
     @CompareField(displayName = "Modules")
@@ -147,6 +149,18 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
         return compareField(this.name, networkParticipantToCompare.name) &&
                 compareField(this.name1, networkParticipantToCompare.name1) &&
                 compareField(this.name2, networkParticipantToCompare.name2);
+    }
+
+    @JsonIgnore
+    public boolean hasSameContact(Contact contactToCompare) {
+        if(contactToCompare == null) {
+            return false;
+        }
+        return compareField(this.contact.firstName, contactToCompare.firstName) &&
+                compareField(this.contact.surname, contactToCompare.surname) &&
+                compareField(this.contact.emailAddress, contactToCompare.emailAddress)&&
+                compareField(this.contact.primaryPhone,contactToCompare.primaryPhone)&&
+                compareField(this.contact.fax,contactToCompare.fax);
     }
 
     @JsonIgnore
