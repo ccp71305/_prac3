@@ -207,6 +207,7 @@ public class UserRolesResourceTest {
 
     @AfterClass
     public static void after() throws Exception {
+        when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
         userRolesResource.deleteUserRoles(securityContext, expectedUserResult.getUserId());
     }
 
