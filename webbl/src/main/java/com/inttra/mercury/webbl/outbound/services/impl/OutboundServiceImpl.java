@@ -188,7 +188,7 @@ public class OutboundServiceImpl implements OutboundService {
             List<Action> ediActions = subscription.getActions().stream().filter(item ->  item.getActionType() != null && item.getActionType() == ActionType.EDI).collect(Collectors.toList());
             List<Action> emailActions = subscription.getActions().stream().filter(item ->  item.getActionType() != null && item.getActionType() == ActionType.EMAIL).collect(Collectors.toList());
             processEDI(ediActions, subscriptionTokens, subscriptionMetaData);
-            processEmail(blVersion, emailActions, subscriptionTokens);
+            processEmail(blVersion, emailActions, subscriptionTokens, metaData);
         } catch (Exception e) {
             log.error("Subscription processing failed "+ subscription.getHashKey(), e);
             subscriptionProcessingStatus = false;
@@ -204,11 +204,11 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    private void processEmail(BLVersion blVersion, List<Action> emailActions, Map<String, String> subscriptionTokens) {
+    private void processEmail(BLVersion blVersion, List<Action> emailActions, Map<String, String> subscriptionTokens, MetaData metaData) {
         if(!emailActions.isEmpty()) {
             List<String> emails = emailActions.stream().map(Action::getRefId).distinct().collect(Collectors.toList());
             subscriptionTokens.put("Email_actions", emailActions.stream().map(Action::getRefId).collect(Collectors.toList()).toString());
-            EmailResultCollector<EmailSendResult> emailResultCollector = emailSender.sendSuccessEmail(emails, blVersion,true);
+            EmailResultCollector<EmailSendResult> emailResultCollector = emailSender.sendSuccessEmail(emails, blVersion,true, metaData);
             log.info("Email notifications sent to :"+emailResultCollector.getSucceededEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
             if (emailResultCollector.getFailedEmailList() != null && !emailResultCollector.getFailedEmailList().isEmpty()) {
                 log.info("Email notifications failed for emails :"+emailResultCollector.getFailedEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
