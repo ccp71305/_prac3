@@ -328,4 +328,8 @@ public class UserDao {
         }
         return user;
     }
+
+    public List<Integer>  getChildrenInttraCompanyIds(int parentInttraCompanyId) {
+        return mapperReadOnly.getChildrenInttraCompanyIds(parentInttraCompanyId);
+    }
 }

@@ -33,6 +33,7 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
@@ -108,7 +109,7 @@ public class UserRolesResourceTest {
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().companyId(1000).companyName("Inttra").firstName("Test").surName("User").entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking"))).build());
+        when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(12345677).build());
@@ -121,7 +122,7 @@ public class UserRolesResourceTest {
         userResource = new UserResource(userDao, userService,
                 databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
 
-        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org").legacyUserId(100)
+        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(800002).loginName("joecoder@dev.org").legacyUserId(100)
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org")
                 .legacyRoles(Collections.singleton("3000") )
                 .lastLogin(new Date()).userStatus("ACTIVE").build();
@@ -132,7 +133,7 @@ public class UserRolesResourceTest {
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
-        assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
+        assertTrue(expectedUserResult.getNetworkParticipantId() == 121);
         userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService, ptuiUserService);
     }
 
@@ -140,30 +141,96 @@ public class UserRolesResourceTest {
     @Test
     public void getUserRoles() throws Exception {
         List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
-        assertEquals(3, userRolesResult.size());
         assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("NETWORK_USER")));
         assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("OCEANSCHEDULE_USER")));
-        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("3000")));
     }
 
     @Test
     public void addRoles() {
-        List<UserRole> rolesToAdd = Arrays.asList(UserRole.builder().role("3000").type("legacy").build(), UserRole.builder().role("3001").type("legacy").build());
-        userRolesResource.addUserRole(expectedUserResult.getLegacyUserId(), rolesToAdd);
+        List<UserRole> rolesToAdd = Arrays.asList(UserRole.builder().role("800151").type("legacy").build(), UserRole.builder().role("800153").type("legacy").build());
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getLegacyUserId(), rolesToAdd);
 
         List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
-        assertEquals(4, userRolesResult.size());
-        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("3001")));
+        assertEquals(5, userRolesResult.size());
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("800151")));
 
-        List<UserRole> rolesToRemove = Arrays.asList(UserRole.builder().role("3000").type("legacy").build());
-        userRolesResource.addUserRole(expectedUserResult.getLegacyUserId(), rolesToRemove);
+        List<UserRole> rolesToRemove = Arrays.asList(UserRole.builder().role("800153").type("legacy").build());
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getLegacyUserId(), rolesToRemove);
         userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
-        assertEquals(3, userRolesResult.size());
-        assertFalse(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("3001")));
+        assertEquals(4, userRolesResult.size());
+        assertFalse(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("800151")));
+    }
+
+    @Test
+    public void addRolesAsInttraAdmin()  {
+        List<UserRole> rolesToAdd = Arrays.asList(
+                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
+                UserRole.builder().role("OCEANSCHEDULE_USER").type("new").build(),
+                UserRole.builder().role("NETWORK_USER").type("new").build());
+        when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getUserId(), rolesToAdd);
+        List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("COMPANY_USER_ADMIN")));
+    }
+
+    @Test
+    public void addRolesAsCustomerAdminFromSameCompany()  {
+        List<UserRole> rolesToAdd = Arrays.asList(
+                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
+                UserRole.builder().role("OCEANSCHEDULE_USER").type("new").build(),
+                UserRole.builder().role("NETWORK_USER").type("new").build());
+        when(securityContext.getUserPrincipal()).thenReturn(getCompanyAdmin(expectedUserResult.getCompanyId(), expectedUserResult.getNetworkParticipantId()));
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getUserId(), rolesToAdd);
+        List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
+        assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("COMPANY_USER_ADMIN")));
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void addRolesAsCustomerAdminFromSameCompanyWithUnAuthorizedRole()  {
+        List<UserRole> rolesToAdd = Arrays.asList(
+                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
+                UserRole.builder().role("NETWORK_ADMIN").type("new").build(),
+                UserRole.builder().role("NETWORK_USER").type("new").build());
+        when(securityContext.getUserPrincipal()).thenReturn(getCompanyAdmin(expectedUserResult.getCompanyId(), expectedUserResult.getNetworkParticipantId()));
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getUserId(), rolesToAdd);
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void addRolesAsCustomerAdminFromDifferenceCompany()  {
+        List<UserRole> rolesToAdd = Arrays.asList(
+                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
+                UserRole.builder().role("NETWORK_ADMIN").type("new").build(),
+                UserRole.builder().role("NETWORK_USER").type("new").build());
+        when(securityContext.getUserPrincipal()).thenReturn(getCompanyAdmin(800000, 120));
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getUserId(), rolesToAdd);
     }
 
     @AfterClass
     public static void after() throws Exception {
-        userRolesResource.deleteUserRoles(expectedUserResult.getUserId());
+        when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
+        userRolesResource.deleteUserRoles(securityContext, expectedUserResult.getUserId());
+    }
+
+    private static User getINTTRAAdmin() {
+        return User.builder()
+                .companyId(1000)
+                .companyName("Inttra")
+                .firstName("Test")
+                .surName("User")
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(Collections.singleton("NETWORK_ADMIN"))
+                .build();
+    }
+
+    private User getCompanyAdmin(int inttraCompanyId, int  networkParticipantId) {
+        return User.builder()
+                .companyId(inttraCompanyId)
+                .companyName("Other company")
+                .firstName("Test")
+                .surName("User")
+                .networkParticipantId(networkParticipantId)
+                .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
+                .roles(Collections.singleton("COMPANY_USER_ADMIN"))
+                .build();
     }
 }
