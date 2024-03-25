@@ -21,6 +21,7 @@ import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.emailservice.service.BlacklistEmailReadOnlyService;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
+import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantNotificationResult;
@@ -36,6 +37,7 @@ import jakarta.ws.rs.ForbiddenException;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -294,12 +296,20 @@ public class NetworkParticipantNotificationService {
 
         String customerEmailAddress = Optional.ofNullable(customerNetworkParticipant.getContact()).map(Contact::getEmailAddress).orElse("");
         boolean customerEmailAddressAvailable = true; // send for all
+        Address primaryAddress =  customerNetworkParticipant.getPrimaryAddress();
+        String addressStr = primaryAddress == null ? "" : Arrays.asList(primaryAddress.getStreet1(),
+                                                                        primaryAddress.getStreet2(),
+                                                                        primaryAddress.getStreet3(),
+                                                                        primaryAddress.getPostalCode(),
+                                                                        primaryAddress.getCity(),
+                                                                        primaryAddress.getSubdivision())
+                .stream().filter(str  ->  !Strings.isNullOrEmpty(str)).collect(Collectors.joining(", "));
 
         Map<String, Object> templateVariables = new HashMap<>();
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_COMPANY_NAME, customerNetworkParticipant.getName());
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_INTTRA_COMPANY_ID, customerNetworkParticipant.getInttraCompanyId());
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_COUNTRY, customerNetworkParticipant.getCustomerPrimaryCountry());
-        templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_PRIMARY_ADDRESS, customerNetworkParticipant.getPrimaryAddress());
+        templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_PRIMARY_ADDRESS, addressStr);
         templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS_PROVIDED, customerEmailAddressAvailable ? "yes" : "no");
         if(customerEmailAddressAvailable) {
             templateVariables.put(EMAIL_PARAM_KEY_CUSTOMER_EMAIL_ADDRESS, customerEmailAddress);
