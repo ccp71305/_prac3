@@ -142,13 +142,7 @@ public class CompanyResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,COMPANY_USER_ADMIN_ROLE})
     public Contact updateContact(@Context SecurityContext context, @Valid Contact contactToUpdate, @NotNull @PathParam("networkParticipantId") int networkParticipantId){
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        try {
             return companyService.updateCompanyContact(inttraPrincipal,contactToUpdate,networkParticipantId);
-        } catch (IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-
     }
-
 
 }

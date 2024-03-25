@@ -176,7 +176,7 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
 
     @Override
     @JsonIgnore
-    public List<AuditTrail> getAuditTrailsOnUpdate(InttraPrincipal inttraPrincipal, NetworkParticipant objectToCompare) throws IllegalAccessException {
+    public List<AuditTrail> getAuditTrailsOnUpdate(InttraPrincipal inttraPrincipal, NetworkParticipant objectToCompare) {
         return getAuditTrails(inttraPrincipal, this, objectToCompare);
     }
 
@@ -195,7 +195,7 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
     @JsonIgnore
     private List<AuditTrail> getAuditTrails(InttraPrincipal inttraPrincipal,
                                                                 NetworkParticipant previousObject,
-                                                                NetworkParticipant newObject) throws IllegalAccessException {
+                                                                NetworkParticipant newObject) {
         List<Field> diffList = compare(previousObject, newObject, NetworkParticipant.class);
         String entityId = String.valueOf(previousObject != null ? previousObject.getId() : newObject.getId());
         return diffList.stream().filter(Objects::nonNull)

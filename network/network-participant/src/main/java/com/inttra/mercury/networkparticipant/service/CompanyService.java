@@ -377,7 +377,7 @@ public class CompanyService {
         throw new ForbiddenException(String.format("User from %s is not allowed to perform the action on %s", parentNetworkParticipant.getInttraCompanyId(), relatedNetworkParticipant.getInttraCompanyId()));
     }
 
-    public Contact updateCompanyContact(InttraPrincipal inttraPrincipal, Contact contacttoUpdate, int networkParticipantIdToUpdate) throws IllegalAccessException {
+    public Contact updateCompanyContact(InttraPrincipal inttraPrincipal, Contact contacttoUpdate, int networkParticipantIdToUpdate) {
         NetworkParticipant networkParticipantBeforeUpdate = mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
         if(networkParticipantBeforeUpdate == null ) {
             throw new IllegalArgumentException("Invalid NetworkParticipant Id" + networkParticipantBeforeUpdate);
