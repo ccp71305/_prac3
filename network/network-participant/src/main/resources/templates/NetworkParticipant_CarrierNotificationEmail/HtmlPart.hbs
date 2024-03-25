@@ -2,15 +2,15 @@
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Dear {{carrierCompanyName}},</p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">    Please note that below customer has changed NAME/ADDRESS, and we request you to update your systems accordingly.</p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">
-        INTTRA CUSTOMER NO: {{customerInttraCompanyId}} <br/>
-        Company: {{customerCompanyName}}<br/>
-        Address: {{customerPrimaryAddress}}<br/>
-        Country: {{customerCountry}}<br/>
+        INTTRA CUSTOMER NO: <b> {{customerInttraCompanyId}} </b><br/>
+        Company: <b> {{customerCompanyName}}</b> <br/>
+        Address: <b> {{customerPrimaryAddress}}</b> <br/>
+        Country: <b> {{customerCountry}}</b> <br/>
     {{~#equals customerEmailAddressProvided 'yes' ~}}
-        Contact email: {{customerEmailAddress}}<br/>
+        Contact email: <b> {{customerEmailAddress}}</b> <br/>
     {{~/equals ~}}
     {{#if carrierOwnedCustomerAlias}}
-        Alias: {{carrierOwnedCustomerAlias}}<br/>
+        Alias: <b> {{carrierOwnedCustomerAlias}}</b> <br/>
     {{/if}}
     </p>
     <p style="font-family: Arial , Helvetica , sans-serif;font-size: 12.0px;font-weight: normal;line-height: 1.4;margin: 16.0px 0 0;">If you have any questions regarding this customer request or the information above, please contact <a href="https://www.inttra.com/contact-us"> INTTRA Customer Service.</a></p>
