@@ -317,8 +317,8 @@ public class NetworkParticipantDao {
         return mapper.getSubscriptionIPF(ipfId);
     }
 
-    public Contact updateCompanyContact( Contact contactUpdate, int networkParticipantId) {
-        mapper.updateCompanyContact(contactUpdate,networkParticipantId);
+    public Contact updateCompanyContact( Contact contactToUpdate, int networkParticipantId) {
+        mapper.updateCompanyContact(contactToUpdate);
         return mapper.getContact(networkParticipantId);
     }
 }

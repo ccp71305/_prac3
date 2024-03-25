@@ -155,11 +155,7 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
         if(contactToCompare == null) {
             return false;
         }
-        return compareField(this.contact.firstName, contactToCompare.firstName) &&
-                compareField(this.contact.surname, contactToCompare.surname) &&
-                compareField(this.contact.emailAddress, contactToCompare.emailAddress)&&
-                compareField(this.contact.primaryPhone,contactToCompare.primaryPhone)&&
-                compareField(this.contact.fax,contactToCompare.fax);
+        return compareField(contactToCompare.toString(),this.getContact()) ;
     }
 
     @JsonIgnore
@@ -167,7 +163,6 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
         if(networkParticipantToCompare == null) {
             return false;
         }
-
         return compareField(this.getPrimaryAddress(), networkParticipantToCompare.getPrimaryAddress());
     }
 

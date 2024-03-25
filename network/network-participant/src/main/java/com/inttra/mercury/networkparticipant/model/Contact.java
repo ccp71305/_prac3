@@ -52,12 +52,12 @@ public class Contact {
 
     @Override
     public String toString(){
-        String fullName = Stream.of(Strings.nullToEmpty("Full Name : "),Strings.nullToEmpty(firstName),Strings.nullToEmpty(surname),Strings.nullToEmpty(" \n")).filter(name-> !Strings.isNullOrEmpty(name)).collect(Collectors.joining(" "));
-        String Primarycontact = Stream.of(Strings.nullToEmpty("Phone : "),Strings.nullToEmpty(primaryPhone),Strings.nullToEmpty(" \n")).filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
-        String fax1 = Stream.of(Strings.nullToEmpty("Fax : "),Strings.nullToEmpty(fax),Strings.nullToEmpty(" \n")).filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
-        String emailTo = Stream.of(Strings.nullToEmpty("Email : "),Strings.nullToEmpty(emailAddress),Strings.nullToEmpty(" \n")).filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
+        String fullName = Stream.of("Full Name : ",Strings.nullToEmpty(firstName),Strings.nullToEmpty(surname)," \n").filter(name-> !Strings.isNullOrEmpty(name)).collect(Collectors.joining(" "));
+        String primaryContact  = Stream.of("Phone : ",Strings.nullToEmpty(primaryPhone)," \n").filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
+        String faxStr = Stream.of("Fax : ",Strings.nullToEmpty(fax)," \n").filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
+        String emailTo = Stream.of("Email : ",Strings.nullToEmpty(emailAddress)," \n").filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
 
-        return Stream.of(fullName,Primarycontact,fax1,emailTo)
+        return Stream.of(fullName,primaryContact,faxStr,emailTo)
                 .filter(attribute -> !Strings.isNullOrEmpty(attribute))
                 .collect(Collectors.joining(","));
     }
