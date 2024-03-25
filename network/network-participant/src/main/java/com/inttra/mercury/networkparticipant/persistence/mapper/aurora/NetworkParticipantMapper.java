@@ -75,8 +75,8 @@ public interface NetworkParticipantMapper {
             "a.surname as surname, a.emailAddress as emailAddress, a.primaryPhone as primaryPhone, a.mobilePhone as mobilePhone," +
             "a.fax as fax, a.position as position, a.department as department, a.preferredLanguage as preferredLanguage, " +
             "a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from ParticipantContact a " +
-            "where a.NetworkParticipantId = #{id}")
-    Contact getContact(int id);
+            "where a.NetworkParticipantId = #{networkParticipantId}")
+    Contact getContact(int networkParticipantId);
 
     @Select("select a.Id as id, a.networkParticipantId as networkParticipantId, a.module as module, " +
             "a.migrated as migrated, a.migratedDate as migratedDate, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy " +
@@ -328,4 +328,11 @@ public interface NetworkParticipantMapper {
             @Result(property = "mftId", column = "mftId"),
     })
     SubscriptionIPF getSubscriptionIPF(@Param("ipfId")String ipfId);
+
+    @Update("UPDATE ParticipantContact SET  NetworkParticipantId = #{contact.networkParticipantId}, firstName = #{contact.firstName}, " +
+            "surname = #{contact.surname}, emailAddress = #{contact.emailAddress}, primaryPhone = #{contact.primaryPhone}, mobilePhone = #{contact.mobilePhone}, " +
+            "fax = #{contact.fax}, position = #{contact.position}, department = #{contact.department}, preferredLanguage = #{contact.preferredLanguage}, " +
+            "lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{contact.lastModifiedBy} "+
+            "where networkParticipantId = #{contact.networkParticipantId}")
+    int updateCompanyContact(@Param("contact") Contact contact);
 }

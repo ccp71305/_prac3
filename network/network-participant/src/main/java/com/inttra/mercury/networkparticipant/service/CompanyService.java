@@ -14,6 +14,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
+import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
@@ -374,5 +375,41 @@ public class CompanyService {
             return;
         }
         throw new ForbiddenException(String.format("User from %s is not allowed to perform the action on %s", parentNetworkParticipant.getInttraCompanyId(), relatedNetworkParticipant.getInttraCompanyId()));
+    }
+
+    public Contact updateCompanyContact(InttraPrincipal inttraPrincipal, Contact contacttoUpdate, int networkParticipantIdToUpdate) {
+        NetworkParticipant networkParticipantBeforeUpdate = mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
+        if(networkParticipantBeforeUpdate == null ) {
+            throw new IllegalArgumentException("Invalid NetworkParticipant Id" + networkParticipantBeforeUpdate);
+        }
+
+
+        if(contacttoUpdate == null){
+            throw new IllegalArgumentException("Contact attribute cannot be null");
+        }
+        contacttoUpdate.setNetworkParticipantId(networkParticipantIdToUpdate);
+
+
+        if(networkParticipantBeforeUpdate.hasSameContact(contacttoUpdate)){
+            throw new IllegalArgumentException("Contact is same .Nothing to Update");
+        }
+
+//      checking for the company admin and network admin
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        validateCompanyRelationship(loggedInUserNp, networkParticipantBeforeUpdate);
+
+//      getting the contact which is for the update
+        NetworkParticipant updatedNP = updateCompanyContactPrep(inttraPrincipal,
+                networkParticipantIdToUpdate,
+                contacttoUpdate);
+
+//      audittrial
+        auditTrailService.addAuditTrails(networkParticipantBeforeUpdate.getAuditTrailsOnUpdate(inttraPrincipal, updatedNP));
+
+        return updatedNP.getContact();
+    }
+    private NetworkParticipant updateCompanyContactPrep(InttraPrincipal inttraPrincipal,int networkParticipantIdToUpdate,Contact contactToUpdate){
+        mercuryCompanyService.updateCompanyContact(inttraPrincipal,contactToUpdate,networkParticipantIdToUpdate);
+        return  mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
     }
 }

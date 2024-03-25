@@ -316,4 +316,9 @@ public class NetworkParticipantDao {
     public SubscriptionIPF getSubscriptionIPF(String ipfId) {
         return mapper.getSubscriptionIPF(ipfId);
     }
+
+    public Contact updateCompanyContact( Contact contactToUpdate, int networkParticipantId) {
+        mapper.updateCompanyContact(contactToUpdate);
+        return mapper.getContact(networkParticipantId);
+    }
 }

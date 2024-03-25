@@ -351,4 +351,10 @@ public class MercuryCompanyService {
         }
         return CollectionSupport.collectionHas(networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId), childNetworkParticipantId);
     }
+
+    public Contact updateCompanyContact(InttraPrincipal inttraPrincipal,Contact contactToUpdate, int networkParticipantIdToUpdate) {
+        contactToUpdate.setNetworkParticipantId(networkParticipantIdToUpdate);
+        contactToUpdate.setLastModifiedBy(inttraPrincipal.getId());
+        return networkParticipantDao.updateCompanyContact(contactToUpdate,networkParticipantIdToUpdate) ;
+    }
 }
