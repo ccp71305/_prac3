@@ -30,7 +30,7 @@ public class TransformerService {
     private S3WorkspaceService s3Service;
     private IntegrationProfileFormatService integrationProfileFormatService;
 
-    private WatermillConfig watermillConfig; //required for aperak
+    private WatermillConfig watermillConfig;
 
     @Inject
     public TransformerService(AppianWayConfig appianWayConfig, SQSClient sqsClient, S3WorkspaceService s3WorkspaceService,
@@ -82,7 +82,7 @@ public class TransformerService {
                     metaData.getProjections().remove(MetaData.Projection.DISTRIBUTOR_REST);
                     metaData.getProjections().remove(MetaData.Projection.SUBSCRIPTION_ID);
                 }
-                if(action.getActionType()==ActionType.APERAK_WATERMILL){
+                if(isWatermillAperak(action)){
                     sqsUrl = watermillConfig.getAperakWatermillSQS();
                 }
                 sendToSqs(metaData, sqsUrl, action);
@@ -90,6 +90,11 @@ public class TransformerService {
             }
         }
         return tokenAccumulator;
+    }
+
+    public boolean isWatermillAperak(Action action) {
+
+        return (action.getActionType()==ActionType.APERAK_WATERMILL);
     }
 
     public void sendToSqs(MetaData metaData,
@@ -123,5 +128,4 @@ public class TransformerService {
             throw ex;
         }
     }
-
 }

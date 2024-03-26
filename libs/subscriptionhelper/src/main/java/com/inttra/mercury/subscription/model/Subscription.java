@@ -96,25 +96,6 @@ public class Subscription {
 
     }
 
-    public List<Action> getWatermillActions() {
-
-        return actions.stream().filter(action->action.getActionType()==ActionType.EDI_WATERMILL)
-                .collect(Collectors.toList());
-
-    }
-
-    public List<Action> getSQSActions(){
-        return actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.SQS))
-                .collect(Collectors.toList());
-    }
-
-    public List<Action> getWatermillSQSActions(){
-        return actions.stream()
-                .filter(action -> action.getActionType().equals(ActionType.SQS) && action.getRefId().contains("sqs_watermill"))
-                .collect(Collectors.toList());
-    }
-
     public ConditionOperator getConditionOperator() {
         return conditionOperator == null ? ConditionOperator.AND : conditionOperator;
     }
@@ -180,12 +161,12 @@ public class Subscription {
         }
         return result;
     }
-
+    
     public boolean isPreferenceEnabled(SubscriptionPreferences subscriptionPreferences) {
         if (preferences != null && !preferences.isEmpty() && subscriptionPreferences != null) {
             return preferences.get(subscriptionPreferences.getCode()) != null ?
-                    Boolean.valueOf(preferences.get(subscriptionPreferences.getCode())) : false;
-        } else
+                Boolean.valueOf(preferences.get(subscriptionPreferences.getCode())) : false;
+        } else 
             return false;
     }
 
