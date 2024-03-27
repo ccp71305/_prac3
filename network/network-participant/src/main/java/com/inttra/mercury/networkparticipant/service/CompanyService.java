@@ -382,30 +382,22 @@ public class CompanyService {
     public Contact updateCompanyContact(InttraPrincipal inttraPrincipal, Contact contacttoUpdate, int networkParticipantIdToUpdate) {
         NetworkParticipant networkParticipantBeforeUpdate = mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
 
-//      validating NP ID
-        if(networkParticipantBeforeUpdate == null  ) {
-            throw new IllegalArgumentException("Invalid NetworkParticipant Id " + networkParticipantBeforeUpdate);
-        }
-
-//      validating Networkparticipant id is Inactive
-        if(networkParticipantBeforeUpdate.getStatus().equals("inactive")){
-            throw new IllegalArgumentException("Status of NetworkParticipant Id is Inactive");
+//      validating NP ID for Inactive and also present
+        if(networkParticipantBeforeUpdate == null ||networkParticipantBeforeUpdate.getStatus().equals("inactive") ) {
+            throw new IllegalArgumentException("Invalid NetworkParticipant Id ");
         }
 
 //      checking contact is empty or not
         if(contacttoUpdate == null){
             throw new IllegalArgumentException("Contact attribute cannot be null");
         }
+
         contacttoUpdate.setNetworkParticipantId(networkParticipantIdToUpdate);
 
 //      Email validation
         if(!validateEmail(contacttoUpdate,EMAILVALIDATION_REGX)){
             throw new IllegalArgumentException("Email is not valid Email = "+contacttoUpdate.getEmailAddress());
         }
-
-//      validating for the Size
-        validateContactTattriibutesSize(contacttoUpdate);
-
 
 //      Checking for the Same contact for update
         if(networkParticipantBeforeUpdate.hasSameContact(contacttoUpdate)){
@@ -434,20 +426,6 @@ public class CompanyService {
         return Pattern.compile(EMAILVALIDATION_REGX)
                 .matcher(contact.getEmailAddress())
                 .matches();
-    }
-
-    private void validateContactTattriibutesSize(Contact contact){
-        if(contact.getFirstName().length()>70)
-            throw new IllegalArgumentException("First name should not be grater than 70 Character");
-        if(contact.getSurname().length()>70)
-            throw new IllegalArgumentException("Surname should not be grater than 70 Character");
-        if(contact.getEmailAddress().length()>256)
-            throw new IllegalArgumentException("Email should not be grater than 256 Character");
-        if(contact.getFax().length()>256)
-            throw new IllegalArgumentException("Fax should not be grater than 256 Character");
-        if(contact.getPrimaryPhone().length()>256)
-            throw new IllegalArgumentException("PrimaryPhone should not be grater than 256 Character");
-
     }
 
 }
