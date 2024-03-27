@@ -109,7 +109,7 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
         RealTimeCache retryAfterCache = realTimeCacheDao.findCacheByCacheKey(RETRY_AFTER + externalServiceDefinition.getName());
         if (retryAfterCache == null) {
             T carrierResponse = (T) super.getCarrierResponse(requestQueryParams, responseType, carrierResponseHeaders);
-            if (List.class.isAssignableFrom(carrierResponse.getClass())) {
+            if (carrierResponse != null && List.class.isAssignableFrom(carrierResponse.getClass())) {
                 return (List<CmaResult>) carrierResponse;
             } else {
                 return new ArrayList<>();
