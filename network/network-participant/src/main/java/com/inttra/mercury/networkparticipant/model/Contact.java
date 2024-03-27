@@ -32,7 +32,7 @@ public class Contact {
 
     String firstName;
 
-    @NotBlank(message = "Surname cannot be empty")
+    @NotBlank(message = "Lastname cannot be empty")
     String surname;
 
     @NotBlank(message = "Email cannot be Blank")
