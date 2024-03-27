@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,12 +28,17 @@ public class Contact {
 
     int networkParticipantId;
 
+    @NotBlank(message = "First name cannot be Blank")
+
     String firstName;
 
+    @NotBlank(message = "Surname cannot be empty")
     String surname;
 
+    @NotBlank(message = "Email cannot be Blank")
     String emailAddress;
 
+    @NotBlank(message = "Primary Phone cannot be Blank")
     String primaryPhone;
 
     String mobilePhone;
