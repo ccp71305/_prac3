@@ -383,7 +383,7 @@ public class CompanyService {
         NetworkParticipant networkParticipantBeforeUpdate = mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
 
 //      validating NP ID for Inactive and also present
-        if(networkParticipantBeforeUpdate == null ||networkParticipantBeforeUpdate.getStatus().equals("inactive") ) {
+        if(networkParticipantBeforeUpdate == null || networkParticipantBeforeUpdate.getStatus().equals("inactive") ) {
             throw new IllegalArgumentException("Invalid NetworkParticipant Id ");
         }
 
