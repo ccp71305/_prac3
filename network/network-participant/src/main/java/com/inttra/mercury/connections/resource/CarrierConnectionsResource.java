@@ -75,7 +75,7 @@ import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 public class CarrierConnectionsResource {
 
     private static final int BATCH_SIZE_FOR_EXPORTS = 500;
-    private static final int MAX_ITERATIONS_FOR_EXPORTS = 40; // 500 X 40 = 20000
+    private static final int MAX_ITERATIONS_FOR_EXPORTS = 200; // 500 X 200 = 100000
     private static final String CONNECTION_REQUESTS_EXPORT_FILE_NAME = "connection_requests.csv";
 
     private CarrierConnectionService connectionService;
