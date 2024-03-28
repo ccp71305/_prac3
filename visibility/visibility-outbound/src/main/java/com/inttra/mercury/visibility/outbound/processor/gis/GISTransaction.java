@@ -341,7 +341,7 @@ public class GISTransaction {
                                                                  boolean useMatchedReferences) {
         Map<ReferenceType, Set<Reference>> references = containerEventInbound.getContainerEventSubmission().getReferences().stream()
                 .filter(reference -> !reference.isIgnoreForOutbound() && includedReferences.contains(reference.getReferenceType()))
-                        .collect(Collectors.groupingBy(Reference::getReferenceType, Collectors.toSet()));
+                        .collect(Collectors.groupingBy(Reference::getReferenceType, Collectors.toCollection(LinkedHashSet::new)));
         if (useMatchedReferences) {
             containerEventInbound.getEnrichedProperties().getMatchedReferences().stream()
                     .filter(reference -> !reference.isIgnoreForOutbound() && includedReferences.contains(reference.getReferenceType()))
