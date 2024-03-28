@@ -140,7 +140,7 @@ public class CompanyResource {
     @Timed
     @Path("/contact/{networkParticipantId}")
     @RolesAllowed({NETWORK_ADMIN_ROLE,COMPANY_USER_ADMIN_ROLE})
-    public Contact updateContact(@Context SecurityContext context, @Valid Contact contactToUpdate, @NotNull @PathParam("networkParticipantId") int networkParticipantId){
+    public Contact updateContact(@Context SecurityContext context, @NotNull @Valid Contact contactToUpdate, @NotNull @PathParam("networkParticipantId") int networkParticipantId){
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
             return companyService.updateCompanyContact(inttraPrincipal,contactToUpdate,networkParticipantId);
     }

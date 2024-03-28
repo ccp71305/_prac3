@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,16 +29,25 @@ public class Contact {
 
     int networkParticipantId;
 
+    @NotBlank(message = "First name cannot be Empty")
+    @Size(min = 1,max = 70,message = "First name should not be grater than 70 Character")
     String firstName;
 
+    @NotBlank(message = "Last name cannot be Empty")
+    @Size(min = 1,max = 70,message = "Last name should not be grater than 70 Character")
     String surname;
 
+    @NotBlank(message = "Email cannot be Empty")
+    @Size(min = 1,max = 256,message = "Email should not be grater than 256 Character")
     String emailAddress;
 
+    @NotBlank(message = "Primary Phone cannot be Blank")
+    @Size(max = 256,message = "PrimaryPhone Cannot be grater than 256 Character")
     String primaryPhone;
 
     String mobilePhone;
 
+    @Size(max = 256,message = "Fax Cannot be grater than 256 Character")
     String fax;
 
     String position;
