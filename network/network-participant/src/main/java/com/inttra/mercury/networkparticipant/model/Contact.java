@@ -29,23 +29,25 @@ public class Contact {
 
     int networkParticipantId;
 
-    @NotBlank(message = "First name cannot be Blank")
+    @NotBlank(message = "First name cannot be Empty")
     @Size(min = 1,max = 70,message = "First name should not be grater than 70 Character")
     String firstName;
 
-    @NotBlank(message = "Last name cannot be empty")
+    @NotBlank(message = "Last name cannot be Empty")
     @Size(min = 1,max = 70,message = "Last name should not be grater than 70 Character")
     String surname;
 
-    @NotBlank(message = "Email cannot be Blank")
+    @NotBlank(message = "Email cannot be Empty")
     @Size(min = 1,max = 256,message = "Email should not be grater than 256 Character")
     String emailAddress;
 
     @NotBlank(message = "Primary Phone cannot be Blank")
+    @Size(max = 256,message = "PrimaryPhone Cannot be grater than 256 Character")
     String primaryPhone;
 
     String mobilePhone;
 
+    @Size(max = 256,message = "Fax Cannot be grater than 256 Character")
     String fax;
 
     String position;
