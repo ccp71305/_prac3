@@ -23,8 +23,8 @@ import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
