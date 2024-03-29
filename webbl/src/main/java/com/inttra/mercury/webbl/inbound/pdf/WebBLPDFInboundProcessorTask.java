@@ -104,9 +104,10 @@ public class WebBLPDFInboundProcessorTask {
                 tokens.put("blNumber", blNumber.get());
                 Reference blReference = Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue(blNumber.get()).build();
                 Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantBySCACCode(scacCode.get());
-                if (networkParticipant.isEmpty())
+                if (networkParticipant.isEmpty()) {
+                    errors.add(ValidationError.builder().key("2002").code("2002").message("Unable to find carrier by scac code " + scacCode.get()).messages(messages).build());
                     throw new CarrierNotFound();
-
+                }
                 Optional<BLSearchResult> searchResult = elasticSearchService.findBillOfLadingIdByReference(blReference, networkParticipant.get().getInttraCompanyId());
                 if (searchResult.isPresent()) {
                     List<BLVersion> blVersions = dao.load(searchResult.get().getId());
@@ -155,7 +156,7 @@ public class WebBLPDFInboundProcessorTask {
         return blNumber;
     }
 
-    private Optional<String> extractSCACCode(String fileName) {
+    public static Optional<String> extractSCACCode(String fileName) {
         Optional<String> scac = Optional.empty();
         if (StringUtils.isNotBlank(fileName)) {
             int start = 0;

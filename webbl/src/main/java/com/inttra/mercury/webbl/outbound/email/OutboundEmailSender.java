@@ -7,6 +7,7 @@ import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.webbl.inbound.pdf.WebBLPDFInboundProcessorTask;
 import com.inttra.mercury.webbl.model.BLContract;
 import com.inttra.mercury.webbl.model.BLVersion;
 import com.inttra.mercury.webbl.model.TransactionParty;
@@ -98,14 +99,16 @@ public class OutboundEmailSender {
         Map<String, Object> vars;
         EmailResultCollector<EmailSendResult> sendResults;
         vars = new HashMap<>();
-        vars.put("Subject", "WebBL PDF Processing failed for : "+metaData.getProjections().get("originalFileName"));
+        String originalFileName = metaData.getProjections().get("originalFileName");
+        Optional<String> scacCode = WebBLPDFInboundProcessorTask.extractSCACCode(originalFileName);
+        vars.put("Subject", "Error Detected - Invalid Web B/L File: "+originalFileName);
+        vars.put("fileName", originalFileName);
         vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
         vars.put("sourceEmail", emailSenderConfig.getSourceEmail());
-        vars.put("message","WebBL PDF Processing failed for : "+metaData.getProjections().get("originalFileName"));
-        vars.put("ValidationErrors",errors);
+        vars.put("validationErrors",errors);
         vars.put("workflowId",metaData.getWorkflowId());
+        vars.put("scacCode",scacCode.isPresent()?scacCode.get():"");
         sendResults =  templateEmailSender.sendTemplateEmail("ErrorTemplate",recipients, vars);
-
 
         return sendResults;
     }
