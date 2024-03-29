@@ -42,7 +42,8 @@ import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserA
 public class CompanyService {
 
     private static final String COMPANY_NAME_EXISTS_MSG = "Company name already exists.";
-    private static final String EMAILVALIDATION_REGX = "^(.+)@(.+)(\\..+)$";
+    private static final String EMAIL_VALIDATION_REGX = "^(.+)@(.+)(\\..+)$";
+    private static final String PRIMARY_VALIDATION_REGX_FOR_STR = "^(\\\\+){0,1}([0-9- ()]){1,35}$";
     private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
@@ -396,8 +397,12 @@ public class CompanyService {
         contacttoUpdate.setNetworkParticipantId(networkParticipantIdToUpdate);
 
 //      Email validation
-        if(!Strings.isNullOrEmpty(contacttoUpdate.getEmailAddress()) && !validateEmail(contacttoUpdate,EMAILVALIDATION_REGX)){
+        if(!Strings.isNullOrEmpty(contacttoUpdate.getEmailAddress()) && !validateEmail(contacttoUpdate,EMAIL_VALIDATION_REGX)){
             throw new IllegalArgumentException("Email is not valid Email = "+contacttoUpdate.getEmailAddress());
+        }
+
+        if(!validatePhoneForStringValues(contacttoUpdate)){
+            throw new IllegalArgumentException("Character are not allowed in Primary Phone Number");
         }
 
 //      Checking for the Same contact for update
@@ -419,6 +424,13 @@ public class CompanyService {
 
         return updatedNP.getContact();
     }
+
+    private Boolean validatePhoneForStringValues(Contact contacttoUpdate) {
+        return Pattern.compile(PRIMARY_VALIDATION_REGX_FOR_STR)
+                .matcher(contacttoUpdate.getPrimaryPhone())
+                .matches();
+    }
+
     private NetworkParticipant updateCompanyContactPrep(InttraPrincipal inttraPrincipal,int networkParticipantIdToUpdate,Contact contactToUpdate){
         mercuryCompanyService.updateCompanyContact(inttraPrincipal,contactToUpdate,networkParticipantIdToUpdate);
         return  mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
@@ -430,4 +442,3 @@ public class CompanyService {
     }
 
 }
-
