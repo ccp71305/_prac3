@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
@@ -395,7 +396,7 @@ public class CompanyService {
         contacttoUpdate.setNetworkParticipantId(networkParticipantIdToUpdate);
 
 //      Email validation
-        if(!validateEmail(contacttoUpdate,EMAILVALIDATION_REGX)){
+        if(!Strings.isNullOrEmpty(contacttoUpdate.getEmailAddress()) && !validateEmail(contacttoUpdate,EMAILVALIDATION_REGX)){
             throw new IllegalArgumentException("Email is not valid Email = "+contacttoUpdate.getEmailAddress());
         }
 

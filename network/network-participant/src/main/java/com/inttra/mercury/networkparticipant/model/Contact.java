@@ -37,12 +37,11 @@ public class Contact {
     @Size(min = 1,max = 70,message = "Last name should not be grater than 70 Character")
     String surname;
 
-    @NotBlank(message = "Email cannot be Empty")
-    @Size(min = 1,max = 256,message = "Email should not be grater than 256 Character")
+    @Size(max = 80,message = "Email Cannot be grater than 256 Character")
     String emailAddress;
 
     @NotBlank(message = "Primary Phone cannot be Blank")
-    @Size(max = 256,message = "PrimaryPhone Cannot be grater than 256 Character")
+    @Size(max = 35,message = "PrimaryPhone Cannot be grater than 256 Character")
     String primaryPhone;
 
     String mobilePhone;
