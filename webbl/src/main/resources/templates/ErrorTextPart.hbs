@@ -1,16 +1,28 @@
-WebBL PDF {{fileName}} processing to generate ZIP file failed due to below errors
+Error occurred in Web BL file: {{fileName}}
 
---------------------------------------------------
-ERROR MESSAGES:  (LOG ID: {{ workflowId }})
---------------------------------------------------
-{{~#if message }}
-    Error: {{message}}
-{{/if}}
-{{~#if stacktrace}}
-    Stacktrace:
-    ----------------------------------------------
-    {{stacktrace}}
-{{/if}}
-{{~#each ValidationErrors}}
-        Error {{code}}: {{message}}
+WebBL pdf processing to generate ZIP failed due to below errors:
+{{~#each validationErrors}}
+    {{message}}
 {{~/each~}}
+
+{{~#if ValidationErrors }}{{/if}}
+
+------------------------------------------------------
+
+Error Messages: (Log ID : {{ workflowId }})
+
+Please refer the logid when you submit your case to Support team.
+
+------------------------------------------------------
+
+Please take necessary action to correct and resend the transaction.
+
+In case of any issue, please click https://e2open.secure.force.com/liveagent/ to chat with us to get support or call us at the numbers listed in https://www.inttra.com/contact-us/
+Alternatively, you may write to customersupport@e2open.com, if you have already submitted a ticket to us in past for any of your concern.
+
+Thank you for using INTTRA.
+Kind regards,
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/contact-us/
