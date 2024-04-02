@@ -30,6 +30,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Book
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.CustomsBroker;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
@@ -290,6 +291,7 @@ public class PartyValidations {
     acceptedPartyRoles.add(FirstAdditionalNotifyParty);
     acceptedPartyRoles.add(SecondAdditionalNotifyParty);
     acceptedPartyRoles.add(Booker);
+    acceptedPartyRoles.add(CustomsBroker);
 
     return acceptedPartyRoles;
   }
