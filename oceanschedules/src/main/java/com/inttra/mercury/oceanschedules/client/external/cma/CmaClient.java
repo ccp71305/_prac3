@@ -112,7 +112,11 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
             if (carrierResponse != null && List.class.isAssignableFrom(carrierResponse.getClass())) {
                 return (List<CmaResult>) carrierResponse;
             } else {
-                return new ArrayList<>();
+                /** 429 from CMA skip caching header  is added downstream
+                    429 - Fetch EDI schedules and won't cache the result
+                    404,500 or other errors Fetch EDI schedules and cache the result.
+                  **/
+                return null;
             }
         }
         carrierResponseHeaders.put(SKIP_CACHING, "true");
