@@ -36,16 +36,16 @@ public class Address {
 
     private AddressType type;
 
-    @Size(max = 40)
+    @Size(min=1,max = 40,message = "Street1 size must be between 1 and  40")
     private String street1;
 
-    @Size(max = 40)
+    @Size(max = 40, message = "Street2 size must be between 0 and  40")
     private String street2;
 
-    @Size(max = 40)
+    @Size(max = 40,message = "Street3 size must be between 0 and  40")
     private String street3;
 
-    @Size(max = 17)
+    @Size(min=1,max = 17,message = "Postal Code size must be between 1 and 17")
     private String postalCode;
 
     // City has a max of 70 characters in Legacy DB.

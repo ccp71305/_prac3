@@ -12,6 +12,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.CommonConstants;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -58,6 +59,7 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
     private Integer globalParentId;
 
     @CompareField(displayName = "Address")
+    @Valid()
     private List<Address> address;
 
     @CompareField(displayName = "Identifiers")
