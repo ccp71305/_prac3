@@ -2,6 +2,7 @@ package com.inttra.mercury.webbl.resource;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.webbl.dao.BLDao;
 import com.inttra.mercury.webbl.elasticsearch.ElasticSearchService;
 import com.inttra.mercury.webbl.elasticsearch.model.BLSearchResult;
@@ -63,6 +64,10 @@ public class WebBLResource {
     public Response getBillofLading(@Context SecurityContext sc,
                                       @PathParam("blNumber") String blNumber, @PathParam("carrierId") Integer carrierId) {
 
+        InttraPrincipal currentUser = (InttraPrincipal) sc.getUserPrincipal();
+        if (currentUser != null && currentUser.getCompanyId() != 1000) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
 
         Optional<BLSearchResult> searchResult = elasticSearchService.findBillOfLadingIdByReference(Reference.builder().referenceValue(blNumber).referenceType(ReferenceType.BillOfLadingNumber).build(), carrierId);
         if (searchResult.isPresent()) {
