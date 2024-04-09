@@ -50,7 +50,7 @@ serviceDefinitions:
   - name: auth
     uri: https://api-test.inttra.com/auth
     clientId: 1000-10060
-    clientSecret: ${awsps:/inttra2/cv/mercuryservices/webbl/authclientsecret}
+    clientSecret: ${awsps:/inttra2/cvt/mercuryservices/webbl/authclientsecret}
   - name: subscription
     uri: https://api-test.inttra.com/network/subscription
   - name: blacklist-email
