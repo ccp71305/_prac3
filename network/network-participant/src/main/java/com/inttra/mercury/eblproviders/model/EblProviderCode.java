@@ -1,7 +1,6 @@
 package com.inttra.mercury.eblproviders.model;
 
 public enum EblProviderCode {
-    TRADELENS("TRADELENS", "TR"),
     WAVE_BL("WAVE BL", "WL"),
     CARGO_X("CargoX", "CX"),
     ESSDOCS("essDOCS", "ED"),
