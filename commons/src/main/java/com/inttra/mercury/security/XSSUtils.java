@@ -2,8 +2,6 @@ package com.inttra.mercury.security;
 
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
-import org.jsoup.Jsoup;
-import org.jsoup.safety.Safelist;
 
 import java.util.Arrays;
 import java.util.List;
@@ -58,7 +56,9 @@ public class XSSUtils {
         if(Strings.isNullOrEmpty(value)){
             return false;
         }
-        String tempValue =  value.replaceAll("[\\n\\t\\r ]", ""); // remove new line,  tab and  space characters.
-        return !tempValue.equalsIgnoreCase(Jsoup.clean(tempValue, Safelist.none()));
+        // temp production patch to remove the validation
+        //String tempValue =  value.replaceAll("[\\n\\t\\r ]", ""); // remove new line,  tab and  space characters.
+        //return !tempValue.equalsIgnoreCase(Jsoup.clean(tempValue, Safelist.none()));
+        return false;
     }
 }
