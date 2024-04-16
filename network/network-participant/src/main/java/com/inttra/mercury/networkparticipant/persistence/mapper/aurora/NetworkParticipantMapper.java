@@ -330,9 +330,8 @@ public interface NetworkParticipantMapper {
     SubscriptionIPF getSubscriptionIPF(@Param("ipfId")String ipfId);
 
     @Update("UPDATE ParticipantContact SET  NetworkParticipantId = #{contact.networkParticipantId}, firstName = #{contact.firstName}, " +
-            "surname = #{contact.surname}, emailAddress = #{contact.emailAddress}, primaryPhone = #{contact.primaryPhone}, mobilePhone = #{contact.mobilePhone}, " +
-            "fax = #{contact.fax}, position = #{contact.position}, department = #{contact.department}, preferredLanguage = #{contact.preferredLanguage}, " +
-            "lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{contact.lastModifiedBy} "+
+            "surname = #{contact.surname}, emailAddress = #{contact.emailAddress}, primaryPhone = #{contact.primaryPhone}, " +
+            "fax = #{contact.fax} ,lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{contact.lastModifiedBy} "+
             "where networkParticipantId = #{contact.networkParticipantId}")
     int updateCompanyContact(@Param("contact") Contact contact);
 }
