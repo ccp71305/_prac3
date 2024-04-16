@@ -590,6 +590,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("isChildIncluded") boolean isChildIncluded,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -616,6 +617,7 @@ public class UserResource {
 
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
+                                                .isChildIncluded(isChildIncluded)
                                                 .globalId(globalId)
                                                 .firstName(padWildcard(firstName))
                                                 .surName(padWildcard(surName))

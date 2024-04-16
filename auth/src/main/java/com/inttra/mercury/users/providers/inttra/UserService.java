@@ -1045,6 +1045,9 @@ public class UserService {
     }
 
     public List<User> searchUser(UserSearchRequest userSearchRequest) {
+        if (null != userSearchRequest.getCompanyId() && userSearchRequest.getIsChildIncluded()) {
+            userSearchRequest.setChildrenCompanyIds(userDao.getChildrenInttraCompanyIds(userSearchRequest.getCompanyId()));
+        }
         List<User> userList = userDao.searchUsers(userSearchRequest);
         userList.forEach(user -> {
             user.setRoles(Optional.ofNullable(userDao.getUserRoles(user.getUserId())).stream().flatMap(List::stream).map(UserRole::getRole).collect(Collectors.toSet()));
