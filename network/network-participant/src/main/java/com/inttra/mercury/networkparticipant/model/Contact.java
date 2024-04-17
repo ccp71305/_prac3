@@ -11,6 +11,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -62,13 +63,13 @@ public class Contact {
 
     @Override
     public String toString(){
-        String fullName = Stream.of("Full Name : ",Strings.nullToEmpty(firstName),Strings.nullToEmpty(surname)," \n").filter(name-> !Strings.isNullOrEmpty(name)).collect(Collectors.joining(" "));
-        String primaryContact  = Stream.of("Phone : ",Strings.nullToEmpty(primaryPhone)," \n").filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
-        String faxStr = Stream.of("Fax : ",Strings.nullToEmpty(fax)," \n").filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
-        String emailTo = Stream.of("Email : ",Strings.nullToEmpty(emailAddress)," \n").filter(phone->!Strings.isNullOrEmpty(phone)).collect(Collectors.joining(" "));
+        String fullNameWithPrimaryPhone = Stream.of("Full Name : ",Strings.nullToEmpty(firstName),Strings.nullToEmpty(surname),"Phone : ",Strings.nullToEmpty(primaryPhone)).filter(name-> !Strings.isNullOrEmpty(name)).collect(Collectors.joining(" "));
+        String faxStr = getFax().isBlank() ? "": "Fax : "+ getFax();
+        String email = getFax().isBlank() ? "" : "Email : "+ getEmailAddress();
 
-        return Stream.of(fullName,primaryContact,faxStr,emailTo)
-                .filter(attribute -> !Strings.isNullOrEmpty(attribute))
-                .collect(Collectors.joining(","));
+        return Arrays.asList(fullNameWithPrimaryPhone, email, faxStr)
+                .stream()
+                .filter(x -> !Strings.isNullOrEmpty(x))
+                .collect(Collectors.joining(", "));
     }
 }
