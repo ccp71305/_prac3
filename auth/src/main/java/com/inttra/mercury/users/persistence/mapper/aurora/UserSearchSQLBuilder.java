@@ -26,7 +26,7 @@ public class UserSearchSQLBuilder {
     public String buildUserSearchQuery(UserSearchRequest userSearchRequest) {
         return new SQL() {
             {
-                if (!userSearchRequest.isChildIncluded) {
+                if (!userSearchRequest.childIncluded) {
                     SELECT("u.userId, LU.USER_ID as legacyUserId, u.login as loginName, " +
                             "u.networkParticipantId, np.inttraCompanyId as companyId, np.name as companyName, " +
                             "u.firstName, u.middleName, u.surName, " +

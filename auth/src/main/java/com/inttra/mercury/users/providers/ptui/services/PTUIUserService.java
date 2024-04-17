@@ -128,9 +128,6 @@ public class PTUIUserService {
     }
 
     public List<User> searchUsers(UserSearchRequest userSearchRequest) {
-        if (null != userSearchRequest.getCompanyId() && userSearchRequest.getIsChildIncluded()) {
-            userSearchRequest.setChildrenCompanyIds(ptuiUserDao.getChildrenInttraCompanyIds(userSearchRequest.getCompanyId()));
-        }
         userSearchRequest.setStatus(getLegacyUserStatus(userSearchRequest.getStatus()));
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.searchUsers(userSearchRequest);
         List<User> userList = new ArrayList<>();

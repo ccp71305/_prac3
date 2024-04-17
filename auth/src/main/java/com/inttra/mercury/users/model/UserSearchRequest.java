@@ -19,7 +19,6 @@ public class UserSearchRequest {
 
     public Integer userId;
     public Integer companyId;
-    public Boolean isChildIncluded;
     public Integer globalId;
     public String loginName;
     private String firstName;
@@ -33,6 +32,6 @@ public class UserSearchRequest {
     private Integer offset;
 
     // used for all related companyIds
-    private List<Integer> childrenCompanyIds;
+    private List<Integer> companyIdlist;
 
 }

@@ -1045,15 +1045,16 @@ public class UserService {
     }
 
     public List<User> searchUser(UserSearchRequest userSearchRequest) {
-        if (null != userSearchRequest.getCompanyId() && userSearchRequest.getIsChildIncluded()) {
-            userSearchRequest.setChildrenCompanyIds(userDao.getChildrenInttraCompanyIds(userSearchRequest.getCompanyId()));
-        }
         List<User> userList = userDao.searchUsers(userSearchRequest);
         userList.forEach(user -> {
             user.setRoles(Optional.ofNullable(userDao.getUserRoles(user.getUserId())).stream().flatMap(List::stream).map(UserRole::getRole).collect(Collectors.toSet()));
             user.setLegacyRoles(Optional.ofNullable(ptuiUserService.getUserRoles(user.getLegacyUserId())).stream().flatMap(List::stream).map(UserRole::getRole).collect(Collectors.toSet()));
         });
         return userList;
+    }
+
+    public List<Integer> getChildrenInttraCompanyIds(Integer parentInttraCompanyId) {
+        return userDao.getChildrenInttraCompanyIds(parentInttraCompanyId);
     }
 
     /**

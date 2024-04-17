@@ -590,7 +590,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
-                                           @QueryParam("isChildIncluded") boolean isChildIncluded,
+                                           @QueryParam("isChildIncluded") boolean childIncluded,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -615,9 +615,16 @@ public class UserResource {
             inttraCompanyId = loggedInUser.getCompanyId();
         }
 
+        // create company id list which having parent company id and all children ids
+        List<Integer> companyIds = new ArrayList<>();
+        if (null != inttraCompanyId) {
+            companyIds.add(inttraCompanyId);
+            companyIds.addAll(childIncluded ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+                                            : Collections.emptyList());
+        }
+
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
-                                                .isChildIncluded(isChildIncluded)
                                                 .globalId(globalId)
                                                 .firstName(padWildcard(firstName))
                                                 .surName(padWildcard(surName))
@@ -626,6 +633,7 @@ public class UserResource {
                                                 .status(status)
                                                 .ofacStatus(ofacStatus)
                                                 .legacyUser(legacyUser)
+                                                .companyIdlist(companyIds)
                                                 .offset(offset)
                                                 .build();
         List<User> userList = new ArrayList<User>();
