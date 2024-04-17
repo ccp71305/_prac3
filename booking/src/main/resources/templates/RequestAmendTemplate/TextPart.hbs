@@ -937,6 +937,7 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR
+{{~else equals 'CustomsBroker' partyRole }}CUSTOMS BROKER
 {{~/equals ~}}
 
 {{!-- Clean line break --}}
@@ -1027,7 +1028,8 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'IntermediateStopOff' partyRole }}INTERMEDIATE STOP OFF INFORMATION CONTACT
 {{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP INFORMATION CONTACT
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF INFORMATION CONTACT
-{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT{{/equals}}
+{{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR INFORMATION CONTACT
+{{~else equals 'CustomsBroker' partyRole }}CUSTOMS BROKER INFORMATION CONTACT{{/equals}}
 {{~#each informationContacts }}
 {{~#if name}}
       Name:  {{name}}
@@ -1104,6 +1106,7 @@ Not Provided
         {{~else equals 'EmptyPickUp' ../partyRole }}EMPTY PICK UP
         {{~else equals 'FullDropOFF' ../partyRole }}FULL DROP OFF
         {{~else equals 'ReeferSubcontractor' ../partyRole }}REEFER SUBCONTRACTOR
+        {{~else equals 'CustomsBroker' ../partyRole }}CUSTOMS BROKER
         {{~/equals ~}}
         {{!-- Clean line break --}}
         {{~#if chargeLocation }}
