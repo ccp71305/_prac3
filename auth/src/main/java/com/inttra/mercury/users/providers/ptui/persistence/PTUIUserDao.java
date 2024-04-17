@@ -203,8 +203,4 @@ public class PTUIUserDao {
             mapper.insertLegacyUserRoles(rolesToAdd);
         }
     }
-
-    public List<Integer>  getChildrenInttraCompanyIds(int parentInttraCompanyId) {
-        return mapperReadOnly.getChildrenInttraCompanyIds(parentInttraCompanyId);
-    }
 }
