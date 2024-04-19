@@ -9,13 +9,13 @@ import com.inttra.mercury.oceanschedules.collector.client.external.ExternalClien
 import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairDao;
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
-import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.MaerskScheduleRoot;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.exceptions.ExternalAPIException;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
 import lombok.extern.slf4j.Slf4j;
 
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.GenericType;
 import javax.ws.rs.core.MultivaluedHashMap;
 import javax.ws.rs.core.MultivaluedMap;
@@ -69,6 +69,7 @@ public class MaerskClient extends ExternalClient {
         MultivaluedMap<String, Object> maerskRequestMap = new MultivaluedHashMap<>(maerskRequest);
         String status="SUCCESS";
         String errorMessage=null;
+        String responseHttpStatusCode= "200";
        try {
             for (String[] dateTypeValue : MAERSK_DATE_TYPE_VALUES) {
                 {
@@ -88,9 +89,13 @@ public class MaerskClient extends ExternalClient {
             log.error("Port Pair processing failed. id {} ,Exception {}",portPair.getId(),e.getMessage());
             status="ERROR";
             errorMessage= e.getMessage();
+            if(e instanceof ExternalAPIException){
+                ExternalAPIException eae= (ExternalAPIException) e;
+                responseHttpStatusCode = String.valueOf(eae.getHttpStatusCode());
+            }
 
         }finally {
-           portPairDao.updatePortPair(portPair,status,errorMessage);
+           portPairDao.updatePortPair(portPair,status,errorMessage,responseHttpStatusCode);
         }
 
         return carrierAPIResponses;
@@ -125,8 +130,13 @@ public class MaerskClient extends ExternalClient {
                     log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} datetype {} ",Thread.currentThread().getName(),maerskRequestParameters.get("collectionOriginUNLocationCode"),maerskRequestParameters.get("deliveryDestinationUNLocationCode"),maerskRequestParameters.get("startDateType"));
                     return processRequest((retryCount+1),maerskRequestParameters, scac);
              }else{
+                 int httpStatusCode =200;
+                 if(e instanceof WebApplicationException){
+                     WebApplicationException wae = (WebApplicationException) e;
+                     httpStatusCode= wae.getResponse().getStatus();
+                 }
                  log.error("Failed to retrieve get schedules from Maersk OS API for request {} due to {} ", maerskRequestParameters, e.getMessage());
-                 throw new ExternalAPIException("Exception in calling Carrier API. "+e.getMessage(),e);
+                 throw new ExternalAPIException("Exception in calling Carrier API. "+e.getMessage(),e,httpStatusCode);
              }
 
         }

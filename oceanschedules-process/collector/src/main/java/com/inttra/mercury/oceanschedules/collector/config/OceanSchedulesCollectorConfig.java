@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 public class OceanSchedulesCollectorConfig extends ApplicationConfiguration implements DatabaseAppConfig {
 
@@ -41,5 +42,8 @@ public class OceanSchedulesCollectorConfig extends ApplicationConfiguration impl
         this.database = factory;
     }
 
+    @Getter
+    @Setter
+    private List<String> retryErrorCodes;
 
 }

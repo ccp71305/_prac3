@@ -59,6 +59,19 @@ public class ScheduleCollectorProcessor {
                     });
                 }
                 Thread.sleep(120000);
+                /*Error Retry Block*/
+                log.info("Starting error retry");
+                List<PortPair> retryPortPairs = portPairReadOnlyDao.collectRetryPortPairs(configuration.getExternalServiceDefinition().getScacs(),configuration.getRetryErrorCodes());
+                log.info("Total port pairs fetched for Error Retry {} ", retryPortPairs.size());
+                for (PortPair retryPortPair : retryPortPairs) {
+                    boundedBlockingThreadPool.execute(() -> {
+                        processPortPair(retryPortPair);
+                    });
+                }
+                /*End Error Retry*/
+                Thread.sleep(120000);
+                log.info("Error retry Completed. Proceeding to shutdown OS Collector");
+                
                 shutdownAndAwaitTermination(boundedBlockingThreadPool);
             }else{
                 log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
