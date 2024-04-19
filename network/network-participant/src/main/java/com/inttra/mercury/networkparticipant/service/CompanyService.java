@@ -43,7 +43,7 @@ public class CompanyService {
 
     private static final String COMPANY_NAME_EXISTS_MSG = "Company name already exists.";
     private static final String EMAIL_VALIDATION_REGX = "^(.+)@(.+)(\\..+)$";
-    private static final String PRIMARY_VALIDATION_REGX_FOR_STR = "^(\\\\+){0,1}([0-9- ()]){1,35}$";
+    private static final String PRIMARY_VALIDATION_REGX_FOR_STR = "^(\\+){0,1}([0-9- ()]){1,35}$";
     private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
