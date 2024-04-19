@@ -64,8 +64,8 @@ public class Contact {
     @Override
     public String toString(){
         String fullNameWithPrimaryPhone = Stream.of("Full Name : ",Strings.nullToEmpty(firstName),Strings.nullToEmpty(surname),"Phone : ",Strings.nullToEmpty(primaryPhone)).filter(name-> !Strings.isNullOrEmpty(name)).collect(Collectors.joining(" "));
-        String faxStr = getFax().isBlank() ? "": "Fax : "+ getFax();
-        String email = getFax().isBlank() ? "" : "Email : "+ getEmailAddress();
+        String faxStr = Strings.isNullOrEmpty(getFax()) ? "": "Fax : "+ getFax();
+        String email = Strings.isNullOrEmpty(getEmailAddress()) ? "" : "Email : "+ getEmailAddress();
 
         return Arrays.asList(fullNameWithPrimaryPhone, email, faxStr)
                 .stream()
