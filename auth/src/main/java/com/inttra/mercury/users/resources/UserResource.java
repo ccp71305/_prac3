@@ -590,7 +590,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
-                                           @QueryParam("isChildIncluded") boolean childIncluded,
+                                           @QueryParam("includeChild") boolean includeChild,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -603,6 +603,7 @@ public class UserResource {
                                            @QueryParam("offset") Integer offset) {
 
         if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && (inttraCompanyId == null && includeChild)
                 && Strings.isNullOrEmpty(surName)
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
                 && (globalId == null || globalId.equals(0)) || (offset != null && offset <0)) {
@@ -619,7 +620,7 @@ public class UserResource {
         List<Integer> companyIds = new ArrayList<>();
         if (null != inttraCompanyId) {
             companyIds.add(inttraCompanyId);
-            companyIds.addAll(childIncluded ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+            companyIds.addAll(includeChild ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
                                             : Collections.emptyList());
         }
 
