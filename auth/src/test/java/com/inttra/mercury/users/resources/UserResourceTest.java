@@ -420,6 +420,12 @@ public class UserResourceTest {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
         Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, false,null,null, null, null, null, null, null,null,false,null).size());
     }
+
+    @Test
+    public void listCompanyChildCompanyUsers() {
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
+        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, true,null,null, null, null, null, null, null,null,false,null).size());
+    }
     
     @Test
     public void listUserRoles() {
