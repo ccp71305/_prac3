@@ -668,6 +668,7 @@ public class UserResource {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response userExports(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("includeChild") boolean includeChild,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -680,6 +681,14 @@ public class UserResource {
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
                 && (globalId == null || globalId.equals(0))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        // create company id list which having parent company id and all children ids
+        List<Integer> companyIds = new ArrayList<>();
+        if (null != inttraCompanyId) {
+            companyIds.add(inttraCompanyId);
+            companyIds.addAll(includeChild ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+                    : Collections.emptyList());
         }
 
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -701,6 +710,7 @@ public class UserResource {
                         .loginName(padWildcard(login))
                         .emailAddress(padWildcard(emailAddress))
                         .status(status)
+                        .companyIdlist(companyIds)
                         .build();
 
                 //Fetch Cloud Users.
