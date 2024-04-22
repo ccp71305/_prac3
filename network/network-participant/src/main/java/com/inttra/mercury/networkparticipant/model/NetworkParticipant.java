@@ -9,6 +9,7 @@ import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.audittrail.model.Field;
 import com.inttra.mercury.audittrail.service.ComparableObject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.CommonConstants;
@@ -92,6 +93,15 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
 
     @CompareField(displayName = "INTTRA CompanyID")
     private Integer inttraCompanyId;
+
+    @JsonIgnore
+    private GlobalCompany globalCompany;
+
+    @JsonIgnore
+    private NetworkParticipant globalParentCompany;
+
+    @JsonIgnore
+    private NetworkParticipant parentCompany;
 
     public String getScacCode() {
         if (identifier != null) {

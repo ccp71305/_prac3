@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
+import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
@@ -59,6 +60,57 @@ public interface NetworkParticipantMapper {
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> search(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
+
+
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
+    @Results(id = "NetworkParticipantDetailResult", value = {
+            @Result(column = "Id", property = "id", id = true),
+            @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+            @Result(column = "globalId", property = "globalId"),
+            @Result(column = "name", property = "name"),
+            @Result(column = "name1", property = "name1"),
+            @Result(column = "name2", property = "name2"),
+            @Result(column = "registered", property = "registered", javaType = Boolean.class),
+            @Result(column = "globalParentId", property = "globalParentId"),
+            @Result(column = "status", property = "status"),
+            @Result(column = "createdDate", property = "createdDateUtc"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(property = "address", column = "id", javaType = List.class,
+                    many = @Many(select = "getAddress")),
+            @Result(property = "identifier", column = "id", javaType = List.class,
+                    many = @Many(select = "getIdentifier")),
+            @Result(property = "networkFunction", column = "id", javaType = List.class,
+                    many = @Many(select = "getFunction")),
+            @Result(property = "contact", column = "id", javaType = Contact.class,
+                    one = @One(select = "getContact")),
+            @Result(property = "moduleStatus", column = "id", javaType = List.class,
+                    many = @Many(select = "getParticipantModule")),
+            @Result(property = "globalCompany", column = "globalId", javaType = GlobalCompany.class,
+                    one = @One(select = "getGlobalCompany")),
+            @Result(property = "globalParentCompany", column = "globalParentId", javaType = NetworkParticipant.class,
+                    one = @One(select = "getGlobalParentCompany")),
+            @Result(property = "parentCompany", column = "id", javaType = NetworkParticipant.class,
+                    one = @One(select = "getParentCompany"))
+    })
+    List<NetworkParticipant> searchDetails(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
+
+
+    @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
+            " FROM Network.GlobalCompany WHERE id = #{id}"})
+    GlobalCompany getGlobalCompany(@Param("id") int id);
+
+    @Select({"SELECT n.Id, n.inttraCompanyId, n.name " +
+            " FROM Network.NetworkParticipant n WHERE id = #{id}"})
+    NetworkParticipant getGlobalParentCompany(@Param("id") int id);
+
+    @Select({"SELECT n.Id, n.inttraCompanyId, n.name " +
+            " FROM Network.NetworkParticipant n WHERE id = (" +
+            " SELECT parentNetworkParticipantId from Network.V_NetworkParticipant_Hierarchy " +
+            " WHERE childNetworkParticipantId= #{id} order by companyLevel  desc limit 1 )"})
+    NetworkParticipant getParentCompany(@Param("id") int id);
+
 
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQueryForTotalCount")
     int searchCount(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);

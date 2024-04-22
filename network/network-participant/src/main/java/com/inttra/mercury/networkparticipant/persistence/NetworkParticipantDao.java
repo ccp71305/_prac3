@@ -67,6 +67,10 @@ public class NetworkParticipantDao {
         return mapper.search(npSearchAtt);
     }
 
+    public List<NetworkParticipant> getNetworkParticipantDetails(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
+        return mapper.searchDetails(npSearchAtt);
+    }
+
     public int searchNetworkParticipantTotalCount(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
         return mapper.searchCount(npSearchAtt);
     }
