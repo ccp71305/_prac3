@@ -6,12 +6,16 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -60,7 +64,7 @@ public class NetworkParticipantDetails {
     private String logisticsVisibility;
 
     @JsonIgnore
-    public static NetworkParticipantDetailsBuilder buildWithNetworkParticipant(NetworkParticipant np) {
+    public static NetworkParticipantDetailsBuilder buildWithNetworkParticipant(NetworkParticipant np, List<Entitlement> entitlements) {
         return NetworkParticipantDetails.builder()
                 .inttraCompanyId(np.getInttraCompanyId().toString())
                 .companyName(np.getName())
@@ -77,17 +81,16 @@ public class NetworkParticipantDetails {
                 .globalParentCompany(getCompanyNameId(np.getGlobalParentCompany()))
                 .parentCompany(getCompanyNameId(np.getParentCompany()))
                 .globalCompany(getGlobalCompanyNameId(np.getGlobalCompany()))
-                .Entitlements("")
+                .Entitlements(entitlements.stream()
+                        .map(item -> item.getModule().name())
+                        .collect(Collectors.joining(", ")))
                 .logisticsVisibility("");
     }
 
     private static String getCompanyNameId(NetworkParticipant np) {
-        System.out.println("1");
         if (null != np) {
-            System.out.println("2");
             return np.getName() + " (" + np.getInttraCompanyId() + ")";
         }
-        System.out.println("3");
         return "";
     }
 

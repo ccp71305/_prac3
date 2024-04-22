@@ -589,7 +589,8 @@ public class NetworkParticipantService {
 
     private List<NetworkParticipantDetails> buildNetworkParticipantDetails(List<NetworkParticipant> npList) {
         return npList.stream().map(np -> {
-            return NetworkParticipantDetails.buildWithNetworkParticipant(np).build();
+            List<Entitlement> entitlements = getEntitlements(np.getId());
+            return NetworkParticipantDetails.buildWithNetworkParticipant(np, entitlements).build();
         }).collect(Collectors.toList());
     }
 }
