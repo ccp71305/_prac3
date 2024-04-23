@@ -1,7 +1,6 @@
 package com.inttra.mercury.networkparticipant.model.export;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
 import com.inttra.mercury.excel.impl.Column;
@@ -14,6 +13,7 @@ import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -51,7 +51,7 @@ public class NetworkParticipantDetails {
     private String primaryRole;
 
     @Column(index = 6, header = "Is Company HeadQuarter?", columnWidth = 40)
-    private String headquarter;
+    private String isHeadquarterCompany;
 
     @Column(index = 7, header = "Government Tax ID Number", columnWidth = 40)
     private String governmentTaxID;
@@ -85,20 +85,15 @@ public class NetworkParticipantDetails {
     @Column(index = 16, header = "Last Modified By", columnWidth = 40)
     private String lastModifiedBy;
 
-    //private boolean headquarter;
-    private List<Identifier<NetworkParticipantIdentifierType>> identifier;
-    private List<NetworkFunction> networkFunction;
-    private List<Address> address;
-    private Contact contact;
 
     public void setHeadquarter(boolean headquarter) {
-        this.headquarter = headquarter ? "Yes" : "No";
+        this.isHeadquarterCompany = headquarter ? "Yes" : "No";
     }
 
     public void setIdentifier(List<Identifier<NetworkParticipantIdentifierType>> identifier) {
         this.governmentTaxID = identifier.stream()
                 .filter(item -> item.getType().equals(NetworkParticipantIdentifierType.governmentTaxId))
-                .map(item -> item.getValue())
+                .map(Identifier::getValue)
                 .findFirst()
                 .orElse(null);
     }
@@ -110,7 +105,7 @@ public class NetworkParticipantDetails {
     }
 
     public void setAddress(List<Address> address) {
-        this.companyAddress = (this.address != null && !this.address.isEmpty()) ? address.get(0).toString() : "";
+        this.companyAddress = (address != null && !address.isEmpty()) ? address.get(0).toString() : "";
     }
 
     public void setContact(Contact contact) {
@@ -149,10 +144,10 @@ public class NetworkParticipantDetails {
                                                 .findFirst()
                                                 .orElse(null);
 
-        if (null != containerEventEntitlement && containerEventEntitlement.getSubModules().size() > 0) {
+        if (null != containerEventEntitlement && !containerEventEntitlement.getSubModules().isEmpty()) {
             String logisticsVisibility = containerEventEntitlement.getSubModules().stream()
                                     .filter(item -> item.getSubModule().equals("PremiumVisibility"))
-                                    .map(item -> item.getSubModule())
+                                    .map(SubModuleEntitlement::getSubModule)
                                     .findFirst()
                                     .orElse(null);
             if (!Strings.isNullOrEmpty(logisticsVisibility)) {

@@ -103,7 +103,7 @@ public interface NetworkParticipantMapper {
     @Select({"SELECT n.Id, n.inttraCompanyId, n.name " +
             " FROM Network.NetworkParticipant n WHERE id = (" +
             " SELECT parentNetworkParticipantId from Network.V_NetworkParticipant_Hierarchy " +
-            " WHERE childNetworkParticipantId= #{id} order by companyLevel  desc limit 1 )"})
+            " WHERE childNetworkParticipantId= #{id} order by companyLevel desc limit 1 )"})
     NetworkParticipant getParentCompany(@Param("id") int id);
 
 
