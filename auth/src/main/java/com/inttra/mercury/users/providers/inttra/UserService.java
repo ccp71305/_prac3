@@ -1067,7 +1067,7 @@ public class UserService {
             rolesCompanyIds = Map.of(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID.toString());
         }
         else {
-            if (loggedInUser.getNetworkParticipantId() == userToManage.getNetworkParticipantId()) {
+            if (loggedInUser.getNetworkParticipantId().equals(userToManage.getNetworkParticipantId())) {
                 rolesCompanyIds = Map.of(COMPANY_USER_ADMIN_ROLE, userToManage.getCompanyId().toString());
             }
             else {

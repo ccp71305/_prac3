@@ -32,6 +32,8 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
 import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.core.SecurityContext;
@@ -40,6 +42,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
@@ -56,6 +59,8 @@ public class UserRolesResourceTest {
     protected static UserRolesResource userRolesResource;
 
     protected static User expectedUserResult;
+
+    protected static User expectedCustomerUserResult;
 
     protected static Set<String> userRoles = new HashSet<>();
 
@@ -112,7 +117,13 @@ public class UserRolesResourceTest {
         when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
-        when(ptuiUserMgmtService.createUser(any(User.class))).thenReturn(User.builder().legacyUserId(12345677).build());
+        Random random  = new Random(1000);
+        when(ptuiUserMgmtService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+            @Override
+            public User answer(InvocationOnMock invocation) throws Throwable {
+                return User.builder().legacyUserId(random.nextInt(10000)).build();
+            }
+        });
 
         userService = new UserService(applicationConfiguration, userDao, databaseRule.getInstance(EntitlementsService.class), ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator,
@@ -130,6 +141,15 @@ public class UserRolesResourceTest {
         userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);
         expectedUserResult = userResource.addUser(securityContext, user);
+
+
+        User tempUser = User.builder().firstName("John").surName("Smith").companyId(802444).loginName("john.smith@dev.org").userId(1212)
+                .emailAddress("john.smith@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").legacyUserId(120)
+                .legacyRoles(Collections.singleton("3000") )
+                .roles(Collections.singleton("COMPANY_USER_ADMIN"))
+                .lastLogin(new Date()).userStatus("ACTIVE").build();
+        expectedCustomerUserResult =  userResource.addUser(securityContext, tempUser);
+
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
@@ -176,12 +196,10 @@ public class UserRolesResourceTest {
     @Test
     public void addRolesAsCustomerAdminFromSameCompany()  {
         List<UserRole> rolesToAdd = Arrays.asList(
-                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
-                UserRole.builder().role("OCEANSCHEDULE_USER").type("new").build(),
-                UserRole.builder().role("NETWORK_USER").type("new").build());
-        when(securityContext.getUserPrincipal()).thenReturn(getCompanyAdmin(expectedUserResult.getCompanyId(), expectedUserResult.getNetworkParticipantId()));
-        userRolesResource.addUserRole(securityContext, expectedUserResult.getUserId(), rolesToAdd);
-        List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedUserResult.getUserId());
+                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build());
+        when(securityContext.getUserPrincipal()).thenReturn(getCompanyAdmin(expectedCustomerUserResult.getCompanyId(), Integer.valueOf(expectedCustomerUserResult.getNetworkParticipantId())));
+        userRolesResource.addUserRole(securityContext, expectedCustomerUserResult.getUserId(), rolesToAdd);
+        List<UserRole> userRolesResult = userRolesResource.getUserRoles(expectedCustomerUserResult.getUserId());
         assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("COMPANY_USER_ADMIN")));
     }
 
@@ -222,7 +240,7 @@ public class UserRolesResourceTest {
                 .build();
     }
 
-    private User getCompanyAdmin(int inttraCompanyId, int  networkParticipantId) {
+    private User getCompanyAdmin(int inttraCompanyId, Integer  networkParticipantId) {
         return User.builder()
                 .companyId(inttraCompanyId)
                 .companyName("Other company")
