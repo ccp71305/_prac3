@@ -66,6 +66,7 @@ public class UserSearchSQLBuilder {
                 if (userSearchRequest.getCompanyId() != null && (!userSearchRequest.getCompanyId().equals(0))) {
                     WHERE("uc.inttraCompanyId IN ( " +
                             userSearchRequest.getCompanyIdlist().stream()
+                                    .filter(Objects::nonNull)
                                     .map(String::valueOf)
                                     .distinct()
                                     .collect(Collectors.joining(",")) +

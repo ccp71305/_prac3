@@ -32,6 +32,6 @@ public class UserSearchRequest {
     private Integer offset;
 
     // used for all related companyIds
-    private List<Integer> companyIdlist;
+    private List<Integer> inttraCompanyIdList;
 
 }
