@@ -634,7 +634,7 @@ public class UserResource {
                                                 .status(status)
                                                 .ofacStatus(ofacStatus)
                                                 .legacyUser(legacyUser)
-                                                .companyIdlist(companyIds)
+                                                .inttraCompanyIdList(companyIds)
                                                 .offset(offset)
                                                 .build();
         List<User> userList = new ArrayList<User>();
@@ -710,7 +710,7 @@ public class UserResource {
                         .loginName(padWildcard(login))
                         .emailAddress(padWildcard(emailAddress))
                         .status(status)
-                        .companyIdlist(companyIds)
+                        .inttraCompanyIdList(companyIds)
                         .build();
 
                 //Fetch Cloud Users.

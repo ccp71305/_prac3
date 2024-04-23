@@ -55,7 +55,7 @@ public class PTUIUserSearchSQLBuilder {
 
                 if (userSearchRequest.getCompanyId() != null && (!userSearchRequest.getCompanyId().equals(0))) {
                     WHERE("LU.COMPANY_ID IN ( " +
-                            userSearchRequest.getCompanyIdlist().stream()
+                            userSearchRequest.getInttraCompanyIdList().stream()
                                     .filter(Objects::nonNull)
                                     .map(String::valueOf)
                                     .distinct()
