@@ -57,7 +57,6 @@ public class PTUIUserSearchSQLBuilder {
                     WHERE("LU.COMPANY_ID IN ( " +
                             userSearchRequest.getInttraCompanyIdList().stream()
                                     .map(String::valueOf)
-                                    .filter(Objects::nonNull)
                                     .distinct()
                                     .collect(Collectors.joining(",")) +
                             ")");
