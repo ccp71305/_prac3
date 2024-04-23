@@ -4,6 +4,8 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import org.apache.ibatis.jdbc.SQL;
 
+import java.util.stream.Collectors;
+
 public class PTUIUserSearchSQLBuilder {
 
     public final static String SELECT_LEGACY_USER = "SELECT LU.USER_ID as userId, LU.NEW_USER_ID as newUserId, LU.MIGRATED as migrated, LU.PW_STATUS_CODE as pwStatus, LU.LOGIN_NAME as loginName, " +
@@ -52,7 +54,12 @@ public class PTUIUserSearchSQLBuilder {
                 }
 
                 if (userSearchRequest.getCompanyId() != null && (!userSearchRequest.getCompanyId().equals(0))) {
-                    WHERE("LU.COMPANY_ID like #{companyId}");
+                    WHERE("LU.COMPANY_ID IN ( " +
+                            userSearchRequest.getInttraCompanyIdList().stream()
+                                    .map(String::valueOf)
+                                    .distinct()
+                                    .collect(Collectors.joining(",")) +
+                            ")");
                 }
 
                 if (userSearchRequest.getGlobalId() != null && (!userSearchRequest.getGlobalId().equals(0))) {

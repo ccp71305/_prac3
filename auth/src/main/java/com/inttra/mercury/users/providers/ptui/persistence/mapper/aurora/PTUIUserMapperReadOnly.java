@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
@@ -62,5 +63,9 @@ public interface PTUIUserMapperReadOnly {
           " 'legacy' `type` from Network.Legacy_Role  lr INNER JOIN Network.Legacy_UserRole lur ON lr.role_id  = lur.role_id " +
           " where lur.userId = #{userId}")
   List<UserRole> getLegacyRoles(int userId);
+
+  @Select("SELECT nphv.childInttraCompanyId FROM Network.V_NetworkParticipant_Hierarchy nphv WHERE " +
+            " nphv.parentInttraCompanyId = #{parentInttraCompanyId}")
+  List<Integer> getChildrenInttraCompanyIds(@Param("parentInttraCompanyId") int parentInttraCompanyId);
 }
 

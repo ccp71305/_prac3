@@ -590,6 +590,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("includeChild") boolean includeChild,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -602,6 +603,7 @@ public class UserResource {
                                            @QueryParam("offset") Integer offset) {
 
         if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && (inttraCompanyId == null && includeChild)
                 && Strings.isNullOrEmpty(surName)
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
                 && (globalId == null || globalId.equals(0)) || (offset != null && offset <0)) {
@@ -614,6 +616,14 @@ public class UserResource {
             inttraCompanyId = loggedInUser.getCompanyId();
         }
 
+        // create company id list which having parent company id and all children ids
+        List<Integer> companyIds = new ArrayList<>();
+        if (null != inttraCompanyId) {
+            companyIds.add(inttraCompanyId);
+            companyIds.addAll(includeChild ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+                                            : Collections.emptyList());
+        }
+
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
                                                 .globalId(globalId)
@@ -624,6 +634,7 @@ public class UserResource {
                                                 .status(status)
                                                 .ofacStatus(ofacStatus)
                                                 .legacyUser(legacyUser)
+                                                .inttraCompanyIdList(companyIds)
                                                 .offset(offset)
                                                 .build();
         List<User> userList = new ArrayList<User>();
@@ -657,6 +668,7 @@ public class UserResource {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response userExports(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("includeChild") boolean includeChild,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -669,6 +681,14 @@ public class UserResource {
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
                 && (globalId == null || globalId.equals(0))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        // create company id list which having parent company id and all children ids
+        List<Integer> companyIds = new ArrayList<>();
+        if (null != inttraCompanyId) {
+            companyIds.add(inttraCompanyId);
+            companyIds.addAll(includeChild ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+                    : Collections.emptyList());
         }
 
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -690,6 +710,7 @@ public class UserResource {
                         .loginName(padWildcard(login))
                         .emailAddress(padWildcard(emailAddress))
                         .status(status)
+                        .inttraCompanyIdList(companyIds)
                         .build();
 
                 //Fetch Cloud Users.

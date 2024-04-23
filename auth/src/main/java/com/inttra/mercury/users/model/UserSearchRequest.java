@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
 @Data
@@ -28,5 +30,8 @@ public class UserSearchRequest {
     private Integer daysSinceLastLogin;
     private Boolean legacyUser;
     private Integer offset;
+
+    // used for all related companyIds
+    private List<Integer> inttraCompanyIdList;
 
 }

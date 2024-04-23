@@ -1053,6 +1053,10 @@ public class UserService {
         return userList;
     }
 
+    public List<Integer> getChildrenInttraCompanyIds(Integer parentInttraCompanyId) {
+        return userDao.getChildrenInttraCompanyIds(parentInttraCompanyId);
+    }
+
     /**
      * Validation  on  LoggedIn User for UserManagement
      * 1. Allow for INTTRA  Admin
