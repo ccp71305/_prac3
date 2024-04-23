@@ -4,6 +4,7 @@ import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import org.apache.ibatis.annotations.*;
 
 import jakarta.validation.constraints.NotNull;
@@ -66,12 +67,8 @@ public interface NetworkParticipantMapper {
     @Results(id = "NetworkParticipantDetailResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
-            @Result(column = "globalId", property = "globalId"),
             @Result(column = "name", property = "name"),
-            @Result(column = "name1", property = "name1"),
-            @Result(column = "name2", property = "name2"),
-            @Result(column = "registered", property = "registered", javaType = Boolean.class),
-            @Result(column = "globalParentId", property = "globalParentId"),
+            @Result(column = "headquarter", property = "headquarter"),
             @Result(column = "status", property = "status"),
             @Result(column = "createdDate", property = "createdDateUtc"),
             @Result(column = "createdBy", property = "createdBy"),
@@ -85,8 +82,6 @@ public interface NetworkParticipantMapper {
                     many = @Many(select = "getFunction")),
             @Result(property = "contact", column = "id", javaType = Contact.class,
                     one = @One(select = "getContact")),
-            @Result(property = "moduleStatus", column = "id", javaType = List.class,
-                    many = @Many(select = "getParticipantModule")),
             @Result(property = "globalCompany", column = "globalId", javaType = GlobalCompany.class,
                     one = @One(select = "getGlobalCompany")),
             @Result(property = "globalParentCompany", column = "globalParentId", javaType = NetworkParticipant.class,
@@ -94,7 +89,7 @@ public interface NetworkParticipantMapper {
             @Result(property = "parentCompany", column = "id", javaType = NetworkParticipant.class,
                     one = @One(select = "getParentCompany"))
     })
-    List<NetworkParticipant> searchDetails(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
+    List<NetworkParticipantDetails> searchDetails(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
 
     @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +

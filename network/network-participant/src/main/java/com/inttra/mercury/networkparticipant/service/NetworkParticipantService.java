@@ -11,6 +11,7 @@ import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -566,7 +567,7 @@ public class NetworkParticipantService {
 
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
-            List<NetworkParticipant> npList = networkParticipantDao.getNetworkParticipantDetails(searchAttribute);
+            List<NetworkParticipantDetails> npList = networkParticipantDao.getNetworkParticipantDetails(searchAttribute);
             if (npList.isEmpty()) {
                 break;
             }
@@ -587,10 +588,12 @@ public class NetworkParticipantService {
         return excelWriter.getWorkBookAsStreaming();
     }
 
-    private List<NetworkParticipantDetails> buildNetworkParticipantDetails(List<NetworkParticipant> npList) {
+    private List<NetworkParticipantDetails> buildNetworkParticipantDetails(List<NetworkParticipantDetails> npList) {
         return npList.stream().map(np -> {
             List<Entitlement> entitlements = getEntitlements(np.getId());
-            return NetworkParticipantDetails.buildWithNetworkParticipant(np, entitlements).build();
+            np.assignEntitlements(entitlements);
+            np.assignLogisticsVisibility(entitlements);
+            return np;
         }).collect(Collectors.toList());
     }
 }

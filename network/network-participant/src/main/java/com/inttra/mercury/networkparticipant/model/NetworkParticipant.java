@@ -94,15 +94,6 @@ public class NetworkParticipant extends ComparableObject<NetworkParticipant> {
     @CompareField(displayName = "INTTRA CompanyID")
     private Integer inttraCompanyId;
 
-    @JsonIgnore
-    private GlobalCompany globalCompany;
-
-    @JsonIgnore
-    private NetworkParticipant globalParentCompany;
-
-    @JsonIgnore
-    private NetworkParticipant parentCompany;
-
     public String getScacCode() {
         if (identifier != null) {
             return identifier.stream()
