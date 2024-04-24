@@ -109,3 +109,9 @@ readOnlyDatabase:
   initialSize: 5
   minSize: 5
   maxSize: 5
+
+retryErrorCodes:
+  - 403
+  - 500
+  - 504
+  - 429
