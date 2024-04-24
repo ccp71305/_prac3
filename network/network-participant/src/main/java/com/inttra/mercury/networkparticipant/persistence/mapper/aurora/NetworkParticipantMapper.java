@@ -100,10 +100,10 @@ public interface NetworkParticipantMapper {
             " FROM Network.NetworkParticipant n WHERE id = #{id}"})
     NetworkParticipant getGlobalParentCompany(@Param("id") int id);
 
-    @Select({"SELECT n.Id, n.inttraCompanyId, n.name " +
-            " FROM Network.NetworkParticipant n WHERE id = (" +
-            " SELECT parentNetworkParticipantId from Network.V_NetworkParticipant_Hierarchy " +
-            " WHERE childNetworkParticipantId= #{id} order by companyLevel desc limit 1 )"})
+    @Select({"SELECT parentNetworkParticipantId as Id, parentInttraCompanyId as inttraCompanyId, " +
+            " parentCompanyname as name" +
+            " FROM Network.V_NetworkParticipant_Hierarchy " +
+            " WHERE childNetworkParticipantId= #{id} order by companyLevel desc limit 1 "})
     NetworkParticipant getParentCompany(@Param("id") int id);
 
 
