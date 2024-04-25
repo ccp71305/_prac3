@@ -3,6 +3,7 @@ package com.inttra.mercury.alias.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.mybatis.guice.transactional.Transactional;
 
@@ -15,11 +16,13 @@ public class ParticipantAliasService {
 
     private final ParticipantAliasMercuryService aliasMercuryService;
     private final ParticipantAliasInttraService aliasInttraService;
+    private final AuditTrailService auditTrailService;
 
     @Inject
-    public ParticipantAliasService(ParticipantAliasMercuryService aliasMercuryService, ParticipantAliasInttraService aliasInttraService) {
+    public ParticipantAliasService(ParticipantAliasMercuryService aliasMercuryService, ParticipantAliasInttraService aliasInttraService, AuditTrailService auditTrailService) {
         this.aliasMercuryService = aliasMercuryService;
         this.aliasInttraService = aliasInttraService;
+        this.auditTrailService = auditTrailService;
     }
 
     @Transactional
@@ -45,10 +48,16 @@ public class ParticipantAliasService {
     }
 
     @Transactional
-    public void delete(Alias alias, InttraPrincipal inttraPrincipal) {
+    public void delete(Alias alias, InttraPrincipal inttraPrincipal)  {
+        //getting Previous Alias before deletting
+        Alias aliasBeforDelete = getAliasById(alias.getId());
 
         aliasMercuryService.delete(alias.getId());
         aliasInttraService.delete(alias, getLegacyUserId(inttraPrincipal));
+
+        // Implimenting audit trial
+        auditTrailService.addAuditTrails(aliasBeforDelete.getAuditTrailsOnDeletion(inttraPrincipal));
+
     }
 
     private BigDecimal getLegacyUserId(InttraPrincipal actor) {

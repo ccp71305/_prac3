@@ -126,10 +126,15 @@ public class ParticipantAliasResource {
 
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
         Alias alias = aliasService.getAliasById(aliasId);
+
         if (alias != null) {
-            if(alias.isDefaultCompany()) {
+            if (actor.getCompanyId() == INTTRA_COMPANY_ID){
+                aliasService.delete(alias, actor);
+            }
+            else if(alias.isDefaultCompany()) {
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
-            } else {
+            }
+            else {
                 verifyUserCompany(actor, alias.getOwnerId());
                 aliasService.delete(alias, actor);
             }
