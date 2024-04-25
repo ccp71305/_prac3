@@ -21,7 +21,7 @@ public class IntegrationTypeMapping {
                 // Organization status -> None
                 .put(WaveBLInvocationStatus.NONE, false, IntegrationType.Register)
                 .put(WaveBLInvocationStatus.REGISTRATION_SUBMITTED, false, IntegrationType.None)
-                .put(WaveBLInvocationStatus.CONNECTED, false, IntegrationType.None)
+                .put(WaveBLInvocationStatus.CONNECTED, false, IntegrationType.Connect)
                 .put(WaveBLInvocationStatus.ERROR, false, IntegrationType.Register)
                 .put(WaveBLInvocationStatus.CONNECTION_REQUESTED, false, IntegrationType.Register)
 
