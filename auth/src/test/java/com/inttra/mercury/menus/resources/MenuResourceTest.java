@@ -422,5 +422,11 @@ public class MenuResourceTest {
         Menu carrierConnectionMenu = connectionsMenu.getChildItems().stream().filter(menu -> menu.getItemName().equalsIgnoreCase("carrierConnections")).findFirst().orElse(null);
         Assert.assertNotNull(carrierConnectionMenu);
         Assert.assertEquals("https://my-admin.inttra.com/connection-requests", carrierConnectionMenu.getItemLinkUrl());
+
+        Menu customerServiceMenu = headerMenus.stream().filter(menu -> menu.getItemName().equalsIgnoreCase("support")).map(Menu::getChildItems)
+                .flatMap(List::stream).filter(sMenu -> sMenu.getItemName().equalsIgnoreCase("customerService")).findFirst().orElse(null);
+        Assert.assertNotNull(customerServiceMenu);
+        Assert.assertEquals("https://www.inttra.com/services/customer-service", customerServiceMenu.getItemLinkUrl());
+
     }
 }
