@@ -4,11 +4,14 @@ import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.excel.impl.ExcelWriter;
+import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
+import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -22,12 +25,14 @@ import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
+import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.BeanValidator;
+import jakarta.ws.rs.core.StreamingOutput;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotEmpty;
@@ -56,6 +61,9 @@ public class NetworkParticipantService {
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
     public static final String STATUS_IN_ACTIVE = "Inactive";
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 500;
+    public static final String COMPANY_EXPORT_SHEET_NAME = "Company";
 
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
@@ -538,5 +546,54 @@ public class NetworkParticipantService {
 
     public SubscriptionIPF getSubscriptionIPF(String ipfId) {
         return networkParticipantDao.getSubscriptionIPF(ipfId);
+    }
+
+    public StreamingOutput exportFile(NetworkParticipantSearchAttributes searchAttribute) {
+        /*
+         * 1. create excel writer
+         * 2. writing data in worksheet in chunks.
+         * 3. if search result is empty, braking while loop - no more data to write in sheet.
+         * 4. if search result is not empty, creating result sheet and writing using excel writer.
+         * 5. assign next offset = current offset + result size.
+         * 6. call excelWriter.getWorkBookAsStreaming() to write workbook as streaming.
+         * */
+
+        ExcelWriter excelWriter = new ExcelWriter();
+
+        // we are writing subscription data in worksheet in chunks
+        int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
+        searchAttribute.setOffSet(0);
+        searchAttribute.setBatchSize(BATCH_SIZE_FOR_EXPORTS);
+
+        while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+            counter++;
+            List<NetworkParticipantDetails> npList = networkParticipantDao.getNetworkParticipantDetails(searchAttribute);
+            if (npList.isEmpty()) {
+                break;
+            }
+            List<NetworkParticipantDetails> results = buildNetworkParticipantDetails(npList);
+
+            ResultSheet resultSheet = ResultSheet.builder()
+                    .name(COMPANY_EXPORT_SHEET_NAME)
+                    .rowsOffSet(searchAttribute.getOffSet() + 1)  // Row offset set is DB offset + 1 // due to we are entering header in sheet
+                    .results(Collections.unmodifiableList(results))
+                    .headerClass(NetworkParticipantDetails.class)
+                    .addHeaders((searchAttribute.getOffSet() == 0))
+                    .build();
+            excelWriter.writeToSheet(resultSheet);
+            searchAttribute.setOffSet(searchAttribute.getOffSet() + results.size());
+
+        }
+
+        return excelWriter.getWorkBookAsStreaming();
+    }
+
+    private List<NetworkParticipantDetails> buildNetworkParticipantDetails(List<NetworkParticipantDetails> npList) {
+        return npList.stream().map(np -> {
+            List<Entitlement> entitlements = getEntitlements(np.getId());
+            np.assignEntitlements(entitlements);
+            np.assignLogisticsVisibility(entitlements);
+            return np;
+        }).collect(Collectors.toList());
     }
 }

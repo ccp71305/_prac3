@@ -15,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttri
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
+import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import lombok.extern.java.Log;
@@ -65,6 +66,10 @@ public class NetworkParticipantDao {
 
     public List<NetworkParticipant> getNetworkParticipant(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
         return mapper.search(npSearchAtt);
+    }
+
+    public List<NetworkParticipantDetails> getNetworkParticipantDetails(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
+        return mapper.searchDetails(npSearchAtt);
     }
 
     public int searchNetworkParticipantTotalCount(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
