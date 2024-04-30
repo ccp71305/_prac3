@@ -3,6 +3,8 @@ package com.inttra.mercury.alias.service;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.alias.persistence.ParticipantAliasRepository;
+import com.inttra.mercury.audittrail.service.AuditTrailService;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -11,14 +13,18 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.any;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ParticipantAliasServiceTest {
@@ -79,4 +85,42 @@ public class ParticipantAliasServiceTest {
         assertThat(allValues.get(0).isDefaultCompany()).isFalse();
         assertThat(allValues.get(1).isDefaultCompany()).isTrue();
     }
+    @Test
+    public void testDelete(){
+        BigDecimal userId = BigDecimal.valueOf(1000);
+        Alias alias = Alias.builder()
+                .id(101)
+                .ownerType(OwnerEntityType.PARTICIPANT)
+                .ownerId(1)
+                .refId(3)
+                .alias("Alias Test")
+                .defaultCompany(false)
+                .active(true)
+                .build();
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setLegacyId(1000);
+        inttraPrincipal.setId("1011");
+        inttraPrincipal.setNetworkParticipantId(1);
+        inttraPrincipal.setCompanyId(100);
+
+        ParticipantAliasMercuryService aliasMercuryService = mock(ParticipantAliasMercuryService.class);
+        ParticipantAliasInttraService aliasInttraService = mock(ParticipantAliasInttraService.class);
+        AuditTrailService auditTrailService = mock(AuditTrailService.class);
+
+        // Mock the behavior of getAliasById
+        when(aliasMercuryService.getAliasById(alias.getId())).thenReturn(alias);
+
+        // Create an instance of the class containing the delete method
+        ParticipantAliasService participantAliasService = new ParticipantAliasService(aliasMercuryService,  aliasInttraService, auditTrailService);
+
+        // Test the delete method
+        participantAliasService.delete(alias, inttraPrincipal);
+
+        // Assertions
+        verify(aliasMercuryService, times(1)).delete(alias.getId());
+        verify(aliasInttraService, times(1)).delete(alias, userId);
+        verify(auditTrailService, times(1)).addAuditTrails(any());
+
+    }
+
 }
