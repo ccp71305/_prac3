@@ -981,16 +981,17 @@ public class OutboundServiceImpl implements OutboundService {
     public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
+        Map<String, String> tokenAccumulator = new HashMap<>();
+        
         if (inputContract == null) {
-            processExternalErrorByEdiId(errors, metaData);
-            processAlertError(errors, metaData);
+            tokenAccumulator = processExternalErrorByEdiId(errors, metaData);
+            processAlertError(errors, metaData, tokenAccumulator);
             return;
         }
 
         List<String> errorEmailList = new ArrayList<>();
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
 
-        Map<String, String> tokenAccumalator = new HashMap<>();
 
         TransactionParty party = null;
         Format format = getFormat(metaData);
@@ -1084,33 +1085,31 @@ public class OutboundServiceImpl implements OutboundService {
                     if (IsPartyTheBookerForSubscription(party, subscription)) {
                         //no need to filter aperaks if only watermill aperaks go to watermill sqs
                        // filterWatermillAperaks(null,subscription,aperakDone);
-                        sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumalator);
+                        sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumulator);
                     }
                 }
             }
         } else {
-            Map<String, String> tokenAccumulator = processExternalErrorByEdiId(errors, metaData);
-            if (tokenAccumulator != null) {
-                if (tokenAccumulator.containsKey(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS)) {
-                    errorEmailList.addAll(Arrays.asList(tokenAccumulator.get(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS).split(",")));
-                }
+            tokenAccumulator = processExternalErrorByEdiId(errors, metaData);
+            if (tokenAccumulator.containsKey(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS)) {
+                errorEmailList.addAll(Arrays.asList(tokenAccumulator.get(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS).split(",")));
+            }
 
-                if (tokenAccumulator.containsKey(EventGenerator.TOKEN_EMAIL_SEND_FAILURES)) {
-                    emailSendFailures.addAll(Arrays.asList(tokenAccumulator.get(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS).split(",")));
-                }
+            if (tokenAccumulator.containsKey(EventGenerator.TOKEN_EMAIL_SEND_FAILURES)) {
+                emailSendFailures.addAll(Arrays.asList(tokenAccumulator.get(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS).split(",")));
             }
         }
         final String tokenBusinessErrorEmails = StringUtils.join(errorEmailList, ",");
-        tokenAccumalator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, tokenBusinessErrorEmails);
+        tokenAccumulator.put(EventGenerator.TOKEN_BUSINESS_ERROR_EMAILS, tokenBusinessErrorEmails);
         log.debug(String.format("businessErrorEmails %s", tokenBusinessErrorEmails));
 
         final String tokenEmailSendFails = StringUtils.join(emailSendFailures, ",");
-        tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+        tokenAccumulator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
         log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
 
-        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumalator, event, null);
+        publishErrorsToTracking(inputContract, metaData, errors, tokenAccumulator, event, null);
         Map<String, String> tokenAccumalatorWarnings = new HashMap<>();
-        tokenAccumalatorWarnings.putAll(tokenAccumalator);
+        tokenAccumalatorWarnings.putAll(tokenAccumulator);
         tokenAccumalatorWarnings.remove(EventGenerator.TOKEN_ERRORS);
         publishWarningsToTracking(inputContract, metaData, errors, tokenAccumalatorWarnings, enrichedAttributes);
     }
@@ -1144,11 +1143,9 @@ public class OutboundServiceImpl implements OutboundService {
         publishErrorsToTracking(inputContract, metaData, null, tokenAccumalator, event, exception);
     }
 
-    private void processAlertError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
+    private void processAlertError(MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData, Map<String, String> tokenAccumulator) {
 
         Event event = eventLogger.logStartRunEvent(metaData, "-error");
-
-        Map<String, String> tokenAccumalator = new HashMap<>();
 
         Format format = getFormat(metaData);
         IntegrationProfile profile = getIntegrationProfileById(metaData);
@@ -1159,7 +1156,7 @@ public class OutboundServiceImpl implements OutboundService {
             EmailResultCollector<EmailSendResult> sendResults = outboundEmailSender.sendAlertEmail(errors, metaData, format, profile, internalRecipients);
             if (sendResults != null && sendResults.getFailCount() > 0) {
                 final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-                tokenAccumalator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
+                tokenAccumulator.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
                 log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
             }
         } else {
@@ -1167,7 +1164,7 @@ public class OutboundServiceImpl implements OutboundService {
             // if this is empty then it is either not configured or has been blacklisted
             log.warn("Internal Email {} is blacklisted or not configured for workflowId {} ", emailSenderConfig.getInternalEmails(),Booking.getWorkflowId(metaData));
         }
-        publishErrorsToTracking(null, metaData, errors, tokenAccumalator, event, null);
+        publishErrorsToTracking(null, metaData, errors, tokenAccumulator, event, null);
     }
 
     @Override
