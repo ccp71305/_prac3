@@ -43,6 +43,11 @@
             <artifactId>aws-java-sdk-s3</artifactId>
             <version>${aws.java.sdk.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>audit-trail</artifactId>
+            <version>1.0</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

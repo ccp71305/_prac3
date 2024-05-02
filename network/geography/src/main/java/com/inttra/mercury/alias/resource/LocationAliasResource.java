@@ -126,13 +126,19 @@ public class LocationAliasResource {
         InttraPrincipal actor = (InttraPrincipal) context.getUserPrincipal();
 
         if (locationAlias != null) {
-            if(locationAlias.isDefaultLocation()) {
+            if (actor.getCompanyId() == INTTRA_COMPANY_ID)
+                aliasService.delete(locationAlias, actor);
+
+            else if (locationAlias.isDefaultLocation())
                 throw new WebApplicationException(SHARED_ALIAS_DELETE_MSG, Response.Status.BAD_REQUEST);
-            } else {
+
+            else {
                 verifyUserCompany(actor, locationAlias.getOwnerId());
                 aliasService.delete(locationAlias, actor);
             }
         }
+        else
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
     }
 
     public LocationAlias findAliasById(int aliasId) {

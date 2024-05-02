@@ -6,7 +6,8 @@ import java.util.Arrays;
 
 public enum EntityType {
     NetworkParticipant("NetworkParticipant"),
-    Alias("Alias");
+    ParticipantAlias("ParticipantAlias"),
+    LocationAlias("LocationAlias");
     @Getter
     private String typeCode;
 
