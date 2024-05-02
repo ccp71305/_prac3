@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.exception.model.ExceptionResponse;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -605,7 +606,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/export")
-    @Produces(APPLICATION_EXCEL)
+    @Produces({ APPLICATION_EXCEL})
     public Response exportCompany(@QueryParam("name") String name,
                                   @QueryParam("inttraCompanyId") String inttraCompanyId,
                                   @QueryParam("city") String city,
@@ -625,21 +626,27 @@ public class NetworkParticipantResource {
                 throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
             }
 
-            NetworkParticipantSearchAttributes searchAttribute = NetworkParticipantSearchAttributes.builder()
-                    .name(name)
-                    .inttraCompanyId(inttraCompanyIdValue)
-                    .city(city)
-                    .country(country)
-                    .includeInactive(includeInactive)
-                    .build();
-            StreamingOutput streamingOutput = networkParticipantService.exportFile(searchAttribute);
-            String fileName = COMPANY_DATA_FILE_NAME +
-                    LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
-                    COMPANY_DATA_FILE_EXTENSION;
-            return Response.ok(streamingOutput)
-                    .header("Content-Type", APPLICATION_EXCEL)
-                    .header("Content-Disposition", "attachment; filename=" + fileName)
-                    .build();
+            try {
+                NetworkParticipantSearchAttributes searchAttribute = NetworkParticipantSearchAttributes.builder()
+                        .name(name)
+                        .inttraCompanyId(inttraCompanyIdValue)
+                        .city(city)
+                        .country(country)
+                        .includeInactive(includeInactive)
+                        .build();
+                StreamingOutput streamingOutput = networkParticipantService.exportFile(searchAttribute);
+                String fileName = COMPANY_DATA_FILE_NAME +
+                        LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
+                        COMPANY_DATA_FILE_EXTENSION;
+                return Response.ok(streamingOutput)
+                        .header("Content-Type", APPLICATION_EXCEL)
+                        .header("Content-Disposition", "attachment; filename=" + fileName)
+                        .build();
+            } catch (Exception ex) {
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity(ex.getMessage())
+                        .build();
+            }
         }
     }
 
