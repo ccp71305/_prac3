@@ -105,6 +105,8 @@ public class BookingProcessorTask {
     private NonInttraBookingValidator nonInttraBookingValidator;
 	public static final String ERROR_213002 = "213002";
 	public static final String ERROR_215053 = "215053";
+	public static final String ERROR_000304 = "000304";
+	
 	public static final MessageSupport messages = new MessageSupport("BookingState");
 	
 	public static final String NETWORK_RETRY_FAILURE_SEARCH_STRING = "Could not connect / retrieve";
@@ -181,6 +183,10 @@ public class BookingProcessorTask {
     		log.debug("Metadata: " + Json.toJsonString(metaData));
     		String contextCode = metaData.getProjections().get(MetaData.Projection.CONTEXT_CODE);
     		log.debug("ContextCode: " + contextCode);
+		    String inboundS3FileName = metaData.getProjections().get(MetaData.Projection.INBOUND_S3_FILENAME);
+		    String canonicalJsonFile = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
+		    log.info("InboundS3FileName = {}", inboundS3FileName);
+		    log.info("CanonicalJsonFile = {}", canonicalJsonFile);
 
     		Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
@@ -237,7 +243,7 @@ public class BookingProcessorTask {
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (ResolutionException e) {
-    		log.error("Resolution Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData), e);
+    		log.error("Resolution Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData));
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		success = false;
     		return new BookingResult(CollectionSupport.list(e));
@@ -247,7 +253,7 @@ public class BookingProcessorTask {
     				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
-    		log.error("State Transition exception for workflowId {} :",Booking.getWorkflowId(metaData),e.getMessage());
+    		log.error("State Transition exception for workflowId {} :",Booking.getWorkflowId(metaData));
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (InternalException e) {
@@ -379,7 +385,8 @@ public class BookingProcessorTask {
 		}
     	//throw error if State is missing
     	if(customerRequest.getBookingStateValue() == null) {
-    		throw new InternalException("333333 : " + errors.stream().filter(e -> e.getKey().equals("333333")).findFirst().get().getMessage());
+		    String message = ValidationError.builder(messages, ERROR_000304).build().calcDefaultMessage();
+		    throw new ResolutionException(ERROR_000304, message);
     	}
 
 		if(customerRequest.getBookingStateValue() == BookingState.REQUEST
@@ -677,4 +684,3 @@ public class BookingProcessorTask {
 	}
 	
 }
-

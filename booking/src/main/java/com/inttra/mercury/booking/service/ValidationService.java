@@ -35,8 +35,10 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
@@ -76,6 +78,9 @@ public class ValidationService {
     private final NetworkParticipantService networkParticipantService;
     public static final String MARKS_AND_NUMBER_TOKEN_REGEX = "#\\$%";
 
+    public static final MessageSupport messages = new MessageSupport("BookingState");
+    public static final String ERROR_000304 = "000304";
+
     @Inject
     public ValidationService(
             final BookingLocator bookingLocator,
@@ -101,8 +106,8 @@ public class ValidationService {
         // Party P would like to take action A on booking B with input I
         final BookingState state = contract.getBookingStateValue();
         if (state == null) {
-            throw new IllegalArgumentException(
-                    String.format("Can't determine action for contract %s", contract));
+            String message = ValidationError.builder(messages, ERROR_000304).build().calcDefaultMessage();
+            throw new ResolutionException(ValidationService.ERROR_000304, message);
         }
 
         TransactionParty bookerParty;

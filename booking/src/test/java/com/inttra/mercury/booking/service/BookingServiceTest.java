@@ -248,7 +248,7 @@ public class BookingServiceTest {
                 networkParticipantService);
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class)
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is missing in the request.")
     public void testHandleNoAction() throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);

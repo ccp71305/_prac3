@@ -1018,4 +1018,42 @@ public class BookingProcessorTaskTest {
         Assert.assertEquals(requestContract.getPackageDetails().get(0).getDangerousGoods().get(0).getSegregationGroups().size(), 4);
     }
 
+    @Test
+    public void testBookingRequestWithoutBookingState_BusinessErrorsOBServiceCalled() throws Exception {
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
+
+        BookingRequestContract request = new BookingRequestContract();
+        request.setChannel(Channel.EDI); // no other stubbing needed 
+        
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.info(Json.toJsonString(request));
+        
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(request));        
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+
+        ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_000304,
+                BookingProcessorTask.messages.resolveMessage(BookingProcessorTask.ERROR_000304, MessageSupport.newELContext()),
+                null, null);
+        //Then
+        try {
+
+            f.get();
+            // verify that the OB.processBusinessErrors is called with the expected Exception messages.
+            verify(outboundService).processBusinessErrors(eq(null), eq(null), eq(BookingProcessorTask.codedToResponse(expected)), eq(metaData));
+            verifyNoMoreInteractions(bookingService); // service is not called
+            verify(successCallback).accept(eq(message));
+        }catch (InterruptedException | ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
 }
