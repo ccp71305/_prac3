@@ -1,6 +1,5 @@
 package com.inttra.mercury.networkparticipant.service;
 
-import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -11,7 +10,6 @@ import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.model.ParticipantIdentifier;
-import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
@@ -548,7 +546,7 @@ public class NetworkParticipantService {
         return networkParticipantDao.getSubscriptionIPF(ipfId);
     }
 
-    public StreamingOutput exportFile(NetworkParticipantSearchAttributes searchAttribute) {
+    public StreamingOutput exportFile(@NotNull InttraPrincipal loggedInUser, NetworkParticipantSearchAttributes searchAttribute) {
         /*
          * 1. create excel writer
          * 2. writing data in worksheet in chunks.
@@ -557,6 +555,13 @@ public class NetworkParticipantService {
          * 5. assign next offset = current offset + result size.
          * 6. call excelWriter.getWorkBookAsStreaming() to write workbook as streaming.
          * */
+
+        if(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
+            searchAttribute.setInttraLogin(true);
+        }
+        else {
+            searchAttribute.setNetworkParticipantIdsWithAccess(getNetworkParticipantIdsWithAccess(loggedInUser));
+        }
 
         ExcelWriter excelWriter = new ExcelWriter();
 
