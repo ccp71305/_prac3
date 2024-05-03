@@ -609,7 +609,8 @@ public class NetworkParticipantResource {
     @Timed
     @Path("/export")
     @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
-    public Response exportCompany(@QueryParam("name") String name,
+    public Response exportCompany(@Context SecurityContext context,
+                                  @QueryParam("name") String name,
                                   @QueryParam("inttraCompanyId") String inttraCompanyId,
                                   @QueryParam("city") String city,
                                   @QueryParam("country") String country,
@@ -644,7 +645,7 @@ public class NetworkParticipantResource {
                         .country(country)
                         .includeInactive(includeInactive)
                         .build();
-                StreamingOutput streamingOutput = networkParticipantService.exportFile(searchAttribute);
+                StreamingOutput streamingOutput = networkParticipantService.exportFile((InttraPrincipal) context.getUserPrincipal(), searchAttribute);
                 String fileName = COMPANY_DATA_FILE_NAME +
                         LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
                         COMPANY_DATA_FILE_EXTENSION;
