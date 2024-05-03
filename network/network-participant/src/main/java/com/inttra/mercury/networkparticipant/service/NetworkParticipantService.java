@@ -568,9 +568,13 @@ public class NetworkParticipantService {
         while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
             counter++;
             List<NetworkParticipantDetails> npList = networkParticipantDao.getNetworkParticipantDetails(searchAttribute);
-            if (npList.isEmpty()) {
+
+            if (npList.isEmpty() && counter == 1) {
+                throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
+            } else if (npList.isEmpty())  {
                 break;
             }
+
             List<NetworkParticipantDetails> results = buildNetworkParticipantDetails(npList);
 
             ResultSheet resultSheet = ResultSheet.builder()
