@@ -137,8 +137,9 @@ public class LocationAliasResource {
                 aliasService.delete(locationAlias, actor);
             }
         }
-        else
+        else {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
     }
 
     public LocationAlias findAliasById(int aliasId) {
