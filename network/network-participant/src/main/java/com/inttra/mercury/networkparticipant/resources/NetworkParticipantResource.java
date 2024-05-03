@@ -2,11 +2,11 @@ package com.inttra.mercury.networkparticipant.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
+import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.exception.model.ExceptionResponse;
 import com.inttra.mercury.model.ParticipantIdentifier;
 import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
@@ -55,7 +55,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -606,7 +608,7 @@ public class NetworkParticipantResource {
     @GET
     @Timed
     @Path("/export")
-    @Produces({ APPLICATION_EXCEL})
+    @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
     public Response exportCompany(@QueryParam("name") String name,
                                   @QueryParam("inttraCompanyId") String inttraCompanyId,
                                   @QueryParam("city") String city,
@@ -615,8 +617,10 @@ public class NetworkParticipantResource {
         boolean emptyStringParams = Stream.of(name, inttraCompanyId, city, country)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams) {
+            Map<String, String> data = new HashMap<>();
+            data.put("error", "At least required one param of company name, inttra company id, city, country");
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("At least required one param of company name, inttra company id, city, country")
+                    .entity(new Gson().toJson(data))
                     .build();
         } else {
             Integer inttraCompanyIdValue = null;
@@ -625,8 +629,10 @@ public class NetworkParticipantResource {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
                 }
             } catch (Exception ex) {
+                Map<String, String> data = new HashMap<>();
+                data.put("error", "Invalid parameter inttra company id");
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity("Invalid parameter inttra company id")
+                        .entity(new Gson().toJson(data))
                         .build();
             }
 
@@ -647,8 +653,10 @@ public class NetworkParticipantResource {
                         .header("Content-Disposition", "attachment; filename=" + fileName)
                         .build();
             } catch (Exception ex) {
+                Map<String, String> data = new HashMap<>();
+                data.put("error", ex.getMessage());
                 return Response.status(Response.Status.BAD_REQUEST)
-                        .entity(ex.getMessage())
+                        .entity(new Gson().toJson(data))
                         .build();
             }
         }
