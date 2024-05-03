@@ -615,7 +615,9 @@ public class NetworkParticipantResource {
         boolean emptyStringParams = Stream.of(name, inttraCompanyId, city, country)
                 .allMatch(Strings::isNullOrEmpty);
         if (emptyStringParams) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity("At least required one param of company name, inttra company id, city, country")
+                    .build();
         } else {
             Integer inttraCompanyIdValue = null;
             try {
@@ -623,7 +625,9 @@ public class NetworkParticipantResource {
                     inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
                 }
             } catch (Exception ex) {
-                throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity("Invalid parameter inttra company id")
+                        .build();
             }
 
             try {
