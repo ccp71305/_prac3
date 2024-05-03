@@ -120,7 +120,7 @@ public class LocationAlias extends ComparableObject<LocationAlias> {
     @Override
     @JsonIgnore
     public String toString() {
-        return String.format("Alias Value: %s, Def O/B: %s, Def Location: %s, Location Name: %s, Description: %s", Strings.nullToEmpty(this.alias), this.prime, this.defaultLocation, this.locationName == null ? "" : this.locationName,this.description);
+        return String.format("Alias Value: %s, Def O/B: %s, Def Location: %s, Location Name: %s", Strings.nullToEmpty(this.alias), this.prime, this.defaultLocation, this.locationName == null ? "" : this.locationName);
     }
     private List<AuditTrail> getAuditTrails(InttraPrincipal inttraPrincipal, LocationAlias previousObject, LocationAlias newObject) {
         List<Field> diffList = compare(previousObject, newObject, LocationAlias.class);
