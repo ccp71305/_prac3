@@ -60,6 +60,11 @@ public class LocationAliasRepository {
         return Optional.ofNullable(result);
     }
 
+    public LocationAlias findByAliasIdForAudit(int aliasId) {
+        LocationAlias result = readOnlyMapper.findByAliasId(aliasId);
+        return result;
+    }
+
     public Optional<LocationAlias> create(LocationAlias alias) {
         mapper.create(alias);
         return Optional.ofNullable(mapper.getAliasById(alias.getId()));

@@ -121,6 +121,8 @@ public interface ProviderInvocationMapper {
                 "   (SELECT @pv2 := Network.udf_getNetworkParticipantRootParent(#{requestorNetworkParticipantId})) mainParent " +
                 "   WHERE FIND_IN_SET(parentNetworkParticipantId, @pv2) > 0 " +
                 "   AND @pv2 := concat(@pv2,',', childNetworkParticipantId) " +
+                " UNION DISTINCT " +
+                " SELECT #{requestorNetworkParticipantId}" +
             "   ) AND pi2.status = #{status} ORDER BY pi2.createdDate ASC LIMIT 1")
     @ResultMap("ProviderInvocationResult")
     ProviderInvocation getFirstProviderInvocationForOrganization(@Param("providerType") ProviderType providerType,

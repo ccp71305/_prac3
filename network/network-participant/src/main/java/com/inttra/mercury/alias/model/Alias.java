@@ -1,8 +1,10 @@
 package com.inttra.mercury.alias.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.base.Strings;
 import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.audittrail.model.Field;
@@ -17,10 +19,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.NotEmpty;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * Named left-to-right directed association of owner entity to referenced entity.
@@ -114,25 +115,30 @@ public class Alias extends ComparableObject<Alias> {
         return getAuditTrails(inttraPrincipal, this, null);
     }
 
+    @Override
+    @JsonIgnore
+    public String toString() {
+        return String.format("Alias Value: %s, Def O/B: %s, Def I/B: %s, Ref INTTRA CompanyId: %s", Strings.nullToEmpty(this.alias), this.prime, this.defaultCompany, this.refInttraCompanyId == null ? "" : this.refInttraCompanyId.toString());
+    }
     private List<AuditTrail> getAuditTrails(InttraPrincipal inttraPrincipal, Alias previousObject, Alias newObject) {
         List<Field> diffList = compare(previousObject, newObject, Alias.class);
         String entityId = String.valueOf(previousObject != null ? previousObject.getOwnerId() : newObject.getOwnerId());
-            return diffList.stream().filter(Objects::nonNull)
-                .map(field -> {
-                    AuditTrail auditTrail = AuditTrail.builder()
-                            .type(Alias.class)
-                            .displayName("Participant Alias")
-                            .entityId(entityId)
-                            .attributeName(field.getDisplayName())
-                            .previousValue(field.getPreviousValue())
-                            .newValue(field.getNewValue())
-                            .createdById(String.valueOf(inttraPrincipal.getId()))
-                            .createdByName(inttraPrincipal.getName())
-                            .createdDate(new Date())
-                            .previousEntity(previousObject)
-                            .build();
-                    return auditTrail;
-                })
-                .collect(Collectors.toList());
+        if(!diffList.isEmpty()) {
+            return Collections.singletonList(AuditTrail.builder()
+                    .type(Alias.class)
+                    .displayName("Participant Alias")
+                    .entityId(entityId)
+                    .attributeName("Participant Alias")
+                    .previousValue(previousObject == null ? "" : previousObject.toString())
+                    .newValue(newObject == null ? "" : newObject.toString())
+                    .createdById(String.valueOf(inttraPrincipal.getId()))
+                    .createdByName(inttraPrincipal.getName())
+                    .createdDate(new Date())
+                    .previousEntity(previousObject)
+                    .build());
+        }
+        else {
+            return Collections.emptyList();
+        }
     }
 }
