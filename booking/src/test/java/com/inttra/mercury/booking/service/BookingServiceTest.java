@@ -248,13 +248,22 @@ public class BookingServiceTest {
                 networkParticipantService);
     }
 
-    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is missing in the request.")
-    public void testHandleNoAction() throws Exception {
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
+    public void testHandleNoAction_Request() throws Exception {
 
         InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
         BookingRequestContract input = new BookingRequestContract();
         input.setChannel(Channel.WEB);
         bookingService.request(actor, input, null);
+    }
+
+    @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
+    public void testHandleNoAction_Confirm() throws Exception {
+
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        ConfirmPendingMessage input = new ConfirmPendingMessage();
+        input.setChannel(Channel.WEB);
+        bookingService.confirm(actor, input, null);
     }
 
     @Test
