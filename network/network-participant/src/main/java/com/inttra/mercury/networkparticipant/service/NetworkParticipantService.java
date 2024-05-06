@@ -230,7 +230,7 @@ public class NetworkParticipantService {
         entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
 
         //Add default Entitlement
-        getDefaultEntitlements().forEach(defaultEntitlement -> {
+        Entitlement.getDefaultEntitlements().forEach(defaultEntitlement -> {
             if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
                 entitlements.add(defaultEntitlement);
             }
@@ -319,12 +319,6 @@ public class NetworkParticipantService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Give Submodule does not match with the system configuration"));
         subModuleEntitlement.setSubmoduleId(filteredSubModule.getId());
-    }
-
-    private List<Entitlement> getDefaultEntitlements() {
-        return Arrays.asList(Entitlement.builder().module(ModuleType.VAS).build(),
-                Entitlement.builder().module(ModuleType.Rates).build(),
-                Entitlement.builder().module(ModuleType.ContainerEvent).build());
     }
 
     public void migrateModule(ParticipantModule participantModule) {
@@ -580,29 +574,18 @@ public class NetworkParticipantService {
                 break;
             }
 
-            List<NetworkParticipantDetails> results = buildNetworkParticipantDetails(npList);
-
             ResultSheet resultSheet = ResultSheet.builder()
                     .name(COMPANY_EXPORT_SHEET_NAME)
                     .rowsOffSet(searchAttribute.getOffSet() + 1)  // Row offset set is DB offset + 1 // due to we are entering header in sheet
-                    .results(Collections.unmodifiableList(results))
+                    .results(Collections.unmodifiableList(npList))
                     .headerClass(NetworkParticipantDetails.class)
                     .addHeaders((searchAttribute.getOffSet() == 0))
                     .build();
             excelWriter.writeToSheet(resultSheet);
-            searchAttribute.setOffSet(searchAttribute.getOffSet() + results.size());
+            searchAttribute.setOffSet(searchAttribute.getOffSet() + npList.size());
 
         }
 
         return excelWriter.getWorkBookAsStreaming();
-    }
-
-    private List<NetworkParticipantDetails> buildNetworkParticipantDetails(List<NetworkParticipantDetails> npList) {
-        return npList.stream().map(np -> {
-            List<Entitlement> entitlements = getEntitlements(np.getId());
-            np.assignEntitlements(entitlements);
-            np.assignLogisticsVisibility(entitlements);
-            return np;
-        }).collect(Collectors.toList());
     }
 }

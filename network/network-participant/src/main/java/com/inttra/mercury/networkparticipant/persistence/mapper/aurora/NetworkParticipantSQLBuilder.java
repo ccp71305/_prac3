@@ -136,4 +136,43 @@ public class NetworkParticipantSQLBuilder {
         return sqlStatement.getSelf();
     }
 
+
+    public String buildNetworkParticipantDetailQuery(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
+
+        SQL querySQL = new SQL() {
+            {
+
+                SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
+                        "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy, " +
+                        "CONCAT (a.street1, ', ', a.street2, ', ', a.street3, ', ', a.city, ', ', a.postalCode, ', ', a.subdivision, ', ', a.country) as companyAddress, " +
+                        "(SELECT i.value FROM Network.Identifier i WHERE i.networkParticipantId = n.Id AND i.type = 'governmentTaxId') as governmentTaxID, " +
+                        "(SELECT GROUP_CONCAT(DISTINCT (nf.functionCode) SEPARATOR ', ') FROM Network.NetworkFunction nf WHERE nf.networkParticipantId = n.Id) as primaryRole, " +
+                        "(SELECT CONCAT('Name: ', pc.firstName, ' ', pc.surname, ', Phone: ', pc.primaryPhone, ', Fax: ', pc.fax, ', Email: ', pc.emailAddress) FROM Network.ParticipantContact pc WHERE pc.NetworkParticipantId = n.Id) as companyContact, " +
+                        "(SELECT CONCAT(gc.globalCompanyName, ' (', gc.id ,')') FROM Network.GlobalCompany gc WHERE gc.id = n.globalId) as globalCompanyNameId, " +
+                        "(SELECT CONCAT(gpnp.name, ' (', gpnp.inttraCompanyId,')') FROM Network.NetworkParticipant gpnp WHERE gpnp.id = n.globalParentId ) as globalParentCompanyNameId, " +
+                        "(SELECT CONCAT(vnph.parentCompanyname, ' (', vnph.parentNetworkParticipantId,')') FROM Network.V_NetworkParticipant_Hierarchy vnph WHERE childNetworkParticipantId = n.id order by vnph.companyLevel desc limit 1 ) as parentCompanyNameId," +
+                        "(SELECT GROUP_CONCAT(DISTINCT (e.module) SEPARATOR ', ') from Entitlement e WHERE e.networkParticipantId = n.Id) as entitlementList," +
+                        "(SELECT GROUP_CONCAT(DISTINCT (sm.module) SEPARATOR ', ') from Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm ON sme.submoduleId = sm.id WHERE sme.networkParticipantId = n.Id) as subEntitlementList ")
+                        .FROM("NetworkParticipant n");
+                JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
+
+                addNetworkParticipantQueryWhereClause(this, npSearchAtt);
+                // Pagination is considered only when batchsize is non zero value
+                if(npSearchAtt.getBatchSize() != null && npSearchAtt.getBatchSize() > 0) {
+                    LIMIT(npSearchAtt.getBatchSize());
+                    OFFSET(npSearchAtt.getOffSet() == null ? 0 : npSearchAtt.getOffSet());
+                }
+            }
+        };
+
+        if(npSearchAtt.getSortFieldNames() != null && !npSearchAtt.getSortFieldNames().isEmpty()) {
+            List<String> dbColumnFieldNames = npSearchAtt.getSortFieldNames().stream()
+                    .filter(Objects::nonNull)
+                    .map(fieldName -> FIELD_COLUMN_NAMES_MAPPINGS.getOrDefault(fieldName, "n.name"))  // default the sort order to name
+                    .collect(Collectors.toList());
+            return DatabaseUtils.addSortFeatureAndGenerateSQLString(querySQL, dbColumnFieldNames, npSearchAtt.getSortOrder());
+        }
+        return querySQL.toString();
+    }
+
 }

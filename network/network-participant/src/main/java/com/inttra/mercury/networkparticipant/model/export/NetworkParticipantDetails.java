@@ -4,24 +4,13 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
 import com.inttra.mercury.excel.impl.Column;
-import com.inttra.mercury.globalcompany.model.GlobalCompany;
-import com.inttra.mercury.model.Identifier;
-import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
-import com.inttra.mercury.networkparticipant.model.ModuleType;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
-import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -66,7 +55,7 @@ public class NetworkParticipantDetails {
     private String globalCompanyNameId;
 
     @Column(index = 11, header = "Entitlements", columnWidth = 60)
-    private String Entitlements;
+    private String companyEntitlements;
 
     @Column(index = 12, header = "Logistics Visibility", columnWidth = 30)
     private String logisticsVisibility;
@@ -90,71 +79,16 @@ public class NetworkParticipantDetails {
         this.isHeadquarterCompany = headquarter ? "Yes" : "No";
     }
 
-    public void setIdentifier(List<Identifier<NetworkParticipantIdentifierType>> identifier) {
-        this.governmentTaxID = identifier.stream()
-                .filter(item -> item.getType().equals(NetworkParticipantIdentifierType.governmentTaxId))
-                .map(Identifier::getValue)
-                .findFirst()
-                .orElse(null);
-    }
-
-    public void setNetworkFunction(List<NetworkFunction> networkFunction) {
-        this.primaryRole = networkFunction.stream()
-                .map(item -> item.getFunctionCode().getDisplayValue())
-                .collect(Collectors.joining(", "));
-    }
-
-    public void setAddress(List<Address> address) {
-        this.companyAddress = (address != null && !address.isEmpty()) ? address.get(0).toString() : "";
-    }
-
-    public void setContact(Contact contact) {
-        this.companyContact = contact.toString();
-    }
-
-    public void setGlobalCompany(GlobalCompany globalCompany) {
-        this.globalCompanyNameId = (null != globalCompany) ?
-                globalCompany.getGlobalCompanyName() + " (" + globalCompany.getId() + ")" : "";
-    }
-
-    public void setGlobalParentCompany(NetworkParticipant globalParentCompany) {
-        this.globalParentCompanyNameId = (null != globalParentCompany) ?
-                globalParentCompany.getName() + " (" + globalParentCompany.getInttraCompanyId() + ")" : "";
-    }
-
-    public void setParentCompany(NetworkParticipant parentCompany) {
-        this.parentCompanyNameId = (null != parentCompany) ?
-                parentCompany.getName() + " (" + parentCompany.getInttraCompanyId() + ")" : "";
-    }
-
-    private GlobalCompany globalCompany;
-    private NetworkParticipant globalParentCompany;
-    private NetworkParticipant parentCompany;
-
-
-    public void assignEntitlements(List<Entitlement> entitlements) {
-        this.setEntitlements(entitlements.stream()
-                .map(item -> item.getModule().name())
-                .collect(Collectors.joining(", ")));
-    }
-
-    public void assignLogisticsVisibility(List<Entitlement> entitlements) {
-        Entitlement containerEventEntitlement = entitlements.stream()
-                                                .filter(item -> item.getModule().equals(ModuleType.ContainerEvent))
-                                                .findFirst()
-                                                .orElse(null);
-
-        if (null != containerEventEntitlement && !containerEventEntitlement.getSubModules().isEmpty()) {
-            String logisticsVisibility = containerEventEntitlement.getSubModules().stream()
-                                    .filter(item -> item.getSubModule().equals("PremiumVisibility"))
-                                    .map(SubModuleEntitlement::getSubModule)
-                                    .findFirst()
-                                    .orElse(null);
-            if (!Strings.isNullOrEmpty(logisticsVisibility)) {
-                this.setLogisticsVisibility("Enabled");
-                return;
+    public void setEntitlementList(String entitlement) {
+        for (Entitlement defaultEntitlement : Entitlement.getDefaultEntitlements()) {
+            if (!entitlement.contains(defaultEntitlement.getModule().getDisplayName())) {
+                entitlement = String.format("%s , %s", entitlement, defaultEntitlement.getModule().getDisplayName());
             }
         }
-        this.setLogisticsVisibility("Disabled");
+        this.companyEntitlements = entitlement;
+    }
+
+    public void setSubEntitlementList(String subEntitlement) {
+        this.logisticsVisibility = !Strings.isNullOrEmpty(subEntitlement) ? "Enabled" : "Disabled";
     }
 }

@@ -63,7 +63,7 @@ public interface NetworkParticipantMapper {
     List<NetworkParticipant> search(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
 
-    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantDetailQuery")
     @Results(id = "NetworkParticipantDetailResult", value = {
             @Result(column = "Id", property = "id", id = true),
             @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
@@ -74,20 +74,15 @@ public interface NetworkParticipantMapper {
             @Result(column = "createdBy", property = "createdBy"),
             @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
             @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
-            @Result(property = "address", column = "id", javaType = List.class,
-                    many = @Many(select = "getAddress")),
-            @Result(property = "identifier", column = "id", javaType = List.class,
-                    many = @Many(select = "getIdentifier")),
-            @Result(property = "networkFunction", column = "id", javaType = List.class,
-                    many = @Many(select = "getFunction")),
-            @Result(property = "contact", column = "id", javaType = Contact.class,
-                    one = @One(select = "getContact")),
-            @Result(property = "globalCompany", column = "globalId", javaType = GlobalCompany.class,
-                    one = @One(select = "getGlobalCompany")),
-            @Result(property = "globalParentCompany", column = "globalParentId", javaType = NetworkParticipant.class,
-                    one = @One(select = "getGlobalParentCompany")),
-            @Result(property = "parentCompany", column = "id", javaType = NetworkParticipant.class,
-                    one = @One(select = "getParentCompany"))
+            @Result(column = "companyAddress", property = "companyAddress"),
+            @Result(column = "governmentTaxID", property = "governmentTaxID"),
+            @Result(column = "primaryRole", property = "primaryRole"),
+            @Result(column = "companyContact", property = "companyContact"),
+            @Result(column = "globalCompanyNameId", property = "globalCompanyNameId"),
+            @Result(column = "globalParentCompanyNameId", property = "globalParentCompanyNameId"),
+            @Result(column = "parentCompanyNameId", property = "parentCompanyNameId"),
+            @Result(column = "entitlementList", property = "entitlementList"),
+            @Result(column = "subEntitlementList", property = "subEntitlementList")
     })
     List<NetworkParticipantDetails> searchDetails(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
