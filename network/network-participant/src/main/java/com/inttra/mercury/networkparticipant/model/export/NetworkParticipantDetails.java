@@ -79,7 +79,7 @@ public class NetworkParticipantDetails {
         this.isHeadquarterCompany = headquarter ? "Yes" : "No";
     }
 
-    public void setEntitlementList(String entitlement) {
+    public void setEntitlements(String entitlement) {
         for (Entitlement defaultEntitlement : Entitlement.getDefaultEntitlements()) {
             if (!entitlement.contains(defaultEntitlement.getModule().getDisplayName())) {
                 entitlement = String.format("%s , %s", entitlement, defaultEntitlement.getModule().getDisplayName());
@@ -88,7 +88,7 @@ public class NetworkParticipantDetails {
         this.companyEntitlements = entitlement;
     }
 
-    public void setSubEntitlementList(String subEntitlement) {
+    public void setSubEntitlements(String subEntitlement) {
         this.logisticsVisibility = !Strings.isNullOrEmpty(subEntitlement) ? "Enabled" : "Disabled";
     }
 }

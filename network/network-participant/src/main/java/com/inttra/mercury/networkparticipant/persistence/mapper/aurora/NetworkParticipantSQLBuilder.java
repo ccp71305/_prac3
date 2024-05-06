@@ -151,8 +151,8 @@ public class NetworkParticipantSQLBuilder {
                         "(SELECT CONCAT(gc.globalCompanyName, ' (', gc.id ,')') FROM Network.GlobalCompany gc WHERE gc.id = n.globalId) as globalCompanyNameId, " +
                         "(SELECT CONCAT(gpnp.name, ' (', gpnp.inttraCompanyId,')') FROM Network.NetworkParticipant gpnp WHERE gpnp.id = n.globalParentId ) as globalParentCompanyNameId, " +
                         "(SELECT CONCAT(vnph.parentCompanyname, ' (', vnph.parentNetworkParticipantId,')') FROM Network.V_NetworkParticipant_Hierarchy vnph WHERE childNetworkParticipantId = n.id order by vnph.companyLevel desc limit 1 ) as parentCompanyNameId," +
-                        "(SELECT GROUP_CONCAT(DISTINCT (e.module) SEPARATOR ', ') from Entitlement e WHERE e.networkParticipantId = n.Id) as entitlementList," +
-                        "(SELECT GROUP_CONCAT(DISTINCT (sm.module) SEPARATOR ', ') from Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm ON sme.submoduleId = sm.id WHERE sme.networkParticipantId = n.Id) as subEntitlementList ")
+                        "(SELECT GROUP_CONCAT(DISTINCT (e.module) SEPARATOR ', ') from Entitlement e WHERE e.networkParticipantId = n.Id) as entitlements," +
+                        "(SELECT GROUP_CONCAT(DISTINCT (sm.module) SEPARATOR ', ') from Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm ON sme.submoduleId = sm.id WHERE sme.networkParticipantId = n.Id) as subEntitlements ")
                         .FROM("NetworkParticipant n");
                 JOIN(" Address a on a.networkParticipantId = n.Id and a.type = 'Primary' ");
 
