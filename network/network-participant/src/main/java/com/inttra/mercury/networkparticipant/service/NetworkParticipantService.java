@@ -59,7 +59,7 @@ public class NetworkParticipantService {
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
     public static final String STATUS_IN_ACTIVE = "Inactive";
-    public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 40;
     public static final int BATCH_SIZE_FOR_EXPORTS = 500;
     public static final String COMPANY_EXPORT_SHEET_NAME = "Company";
 
