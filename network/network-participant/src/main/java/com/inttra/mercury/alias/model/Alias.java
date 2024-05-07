@@ -118,7 +118,7 @@ public class Alias extends ComparableObject<Alias> {
     @Override
     @JsonIgnore
     public String toString() {
-        return String.format("Alias Value: %s, Def O/B: %s, Def I/B: %s, Ref INTTRA CompanyId: %s", Strings.nullToEmpty(this.alias), this.prime, this.defaultCompany, this.refInttraCompanyId == null ? "" : this.refInttraCompanyId.toString());
+        return String.format("Alias Value: %s, Def O/B: %s, Def I/B: %s, RefId: %s", Strings.nullToEmpty(this.alias), this.prime, this.defaultCompany, Strings.nullToEmpty(String.valueOf(this.refId)));
     }
     private List<AuditTrail> getAuditTrails(InttraPrincipal inttraPrincipal, Alias previousObject, Alias newObject) {
         List<Field> diffList = compare(previousObject, newObject, Alias.class);
