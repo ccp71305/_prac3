@@ -243,7 +243,7 @@ public class BookingProcessorTask {
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (ResolutionException e) {
-    		log.error("Resolution Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData));
+    		log.error("Resolution Exception occurred in processing message with workflowId {} :",Booking.getWorkflowId(metaData), e);
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		success = false;
     		return new BookingResult(CollectionSupport.list(e));
@@ -253,7 +253,7 @@ public class BookingProcessorTask {
     				ValidationError.validationErrorsToResponse(e.getErrors()), metaData);
     		return new BookingResult(e.getErrors().stream().map(x -> new CodedExceptionImpl(x.getCode(), x.getMessage())).collect(Collectors.toList()));
     	} catch (StateTransitionException e) {
-    		log.error("State Transition exception for workflowId {} :",Booking.getWorkflowId(metaData));
+    		log.error("State Transition exception for workflowId {}, exception message is {} :", Booking.getWorkflowId(metaData), e.getMessage());
     		outboundService.processBusinessErrors(e.getContract(), e.getEnrichedAttributes(), codedToResponse(e), metaData);
     		return new BookingResult(CollectionSupport.list(e));
     	} catch (InternalException e) {
@@ -436,6 +436,13 @@ public class BookingProcessorTask {
 
     private BookingResult executeCPD(MetaData metaData, Message message, Map<String, String> tokens, String annotations, String contextCode, boolean isStructuralError, String responseString, List<ValidationError> errors) throws Exception {
     	ConfirmPendingMessage carrierRequest = customDeserialize(ConfirmPendingMessage.class, responseString, errors);
+
+	    //throw error if State is missing
+	    if(carrierRequest.getBookingState() == null) {
+		    String errMsg = ValidationError.builder(messages, ERROR_000304).build().calcDefaultMessage();
+		    throw new ResolutionException(ERROR_000304, errMsg);
+	    }
+		
 		// throw exception if carrier party is missing in CPD 
 		if (carrierRequest.getCarrier() == null 
 			|| partyLocator.resolveCarrier(carrierRequest.getCarrier()) == null
@@ -499,11 +506,7 @@ public class BookingProcessorTask {
 	
 		log.info("Received AWS booking response with InttraRef {} for workflowId {}" , carrierRequest.getInttraReference()
 				,Booking.getWorkflowId(metaData));
-    	//throw error if State is missing
-    	if(carrierRequest.getBookingState() == null) {
-    		throw new InternalException("Booking State is Invalid/Missing for" +
-					" workflowId :"+Booking.getWorkflowId(metaData) +":"+ responseString);
-    	}
+    	
     	switch (carrierRequest.getBookingState()) {
     	case CONFIRM:
     		//Throw error for struct validations

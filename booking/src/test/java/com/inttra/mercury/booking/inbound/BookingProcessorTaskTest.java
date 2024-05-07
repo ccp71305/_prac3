@@ -1056,4 +1056,41 @@ public class BookingProcessorTaskTest {
         }
     }
 
+    @Test
+    public void testBooking_Confirm_WithoutBookingState_BusinessErrorsOBServiceCalled() throws Exception {
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.CPD);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
+
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setChannel(Channel.EDI); // no other stubbing needed 
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.info(Json.toJsonString(confirm));
+
+        when(s3WorkspaceService.getContent(anyString(), anyString() , any())).thenReturn(Json.toJsonString(confirm));
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+
+        ResolutionException expected = new ResolutionException(BookingProcessorTask.ERROR_000304,
+                BookingProcessorTask.messages.resolveMessage(BookingProcessorTask.ERROR_000304, MessageSupport.newELContext()),
+                null, null);
+        //Then
+        try {
+
+            f.get();
+            // verify that the OB.processBusinessErrors is called with the expected Exception messages.
+            verify(outboundService).processBusinessErrors(eq(null), eq(null), eq(BookingProcessorTask.codedToResponse(expected)), eq(metaData));
+            verifyNoMoreInteractions(bookingService); // service is not called
+            verify(successCallback).accept(eq(message));
+        }catch (InterruptedException | ExecutionException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 }
