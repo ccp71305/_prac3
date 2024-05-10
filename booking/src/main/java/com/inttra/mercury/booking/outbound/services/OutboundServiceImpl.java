@@ -103,6 +103,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_CUSTOMS_BROKER;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
@@ -924,6 +925,9 @@ public class OutboundServiceImpl implements OutboundService {
 
             if (subscription.isPreferenceEnabled(REMOVEACCENTCHARACTERS)) {
                vars = serviceHelper.processSubscriptionPreference(REMOVEACCENTCHARACTERS, copyOfContract);
+            }
+            if (!subscription.isPreferenceEnabled(INCLUDE_CUSTOMS_BROKER)) {
+                vars = serviceHelper.processSubscriptionPreference(INCLUDE_CUSTOMS_BROKER, copyOfContract);
             }
         }
         return vars;

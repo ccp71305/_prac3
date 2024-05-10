@@ -100,13 +100,30 @@ public class ServiceHelper {
                 case REMOVEACCENTCHARACTERS:
                    vars = doSpecialCharTranslation(copyOfContract);
                    break;
+                case INCLUDE_CUSTOMS_BROKER:
+                    vars = excludeParty(copyOfContract,PartyRole.CustomsBroker);
+                    break;
                 default :
                     log.info("No available action for supplied preference : {}", preference.getCode());
             }
         }
         return vars;
     }
-    
+
+    private Map<String, Object> excludeParty(Contract copyOfContract, PartyRole partyRole) {
+        Map<String, Object> vars = new HashMap<>();
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            log.info("Removing CustomsBroker from the Request/Amend message");
+            if(contract.getParties() != null && !contract.getParties().isEmpty()){
+                contract.getParties().
+                        removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
+            }
+            vars.put(CONTRACT, contract);
+        }
+        return vars;
+    }
+
     public static boolean carrierScacHasSpecialCharConfig(Contract copyOfContract) {
         boolean rv = false;
         if (copyOfContract instanceof BookingRequestContract) {
