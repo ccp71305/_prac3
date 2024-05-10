@@ -5,7 +5,7 @@ import com.inttra.mercury.alias.model.LocationAlias;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
-
+import com.inttra.mercury.audittrail.service.AuditTrailService;
 import java.math.BigDecimal;
 import java.util.Optional;
 
@@ -14,11 +14,13 @@ public class LocationAliasService {
 
     private final LocationAliasMercuryService aliasMercuryService;
     private final LocationAliasInttraService aliasInttraService;
+    private final AuditTrailService auditTrailService;
 
     @Inject
-    public LocationAliasService(LocationAliasMercuryService aliasMercuryService, LocationAliasInttraService aliasInttraService) {
+    public LocationAliasService(LocationAliasMercuryService aliasMercuryService, LocationAliasInttraService aliasInttraService, AuditTrailService auditTrailService) {
         this.aliasMercuryService = aliasMercuryService;
         this.aliasInttraService = aliasInttraService;
+        this.auditTrailService = auditTrailService;
     }
 
     @Transactional
@@ -48,8 +50,18 @@ public class LocationAliasService {
 
     @Transactional
     public void delete(LocationAlias locationAlias, InttraPrincipal inttraPrincipal) {
+        //getting Previous Alias before deletting
+        LocationAlias locationAliasBeforeDelete = getAliasById(locationAlias.getId());
         aliasMercuryService.delete(locationAlias.getId());
         aliasInttraService.delete(locationAlias, getLegacyUserId(inttraPrincipal));
+
+        //Adding audit trial
+        auditTrailService.addAuditTrails(locationAliasBeforeDelete.getAuditTrailsOnDeletion(inttraPrincipal));
+
+    }
+
+    private LocationAlias getAliasById(int id) {
+        return aliasMercuryService.getAliasByIdForAudit(id);
     }
 
 

@@ -5,6 +5,8 @@ import com.inttra.mercury.users.model.UserSearchRequest;
 import lombok.extern.java.Log;
 import org.apache.ibatis.jdbc.SQL;
 
+import java.util.stream.Collectors;
+
 @Log
 public class UserSearchSQLBuilder {
 
@@ -62,7 +64,12 @@ public class UserSearchSQLBuilder {
                 }
 
                 if (userSearchRequest.getCompanyId() != null && (!userSearchRequest.getCompanyId().equals(0))) {
-                    WHERE("uc.inttraCompanyId like #{companyId}");
+                    WHERE("uc.inttraCompanyId IN ( " +
+                            userSearchRequest.getInttraCompanyIdList().stream()
+                                    .map(String::valueOf)
+                                    .distinct()
+                                    .collect(Collectors.joining(",")) +
+                            ")");
                 }
 
                 if (userSearchRequest.getGlobalId() != null && (!userSearchRequest.getGlobalId().equals(0))) {

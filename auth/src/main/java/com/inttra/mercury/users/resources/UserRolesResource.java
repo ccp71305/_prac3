@@ -3,6 +3,7 @@ package com.inttra.mercury.users.resources;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.UserRole;
@@ -16,14 +17,19 @@ import lombok.extern.slf4j.Slf4j;
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.DELETE;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.SecurityContext;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
@@ -62,8 +68,11 @@ public class UserRolesResource {
     @POST
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void addUserRole(@PathParam("userId") int userId, List<UserRole> userRoles) {
+    public void addUserRole(@Context SecurityContext securityContext, @PathParam("userId") int userId, List<UserRole> userRoles) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         User user = userService.getUserById(userId);
+        userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
+        validateUserRolesForUpdate(inttraPrincipal, user, userRoles);
 
         for (UserRole userRole : userRoles) {
             userRole.setUserId(userId);
@@ -112,8 +121,35 @@ public class UserRolesResource {
     @DELETE
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
-    public void deleteUserRoles(@PathParam("userId") int userId) {
+    public void deleteUserRoles(@Context SecurityContext securityContext,  @PathParam("userId") int userId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        User user = userService.getUserById(userId);
+        userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
         persistenceLayer.deleteRoles(userId);
+    }
+
+
+    /**
+     * Validate the roles in the parameter with the eligible roles to update.
+     * This validation prevents any unauthorized role updates.
+     * @param inttraPrincipal
+     * @param user
+     * @param userRolesToUpdate
+     */
+    private void validateUserRolesForUpdate(InttraPrincipal inttraPrincipal,  User user, List<UserRole> userRolesToUpdate) {
+        if(userRolesToUpdate == null || userRolesToUpdate.isEmpty() ) {
+            throw new IllegalArgumentException("Atleast one role should be provided for updates");
+        }
+
+        final List<UserRole> eligibleUserRoles = Optional.ofNullable(userService.listUserRolesByCompany(inttraPrincipal, user.getCompanyId()))
+                .orElse(Collections.emptyList());
+         List<UserRole> invalidRoles = userRolesToUpdate.stream().filter(Objects::nonNull)
+                .filter(roleToUpdate  -> !eligibleUserRoles.stream().anyMatch(eligibleRole -> eligibleRole.getRole().equalsIgnoreCase(roleToUpdate.getRole())))
+                .collect(Collectors.toList());
+         if(invalidRoles != null && !invalidRoles.isEmpty())  {
+             throw new ForbiddenException("User is not allowed to update the following roles : "
+                     + invalidRoles.stream().map(UserRole::getRole).collect(Collectors.joining(",  ")));
+         }
     }
 
 }

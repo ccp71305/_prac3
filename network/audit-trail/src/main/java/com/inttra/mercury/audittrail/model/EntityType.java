@@ -5,8 +5,9 @@ import lombok.Getter;
 import java.util.Arrays;
 
 public enum EntityType {
-    NetworkParticipant("NetworkParticipant");
-
+    NetworkParticipant("NetworkParticipant"),
+    Alias("Alias"),
+    LocationAlias("LocationAlias");
     @Getter
     private String typeCode;
 

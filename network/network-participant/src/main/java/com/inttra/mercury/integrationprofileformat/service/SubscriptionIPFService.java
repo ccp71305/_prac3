@@ -159,6 +159,20 @@ public class SubscriptionIPFService {
         return integrationProfileFormatInttraDao.getAllShippingInstructionIntegrationProfileFormats();
     }
 
+    public List<SubscriptionIPF> getIntegrationProfileFormatsForWebBL(IdentifierType identifierType, String identifierValue, List<String> contextCodeList) {
+            validateContextCodes(contextCodeList, true, ModuleType.WebBL);
+            List<Format> acceptedFormats = getOutboundFormatForContextCodes(contextCodeList);
+            switch (identifierType) {
+                case NetworkParticipantId:
+                case InttraCompanyId:
+                    return getSubscriptionIPFsByNetworkParticipant(getNetworkParticipant(identifierType, identifierValue), acceptedFormats);
+                case EdiId:
+                    return getSubscriptionIPFsByEdiId(identifierValue, acceptedFormats);
+                default:
+                    throw new IllegalArgumentException("Invalid identifierType");
+        }
+    }
+
     /**
      * Get SubscriptionIPF for Shipping Instruction Module
      * This method support inbound formats for EDI and outbound flow for company subscriptions

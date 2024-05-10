@@ -3,8 +3,10 @@ package com.inttra.mercury.booking.networkservices.webhook;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.subscription.model.ActionParameter;
 import com.inttra.mercury.subscription.model.ActionParameterType;
@@ -29,12 +31,12 @@ public class WebHookService {
     }
 
     @ExternalCall
-    public Response postToWebHookUrl(Action action, Contract inputContract) {
+    public Response postToWebHookUrl(Action action, Contract inputContract, MetaData metaData) {
         String url = action.getRefId();
         WebTarget webTarget = buildWebTarget(url);
         Invocation.Builder request = buildPostRequest(webTarget, action.getActionParameters());
         Response response = performPostRequest(request, inputContract);
-        handleResponse(response, url);
+        handleResponse(response, url,metaData);
         return response;
     }
 
@@ -63,14 +65,15 @@ public class WebHookService {
         return null;
     }
 
-    private void handleResponse(Response response, String url) {
+    private void handleResponse(Response response, String url,MetaData metaData) {
         if (response == null) {
-            log.error("Post to Webhook failed for url: {}", url);
+            log.error("Post to Webhook failed for url: {} and workflowId {}", url, Booking.getWorkflowId(metaData));
         } else if (response.getStatus() >= 400 && response.getStatus() <= 600) {
-            log.error("Post to Webhook failed with status code: {} for url: {}", response.getStatus(), url);
+            log.error("Post to Webhook failed with status code: {} for url: {} and workflowId{}", response.getStatus()
+                    ,url,Booking.getWorkflowId(metaData));
             response.close();
         } else {
-            log.info("Successfully posted to Webhook url: {}", url);
+            log.info("Successfully posted to Webhook url: {} for workflowId {}", url,Booking.getWorkflowId(metaData));
         }
     }
 }

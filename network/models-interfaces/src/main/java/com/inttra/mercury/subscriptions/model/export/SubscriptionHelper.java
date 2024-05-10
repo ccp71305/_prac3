@@ -35,6 +35,8 @@ public class SubscriptionHelper {
                 return SubscriptionNetworkDetail.buildWithSubscription(subscription).build();
             case InternalSystems:
                 return SubscriptionInternalSystemsDetail.buildWithSubscription(subscription).build();
+            case WebBL:
+                return SubscriptionWebBLDetail.buildWithSubscription(subscription).build();
             default:
                 throw new IllegalArgumentException("Invalid module type " + subscription.getModuleType());
         }

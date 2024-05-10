@@ -2,6 +2,7 @@ package com.inttra.mercury.networkparticipant.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
+import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -24,6 +25,7 @@ import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
+import jakarta.ws.rs.core.StreamingOutput;
 import lombok.extern.java.Log;
 import org.apache.commons.lang3.StringUtils;
 
@@ -46,10 +48,16 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -66,6 +74,10 @@ public class NetworkParticipantResource {
     public static final String INVALID_MIGRATED_STATUS = "Migration Status Not Found";
     private final NetworkParticipantService networkParticipantService;
     private static final int NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE = 1000;
+
+    private static final String APPLICATION_EXCEL = "application/vnd.ms-excel";
+    private static final String COMPANY_DATA_FILE_NAME = "CompanyExport-";
+    private static final String COMPANY_DATA_FILE_EXTENSION = ".xlsx";
 
     @Inject
     public NetworkParticipantResource(NetworkParticipantService networkParticipantService) {
@@ -581,6 +593,74 @@ public class NetworkParticipantResource {
     public void deleteParticipantAttribute(@Context SecurityContext securityContext, @PathParam("participantAttributeId") int participantAttributeId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         networkParticipantService.deleteParticipantAttribute(inttraPrincipal, participantAttributeId);
+    }
+
+
+    /**
+     * To get export file of company based on search param.
+     *
+     * @param name
+     * @param inttraCompanyId
+     * @param city
+     * @param country
+     * @return Response
+     * */
+    @GET
+    @Timed
+    @Path("/export")
+    @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
+    public Response exportCompany(@Context SecurityContext context,
+                                  @QueryParam("name") String name,
+                                  @QueryParam("inttraCompanyId") String inttraCompanyId,
+                                  @QueryParam("city") String city,
+                                  @QueryParam("country") String country,
+                                  @QueryParam("includeInactive") boolean includeInactive) {
+        boolean emptyStringParams = Stream.of(name, inttraCompanyId, city, country)
+                .allMatch(Strings::isNullOrEmpty);
+        if (emptyStringParams) {
+            Map<String, String> data = new HashMap<>();
+            data.put("error", "At least required one param of company name, inttra company id, city, country");
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new Gson().toJson(data))
+                    .build();
+        } else {
+            Integer inttraCompanyIdValue = null;
+            try {
+                if(!Strings.isNullOrEmpty(inttraCompanyId)) {
+                    inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                }
+            } catch (Exception ex) {
+                Map<String, String> data = new HashMap<>();
+                data.put("error", "Invalid parameter inttra company id");
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity(new Gson().toJson(data))
+                        .build();
+            }
+
+            try {
+                NetworkParticipantSearchAttributes searchAttribute = NetworkParticipantSearchAttributes.builder()
+                        .name(name)
+                        .inttraCompanyId(inttraCompanyIdValue)
+                        .city(city)
+                        .country(country)
+                        .includeInactive(includeInactive)
+                        .build();
+                StreamingOutput streamingOutput = networkParticipantService.exportFile((InttraPrincipal) context.getUserPrincipal(), searchAttribute);
+                String fileName = COMPANY_DATA_FILE_NAME +
+                        LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
+                        COMPANY_DATA_FILE_EXTENSION;
+                return Response.ok(streamingOutput)
+                        .header("Content-Type", APPLICATION_EXCEL)
+                        .header("Content-Disposition", "attachment; filename=" + fileName)
+                        .build();
+            } catch (Exception ex) {
+                Map<String, String> data = new HashMap<>();
+                data.put("error", ex.getMessage());
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity(new Gson().toJson(data))
+                        .build();
+            }
+        }
     }
 
 }

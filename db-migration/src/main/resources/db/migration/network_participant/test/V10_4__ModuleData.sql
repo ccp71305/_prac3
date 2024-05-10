@@ -19,3 +19,11 @@ VALUES(119, 'Network', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:0
 INSERT INTO Network.Entitlement
 (networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
 VALUES(119, 'Booking', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');
+
+INSERT INTO Network.Entitlement
+(networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
+VALUES(121, 'Network', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');
+
+INSERT INTO Network.Entitlement
+(networkParticipantId, module, effectiveStartDt, effectiveEndDt, lastModifiedBy, lastModifiedDt)
+VALUES(121, 'OceanSchedule', '2017-10-01 00:00:00', null, 'Admin', '2017-10-01 00:00:00');

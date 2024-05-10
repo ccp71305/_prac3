@@ -1,8 +1,10 @@
 package com.inttra.mercury.networkparticipant.persistence.mapper.aurora;
 
+import com.inttra.mercury.globalcompany.model.GlobalCompany;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.*;
+import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import org.apache.ibatis.annotations.*;
 
 import jakarta.validation.constraints.NotNull;
@@ -60,6 +62,46 @@ public interface NetworkParticipantMapper {
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> search(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
+
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantDetailQuery")
+    @Results(id = "NetworkParticipantDetailResult", value = {
+            @Result(column = "Id", property = "id", id = true),
+            @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+            @Result(column = "name", property = "name"),
+            @Result(column = "headquarter", property = "headquarter"),
+            @Result(column = "status", property = "status"),
+            @Result(column = "createdDate", property = "createdDateUtc"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "companyAddress", property = "companyAddress"),
+            @Result(column = "governmentTaxID", property = "governmentTaxID"),
+            @Result(column = "primaryRole", property = "primaryRole"),
+            @Result(column = "companyContact", property = "companyContact"),
+            @Result(column = "globalCompanyNameId", property = "globalCompanyNameId"),
+            @Result(column = "globalParentCompanyNameId", property = "globalParentCompanyNameId"),
+            @Result(column = "parentCompanyNameId", property = "parentCompanyNameId"),
+            @Result(column = "entitlements", property = "entitlements"),
+            @Result(column = "subEntitlements", property = "subEntitlements")
+    })
+    List<NetworkParticipantDetails> searchDetails(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
+
+
+    @Select({"SELECT id, globalCompanyName, lastModifiedDate, lastModifiedBy" +
+            " FROM Network.GlobalCompany WHERE id = #{id}"})
+    GlobalCompany getGlobalCompany(@Param("id") int id);
+
+    @Select({"SELECT n.Id, n.inttraCompanyId, n.name " +
+            " FROM Network.NetworkParticipant n WHERE id = #{id}"})
+    NetworkParticipant getGlobalParentCompany(@Param("id") int id);
+
+    @Select({"SELECT parentNetworkParticipantId as Id, parentInttraCompanyId as inttraCompanyId, " +
+            " parentCompanyname as name" +
+            " FROM Network.V_NetworkParticipant_Hierarchy " +
+            " WHERE childNetworkParticipantId= #{id} order by companyLevel desc limit 1 "})
+    NetworkParticipant getParentCompany(@Param("id") int id);
+
+
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQueryForTotalCount")
     int searchCount(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
@@ -75,8 +117,8 @@ public interface NetworkParticipantMapper {
             "a.surname as surname, a.emailAddress as emailAddress, a.primaryPhone as primaryPhone, a.mobilePhone as mobilePhone," +
             "a.fax as fax, a.position as position, a.department as department, a.preferredLanguage as preferredLanguage, " +
             "a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy from ParticipantContact a " +
-            "where a.NetworkParticipantId = #{id}")
-    Contact getContact(int id);
+            "where a.NetworkParticipantId = #{networkParticipantId}")
+    Contact getContact(int networkParticipantId);
 
     @Select("select a.Id as id, a.networkParticipantId as networkParticipantId, a.module as module, " +
             "a.migrated as migrated, a.migratedDate as migratedDate, a.lastModifiedDate as lastModifiedDateUtc, a.lastModifiedBy as lastModifiedBy " +
@@ -328,4 +370,10 @@ public interface NetworkParticipantMapper {
             @Result(property = "mftId", column = "mftId"),
     })
     SubscriptionIPF getSubscriptionIPF(@Param("ipfId")String ipfId);
+
+    @Update("UPDATE ParticipantContact SET  NetworkParticipantId = #{contact.networkParticipantId}, firstName = #{contact.firstName}, " +
+            "surname = #{contact.surname}, emailAddress = #{contact.emailAddress}, primaryPhone = #{contact.primaryPhone}, " +
+            "fax = #{contact.fax} ,lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{contact.lastModifiedBy} "+
+            "where networkParticipantId = #{contact.networkParticipantId}")
+    int updateCompanyContact(@Param("contact") Contact contact);
 }

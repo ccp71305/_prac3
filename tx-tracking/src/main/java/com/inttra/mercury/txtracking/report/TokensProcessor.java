@@ -2,7 +2,7 @@ package com.inttra.mercury.txtracking.report;
 
 import com.google.inject.Inject;
 
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.List;
 
 public class TokensProcessor {

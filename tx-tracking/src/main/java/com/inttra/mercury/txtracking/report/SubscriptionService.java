@@ -4,13 +4,15 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.condition.ConditionEvaluator;
+import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.txtracking.model.Subscription;
+import com.inttra.mercury.txtracking.model.TargetType;
+import com.inttra.mercury.txtracking.model.ValueType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -58,7 +60,8 @@ public class SubscriptionService {
         Map<String, Object> valuesMap = new HashMap<>();
         List lst = Arrays.asList("reportName");
         if (lst != null && !lst.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, lst);
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.TRANSACTION_PARTY.name(), ValueType.INTTRA_COMPANY_ID.name()), lst);
+
         }
 
         for (Subscription subscription : listSubscriptions) {

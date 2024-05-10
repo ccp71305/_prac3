@@ -10,8 +10,8 @@ public interface PortPairMapper {
 
 
     @Update("UPDATE OceanSchedules.CarrierPortPair " +
-            "SET processStatus = #{processStatus}, errorMessage = #{errorMessage},processDate=#{currentDate}" +
+            "SET processStatus = #{processStatus}, errorMessage = #{errorMessage},processDate=#{currentDate},responseStatus=#{responseStatus} " +
             " WHERE id = #{id}")
-    int updatePortPair(@Param("id") Integer id, @Param("processStatus") String processStatus, @Param("errorMessage") String errorMessage,@Param("currentDate") Date currentDate);
+    int updatePortPair(@Param("id") Integer id, @Param("processStatus") String processStatus, @Param("errorMessage") String errorMessage,@Param("currentDate") Date currentDate,@Param("responseStatus") String responseStatus );
 
 }

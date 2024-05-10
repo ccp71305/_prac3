@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
@@ -14,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
+import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
@@ -30,6 +32,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -39,6 +42,8 @@ import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserA
 public class CompanyService {
 
     private static final String COMPANY_NAME_EXISTS_MSG = "Company name already exists.";
+    private static final String EMAIL_VALIDATION_REGX = "^(.+)@(.+)(\\..+)$";
+    private static final String PRIMARY_VALIDATION_REGX_FOR_STR = "^(\\+){0,1}([0-9- ()]){1,35}$";
     private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
@@ -375,4 +380,65 @@ public class CompanyService {
         }
         throw new ForbiddenException(String.format("User from %s is not allowed to perform the action on %s", parentNetworkParticipant.getInttraCompanyId(), relatedNetworkParticipant.getInttraCompanyId()));
     }
+
+    public Contact updateCompanyContact(InttraPrincipal inttraPrincipal, Contact contacttoUpdate, int networkParticipantIdToUpdate) {
+        NetworkParticipant networkParticipantBeforeUpdate = mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
+
+//      validating NP ID for Inactive and also present
+        if(networkParticipantBeforeUpdate == null || networkParticipantBeforeUpdate.getStatus().equals("inactive") ) {
+            throw new IllegalArgumentException("Invalid NetworkParticipant Id ");
+        }
+
+//      checking contact is empty or not
+        if(contacttoUpdate == null){
+            throw new IllegalArgumentException("Contact attribute cannot be null");
+        }
+
+        contacttoUpdate.setNetworkParticipantId(networkParticipantIdToUpdate);
+
+//      Email validation
+        if(!Strings.isNullOrEmpty(contacttoUpdate.getEmailAddress()) && !validateEmail(contacttoUpdate,EMAIL_VALIDATION_REGX)){
+            throw new IllegalArgumentException("Email is not valid Email = "+contacttoUpdate.getEmailAddress());
+        }
+
+        if(!validatePhoneForStringValues(contacttoUpdate)){
+            throw new IllegalArgumentException("Character are not allowed in Primary Phone Number");
+        }
+
+//      Checking for the Same contact for update
+        if(networkParticipantBeforeUpdate.hasSameContact(contacttoUpdate)){
+            throw new IllegalArgumentException("Contact is same .Nothing to Update");
+        }
+
+//      company admin and network admin
+        NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        validateCompanyRelationship(loggedInUserNp, networkParticipantBeforeUpdate);
+
+//      getting the contact which is for the update
+        NetworkParticipant updatedNP = updateCompanyContactPrep(inttraPrincipal,
+                networkParticipantIdToUpdate,
+                contacttoUpdate);
+
+//      audittrial
+        auditTrailService.addAuditTrails(networkParticipantBeforeUpdate.getAuditTrailsOnUpdate(inttraPrincipal, updatedNP));
+
+        return updatedNP.getContact();
+    }
+
+    private Boolean validatePhoneForStringValues(Contact contacttoUpdate) {
+        return Pattern.compile(PRIMARY_VALIDATION_REGX_FOR_STR)
+                .matcher(contacttoUpdate.getPrimaryPhone())
+                .matches();
+    }
+
+    private NetworkParticipant updateCompanyContactPrep(InttraPrincipal inttraPrincipal,int networkParticipantIdToUpdate,Contact contactToUpdate){
+        mercuryCompanyService.updateCompanyContact(inttraPrincipal,contactToUpdate,networkParticipantIdToUpdate);
+        return  mercuryCompanyService.getNetworkParticipantById(networkParticipantIdToUpdate);
+    }
+    private boolean validateEmail(Contact contact,String EMAILVALIDATION_REGX){
+        return Pattern.compile(EMAILVALIDATION_REGX)
+                .matcher(contact.getEmailAddress())
+                .matches();
+    }
+
 }

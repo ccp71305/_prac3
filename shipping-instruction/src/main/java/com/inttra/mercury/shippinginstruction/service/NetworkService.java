@@ -7,9 +7,9 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.shippinginstruction.model.networkparticipant.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;

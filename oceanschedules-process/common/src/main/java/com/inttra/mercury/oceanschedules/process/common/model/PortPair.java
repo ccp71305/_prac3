@@ -25,5 +25,7 @@ public class PortPair {
     private LocalDateTime lastModifiedDate;
     private String lastModifiedBy;
     private String requestPayload;
+    private String responseStatus;
+
 
 }

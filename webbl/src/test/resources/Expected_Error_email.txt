@@ -1,0 +1,24 @@
+Error occurred in Web BL file: EGLV_blNum123.pdf
+
+WebBL pdf processing to generate ZIP failed due to below errors:
+    Unable to find carrier by scac code EGLV
+
+------------------------------------------------------
+
+Error Messages: (Log ID : 7b0718c5-467a-4da8-9c79-1d10c38483d0)
+
+Please refer the logid when you submit your case to Support team.
+
+------------------------------------------------------
+
+Please take necessary action to correct and resend the transaction.
+
+In case of any issue, please click https://e2open.secure.force.com/liveagent/ to chat with us to get support or call us at the numbers listed in https://www.inttra.com/contact-us/
+Alternatively, you may write to customersupport@e2open.com, if you have already submitted a ticket to us in past for any of your concern.
+
+Thank you for using INTTRA.
+Kind regards,
+INTTRA Support Center
+
+For further assistance, please go to:
+https://www.inttra.com/contact-us/

@@ -9,7 +9,6 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserExport;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
@@ -24,7 +23,6 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
-import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.utils.misc.Constants;
 import lombok.extern.slf4j.Slf4j;
 
@@ -592,6 +590,7 @@ public class UserResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public List<User> listUsersForACompany(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("includeChild") boolean includeChild,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -604,6 +603,7 @@ public class UserResource {
                                            @QueryParam("offset") Integer offset) {
 
         if ((inttraCompanyId == null || inttraCompanyId.equals(0)) && Strings.isNullOrEmpty(firstName)
+                && (inttraCompanyId == null && includeChild)
                 && Strings.isNullOrEmpty(surName)
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
                 && (globalId == null || globalId.equals(0)) || (offset != null && offset <0)) {
@@ -616,6 +616,14 @@ public class UserResource {
             inttraCompanyId = loggedInUser.getCompanyId();
         }
 
+        // create company id list which having parent company id and all children ids
+        List<Integer> companyIds = new ArrayList<>();
+        if (null != inttraCompanyId) {
+            companyIds.add(inttraCompanyId);
+            companyIds.addAll(includeChild ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+                                            : Collections.emptyList());
+        }
+
         UserSearchRequest userSearchRequest = UserSearchRequest.builder()
                                                 .companyId(inttraCompanyId)
                                                 .globalId(globalId)
@@ -626,6 +634,7 @@ public class UserResource {
                                                 .status(status)
                                                 .ofacStatus(ofacStatus)
                                                 .legacyUser(legacyUser)
+                                                .inttraCompanyIdList(companyIds)
                                                 .offset(offset)
                                                 .build();
         List<User> userList = new ArrayList<User>();
@@ -659,6 +668,7 @@ public class UserResource {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response userExports(@Context SecurityContext securityContext,
                                            @QueryParam("inttraCompanyId") Integer inttraCompanyId,
+                                           @QueryParam("includeChild") boolean includeChild,
                                            @QueryParam("globalId") Integer globalId,
                                            @QueryParam("firstName") String firstName,
                                            @QueryParam("surName") String surName,
@@ -671,6 +681,14 @@ public class UserResource {
                 && Strings.isNullOrEmpty(login) && Strings.isNullOrEmpty(emailAddress)
                 && (globalId == null || globalId.equals(0))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        }
+
+        // create company id list which having parent company id and all children ids
+        List<Integer> companyIds = new ArrayList<>();
+        if (null != inttraCompanyId) {
+            companyIds.add(inttraCompanyId);
+            companyIds.addAll(includeChild ? userService.getChildrenInttraCompanyIds(inttraCompanyId)
+                    : Collections.emptyList());
         }
 
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -692,6 +710,7 @@ public class UserResource {
                         .loginName(padWildcard(login))
                         .emailAddress(padWildcard(emailAddress))
                         .status(status)
+                        .inttraCompanyIdList(companyIds)
                         .build();
 
                 //Fetch Cloud Users.
@@ -749,39 +768,8 @@ public class UserResource {
         if(userCompanyId == null || userCompanyId.equals(0)) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
-        List<Entitlement> entitlementListForCompany = entitlementsService.getEntitlements(String.valueOf(userCompanyId));
-        final List<String> modulesFromEntitlements = new ArrayList<>();
-        if(entitlementListForCompany != null && !entitlementListForCompany.isEmpty()) {
-            modulesFromEntitlements.addAll(entitlementListForCompany.stream().filter(Objects::nonNull)
-                    .map(Entitlement::getModule).filter(module -> !Strings.isNullOrEmpty(module))
-                    .collect(Collectors.toList()));
-        }
-        modulesFromEntitlements.add(EntitlementsService.AUTH_ENTITLEMENT);
-
-        final List<String> userCompanyFunctions = persistenceLayer.getUserCompanyFunctions(userCompanyId);
-
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        boolean displayOnlyRoles = !inttraPrincipal.getRoles().stream().anyMatch(role -> SUPER_ADMIN_ROLE.equalsIgnoreCase(role));
-        List<UserRole> userRoles = persistenceLayer.getAllRoles(displayOnlyRoles);
-        userRoles = userRoles.stream().filter(userRole -> modulesFromEntitlements.contains(userRole.getModule())).collect(Collectors.toList());
-
-        if (!userCompanyId.equals(INTTRA_COMPANY_ID) ) {
-            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
-        }
-
-        if (!userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
-        }
-
-        if(!entitlementsService.isCompanyEBillOfLadingProvider(userCompanyId)) {
-            // remove EBLProvider specific roles
-            userRoles = userRoles.stream().filter(userRole -> !CollectionSupport.collectionHas(EBL_PROVIDER_ROLES, userRole.getRole())).collect(Collectors.toList());
-        }
-
-        List<UserRole> legacyUserRoles = getPTUIRoles(userCompanyId, userCompanyFunctions);
-        userRoles.addAll(legacyUserRoles);
-        return userRoles;
+        return userService.listUserRolesByCompany(inttraPrincipal, userCompanyId);
     }
 
     /* legacyUserId will be present as part of the uers object
@@ -815,21 +803,6 @@ public class UserResource {
                 .lastRequestDate(new Date())
                 .loginName(loggedInUser.getLoginName())
                 .build();
-    }
-
-    private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
-        List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
-        if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
-            legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
-        } else {
-            if (userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
-            } else {
-                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
-            }
-        }
-
-        return legacyRoles;
     }
 
     private String padWildcard(String string) {

@@ -1,9 +1,10 @@
 package com.inttra.mercury.networkparticipant.service;
 
-import com.amazonaws.util.CollectionUtils;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.excel.impl.ExcelWriter;
+import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.service.IntegrationProfileService;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
@@ -22,12 +23,14 @@ import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
+import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.BeanValidator;
+import jakarta.ws.rs.core.StreamingOutput;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.validation.constraints.NotEmpty;
@@ -56,6 +59,9 @@ public class NetworkParticipantService {
     public static final String ENTITLEMENT_ALREADY_EXISTS_ERROR_MSG = "Entitlement Already Exists";
     private final NetworkParticipantDao networkParticipantDao;
     public static final String STATUS_IN_ACTIVE = "Inactive";
+    public static final int MAX_ITERATIONS_FOR_EXPORTS = 40;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 500;
+    public static final String COMPANY_EXPORT_SHEET_NAME = "Company";
 
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
@@ -224,7 +230,7 @@ public class NetworkParticipantService {
         entitlements.addAll(entitlementsDao.getEntitlements(networkParticipantId)); // Entitlements from DB
 
         //Add default Entitlement
-        getDefaultEntitlements().forEach(defaultEntitlement -> {
+        Entitlement.getDefaultEntitlements().forEach(defaultEntitlement -> {
             if(!entitlements.stream().anyMatch(entitlement -> defaultEntitlement.getModule().equals(entitlement.getModule()))) {
                 entitlements.add(defaultEntitlement);
             }
@@ -313,12 +319,6 @@ public class NetworkParticipantService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Give Submodule does not match with the system configuration"));
         subModuleEntitlement.setSubmoduleId(filteredSubModule.getId());
-    }
-
-    private List<Entitlement> getDefaultEntitlements() {
-        return Arrays.asList(Entitlement.builder().module(ModuleType.VAS).build(),
-                Entitlement.builder().module(ModuleType.Rates).build(),
-                Entitlement.builder().module(ModuleType.ContainerEvent).build());
     }
 
     public void migrateModule(ParticipantModule participantModule) {
@@ -538,5 +538,54 @@ public class NetworkParticipantService {
 
     public SubscriptionIPF getSubscriptionIPF(String ipfId) {
         return networkParticipantDao.getSubscriptionIPF(ipfId);
+    }
+
+    public StreamingOutput exportFile(@NotNull InttraPrincipal loggedInUser, NetworkParticipantSearchAttributes searchAttribute) {
+        /*
+         * 1. create excel writer
+         * 2. writing data in worksheet in chunks.
+         * 3. if search result is empty, braking while loop - no more data to write in sheet.
+         * 4. if search result is not empty, creating result sheet and writing using excel writer.
+         * 5. assign next offset = current offset + result size.
+         * 6. call excelWriter.getWorkBookAsStreaming() to write workbook as streaming.
+         * */
+
+        if(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
+            searchAttribute.setInttraLogin(true);
+        }
+        else {
+            searchAttribute.setNetworkParticipantIdsWithAccess(getNetworkParticipantIdsWithAccess(loggedInUser));
+        }
+
+        ExcelWriter excelWriter = new ExcelWriter();
+
+        // we are writing subscription data in worksheet in chunks
+        int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
+        searchAttribute.setOffSet(0);
+        searchAttribute.setBatchSize(BATCH_SIZE_FOR_EXPORTS);
+
+        while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
+            counter++;
+            List<NetworkParticipantDetails> npList = networkParticipantDao.getNetworkParticipantDetails(searchAttribute);
+
+            if (npList.isEmpty() && counter == 1) {
+                throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
+            } else if (npList.isEmpty())  {
+                break;
+            }
+
+            ResultSheet resultSheet = ResultSheet.builder()
+                    .name(COMPANY_EXPORT_SHEET_NAME)
+                    .rowsOffSet(searchAttribute.getOffSet() + 1)  // Row offset set is DB offset + 1 // due to we are entering header in sheet
+                    .results(Collections.unmodifiableList(npList))
+                    .headerClass(NetworkParticipantDetails.class)
+                    .addHeaders((searchAttribute.getOffSet() == 0))
+                    .build();
+            excelWriter.writeToSheet(resultSheet);
+            searchAttribute.setOffSet(searchAttribute.getOffSet() + npList.size());
+
+        }
+
+        return excelWriter.getWorkBookAsStreaming();
     }
 }

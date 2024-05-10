@@ -12,7 +12,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 public class CacheIntegrationProfileFormatService {
-    private static final int CACHE_EXPIRY_IN_MINUTES = 15;
+    private static final int CACHE_EXPIRY_IN_MINUTES = 90;
     private static final int CACHE_MAX_SIZE = 1000;
     private final LoadingCache<String, IntegrationProfileFormat> ipfCache;
 

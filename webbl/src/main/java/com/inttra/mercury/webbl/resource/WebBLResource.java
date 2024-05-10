@@ -1,11 +1,17 @@
 package com.inttra.mercury.webbl.resource;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.webbl.dao.BLDao;
+import com.inttra.mercury.webbl.elasticsearch.ElasticSearchService;
+import com.inttra.mercury.webbl.elasticsearch.model.BLSearchResult;
 import com.inttra.mercury.webbl.inbound.pdf.WebBLPDFInboundProcessorTask;
+import com.inttra.mercury.webbl.model.BLContract;
 import com.inttra.mercury.webbl.model.BLVersion;
+import com.inttra.mercury.webbl.model.Reference;
+import com.inttra.mercury.webbl.model.types.ReferenceType;
+import com.inttra.mercury.webbl.util.Json;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -19,21 +25,13 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
-import org.mockito.Mockito;
 
-import java.io.InputStream;
-import java.nio.charset.Charset;
-import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.Future;
-import java.util.function.Consumer;
-
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import java.util.Optional;
 
 
 @Path("/")
@@ -46,39 +44,55 @@ public class WebBLResource {
 
     WebBLPDFInboundProcessorTask webBLPDFInboundProcessorTask;
 
+    private final ElasticSearchService elasticSearchService;
+
+    private final BLDao dao;
+
     @Inject
-    public WebBLResource(WebBLPDFInboundProcessorTask webBLPDFInboundProcessorTask) {
+    public WebBLResource(WebBLPDFInboundProcessorTask webBLPDFInboundProcessorTask, ElasticSearchService elasticSearchService, BLDao dao) {
         this.webBLPDFInboundProcessorTask = webBLPDFInboundProcessorTask;
+        this.elasticSearchService = elasticSearchService;
+        this.dao = dao;
     }
 
 
     @GET
     @Timed
-    @Path("/{blNumber}")
+    @Path("/{carrierId}/{blNumber}")
     @Operation(summary = "Retrieve webbl by bl number. ")
     @Parameters({@Parameter(name = "Authorization", description = "Provide your access token for authorization", required = true, example = "Bearer <your-token-here>", in = ParameterIn.HEADER)})
-    public BLVersion getBillofLading(@Context SecurityContext sc,
-                                     @PathParam("blNumber") String blNumber) throws Exception {
-        Consumer<Message> successCallback = mock(Consumer.class);
-        Message message = Mockito.mock(Message.class);
-        when(message.getBody()).thenReturn(WebBLResource.loadResource("meta_data.json"));
-        Future<?> f =  webBLPDFInboundProcessorTask.process(List.of(message), successCallback);
-        return BLVersion.builder().build();
-    }
+    public Response getBillofLading(@Context SecurityContext sc,
+                                      @PathParam("blNumber") String blNumber, @PathParam("carrierId") Integer carrierId) {
 
-    public static String loadResource(String fileName) throws Exception {
-        try (InputStream inputStream = WebBLResource.class.getClassLoader().getResourceAsStream(fileName)) {
-            return IOUtils.toString(inputStream, Charset.defaultCharset());
-        } catch (Exception e) {
-            throw e;
+        InttraPrincipal currentUser = (InttraPrincipal) sc.getUserPrincipal();
+        if (currentUser != null && currentUser.getCompanyId() != 1000) {
+            return Response.status(Response.Status.FORBIDDEN).build();
         }
+
+        Optional<BLSearchResult> searchResult = elasticSearchService.findBillOfLadingIdByReference(Reference.builder().referenceValue(blNumber).referenceType(ReferenceType.BillOfLadingNumber).build(), carrierId);
+        if (searchResult.isPresent()) {
+            BLVersion blVersion = getRelavantBLVersion(dao.load(searchResult.get().getId()));
+            if (blVersion != null) {
+                return Response.ok(Json.fromJsonString(blVersion.getMessage(), BLContract.class)).build();
+            }
+        }
+
+        return Response.status(Response.Status.NOT_FOUND).build();
     }
 
-    public static void main(String... args) {
-        System.out.println(UUID.randomUUID());
-        OffsetDateTime expiresOn = OffsetDateTime.now().plusDays(400);
-        System.out.println(expiresOn.toInstant().toEpochMilli());
-        System.out.println(String.format("m_%d_%s_%s", System.currentTimeMillis(), "FinalTransmission",
-                Strings.nullToEmpty("612661")));
+    private BLVersion getRelavantBLVersion(List<BLVersion> blVersions){
+        BLVersion blVersion = null;
+        if(blVersions!= null && !blVersions.isEmpty()) {
+            if (blVersions.size() ==1) {
+                blVersion = blVersions.get(0);
+            } else {
+                Optional<BLVersion> finalBLVersion = blVersions.stream()
+                        .filter(bl -> bl.getSequenceNumber().contains("FinalTransmission"))
+                        .max(Comparator.comparing(BLVersion::getExpiresOn));
+                blVersion = finalBLVersion.orElseGet(() -> blVersions.stream().max(Comparator.comparing(BLVersion::getExpiresOn)).get());
+
+            }
+        }
+        return  blVersion;
     }
 }

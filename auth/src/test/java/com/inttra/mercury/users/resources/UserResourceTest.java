@@ -418,7 +418,13 @@ public class UserResourceTest {
     @Test
     public void listUsers() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,false,null).size());
+        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, false,null,null, null, null, null, null, null,null,false,null).size());
+    }
+
+    @Test
+    public void listCompanyChildCompanyUsers() {
+        // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
+        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, true,null,null, null, null, null, null, null,null,false,null).size());
     }
     
     @Test
@@ -535,35 +541,35 @@ public class UserResourceTest {
     @Test
     public void listLegacyUsersWithOffset() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(2, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,true,5).size());
+        Assert.assertEquals(2, userResource.listUsersForACompany(securityContext, 1000, false, null,null, null, null, null, null, null,null,true,5).size());
     }
 
     @Test
     public void listCloudUsersWithOffset() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(7, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,false,0).size());
+        Assert.assertEquals(7, userResource.listUsersForACompany(securityContext, 1000, false,null,null, null, null, null, null, null,null,false,0).size());
     }
 
     @Test
     public void listUsersWithGlobalId() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(1, userResource.listUsersForACompany(securityContext, 834286, 50828,null, null, null, null, null, null,null,false,null).size());
+        Assert.assertEquals(1, userResource.listUsersForACompany(securityContext, 834286, false,50828,null, null, null, null, null, null,null,false,null).size());
     }
 
     @Test
     public void listUsersWithoutLegacyflag() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, null,null, null, null, null, null, null,null,null,0).size());
+        Assert.assertEquals(14, userResource.listUsersForACompany(securityContext, 1000, false,null,null, null, null, null, null, null,null,null,0).size());
     }
 
     @Test
     public void listUsersWithNonExport() {
         // 6 legacy users, 1 new user setup via DB Migration (Tests folder) + 2 user created in the before class. + 4 users for OBO testing
-        Assert.assertEquals(1, userResource.listUsersForACompany(securityContext, 834286, 50828,null, null, null, null, null, null,null,null,null).size());
+        Assert.assertEquals(1, userResource.listUsersForACompany(securityContext, 834286, false,50828,null, null, null, null, null, null,null,null,null).size());
     }
 
     @Test(expected = WebApplicationException.class)
     public void negativeOffset() {
-        userResource.listUsersForACompany(securityContext, 834286, 50828,null, null, null, null, null, null,null,null,-2);
+        userResource.listUsersForACompany(securityContext, 834286, false,50828,null, null, null, null, null, null,null,null,-2);
     }
 }

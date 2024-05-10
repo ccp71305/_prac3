@@ -43,9 +43,12 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.AccuityValidationService;
 import com.inttra.mercury.users.service.PasswordValidationService;
+import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.misc.JsonHelper;
+import com.inttra.mercury.validator.AccountValidator;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
 import com.inttra.mercury.xlog.service.XlogService;
 import lombok.extern.slf4j.Slf4j;
@@ -53,7 +56,9 @@ import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.ibatis.exceptions.PersistenceException;
 
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
+import javax.ws.rs.ForbiddenException;
 import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.core.Response;
 import java.net.MalformedURLException;
@@ -73,6 +78,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.users.resources.UserResource.CARRIER_ROLES_CATEGORY;
+import static com.inttra.mercury.users.resources.UserResource.COMPANY_CARRIER_FUNCTION;
+import static com.inttra.mercury.users.resources.UserResource.CUSTOMER_ROLES_CATEGORY;
+import static com.inttra.mercury.users.resources.UserResource.EBL_PROVIDER_ROLES;
+import static com.inttra.mercury.users.resources.UserResource.INTTRA_ROLES_CATEGORY;
 import static com.inttra.mercury.utils.misc.Constants.GLV_ENABLED_SCOPE_VALUE;
 
 @Slf4j
@@ -1041,5 +1051,96 @@ public class UserService {
             user.setLegacyRoles(Optional.ofNullable(ptuiUserService.getUserRoles(user.getLegacyUserId())).stream().flatMap(List::stream).map(UserRole::getRole).collect(Collectors.toSet()));
         });
         return userList;
+    }
+
+    public List<Integer> getChildrenInttraCompanyIds(Integer parentInttraCompanyId) {
+        return userDao.getChildrenInttraCompanyIds(parentInttraCompanyId);
+    }
+
+    /**
+     * Validation  on  LoggedIn User for UserManagement
+     * 1. Allow for INTTRA  Admin
+     * 2. Allow fo Company_Admin of same company
+     * 3. Allow for Company Admin of Parent company
+     * @param loggedInUser
+     * @param userToManage
+     */
+    public void validateLoggedInUserForUserMgmt(@NotNull InttraPrincipal loggedInUser, User userToManage) {
+        Map<String, String> rolesCompanyIds = null;
+        if(loggedInUser.getCompanyId().equals(CommonConstants.INTTRA_COMPANY_ID_INTEGER)) {
+            rolesCompanyIds = Map.of(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID.toString());
+        }
+        else {
+            if (loggedInUser.getNetworkParticipantId().equals(userToManage.getNetworkParticipantId())) {
+                rolesCompanyIds = Map.of(COMPANY_USER_ADMIN_ROLE, userToManage.getCompanyId().toString());
+            }
+            else {
+                List<Integer> allChildrenInttraCompanyIds = getChildrenInttraCompanyIds(loggedInUser.getCompanyId());
+                if(allChildrenInttraCompanyIds != null && !allChildrenInttraCompanyIds.isEmpty()) {
+                    rolesCompanyIds = allChildrenInttraCompanyIds.stream()
+                            .collect(Collectors.toMap(inttraCompanyId -> COMPANY_USER_ADMIN_ROLE,
+                                    inttraCompanyId -> inttraCompanyId.toString()));
+                }
+            }
+        }
+
+        if(rolesCompanyIds != null && !rolesCompanyIds.isEmpty()) {
+            AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIds);
+        }
+        else {
+            throw new ForbiddenException("User is not authorized to perform this action");
+        }
+    }
+
+    public List<Integer>  getChildrenInttraCompanyIds(int parentInttraCompanyId) {
+        return userDao.getChildrenInttraCompanyIds(parentInttraCompanyId);
+    }
+
+    public List<UserRole> listUserRolesByCompany(InttraPrincipal inttraPrincipal,  Integer inttraCompanyId) {
+
+        final List<String> modulesFromEntitlements = new ArrayList<>();
+        modulesFromEntitlements.add(EntitlementsService.AUTH_ENTITLEMENT);// Default entitlement
+        boolean displayOnlyRoles = !inttraPrincipal.getRoles().stream().anyMatch(role -> SUPER_ADMIN_ROLE.equalsIgnoreCase(role));
+
+        modulesFromEntitlements.addAll(Optional.ofNullable(entitlementsService.getEntitlements(String.valueOf(inttraCompanyId))).orElse(Collections.emptyList())
+                .stream().filter(Objects::nonNull)
+                .map(Entitlement::getModule).filter(module -> !Strings.isNullOrEmpty(module))
+                .collect(Collectors.toList()));
+
+        List<UserRole> userRoles = userDao.getAllRoles(displayOnlyRoles).stream()
+                .filter(userRole -> modulesFromEntitlements.contains(userRole.getModule()))
+                .collect(Collectors.toList());
+
+        if (!INTTRA_COMPANY_ID.equals(inttraCompanyId)) {
+            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
+        }
+
+        final List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
+        if (!userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
+            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
+        }
+
+        if(!entitlementsService.isCompanyEBillOfLadingProvider(inttraCompanyId)) {
+            // remove EBLProvider specific roles
+            userRoles = userRoles.stream().filter(userRole -> !CollectionSupport.collectionHas(EBL_PROVIDER_ROLES, userRole.getRole())).collect(Collectors.toList());
+        }
+
+        userRoles.addAll(getPTUIRoles(inttraCompanyId, userCompanyFunctions));
+        return userRoles;
+    }
+
+    private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
+        List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
+        if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
+            legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
+        } else {
+            if (userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
+                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
+            } else {
+                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
+            }
+        }
+
+        return legacyRoles;
     }
 }

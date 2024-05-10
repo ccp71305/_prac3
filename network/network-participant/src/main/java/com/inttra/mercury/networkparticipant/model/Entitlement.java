@@ -8,6 +8,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotNull;
+
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -32,4 +34,10 @@ public class Entitlement {
 
     private List<SubModuleEntitlement> subModules;
 
+
+    public static List<Entitlement> getDefaultEntitlements() {
+        return Arrays.asList(Entitlement.builder().module(ModuleType.VAS).build(),
+                Entitlement.builder().module(ModuleType.Rates).build(),
+                Entitlement.builder().module(ModuleType.ContainerEvent).build());
+    }
 }

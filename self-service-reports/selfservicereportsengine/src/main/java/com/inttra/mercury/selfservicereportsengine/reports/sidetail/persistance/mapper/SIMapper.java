@@ -76,8 +76,10 @@ public interface SIMapper {
             @Result(property = "dangerousGoodsNumber", column = "hazmat_undg_number"),
             @Result(property = "refferComments",column = "reefer_comments"),
             @Result(property = "temperature",column = "transport_temp"),
-            @Result(property = "weight", column = "weight")
-
+            @Result(property = "weight", column = "weight"),
+            @Result(property = "siName",column = "si_name"),
+            @Result(property = "channel",column = "channel"),
+            @Result(property = "timeSentOutToCarrier",column = "out_gentran_date_time")
     })
     List<SIDetail> getSiDetails(@Param("originalSiIdList") List<String> idList);
 
@@ -122,7 +124,10 @@ public interface SIMapper {
             @Result(property = "mainPortOfLoad", column = "main_port_of_load"),
             @Result(property = "mainPortOfDischarge", column = "main_port_of_discharge"),
             @Result(property = "placeOfCarrierDeliveryPLOD", column = "place_of_carrier_delivery"),
-            @Result(property = "totalContainerCount",column = "container_count")
+            @Result(property = "totalContainerCount",column = "container_count"),
+            @Result(property = "siName",column = "si_name"),
+            @Result(property = "channel",column = "channel"),
+            @Result(property = "timeSentOutToCarrier",column = "out_gentran_date_time")
     })
 
     List<SISummary> getSiSummary(@Param("originalSiIdList") List<String> idList);

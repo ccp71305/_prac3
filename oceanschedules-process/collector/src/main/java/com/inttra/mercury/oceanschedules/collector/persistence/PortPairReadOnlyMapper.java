@@ -38,4 +38,35 @@ public interface PortPairReadOnlyMapper {
 
     @Select("Select enabledFlag from OceanSchedules.ServiceEnablement where externalServiceName=#{externalServiceName}")
     boolean isEnabled(@Param("externalServiceName") String externalServiceName);
+
+
+
+    @Select("<script>" +
+            "SELECT id, scac, loadPortUnCode, destinationPortUnCode, supportedByCarrier, createdDate, createdBy, lastModifiedDate, lastModifiedBy,requestPayload,responseStatus " +
+            "FROM OceanSchedules.CarrierPortPair " +
+            "where requestPayload is not null and responseStatus in " +
+            "<foreach item='item' index='index' collection='errorCodes'" +
+            " open='(' separator=',' close=')'>" +
+            " #{item}" +
+            "</foreach>" +
+            "and supportedByCarrier =1 and scac in " +
+            "<foreach item='item' index='index' collection='scacs'" +
+            " open='(' separator=',' close=')'>" +
+            " #{item}" +
+            "</foreach>" +
+            "</script>")
+    @Results(value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "scac", property = "scac"),
+            @Result(column = "loadPortUnCode", property = "loadPortUnCode"),
+            @Result(column = "destinationPortUnCode", property = "destinationPortUnCode"),
+            @Result(column = "supportedByCarrier", property = "supportedByCarrier"),
+            @Result(column = "createdDate", property = "createdDate"),
+            @Result(column = "createdBy", property = "createdBy"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy"),
+            @Result(column = "requestPayload", property = "requestPayload"),
+            @Result(column = "responseStatus", property = "responseStatus")
+    })
+    List<PortPair> collectRetryPortPairs(@Param("scacs") List<String> scacs,@Param("errorCodes") List<String> errorCodes);
 }

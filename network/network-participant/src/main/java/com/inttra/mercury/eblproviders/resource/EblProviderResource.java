@@ -61,28 +61,28 @@ public class EblProviderResource {
 
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("CA20")
-                .eblProviders(List.of(EblProviderCode.TRADELENS.getName(), EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
+                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
+                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
                 .build());
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("FC333")
-                .eblProviders(List.of(EblProviderCode.TRADELENS.getName(), EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
+                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
+                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
                 .build());
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("TC01")
-                .eblProviders(List.of(EblProviderCode.TRADELENS.getName(), EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
+                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
+                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
                 .build());
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("TC02")
-                .eblProviders(List.of(EblProviderCode.TRADELENS.getName(), EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
+                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
+                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
                 .build());
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("TC03")
-                .eblProviders(List.of(EblProviderCode.TRADELENS.getName(), EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
-                .eblProviderCodes(List.of(EblProviderCode.TRADELENS.getCode(), EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
+                .eblProviders(List.of(EblProviderCode.WAVE_BL.getName(), EblProviderCode.CARGO_X.getName(), EblProviderCode.BOLERO.getName(), EblProviderCode.ESSDOCS.getName()))
+                .eblProviderCodes(List.of(EblProviderCode.WAVE_BL.getCode(), EblProviderCode.CARGO_X.getCode(), EblProviderCode.BOLERO.getCode(), EblProviderCode.ESSDOCS.getCode()))
                 .build());
 
         return availableEblProviders;

@@ -109,10 +109,12 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule.setCarrierName(carrier.getName());
                         inttraSchedule.setNetworkParticipantId(carrier.getId());
                         inttraSchedule.setCarrierId(carrier.getCarrierId());
-                        InttraLeg firstLiner = inttraLegs.stream().filter(leg -> SharedUtil.LINER.equalsIgnoreCase(leg.getTransportType())).findFirst().orElse(null);
+                        String firstDepartureVesselImoNumber = transportSchedule.getFirstDepartureVessel()!=null?transportSchedule.getFirstDepartureVessel().getVesselImoNumber():null;
+                        String firstDepartureVesselVesselName = transportSchedule.getFirstDepartureVessel()!=null?transportSchedule.getFirstDepartureVessel().getVesselName():null;
+                        InttraLeg firstLiner = inttraLegs.stream().filter(leg -> firstDepartureVesselVesselName!=null?firstDepartureVesselVesselName.equalsIgnoreCase(leg.getTransportName()):Boolean.FALSE).findFirst().orElse(null);
+                        inttraSchedule.setImoNumber(firstDepartureVesselImoNumber);
+                        inttraSchedule.setVesselName(firstDepartureVesselVesselName);
                         if (firstLiner != null) {
-                            inttraSchedule.setImoNumber(firstLiner.getTransportID());
-                            inttraSchedule.setVesselName(firstLiner.getTransportName());
                             inttraSchedule.setServiceName(firstLiner.getServiceName());
                             inttraSchedule.setVoyageNumber(firstLiner.getConveyanceNumber());
                         }
@@ -124,6 +126,10 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule.setOriginTerminal(firstLeg.getDepartureTerminal());
                         inttraSchedule.setOriginLocationId(firstLeg.getDepartureLocationId());
                         inttraSchedule.setOriginPortType(firstLeg.getDeparturePortType());
+                        inttraSchedule.setOriginDepartureDate(firstLeg.getDepartureDepartureDate());
+                        inttraSchedule.setOriginDepartureDateActual(firstLeg.getDepartureDepartureDateActual());
+                        inttraSchedule.setOriginArrivalDate(firstLeg.getDepartureArrivalDate());
+                        inttraSchedule.setOriginArrivalDateActual(firstLeg.getDepartureArrivalDateActual());
 
                         InttraLeg lastLeg = inttraLegs.get(inttraLegs.size()-1);
                         inttraSchedule.setDestinationUnloc(lastLeg.getArrivalUnloc());
@@ -132,13 +138,11 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule.setDestinationCountry(lastLeg.getArrivalCountry());
                         inttraSchedule.setDestinationTerminal(lastLeg.getArrivalTerminal());
                         inttraSchedule.setDestinationLocationId(lastLeg.getArrivalLocationId());
-                        inttraSchedule.setDestinationPortType(firstLeg.getArrivalPortType());
-
-                        inttraSchedule.setOriginDepartureDate(parseDate(transportSchedule.getDepartureDateTime()));
-                        inttraSchedule.setOriginDepartureDateActual(false);
-
-                        inttraSchedule.setDestinationArrivalDate(parseDate(transportSchedule.getArrivalDateTime()));
-                        inttraSchedule.setDestinationArrivalDateActual(false);
+                        inttraSchedule.setDestinationPortType(lastLeg.getArrivalPortType());
+                        inttraSchedule.setDestinationArrivalDate(lastLeg.getArrivalArrivalDate());
+                        inttraSchedule.setDestinationArrivalDateActual(lastLeg.getArrivalArrivalDateActual());
+                        inttraSchedule.setDestinationDepartureDate(lastLeg.getArrivalDepartureDate());
+                        inttraSchedule.setDestinationDepartureDateActual(lastLeg.getArrivalDepartureDateActual());
 
                         inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
                         if (inttraLegs.size() <= 1) {
@@ -203,6 +207,12 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                     int sequence = counter.incrementAndGet();
                     InttraLeg inttraLeg = createInttraLeg(maerskLeg);
                     inttraLeg.setSequence(sequence);
+                    if (sequence==1){
+                        inttraLeg.setDeparturePortType(SharedUtil.LINER.equalsIgnoreCase(inttraLeg.getTransportType())?PortType.PORT_OF_LOAD:PortType.PLACE_OF_RECEIPT);
+                    }
+                    if (sequence==transportLegs.size()){
+                        inttraLeg.setArrivalPortType(SharedUtil.LINER.equalsIgnoreCase(inttraLeg.getTransportType())?PortType.PORT_OF_DISCHARGE:PortType.PLACE_OF_DELIVERY);
+                    }
                     inttraLeg.setTransshipmentIndicator(sequence > 1);
                     return inttraLeg;
                 })
@@ -246,10 +256,11 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
         inttraLeg.setArrivalTerminal(transportLeg.getFacilities().getEndLocation().getLocationName());
 
         inttraLeg.setDepartureDepartureDate(parseDate(transportLeg.getDepartureDateTime()));
-        inttraLeg.setDepartureArrivalDateActual(false);
+        LocalDateTime currentDate = LocalDateTime. now();
+        inttraLeg.setDepartureDepartureDateActual(currentDate.isAfter(parseDate(transportLeg.getDepartureDateTime())) ? true:false);
 
         inttraLeg.setArrivalArrivalDate(parseDate(transportLeg.getArrivalDateTime()));
-        inttraLeg.setArrivalArrivalDateActual(false);
+        inttraLeg.setArrivalArrivalDateActual(currentDate.isAfter(parseDate(transportLeg.getArrivalDateTime())) ? true:false);
 
         inttraLeg.setTransitDuration(SharedUtil.durationInDays(inttraLeg.getDepartureDepartureDate(), inttraLeg.getArrivalArrivalDate()));
         return inttraLeg;

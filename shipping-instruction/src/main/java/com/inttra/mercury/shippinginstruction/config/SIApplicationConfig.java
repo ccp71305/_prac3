@@ -10,8 +10,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Data
@@ -43,12 +43,12 @@ public class SIApplicationConfig extends ApplicationConfiguration {
     private CloudFormationConfig cloudFormationConfig;
 
     @JsonProperty("database")
-    public DataSourceFactory getDataSourceFactory() {
+    public DataSourceFactory getDatabase() {
         return database;
     }
 
     @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
+    public void setDatabase(DataSourceFactory factory) {
         this.database = factory;
     }
 

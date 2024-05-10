@@ -202,6 +202,9 @@ public class SubscriptionIPFResource {
             case VAS:
                 return subscriptionIPFService.getIntegrationProfileFormatsForVAS(identifierType, identifierValue, contextCodeList);
 
+            case WebBL:
+                return subscriptionIPFService.getIntegrationProfileFormatsForWebBL(identifierType, identifierValue, contextCodeList);
+
             default:
                 return Collections.emptyList();
         }

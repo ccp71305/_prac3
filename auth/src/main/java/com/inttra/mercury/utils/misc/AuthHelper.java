@@ -8,12 +8,17 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 
 import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
+import static com.inttra.mercury.utils.misc.Constants.INTTRA_DOMAIN;
+import static com.inttra.mercury.utils.misc.Constants.INTTRA_E2OPEN_DOMAIN;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_EXPIRY_IN_SECONDS;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_HEADER_KEY_SET_COOKIE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_KEY_DOMAIN;
@@ -33,6 +38,8 @@ import static com.inttra.mercury.utils.sso.Constants.COOKIE_PATH;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_VALUE_SAME_SITE_NONE;
 
 public class AuthHelper {
+
+    private static List<String> STATIC_DOMAINS = Arrays.asList("https://www.inttra.com");
 
     public static void addTokenCookie(HttpServletResponse response, String value, String domain) {
         response.addHeader(COOKIE_HEADER_KEY_SET_COOKIE, buildTokenCookieString(COOKIE_NAME_TOKEN, value, domain));
@@ -101,6 +108,16 @@ public class AuthHelper {
         }
     }
 
+    public static String getDomainForLinksWithPlaceHolders(String urlStr) {
+        try {
+            String rootDomain = InternetDomainName.from(new URL(urlStr).getHost()).topPrivateDomain().toString().toLowerCase();
+            rootDomain = rootDomain.startsWith("inttra") ? rootDomain : "inttra." + rootDomain;
+            return "." + rootDomain  ;
+        } catch (MalformedURLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static String validateAndGetRedirectUrl(String redirectUrlEncoded, @NotNull @NotEmpty List<String> allowedDomains) {
         String redirectUrl = "";
         if(!Strings.isNullOrEmpty(redirectUrlEncoded)) {
@@ -122,5 +139,33 @@ public class AuthHelper {
                 new IllegalArgumentException("Invalid domain. Only domains allowed are " + String.join(", ", ACCEPTED_DOMAINS)));
         return ACCEPTED_DOMAINS.stream().filter(domain -> !domain.equalsIgnoreCase(currentDomain))
                 .findFirst().orElseThrow(() -> new IllegalStateException("No alternate domain found."));
+    }
+
+    public static String prepUrlForDomainSwitch(String url, boolean domainSwitch) {
+        if(!Strings.isNullOrEmpty(url)) {
+
+            // ignore for static marketing urls.
+            if(STATIC_DOMAINS.stream().anyMatch(sDomain -> url.toLowerCase().startsWith(sDomain.toLowerCase()))) {
+                return url;
+            }
+
+            String primaryDomain = getDomainForLinksWithPlaceHolders(url);
+            if(!ACCEPTED_DOMAINS.stream().anyMatch(domain -> domain.equalsIgnoreCase(primaryDomain)))  {
+                // return the original value is the domain does not belong to inttra.com  or inttra.e2open.com
+                return url;
+            }
+            String secondaryDomain = INTTRA_DOMAIN.equalsIgnoreCase(primaryDomain) ? INTTRA_E2OPEN_DOMAIN : INTTRA_DOMAIN;
+            /**
+             * if primary domain is .inttra.com and switchdomain flag = true, replace inttra.com with inttra.e2open.com
+             * if primary domain is .inttra.e2open.com and switch-flag == false, replace inttra.e2open.com with inttra.com
+             * else
+             * return original
+             */
+            if((INTTRA_DOMAIN.equalsIgnoreCase(primaryDomain) && domainSwitch) ||  (INTTRA_E2OPEN_DOMAIN.equalsIgnoreCase(primaryDomain) &&  !domainSwitch)) {
+                return url.replace(primaryDomain, secondaryDomain);
+            }
+            return url;
+        }
+        return url;
     }
 }

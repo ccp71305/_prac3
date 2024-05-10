@@ -1,7 +1,10 @@
 package com.inttra.mercury.security;
 
+import com.inttra.mercury.util.ResourceHelper;
 import org.junit.Assert;
 import org.junit.Test;
+
+import java.io.IOException;
 
 public class XSSUtilsTest {
 
@@ -39,5 +42,29 @@ public class XSSUtilsTest {
                 "}";
 
         Assert.assertTrue(XSSUtils.matchedXSSPattern(request));
+    }
+
+    @Test
+    public void validateForHTMLWithNewLineCharacter() {
+        Assert.assertTrue(XSSUtils.hasHTMLTags("<p>5 is \n &lt; \t6.</p>"));
+        Assert.assertFalse(XSSUtils.hasHTMLTags("\n This is my \r name  \t"));
+    }
+
+    @Test
+    public void testForXSSAllowedValuesForHTMLValidation() throws IOException {
+        String specialCharacters = ResourceHelper.getResourceAsString("xss/allowedtext.txt");
+        specialCharacters.lines().forEach(sc -> {
+            System.out.println("allowed text : " + sc);
+            Assert.assertFalse(XSSUtils.hasHTMLTags(sc));
+        });
+    }
+
+    @Test
+    public void testForXSSBlockedValuesForHTMLValidation() throws IOException {
+        String specialCharacters = ResourceHelper.getResourceAsString("xss/blockedtext.txt");
+        specialCharacters.lines().forEach(sc -> {
+            System.out.println("blocked text: " + sc);
+            Assert.assertTrue(XSSUtils.hasHTMLTags(sc));
+        });
     }
 }

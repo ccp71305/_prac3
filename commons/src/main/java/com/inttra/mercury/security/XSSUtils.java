@@ -1,14 +1,19 @@
 package com.inttra.mercury.security;
 
 import com.google.common.base.Strings;
+import lombok.extern.slf4j.Slf4j;
+import org.jsoup.safety.Cleaner;
+import org.jsoup.safety.Safelist;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Pattern;
 
+@Slf4j
 public class XSSUtils {
 
     private static final List<Pattern> XSS_REGEX_PATTERNS = buildXSSRegexPatterns();
+    private static Cleaner HTML_CLEANER = new Cleaner(Safelist.relaxed());
 
     private static List<Pattern> buildXSSRegexPatterns() {
         return Arrays.asList(
@@ -42,5 +47,19 @@ public class XSSUtils {
     public static boolean matchedXSSPattern(String request) {
         return !Strings.isNullOrEmpty(request) &&
                 XSS_REGEX_PATTERNS.stream().anyMatch(pattern -> pattern.matcher(request).find());
+    }
+
+    /**
+     * Check if the provide text has Html  tag.
+     * Safelist.none() will remove all the html tags except literal values hence the comparison will yield
+     * @param value
+     * @return
+     */
+    public static boolean hasHTMLTags(String value) {
+        if(Strings.isNullOrEmpty(value)){
+            return false;
+        }
+        String tempValue =  value.replaceAll("[\\n\\t\\r ]", "").replace("&", ""); // remove new line,  tab and  space characters.
+        return  tempValue.contains("<") && HTML_CLEANER.isValidBodyHtml(tempValue);
     }
 }

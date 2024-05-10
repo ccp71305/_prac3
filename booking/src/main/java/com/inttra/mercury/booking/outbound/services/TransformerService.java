@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.WatermillConfig;
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.SOContract;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
@@ -29,7 +30,7 @@ public class TransformerService {
     private S3WorkspaceService s3Service;
     private IntegrationProfileFormatService integrationProfileFormatService;
 
-    private WatermillConfig watermillConfig; //required for aperak
+    private WatermillConfig watermillConfig;
 
     @Inject
     public TransformerService(AppianWayConfig appianWayConfig, SQSClient sqsClient, S3WorkspaceService s3WorkspaceService,
@@ -59,7 +60,8 @@ public class TransformerService {
         metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, "IntegrationProfileFormat");
         // Send to S3
         sendToS3(s3BucketName, workspaceFileName, payload, isSOBooking);
-        log.info("transformer Uploaded to bucket: " + s3BucketName + " , fileKey: " + workspaceFileName);
+        log.info("transformer Uploaded to bucket: " + s3BucketName + " , fileKey: "
+                + workspaceFileName + "for workflowId "+ Booking.getWorkflowId(metaData));
 
         // Send to Sqs - should never really be greater than 1.
         for (Action action : tranformerActions) {
@@ -80,7 +82,7 @@ public class TransformerService {
                     metaData.getProjections().remove(MetaData.Projection.DISTRIBUTOR_REST);
                     metaData.getProjections().remove(MetaData.Projection.SUBSCRIPTION_ID);
                 }
-                if(action.getActionType()==ActionType.APERAK_WATERMILL){
+                if(isWatermillAperak(action)){
                     sqsUrl = watermillConfig.getAperakWatermillSQS();
                 }
                 sendToSqs(metaData, sqsUrl, action);
@@ -88,6 +90,11 @@ public class TransformerService {
             }
         }
         return tokenAccumulator;
+    }
+
+    public boolean isWatermillAperak(Action action) {
+
+        return (action.getActionType()==ActionType.APERAK_WATERMILL);
     }
 
     public void sendToSqs(MetaData metaData,
@@ -121,5 +128,4 @@ public class TransformerService {
             throw ex;
         }
     }
-
 }

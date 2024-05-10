@@ -75,5 +75,6 @@ public class SharedConstants {
     public static final String SWIRE_DEF_KEY = "swire";
     public static final String ZIM_DEF_KEY = "zim";
     public static final String SEALEAD_DEF_KEY = "sealead";
-
+    public static final String LOCKED = "locked";
+    public static final String UNLOCKED = "unlocked";
 }

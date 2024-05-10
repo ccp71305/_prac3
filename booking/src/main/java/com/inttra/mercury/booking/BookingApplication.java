@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.common.listener.support.ListenerManager;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingAppLifecycleListener;
 import com.inttra.mercury.booking.config.BookingApplicationInjector;
+import com.inttra.mercury.booking.config.BookingApplicationModule;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.InboundServiceModule;
 import com.inttra.mercury.booking.config.LocalCacheModule;
@@ -167,6 +168,7 @@ public class BookingApplication {
 				.command(new S3Archive())
 				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
 				.configurationClass(BookingConfig.class)
+				.moduleGenerator((c, e) -> new BookingApplicationModule(e))
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))

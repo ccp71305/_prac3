@@ -43,6 +43,9 @@ public class LocationAliasMercuryService {
     public Optional<LocationAlias> getAliasById(int aliasId) {
         return aliasRepository.findByAliasId(aliasId);
     }
+    public LocationAlias getAliasByIdForAudit(int aliasId) {
+        return aliasRepository.findByAliasIdForAudit(aliasId);
+    }
     
     public Optional<LocationAlias> create(LocationAlias alias) {
         List<LocationAlias> existingAlias = aliasRepository.findIfAliasExists(alias.getOwnerType(), alias.getOwnerId(), alias.getRefId(), alias.getAlias());

@@ -3,12 +3,18 @@ package com.inttra.mercury.networkparticipant.model;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.google.common.base.Strings;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Represents Contact Information of a Network Participant
@@ -24,16 +30,24 @@ public class Contact {
 
     int networkParticipantId;
 
+    @NotBlank(message = "First name cannot be Empty")
+    @Size(min = 1,max = 70,message = "First name should not be grater than 70 Character")
     String firstName;
 
+    @NotBlank(message = "Last name cannot be Empty")
+    @Size(min = 1,max = 70,message = "Last name should not be grater than 70 Character")
     String surname;
 
+    @Size(max = 80,message = "Email Cannot be grater than 80 Character")
     String emailAddress;
 
+    @NotBlank(message = "Primary Phone cannot be Blank")
+    @Size(max = 35,message = "PrimaryPhone Cannot be grater than 35 Character")
     String primaryPhone;
 
     String mobilePhone;
 
+    @Size(max = 256,message = "Fax Cannot be grater than 256 Character")
     String fax;
 
     String position;
@@ -46,4 +60,16 @@ public class Contact {
     Date lastModifiedDateUtc;
 
     String lastModifiedBy;
+
+    @Override
+    public String toString(){
+        String fullNameWithPrimaryPhone = Stream.of("Full Name : ",Strings.nullToEmpty(firstName),Strings.nullToEmpty(surname),"Phone : ",Strings.nullToEmpty(primaryPhone)).filter(name-> !Strings.isNullOrEmpty(name)).collect(Collectors.joining(" "));
+        String faxStr = Strings.isNullOrEmpty(getFax()) ? "": "Fax : "+ getFax();
+        String email = Strings.isNullOrEmpty(getEmailAddress()) ? "" : "Email : "+ getEmailAddress();
+
+        return Arrays.asList(fullNameWithPrimaryPhone, email, faxStr)
+                .stream()
+                .filter(x -> !Strings.isNullOrEmpty(x))
+                .collect(Collectors.joining(", "));
+    }
 }

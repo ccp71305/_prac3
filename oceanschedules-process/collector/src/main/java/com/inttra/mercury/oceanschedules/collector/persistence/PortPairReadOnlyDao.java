@@ -36,4 +36,8 @@ public class PortPairReadOnlyDao {
         return portPairReadOnlyMapper.isEnabled(externalServiceName);
     }
 
+    public List<PortPair> collectRetryPortPairs(List<String> scacs,List<String> errorCodes) {
+
+        return portPairReadOnlyMapper.collectRetryPortPairs(scacs,errorCodes);
+    }
 }

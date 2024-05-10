@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
+import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
@@ -133,6 +134,15 @@ public class CompanyResource {
     public Identifier<NetworkParticipantIdentifierType> upsertNetworkIdentifier(@Context SecurityContext context, @NotNull Identifier<NetworkParticipantIdentifierType> identifier, @PathParam("networkparticipantid") Integer networkParticipantId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return companyService.createOrUpdateNetworkIdentifier(inttraPrincipal,networkParticipantId, identifier);
+    }
+
+    @POST
+    @Timed
+    @Path("/contact/{networkParticipantId}")
+    @RolesAllowed({NETWORK_ADMIN_ROLE,COMPANY_USER_ADMIN_ROLE})
+    public Contact updateContact(@Context SecurityContext context, @NotNull @Valid Contact contactToUpdate, @NotNull @PathParam("networkParticipantId") int networkParticipantId){
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            return companyService.updateCompanyContact(inttraPrincipal,contactToUpdate,networkParticipantId);
     }
 
 }

@@ -49,8 +49,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api.inttra.com/auth
-    clientId: 1000-69311
-    clientSecret: ${awsps:/inttra2/pr/mercuryservices/webbl/authclientsecret}
+    clientId: 1000-17605
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/webbl/authclientsecret}
   - name: subscription
     uri: https://api.inttra.com/network/subscription
   - name: blacklist-email
@@ -82,5 +82,5 @@ emailSenderConfig:
   sourceEmail: no-reply@webbl.inttra.com
   internalEmails:
     - appianway@inttra.com
-    -
+
 snsEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event

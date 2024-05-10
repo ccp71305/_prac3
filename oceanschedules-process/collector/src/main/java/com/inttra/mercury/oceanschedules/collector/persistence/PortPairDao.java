@@ -22,10 +22,10 @@ public class PortPairDao {
 
 
 
-    public int updatePortPair(PortPair portPair,String status,String errorMessage) {
+    public int updatePortPair(PortPair portPair,String status,String errorMessage,String responseStatus) {
         LocalDateTime dateTime=LocalDateTime.now(Clock.systemUTC());
         java.sql.Date currentDate=java.sql.Date.valueOf(dateTime.toLocalDate());
-        return portPairMapper.updatePortPair(portPair.getId(),status,errorMessage,currentDate);
+        return portPairMapper.updatePortPair(portPair.getId(),status,errorMessage,currentDate,responseStatus);
     }
 
 }

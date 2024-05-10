@@ -5,6 +5,7 @@ import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.webbl.dao.BLDao;
 import com.inttra.mercury.webbl.elasticsearch.ElasticSearchService;
+import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.outbound.services.OutboundService;
 import com.inttra.mercury.webbl.util.Json;
 import com.inttra.mercury.webbl.util.TestUtil;
@@ -34,6 +35,8 @@ public class WebBLPDFInboundProcessorTaskTest {
 
     OutboundService outboundService;
 
+    CacheNetworkParticipantService networkParticipantService;
+
     BLDao dao;
     ArgumentCaptor<Boolean> booleanCaptor;
     ArgumentCaptor<Map<String,String>> tokensCaptor;
@@ -44,9 +47,10 @@ public class WebBLPDFInboundProcessorTaskTest {
         tokensCaptor = ArgumentCaptor.forClass(Map.class);
         eventLogger = mock(EventLogger.class);
         elasticSearchService = mock(ElasticSearchService.class);
+        networkParticipantService = mock(CacheNetworkParticipantService.class);
         dao = mock(BLDao.class);
         outboundService = mock(OutboundService.class);
-        task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService);
+        task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService, networkParticipantService);
     }
 
     @Test

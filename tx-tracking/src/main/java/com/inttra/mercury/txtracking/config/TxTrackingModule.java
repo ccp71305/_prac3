@@ -20,7 +20,7 @@ import com.inttra.mercury.txtracking.report.TokenResolver;
 import com.inttra.mercury.txtracking.service.ModuleType;
 import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventModuleSearch;
 import com.inttra.mercury.txtracking.service.elasticsearch.ModuleSearch;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 import java.time.Clock;

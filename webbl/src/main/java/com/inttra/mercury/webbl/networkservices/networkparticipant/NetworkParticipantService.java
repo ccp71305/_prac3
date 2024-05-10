@@ -32,4 +32,13 @@ public class NetworkParticipantService {
         return networkParticipants.flatMap(participants -> participants.stream().findFirst());
 
     }
+
+    public Optional<NetworkParticipant> getNetworkParticipanBySCACCode(String scac) {
+        String serviceUri = serviceDefinition.getUri() + "/?scacCode=" + (scac != null ? scac : "");
+        final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
+        Optional<List<NetworkParticipant>> networkParticipants = client.get(serviceUri, params, new GenericType<List<NetworkParticipant>>() {
+        });
+        return networkParticipants.flatMap(participants -> participants.stream().findFirst());
+
+    }
 }

@@ -69,7 +69,7 @@ public abstract class ComparableObject<T> {
         return value.toString();
     }
 
-    public List<Field> compare(T previousObject, T newObject, Class<T> objectClass) throws IllegalAccessException {
+    public List<Field> compare(T previousObject, T newObject, Class<T> objectClass){
         Objects.requireNonNull(objectClass);
 
         if(previousObject == null && newObject == null) {

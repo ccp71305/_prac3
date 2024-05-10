@@ -10,6 +10,7 @@ import com.inttra.mercury.txtracking.model.MetaData;
 import com.inttra.mercury.txtracking.model.ReprocessData;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.support.Json;
+import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -19,7 +20,6 @@ import io.searchbox.core.SearchResult;
 import io.searchbox.core.Update;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.json.JSONObject;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
@@ -29,6 +29,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Slf4j
 public class ReprocessService {
@@ -120,10 +122,10 @@ public class ReprocessService {
     private String getWorkflowId(Message msg) {
         String workflowId = null;
         try {
-            JSONObject obj = new JSONObject(msg.getBody());
-            workflowId = obj.getString("workflowId");
+            JsonNode obj = JsonSupport.fromJson(msg.getBody(), JsonNode.class);
+            workflowId = obj.get("workflowId").asText();
         } catch (Exception ex) {
-            log.debug("Cannot find workflowId -" + ex);
+            log.debug("Cannot find workflowId - " + ex);
         }
         return workflowId;
     }

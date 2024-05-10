@@ -103,20 +103,7 @@ public class ScheduleGeneratorProcessor {
 
     private List<PortPairSchedule> createPortPairList(InttraSchedule inttraSchedule,LocalDateTime interChangeDateTime) {
         try {
-            if (inttraSchedule.getLegs() == null || inttraSchedule.getLegs().isEmpty()) {
                 return List.of(createSinglePortPair(inttraSchedule,interChangeDateTime));
-            } else {
-                List<PortPairSchedule> portPairSchedules = new ArrayList<>();
-                for (int i = 0; i < inttraSchedule.getLegs().size(); i++) {
-                    InttraLeg startLeg = inttraSchedule.getLegs().get(i);
-                    for (int j = i; j < inttraSchedule.getLegs().size(); j++) {
-                        InttraLeg endLeg = inttraSchedule.getLegs().get(j);
-                        PortPairSchedule portPairSchedule = createPortPair(inttraSchedule, startLeg, endLeg, interChangeDateTime);
-                        portPairSchedules.add(portPairSchedule);
-                    }
-                }
-                return portPairSchedules;
-            }
         } catch (Exception e) {
             log.error("Failed to create schedules for Scac: {} Origin Port: {}, Destination Port: {}",
                     inttraSchedule.getScac(),
@@ -187,6 +174,8 @@ public class ScheduleGeneratorProcessor {
         return bool.booleanValue() ? true : false;
     }
 
+    //This function is no longer used as the port pairs are no longer created with Legs.
+    @Deprecated
     private PortPairSchedule createPortPair(InttraSchedule inttraSchedule, InttraLeg startLeg, InttraLeg endLeg, LocalDateTime interChangeDateTime) {
         PortPairSchedule portPairSchedule = new PortPairSchedule();
         portPairSchedule.setInterchangeTimestamp(interChangeDateTime);

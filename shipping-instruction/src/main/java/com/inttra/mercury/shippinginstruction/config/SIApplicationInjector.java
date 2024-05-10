@@ -9,7 +9,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.shippinginstruction.dao.DynamoSupport;
 import io.dropwizard.jdbi3.JdbiFactory;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.jdbi.v3.core.Jdbi;
 
 import java.time.Clock;
@@ -32,7 +32,7 @@ public class SIApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
         JdbiFactory factory = new JdbiFactory();
-        Jdbi jdbi = factory.build(environment, siApplicationConfig.getDataSourceFactory(), "oracle");
+        Jdbi jdbi = factory.build(environment, siApplicationConfig.getDatabase(), "oracle");
         bind(Jdbi.class).toInstance(jdbi);
 
         AmazonDynamoDB client = DynamoSupport.newClient(siApplicationConfig.getDynamoDbConfig());
