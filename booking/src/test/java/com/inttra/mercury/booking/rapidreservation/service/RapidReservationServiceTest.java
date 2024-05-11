@@ -38,6 +38,8 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -469,6 +471,63 @@ public class RapidReservationServiceTest {
         assertThat(rapidReservationNumber).isEqualTo("PR188SU");
         verify(eventLogger, times(1)).logCloseRunEvent(any(), any(), eq(true), any());
 
+    }
+    
+    @Test
+    public void testRapidReservation_bookerLocation_condition_with_invalidGeolocation(){
+        
+        // Condition 
+        Condition condition = Condition.builder().targetType(TargetType.BOOKERS_LOCATION)
+                .operator(Operator.IN).valueType(ValueType.COUNTRY_CODE)
+                .values(new HashSet<>(Collections.singletonList("US"))).build();
+
+        // Booker & Carrier
+        String bookerID = TestSupport.genRandomString("BOOKER_");        
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        // Booker & Carrier TransactionParty         
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId(bookerID).partyRole(PartyRole.Booker.toString()).build();
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
+
+
+        // RapidReservation
+        RapidReservation rr = RapidReservation.builder().inttraCompanyId(carrierId)
+                .name("BOOKER_LOCATION_TEST_RR").suffix("SU")
+                .prefix("BL").conditionList(Collections.singletonList(condition))
+                .range1(Range.builder().startingValue(1L).endingValue(100L).replenishAt(90L).build())
+                .range2(Range.builder().startingValue(101L).endingValue(200L).replenishAt(150L).build())
+                .build();
+
+        // NetworkParticipant
+        NetworkParticipant np = NetworkParticipant.builder().inttraCompanyId(bookerID)
+                .address(Collections.singletonList(Address.builder()
+                        .geoLocationId(null) // Invalid or null geolocation
+                        .build())).build();
+        
+        // Geography
+        Geography geography = Geography.builder().countryId(10).countryCode("US").build();
+        
+        // Country
+        Country country = Country.builder().identifiers(Collections.singletonList(CountryIdentifier.builder()
+                .type(CountryIdentifierType.ISOAlpha2).value("US").build())).build();
+        
+        
+        // EnrichedAttributes
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .transactionPartyList(Arrays.asList(booker, carrier))                
+                .transactionLocationInfoList(Collections.singletonList(LocationAdditionalInfo.builder()
+                        .geography(geography)
+                        .country(country).build()))
+                .build();
+                
+        
+        // stubbing 
+        when(rapidReservationDao.findByInttraCompanyId(carrierId)).thenReturn(Collections.singletonList(rr));
+        when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.of(np));
+
+        Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
+        assertThat(rrSeries.isPresent()).isTrue();
+        
     }
     
     

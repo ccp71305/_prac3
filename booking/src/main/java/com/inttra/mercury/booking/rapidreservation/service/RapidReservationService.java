@@ -141,7 +141,7 @@ public class RapidReservationService {
         // Master list.
         List<RapidReservation> rapidReservationList = getRapidReservations(carrierId);
 
-        if(rapidReservationList == null || rapidReservationList.isEmpty()) {
+        if(rapidReservationList.isEmpty()) {
             return Optional.empty();
         }
         else {
