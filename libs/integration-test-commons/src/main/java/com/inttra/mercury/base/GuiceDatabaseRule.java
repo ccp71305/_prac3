@@ -1,6 +1,5 @@
 package com.inttra.mercury.base;
 
-import com.codahale.metrics.MetricRegistry;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Module;
@@ -12,15 +11,12 @@ import com.inttra.mercury.dynamo.DynamoDBModule;
 import com.inttra.mercury.dynamo.DynamoDbConfig;
 import com.inttra.mercury.dynamo.ServerSupport;
 import com.inttra.mercury.testing.TestConfiguration;
-import io.dropwizard.db.DataSourceFactory;
-import io.dropwizard.util.Resources;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.rules.ExternalResource;
 import org.mybatis.guice.MyBatisModule;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import javax.sql.DataSource;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -66,16 +62,16 @@ public class GuiceDatabaseRule extends ExternalResource {
     protected void before() throws Throwable {
         startMySql();
 
-        final DataSourceFactory dataSourceFactory = testConfiguration.getDataSourceFactory();
+        final MyPooledDataSourceFactory dataSourceFactory = testConfiguration.getDataSourceFactory();
 
         String url = dataSourceFactory.getUrl();
-        String user = dataSourceFactory.getUser();
+        String user = dataSourceFactory.getUserName();
         String password = dataSourceFactory.getPassword();
         ConnectionSettings connectionSettings = new ConnectionSettings(url, user, password, false);
 
         migrationRunner.migrate(connectionSettings, new MigrationOptions("test", null, new LinkedHashSet<>(services)));
 
-        final DataSource dataSource = dataSourceFactory.build(new MetricRegistry(), "test");
+        final DataSource dataSource = dataSourceFactory.getDataSource();
         Collection<Module> allModules = new ArrayList<Module>();
         allModules.addAll(modules);
         allModules.add(new MyBatisModule() {
@@ -133,15 +129,5 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     public <T> T getInstance(Class<T> type) {
         return injector.getInstance(type);
-    }
-
-    private String resourceFilePath(String resourceClassPathLocation) {
-        try {
-            return (new File(Resources.getResource(resourceClassPathLocation).toURI())).getAbsolutePath();
-        } catch (RuntimeException var2) {
-            throw var2;
-        } catch (Exception var3) {
-            throw new RuntimeException(var3);
-        }
     }
 }

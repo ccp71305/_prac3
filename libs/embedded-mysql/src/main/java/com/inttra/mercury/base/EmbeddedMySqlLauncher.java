@@ -4,7 +4,6 @@ import com.wix.mysql.EmbeddedMysql;
 import com.wix.mysql.config.Charset;
 import com.wix.mysql.config.MysqldConfig;
 import com.wix.mysql.distribution.Version;
-import io.dropwizard.db.DataSourceFactory;
 
 import java.io.Closeable;
 import java.io.IOException;
@@ -38,13 +37,12 @@ public class EmbeddedMySqlLauncher implements Closeable {
                     .start();
     }
 
-    public DataSourceFactory getDataSourceFactory() {
-        DataSourceFactory factory = new DataSourceFactory();
-        factory.setDriverClass("com.mysql.jdbc.Driver");
-        factory.setUrl(jdbcUrl);
-        factory.setUser(login);
-        factory.setPassword(password);
-        return factory;
+    public MyPooledDataSourceFactory getDataSourceFactory() {
+        return MyPooledDataSourceFactory.builder()
+                .url(jdbcUrl)
+                .userName(login)
+                .password(password)
+                .build();
     }
 
     public void close() {

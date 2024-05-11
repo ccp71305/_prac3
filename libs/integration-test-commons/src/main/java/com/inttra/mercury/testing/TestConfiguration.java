@@ -1,27 +1,22 @@
 package com.inttra.mercury.testing;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.dropwizard.db.DataSourceFactory;
+import com.inttra.mercury.base.MyPooledDataSourceFactory;
 import lombok.Data;
-
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 
 @Data
 public class TestConfiguration {
     private boolean embedded;
 
-    @Valid
-    @NotNull
-    private DataSourceFactory database = new DataSourceFactory();
+    private MyPooledDataSourceFactory database;
 
     @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
+    public void setDataSourceFactory(MyPooledDataSourceFactory factory) {
         this.database = factory;
     }
 
     @JsonProperty("database")
-    public DataSourceFactory getDataSourceFactory() {
+    public MyPooledDataSourceFactory getDataSourceFactory() {
         return database;
     }
 }
