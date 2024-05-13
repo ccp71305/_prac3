@@ -461,7 +461,7 @@
         <profile>
             <id>jdk11-ext-commons</id>
             <properties>
-                <lombok.version>1.18.6</lombok.version>
+                <lombok.version>1.18.32</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
                 <!-- The below property is only used for Transitive common dependencies
                 PLEASE MAKE SURE THESE PROPERTIES ARE NOT USED IN YOUR MODULE DIRECTLY.
