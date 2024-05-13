@@ -22,6 +22,7 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.SubscriptionConditionEvaluator;
 import com.inttra.mercury.booking.rapidreservation.model.Condition;
 import com.inttra.mercury.booking.rapidreservation.model.Operator;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
@@ -65,6 +66,7 @@ public class RapidReservationServiceTest {
   private GeographyService geographyService;
   private NetworkParticipantService networkParticipantService;
   private EventLogger eventLogger;
+  private SubscriptionConditionEvaluator subscriptionConditionEvaluator;
 
   @BeforeMethod
   public void setUp() {
@@ -73,8 +75,9 @@ public class RapidReservationServiceTest {
     geographyService = mock(GeographyService.class);
     networkParticipantService = mock(NetworkParticipantServiceImpl.class);
     eventLogger = mock(EventLogger.class);
+    subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
     
-    rapidReservationService = new RapidReservationService(rapidReservationDao, geographyService, networkParticipantService, eventLogger);
+    rapidReservationService = new RapidReservationService(rapidReservationDao, geographyService, networkParticipantService, eventLogger, subscriptionConditionEvaluator);
     actor = User.builder().networkParticipantId(102).userId(10).companyId(400).build();
 
     Condition conditionA = Condition.builder().targetType(TargetType.PLACE_OF_RECEIPT)
@@ -385,6 +388,7 @@ public class RapidReservationServiceTest {
         when(rapidReservationDao.findByInttraCompanyId_Name(carrierId, rrName)).thenReturn(Optional.of(rrConfig));
         when(geographyService.getGeographyById(Mockito.anyInt())).thenReturn(Optional.of(geography));
         when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.of(bookerNetworkParticipant));
+        when(subscriptionConditionEvaluator.getGeographyFromNetworkParticipant(bookerNetworkParticipant)).thenReturn(geography);
 
         Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
         Assert.assertTrue(rrSeries.isPresent());
@@ -492,25 +496,25 @@ public class RapidReservationServiceTest {
 
         // RapidReservation
         RapidReservation rr = RapidReservation.builder().inttraCompanyId(carrierId)
-                .name("BOOKER_LOCATION_TEST_RR").suffix("SU")
-                .prefix("BL").conditionList(Collections.singletonList(condition))
+                .name("BOOKER_LOCATION_TEST_RR").suffix("SUFFIX")
+                .prefix("BKLOCCNTRYCD").conditionList(Collections.singletonList(condition))
                 .range1(Range.builder().startingValue(1L).endingValue(100L).replenishAt(90L).build())
                 .range2(Range.builder().startingValue(101L).endingValue(200L).replenishAt(150L).build())
                 .build();
+
+        // Geography
+        Geography geography = Geography.builder().countryId(10).countryCode("US").build();
+
+        // Country
+        Country country = Country.builder().identifiers(Collections.singletonList(CountryIdentifier.builder()
+                .type(CountryIdentifierType.ISOAlpha2).value("US").build())).build();
 
         // NetworkParticipant
         NetworkParticipant np = NetworkParticipant.builder().inttraCompanyId(bookerID)
                 .address(Collections.singletonList(Address.builder()
                         .geoLocationId(null) // Invalid or null geolocation
+                        .country("US")
                         .build())).build();
-        
-        // Geography
-        Geography geography = Geography.builder().countryId(10).countryCode("US").build();
-        
-        // Country
-        Country country = Country.builder().identifiers(Collections.singletonList(CountryIdentifier.builder()
-                .type(CountryIdentifierType.ISOAlpha2).value("US").build())).build();
-        
         
         // EnrichedAttributes
         EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
@@ -522,13 +526,17 @@ public class RapidReservationServiceTest {
                 
         
         // stubbing 
+        when(subscriptionConditionEvaluator.getGeographyFromNetworkParticipant(np)).thenReturn(null); // NP has null geoLocationId
+        when(subscriptionConditionEvaluator.getCountryFromNetworkParticipant(np)).thenReturn(country);
+        when(subscriptionConditionEvaluator.getCountryCodeFromCountry(country)).thenReturn("US");
         when(rapidReservationDao.findByInttraCompanyId(carrierId)).thenReturn(Collections.singletonList(rr));
         when(networkParticipantService.getByInttraCompanyId(bookerID)).thenReturn(Optional.of(np));
+        when(rapidReservationDao.findByInttraCompanyId_Name(carrierId, "BOOKER_LOCATION_TEST_RR")).thenReturn(Optional.of(rr));
 
         Optional<RapidReservation> rrSeries = rapidReservationService.getEligibleRapidReservationSeries(enrichedAttributes);
         assertThat(rrSeries.isPresent()).isTrue();
-        
+        String rapidReservationNumber = rapidReservationService.getRapidReservationNumber(rrSeries.get());
+        assertThat(rapidReservationNumber).isNotNull();
+        assertThat(rapidReservationNumber).isEqualTo("BKLOCCNTRYCD1SUFFIX");
     }
-    
-    
 }

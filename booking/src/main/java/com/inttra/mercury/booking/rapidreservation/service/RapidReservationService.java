@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.services.SubscriptionConditionEvaluator;
 import com.inttra.mercury.booking.rapidreservation.model.Range;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.model.RuleType;
@@ -51,6 +52,7 @@ public class RapidReservationService {
     private GeographyService geographyService;
     private NetworkParticipantService networkParticipantService;
     private final EventLogger eventLogger;
+    private final SubscriptionConditionEvaluator subscriptionConditionEvaluator;
     
     private final String RR_TX_TRACKING_COMP_SUFFIX = "-rapidreservation-alert";
 
@@ -62,11 +64,13 @@ public class RapidReservationService {
     public RapidReservationService(RapidReservationDao rapidReservationDao, 
                                    GeographyService geographyService, 
                                    NetworkParticipantService networkParticipantService,
-                                   EventLogger eventLogger) {
+                                   EventLogger eventLogger,
+                                   SubscriptionConditionEvaluator subscriptionConditionEvaluator) {
         this.rapidReservationDao = rapidReservationDao;
         this.geographyService = geographyService;
         this.networkParticipantService = networkParticipantService;
         this.eventLogger = eventLogger;
+        this.subscriptionConditionEvaluator = subscriptionConditionEvaluator;
     }
 
     public RapidReservation createOrUpdateRapidReservation(InttraPrincipal actor, RapidReservation requestConfiguration) {
@@ -150,7 +154,7 @@ public class RapidReservationService {
             List<RapidReservation> rrListWithConditions = rapidReservationList.stream()
                     .filter(Objects::nonNull).filter(rrc -> rrc.hasConditions() && rrc.hasRange()).collect(Collectors.toList());
 
-            if(rrListWithConditions != null && !rrListWithConditions.isEmpty()) {
+            if(!rrListWithConditions.isEmpty()) {
 
                 Map<RuleType, String> conditionValueMap = getConditionValues(enrichedAttributes);
                 for (RapidReservation rapidReservation : rrListWithConditions) {
@@ -181,13 +185,21 @@ public class RapidReservationService {
                     .map(LocationAdditionalInfo::getGeography).findFirst().orElse(null);
         }
         Geography bookersLocation = getPartyLocation(booker);
+        String bookerLocationCountryCode;
+        if (bookersLocation != null) {
+            bookerLocationCountryCode = getCountryCode(bookersLocation);
+        }else {
+            // geolocation is invalid, fetch by country code
+            Country bookersCountry = getCountryForBooker(booker);
+            bookerLocationCountryCode = subscriptionConditionEvaluator.getCountryCodeFromCountry(bookersCountry);
+        }
 
         Map<RuleType, String> conditionValueMap = new HashMap<>();
         conditionValueMap.put(RuleType.PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt)); // PlaceOfReceipt UNLOC
         conditionValueMap.put(RuleType.PLACE_OF_RECEIPT_COUNTRY_CODE , getCountryCode(placeOfReceipt)); // placeofReceopt CountryCode
         conditionValueMap.put(RuleType.BOOKERS_INTTRACOMPANYID, booker != null ? booker.getPartyId() : "");// booker Id
-        conditionValueMap.put(RuleType.BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation)); // Bookers Location
-        conditionValueMap.put(RuleType.BOOKERS_LOCATION_COUNTRY_CODE, getCountryCode(bookersLocation));
+        conditionValueMap.put(RuleType.BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation)); // Bookers Location UNLOC 
+        conditionValueMap.put(RuleType.BOOKERS_LOCATION_COUNTRY_CODE, bookerLocationCountryCode != null ? bookerLocationCountryCode : ""); // Bookers Location by Country Code
         return conditionValueMap;
     }
 
@@ -410,13 +422,18 @@ public class RapidReservationService {
     private Geography getPartyLocation(TransactionParty party) {
         if(party != null && !Strings.isNullOrEmpty(party.getPartyId())) {
             NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(party.getPartyId()).orElse(null);
-            if(networkParticipant != null && networkParticipant.getAddress() != null) {
-                String geoLocationId = networkParticipant.getAddress().stream()
-                    .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
-                if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                    return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
-                }
-            }
+            return subscriptionConditionEvaluator.getGeographyFromNetworkParticipant(networkParticipant);
+        }
+        return null;
+    }
+    
+    private Country getCountryForBooker(TransactionParty party){
+        if(party != null && !Strings.isNullOrEmpty(party.getPartyId())) {
+            NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(party.getPartyId()).orElse(null);
+            Country country = subscriptionConditionEvaluator.getCountryFromNetworkParticipant(networkParticipant);
+            if (country != null)
+                    log.info("Country resolved for the Booker party {} is equal to {}", party.getPartyName(), country.getStandardName());
+            return country;            
         }
         return null;
     }
