@@ -242,13 +242,7 @@ public class SubscriptionConditionEvaluator {
         try {
             if(!Strings.isNullOrEmpty(booking.getBookerId())) {
                 NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-                if(networkParticipant != null && networkParticipant.getAddress() != null) {
-                    String geoLocationId = networkParticipant.getAddress().stream()
-                        .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
-                    if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
-                        return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
-                    }
-                }
+                return getGeographyFromNetworkParticipant(networkParticipant);
             }
             return null;
         }
@@ -258,18 +252,34 @@ public class SubscriptionConditionEvaluator {
             return null;
         }
     }
+    
+    public Geography getGeographyFromNetworkParticipant(NetworkParticipant networkParticipant) {
+        if(networkParticipant != null && networkParticipant.getAddress() != null) {
+            String geoLocationId = networkParticipant.getAddress().stream()
+                    .map(Address::getGeoLocationId).filter(Objects::nonNull).findFirst().orElse(null);
+            if(!Strings.isNullOrEmpty(geoLocationId) && StringUtils.isNumeric(geoLocationId)) {
+                return geographyService.getGeographyById(Integer.valueOf(geoLocationId)).orElse(null);
+            }
+        }
+        return null;
+    }
+    
+    public Country getCountryFromNetworkParticipant(NetworkParticipant networkParticipant) {
+        if (networkParticipant != null && networkParticipant.getAddress() != null) {
+            String countryName = networkParticipant.getAddress().stream()
+                    .map(Address::getCountry).filter(Objects::nonNull).findFirst().orElse(null);
+            if (!Strings.isNullOrEmpty(countryName)) {                
+                return geographyService.getCountryByName(countryName).orElse(null);
+            }
+        }
+        return null;
+    }
 
     private Country getBookersCountry(Booking booking) {
         try {
             if(!Strings.isNullOrEmpty(booking.getBookerId())) {
                 NetworkParticipant networkParticipant = networkParticipantService.getByInttraCompanyId(booking.getBookerId()).orElse(null);
-                if (networkParticipant != null && networkParticipant.getAddress() != null) {
-                    String countryName = networkParticipant.getAddress().stream()
-                            .map(Address::getCountry).filter(Objects::nonNull).findFirst().orElse(null);
-                    if (!Strings.isNullOrEmpty(countryName)) {
-                        return geographyService.getCountryByName(countryName).orElse(null);
-                    }
-                }
+                return getCountryFromNetworkParticipant(networkParticipant);
             }
             return null;
         }
@@ -323,7 +333,7 @@ public class SubscriptionConditionEvaluator {
         return null;
     }
 
-    private String getCountryCodeFromCountry(Country country) {
+    public String getCountryCodeFromCountry(Country country) {
         if (country != null && country.getIdentifiers() != null) {
             return country.getIdentifiers().stream().filter(x -> CountryIdentifierType.ISOAlpha2.equals(x.getType()))
                     .map(CountryIdentifier::getValue).findFirst().orElse("");
