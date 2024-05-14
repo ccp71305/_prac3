@@ -52,4 +52,33 @@ public enum NetworkFunctionCodeType {
     public static boolean isCustomerFunctionCode(NetworkFunctionCodeType functionCodeType) {
         return CollectionSupport.collectionHas(CUSTOMER_FUNCTION_CODE_TYPES, functionCodeType);
     }
+
+    public static String getValue(String item) {
+        switch (item) {
+            case "Carrier_VO":
+                return NetworkFunctionCodeType.Carrier_VO.displayValue;
+            case "Carrier_NVO":
+                return NetworkFunctionCodeType.Carrier_NVO.displayValue;
+            case "NotifyParty":
+                return NetworkFunctionCodeType.NotifyParty.displayValue;
+            case "UltimateConsignee":
+                return NetworkFunctionCodeType.UltimateConsignee.displayValue;
+            case "OriginalShipper":
+                return NetworkFunctionCodeType.OriginalShipper.displayValue;
+            case "CustomsBroker":
+                return NetworkFunctionCodeType.CustomsBroker.displayValue;
+            case "ContractParty":
+                return NetworkFunctionCodeType.ContractParty.displayValue;
+            case "NotifyParty2":
+                return NetworkFunctionCodeType.NotifyParty2.displayValue;
+            case "AlliancePartner":
+                return NetworkFunctionCodeType.AlliancePartner.displayValue;
+            case "PreferredPartner":
+                return NetworkFunctionCodeType.PreferredPartner.displayValue;
+            case "EBillOfLadingProvider":
+                return NetworkFunctionCodeType.EBillOfLadingProvider.displayValue;
+            default:
+                return item;
+        }
+    }
 }

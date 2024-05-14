@@ -144,10 +144,10 @@ public class NetworkParticipantSQLBuilder {
 
                 SELECT("n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered,  n.headquarter, n.globalParentId, n.status, " +
                         "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy, " +
-                        "CONCAT (a.street1, ', ', a.street2, ', ', a.street3, ', ', a.city, ', ', a.postalCode, ', ', a.subdivision, ', ', a.country) as companyAddress, " +
+                        "CONCAT_WS( ', ', a.street1, a.street2, a.street3, a.city, a.postalCode, a.subdivision, a.country) as companyAddress, " +
                         "(SELECT i.value FROM Network.Identifier i WHERE i.networkParticipantId = n.Id AND i.type = 'governmentTaxId') as governmentTaxID, " +
                         "(SELECT GROUP_CONCAT(DISTINCT (nf.functionCode) SEPARATOR ', ') FROM Network.NetworkFunction nf WHERE nf.networkParticipantId = n.Id) as primaryRole, " +
-                        "(SELECT CONCAT('Name: ', pc.firstName, ' ', pc.surname, ', Phone: ', pc.primaryPhone, ', Fax: ', pc.fax, ', Email: ', pc.emailAddress) FROM Network.ParticipantContact pc WHERE pc.NetworkParticipantId = n.Id) as companyContact, " +
+                        "(SELECT CONCAT_WS(', ', CONCAT_WS(' ', 'Name:', pc.firstName, pc.surname), CONCAT_WS(' ', 'Phone:', pc.primaryPhone), CONCAT_WS(' ', 'Fax:', pc.fax), CONCAT_WS(' ', 'Email:', pc.emailAddress)) FROM Network.ParticipantContact pc WHERE pc.NetworkParticipantId = n.Id) as companyContact, " +
                         "(SELECT CONCAT(gc.globalCompanyName, ' (', gc.id ,')') FROM Network.GlobalCompany gc WHERE gc.id = n.globalId) as globalCompanyNameId, " +
                         "(SELECT CONCAT(gpnp.name, ' (', gpnp.inttraCompanyId,')') FROM Network.NetworkParticipant gpnp WHERE gpnp.id = n.globalParentId ) as globalParentCompanyNameId, " +
                         "(SELECT CONCAT(vnph.parentCompanyname, ' (', vnph.parentNetworkParticipantId,')') FROM Network.V_NetworkParticipant_Hierarchy vnph WHERE childNetworkParticipantId = n.id order by vnph.companyLevel desc limit 1 ) as parentCompanyNameId," +
