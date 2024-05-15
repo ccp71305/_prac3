@@ -19,7 +19,9 @@
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jmockit.version>1.49</jmockit.version>
-        <mercury.commons.version>1.R.00.009</mercury.commons.version>
+        <mercury.commons.version>1.R.01.001</mercury.commons.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
+        <maven.compiler.release>17</maven.compiler.release>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <junit4.version>4.12</junit4.version>
     </properties>
@@ -54,16 +56,15 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
+                <version>${maven.compiler.version}</version>
                 <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.0.0</version>
+                <version>3.2.5</version>
                 <configuration>
                     <argLine>
                         -javaagent:"${settings.localRepository}"/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar
