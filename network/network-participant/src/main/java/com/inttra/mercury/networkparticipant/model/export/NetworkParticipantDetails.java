@@ -61,7 +61,7 @@ public class NetworkParticipantDetails {
     private String companyEntitlements;
 
     @Column(index = 12, header = "Logistics Visibility", columnWidth = 30)
-    private String logisticsVisibility;
+    private String logisticsVisibility = "Disabled";
 
     @Column(index = 13, header = "Created Date", columnWidth = 40)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
