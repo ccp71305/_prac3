@@ -10,7 +10,7 @@ import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollecto
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairMapper;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyMapper;
 import com.inttra.mercury.oceanschedules.collector.service.ScheduleCollectorProcessor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
