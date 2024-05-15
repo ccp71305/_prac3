@@ -78,8 +78,7 @@ public class EventGenerator {
     public static final String RR_ALERT_NEXT_NUMBER = "nextNumber";
     public static final String RR_ALERT_INTTRA_COMPANY_ID = "inttraCompanyId";
     public static final String RR_ALERT_GROUP_NAME = "groupName";
-
-
+    public static final String TOKEN_VIA_EXTERNAL_LINK = "isViaExternalLink";
 
     private final Clock clock;
 

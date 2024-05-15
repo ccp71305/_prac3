@@ -213,11 +213,11 @@ public class OutboundServiceImpl implements OutboundService {
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
         BackwardCompatibilityUtil.mergeSegregationGroups(inputContract);
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
-        Map<String, String> tokenAccumalator = calcTokens(booking, detail.getSequenceNumber());
-
+        Map<String, String> tokenAccumulator = calcTokens(booking, detail.getSequenceNumber());
+        tokenAccumulator.put(EventGenerator.TOKEN_VIA_EXTERNAL_LINK,String.valueOf(inputContract.isViaExternalLink()));
         // Publish Warnings (if any) for success case
         if (errors != null && !errors.isEmpty()) {
-            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumalator, enrichedAttributes);
+            publishWarningsToTracking(inputContract, metaData, ValidationError.validationErrorsToResponse(errors), tokenAccumulator, enrichedAttributes);
         }
 
         Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
@@ -261,7 +261,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
 
-        eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumalator);
+        eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumulator);
 
         for (Integer inttraCompanyId : inttraCompanyIdList) {
             log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));

@@ -394,4 +394,7 @@ public class BookingRequestContract implements Contract {
 
     @JsonProperty
     private String source;
+
+    @JsonProperty
+    private boolean viaExternalLink;
 }
