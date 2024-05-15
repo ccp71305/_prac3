@@ -3,7 +3,7 @@ package com.inttra.mercury.visibility.inbound.service;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
@@ -14,8 +14,8 @@ import com.inttra.mercury.visibility.inbound.model.ProcessRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -122,7 +122,7 @@ public class ReprocessService {
     protected void sendToOutboundSqs(ContainerEventOutbound containerEventOutbound,
                                      MetaData metaData) {
         Map<String,String> projections = new HashMap<>(metaData.getProjections());
-        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, JsonSupport.toJsonString(containerEventOutbound));
         MetaData outboundMetaData = new MetaData.Builder(
                 metaData.getWorkflowId(),
                 metaData.getParentWorkflowId(),
@@ -139,10 +139,10 @@ public class ReprocessService {
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 inboundProcessorConfig.getOutboundSqsConfig().getUrl());
-        this.sqsClient.sendMessage(inboundProcessorConfig.getOutboundSqsConfig().getUrl(), Json.toJsonString(outboundMetaData));
+        this.sqsClient.sendMessage(inboundProcessorConfig.getOutboundSqsConfig().getUrl(), JsonSupport.toJsonString(outboundMetaData));
     }
 
     public void sendTPartnerIntegratorSqs(ProcessRequest processRequest) {
-        this.sqsClient.sendMessage(inboundProcessorConfig.getPiSqsConfig().getUrl(), Json.toJsonString(processRequest));
+        this.sqsClient.sendMessage(inboundProcessorConfig.getPiSqsConfig().getUrl(), JsonSupport.toJsonString(processRequest));
     }
 }

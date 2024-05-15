@@ -3,7 +3,7 @@ package com.inttra.mercury.visibility.outbound.processor;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdReadOnlyDao;
@@ -162,7 +162,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
 
     private Integer getIntegrationProfileFormatIdFromSqs(Message sqsMessage) {
         if (sqsMessage != null && StringUtils.isNotBlank(sqsMessage.getBody())) {
-            OutboundThreshold sqsThreshold = Json.fromJsonString(sqsMessage.getBody(), OutboundThreshold.class);
+            OutboundThreshold sqsThreshold = JsonSupport.fromJson(sqsMessage.getBody(), OutboundThreshold.class);
             if (sqsThreshold != null && sqsThreshold.getIntegrationProfileFormatId() != null) {
                 return sqsThreshold.getIntegrationProfileFormatId();
             }

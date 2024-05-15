@@ -4,7 +4,6 @@ package com.inttra.mercury.visibility.matcher.processor;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
-import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
@@ -14,6 +13,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;

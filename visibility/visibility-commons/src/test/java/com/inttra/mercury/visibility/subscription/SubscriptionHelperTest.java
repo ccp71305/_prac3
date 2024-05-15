@@ -1,13 +1,13 @@
 package com.inttra.mercury.visibility.subscription;
 
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.Operator;
-import com.inttra.mercury.subscription.model.TargetType;
-import com.inttra.mercury.subscription.model.ValueType;
+import com.inttra.mercury.condition.Condition;
+import com.inttra.mercury.condition.Operator;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;

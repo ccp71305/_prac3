@@ -1,13 +1,17 @@
 package com.inttra.mercury.visibility.subscription;
 
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.ConditionOperator;
+import com.inttra.mercury.condition.Condition;
+import com.inttra.mercury.condition.ConditionEvaluator;
+import com.inttra.mercury.condition.ConditionOperator;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -21,15 +25,14 @@ public class SubscriptionHelper {
 
     public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent, Set<Subscription> allSubscriptions) {
         Map<String, Object> valuesMap = new HashMap<>();
-
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, PUBLISH_CONTAINER_EVENT);
+        valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name()), PUBLISH_CONTAINER_EVENT);
         String eventCode = null;
         if (containerEvent.getEnrichedProperties() != null) {
             eventCode = containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode();
         }
 
         if (eventCode != null) {
-            valuesMap.put(ConditionEvaluator.CONDITION_EVENT_CODE, eventCode);
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.EVENT_CODE.name(), ValueType.EVENT_CODE.name()), eventCode);
         }
 
        /*

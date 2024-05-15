@@ -2,7 +2,6 @@ package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.subscription.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
@@ -26,6 +25,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.Particip
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 

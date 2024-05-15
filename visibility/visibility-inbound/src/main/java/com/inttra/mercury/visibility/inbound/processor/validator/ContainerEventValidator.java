@@ -26,10 +26,10 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.model.
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpStatus;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.ws.rs.WebApplicationException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
 import java.util.Comparator;
 import java.util.HashSet;

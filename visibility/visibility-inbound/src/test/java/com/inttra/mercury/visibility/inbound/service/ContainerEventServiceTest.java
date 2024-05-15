@@ -11,7 +11,7 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;

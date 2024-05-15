@@ -2,10 +2,9 @@ package com.inttra.mercury.visibility.pending.processor;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.ConditionOperator;
+import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -17,6 +16,7 @@ import com.inttra.mercury.visibility.common.networkservices.format.FormatService
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
@@ -113,7 +113,7 @@ public class PendingSqsProcessorTest {
     }
 
     @Test(expected = ProcessingException.class)
-    public void invalidMessage(@Capturing Logger logger) {
+    public void invalidMessage() {
         Message message = createMessage(null, null);
         pendingSqsProcessor.process(message);
     }
@@ -225,8 +225,10 @@ public class PendingSqsProcessorTest {
             assertTrue( e instanceof  ProcessingException);
             assertTrue(e.getMessage().contains("Elastic search busy"));
             new Verifications() {{
-                logger.info("{} records found for pending filter : {}", any, any); times = 1;
-                logger.warn("Provisioning or Elastic index busy error while processing pending filter {}. Sending back to SQS for retry", any); times = 1;
+                logger.info("{} records found for pending filter : {}", any, any);
+                times = 1;
+                logger.warn("Provisioning or Elastic index busy error while processing pending filter {}. Sending back to SQS for retry", any);
+                times = 1;
             }};
         }
     }
@@ -234,7 +236,7 @@ public class PendingSqsProcessorTest {
     private Message createMessage(LocalDate date, String prefix) {
         PendingFilter pendingFilter = new PendingFilter(date, prefix);
         Message message = new Message();
-        message.setBody(Json.toJsonString(pendingFilter));
+        message.setBody(JsonSupport.toJsonString(pendingFilter));
         message.setReceiptHandle("handle");
         message.setMessageId("sqsMsgId");
         return message;

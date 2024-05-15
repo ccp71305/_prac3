@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.common.networkservices.subscription.model;
 
-import com.inttra.mercury.subscription.model.ActionType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

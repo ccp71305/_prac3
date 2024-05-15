@@ -3,7 +3,7 @@ package com.inttra.mercury.visibility.inbound.service;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
@@ -17,8 +17,8 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -176,7 +176,7 @@ public class ReprocessServiceTest {
         assertTrue(result.get(0).contains(ipfId.toString()));
 
         new Verifications() {{
-            sqsClient.sendMessage(anyString, Json.toJsonString(anyString)); times = 1;
+            sqsClient.sendMessage(anyString, JsonSupport.toJsonString(anyString)); times = 1;
         }};
 
     }}

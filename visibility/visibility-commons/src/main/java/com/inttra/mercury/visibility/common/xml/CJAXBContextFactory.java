@@ -3,8 +3,9 @@
  */
 package com.inttra.mercury.visibility.common.xml;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
+import com.inttra.mercury.common.schema.visibility.export.v1.ExportSEPartInt;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
 import java.util.HashMap;
 
 /**

@@ -2,10 +2,8 @@ package com.inttra.mercury.visibility.common.networkservices.subscription.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Customization;
+import com.inttra.mercury.condition.Condition;
+import com.inttra.mercury.condition.ConditionOperator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

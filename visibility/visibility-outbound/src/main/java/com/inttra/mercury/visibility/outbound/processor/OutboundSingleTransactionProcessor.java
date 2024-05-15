@@ -5,7 +5,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
@@ -19,7 +19,7 @@ import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
-import io.dropwizard.util.Strings;
+import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
@@ -89,7 +89,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
         MetaData metaData = null;
         ContainerEventOutbound containerEventOutbound = null;
         try {
-            metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+            metaData = JsonSupport.fromJson(sqsMessage.getBody(), MetaData.class);
             log.info("Processing SQS ID: {}, WorkflowId: {}", sqsMessage.getMessageId(), metaData.getWorkflowId());
 
             // Get and save Container Event Outbound Transaction
@@ -171,7 +171,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                         metaData.getProjections().get(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT)))) {
             throw new IllegalArgumentException("Invalid Meta Data - missing container event outbound JSON");
         }
-        ContainerEventOutbound containerEventOutbound = Json.fromJsonString(json, ContainerEventOutbound.class);
+        ContainerEventOutbound containerEventOutbound = JsonSupport.fromJson(json, ContainerEventOutbound.class);
         log.debug("Processing Container Event Outbound: {}-{}", containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey() );
 

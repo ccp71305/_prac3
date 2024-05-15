@@ -2,9 +2,10 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Sets;
+import com.inttra.mercury.condition.Condition;
+import com.inttra.mercury.condition.Operator;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -21,7 +22,10 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventPendingDao;
@@ -39,8 +43,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -118,39 +124,41 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void invalidSnsId(@Capturing Logger logger) throws Exception {
+    public void invalidSnsId() {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("\"id", "\"id_"));
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring message body {}", anyString);
+            containerEventDao.getSingleById(anyString);
+            maxTimes = 0;
         }};
     }
 
     @Test
-    public void notSnsInsert(@Capturing Logger logger) throws Exception {
+    public void notSnsInsert() {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring message body {}", anyString);
+            containerEventDao.getSingleById(anyString);
+            maxTimes = 0;
         }};
     }
 
     @Test
-    public void noDDBRecord(@Capturing Logger logger) throws Exception {
+    public void noDDBRecord() {
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = null;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring Container Event Id: {}", anyString);
+            transactionSearchService.findMatchingTransactions(withAny(ContainerEvent.builder().build()));
+            maxTimes = 0;
         }};
     }
 
     @Test
-    public void sendToPending(@Capturing Logger logger,
-                              @Mocked ProcessingConstants processingConstants) throws Exception {
+    public void sendToPending(@Mocked ProcessingConstants processingConstants) throws Exception {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         ContainerEventPending containerEventPending = ContainerEventPending.builder()
@@ -158,7 +166,7 @@ public class MatchingProcessorTest {
                 .inboundContainerEventId("1")
                 .build();
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = false;
@@ -169,7 +177,7 @@ public class MatchingProcessorTest {
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.info("Sending Container Event Id: {} to pending table", anyString);
+            containerEventPendingDao.save(anyString);
         }};
     }
 
@@ -178,7 +186,7 @@ public class MatchingProcessorTest {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
@@ -200,7 +208,11 @@ public class MatchingProcessorTest {
     @Test
     public void outboundWithBatchTransactions() throws Exception {
         ContainerEvent containerEvent = createContainerEvent("ce:1");
+        List<Condition> conditionList = new ArrayList<>();
+        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
+        conditionList.add(condition);
         Subscription subscription = Subscription.builder()
+                .conditions(conditionList)
                 .activeFlag(true)
                 .actions(List.of(
                         Action.builder()
@@ -228,7 +240,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435_ce:1" )
                 .build();
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
@@ -253,9 +265,13 @@ public class MatchingProcessorTest {
     }
 
     @Test
-    public void outboundWithSingleTransaction() throws Exception {
+    public void outboundWithSingleTransaction() {
         ContainerEvent containerEvent = createContainerEvent("1");
+        List<Condition> conditionList = new ArrayList<>();
+        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
+        conditionList.add(condition);
         Subscription subscription = Subscription.builder()
+                .conditions(conditionList)
                 .activeFlag(true)
                 .actions(List.of(
                         Action.builder()
@@ -282,7 +298,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
@@ -309,7 +325,11 @@ public class MatchingProcessorTest {
     @Test(expected = ProcessingException.class)
     public void createOutboundRuntimeException(@Capturing Logger logger) throws Exception {
         ContainerEvent containerEvent = createContainerEvent("1");
+        List<Condition> conditionList = new ArrayList<>();
+        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
+        conditionList.add(condition);
         Subscription subscription = Subscription.builder()
+                .conditions(conditionList)
                 .activeFlag(true)
                 .actions(List.of(
                         Action.builder()
@@ -336,7 +356,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
@@ -348,7 +368,7 @@ public class MatchingProcessorTest {
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
-            formatService.getFormat(anyString);;
+            formatService.getFormat(anyString);
             result = new RuntimeException("mocked error");
         }};
         matchingProcessor.process(message);
@@ -359,9 +379,13 @@ public class MatchingProcessorTest {
     }
 
     @Test(expected = ProcessingException.class)
-    public void createOutboundWeApplicationException(@Capturing Logger logger) throws Exception {
+    public void createOutboundWeApplicationException(@Capturing Logger logger) {
         ContainerEvent containerEvent = createContainerEvent("1");
+        List<Condition> conditionList = new ArrayList<>();
+        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
+        conditionList.add(condition);
         Subscription subscription = Subscription.builder()
+                .conditions(conditionList)
                 .activeFlag(true)
                 .actions(List.of(
                         Action.builder()
@@ -388,7 +412,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
@@ -400,21 +424,25 @@ public class MatchingProcessorTest {
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
-            formatService.getFormat(anyString);;
+            formatService.getFormat(anyString);
             result = new WebApplicationException("mocked error");
         }};
         matchingProcessor.process(message);
         new Verifications() {{
             sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
-            logger.error("{} - Failed Matching Processor", anyString, (WebApplicationException)any);
+            logger.error("{} - Failed Matching Processor", anyString, any);
         }};
     }
 
 
     @Test(expected = ProcessingException.class)
-    public void createOutboundUnknownException(@Capturing Logger logger) throws Exception {
+    public void createOutboundUnknownException(@Capturing Logger logger) {
         ContainerEvent containerEvent = createContainerEvent("1");
+        List<Condition> conditionList = new ArrayList<>();
+        Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
+        conditionList.add(condition);
         Subscription subscription = Subscription.builder()
+                .conditions(conditionList)
                 .activeFlag(true)
                 .actions(List.of(
                         Action.builder()
@@ -441,7 +469,7 @@ public class MatchingProcessorTest {
                 .sequenceNumber("1620073435")
                 .build();
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
             transactionSearchService.findMatchingTransactions((ContainerEvent)any);
             result = true;
@@ -453,18 +481,18 @@ public class MatchingProcessorTest {
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
             result = ipfSubscriptionMap;
-            formatService.getFormat(anyString);;
+            formatService.getFormat(anyString);
             result = new Exception("mocked error");
         }};
         matchingProcessor.process(message);
         new Verifications() {{
             sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
-            logger.error("{} - Failed Matching Processor", anyString, (Exception)any);
+            logger.error("{} - Failed Matching Processor", anyString, any);
         }};
     }
 
     @Test
-    public void ignoreGPSEvent(@Capturing Logger logger) throws Exception {
+    public void ignoreGPSEvent() {
         ContainerEvent containerEvent = createContainerEvent("1");
         StatusEventCode statusEventCode = new StatusEventCode();
         statusEventCode.setEventCode(ProcessingConstants.GPS_EVENT_CODE);
@@ -472,12 +500,13 @@ public class MatchingProcessorTest {
 
         Message message = createMessage(SNS_MESSAGE_BODY);
         new Expectations() {{
-            containerEventDao.getSingleById(anyString);;
+            containerEventDao.getSingleById(anyString);
             result = containerEvent;
         }};
         matchingProcessor.process(message);
         new Verifications() {{
-            logger.debug("Ignoring Container Event Id: {}", anyString);
+            transactionSearchService.findMatchingTransactions(containerEvent);
+            maxTimes = 0;
         }};
     }
 

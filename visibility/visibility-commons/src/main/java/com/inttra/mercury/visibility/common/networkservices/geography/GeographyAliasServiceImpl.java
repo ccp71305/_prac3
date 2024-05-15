@@ -10,7 +10,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.model.Alia
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
 @Slf4j

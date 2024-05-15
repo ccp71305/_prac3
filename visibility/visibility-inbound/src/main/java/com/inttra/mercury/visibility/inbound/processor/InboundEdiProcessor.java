@@ -8,13 +8,13 @@ import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
-import com.inttra.mercury.subscription.model.Customization;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Customization;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
@@ -29,7 +29,7 @@ import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.inbound.service.ContainerEventService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -93,7 +93,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
         ContainerEvent containerEvent = null;
         ContainerEventSubmission containerEventSubmission = null;
         try {
-            metaData = Json.fromJsonString(sqsMessage.getBody(), MetaData.class);
+            metaData = JsonSupport.fromJson(sqsMessage.getBody(), MetaData.class);
             log.info("Processing SQS ID: {}, WorkflowId: {}", sqsMessage.getMessageId(), metaData.getWorkflowId());
 
             // Get Content (from s3)
@@ -204,7 +204,7 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             throw new IOException("Missing S3 Key");
         }
         String ediAsJson = s3WorkspaceService.getEncodedContent(bucket, key);
-        return Json.fromJsonString(ediAsJson, EdiContainerEvent.class);
+        return JsonSupport.fromJson(ediAsJson, EdiContainerEvent.class);
     }
 
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)

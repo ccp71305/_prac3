@@ -5,8 +5,8 @@ import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
@@ -99,7 +99,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
     public void process(Message sqsMessage) throws ProcessingException {
         PendingFilter pendingFilter = null;
         try {
-            pendingFilter = Json.fromJsonString(sqsMessage.getBody(), PendingFilter.class);
+            pendingFilter = JsonSupport.fromJson(sqsMessage.getBody(), PendingFilter.class);
             if (pendingFilter.getProcessDate() == null || pendingFilter.getPrefix() == null) {
                 throw new IllegalArgumentException("Could not get Pending Filter from SQS Body " + sqsMessage.getBody());
             }
@@ -174,7 +174,7 @@ public class PendingSqsProcessor extends AbstractMatcher implements StatusEventP
                 // remove pending transaction
                 containerEventPendingDao.delete(containerEventPending);
                 log.info("Deleted {}", containerEventPending.getInboundContainerEventId());
-                eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventPending), COMPONENT,true, tokens, null);
+                eventLogHandler.logEvent(metaData, JsonSupport.toJsonString(containerEventPending), COMPONENT,true, tokens, null);
             }
         }
     }

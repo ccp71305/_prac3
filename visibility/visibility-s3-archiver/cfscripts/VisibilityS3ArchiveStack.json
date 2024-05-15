@@ -209,7 +209,7 @@
         "FunctionName": {
           "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
         },
-        "Runtime": "java11",
+        "Runtime": "java17",
         "Handler": "com.inttra.mercury.visibility.lambda.VisibilityS3Archiver::handleRequest",
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${VisibilityS3ArchiveLambdaRole}"
