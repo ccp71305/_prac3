@@ -48,6 +48,11 @@
             <artifactId>junit</artifactId>
             <version>${junit4.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.jmockit</groupId>
+            <artifactId>jmockit</artifactId>
+            <version>${jmockit.version}</version>
+        </dependency>
     </dependencies>
 
     <build>
