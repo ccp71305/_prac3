@@ -319,6 +319,7 @@ public class BookingService {
         int noOfRetries = 1;
         while (noOfRetries <= config.getDynamoExceptionMaxRetryCount()) {
             try {
+                log.info("Saving to db for workflowId {}",Booking.getWorkflowId(metaData));
                 bookingDetailDao.save(detail);
                 break;
             } catch (AmazonDynamoDBException awsException) {
