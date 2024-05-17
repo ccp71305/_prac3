@@ -7,8 +7,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkS
 import com.inttra.mercury.oceanschedules.process.common.networkservices.alias.model.Alias;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.inject.Named;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
 @Slf4j

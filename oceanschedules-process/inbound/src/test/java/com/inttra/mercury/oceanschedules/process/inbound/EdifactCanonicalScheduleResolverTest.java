@@ -12,7 +12,6 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import mockit.Expectations;
 import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -25,7 +24,6 @@ import java.util.List;
 import java.util.Optional;
 
 
-@RunWith(JMockit.class)
 public class EdifactCanonicalScheduleResolverTest {
     private static final String RESPONSE_STRING = "{\n" +
             "\"schedules\": [{\n" +

@@ -21,7 +21,7 @@ import com.inttra.mercury.oceanschedules.process.common.model.PortType;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.ProcessingException;
+import jakarta.ws.rs.ProcessingException;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
