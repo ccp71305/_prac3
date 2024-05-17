@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -26,6 +27,8 @@ import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -33,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -316,5 +320,88 @@ public class CustomizationHandlerTest {
         boolean obFileTobeSent = customizationHandler.applyCompanySpecificEDICustomizations(contract,attributes, customizations, customerReferences);
         Assert.assertFalse(obFileTobeSent);
     }
+    
+    @Test
+    public void testContractNumberFilenameToken(){
+        final String contractNumber = "3456789345";
+        String bookingID = TestSupport.genRandomString("BookingID_");
+        String inttraReferenceNumber = TestSupport.genRandomString("inttraRefNumber_");
 
+        // Booker & Carrier
+        String bookerID = TestSupport.genRandomString("BOOKER_");
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        // Booker & Carrier TransactionParty         
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId(bookerID).partyRole(PartyRole.Booker.toString()).build();
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
+        
+        // BRReference 
+        BRReference customerReferences = new BRReference(BRReferenceType.ContractNumber, contractNumber);
+
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        
+        bookingRequestContract.addTransactionParty(booker); 
+        bookingRequestContract.addTransactionParty(carrier);
+        
+        // set transaction references.
+        bookingRequestContract
+                .getReferences()
+                .add(customerReferences);        
+        
+        BookingDetail bookingDetail = new BookingDetail(bookingID, inttraReferenceNumber, bookingRequestContract,
+                java.util.Date.from(OffsetDateTime.now(Clock.systemUTC()).plusDays(400).toInstant()));
+        bookingDetail.setState(BookingState.REQUEST);
+        Booking booking = new Booking(bookingDetail);
+
+        MetaData metaData = new MetaData();
+
+        ediCustomizations = new EdiCustomizations();
+        customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
+        customizationHandler.customize(null, null, booking, metaData);
+        
+        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isNotNull();
+        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isEqualTo(contractNumber);
+        
+    }
+
+    @Test
+    public void testFileNameTokenWithEmptyOrNullContractNumber(){
+        final String contractNumber = null;
+        String bookingID = TestSupport.genRandomString("BookingID_");
+        String inttraReferenceNumber = TestSupport.genRandomString("inttraRefNumber_");
+
+        // Booker & Carrier
+        String bookerID = TestSupport.genRandomString("BOOKER_");
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+
+        // Booker & Carrier TransactionParty         
+        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId(bookerID).partyRole(PartyRole.Booker.toString()).build();
+        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId(carrierId).partyRole(PartyRole.Carrier.toString()).build();
+
+        // BRReference 
+        BRReference customerReferences = new BRReference(BRReferenceType.ContractNumber, contractNumber);
+
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+
+        bookingRequestContract.addTransactionParty(booker);
+        bookingRequestContract.addTransactionParty(carrier);
+
+        // set transaction references.
+        bookingRequestContract
+                .getReferences()
+                .add(customerReferences);
+
+        BookingDetail bookingDetail = new BookingDetail(bookingID, inttraReferenceNumber, bookingRequestContract,
+                java.util.Date.from(OffsetDateTime.now(Clock.systemUTC()).plusDays(400).toInstant()));
+        bookingDetail.setState(BookingState.REQUEST);
+        Booking booking = new Booking(bookingDetail);
+
+        MetaData metaData = new MetaData();
+
+        ediCustomizations = new EdiCustomizations();
+        customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
+        customizationHandler.customize(null, null, booking, metaData);
+
+        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isNull();
+    }
 }
