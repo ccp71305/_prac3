@@ -16,10 +16,10 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.Status
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
+import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -152,6 +152,7 @@ public class ContainerTrackingService {
                     .collect(Collectors.groupingBy(
                             event -> List.of(
                                     event.getStatusCode(),
+                                    event.getCarrierId(),
                                     event.getEquipmentId(),
                                     event.getStatusLocationCode() == null ? "" : event.getStatusLocationCode(),
                                     event.getVesselName() == null ? "" : event.getVesselName(),
@@ -160,11 +161,12 @@ public class ContainerTrackingService {
                     .stream()
                     .map(eventList -> Collections.max(eventList, Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate)))
                     .sorted(Comparator.comparing(ContainerTrackingEventMessage::getTransactionDate).reversed())
-                    .collect(Collectors.groupingBy(ContainerTrackingEventMessage::getEquipmentId)).values().stream()
+                    .collect(Collectors.groupingBy( event -> event.getEquipmentId() +event.getCarrierId())).values().stream()
                     .map(this::extractEventsWithLastBookingOrBillOfLadingReference)
                     .map(Container::new)
                     .map(this::enrichCarrierInfo)
                     .sorted(Comparator.reverseOrder())
+                    .sorted(Comparator.comparing(Container::getCarrierId).thenComparing(Container::getEquipmentId))
                     .collect(Collectors.toList());
         }
         logger.info("No event found.");
