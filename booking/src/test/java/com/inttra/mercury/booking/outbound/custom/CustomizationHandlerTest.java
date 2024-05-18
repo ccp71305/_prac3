@@ -360,7 +360,7 @@ public class CustomizationHandlerTest {
         customizationHandler.customize(null, null, booking, metaData);
         
         assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isNotNull();
-        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isEqualTo(contractNumber);
+        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isEqualTo("_"+contractNumber);
         
     }
 
@@ -402,6 +402,7 @@ public class CustomizationHandlerTest {
         customizationHandler = new CustomizationHandler(config, service, ediCustomizations);
         customizationHandler.customize(null, null, booking, metaData);
 
-        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isNull();
+        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isNotNull();
+        assertThat(metaData.getProjections().get(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER)).isEmpty();
     }
 }
