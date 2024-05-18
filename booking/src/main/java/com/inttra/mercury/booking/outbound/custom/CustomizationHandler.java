@@ -162,9 +162,10 @@ public class CustomizationHandler {
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER, "_"+contractNumber);
         }else {
             // Contract Number is optional in IG. 
-            // Per requirement in ION-7700, the format for the IPF file name pattern 
-            // will be as [format]2_[randomSequence]_[gmtDateTime]_[submitterId][_contractNumber]
-            // Empty String is set in Projections so that Token resolution happens as per requirement in Distributor 
+            // Per requirement in ION-7700, the format for the IPF file name pattern for the JSON_IFTMBF Outbound
+            // will be like [format]2_[randomSequence]_[gmtDateTime]_[submitterId][_contractNumber]
+            // Empty String is set in Projections so that Token resolution happens as per the 
+            // above requirement in Distributor 
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER, "");
         }
     }
