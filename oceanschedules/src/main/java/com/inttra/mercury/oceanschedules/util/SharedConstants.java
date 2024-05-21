@@ -64,8 +64,8 @@ public class SharedConstants {
     public static final String OS_CLIENTS = "os-clients";
     public static final String PORT_PAIR_BUILDERS = "port-pair-builders";
 
-    public static final String CMA_ORIGIN_KEY = "placeOfLoading";
-    public static final String CMA_DESTINATION_KEY = "placeOfDischarge";
+    public static final String CMA_ORIGIN_KEY = "unLocodePlaceOfLoading";
+    public static final String CMA_DESTINATION_KEY = "unLocodePlaceOfDischarge";
     public static final String CMA_SHIPPING_COMPANY = "shippingCompany";
     public static final String CMA_SEARCH_BY_DEPARTURE = "departureDate";
     public static final String CMA_SEARCH_BY_ARRIVAL = "arrivalDate";
