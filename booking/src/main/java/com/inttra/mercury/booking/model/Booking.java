@@ -291,7 +291,7 @@ public class Booking {
 				.filter(contractFilter)
 				.flatMap(x -> Optional.ofNullable(x.calcTransactionReferences()).orElse(Collections.emptyList()).stream())
 				.filter(referenceFilter)
-				.map(x -> x.getReferenceValue())
+				.map(TransactionReference::getReferenceValue)
 				.collect(Collectors.toList());
 	}
 

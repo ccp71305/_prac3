@@ -110,6 +110,7 @@ public class MetaData implements WorkflowAware {
         public static final String FILE_TOKEN_CARRIERID = "fileNameToken.carrierId";
         public static final String FILE_TOKEN_INTTRAREF = "fileNameToken.inttraRef";
         public static final String FILE_TOKEN_SHIPMENTID = "fileNameToken.shipmentId";
+        public static final String FILE_TOKEN_CONTRACT_NUMBER = "fileNameToken.contractNumber";
         public static final String REPROCESS = "reprocess";
         public static final String DISTRIBUTOR_REST = "distributorRest";
         public static final String SUBSCRIPTION_ID = "subscriptionId";

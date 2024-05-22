@@ -137,20 +137,36 @@ public class CustomizationHandler {
     }
 
     private void applyFileTokens(Booking booking, MetaData metaData) {
+        
         if (!StringUtils.isNullOrEmpty(booking.getBookerId())) {
             metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SUBMITTERID, booking.getBookerId());
         }
 
-        if (!StringUtils.isNullOrEmpty(booking.calcCarrier().getPartyINTTRACompanyId())) {
-            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CARRIERID, booking.calcCarrier().getPartyINTTRACompanyId());
+        String carrierPartyId = booking.calcCarrier().getPartyINTTRACompanyId();
+        if (!StringUtils.isNullOrEmpty(carrierPartyId)) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CARRIERID, carrierPartyId);
         }
 
-        if (!StringUtils.isNullOrEmpty(booking.getInttraReferenceNumber())) {
-            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_INTTRAREF, booking.getInttraReferenceNumber());
+        String inttraReferenceNumber = booking.getInttraReferenceNumber();
+        if (!StringUtils.isNullOrEmpty(inttraReferenceNumber)) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_INTTRAREF, inttraReferenceNumber);
         }
 
-        if (!StringUtils.isNullOrEmpty(booking.getShipmentId())) {
-            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SHIPMENTID, booking.getShipmentId());
+        String shipmentId = booking.getShipmentId();
+        if (!StringUtils.isNullOrEmpty(shipmentId)) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_SHIPMENTID, shipmentId);
+        }
+        
+        String contractNumber = booking.calcContractNumber();
+        if(!StringUtils.isNullOrEmpty(contractNumber)) {
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER, "_"+contractNumber);
+        }else {
+            // Contract Number is optional in IG. 
+            // Per requirement in ION-7700, the format for the IPF file name pattern for the JSON_IFTMBF Outbound
+            // will be like [format]2_[randomSequence]_[gmtDateTime]_[submitterId][_contractNumber]
+            // Empty String is set in Projections so that Token resolution happens as per the 
+            // above requirement in Distributor 
+            metaData.getProjections().put(MetaData.Projection.FILE_TOKEN_CONTRACT_NUMBER, "");
         }
     }
 
