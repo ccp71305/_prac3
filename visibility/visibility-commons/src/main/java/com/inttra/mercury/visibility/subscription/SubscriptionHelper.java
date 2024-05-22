@@ -1,17 +1,14 @@
 package com.inttra.mercury.visibility.subscription;
 
-import com.inttra.mercury.condition.Condition;
-import com.inttra.mercury.condition.ConditionEvaluator;
-import com.inttra.mercury.condition.ConditionOperator;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;

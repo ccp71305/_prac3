@@ -2,8 +2,6 @@ package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Sets;
-import com.inttra.mercury.condition.Condition;
-import com.inttra.mercury.condition.Operator;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
@@ -23,6 +21,8 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Condition;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Operator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
@@ -34,6 +34,7 @@ import com.inttra.mercury.visibility.common.processor.exception.ProcessingExcept
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
+import jakarta.ws.rs.WebApplicationException;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -43,7 +44,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 
-import jakarta.ws.rs.WebApplicationException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;

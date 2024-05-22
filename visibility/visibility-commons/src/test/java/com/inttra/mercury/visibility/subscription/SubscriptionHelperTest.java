@@ -1,10 +1,11 @@
 package com.inttra.mercury.visibility.subscription;
 
-import com.inttra.mercury.condition.Condition;
-import com.inttra.mercury.condition.Operator;
+
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Condition;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Operator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
