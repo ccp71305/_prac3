@@ -410,6 +410,14 @@ public class CompanyService {
             throw new IllegalArgumentException("Contact is same .Nothing to Update");
         }
 
+        if(null != contacttoUpdate.getFax() && contacttoUpdate.getFax().length() == 0) {
+            contacttoUpdate.setFax(null);
+        }
+
+        if(null != contacttoUpdate.getEmailAddress() && contacttoUpdate.getEmailAddress().length() == 0) {
+            contacttoUpdate.setEmailAddress(null);
+        }
+
 //      company admin and network admin
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
         validateCompanyRelationship(loggedInUserNp, networkParticipantBeforeUpdate);
