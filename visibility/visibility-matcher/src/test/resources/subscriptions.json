@@ -1,0 +1,411 @@
+[
+  {
+    "hashKey": "f4d1799b-7d89-4a37-921d-35ea101cd929",
+    "inttraCompanyId": 802442,
+    "ediId": null,
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "CU2100_OutboundContainerEvents-EDIFACT1",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "publishContainerEvent",
+    "conditions": [
+      {
+        "targetType": "CONTEXT_CODE",
+        "operator": "EQ",
+        "valueType": "CONTEXT_CODE",
+        "values": [
+          "publishContainerEvent"
+        ]
+      }
+    ],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "4"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "true",
+      "includeTransactionReferences": "CarrierBookingReference,BillOfLadingNumber,PurchaseOrderNumber,ContractPartyReferenceNumber,ConsigneeReferenceNumber,ShipperReferenceNumber,FreightForwarderRefNumber",
+      "includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes": "true",
+      "includeMultipleBLReferences": "true",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "true"
+    },
+    "audit": {
+      "createdById": "100737",
+      "createdBy": "qacloud2+Admin_1000@inttra.com",
+      "createdDateUtc": "2022-02-16T12:14:56.325925Z",
+      "lastModifiedById": "110791",
+      "lastModifiedBy": "debaranjan.hazarika@e2open.com",
+      "lastModifiedDateUtc": "2024-05-08T04:43:15.570631Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "d3191c86-5854-4f22-a11b-607ab4be54e7",
+    "inttraCompanyId": 802437,
+    "ediId": null,
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "CU1000_OutboundContainerEventsXML",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "publishContainerEvent",
+    "conditions": null,
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "1787"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "true",
+      "includeTransactionReferences": "CarrierBookingReference,BillOfLadingNumber,PurchaseOrderNumber,ContractPartyReferenceNumber,ConsigneeReferenceNumber,ShipperReferenceNumber,FreightForwarderRefNumber",
+      "includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes": "true",
+      "includeMultipleBLReferences": "true",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "100737",
+      "createdBy": "qacloud2+Admin_1000@inttra.com",
+      "createdDateUtc": "2022-02-16T11:42:44.658118Z",
+      "lastModifiedById": "100737",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedDateUtc": "2023-10-31T04:56:47.630864Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "2e8afc29-0638-4dc0-8209-1c9eecb716e7",
+    "inttraCompanyId": 802435,
+    "ediId": null,
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "Company-ID-Inbound-Container-Event-Error-Report",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "errorReport",
+    "conditions": [],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "ERROR_EMAIL",
+        "refId": "debaranjan.hazarika@e2open.com"
+      },
+      {
+        "actionType": "ERROR_EMAIL",
+        "refId": "Inttra-qatest1@e2open.com",
+        "envelope": "DEFAULT"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "false",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "NetworkAdmin",
+      "createdBy": "Admin",
+      "createdDateUtc": "2021-08-24T14:17:17.557611Z",
+      "lastModifiedById": "100737",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedDateUtc": "2021-12-20T12:43:24.867299Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "a7d8a75e-c280-41ee-a9e1-8f5011099979",
+    "inttraCompanyId": 802435,
+    "ediId": "CA2000",
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "EVGCarrierTransformer",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "publishContainerEvent",
+    "conditions": [
+      {
+        "targetType": "CONTEXT_CODE",
+        "operator": "EQ",
+        "valueType": "CONTEXT_CODE",
+        "values": [
+          "publishContainerEvent"
+        ]
+      }
+    ],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "1726"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "false",
+      "includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes": "false",
+      "includeMultipleBLReferences": "false",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "NetworkAdmin",
+      "createdBy": "Network Admin",
+      "createdDateUtc": "2022-05-10T19:57:04.047205Z",
+      "lastModifiedById": "100737",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedDateUtc": "2024-05-15T18:03:56.166972Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "536e0530-425b-4b8f-92da-0ce87759229d",
+    "inttraCompanyId": 802435,
+    "ediId": null,
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "Error-Email",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": null,
+    "conditions": [
+      {
+        "targetType": "CONTEXT_CODE",
+        "operator": "EQ",
+        "valueType": "CONTEXT_CODE",
+        "values": [
+          "ErrorReport"
+        ]
+      }
+    ],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "ERROR_EMAIL",
+        "refId": "debaranjan.hazarika@e2open.com",
+        "envelope": "DEFAULT"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "false",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "100737",
+      "createdBy": "qacloud2+Admin_1000@inttra.com",
+      "createdDateUtc": "2022-01-21T04:45:22.240958Z",
+      "lastModifiedById": null,
+      "lastModifiedBy": null,
+      "lastModifiedDateUtc": null
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "4b3b9658-4d40-46bc-b69f-5acac9d3f271",
+    "inttraCompanyId": 802435,
+    "ediId": "CA2000",
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "USAIDGrossWeightTransformer",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "publishContainerEvent",
+    "conditions": [
+      {
+        "targetType": "CONTEXT_CODE",
+        "operator": "EQ",
+        "valueType": "CONTEXT_CODE",
+        "values": [
+          "publishContainerEvent"
+        ]
+      }
+    ],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "1727"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "false",
+      "includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes": "false",
+      "includeMultipleBLReferences": "false",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "NetworkAdmin",
+      "createdBy": "Network Admin",
+      "createdDateUtc": "2022-05-10T19:57:04.047205Z",
+      "lastModifiedById": "100737",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedDateUtc": "2024-05-15T18:03:56.081271Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "16f609ae-fd69-4496-af74-8bc2f698509b",
+    "inttraCompanyId": 802435,
+    "ediId": "CA2000",
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "WHLCStatusTransformer",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "publishContainerEvent",
+    "conditions": [
+      {
+        "targetType": "CONTEXT_CODE",
+        "operator": "EQ",
+        "valueType": "CONTEXT_CODE",
+        "values": [
+          "publishContainerEvent"
+        ]
+      }
+    ],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "1726"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "false",
+      "includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes": "false",
+      "includeMultipleBLReferences": "false",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "NetworkAdmin",
+      "createdBy": "Network Admin",
+      "createdDateUtc": "2022-05-10T19:57:04.047205Z",
+      "lastModifiedById": "100737",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedDateUtc": "2024-05-15T18:03:56.32785Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "eb0bcf28-e828-40b8-87f6-e1c141e73ea8",
+    "inttraCompanyId": 802435,
+    "ediId": "WWA",
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "WWACarrierTransformer",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": "publishContainerEvent",
+    "conditions": [
+      {
+        "targetType": "CONTEXT_CODE",
+        "operator": "EQ",
+        "valueType": "CONTEXT_CODE",
+        "values": [
+          "publishContainerEvent"
+        ]
+      }
+    ],
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "1754"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "false",
+      "includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes": "false",
+      "includeMultipleBLReferences": "false",
+      "sendOnlyInttraBooking": "false",
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "NetworkAdmin",
+      "createdBy": "Network Admin",
+      "createdDateUtc": "2022-05-10T19:57:04.047205Z",
+      "lastModifiedById": "100737",
+      "lastModifiedBy": "qacloud2+Admin_1000@inttra.com",
+      "lastModifiedDateUtc": "2024-05-15T18:03:56.248565Z"
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  },
+  {
+    "hashKey": "6b56566d-7495-442f-b156-eff6998d656a",
+    "inttraCompanyId": 821200,
+    "ediId": null,
+    "ftpId": null,
+    "moduleType": "ContainerEvent",
+    "name": "Outbound-Cust-ContainerEventsFF",
+    "groupName": null,
+    "priority": 9999,
+    "contextCode": null,
+    "conditions": null,
+    "conditionOperator": "AND",
+    "actions": [
+      {
+        "actionType": "EDI",
+        "refId": "1777"
+      }
+    ],
+    "preferences": {
+      "includeSealNumbers": "true",
+      "includeTransactionReferences": "CarrierBookingReference,BillOfLadingNumber,PurchaseOrderNumber,ContractPartyReferenceNumber,ConsigneeReferenceNumber,ShipperReferenceNumber,FreightForwarderRefNumber",
+      "sendOnlyInttraBooking": "false",
+      "excludedCarrierList": null,
+      "isoContainerCodeToGroupCode": "false"
+    },
+    "audit": {
+      "createdById": "100737",
+      "createdBy": "qacloud2+Admin_1000@inttra.com",
+      "createdDateUtc": "2024-05-15T18:03:56.394609Z",
+      "lastModifiedById": null,
+      "lastModifiedBy": null,
+      "lastModifiedDateUtc": null
+    },
+    "activeFlag": true,
+    "customizations": null,
+    "readOnlyConfigurations": {
+      "PremiumVisibility": "false"
+    }
+  }
+]

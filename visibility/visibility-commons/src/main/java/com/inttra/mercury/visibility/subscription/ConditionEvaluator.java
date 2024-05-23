@@ -42,7 +42,9 @@ public class ConditionEvaluator {
      * @return
      */
     public static boolean evaluateConditions(List<Condition> conditionList, ConditionOperator conditionOperator, Map<String, Object> sourceValueMap, boolean mandateContextCode) {
-
+         if(conditionList == null) {
+             conditionList = new ArrayList<>();
+         }
         boolean subscriptionStatus = true;
         boolean contextStatus = false;
 
@@ -54,7 +56,7 @@ public class ConditionEvaluator {
         boolean default_ContextStatus = mandateContextCode ? false : true;
 
         // check for Contextcode.
-        Optional<Condition> contextCodeCondition =  (conditionList == null || conditionList.isEmpty()) ? Optional.empty() : conditionList.stream()
+        Optional<Condition> contextCodeCondition = conditionList.isEmpty() ? Optional.empty() : conditionList.stream()
                 .filter(c -> c.getTargetType().name().equalsIgnoreCase(TARGET_TYPE_CONTEXT_CODE_NAME)).findFirst();
 
         contextStatus = contextCodeCondition.isPresent() ? evaluateCondition(contextCodeCondition.get(), sourceValueMap) : default_ContextStatus;

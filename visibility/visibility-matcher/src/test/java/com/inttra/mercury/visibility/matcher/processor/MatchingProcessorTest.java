@@ -1,9 +1,11 @@
 package com.inttra.mercury.visibility.matcher.processor;
 
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.collect.Sets;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -18,6 +20,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
@@ -309,6 +312,51 @@ public class MatchingProcessorTest {
             integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
             result = subscriptions;
             integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
+            result = ipfSubscriptionMap;
+            containerEventOutboundDao.createContainerEventOutbound(anyString,
+                    (Subscription) any,
+                    anyString,
+                    (GISOutboundDetails) any);
+            result = containerEventOutbound;
+        }};
+        matchingProcessor.process(message);
+        new Verifications() {{
+            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString);
+        }};
+    }
+
+    @Test
+    public void outboundWithSingleTransactionWithSubscriptionsWithoutConditions() throws Exception {
+        ContainerEvent containerEvent = JsonSupport.fromJson(TestUtil.loadResource("Container_Event_1.json"), ContainerEvent.class);
+        Set<Subscription> subscriptions = JsonSupport.fromJsonArrayString(TestUtil.loadResource("subscriptions.json"), new TypeReference<Set<Subscription>>() {
+        });
+        IntegrationProfileFormatAttribute batchSizeAttribute = new IntegrationProfileFormatAttribute();
+        batchSizeAttribute.setCode(IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile.name());
+        batchSizeAttribute.setValue("1");
+        IntegrationProfileFormat ipf = new IntegrationProfileFormat();
+        ipf.setIntegrationProfileId(1);
+        ipf.setIntegrationProfileFormatAttributes(List.of(batchSizeAttribute));
+        Map<IntegrationProfileFormat, Subscription> ipfSubscriptionMap = Map.of(
+                ipf, subscriptions.stream().findFirst().get()
+        );
+        Message message = createMessage(SNS_MESSAGE_BODY);
+        ContainerEventOutbound containerEventOutbound = ContainerEventOutbound.builder()
+                .inboundContainerEventId("1")
+                .integrationProfileFormatId("1")
+                .sequenceNumber("1620073435")
+                .build();
+        new Expectations() {{
+            containerEventDao.getSingleById(anyString);
+            result = containerEvent;
+            transactionSearchService.findMatchingTransactions((ContainerEvent) any);
+            result = true;
+            containerEventDao.save((ContainerEvent) any);
+            result = containerEvent;
+            integrationSubscriptionService.getOutboundSubscriptionsByParticipant((Set<NetworkParticipant>) any);
+            result = new HashSet<>();
+            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>) any);
+            result = subscriptions;
+            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>) any);
             result = ipfSubscriptionMap;
             containerEventOutboundDao.createContainerEventOutbound(anyString,
                     (Subscription) any,

@@ -29,7 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
 public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashKey<String>> {
-	public static final long DAYS_BEFORE_EXPIRING = 3*365;
+	public static final long DAYS_BEFORE_EXPIRING = 400;
 	public static final long MIN_TIMEOUT_MILLI = 200;
 
 	@Inject
