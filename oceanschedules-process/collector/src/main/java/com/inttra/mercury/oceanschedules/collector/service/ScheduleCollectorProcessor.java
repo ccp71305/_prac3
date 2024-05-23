@@ -13,7 +13,7 @@ import com.inttra.mercury.oceanschedules.process.common.threading.BoundedBlockin
 import com.inttra.mercury.oceanschedules.process.common.threading.model.ThreadPoolConfig;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.ProcessingException;
+import javax.ws.rs.ProcessingException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

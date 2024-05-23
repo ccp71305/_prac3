@@ -10,7 +10,7 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import jakarta.ws.rs.ProcessingException;
+import javax.ws.rs.ProcessingException;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;

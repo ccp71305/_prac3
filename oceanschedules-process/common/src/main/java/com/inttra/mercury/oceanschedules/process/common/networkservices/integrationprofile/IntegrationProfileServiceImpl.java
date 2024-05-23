@@ -9,7 +9,7 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.integrat
 import com.inttra.mercury.oceanschedules.process.common.networkservices.integrationprofile.model.IntegrationProfileList;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Optional;
 

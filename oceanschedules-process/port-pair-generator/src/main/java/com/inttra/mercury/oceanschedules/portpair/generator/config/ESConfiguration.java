@@ -4,7 +4,7 @@ import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
-import jakarta.validation.constraints.NotNull;
+import javax.validation.constraints.NotNull;
 
 @Data
 public class ESConfiguration implements ElasticSearchServiceConfig {

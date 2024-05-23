@@ -2,8 +2,8 @@ package com.inttra.mercury.oceanschedules.process.common.listener.model;
 
 import lombok.Data;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 
 @Data
 public class SQSConfig {

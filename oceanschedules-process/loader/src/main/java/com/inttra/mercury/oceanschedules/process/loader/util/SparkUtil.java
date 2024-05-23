@@ -54,7 +54,7 @@ public class SparkUtil {
     private static final int maxESWriteRetryTime = 75;
 
     private static final ObjectMapper MAPPER = new ObjectMapper().setPropertyNamingStrategy(
-            PropertyNamingStrategy.SNAKE_CASE);
+            PropertyNamingStrategy.CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES);
 
     private static final String SERIVCE_TRANSSHIPMENT_DELIMITER = "\t";
 

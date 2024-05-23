@@ -7,9 +7,9 @@ import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIRespons
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.HttpMethod;
-import jakarta.ws.rs.core.MultivaluedHashMap;
-import jakarta.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.HttpMethod;
+import javax.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.MultivaluedMap;
 
 @Slf4j
 public abstract class ExternalClient implements OceanSchedulesMapper {
