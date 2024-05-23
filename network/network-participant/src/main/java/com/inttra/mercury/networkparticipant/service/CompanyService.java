@@ -410,14 +410,6 @@ public class CompanyService {
             throw new IllegalArgumentException("Contact is same .Nothing to Update");
         }
 
-        /*if(null != contacttoUpdate.getFax() && contacttoUpdate.getFax().length() == 0) {
-            contacttoUpdate.setFax(null);
-        }
-
-        if(null != contacttoUpdate.getEmailAddress() && contacttoUpdate.getEmailAddress().length() == 0) {
-            contacttoUpdate.setEmailAddress(null);
-        }*/
-
         contacttoUpdate.setFax(Strings.emptyToNull(contacttoUpdate.getFax()));
         contacttoUpdate.setEmailAddress(Strings.emptyToNull(contacttoUpdate.getEmailAddress()));
 
