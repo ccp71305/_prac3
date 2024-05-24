@@ -6,7 +6,7 @@ import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.WorkflowAware;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.inject.Inject;
+import javax.inject.Inject;
 import java.util.Arrays;
 import java.util.Map;
 

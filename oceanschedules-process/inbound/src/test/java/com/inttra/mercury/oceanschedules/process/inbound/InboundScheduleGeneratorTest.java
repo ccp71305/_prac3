@@ -17,9 +17,10 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
-//import mockit.Deencapsulation;
+import mockit.Deencapsulation;
 import mockit.Expectations;
 import mockit.Mocked;
+import mockit.integration.junit4.JMockit;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@RunWith(JMockit.class)
 public class InboundScheduleGeneratorTest {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
@@ -909,91 +911,91 @@ public class InboundScheduleGeneratorTest {
         Assert.assertEquals("Expected Interchange Timestamp to be 2018-01-04T02:55", "2018-01-04T02:55", canonicalSchedules.get(0).getInterchangeTimestamp().toString());
     }
 
-//    @Test
-//    public void testFindDuplicatesExistingBeforeNext() {
-//        System.out.println("testFindDuplicatesExistingBeforeNext");
-//        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
-//
-//        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
-//        existingCanonicalSchedule.setScacCode("SCAC-A");
-//        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
-//        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-//
-//        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
-//        nextCanonicalSchedule.setScacCode("SCAC-A");
-//        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime.plusSeconds(3));
-//        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-//
-//        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-//        canonicalSchedules.add(existingCanonicalSchedule);
-//        canonicalSchedules.add(nextCanonicalSchedule);
-//
-//        Deencapsulation.invoke(
-//                inboundScheduleGenerator,
-//                "findDuplicates",
-//                new Class<?>[] { List.class },
-//                canonicalSchedules);
-//
-//        Assert.assertEquals("Expect existing canonical to have 1 error", 1, existingCanonicalSchedule.getErrors().size());
-//        Assert.assertEquals("Expect next canonical to have 0 errors", 0, nextCanonicalSchedule.getErrors().size());
-//    }
+    @Test
+    public void testFindDuplicatesExistingBeforeNext() {
+        System.out.println("testFindDuplicatesExistingBeforeNext");
+        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
 
-//    @Test
-//    public void testFindDuplicatesExistingAfterNext() {
-//        System.out.println("testFindDuplicatesExistingAfterNext");
-//        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
-//
-//        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
-//        existingCanonicalSchedule.setScacCode("SCAC-A");
-//        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
-//        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-//
-//        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
-//        nextCanonicalSchedule.setScacCode("SCAC-A");
-//        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime.minusSeconds(3));
-//        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-//
-//        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-//        canonicalSchedules.add(existingCanonicalSchedule);
-//        canonicalSchedules.add(nextCanonicalSchedule);
-//
-//        Deencapsulation.invoke(
-//                inboundScheduleGenerator,
-//                "findDuplicates",
-//                new Class<?>[] { List.class },
-//                canonicalSchedules);
-//
-//        Assert.assertEquals("Expect existing canonical to have 0 errors", 0, existingCanonicalSchedule.getErrors().size());
-//        Assert.assertEquals("Expect next canonical to have 1 error", 1, nextCanonicalSchedule.getErrors().size());
-//    }
+        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
+        existingCanonicalSchedule.setScacCode("SCAC-A");
+        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
+        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
 
-//    @Test
-//    public void testFindDuplicatesExistingSamesAsNext() {
-//        System.out.println("testFindDuplicatesExistingSamesAsNext");
-//        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
-//
-//        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
-//        existingCanonicalSchedule.setScacCode("SCAC-A");
-//        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
-//        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-//
-//        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
-//        nextCanonicalSchedule.setScacCode("SCAC-A");
-//        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
-//        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
-//
-//        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
-//        canonicalSchedules.add(existingCanonicalSchedule);
-//        canonicalSchedules.add(nextCanonicalSchedule);
-//
-//        Deencapsulation.invoke(
-//                inboundScheduleGenerator,
-//                "findDuplicates",
-//                new Class<?>[] { List.class },
-//                canonicalSchedules);
-//
-//        Assert.assertEquals("Expect existing canonical to have 1 errors", 1, existingCanonicalSchedule.getErrors().size());
-//        Assert.assertEquals("Expect next canonical to have 0 error", 0, nextCanonicalSchedule.getErrors().size());
-//    }
+        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
+        nextCanonicalSchedule.setScacCode("SCAC-A");
+        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime.plusSeconds(3));
+        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
+
+        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
+        canonicalSchedules.add(existingCanonicalSchedule);
+        canonicalSchedules.add(nextCanonicalSchedule);
+
+        Deencapsulation.invoke(
+                inboundScheduleGenerator,
+                "findDuplicates",
+                new Class<?>[] { List.class },
+                canonicalSchedules);
+
+        Assert.assertEquals("Expect existing canonical to have 1 error", 1, existingCanonicalSchedule.getErrors().size());
+        Assert.assertEquals("Expect next canonical to have 0 errors", 0, nextCanonicalSchedule.getErrors().size());
+    }
+
+    @Test
+    public void testFindDuplicatesExistingAfterNext() {
+        System.out.println("testFindDuplicatesExistingAfterNext");
+        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
+
+        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
+        existingCanonicalSchedule.setScacCode("SCAC-A");
+        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
+        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
+
+        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
+        nextCanonicalSchedule.setScacCode("SCAC-A");
+        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime.minusSeconds(3));
+        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
+
+        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
+        canonicalSchedules.add(existingCanonicalSchedule);
+        canonicalSchedules.add(nextCanonicalSchedule);
+
+        Deencapsulation.invoke(
+                inboundScheduleGenerator,
+                "findDuplicates",
+                new Class<?>[] { List.class },
+                canonicalSchedules);
+
+        Assert.assertEquals("Expect existing canonical to have 0 errors", 0, existingCanonicalSchedule.getErrors().size());
+        Assert.assertEquals("Expect next canonical to have 1 error", 1, nextCanonicalSchedule.getErrors().size());
+    }
+
+    @Test
+    public void testFindDuplicatesExistingSamesAsNext() {
+        System.out.println("testFindDuplicatesExistingSamesAsNext");
+        LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
+
+        CanonicalSchedule existingCanonicalSchedule = new CanonicalSchedule();
+        existingCanonicalSchedule.setScacCode("SCAC-A");
+        existingCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
+        existingCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
+
+        CanonicalSchedule nextCanonicalSchedule = new CanonicalSchedule();
+        nextCanonicalSchedule.setScacCode("SCAC-A");
+        nextCanonicalSchedule.setInterchangeTimestamp(interchangeDatetime);
+        nextCanonicalSchedule.setConveyanceReferenceNumber("CRN-1");
+
+        List<CanonicalSchedule> canonicalSchedules = new ArrayList<>();
+        canonicalSchedules.add(existingCanonicalSchedule);
+        canonicalSchedules.add(nextCanonicalSchedule);
+
+        Deencapsulation.invoke(
+                inboundScheduleGenerator,
+                "findDuplicates",
+                new Class<?>[] { List.class },
+                canonicalSchedules);
+
+        Assert.assertEquals("Expect existing canonical to have 1 errors", 1, existingCanonicalSchedule.getErrors().size());
+        Assert.assertEquals("Expect next canonical to have 0 error", 0, nextCanonicalSchedule.getErrors().size());
+    }
 
 }

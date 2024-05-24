@@ -25,8 +25,8 @@ import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
 
-import jakarta.ws.rs.client.Client;
-import jakarta.ws.rs.client.ClientBuilder;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.ClientBuilder;
 import java.time.Clock;
 
 /**

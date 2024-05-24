@@ -13,7 +13,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.oceanschedules.process.common.exception.RecoverableException;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.ProcessingException;
+import javax.ws.rs.ProcessingException;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.ArrayList;

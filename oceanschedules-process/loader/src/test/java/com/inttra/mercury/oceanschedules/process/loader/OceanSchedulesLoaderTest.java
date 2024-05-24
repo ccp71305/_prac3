@@ -17,10 +17,10 @@ import mockit.Verifications;
 import mockit.Expectations;
 import org.junit.Test;
 
-import jakarta.validation.Validation;
-import jakarta.validation.ValidationException;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
+import javax.validation.Validation;
+import javax.validation.ValidationException;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;

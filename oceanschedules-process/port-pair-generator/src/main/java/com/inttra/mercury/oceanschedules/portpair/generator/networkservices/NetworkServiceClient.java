@@ -6,12 +6,12 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.auth
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.auth.model.Token;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.client.Client;
-import jakarta.ws.rs.client.Invocation;
-import jakarta.ws.rs.client.WebTarget;
-import jakarta.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.client.Client;
+import javax.ws.rs.client.Invocation;
+import javax.ws.rs.client.WebTarget;
+import javax.ws.rs.core.MultivaluedMap;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
 
 /**
  * Makes POST and GET API calls to Network Services (INTTRA APIs on AWS platform)

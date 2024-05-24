@@ -8,7 +8,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.core.GenericType;
+import javax.ws.rs.core.GenericType;
 import java.util.List;
 import java.util.Map;
 

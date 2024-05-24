@@ -3,11 +3,11 @@ package com.inttra.mercury.oceanschedules.collector.server;
 import com.inttra.mercury.config.ParameterStoreConfigTransform;
 import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.config.TrimConfigCommentsTransform;
+import io.dropwizard.Application;
+import io.dropwizard.Configuration;
+import io.dropwizard.cli.ServerCommand;
 import io.dropwizard.configuration.ConfigurationSourceProvider;
-import io.dropwizard.core.Application;
-import io.dropwizard.core.Configuration;
-import io.dropwizard.core.cli.ServerCommand;
-import io.dropwizard.core.setup.Bootstrap;
+import io.dropwizard.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 import net.sourceforge.argparse4j.inf.Subparser;
 

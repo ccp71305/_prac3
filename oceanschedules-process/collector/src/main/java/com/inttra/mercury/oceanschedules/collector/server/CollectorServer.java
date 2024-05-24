@@ -6,16 +6,16 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.PostSetupHook;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.ConfigProcessingServerCommand;
-import io.dropwizard.core.ConfiguredBundle;
-import io.dropwizard.core.cli.CheckCommand;
-import io.dropwizard.core.cli.Command;
+import io.dropwizard.Bundle;
+import io.dropwizard.cli.CheckCommand;
+import io.dropwizard.cli.Command;
 import io.dropwizard.servlets.tasks.Task;
-import io.dropwizard.core.setup.Bootstrap;
-import io.dropwizard.core.setup.Environment;
+import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.setup.Environment;
 import lombok.Builder;
 import lombok.Singular;
 
-import jakarta.ws.rs.ext.ExceptionMapper;
+import javax.ws.rs.ext.ExceptionMapper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -36,7 +36,7 @@ public class CollectorServer<T extends ApplicationConfiguration> extends InttraS
                            HashMap<String, Class<? extends HealthCheck>> healthCheckMap,
                            Class<T> configurationClass,
                            List<ExceptionMapper> exceptionMappers,
-                           @Singular List<ConfiguredBundle> bundles,
+                           @Singular List<Bundle> bundles,
                            @Singular List<PostSetupHook<T>> postSetupHooks) {
         super(guiceModules,moduleGenerators,resources,commands,tasks,healthCheckMap,configurationClass,exceptionMappers,bundles,postSetupHooks);
     }

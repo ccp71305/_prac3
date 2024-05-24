@@ -11,11 +11,11 @@ import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesIn
 import com.inttra.mercury.oceanschedules.process.inbound.module.OceanSchedulesInboundProcessInjector;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.ValidationException;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.ValidationException;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;

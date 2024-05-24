@@ -8,8 +8,8 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkS
 import com.inttra.mercury.oceanschedules.process.common.networkservices.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MultivaluedHashMap;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Set;
 
 @Slf4j

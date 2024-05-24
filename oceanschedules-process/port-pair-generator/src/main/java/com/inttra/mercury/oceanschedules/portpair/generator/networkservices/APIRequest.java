@@ -1,8 +1,8 @@
 package com.inttra.mercury.oceanschedules.portpair.generator.networkservices;
 
 
-import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.GenericType;
+import javax.ws.rs.core.MultivaluedMap;
 import java.util.Optional;
 
 public interface APIRequest<T>  {
