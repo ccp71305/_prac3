@@ -18,7 +18,7 @@ Customer Shipment ID:  {{Contract.shipmentId}}
 {{!-- End line break --}}
 
 {{~#if Contract.creationDate.dateValue }}
-Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDateWithTime }}
 {{~/if ~}}
 {{~#if Contract.inttraReference }}
 INTTRA Reference Number:  {{ Contract.inttraReference }}

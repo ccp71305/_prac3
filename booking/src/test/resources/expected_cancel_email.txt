@@ -10,7 +10,7 @@ BOOKING CANCELLATION SUMMARY:
 Booking Status:  Cancelled
 Customer Shipment ID:  1
 
-Customer Transaction Assembled Date:  2019-02-01
+Customer Transaction Assembled Date:  2019-02-01 00:00
 
 CARRIER
    Company ID (INTTRA):  888999
