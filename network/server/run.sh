@@ -10,6 +10,7 @@ if [[ -z $JVM_Xmx ]]; then
 fi
 
 cd /app
+mkdir /app/data
 
 # delete config of other ENVs
 for f in *_${ENV}_conf; do mv $f ${f/_${ENV}_conf/}; done
