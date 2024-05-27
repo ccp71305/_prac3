@@ -43,6 +43,10 @@ public enum ModuleType {
         this.legacyServiceId = legacyServiceId;
     }
 
+    public String getName(){
+        return this.name();
+    }
+
     public static ModuleType fromCode(String code) {
         if (code == null) {
             throw new IllegalArgumentException("No code provided for ModuleType");
