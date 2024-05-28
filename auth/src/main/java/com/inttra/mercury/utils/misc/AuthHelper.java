@@ -2,6 +2,7 @@ package com.inttra.mercury.utils.misc;
 
 import com.google.common.base.Strings;
 import com.google.common.net.InternetDomainName;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -37,6 +38,7 @@ import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_PATH;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_VALUE_SAME_SITE_NONE;
 
+@Slf4j
 public class AuthHelper {
 
     private static List<String> STATIC_DOMAINS = Arrays.asList("https://www.inttra.com");
@@ -121,12 +123,19 @@ public class AuthHelper {
     public static String validateAndGetRedirectUrl(String redirectUrlEncoded, @NotNull @NotEmpty List<String> allowedDomains) {
         String redirectUrl = "";
         if(!Strings.isNullOrEmpty(redirectUrlEncoded)) {
-            redirectUrl = new String(Base64.getUrlDecoder().decode(redirectUrlEncoded));
+            // catching Illegal base64 character Exception and returning empty redirect URL,
+            // which redirect default Shipment Portal in AuthResource.
+            try {
+                redirectUrl = new String(Base64.getUrlDecoder().decode(redirectUrlEncoded));
+            } catch (Exception e) {
+                log.error("Not able to decode redirect Url: " + e.getMessage());
+                return redirectUrl;
+            }
             String domain = getDomain(redirectUrl);
             allowedDomains.stream()
                     .filter(allowedDomain -> allowedDomain.equalsIgnoreCase(domain))
                     .findAny().orElseThrow(() ->
-                    new IllegalArgumentException("Invalid Domain, allowed domains are - " + String.join(", ", allowedDomains)));
+                            new IllegalArgumentException("Invalid Domain, allowed domains are - " + String.join(", ", allowedDomains)));
         }
         return redirectUrl;
     }

@@ -10,17 +10,20 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.CookieParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -57,11 +60,13 @@ public class UserPasswordResource {
     private final PTUIUserService ptuiUserService;
     private final PasswordValidationService passwordValidator;
     private final String shipLandingPage;
+    private final UIConfigurationService uiConfigurationService;
 
     @Inject
     public UserPasswordResource(ApplicationConfiguration applicationConfiguration, UserService userService,
                                 TokenService tokenService, EmailSender emailSender,
-                                PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
+                                PTUIUserService ptuiUserService, PasswordValidationService passwordValidator,
+                                UIConfigurationService uiConfigurationService) {
         this.userService = userService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -72,6 +77,7 @@ public class UserPasswordResource {
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.ptuiUserService = ptuiUserService;
         this.passwordValidator = passwordValidator;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     @POST
@@ -93,6 +99,10 @@ public class UserPasswordResource {
                         + "?token=" + token.getAccessToken()
                         + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
                         + "&preferredLanguage=" + user.getPreferredLanguage();
+
+                // change reset password link based on domain switch flag
+                resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, uiConfigurationService.getDomainSwitchFlag());
+
                 emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                         user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
                         userMgmtCommEmailAddress, user.getPreferredLanguage());
