@@ -8,7 +8,7 @@ import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;

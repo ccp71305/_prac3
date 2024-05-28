@@ -23,7 +23,7 @@ import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.inbound.resource.SupportResource;
 import com.inttra.mercury.visibility.inbound.resource.VisibilityResource;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 

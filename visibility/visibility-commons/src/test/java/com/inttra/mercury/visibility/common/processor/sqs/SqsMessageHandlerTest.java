@@ -12,7 +12,7 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashMap;

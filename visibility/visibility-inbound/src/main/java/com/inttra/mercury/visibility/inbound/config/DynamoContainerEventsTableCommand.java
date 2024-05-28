@@ -3,7 +3,7 @@ package com.inttra.mercury.visibility.inbound.config;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationCommandConfig;
 import com.inttra.mercury.visibility.common.model.ContainerTrackingEvent;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 

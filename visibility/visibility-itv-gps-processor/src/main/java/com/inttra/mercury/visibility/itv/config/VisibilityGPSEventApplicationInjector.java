@@ -5,7 +5,7 @@ import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.itv.processor.GPSEventProcessor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class VisibilityGPSEventApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityGPSEventApplicationConfig applicationConfig;

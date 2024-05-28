@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.common.processor;
 
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -46,7 +45,8 @@ public class ProcessingConstants {
     public static final String EMAIL_STATUS = "emailStatus";
     public static final String EMAIL_DATE = "emailDate";
     public static final String GPS_EVENT_CODE = "CI";
-    public static final DateTimeFormatter UTC_DATETIME_FORMATTER = Json.DATE_FORMATTER.withZone(ZoneId.of("UTC"));
+    public static final String DEFAULT_DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss.SS";
+    public static final DateTimeFormatter UTC_DATETIME_FORMATTER = DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN).withZone(ZoneId.of("UTC"));
 
     public static Map<String, String> buildContainerEventTokens(ContainerEvent containerEvent) {
         Map<String, String> tokens = new HashMap<>();

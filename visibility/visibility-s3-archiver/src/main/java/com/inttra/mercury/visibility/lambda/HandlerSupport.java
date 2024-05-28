@@ -16,9 +16,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.joda.JodaModule;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.inttra.mercury.messaging.util.Json;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.Function;
 
 public class HandlerSupport {
@@ -26,6 +26,8 @@ public class HandlerSupport {
     public static final String S3_ARCHIVE_BUCKET_PROPERTY = "s3ArchiveBucket";
     public static final String DYNAMODB_ENVIRONMENT_PROPERTY = "dynamoDbEnv";
     public static final String DYNAMODB_TABLE_PRIMARY_KEY = "id";
+    public static final String DEFAULT_DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss.SS";
+    public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN);
 
     public static String getS3ArchiveBucket() {
         return getenv(S3_ARCHIVE_BUCKET_PROPERTY, x -> x);
@@ -88,7 +90,7 @@ public class HandlerSupport {
         JodaModule jodaModule = new JodaModule();
         mapper.registerModule(jodaModule);
         JavaTimeModule javaTimeModule = new JavaTimeModule();
-        javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(Json.DATE_FORMATTER));
+        javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DATE_FORMATTER));
         mapper.registerModule(javaTimeModule);
         return mapper;
     }

@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.common.model.containerEvent.converters;
 
 import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import org.junit.Test;
 
 import java.time.LocalDateTime;
@@ -20,7 +20,7 @@ public class MetaDataConverterTest {
         MetaData metaData = createMetaData(id, dateTime);
         MetaDataConverter metaDataConverter = new MetaDataConverter();
         String json = metaDataConverter.convert(metaData);
-        assertEquals(json, Json.toJsonString(metaData));
+        assertEquals(json, JsonSupport.toJsonString(metaData));
     }
 
     @Test

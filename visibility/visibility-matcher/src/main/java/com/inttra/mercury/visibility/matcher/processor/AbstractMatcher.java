@@ -4,8 +4,8 @@ package com.inttra.mercury.visibility.matcher.processor;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
@@ -120,7 +120,7 @@ public abstract class AbstractMatcher {
     protected GISOutboundDetails createGisOutboundDetails(IntegrationProfileFormat integrationProfileFormat) {
         Format format = formatService.getFormat(String.valueOf(integrationProfileFormat.getFormatId()));
         if (format == null) {
-            throw new IllegalArgumentException(String.format("Could not retrieve format from service for IntegrationProfileFormat: %s", Json.toJsonString(integrationProfileFormat)));
+            throw new IllegalArgumentException(String.format("Could not retrieve format from service for IntegrationProfileFormat: %s", JsonSupport.toJsonString(integrationProfileFormat)));
         }
 
         String receiverEDIId = integrationProfileFormat.getReceiverEdiId();
@@ -138,7 +138,7 @@ public abstract class AbstractMatcher {
                                      Map<String, String> inboundTokens) {
         Map<String,String> projections = new HashMap<>(metaData.getProjections());
         projections.putAll(inboundTokens);
-        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, JsonSupport.toJsonString(containerEventOutbound));
         MetaData outboundMetaData = new MetaData.Builder(
                 metaData.getWorkflowId(),
                 metaData.getParentWorkflowId(),
@@ -155,7 +155,7 @@ public abstract class AbstractMatcher {
                 containerEventOutbound.getHashKey(),
                 containerEventOutbound.getSortKey(),
                 outboundSQS.getUrl());
-        this.sqsClient.sendMessage(outboundSQS.getUrl(), Json.toJsonString(outboundMetaData));
+        this.sqsClient.sendMessage(outboundSQS.getUrl(), JsonSupport.toJsonString(outboundMetaData));
     }
 
     protected MetaData createMetaData(ContainerEvent containerEvent, boolean exitStatus) {

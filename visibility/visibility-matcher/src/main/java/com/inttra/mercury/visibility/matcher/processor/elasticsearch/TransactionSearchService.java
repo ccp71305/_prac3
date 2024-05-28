@@ -3,7 +3,7 @@ package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
@@ -126,7 +126,7 @@ public class TransactionSearchService {
     private <T> T getResultAsMap(String sourceString, TypeReference<T> typeReference) {
         return (StringUtils.isBlank(sourceString))
                 ? null
-                : Json.fromJsonArrayString(sourceString, typeReference);
+                : JsonSupport.fromJsonArrayString(sourceString, typeReference);
     }
 
     private boolean updateContainerEventFromElasticSearchResults(ContainerEvent containerEvent, Map<String, Object> resultsAsMap) {

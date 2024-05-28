@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.google.common.collect.Sets;
-import com.inttra.mercury.subscription.ContainerEventPreferences;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;

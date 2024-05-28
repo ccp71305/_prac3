@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.inbound.service;
 
 import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventResponse;
@@ -12,8 +12,8 @@ import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventV
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.inject.Inject;
-import javax.ws.rs.WebApplicationException;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -58,7 +58,7 @@ public class ContainerEventService {
         try {
             MetaData metaData = createMetadata();
             ContainerEvent containerEvent = validateAndPersist(containerEventSubmission, metaData);
-            eventLogHandler.logEvent(metaData, Json.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
+            eventLogHandler.logEvent(metaData, JsonSupport.toJsonString(containerEventSubmission), COMPONENT, true, ProcessingConstants.buildContainerEventTokens(containerEvent), null);
             return new ContainerEventResponse(containerEvent.getHashKey());
         } catch (WebApplicationException wae) {
             log.warn("Failed to process inbound message due to {}", wae.getMessage());

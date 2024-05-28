@@ -5,7 +5,7 @@ import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.matcher.processor.MatchingProcessor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class VisibilityMatcherApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityMatcherApplicationConfig applicationConfig;

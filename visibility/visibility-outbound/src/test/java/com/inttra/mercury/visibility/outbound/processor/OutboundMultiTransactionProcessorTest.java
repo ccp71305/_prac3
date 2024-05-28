@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.outbound.processor;
 
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.OutboundThreshold;
@@ -83,7 +83,7 @@ public class OutboundMultiTransactionProcessorTest {
     }
 
     @Test
-    public void alreadyLockedIPF(@Capturing Logger logger) {
+    public void alreadyLockedIPF() {
         long lastDateTime = dateTimeToEpochMills(NOW, 5);
         OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
@@ -97,12 +97,13 @@ public class OutboundMultiTransactionProcessorTest {
 
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            logger.warn("IPF ID {} is already locked for {} minutes. Could be an issue", anyInt, anyInt);
+            containerEventOutboundThresholdDao.forcedUnlockThreshold(anyInt,anyLong,anyLong);
+            maxTimes = 0;
         }};
     }
 
     @Test
-    public void forcedUnlockPass(@Capturing Logger logger) {
+    public void forcedUnlockPass() {
         long lastDateTime = dateTimeToEpochMills(NOW, 305);
         OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
@@ -119,12 +120,13 @@ public class OutboundMultiTransactionProcessorTest {
 
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            logger.warn("{} - Forcing unlock of OutboundThreshold: {}", anyString, "Was needed and was unlocked");
+            containerEventOutboundThresholdDao.forcedUnlockThreshold(anyInt, anyLong, anyLong);
+            maxTimes = 1;
         }};
     }
 
     @Test
-    public void forcedUnlockFailed(@Capturing Logger logger) {
+    public void forcedUnlockFailed() {
         long lastDateTime = dateTimeToEpochMills(NOW, 305);
         OutboundThreshold outboundThreshold = createOutboundThreshold(1,10, 2, 1, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
@@ -141,7 +143,8 @@ public class OutboundMultiTransactionProcessorTest {
 
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            logger.warn("{} - Forcing unlock of OutboundThreshold: {}", anyString, "Was not needed and not unlocked");
+            containerEventOutboundThresholdDao.forcedUnlockThreshold(anyInt, anyLong, anyLong);
+            maxTimes = 1;
         }};
     }
 
@@ -162,7 +165,7 @@ public class OutboundMultiTransactionProcessorTest {
     }
 
     @Test
-    public void notReady(@Capturing Logger logger) {
+    public void notReady() {
         long lastDateTime = dateTimeToEpochMills(NOW, 1);
         OutboundThreshold outboundThreshold = createOutboundThreshold(0,1, 10, 5, lastDateTime, lastDateTime);
         Message sqsMessage = createMessage(outboundThreshold);
@@ -173,7 +176,8 @@ public class OutboundMultiTransactionProcessorTest {
 
         outboundMultiTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            logger.info("IPF ID {} - Did not reach threshold or no transactions to process. Skipping outbound", 3);
+            containerEventOutboundThresholdDao.lockThreshold(anyInt,anyLong);
+            maxTimes = 0;
         }};
     }
 
@@ -227,7 +231,7 @@ public class OutboundMultiTransactionProcessorTest {
 
     private Message createMessage(OutboundThreshold outboundThreshold) {
         Message message = new Message();
-        message.setBody(Json.toJsonString(outboundThreshold));
+        message.setBody(JsonSupport.toJsonString(outboundThreshold));
         message.setReceiptHandle("handle");
         message.setMessageId("sqsMsgId");
         return message;

@@ -156,4 +156,7 @@ public interface Contract {
     default void setValueAddedServiceOffers(List<ValueAddedServiceOffer> valueAddedServiceOffers) {}
 
     default void setPackageDetails(List<PackageDetails> packageDetails) {}
+
+    @JsonIgnore
+    default boolean isViaExternalLink() {return false;}
 }

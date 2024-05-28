@@ -15,7 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -29,7 +29,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
 public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashKey<String>> {
-	public static final long DAYS_BEFORE_EXPIRING = 3*365;
+	public static final long DAYS_BEFORE_EXPIRING = 400;
 	public static final long MIN_TIMEOUT_MILLI = 200;
 
 	@Inject

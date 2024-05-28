@@ -24,7 +24,7 @@ import com.inttra.mercury.visibility.itv.processor.model.Upsert;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;

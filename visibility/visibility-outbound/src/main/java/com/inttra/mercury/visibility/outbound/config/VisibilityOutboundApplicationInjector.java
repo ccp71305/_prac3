@@ -10,7 +10,7 @@ import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.outbound.networkservices.integrationprofileformat.IntegrationProfileFormatServiceForOutboundImpl;
 import com.inttra.mercury.visibility.outbound.processor.OutboundSingleTransactionProcessor;
 import com.inttra.mercury.visibility.outbound.processor.OutboundMultiTransactionProcessor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class VisibilityOutboundApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityOutboundApplicationConfig applicationConfig;

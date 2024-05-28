@@ -17,7 +17,7 @@ import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManage
 import com.inttra.mercury.visibility.outbound.config.VisibilityOutboundApplicationConfig;
 import com.inttra.mercury.visibility.outbound.config.VisibilityOutboundApplicationInjector;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 

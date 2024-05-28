@@ -12,7 +12,7 @@ import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessorManagedHandler;
 import com.inttra.mercury.visibility.wm.config.VisibilityWMEventApplicationConfig;
 import com.inttra.mercury.visibility.wm.config.VisibilityWMEventApplicationInjector;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Set;

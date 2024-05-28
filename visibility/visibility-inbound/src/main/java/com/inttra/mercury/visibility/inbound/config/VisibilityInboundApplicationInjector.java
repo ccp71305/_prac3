@@ -16,7 +16,7 @@ import com.inttra.mercury.visibility.inbound.processor.customTransformer.WWACarr
 import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.T315Mapper;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class VisibilityInboundApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityInboundApplicationConfig applicationConfig;

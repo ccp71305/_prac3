@@ -3,10 +3,8 @@ package com.inttra.mercury.visibility.inbound.processor;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Customization;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -17,6 +15,8 @@ import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Customization;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
@@ -36,7 +36,7 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -127,7 +127,7 @@ public class InboundEdiProcessorTest {
         List<Subscription> subscriptions = createSubscriptions();
 
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
-        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+        String ediContainerEventJson = JsonSupport.toJsonString(ediContainerEvent);
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac("SCAC");
         containerEventSubmission.setReferences(Collections.emptySet());
@@ -185,7 +185,7 @@ public class InboundEdiProcessorTest {
         List<Subscription> subscriptions = Collections.emptyList();
 
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
-        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+        String ediContainerEventJson = JsonSupport.toJsonString(ediContainerEvent);
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac("SCAC");
         containerEventSubmission.setReferences(Collections.emptySet());
@@ -227,7 +227,7 @@ public class InboundEdiProcessorTest {
         MetaData metaData = getDefaultMetaData();
         Message sqsMessage = getSqsMessage(metaData);
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
-        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+        String ediContainerEventJson = JsonSupport.toJsonString(ediContainerEvent);
 
         new Expectations() {{
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
@@ -248,7 +248,7 @@ public class InboundEdiProcessorTest {
         MetaData metaData = getDefaultMetaData();
         Message sqsMessage = getSqsMessage(metaData);
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
-        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+        String ediContainerEventJson = JsonSupport.toJsonString(ediContainerEvent);
 
         new Expectations() {{
             s3WorkspaceService.getEncodedContent(metaData.getBucket(), metaData.getFileName());
@@ -271,7 +271,7 @@ public class InboundEdiProcessorTest {
         List<Subscription> subscriptions = createSubscriptions();
 
         EdiContainerEvent ediContainerEvent = EdiMapperUtil.createInboundContainerEvent();
-        String ediContainerEventJson = Json.toJsonString(ediContainerEvent);
+        String ediContainerEventJson = JsonSupport.toJsonString(ediContainerEvent);
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         containerEventSubmission.setCarrierScac("SCAC");
         containerEventSubmission.setReferences(Collections.emptySet());
@@ -311,7 +311,7 @@ public class InboundEdiProcessorTest {
 
     private Message getSqsMessage(MetaData metaData) {
         Message message = new Message();
-        message.setBody(Json.toJsonString(metaData));
+        message.setBody(JsonSupport.toJsonString(metaData));
         message.setMessageId("id");
         return message;
     }

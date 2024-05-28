@@ -5,12 +5,15 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.google.common.base.Strings;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -58,7 +61,7 @@ public class NetworkParticipantDetails {
     private String companyEntitlements;
 
     @Column(index = 12, header = "Logistics Visibility", columnWidth = 30)
-    private String logisticsVisibility;
+    private String logisticsVisibility = "Disabled";
 
     @Column(index = 13, header = "Created Date", columnWidth = 40)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -77,6 +80,16 @@ public class NetworkParticipantDetails {
 
     public void setHeadquarter(boolean headquarter) {
         this.isHeadquarterCompany = headquarter ? "Yes" : "No";
+    }
+
+    public void setPrimaryRole(String primaryRole) {
+        this.primaryRole = Arrays.stream(primaryRole.split(", ")).map(item -> {
+            return NetworkFunctionCodeType.getValue(item);
+        }).collect(Collectors.joining(", "));
+    }
+
+    public void setCompanyAddress(String companyAddress) {
+        this.companyAddress = companyAddress.replace(", , ", ", ");
     }
 
     public void setEntitlements(String entitlement) {

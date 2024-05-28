@@ -16,7 +16,7 @@ import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplication
 import com.inttra.mercury.visibility.inbound.service.ContainerEventTableQueryResults;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.List;
 

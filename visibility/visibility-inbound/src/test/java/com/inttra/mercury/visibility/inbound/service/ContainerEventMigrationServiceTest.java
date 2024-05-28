@@ -1,6 +1,5 @@
 package com.inttra.mercury.visibility.inbound.service;
 
-import com.inttra.mercury.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfileAttribute;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
@@ -8,6 +7,7 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 import com.inttra.mercury.visibility.common.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
@@ -16,6 +16,7 @@ import com.inttra.mercury.visibility.inbound.networkservices.integrationprofile.
 import com.inttra.mercury.visibility.inbound.networkservices.integrationprofileformat.IntegrationProfileFormatClient;
 import com.inttra.mercury.visibility.inbound.networkservices.subscription.SubscriptionClient;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.ContainerEventSubscriptionDao;
+import jakarta.validation.ValidationException;
 import mockit.Capturing;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -24,7 +25,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 
-import javax.validation.ValidationException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,21 +59,21 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test(expected = ValidationException.class)
-    public void nullInttraCompanyId(@Capturing Logger logger) {
+    public void nullInttraCompanyId() {
         String userToken = "token";
         Integer inttraCompanyId = null;
         containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
     }
 
     @Test(expected = ValidationException.class)
-    public void nullUserToken(@Capturing Logger logger) {
+    public void nullUserToken() {
         String userToken = null;
         Integer inttraCompanyId = 1;
         containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
     }
 
     @Test(expected = ValidationException.class)
-    public void invalidInttraCompanyId(@Capturing Logger logger) {
+    public void invalidInttraCompanyId() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
         new Expectations() {{
@@ -84,7 +84,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test(expected = RuntimeException.class)
-    public void exceptionWhenResolvingInttraCompanyId(@Capturing Logger logger) {
+    public void exceptionWhenResolvingInttraCompanyId() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
         new Expectations() {{
@@ -95,7 +95,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test(expected = ValidationException.class)
-    public void noCoreSubscriptionsFound(@Capturing Logger logger) {
+    public void noCoreSubscriptionsFound() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 
@@ -110,7 +110,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test
-    public void noIntegrationProfile(@Capturing Logger logger) {
+    public void noIntegrationProfile() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 
@@ -139,7 +139,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test
-    public void foundIntegrationProfile(@Capturing Logger logger) {
+    public void foundIntegrationProfile() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 
@@ -171,7 +171,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test
-    public void noIntegrationProfileFormat(@Capturing Logger logger) {
+    public void noIntegrationProfileFormat() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 
@@ -212,7 +212,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test
-    public void foundIntegrationProfileFormat(@Capturing Logger logger) {
+    public void foundIntegrationProfileFormat() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 
@@ -357,7 +357,7 @@ public class ContainerEventMigrationServiceTest {
     }
 
     @Test
-    public void successfulMigration(@Capturing Logger logger) {
+    public void successfulMigration() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 

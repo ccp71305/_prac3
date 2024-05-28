@@ -5,11 +5,11 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.GenericType;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -37,7 +37,7 @@ public class BlacklistEmailServiceImpl implements BlacklistEmailService {
             return new HashSet<>();
         }
         try {
-            String payLoad = Json.toJsonString(sourceEmailAddressList);
+            String payLoad = JsonSupport.toJsonString(sourceEmailAddressList);
             log.info("Payload: {}", payLoad);
             return client.post(validateUrl, payLoad, new GenericType<Set<String>>(){});
         } catch (Exception ex) { // in case of any exceptions return the source list.

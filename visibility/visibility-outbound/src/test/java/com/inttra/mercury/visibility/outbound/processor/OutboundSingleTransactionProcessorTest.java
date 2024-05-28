@@ -4,7 +4,7 @@ import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededExce
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -28,7 +28,7 @@ import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -187,7 +187,7 @@ public class OutboundSingleTransactionProcessorTest {
 
     private MetaData createMetaData(ContainerEventOutbound containerEventOutbound) {
         Map<String,String> projections = new HashMap<>();
-        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, Json.toJsonString(containerEventOutbound));
+        projections.put(ProcessingConstants.CONTAINER_EVENT_OUTBOUND_OBJECT, JsonSupport.toJsonString(containerEventOutbound));
         return new MetaData.Builder(
                 "1",
                 "1",
@@ -203,7 +203,7 @@ public class OutboundSingleTransactionProcessorTest {
 
     private Message createMessage(ContainerEventOutbound containerEventOutbound) {
         MetaData metaData = createMetaData(containerEventOutbound);
-        String json = Json.toJsonString(metaData);
+        String json = JsonSupport.toJsonString(metaData);
         Message message = new Message();
         message.setBody(json);
         message.setReceiptHandle("handle");

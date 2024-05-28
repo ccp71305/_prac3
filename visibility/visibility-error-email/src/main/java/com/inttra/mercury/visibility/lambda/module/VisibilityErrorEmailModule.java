@@ -6,8 +6,8 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.lambda.model.VisibilityErrorEmailConfig;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
 import java.time.Clock;
 
 public class VisibilityErrorEmailModule extends AbstractModule {

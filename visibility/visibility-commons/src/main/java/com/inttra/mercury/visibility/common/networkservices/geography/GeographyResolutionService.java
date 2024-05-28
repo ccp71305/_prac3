@@ -7,7 +7,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.model.Alia
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 import java.util.Optional;
 
 @Slf4j

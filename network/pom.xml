@@ -13,8 +13,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
         </plugins>
@@ -29,16 +28,17 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.00.009</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.00.009</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.001</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.001</mercury.emailsender.version>
+        <maven.compiler.release>17</maven.compiler.release>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
-        <junit5.version>5.10.0</junit5.version>
+        <junit5.version>5.9.1</junit5.version>
         <junit4.version>4.13.2</junit4.version>
-        <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
-        <jackson-dataformat-xml>2.14.1</jackson-dataformat-xml>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <maven.compiler.version>3.11.0</maven.compiler.version>
+        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.surefire.plugin.version>3.2.5</maven.surefire.plugin.version>
+        <maven.failsafe.plugin.version>3.2.5</maven.failsafe.plugin.version>
     </properties>
     <dependencies>
         <dependency>

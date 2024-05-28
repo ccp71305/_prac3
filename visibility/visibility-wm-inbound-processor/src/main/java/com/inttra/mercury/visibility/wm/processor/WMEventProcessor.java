@@ -6,7 +6,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -70,7 +70,7 @@ public class WMEventProcessor implements StatusEventProcessor<Message> {
     @Override
     public void process(Message sqsMessage) throws ProcessingException {
         String pickupMessage = sqsMessage.getBody();
-        MetaData metaData = Json.fromJsonString(pickupMessage, MetaData.class);
+        MetaData metaData = JsonSupport.fromJson(pickupMessage, MetaData.class);
         Map<String, String>  tokens = new HashMap<>();
         boolean processStatusSuccess = false;
         Exception exception = null;
