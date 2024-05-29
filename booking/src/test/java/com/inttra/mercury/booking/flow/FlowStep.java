@@ -531,7 +531,7 @@ public abstract class FlowStep<E extends Contract> {
 	private Map<String, Object> getMessageDates(E message) {
 		Map<String, Object> messageDates = new HashMap<>();
 		messageDates.put("ediMessageCreationDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
-		messageDates.put("customerTransactionDate", message.getMessageDate().getLocalDateTime().format(emailDateFormatter));
+		messageDates.put("customerTransactionDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
 		messageDates.put("carrierResponseDate", message.getMessageDate().getLocalDateTime().format(emailDateTimeFormatter));
 
 		if(message.calcSiDueDate() != null) {
@@ -542,14 +542,14 @@ public abstract class FlowStep<E extends Contract> {
 				.forEach(transportLeg -> {
 					Optional.ofNullable(transportLeg).map(TransportLeg::getStartLocation)
 							.map(Location::getLocationDate).ifPresent(locationDate -> {
-								messageDates.put("estimatedDepartureDate", locationDate.getLocalDateTime().format(emailDateFormatter));
-								messageDates.put("closingDate", locationDate.getLocalDateTime().format(emailDateFormatter));
+								messageDates.put("estimatedDepartureDate", locationDate.getLocalDateTime().format(emailDateTimeFormatter));
+								messageDates.put("closingDate", locationDate.getLocalDateTime().format(emailDateTimeFormatter));
 								messageDates.put("currentDateShort", locationDate.getLocalDateTime().format(shortFormat));
 					});
 
 					Optional.ofNullable(transportLeg).map(TransportLeg::getEndLocation)
 							.map(Location::getLocationDate).ifPresent(locationDate -> {
-						messageDates.put("estimatedArrivalDate", locationDate.getLocalDateTime().format(emailDateFormatter));
+						messageDates.put("estimatedArrivalDate", locationDate.getLocalDateTime().format(emailDateTimeFormatter));
 						messageDates.put("futureDateShort", locationDate.getLocalDateTime().format(shortFormat));
 					});
 
