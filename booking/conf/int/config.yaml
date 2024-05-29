@@ -547,3 +547,5 @@ mailConfig:
 
 watermillConfig:
   aperakWatermillSQS: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_aperak_bk
+
+dynamoExceptionMaxRetryCount: 3

@@ -79,4 +79,6 @@ public class BookingConfig extends ApplicationConfiguration {
     @Valid
     @NotNull
     private WatermillConfig watermillConfig;
+
+    private int dynamoExceptionMaxRetryCount;
 }
