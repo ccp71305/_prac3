@@ -16,11 +16,13 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.utils.email.EmailSender;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
 
 import javax.annotation.security.RolesAllowed;
 import javax.ws.rs.Consumes;
+import javax.ws.rs.CookieParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
@@ -77,7 +79,10 @@ public class UserPasswordResource {
     @POST
     @Timed
     @Path("/reset")
-    public void resetPassword(User userReq){
+    public void resetPassword(@CookieParam("domain_switch") String domainSwitch, User userReq){
+
+        boolean domainSwitchFlag = (!Strings.isNullOrEmpty(domainSwitch) && Boolean.parseBoolean(domainSwitch)) ? true : false;
+
         if(Strings.isNullOrEmpty(userReq.getLoginName())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -93,6 +98,10 @@ public class UserPasswordResource {
                         + "?token=" + token.getAccessToken()
                         + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
                         + "&preferredLanguage=" + user.getPreferredLanguage();
+
+                // change reset password link based on domain switch flag
+                resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, domainSwitchFlag);
+
                 emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                         user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
                         userMgmtCommEmailAddress, user.getPreferredLanguage());
