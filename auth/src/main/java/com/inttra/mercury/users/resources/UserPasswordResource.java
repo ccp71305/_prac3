@@ -79,7 +79,7 @@ public class UserPasswordResource {
     @POST
     @Timed
     @Path("/reset")
-    public void resetPassword(@CookieParam("domain_switch") String domainSwitch, User userReq){
+    public void resetPassword(@CookieParam("DOMAIN_SWITCH") String domainSwitch, User userReq){
 
         boolean domainSwitchFlag = (!Strings.isNullOrEmpty(domainSwitch) && Boolean.parseBoolean(domainSwitch)) ? true : false;
 
