@@ -5,8 +5,7 @@ set -o pipefail
 echo RELEASE_NAME=${RELEASE_NAME}
 echo "app_dir=$app_dir; app_jar=$app_jar"
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dsnakeyaml.version=2.0 package -P dw-2-jdk11  -P \!current -P \!dw-1.3.9 -P \!dw-1.3.9-jdk11-java8 -P \!dw-1.3.9-jdk11 -pl ${app_dir} --also-make 2>&1
-
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn -Dsnakeyaml.version=2.0 package sonar:sonar -P dw-2-jdk11,sonar  -P \!current -P \!dw-1.3.9 -P \!dw-1.3.9-jdk11-java8 -P \!dw-1.3.9-jdk11 -Dsonar.projectName=Ocean-Logistics-OS-Outbound -Dsonar.projectKey=mercury-services.oceanschedules-process-outbound -Dsonar.dependencyCheck.htmlReportPath=oceanschedules-process/outbound/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make 2>&1
 bld_dir=./build_tmp
 mkdir ${bld_dir}
 
