@@ -10,7 +10,6 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
@@ -60,13 +59,11 @@ public class UserPasswordResource {
     private final PTUIUserService ptuiUserService;
     private final PasswordValidationService passwordValidator;
     private final String shipLandingPage;
-    private final UIConfigurationService uiConfigurationService;
 
     @Inject
     public UserPasswordResource(ApplicationConfiguration applicationConfiguration, UserService userService,
                                 TokenService tokenService, EmailSender emailSender,
-                                PTUIUserService ptuiUserService, PasswordValidationService passwordValidator,
-                                UIConfigurationService uiConfigurationService) {
+                                PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
         this.userService = userService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -77,13 +74,15 @@ public class UserPasswordResource {
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.ptuiUserService = ptuiUserService;
         this.passwordValidator = passwordValidator;
-        this.uiConfigurationService = uiConfigurationService;
     }
 
     @POST
     @Timed
     @Path("/reset")
-    public void resetPassword(User userReq){
+    public void resetPassword(@CookieParam("domain_switch") String domainSwitch, User userReq){
+
+        boolean domainSwitchFlag = (!Strings.isNullOrEmpty(domainSwitch) && Boolean.parseBoolean(domainSwitch)) ? true : false;
+
         if(Strings.isNullOrEmpty(userReq.getLoginName())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
@@ -101,7 +100,7 @@ public class UserPasswordResource {
                         + "&preferredLanguage=" + user.getPreferredLanguage();
 
                 // change reset password link based on domain switch flag
-                resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, uiConfigurationService.getDomainSwitchFlag());
+                resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, domainSwitchFlag);
 
                 emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
                         user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",

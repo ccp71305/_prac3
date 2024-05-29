@@ -15,7 +15,6 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
-import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -69,9 +68,7 @@ public class UserPasswordResourceTest {
     private  static PTUIUserService ptuiUserService;
 
     private static PasswordValidationService passwordValidator;
-
-    private static UIConfigurationService uiConfigurationService;
-
+    
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -101,12 +98,8 @@ public class UserPasswordResourceTest {
                 mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib(),
                 mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
 
-        uiConfigurationService = mock(UIConfigurationService.class);
-        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
-
         instance = new UserPasswordResource(applicationConfiguration, userService,
-                databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator,
-                uiConfigurationService);
+                databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);
     }
 
     @Test
