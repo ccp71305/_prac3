@@ -144,6 +144,15 @@ public class MercuryCompanyService {
                 .value(companyCreationRequest.getInttraCompanyId())
                 .effectiveFromUtc(new Date())
                 .build()));
+
+        //Build Tax ID Idendifiers
+        if(!Strings.isNullOrEmpty(companyCreationRequest.getGovernmentId())) {
+            networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
+                    .type(NetworkParticipantIdentifierType.governmentTaxId)
+                    .value(companyCreationRequest.getGovernmentId())
+                    .effectiveFromUtc(new Date())
+                    .build()));
+        }
     }
 
     private void buildNetworkFunction(NetworkParticipant networkParticipant,CompanyRole companyRole){
