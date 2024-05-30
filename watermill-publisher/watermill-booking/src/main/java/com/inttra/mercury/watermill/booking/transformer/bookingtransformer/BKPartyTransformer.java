@@ -53,6 +53,8 @@ public class BKPartyTransformer {
                     partiesWithAccessBuilder.setForwarder(party.getPartyINTTRACompanyId());
                 } else if (party.calcPartyRole() == PartyRole.SecondAdditionalNotifyParty) {
                     partiesWithAccessBuilder.setSecondAdditionalNotifyParty(party.getPartyINTTRACompanyId());
+                } else if (party.calcPartyRole() == PartyRole.CustomsBroker) {
+                    partiesWithAccessBuilder.setCustomsBroker(party.getPartyINTTRACompanyId());
                 }
             }
         }

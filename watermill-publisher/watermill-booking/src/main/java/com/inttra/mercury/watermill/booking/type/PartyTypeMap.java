@@ -15,6 +15,8 @@ public enum PartyTypeMap {
     MAIN_NOTIFY_PARTY("MainNotifyParty", PartyType.MAIN_NOTIFY_PARTY),
     FIRST_ADDITIONAL_NOTIFY_PARTY("FirstAdditionalNotifyParty", PartyType.FIRST_ADDITIONAL_NOTIFY_PARTY),
     SECOND_ADDITIONAL_NOTIFY_PARTY("SecondAdditionalNotifyParty", PartyType.SECOND_ADDITIONAL_NOTIFY_PARTY),
+    CUSTOMS_BROKER("CustomsBroker", PartyType.CUSTOMS_BROKER),
+
     DEFAULT(null, PartyType.HDR_PARTY_TYPE_UNSPECIFIED);
 
     private final String value;

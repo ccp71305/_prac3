@@ -387,6 +387,8 @@ message BookingParties {
   string forwarder = 10;
   string first_additional_notify_party = 11;
   string second_additional_notify_party = 12;
+  string customs_broker = 13;
+
 }
 
 enum ExceptedQuantity {
@@ -519,6 +521,8 @@ enum PartyType {
   MAIN_NOTIFY_PARTY = 10;
   FIRST_ADDITIONAL_NOTIFY_PARTY = 11;
   SECOND_ADDITIONAL_NOTIFY_PARTY = 12;
+  CUSTOMS_BROKER = 13;
+
 }
 
 enum HaulagePartyType {
