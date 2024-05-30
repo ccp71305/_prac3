@@ -146,7 +146,7 @@ public class MercuryCompanyService {
                 .build()));
 
         //Build Tax ID Idendifiers
-        if(companyCreationRequest.getGovernmentId()!= null) {
+        if(!Strings.isNullOrEmpty(companyCreationRequest.getGovernmentId())) {
             networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
                     .type(NetworkParticipantIdentifierType.governmentTaxId)
                     .value(companyCreationRequest.getGovernmentId())
