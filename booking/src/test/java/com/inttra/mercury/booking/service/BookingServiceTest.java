@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -7,6 +8,8 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesService;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
@@ -51,7 +54,17 @@ import com.inttra.mercury.booking.rapidreservation.service.RapidReservationServi
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
-import com.inttra.mercury.booking.validation.*;
+import com.inttra.mercury.booking.validation.BookerValidations;
+import com.inttra.mercury.booking.validation.CarrierValidations;
+import com.inttra.mercury.booking.validation.DimensionValidations;
+import com.inttra.mercury.booking.validation.InttraValidations;
+import com.inttra.mercury.booking.validation.MoveTypeValidations;
+import com.inttra.mercury.booking.validation.OptionalValidations;
+import com.inttra.mercury.booking.validation.PartyValidations;
+import com.inttra.mercury.booking.validation.RequestAmendDocumentValidations;
+import com.inttra.mercury.booking.validation.RequestLegValidations;
+import com.inttra.mercury.booking.validation.ValidationContext;
+import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
 import org.mockito.Mock;
@@ -216,6 +229,12 @@ public class BookingServiceTest {
     
     @Mock
     private DimensionValidations dimensionValidations;
+    @Mock
+    BookingConfig config;
+    @Mock
+    S3WorkspaceService s3WorkspaceService;
+    @Mock
+    AppianWayConfig appianWayConfig;
 
     @BeforeMethod
     public void setup() {
@@ -245,7 +264,10 @@ public class BookingServiceTest {
                 rapidReservationService,
                 migrationLogic,
                 carrierSpotRatesService,
-                networkParticipantService);
+                networkParticipantService,
+                config,
+                s3WorkspaceService,
+                appianWayConfig);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
@@ -341,6 +363,7 @@ public class BookingServiceTest {
                                 return detail;
                             }
                         });
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
         Geography geo = Mockito.mock(Geography.class);
         Country country = Mockito.mock(Country.class);
@@ -725,7 +748,7 @@ public class BookingServiceTest {
                                 return detail;
                             }
                         });
-
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
         /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
                 .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
@@ -908,7 +931,7 @@ public class BookingServiceTest {
                                 return detail;
                             }
                         });
-
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
         Geography geography = new Geography();
         geography.setLocationId(locationId);
         Country country = new Country();
@@ -1193,6 +1216,7 @@ public class BookingServiceTest {
                 return invocation.getArgument(0);
             }
         });
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
     }
 
     private void verifySplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitInttraReference,
@@ -1479,5 +1503,226 @@ public class BookingServiceTest {
         if(tp.getContacts().size() > 0) {
             Assert.assertEquals(tp.getContacts().get(0).getName(), resultTruncatedString);
         }
+    }
+
+    @Test(expectedExceptions = AmazonDynamoDBException.class,
+            expectedExceptionsMessageRegExp = "The supplied Item contains a null AttributeValue(?s).*")
+    void testDynamoException(){
+
+        User actor = Mockito.mock(User.class);
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyINTTRACompanyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyINTTRACompanyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyINTTRACompanyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+        Contract input = getContract(BookingState.CONFIRM, booker, carrier, requestor, null);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+
+        // emulate the behavior of dynamo by generating an ID and a version number
+
+        when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
+                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"));
+
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
+
+        input.setChannel(Channel.WEB);
+        ValidationContext context = validationService.buildValidationContext(actor, input);
+
+        bookingService.create(
+                input,
+                null,
+                null,
+                context,
+                BookingState.CONFIRM);
+    }
+
+    @Test
+    void testDynamoRetry2Successful(){
+
+        User actor = Mockito.mock(User.class);
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyINTTRACompanyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyINTTRACompanyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyINTTRACompanyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+        Contract input = getContract(BookingState.CONFIRM, booker, carrier, requestor, null);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+
+        // emulate the behavior of dynamo by generating an ID and a version number
+
+        when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
+                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
+
+        input.setChannel(Channel.WEB);
+        ValidationContext context = validationService.buildValidationContext(actor, input);
+
+        bookingService.create(
+                input,
+                null,
+                null,
+                context,
+                BookingState.CONFIRM);
+
+        Mockito.verify(bookingDetailDao, Mockito.times(2)).save(Mockito.any(BookingDetail.class));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
+    }
+
+    @Test
+    void testDynamoRetry3Successful(){
+
+        User actor = Mockito.mock(User.class);
+
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyINTTRACompanyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyINTTRACompanyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyINTTRACompanyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+        Contract input = getContract(BookingState.CONFIRM, booker, carrier, requestor, null);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(input.getBooker(),carrierId, null)).thenReturn(booker);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+
+        // emulate the behavior of dynamo by generating an ID and a version number
+
+        when(bookingDetailDao.save(Mockito.any(BookingDetail.class)))
+                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"))
+                .thenThrow(new AmazonDynamoDBException("The supplied Item contains a null AttributeValue"))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
+
+        input.setChannel(Channel.WEB);
+        ValidationContext context = validationService.buildValidationContext(actor, input);
+
+        bookingService.create(
+                input,
+                null,
+                null,
+                context,
+                BookingState.CONFIRM);
+
+        Mockito.verify(bookingDetailDao, Mockito.times(3)).save(Mockito.any(BookingDetail.class));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao);
     }
 }

@@ -258,7 +258,7 @@ public interface CarrierConnectionMapper {
             "INSERT INTO Network.CarrierConnection_Request_ServiceModule (carrierconnection_request_id, module, createdDate) VALUES ",
             " <foreach item='serviceModule' collection='ccRequest.modules' open='' separator=',' close=''>",
                 "(",
-                    "#{ccRequest.id, jdbcType=NUMERIC}, #{serviceModule.name, jdbcType=VARCHAR}, CURRENT_TIMESTAMP " ,
+                    "#{ccRequest.id, jdbcType=NUMERIC}, #{serviceModule, jdbcType=VARCHAR, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, CURRENT_TIMESTAMP " ,
                 ")",
             "</foreach>",
             "</script>",

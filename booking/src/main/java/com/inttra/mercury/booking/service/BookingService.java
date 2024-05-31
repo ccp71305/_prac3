@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.service;
 
+import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.carrierspotrates.model.canonical.SaveSpotRateRef;
@@ -7,6 +8,9 @@ import com.inttra.mercury.booking.carrierspotrates.service.CarrierSpotRatesServi
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
+import com.inttra.mercury.booking.config.AppianWayConfig;
+import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.exceptions.StateTransitionException;
@@ -86,6 +90,9 @@ public class BookingService {
     private MigrationLogic migrationLogic;
     private CarrierSpotRatesService spotRatesService;
     private NetworkParticipantService networkParticipantService;
+    private BookingConfig config;
+    private S3WorkspaceService s3WorkspaceService;
+    private AppianWayConfig appianWayConfig;
     private static final int MAX_RR_ATTEMPTS = 3;
     private static final MessageSupport messages = new MessageSupport("BookingState");
     public static final String ERROR_213001 = "213001";
@@ -103,7 +110,10 @@ public class BookingService {
             RapidReservationService rapidReservationService,
             MigrationLogic migrationLogic,
             CarrierSpotRatesService spotRatesService,
-            NetworkParticipantService networkParticipantService) {
+            NetworkParticipantService networkParticipantService,
+            BookingConfig config,
+            S3WorkspaceService s3WorkspaceService,
+            AppianWayConfig appianWayConfig) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -116,6 +126,9 @@ public class BookingService {
         this.migrationLogic = migrationLogic;
         this.spotRatesService = spotRatesService;
         this.networkParticipantService = networkParticipantService;
+        this.config = config;
+        this.s3WorkspaceService = s3WorkspaceService;
+        this.appianWayConfig = appianWayConfig;
     }
 
     /**
@@ -245,9 +258,9 @@ public class BookingService {
     BookingDetail newBookingDetail(Contract contract, EnrichedAttributes enrichedAttributes, MetaData metaData,  ValidationContext context,
     		BookingState to, String bookingId, String inttraReferenceNumber, Date expiresOn, Audit a,
     		String originalInttraReferenceNumber, boolean nonInttraBooking) {
-    	
-    	contract.setInttraReference(inttraReferenceNumber);
-    	
+
+        contract.setInttraReference(inttraReferenceNumber);
+
         BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, contract, expiresOn);
 
         detail.setAudit(a);
@@ -288,22 +301,45 @@ public class BookingService {
             detail.setForwarderId(forwarder.getPartyId());
             detail.setForwarderName(forwarder.getPartyName());
         }
-        
+
         Party consignee = context.getConsignee(contract);
         if (consignee != null) {
-        	detail.setConsigneeName(consignee.getPartyName());
-        	detail.setConsigneeId(consignee.getPartyId());
+            detail.setConsigneeName(consignee.getPartyName());
+            detail.setConsigneeId(consignee.getPartyId());
         }
 
         Party contractParty = context.getContractParty(contract);
         if (contractParty != null) {
-        	detail.setContractPartyName(contractParty.getPartyName());
-        	detail.setContractPartyId(contractParty.getPartyId());
+            detail.setContractPartyName(contractParty.getPartyName());
+            detail.setContractPartyId(contractParty.getPartyId());
         }
-        
+
         detail.setMetaData(metaData);
 
-        bookingDetailDao.save(detail);
+        int noOfRetries = 1;
+        while (noOfRetries <= config.getDynamoExceptionMaxRetryCount()) {
+            try {
+                log.info("Saving to db for workflowId {}",Booking.getWorkflowId(metaData));
+                bookingDetailDao.save(detail);
+                break;
+            } catch (AmazonDynamoDBException awsException) {
+                ++noOfRetries;
+                if (noOfRetries > config.getDynamoExceptionMaxRetryCount()) {
+                    log.error("Retries exhausted for workflowId {}", Booking.getWorkflowId(metaData));
+                    log.error("Error occurred for workflowId {} and data {} "
+                            , Booking.getWorkflowId(metaData), Json.toJsonString(detail));
+                    //save failed txns to s3
+                    try {
+                        s3WorkspaceService.putObject(appianWayConfig.getS3WorkSpaceLocation(), "dynamo_error/" + Booking.getWorkflowId(metaData), Json.toJsonString(detail));
+                    } catch (Exception ex) {
+                        log.error("Exception while calling S3 putObject for workflowId " + Booking.getWorkflowId(metaData), ex);
+                    }
+                    throw awsException; //will throw only when retries are exhausted
+                }
+                log.error("Attempting Retry number {} for workflowId {}", noOfRetries, Booking.getWorkflowId(metaData));
+            }
+        }
+
 
         return detail;
     }

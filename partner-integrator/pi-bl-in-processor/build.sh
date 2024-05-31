@@ -6,8 +6,7 @@ echo RELEASE_NAME=${RELEASE_NAME}
 echo ${ECR_REPO}
 echo "app_dir=$app_dir; app_jar=$app_jar"
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -pl ${app_dir} --also-make
-
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P sonar -Dsonar.projectName=Ocean-Logistics-PIBL_IN -Dsonar.projectKey=mercury-services.partner-integrator-pi-bl-in-processor -Dsonar.dependencyCheck.htmlReportPath=partner-integrator/pi-bl-in-processor/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}
 

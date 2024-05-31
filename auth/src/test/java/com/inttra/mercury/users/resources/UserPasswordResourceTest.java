@@ -68,7 +68,7 @@ public class UserPasswordResourceTest {
     private  static PTUIUserService ptuiUserService;
 
     private static PasswordValidationService passwordValidator;
-
+    
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
