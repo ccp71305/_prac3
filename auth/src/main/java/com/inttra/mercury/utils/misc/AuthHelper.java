@@ -13,6 +13,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.net.URLDecoder;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -126,9 +127,10 @@ public class AuthHelper {
             // catching Illegal base64 character Exception and returning empty redirect URL,
             // which redirect default Shipment Portal in AuthResource.
             try {
-                redirectUrl = new String(Base64.getUrlDecoder().decode(redirectUrlEncoded));
+                //Adding a URL decode before Base64 Decode to handle the browser added url encoding
+                redirectUrl = new String(Base64.getUrlDecoder().decode(URLDecoder.decode(redirectUrlEncoded)));
             } catch (Exception e) {
-                log.error("Not able to decode redirect Url: " + e.getMessage());
+                log.error("Not able to decode redirect Url {} , Exception {}  ", redirectUrlEncoded, e.getMessage());
                 return redirectUrl;
             }
             String domain = getDomain(redirectUrl);
