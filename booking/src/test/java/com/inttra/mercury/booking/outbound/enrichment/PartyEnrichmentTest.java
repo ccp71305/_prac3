@@ -30,6 +30,7 @@ public class PartyEnrichmentTest {
 
       String carrierId = "99999";
       String bookerId = "88888";
+      String customsBrokerId = "77777";
       final String carrierScac = "CARRIER_SCAC";
 
       EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
@@ -43,6 +44,11 @@ public class PartyEnrichmentTest {
     		  .partyId(bookerId)
               .address(OutboundSupport.getTransactionAddress())
     		  .build());
+      enrichedAttributes.addTransactionParty(SimpleParty.builder()
+              .partyRole(PartyRole.CustomsBroker)
+              .partyId(customsBrokerId)
+              .address(OutboundSupport.getTransactionAddress())
+              .build());
 
 
       TransactionParty bookerPartyWithOnlyIdentifier = TransactionParty.builder()
@@ -54,15 +60,22 @@ public class PartyEnrichmentTest {
           .partyINTTRACompanyId(carrierId)
           .partyName1(TestSupport.genRandomString("PARTYNAME_")).build();
 
+      TransactionParty cbPartyWithOnlyIdentifier = TransactionParty.builder()
+              .partyRole(PartyRole.CustomsBroker.toString())
+              .partyINTTRACompanyId(customsBrokerId).build();
 
       contract.getTransactionParties().add(bookerPartyWithOnlyIdentifier);
       contract.getTransactionParties().add(carrierPartyWithMorethanIdentifier);
+      contract.getTransactionParties().add(cbPartyWithOnlyIdentifier);
 
       NetworkParticipant carrier = OutboundSupport.getNetworkParticipant(carrierId);
       carrier.setScacCode(carrierScac);
       NetworkParticipant booker = OutboundSupport.getNetworkParticipant(bookerId);
       Alias bookerAlias = new Alias();
       bookerAlias.setAlias(TestSupport.genRandomString("BOOKERALIAS_"));
+      NetworkParticipant cbParty = OutboundSupport.getNetworkParticipant(customsBrokerId);
+      Alias cbPartyAlias = new Alias();
+      cbPartyAlias.setAlias(TestSupport.genRandomString("CBALIAS_"));
 
       NetworkParticipantServiceImpl networkParticipantService = Mockito.mock(NetworkParticipantServiceImpl.class);
       ParticipantsAliasService participantsAliasService = Mockito.mock(ParticipantsAliasServiceCacheImpl.class);
@@ -70,8 +83,10 @@ public class PartyEnrichmentTest {
 
       Mockito.when(networkParticipantService.getByInttraCompanyId(carrierId)).thenReturn(Optional.ofNullable(carrier));
       Mockito.when(networkParticipantService.getByInttraCompanyId(bookerId)).thenReturn(Optional.ofNullable(booker));
+      Mockito.when(networkParticipantService.getByInttraCompanyId(customsBrokerId)).thenReturn(Optional.ofNullable(cbParty));
       Mockito.when(participantsAliasService.getByParticipantId(carrier.getId(),carrier.getId())).thenReturn(Optional.empty());
       Mockito.when(participantsAliasService.getByParticipantId(booker.getId(),carrier.getId())).thenReturn(Optional.ofNullable(bookerAlias));
+      Mockito.when(participantsAliasService.getByParticipantId(cbParty.getId(),carrier.getId())).thenReturn(Optional.ofNullable(cbPartyAlias));
 
 
       PartyEnrichment partyEnrichment = new PartyEnrichment(networkParticipantService, participantsAliasService, geographyService);
@@ -81,9 +96,10 @@ public class PartyEnrichmentTest {
 
       Assert.assertNotNull(contract);
       Assert.assertNotNull(contract.getTransactionParties());
-      Assert.assertEquals(contract.getTransactionParties().size(),2);
+      Assert.assertEquals(contract.getTransactionParties().size(),3);
       Assert.assertNotNull(contract.getTransactionParties().get(0).getPartyResolvedAlias());
       Assert.assertNotNull(contract.getTransactionParties().get(1).getPartyResolvedAlias());
+      Assert.assertNotNull(contract.getTransactionParties().get(2).getPartyResolvedAlias());
       Assert.assertNotNull(contract.getTransactionParties().get(0).getPartyName());
       Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getCity());
       Assert.assertNotNull(contract.getTransactionParties().get(0).getAddress().getCountry());

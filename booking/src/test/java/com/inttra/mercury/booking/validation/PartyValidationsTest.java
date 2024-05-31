@@ -220,6 +220,7 @@ public class PartyValidationsTest {
     acceptedPartyRoles.add(FirstAdditionalNotifyParty);
     acceptedPartyRoles.add(SecondAdditionalNotifyParty);
     acceptedPartyRoles.add(Booker);
+    acceptedPartyRoles.add(CustomsBroker);
 
     return acceptedPartyRoles;
   }
@@ -631,4 +632,39 @@ public class PartyValidationsTest {
             .contacts(Arrays.asList(Contact.builder().contactType(ContactType.NotificationContact).emails(emails).build()))
             .build();
     }
+
+    @Test
+    public void checkCBPartyRole() {
+        List<ValidationError> errors = new ArrayList<>();
+
+        TransactionParty exporter = new TransactionParty();
+        exporter.setPartyRole(CustomsBroker.toString());
+        exporter.setPartyName1("TestExporter");
+
+        errors = validations.checkPartyRole(exporter, errors, acceptedParties());
+        Assert.assertEquals(errors.size(), 0);
+    }
+
+    public void checkCBRoleCount() {
+        List<TransactionParty> brTransactionParties = new ArrayList<>();
+        TransactionParty cb2 = new TransactionParty();
+        cb2.setRole(CustomsBroker);
+        cb2.setPartyName1("TestCB2");
+        brTransactionParties.add(cb2);
+
+        TransactionParty cb1 = new TransactionParty();
+        cb1.setRole(PartyRole.Booker);
+        cb1.setPartyName1("TestBooker1");
+        brTransactionParties.add(cb1);
+
+        bookingRequestContract.setParties(brTransactionParties);
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        List<ValidationError> errors =
+                validations.checkPartyRoleCountForRequestAmend(bookingRequestContract, validationContext);
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215054);
+    }
+
 }
