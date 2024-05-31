@@ -606,16 +606,16 @@
 <table cellspacing="0" cellpadding="2" width="100%" border="0" class="blBody">
     <tbody>
     <tr valign="top">
-        <td rowspan="3">
+        <td width="208" rowspan="3">
             <strong>BOOKER</strong><br/>
             {{> inline-booking-contact-party input=Booker }}
         </td>
-        <td rowspan="3">
+        <td width="208" rowspan="3">
             
             <strong>SHIPPER</strong><br/>
             {{> inline-party input=Shipper }}
         </td>
-        <td>
+        <td width="177">
             <strong>
                 Carrier/NVOCC/Booking Agent
             </strong><br/>
@@ -855,7 +855,7 @@
             <strong>CONTRACT PARTY</strong><br/>
             {{> inline-party input=ContractParty }}
         </td>
-       <td>
+        <td>
             <strong>NOTIFY PARTY DETAILS<br/></strong>
             {{~#xif 'or' MainNotifyParty FirstAdditionalNotifyParty SecondAdditionalNotifyParty }}
                 <br/>
@@ -878,17 +878,17 @@
                  Not Provided<br/>
             {{~/xif}}
         </td>
-       <td>
+        <td>
             <strong>
                 FREIGHT PAYER PARTY
             </strong><br/>
             {{> inline-party input=FreightPayer }}
         </td>
-         <td>
+        <td>
             <strong>
                 CUSTOMS BROKER PARTY
             </strong><br/>
-             {{> inline-party input=CustomsBroker }}
+            {{> inline-party input=CustomsBroker }}
         </td>
     </tr>
     <tr valign="top">
