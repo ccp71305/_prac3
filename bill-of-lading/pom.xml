@@ -15,11 +15,12 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.00.009</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.001</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
-        <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
-        <maven.compiler.version>3.11.0</maven.compiler.version>
+        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
+        <maven.compiler.release>17</maven.compiler.release>
     </properties>
 
     <dependencies>
@@ -58,6 +59,14 @@
             <version>4.13.2</version>
             <scope>test</scope>
         </dependency>
+        <!-- https://mvnrepository.com/artifact/org.mockito/mockito-core -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>5.12.0</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
     <repositories>
         <repository>
@@ -70,7 +79,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>2.3</version>
+                <version>${maven-shade-plugin.version}</version>
                 <configuration>
                     <finalName>bill-of-lading-${project.version}</finalName>
                     <createDependencyReducedPom>true</createDependencyReducedPom>
@@ -119,8 +128,7 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
         </plugins>
