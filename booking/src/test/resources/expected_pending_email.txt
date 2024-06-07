@@ -88,7 +88,7 @@ AMS FILING INFORMATION:
    Subdivision Name:  SUBDIVISION_DBcvtcCJ4
 
    AMS FILING DUE DATE
-      2019-01-26
+      2019-01-26 00:00
 
    --------------------------------------------------
    FINAL FOREIGN PORT OF ACCEPTANCE
@@ -99,7 +99,7 @@ AMS FILING INFORMATION:
    Subdivision Name:  SUBDIVISION_rEL2l0Hi
 
    AMS FILING DUE DATE
-      2019-01-26
+      2019-01-26 00:00
 
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -129,7 +129,7 @@ MAIN CARRIAGE:
       Subdivision Name:  SUBDIVISION_shNbS
 
       ESTIMATED DEPARTURE DATE
-         2019-01-26
+         2019-01-26 00:00
 
    END LOCATION
       UNLOC:  ADPAS
@@ -139,7 +139,7 @@ MAIN CARRIAGE:
       Subdivision Name:  SUBDIVISION_lwq8Bb9
 
       ESTIMATED ARRIVAL DATE
-         2019-01-26
+         2019-01-26 00:00
 
 --------------------------------------------------
 MAIN CARRIAGE:
@@ -160,7 +160,7 @@ MAIN CARRIAGE:
       Subdivision Name:  SUBDIVISION_bDgBw
 
       ESTIMATED DEPARTURE DATE
-         2019-01-26
+         2019-01-26 00:00
 
    END LOCATION
       UNLOC:  ADORD
@@ -170,7 +170,7 @@ MAIN CARRIAGE:
       Subdivision Name:  SUBDIVISION_uxFfTq
 
       ESTIMATED ARRIVAL DATE
-         2019-01-26
+         2019-01-26 00:00
 
 --------------------------------------------------
 5. CARGO DETAILS:

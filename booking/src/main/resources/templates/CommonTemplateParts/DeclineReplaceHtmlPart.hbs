@@ -310,7 +310,7 @@
         {{~ else }}
             <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
             {{~#if Contract.creationDate.dateValue }}
-                <span class="data_nopad">{{ Contract.creationDate.formattedDate }}</span><br/>
+                <span class="data_nopad">{{ Contract.creationDate.formattedDateWithTime }}</span><br/>
             {{~ else }}
                 Not Provided<br>
             {{~/if ~}}<br/>

@@ -345,7 +345,7 @@ AMS FILING INFORMATION:
    {{~ else equals 'FirstUSPort' locationType }}ARRIVAL DATE AT US FIRST US PORT
    {{~ else equals 'LastNonUSPort' locationType }}AMS FILING DUE DATE
    {{~/equals}}
-      {{ locationDate.formattedDate}}
+      {{ locationDate.formattedDateWithTime}}
 {{~/if ~}}
 {{~ else }}
    Not Provided
@@ -547,7 +547,7 @@ LOCAL BOOKING NUMBER(S)
       {{~ else equals 'ClosingDate' this.type}}CLOSING DATE
       {{~ else equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
       {{~/equals}}
-         {{ this.formattedDate }}
+         {{ this.formattedDateWithTime }}
 {{~/each ~}}
 {{~/if ~}}
 
@@ -583,7 +583,7 @@ LOCAL BOOKING NUMBER(S)
       {{~ else equals 'ClosingDate' this.type}}CLOSING DATE
       {{~ else equals 'EarliestDepartureDate' this.type}}EARLIEST DEPARTURE DATE
       {{~/equals}}
-         {{ this.formattedDate }}
+         {{ this.formattedDateWithTime }}
 {{~/each ~}}
 {{~/if ~}}
 {{~ else }}

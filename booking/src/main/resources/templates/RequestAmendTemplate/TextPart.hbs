@@ -126,7 +126,7 @@ PLACE OF RECEIPT
     Country:  {{PlaceOfReceipt.country.countryCodeValue}}/{{PlaceOfReceipt.country.countryName}}
 {{#if PlaceOfReceipt.locationDate.dateValue}}
     EARLIEST DEPARTURE DATE
-       {{ PlaceOfReceipt.locationDate.formattedDate }}{{/if }}
+       {{ PlaceOfReceipt.locationDate.formattedDateWithTime }}{{/if }}
 {{~ else }}
     Not Provided
 {{~/if ~}}
@@ -139,7 +139,7 @@ PLACE OF DELIVERY
     Country:  {{PlaceOfDelivery.country.countryCodeValue}}/{{PlaceOfDelivery.country.countryName}}
 {{#if PlaceOfDelivery.locationDate.dateValue}}
     LATEST DELIVERY DATE
-       {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
+       {{ PlaceOfDelivery.locationDate.formattedDateWithTime}}{{/if }}
 {{~ else }}
     Not Provided
 {{~/if ~}}
@@ -213,7 +213,7 @@ Cargo Control Number: {{#each CanadianCargoControlNumber }} {{ referenceValue }}
 {{~/if ~}}
 
 {{~#if Contract.creationDate.dateValue }}
-Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDate }}
+Customer Transaction Assembled Date:  {{ Contract.creationDate.formattedDateWithTime }}
 {{~/if ~}}
 
 {{~#if Contract.complianceDetails.filerID }}
@@ -263,7 +263,7 @@ PLACE OF RECEIPT
 {{#if PlaceOfReceipt.locationDate.dateValue}}
 
    EARLIEST DEPARTURE DATE
-      {{ PlaceOfReceipt.locationDate.formattedDate}}{{/if }}
+      {{ PlaceOfReceipt.locationDate.formattedDateWithTime}}{{/if }}
 {{/if ~}}
 
 {{#if PlaceOfDelivery }}
@@ -279,7 +279,7 @@ PLACE OF DELIVERY
 {{#if PlaceOfDelivery.locationDate.dateValue}}
 
    LATEST DELIVERY DATE
-      {{ PlaceOfDelivery.locationDate.formattedDate}}{{/if }}
+      {{ PlaceOfDelivery.locationDate.formattedDateWithTime}}{{/if }}
 {{/if }}
 --------------------------------------------------
 3. REFERENCE NUMBERS:
@@ -440,7 +440,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{~#if startLocation.locationDate.dateValue }}
 
       ESTIMATED DEPARTURE DATE
-         {{ startLocation.locationDate.formattedDate }}
+         {{ startLocation.locationDate.formattedDateWithTime }}
 {{~/if ~}}
 {{~/if ~}}
 
@@ -469,7 +469,7 @@ VEHICLE IDENTIFICATION NUMBER(S)
 {{~#if endLocation.locationDate.dateValue }}
 
       ESTIMATED ARRIVAL DATE
-         {{ endLocation.locationDate.formattedDate }}
+         {{ endLocation.locationDate.formattedDateWithTime }}
 {{~/if ~}}
 {{~/if ~}}
 {{~ else }}
