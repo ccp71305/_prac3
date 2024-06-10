@@ -128,7 +128,7 @@ public class AuthHelper {
             // which redirect default Shipment Portal in AuthResource.
             try {
                 //Adding a URL decode before Base64 Decode to handle the browser added url encoding
-                redirectUrl = new String(Base64.getUrlDecoder().decode(URLDecoder.decode(redirectUrlEncoded)));
+                redirectUrl = new String(Base64.getDecoder().decode(URLDecoder.decode(redirectUrlEncoded)));
             } catch (Exception e) {
                 log.error("Not able to decode redirect Url {} , Exception {}  ", redirectUrlEncoded, e.getMessage());
                 return redirectUrl;
