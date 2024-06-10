@@ -4,19 +4,22 @@ import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
+import com.inttra.mercury.subscription.model.Subscription;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.Mockito;
+import org.testng.Assert;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -119,5 +122,65 @@ public class ServiceHelperTest {
                 .forEach(el-> {
                     assertThat(payload).doesNotContainPattern(el);
                 });
+    }
+
+
+    @Test
+    public void testCustomsBrokerPreferenceAdded(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,BreakBulk");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==2);
+        serviceHelper.processPreference(enhancements, contract);
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getTransactionParties());
+        Assert.assertTrue(contract.getTransactionParties().stream().filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
+
+    }
+
+
+
+    @Test
+    public void testCustomsBrokerPreferenceNotAdded(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("BK_Include_BookingEnhancements","BreakBulk,SomeEnhancement");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==2);
+
+        serviceHelper.processPreference(enhancements, contract);
+
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getTransactionParties());
+        Assert.assertFalse(contract.getTransactionParties().stream().filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
+    }
+
+
+    @Test
+    public void testCustomsBrokerNoPreference(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("INCLUDE_LATEST_DGS_IN_EDI","true");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==0);
+
+        serviceHelper.processPreference(enhancements, contract);
+
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getTransactionParties());
+        Assert.assertFalse(contract.getTransactionParties().stream().filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
     }
 }

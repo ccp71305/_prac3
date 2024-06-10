@@ -27,7 +27,7 @@ public class BookingCodedPartiesTest {
     
     @Test
     public void calcAllHeaderParties_fromEnrichedAttributes_request(){
-        List<TransactionParty> parties = buildTransactionParties(PartyRole.Booker, PartyRole.Carrier, PartyRole.Forwarder);
+        List<TransactionParty> parties = buildTransactionParties(PartyRole.Booker, PartyRole.Carrier, PartyRole.Forwarder,PartyRole.CustomsBroker);
         Map<String, List<TransactionParty>> partyMap = getPartyMapFromPartyList(parties);
             
         BookingDetail detail = new BookingDetail();
@@ -336,5 +336,5 @@ public class BookingCodedPartiesTest {
         assertThat(actualPushEmails.size()).isSameAs(expectedPushEmails.size());
         assertThat(actualPushEmails).containsExactlyInAnyOrderElementsOf(expectedPushEmails);
     }
-    
+
 }

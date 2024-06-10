@@ -19,6 +19,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.outbound.custom.model.SpecialCharCustomization;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.subscription.PreferenceBasedEnhancements;
 import com.inttra.mercury.subscription.SubscriptionPreferences;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -42,10 +43,10 @@ public class ServiceHelper {
     protected static final String[] DGS_INHALANT_UI_VALUES = new String[]{"A", "B", "C","D"};
     public static final String SPL_CHAR_CUSTOMIZATION_FILE = "customization/splchar.yaml";
     public static final String CONTRACT_PAYLOAD = "PAYLOAD";
-    
+
     public static final String CONTRACT = "CONTRACT";
     private final ReferenceDataService referenceDataService;
-    private static HashMap<String, List<SpecialCharCustomization>> splChar; 
+    private static HashMap<String, List<SpecialCharCustomization>> splChar;
 
 
     @Inject
@@ -54,7 +55,7 @@ public class ServiceHelper {
         this.referenceDataService = referenceDataService;
         this.splChar = loadSpecialCharacterConfig();
     }
-    
+
     private HashMap<String, List<SpecialCharCustomization>> loadSpecialCharacterConfig(){
         try {
             ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
@@ -85,37 +86,48 @@ public class ServiceHelper {
     }
 
     public Map<String, Object> processSubscriptionPreference(SubscriptionPreferences preference, Contract copyOfContract) {
-        Map<String, Object> vars = Collections.EMPTY_MAP; 
+        Map<String, Object> vars = Collections.EMPTY_MAP;
         if (preference != null && copyOfContract != null) {
             switch (preference) {
                 case INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING :
-                   vars = removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
-                   break;
+                    vars = removeSeawayBillAndHouseBillOfLadingNumber(copyOfContract);
+                    break;
                 case INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI :
-                   vars = removeNetWeightAndMarksAndNumber(copyOfContract);
-                   break;
+                    vars = removeNetWeightAndMarksAndNumber(copyOfContract);
+                    break;
                 case INCLUDE_LATEST_DGS_IN_EDI:
-                   vars = removeLatestDGSFields(copyOfContract,referenceDataService);
-                   break;
+                    vars = removeLatestDGSFields(copyOfContract,referenceDataService);
+                    break;
                 case REMOVEACCENTCHARACTERS:
-                   vars = doSpecialCharTranslation(copyOfContract);
-                   break;
+                    vars = doSpecialCharTranslation(copyOfContract);
+                    break;
                 default :
                     log.info("No available action for supplied preference : {}", preference.getCode());
             }
         }
         return vars;
     }
-    
+
+    public void excludeParty(Contract copyOfContract, PartyRole partyRole) {
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            log.info("Removing CustomsBroker from the Request/Amend message");
+            if(contract.getParties() != null && !contract.getParties().isEmpty()){
+                contract.getParties().
+                        removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
+            }
+        }
+    }
+
     public static boolean carrierScacHasSpecialCharConfig(Contract copyOfContract) {
         boolean rv = false;
         if (copyOfContract instanceof BookingRequestContract) {
             Optional<TransactionParty> carrier = copyOfContract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
             if (carrier.isPresent()) {
-                String carrierScac = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? 
-                        carrier.get().getPartyAlias() : 
+                String carrierScac = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ?
+                        carrier.get().getPartyAlias() :
                         carrier.get().getPartyResolvedAlias();
-                
+
                 log.info("check if carrier scac {} has special char translations in splchar.yaml ..", carrierScac);
                 if (splChar != null && !splChar.isEmpty() && splChar.get(carrierScac) != null) {
                     rv = true;
@@ -132,27 +144,27 @@ public class ServiceHelper {
             log.info("Starting special character translation ..");
 
             Optional<TransactionParty> carrier = copyOfContract.getTransactionParties().stream().filter(p -> p.calcPartyRole().equals(PartyRole.Carrier)).findFirst();
-            
+
             if (carrier.isPresent()) {
                 String carrierScac = StringUtils.isNotBlank(carrier.get().getPartyAlias()) ? carrier.get().getPartyAlias() : carrier.get().getPartyResolvedAlias();
                 log.info("Carrier SCAC = {}", carrierScac);
                 log.info("SplChar map size ={}", splChar.size());
-                
+
                 if (splChar != null && !splChar.isEmpty() && splChar.get(carrierScac) != null) {
-                    log.info("Special Character translation config values found for carrier scac {}", carrierScac );                    
-                    
+                    log.info("Special Character translation config values found for carrier scac {}", carrierScac );
+
                     List<SpecialCharCustomization> translations = splChar.get(carrierScac);
                     log.info("Number of special character translations found in config file {} = {}", SPL_CHAR_CUSTOMIZATION_FILE, translations.size());
-                    
+
                     String payload = Json.toJsonString(copyOfContract);
                     log.info("Contract before translation = {} ", payload);
 
                     Stopwatch stopwatch = Stopwatch.createStarted();
-                    
+
                     payload = translations.stream()
-                                    .map(tr-> (Function<String, String>) s-> s.replaceAll(tr.getFromSpecialChar(), tr.getToChar()))
-                                            .reduce(Function.identity(), Function::andThen)
-                                                    .apply(payload);
+                            .map(tr-> (Function<String, String>) s-> s.replaceAll(tr.getFromSpecialChar(), tr.getToChar()))
+                            .reduce(Function.identity(), Function::andThen)
+                            .apply(payload);
 
                     stopwatch.stop();
 
@@ -160,12 +172,12 @@ public class ServiceHelper {
 
                     log.info("Contract after translation = {} ", payload);
 
-                    vars.put(CONTRACT_PAYLOAD, payload);                    
+                    vars.put(CONTRACT_PAYLOAD, payload);
                 }else{
                     log.info("No Special Character translation config values found for the carrier scac {}", carrierScac);
                 }
             }
-        } 
+        }
         return vars;
     }
 
@@ -218,7 +230,7 @@ public class ServiceHelper {
                         if(StringUtils.isBlank(packageDetails1.getTypeDescription())
                                 && StringUtils.isNotBlank(packageDetails1.getTypeValue())){
                             Optional<com.inttra.mercury.booking.networkservices.referencedata.model.PackageType> packageType =
-                            referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,packageDetails1.getTypeValue());
+                                    referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,packageDetails1.getTypeValue());
                             if (packageType.isPresent()) {
                                 //ION-3295
                                 String description = StringUtils.isNotBlank(packageType.get().getDescription())
@@ -311,6 +323,12 @@ public class ServiceHelper {
             vars.put(CONTRACT, contract);
         }
         return vars;
+    }
+
+    public void processPreference(List<String> includeEnhancements, Contract copyOfContract) {
+        if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.CUSTOMS_BROKER.getCode())){
+            excludeParty(copyOfContract,PartyRole.CustomsBroker);
+        }
     }
 }
 

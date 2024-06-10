@@ -13,7 +13,8 @@ public enum SubscriptionPreferences {
     INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING("BK_Include_SWB_HBL_In_EDI"),
     DROP_SHIPFROM_SHIPTO_FROM_MERCHANT_HAULAGE("BK_DropShipFromShipToForMerchantHaulage"),
     INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI("BK_Include_NetWeight_MarksAndNumbers_In_EDI"),
-    INCLUDE_LATEST_DGS_IN_EDI("BK_Include_Latest_DGS_In_EDI");
+    INCLUDE_LATEST_DGS_IN_EDI("BK_Include_Latest_DGS_In_EDI"),
+    BK_INCLUDE_BOOKING_ENHANCEMENTS("BK_Include_BookingEnhancements");
 
     String code;
 

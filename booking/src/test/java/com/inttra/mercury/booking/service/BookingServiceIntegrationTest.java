@@ -1660,4 +1660,33 @@ public class BookingServiceIntegrationTest extends AbstractIntegrationTest {
             .build();               
          contract.addTransactionParty(nonCodedParty);   
     }
+
+    @Test(groups = { "integration" })
+    public void testRequestWithCBViaEdiChannel() throws Exception {
+
+        Client booker = TestSupport.genRandomClient(999999);
+
+        BookingRequestContract request = TestSupport.getBookingContractFromResource("request_cb.json", BookingRequestContract.class);
+
+        BookingService bookingService = newBookingService();
+
+        request.setChannel(Channel.EDI);
+        request.setShipmentId(TestSupport.genRandomString("Ship",25));
+        BookingResult res = bookingService.request(booker, request, null);
+
+        verifyRequested(bookingService, booker, request, res, Channel.EDI);
+
+        Assert.assertNotNull(res.getBooking().getBookerId());
+        Assert.assertEquals(res.getBooking().getBookerId(), request.getBookerId());
+        Assert.assertNotNull(res.getBooking().getCarrierId());
+        Assert.assertEquals(res.getBooking().getCarrierId(), request.getCarrierId());
+        Assert.assertNotNull(res.getBooking().getShipperId());
+        Assert.assertEquals(res.getBooking().getShipperId(), request.getShipperId());
+        Assert.assertNotNull(res.getBooking().calcAllHeaderParties());
+        Assert.assertNotNull(res.getBooking().calcAllHeaderParties().
+                stream().filter(p->p.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().orElse(null));
+        Assert.assertEquals(res.getBooking().calcAllHeaderParties().
+                stream().filter(p->p.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().get().getPartyINTTRACompanyId(),request.getPartyID(PartyRole.CustomsBroker));
+
+    }
 }
