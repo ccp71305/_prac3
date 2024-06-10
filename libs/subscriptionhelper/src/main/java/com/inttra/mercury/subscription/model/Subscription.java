@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -166,7 +167,7 @@ public class Subscription {
         if (preferences != null && !preferences.isEmpty() && subscriptionPreferences != null) {
             return preferences.get(subscriptionPreferences.getCode()) != null ?
                 Boolean.valueOf(preferences.get(subscriptionPreferences.getCode())) : false;
-        } else 
+        } else
             return false;
     }
 
@@ -181,5 +182,13 @@ public class Subscription {
             result = false;
         }
         return result;
+    }
+
+    public List<String> getPreferenceMultiSelectValues(SubscriptionPreferences subscriptionPreference) {
+        if (preferences != null && !preferences.isEmpty() && subscriptionPreference != null) {
+            return preferences.get(subscriptionPreference.getCode()) != null ?
+                    List.of(preferences.get(subscriptionPreference.getCode()).split(",")): Collections.emptyList();
+        } else
+            return Collections.emptyList();
     }
 }
