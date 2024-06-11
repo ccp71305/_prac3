@@ -108,10 +108,10 @@ public class ServiceHelper {
         return vars;
     }
 
-    public void excludeParty(Contract copyOfContract, PartyRole partyRole) {
+    public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole) {
         if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
-            log.info("Removing CustomsBroker from the Request/Amend message");
+            log.info("Removing "+partyRole.toString()+" from the message");
             if(contract.getParties() != null && !contract.getParties().isEmpty()){
                 contract.getParties().
                         removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
@@ -327,7 +327,7 @@ public class ServiceHelper {
 
     public void processPreference(List<String> includeEnhancements, Contract copyOfContract) {
         if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.CUSTOMS_BROKER.getCode())){
-            excludeParty(copyOfContract,PartyRole.CustomsBroker);
+            excludePartiesByRole(copyOfContract,PartyRole.CustomsBroker);
         }
     }
 }

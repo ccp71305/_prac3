@@ -645,6 +645,7 @@ public class PartyValidationsTest {
         Assert.assertEquals(errors.size(), 0);
     }
 
+    @Test
     public void checkCBRoleCount() {
         List<TransactionParty> brTransactionParties = new ArrayList<>();
         TransactionParty cb2 = new TransactionParty();
@@ -653,7 +654,7 @@ public class PartyValidationsTest {
         brTransactionParties.add(cb2);
 
         TransactionParty cb1 = new TransactionParty();
-        cb1.setRole(PartyRole.Booker);
+        cb1.setRole(PartyRole.CustomsBroker);
         cb1.setPartyName1("TestBooker1");
         brTransactionParties.add(cb1);
 

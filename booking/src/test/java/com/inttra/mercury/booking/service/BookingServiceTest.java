@@ -1309,14 +1309,19 @@ public class BookingServiceTest {
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setChannel(Channel.EDI);
+        confirm.getTransactionParties().add(TransactionParty.builder().partyRole(PartyRole.CustomsBroker.toString()).build());
         setupSplit(null, null, originalCarrierReferenceNumber, splitCarrierReferenceNumber, confirm, null);
+
+        Assert.assertTrue(confirm.getTransactionParties().stream()
+                .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
 
         InttraPrincipal actor = TestSupport.genRandomClient(888999, "BOOKING_CPD");
         BookingResult result = bookingService.confirm(actor, confirm, new MetaData());
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
-
+        Assert.assertFalse(confirm.getTransactionParties().stream()
+                .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
         Mockito.verifyNoMoreInteractions(outboundService, bookingDetailDao);
     }
 

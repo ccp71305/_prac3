@@ -474,8 +474,14 @@ public class BookingService {
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
 
+        //IGNORE CUSTOMS BROKER FOR SPLIT AND NORMAL CONFIRM
+        if(contract!=null && contract.getTransactionParties()!= null) {
+            contract.getTransactionParties().removeIf(party -> PartyRole.CustomsBroker.toString()
+                    .equalsIgnoreCase(party.getPartyRole()));
+        }
+
         final ValidationContext context = validationService.validate(actor, contract);
-        
+
         if (contract.isSplit()) {
         	return doSplit(actor, contract, metaData, context);
         }
