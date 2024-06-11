@@ -407,4 +407,28 @@ public class GISTransactionTest {
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         Assertions.assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
     }
+
+    @Test
+    public void testLocationAlias() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        new Expectations() {{
+            participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+            result = Optional.ofNullable(NetworkParticipant.builder().id(123).build());
+            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
+            geographyResolutionService.getAliasByUnlocCodeAndOwner("USNYC",123);
+            result = Optional.ofNullable(com.inttra.mercury.visibility.common.networkservices.geography.model.Alias.builder().alias("Location Alias").active(true).build());
+        }};
+
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(result).doesNotContain("Location Alia").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+
+        new Expectations() {{
+            geographyResolutionService.getAliasByUnlocCodeAndOwner("USNYC",123);
+            result = Optional.ofNullable(com.inttra.mercury.visibility.common.networkservices.geography.model.Alias.builder().alias("Loc Alias").prime(true).active(true).build());
+        }};
+
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(result).contains("Loc Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+    }
 }

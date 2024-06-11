@@ -704,7 +704,7 @@ public class GISTransaction {
         Optional<NetworkParticipant> customer = participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
         if (customer.isPresent()) {
             Optional<com.inttra.mercury.visibility.common.networkservices.geography.model.Alias> geoAlias = geographyResolutionService.getAliasByUnlocCodeAndOwner(unloc, customer.get().getId());
-            if (geoAlias.isPresent()) {
+            if (geoAlias.isPresent() && geoAlias.get().isPrime()) {
                 return Optional.of(geoAlias.get().getAlias());
             }
         }
