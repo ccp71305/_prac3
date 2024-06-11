@@ -131,15 +131,16 @@ public class ServiceHelperTest {
                 "request_cb.json", BookingRequestContract.class);
 
         Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,BreakBulk");
+        preferences.put("BK_Include_Carrier_BookingEnhancements","CustomsBroker,BreakBulk");
         Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS);
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS);
         Assert.assertTrue(enhancements!=null);
         Assert.assertTrue(enhancements.size()==2);
         serviceHelper.processPreference(enhancements, contract);
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getTransactionParties());
-        Assert.assertTrue(contract.getTransactionParties().stream().filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
+        Assert.assertTrue(contract.getTransactionParties().stream()
+                .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
 
     }
 
@@ -151,9 +152,9 @@ public class ServiceHelperTest {
                 "request_cb.json", BookingRequestContract.class);
 
         Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","BreakBulk,SomeEnhancement");
+        preferences.put("BK_Include_Carrier_BookingEnhancements","BreakBulk,SomeEnhancement");
         Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS);
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS);
         Assert.assertTrue(enhancements!=null);
         Assert.assertTrue(enhancements.size()==2);
 
@@ -161,7 +162,8 @@ public class ServiceHelperTest {
 
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getTransactionParties());
-        Assert.assertFalse(contract.getTransactionParties().stream().filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
+        Assert.assertFalse(contract.getTransactionParties().stream()
+                .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
     }
 
 
@@ -173,7 +175,7 @@ public class ServiceHelperTest {
         Map<String,String> preferences = new HashMap<>();
         preferences.put("INCLUDE_LATEST_DGS_IN_EDI","true");
         Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS);
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS);
         Assert.assertTrue(enhancements!=null);
         Assert.assertTrue(enhancements.size()==0);
 
@@ -181,6 +183,7 @@ public class ServiceHelperTest {
 
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getTransactionParties());
-        Assert.assertFalse(contract.getTransactionParties().stream().filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
+        Assert.assertFalse(contract.getTransactionParties().stream()
+                .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
     }
 }

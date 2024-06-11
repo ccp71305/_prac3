@@ -97,7 +97,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
-import static com.inttra.mercury.subscription.SubscriptionPreferences.BK_INCLUDE_BOOKING_ENHANCEMENTS;
+import static com.inttra.mercury.subscription.SubscriptionPreferences.BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
 import static com.inttra.mercury.subscription.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
@@ -794,7 +794,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
             List<String> includeEnhancements =
-                    subscription.getPreferenceMultiSelectValues(BK_INCLUDE_BOOKING_ENHANCEMENTS);
+                    subscription.getPreferenceMultiSelectValues(BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS);
             serviceHelper.processPreference(includeEnhancements, copyOfContract);
 
             if (subscription.isPreferenceEnabled(REMOVEACCENTCHARACTERS)) {
