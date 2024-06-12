@@ -88,6 +88,18 @@ public class NetworkParticipantDetails {
         }).collect(Collectors.joining(", "));
     }
 
+    public void setCompanyContact(String companyContact) {
+        this.companyContact = companyContact;
+
+        if(this.companyContact.contains(" Fax:, ")) {
+            this.companyContact = this.companyContact.replace(" Fax:, ", " ");
+        }
+
+        if(this.companyContact.endsWith(" Email:")) {
+            this.companyContact = this.companyContact.replace(", Email:", "");
+        }
+    }
+
     public void setCompanyAddress(String companyAddress) {
         this.companyAddress = companyAddress.replace(", , ", ", ");
     }
