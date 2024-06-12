@@ -240,6 +240,8 @@ public class BKProtobufTransformer {
                     multiVersionPartiesBuilder.addAllForwarders(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
                 } else if (role == PartyRole.SecondAdditionalNotifyParty.name()) {
                     multiVersionPartiesBuilder.addAllSecondAdditionalNotifyParties(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
+                }else if (role == PartyRole.CustomsBroker.name()) {
+                    multiVersionPartiesBuilder.addAllCustomsBrokers(multiVersionParties.stream().map(TransactionParty::getPartyINTTRACompanyId).filter(inttraCompanyId -> inttraCompanyId!=null).collect(Collectors.toList()));
                 }
             });
             metadataBuilder.setMultiVersionParties(multiVersionPartiesBuilder.build());
