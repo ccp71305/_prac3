@@ -871,4 +871,6 @@ message MultiVersionParties {
   repeated string forwarders = 10;
   repeated string first_additional_notify_parties = 11;
   repeated string second_additional_notify_parties = 12;
+  repeated string customs_brokers = 13;
+
 }
