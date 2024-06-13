@@ -69,7 +69,45 @@ public class CmaClientTest {
             "                    \"vgmCutoffDate\": null,\n" +
             "                    \"vgmCutoffDateGmt\": null,\n" +
             "                    \"customsCutoffDate\": null,\n" +
-            "                    \"customsCutoffDateGmt\": null\n" +
+            "                    \"customsCutoffDateGmt\": null,\n" +
+            "                    \"cutOff\": {\n" +
+            "                        \"portCutoff\": {\n" +
+            "                            \"local\": \"2024-06-13T05:30:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-12T21:30:00Z\"\n" +
+            "                        },\n" +
+            "                        \"vgm\": {\n" +
+            "                            \"local\": \"2024-06-13T05:30:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-12T21:30:00Z\"\n" +
+            "                        },\n" +
+            "                        \"standardBookingAcceptance\": {\n" +
+            "                            \"local\": \"2024-06-13T05:30:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-12T21:30:00Z\"\n" +
+            "                        },\n" +
+            "                        \"specialBookingAcceptance\": {\n" +
+            "                            \"local\": \"2024-06-10T05:30:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-09T21:30:00Z\"\n" +
+            "                        },\n" +
+            "                        \"shippingInstructionAcceptance\": {\n" +
+            "                            \"local\": \"2024-06-12T11:00:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-12T03:00:00Z\"\n" +
+            "                        },\n" +
+            "                        \"shippingInstructionFilingAcceptance\": {\n" +
+            "                            \"local\": \"2024-06-12T11:00:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-12T03:00:00Z\"\n" +
+            "                        },\n" +
+            "                        \"customsAcceptance\": {\n" +
+            "                            \"local\": \"2024-06-11T09:00:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-11T01:00:00Z\"\n" +
+            "                        },\n" +
+            "                        \"advanceFilingCutoff\": {\n" +
+            "                            \"local\": \"2024-06-12T12:00:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-12T04:00:00Z\"\n" +
+            "                        },\n" +
+            "                        \"earliestReceivingDate\": {\n" +
+            "                            \"local\": \"2024-06-07T00:01:00+08:00\",\n" +
+            "                            \"utc\": \"2024-06-06T16:01:00Z\"\n" +
+            "                        }\n" +
+            "                    }\n" +
             "                },\n" +
             "                \"pointTo\": {\n" +
             "                    \"location\": {\n" +
@@ -319,6 +357,16 @@ public class CmaClientTest {
         List<CmaResult> invalidCmaResponse = mapper.readValue(invalidCmsResponseString, new TypeReference<List<CmaResult>>(){});
         List<InttraSchedule> schedules = cmaClient.mapCarrierResponseToSchedules(invalidCmaResponse);
         assertNull(schedules.get(0).getLegs().get(0).getDepartureDate());
+    }
+    @Test
+    public void checkSetCutOffDates(){
+        List<InttraSchedule> schedules = cmaClient.mapCarrierResponseToSchedules(cmaResponse);
+        InttraSchedule schedule = schedules.get(0);
+        assertEquals(cmaResponse.get(0).getRoutingDetails().size(), schedule.getLegs().size());
+        assertEquals("2024-06-13T05:30", schedule.getTerminalCutoff().toString());
+        assertEquals("2024-06-13T05:30", schedule.getBkCutoff().toString());
+        assertEquals("2024-06-13T05:30", schedule.getVgmCutoff().toString());
+        assertEquals("2024-06-12T11:00", schedule.getSiCutoff().toString());
     }
 
     private Map<String, Object> buildRequest(String origin,

@@ -7,17 +7,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ErrorResponse;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.CmaResult;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.CodificationType;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.Facility;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.Leg;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.Location;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.LocationCodification;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.PortDetails;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.ReferenceType;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.Transportation;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.Vehicle;
-import com.inttra.mercury.oceanschedules.client.external.cma.model.Voyage;
+import com.inttra.mercury.oceanschedules.client.external.cma.model.*;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
@@ -173,13 +163,26 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
                         setDeparture(inttraLeg, cmaLeg.getPointFrom());
                         setDestination(inttraLeg, cmaLeg.getPointTo());
                         setTransportation(inttraLeg, cmaLeg.getTransportation());
-                        setTransshipmentIndicator(schedule, sequence, inttraLeg, cmaLeg);
+                        setTransshipmentIndicator(schedule, sequence, inttraLeg);
                         scheduleLegs.add(inttraLeg);
                     }
                     setScheduleArrivalPortAndLegs(schedule, scheduleLegs);
+                    setCutOffDates(schedule, cmaSchedule);
                     return schedule;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private void setCutOffDates(InttraSchedule schedule, CmaResult cmaSchedule) {
+        if (cmaSchedule.getRoutingDetails() !=null && !cmaSchedule.getRoutingDetails().isEmpty()) {
+            if (cmaSchedule.getRoutingDetails().get(0).getPointFrom() != null && cmaSchedule.getRoutingDetails().get(0).getPointFrom().getCutOff() != null) {
+                CutOff cutOff = cmaSchedule.getRoutingDetails().get(0).getPointFrom().getCutOff();
+                schedule.setTerminalCutoff(cutOff.getPortCutoff() != null ? parseDate("terminalCutoff", cutOff.getPortCutoff().getLocal()) : null);
+                schedule.setBkCutoff(cutOff.getStandardBookingAcceptance() != null ? parseDate("bkCutoff", cutOff.getStandardBookingAcceptance().getLocal()) : null);
+                schedule.setVgmCutoff(cutOff.getVgm() != null ? parseDate("vgmCutoff", cutOff.getVgm().getLocal()) : null);
+                schedule.setSiCutoff(cutOff.getShippingInstructionAcceptance() != null ? parseDate("siCutoff", cutOff.getShippingInstructionAcceptance().getLocal()) : null);
+            }
+        }
     }
 
     private void setDeparture(InttraLeg inttraLeg, PortDetails origin) {
@@ -227,7 +230,7 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
         }
     }
 
-    private void setTransshipmentIndicator(InttraSchedule schedule, int sequence, InttraLeg inttraLeg, Leg cmaLeg) {
+    private void setTransshipmentIndicator(InttraSchedule schedule, int sequence, InttraLeg inttraLeg) {
         if (sequence > 0) {
             inttraLeg.setTransshipmentIndicator(true);
         } else {
@@ -236,14 +239,6 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
             schedule.setOriginTerminal(inttraLeg.getDepartureTerminal());
             schedule.setOriginDepartureDate(inttraLeg.getDepartureDate());
 
-            String terminalCutoff  = cmaLeg.getPointFrom().getPortCutoffDate();
-            if (!Strings.isNullOrEmpty(terminalCutoff)) {
-                schedule.setTerminalCutoff(parseDate("terminalCutoff", terminalCutoff));
-            }
-            String vgmCutoff  = cmaLeg.getPointFrom().getVgmCutoffDate();
-            if (!Strings.isNullOrEmpty(vgmCutoff)) {
-                schedule.setVgmCutoff(parseDate("vgmCutoff", vgmCutoff));
-            }
         }
     }
 
