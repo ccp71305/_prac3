@@ -1,14 +1,14 @@
 package com.inttra.mercury.watermill.bookingaperak.grpc;
 
 import com.e2open.watermill.proto.api.PublisherAck;
-import com.inttra.mercury.messaging.util.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.watermill.bookingaperak.config.WatermillBookingAperakConfig;
 import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
 import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -43,8 +43,7 @@ public class BookingAperakResponseObserver implements StreamObserver<PublisherAc
             messageKeys.remove(response.getCorrelationId());
             Map<String, String> tokens = MessageUtils.getPublisherTokens(keys);
             tokens.put("publishOffset", String.valueOf(response.getOffset()));
-            eventLogHandler.logEvent(keys.getMetaData(), Json.toJsonString(keys.getMetaData()),
-                    "watermill-publisher-booking-aperak", true,
+            eventLogHandler.logEvent(keys.getMetaData(), JsonSupport.toJsonString(keys.getMetaData()),                    "watermill-publisher-booking-aperak", true,
                     tokens, null);
             log.info("Acknowledgement for BookingAperak publish received. InttraRef {}, ShipmentId {}, BookingState {}, Offset {},  messageId {}",
                     keys.getInttraReferenceNumber(),keys.getShipmentId(), keys.getBookingState(), response.getOffset(), response.getCorrelationId());

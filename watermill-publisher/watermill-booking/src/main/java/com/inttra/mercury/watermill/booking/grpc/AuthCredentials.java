@@ -6,7 +6,7 @@ import io.grpc.CallCredentials;
 import io.grpc.Metadata;
 import io.grpc.Status;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.concurrent.Executor;
 
 import static io.grpc.Metadata.ASCII_STRING_MARSHALLER;
