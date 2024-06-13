@@ -111,4 +111,12 @@ public class InttraCompanyDao {
     public void updateGovernmentId(String governmentId, Integer inttraCompanyId, Integer userId) {
         mapper.updateCompanyGovernmentId(governmentId, inttraCompanyId, userId);
     }
+
+    public void removeParent(int inttraCompany, int companyLevel){
+        mapper.removeParent(inttraCompany, companyLevel);
+    }
+
+    public int insertParent(int inttraParentCompany, int inttraCompany, int companyLevel){
+        return mapper.insertParent(inttraParentCompany, inttraCompany, companyLevel);
+    }
 }

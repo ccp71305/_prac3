@@ -12,6 +12,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierT
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.service.CompanyService;
 import jakarta.validation.constraints.Positive;
+import jakarta.ws.rs.DELETE;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -135,6 +136,33 @@ public class CompanyResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         return companyService.createOrUpdateNetworkIdentifier(inttraPrincipal,networkParticipantId, identifier);
     }
+
+    @GET
+    @Path("/parent/{networkParticipantId}")
+    public NetworkParticipant getParent(@Context SecurityContext context, @Positive(message = "NetworkParticipantId has to be greater than 0") @NotNull @PathParam("networkParticipantId") int networkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        return companyService.getParent(inttraPrincipal, networkParticipantId);
+    }
+
+    @PUT
+    @Path("/parent/{networkParticipantId}")
+    @Timed
+    @RolesAllowed({NETWORK_ADMIN_ROLE})
+    public NetworkParticipant updateParent(@Context SecurityContext securityContext, @Positive(message = "NetworkParticipantId has to be greater than 0") @NotNull @PathParam("networkParticipantId") int networkParticipantId,
+                                           @Positive(message = "ParentNetworkParticipantId has to be greater than 0") @NotNull @QueryParam("parentNetworkParticipantId") int parentNetworkParticipantId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        return companyService.updateParent(inttraPrincipal, networkParticipantId, parentNetworkParticipantId);
+    }
+
+    @DELETE
+    @Timed
+    @Path("/parent/{networkParticipantId}")
+    @RolesAllowed({NETWORK_ADMIN_ROLE})
+    public void removeParent(@Context SecurityContext securityContext, @Positive(message = "NetworkParticipantId has to be greater than 0") @NotNull @PathParam("networkParticipantId") int networkParticipantId) throws IllegalAccessException {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.removeParent(inttraPrincipal, networkParticipantId);
+    }
+
 
     @POST
     @Timed

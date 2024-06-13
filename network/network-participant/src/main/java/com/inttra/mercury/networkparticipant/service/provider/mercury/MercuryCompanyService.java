@@ -15,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.model.company.CompanyRole;
@@ -246,6 +247,14 @@ public class MercuryCompanyService {
         return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
     }
 
+    public NetworkParticipant getActiveNetworkParticipantByIdOrThrow(Integer networkParticipantId, String errorMsg) {
+        NetworkParticipant networkParticipant = networkParticipantDao.getNetworkParticipantById(networkParticipantId);
+        if(networkParticipant == null || !"active".equalsIgnoreCase(networkParticipant.getStatus())) {
+            throw new IllegalArgumentException(errorMsg);
+        }
+        return networkParticipant;
+    }
+
     public NetworkParticipant getNetworkParticipantByInttraCompanyId(String inttraCompanyId) {
         return networkParticipantDao.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
     }
@@ -283,6 +292,29 @@ public class MercuryCompanyService {
         }
         validateNetworkIdentifiers(Collections.singletonList(identifier), networkParticipant);
         networkParticipantDao.upsertNetworkIdentifier(identifier);
+    }
+    public Optional<NetworkParticipant> getParentNetworkParticipant(int networkParticipantId){
+        return networkParticipantDao.getParentNetworkParticipant(networkParticipantId);
+    }
+
+    public ParticipantHierarchy getParticipantHierarchy(int inttraCompanyId, int companyLevel){
+        return networkParticipantDao.getParticipantHierarchy(inttraCompanyId, companyLevel);
+    }
+    public List<ParticipantHierarchy> getAllChildren(int parentNetworkParticipantId){
+        return networkParticipantDao.getAllChildrenByNetworkParticipantId(parentNetworkParticipantId);
+    }
+    public List<ParticipantHierarchy> getAllParents(int inttraParentCompany){
+        return networkParticipantDao.getAllParents(inttraParentCompany);
+    }
+
+    public int insertParent(int inttraParentCompany, int inttraCompany, int companyLevel){
+        return networkParticipantDao.insertParent(inttraParentCompany, inttraCompany, companyLevel);
+    }
+    public void removeParent(int inttraCompany, int companyLevel){
+        networkParticipantDao.removeParent(inttraCompany, companyLevel);
+    }
+    public void updateGlobalParent(int networkParticipantId, Integer globalNetworkParticipantId) {
+        networkParticipantDao.updateGlobalParent(networkParticipantId, globalNetworkParticipantId);
     }
 
     public Identifier<NetworkParticipantIdentifierType> getIdentifier(int networkParticipantId, NetworkParticipantIdentifierType networkParticipantIdentifierType) {

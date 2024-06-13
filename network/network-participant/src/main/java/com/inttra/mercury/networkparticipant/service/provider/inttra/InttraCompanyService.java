@@ -246,4 +246,12 @@ public class InttraCompanyService {
     public void updateGovernmentTaxId(InttraPrincipal inttraPrincipal, String governmentTaxId, Integer inttraCompanyId) {
         inttraCompanyDao.updateGovernmentId(governmentTaxId, inttraCompanyId, inttraPrincipal.getLegacyId());
     }
+
+    public void removeParent(int inttraCompany, int companyLevel){
+        inttraCompanyDao.removeParent(inttraCompany, companyLevel);
+    }
+
+    public int insertParent(int inttraParentCompany, int inttraCompany, int companyLevel){
+        return inttraCompanyDao.insertParent(inttraParentCompany, inttraCompany, companyLevel);
+    }
 }

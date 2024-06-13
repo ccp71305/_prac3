@@ -25,6 +25,7 @@ import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -236,6 +237,10 @@ public class NetworkParticipantDao {
         return mapper.getAllChildren(inttraCompanyId);
     }
 
+    public List<ParticipantHierarchy> getAllChildrenByNetworkParticipantId(int parentNetworkParticipantId) {
+        return mapper.getAllChildrenByNetworkParticipantId(parentNetworkParticipantId);
+    }
+
     public String getLanguageName(String languageCode) {
         return mapper.getLanguageName(languageCode.toLowerCase());
     }
@@ -308,6 +313,32 @@ public class NetworkParticipantDao {
 
     public void upsertNetworkIdentifier(Identifier<NetworkParticipantIdentifierType> identifier) {
         mapper.upsertIdentifier(identifier);
+    }
+    public Optional<NetworkParticipant> getParentNetworkParticipant(int networkParticipantId){
+        Optional<Integer> parentNetworkParticipantId= Optional.ofNullable(mapper.getParentNetworkParticipantId(networkParticipantId));
+        if (parentNetworkParticipantId.isPresent()) {
+            return Optional.ofNullable(mapper.selectById(parentNetworkParticipantId.get()));
+        }
+        return Optional.empty();
+    }
+    public ParticipantHierarchy getParticipantHierarchy(int inttraCompanyId, int companyLevel) {
+        return mapper.getParticipantHierarchy(inttraCompanyId, companyLevel);
+    }
+
+    public List<ParticipantHierarchy> getAllParents(int inttraParentCompany) {
+        return mapper.getAllParents(inttraParentCompany);
+    }
+
+    public int insertParent(int inttraParentCompany, int inttraCompany, int companyLevel){
+        return mapper.insertParent(inttraParentCompany, inttraCompany, companyLevel);
+    }
+
+    public void removeParent(int inttraCompany, int companyLevel){
+        mapper.removeParent(inttraCompany, companyLevel);
+    }
+
+    public void updateGlobalParent(int networkParticipantId, Integer globalNetworkParticipantId) {
+        mapper.updateGlobalParent(networkParticipantId, globalNetworkParticipantId);
     }
 
     public Identifier<NetworkParticipantIdentifierType> getIdentifier(int id, String type) {

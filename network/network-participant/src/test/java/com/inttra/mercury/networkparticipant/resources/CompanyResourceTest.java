@@ -31,6 +31,7 @@ import org.mockito.Mock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.any;
@@ -253,5 +254,33 @@ public class CompanyResourceTest {
         when(country.getISOAlpha2Code()).thenReturn("US");
         instance.updateCompanyAddress(securityContext, address, 118,false);
 
+    }
+
+    @Test
+    public void testGetParentNetworkParticipant() {
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(201).inttraCompanyId(1000).status("active").build();
+        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(200).inttraCompanyId(1001).status("active").build();
+        when(networkParticipantDao.getNetworkParticipantById(201)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getParentNetworkParticipant(201)).thenReturn(Optional.ofNullable(parentNetworkParticipant));
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
+        instance.getParent(securityContext,201);
+    }
+
+    @Test()
+    public void testUpsertParentCompany() {
+        NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").build();
+        NetworkParticipant testPnp = NetworkParticipant.builder().id(200).inttraCompanyId(802441).status("active").build();
+        when(networkParticipantDao.getNetworkParticipantById(201)).thenReturn(testNp);
+        when(networkParticipantDao.getNetworkParticipantById(200)).thenReturn(testPnp);
+        when(networkParticipantDao.getParentNetworkParticipant(201)).thenReturn(Optional.ofNullable(testPnp));
+        instance.updateParent(securityContext,201, 200);
+    }
+    @Test()
+    public void testRemoveParentNetworkParticipant() throws IllegalAccessException {
+        NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").build();
+        NetworkParticipant testPnp = NetworkParticipant.builder().id(200).inttraCompanyId(802441).status("active").build();
+        when(networkParticipantDao.getNetworkParticipantById(201)).thenReturn(testNp);
+        when(networkParticipantDao.getNetworkParticipantById(200)).thenReturn(testPnp);
+        instance.removeParent(securityContext,201);
     }
 }

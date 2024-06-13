@@ -125,10 +125,6 @@ public interface NetworkParticipantMapper {
             "from ParticipantModuleMigration a where a.NetworkParticipantId = #{id}")
     List<ParticipantModule> getParticipantModule(int id);
 
-    @Select("select COMPANY_ID as parentInttraCompanyId, PREDECESSOR_COMPANY_ID as childInttraCompanyId, COMPANY_LEVEL as companyLevel " +
-            "from COMPANY_PREDECESSOR  where COMPANY_ID = #{inttraCompanyId}")
-    List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId);
-
     @Select("select i.type, i.effectiveFrom , i.effectiveUntil , i.value, i.lastModifiedDate , " +
           "i.lastModifiedBy from Identifier i where i.networkParticipantId = #{id}")
     @Results(id="NetworkParticipantIdentifierResult", value = {
@@ -198,6 +194,38 @@ public interface NetworkParticipantMapper {
             "effectiveFrom =  #{effectiveFromUtc}, effectiveUntil = #{effectiveUntilUtc},",
             "lastModifiedBy = #{lastModifiedBy}"})
     int upsertIdentifier(Identifier<NetworkParticipantIdentifierType> identifier);
+
+    @Select("SELECT parentNetworkParticipantId " +
+            "FROM V_NetworkParticipant_Hierarchy WHERE childNetworkParticipantId = #{networkParticipantId} AND companyLevel = 1 ")
+    Integer getParentNetworkParticipantId(@Param("networkParticipantId") int networkParticipantId);
+    @Select("SELECT  parentNetworkParticipantId, parentInttraCompanyId, childNetworkParticipantId, childInttraCompanyId, companyLevel " +
+            "FROM V_NetworkParticipant_Hierarchy WHERE childInttraCompanyId = #{inttraCompanyId} AND  companyLevel = #{companyLevel}")
+    ParticipantHierarchy getParticipantHierarchy(@Param("inttraCompanyId") int inttraCompanyId, @Param("companyLevel") int companyLevel);
+
+    @Select("SELECT parentNetworkParticipantId, parentInttraCompanyId, childNetworkParticipantId, childInttraCompanyId, companyLevel " +
+            "FROM V_NetworkParticipant_Hierarchy WHERE childInttraCompanyId = #{inttraParentCompany} ")
+    List<ParticipantHierarchy> getAllParents(@Param("inttraParentCompany") int inttraParentCompany);
+
+    @Select("select COMPANY_ID as parentInttraCompanyId, PREDECESSOR_COMPANY_ID as childInttraCompanyId, COMPANY_LEVEL as companyLevel " +
+            "from COMPANY_PREDECESSOR  where COMPANY_ID = #{inttraCompanyId}")
+    List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId);
+
+    @Select("SELECT parentNetworkParticipantId, parentInttraCompanyId, childNetworkParticipantId, childInttraCompanyId, companyLevel " +
+            "FROM V_NetworkParticipant_Hierarchy WHERE parentNetworkParticipantId = #{parentNetworkParticipantId}")
+    List<ParticipantHierarchy> getAllChildrenByNetworkParticipantId(int parentNetworkParticipantId);
+
+
+    @Insert("INSERT INTO COMPANY_PREDECESSOR (COMPANY_ID, PREDECESSOR_COMPANY_ID, COMPANY_LEVEL) " +
+            "VALUES (#{inttraParentCompany}, #{inttraCompany}, #{companyLevel})")
+    int insertParent(@Param("inttraParentCompany") int inttraParentCompany, @Param("inttraCompany") int inttraCompany, @Param("companyLevel") int companyLevel);
+
+    @Delete("DELETE FROM COMPANY_PREDECESSOR " +
+            "WHERE PREDECESSOR_COMPANY_ID = #{inttraCompany} AND COMPANY_LEVEL = #{companyLevel} ")
+    int removeParent(@Param("inttraCompany") int inttraCompany, @Param("companyLevel") int companyLevel);
+
+    @Update({"UPDATE NetworkParticipant SET globalParentId = #{globalNetworkParticipantId}, lastModifiedDate = CURRENT_TIMESTAMP " +
+            "WHERE Id = #{networkParticipantId}"})
+    int updateGlobalParent(@Param("networkParticipantId") int networkParticipantId, @Param("globalNetworkParticipantId") Integer globalNetworkParticipantId);
 
     @Insert({"INSERT INTO ParticipantModuleMigration (id, networkParticipantId, module, migrated, migratedDate, lastModifiedBy) ",
             "VALUES (#{id}, #{networkParticipantId, jdbcType=INTEGER}, #{module}, #{migrated}, #{migratedDate}, #{lastModifiedBy})",

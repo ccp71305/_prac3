@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.service;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.compliance.model.Request.NPComplianceRequest;
@@ -14,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
@@ -28,15 +30,19 @@ import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
+import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsINTTRAAdmin;
 
 @Slf4j
 public class CompanyService {
@@ -168,6 +174,225 @@ public class CompanyService {
         }
 
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
+    }
+
+    /**
+     * Getting the immediate parentnetworkparticipant for the given networkparticipantID.
+     * @param inttraPrincipal
+     * @param networkParticipantId
+     * @return Parent Network Participant
+     */
+
+    public NetworkParticipant getParent(InttraPrincipal inttraPrincipal, int networkParticipantId){
+
+        mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(networkParticipantId, "Invalid NetworkParticipant Id");
+        return mercuryCompanyService.getParentNetworkParticipant(networkParticipantId).orElse(null);
+    }
+
+    @Transactional
+    public NetworkParticipant updateParent(InttraPrincipal inttraPrincipal, int networkParticipantId, int parentNetworkParticipantId) {
+        /**
+         * Validate if the loggedIn User is an inttra admin
+         * Checking the participant is valid or not.
+         * remove the immediate parent for the given NP and assign the given parentNp as a parent
+         * remove the grandparents and assign the parentNp's grandparents as your grandparents
+         * Get all children and update their grandparent Hierarchy.
+         * find the global networkParticipant based on the company level
+         * Assign that Global Np to the given Np as a global parent
+         * update the global parent for the given Np's children.
+         */
+
+        validateLoggedInUserAsINTTRAAdmin(inttraPrincipal);
+        if(networkParticipantId == parentNetworkParticipantId){
+            throw new IllegalArgumentException("Both Network Participants can't be same.");
+        }
+        NetworkParticipant networkParticipant = mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(networkParticipantId, "Invalid NetworkParticipant Id");
+        NetworkParticipant newParentNetworkParticipant = mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(parentNetworkParticipantId, "Invalid Parent Id");
+
+        if(newParentNetworkParticipant.getInttraCompanyId() == null || newParentNetworkParticipant.getInttraCompanyId()  <= 0) {
+            throw new IllegalArgumentException("Invalid Parent company configuration, missing inttraCompany Id");
+        }
+
+        Optional<NetworkParticipant> existingParentNetworkParticipant = mercuryCompanyService.getParentNetworkParticipant(networkParticipant.getId());
+        if (existingParentNetworkParticipant.isEmpty()  || existingParentNetworkParticipant.get().getInttraCompanyId() != newParentNetworkParticipant.getInttraCompanyId()) {
+
+            // Remove Immediate parent and update with the new one.
+            updateCompanyParentAtLevel(inttraPrincipal, networkParticipant, newParentNetworkParticipant, 1);  // 1 represents immediate parent
+
+            //update grandParents for my children
+            List<ParticipantHierarchy> myChildren = mercuryCompanyService.getAllChildren(networkParticipant.getId());
+            List<ParticipantHierarchy> myNewAllParent = mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId());
+            updateGrandParentForChildrenCompanies(inttraPrincipal, myChildren,  myNewAllParent);
+
+            //Update global parent
+            Integer rootParentNetworkParticipantId = myNewAllParent.stream()
+                                                    .sorted(Comparator.comparing(ParticipantHierarchy::getCompanyLevel).reversed())
+                                                    .findFirst()
+                                                    .map(ParticipantHierarchy::getParentNetworkParticipantId)
+                                                    .orElse(null);
+            updateGlobalParentCompany(inttraPrincipal, networkParticipantId, rootParentNetworkParticipantId, myChildren, myNewAllParent);
+
+        }
+        return mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+    }
+
+
+    /**
+     * Remove Company Parent Hierarchy
+     * @param inttraPrincipal
+     * @param networkParticipantId
+     * @throws IllegalAccessException
+     */
+    @Transactional
+    public void removeParent(InttraPrincipal inttraPrincipal, int networkParticipantId) throws IllegalAccessException {
+        /**
+         * Validate if the loggedIn User is an inttra admin
+         * remove the immediate parent for the given NP
+         * remove the grandparents
+         * for all children, remove the grandparents
+         */
+        validateLoggedInUserAsINTTRAAdmin(inttraPrincipal);
+        NetworkParticipant networkParticipant = mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(networkParticipantId,  "Invalid NetworkParticipantId");
+        int immediateParentLevel = 1;
+        removeCompanyParent(inttraPrincipal, networkParticipant, immediateParentLevel); // 1 immediate company level
+        removeGrandParents(inttraPrincipal, networkParticipant, immediateParentLevel);
+
+        updateGlobalNetworkParticipant(inttraPrincipal, networkParticipant.getId(), null);
+
+        List<ParticipantHierarchy> myChildren = mercuryCompanyService.getAllChildren(networkParticipant.getId());
+        for (ParticipantHierarchy phc : myChildren) {
+            NetworkParticipant cNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(phc.getChildNetworkParticipantId());
+            removeGrandParents(inttraPrincipal, cNetworkParticipant, phc.getCompanyLevel());
+            updateGlobalNetworkParticipant(inttraPrincipal, cNetworkParticipant.getId(), networkParticipantId);
+        }
+    }
+
+    private void updateCompanyParentAtLevel(InttraPrincipal inttraPrincipal,  NetworkParticipant networkParticipant, NetworkParticipant parentNetworkParticipant, int immediateParentLevel) {
+        removeCompanyParent(inttraPrincipal, networkParticipant, immediateParentLevel);
+        insertCompanyParent(inttraPrincipal, parentNetworkParticipant, networkParticipant, immediateParentLevel);
+
+        // Update GrandParents for the company
+        List<ParticipantHierarchy> myNewGrandParents = mercuryCompanyService.getAllParents(parentNetworkParticipant.getInttraCompanyId());
+        updateGrandParentHierarchy(inttraPrincipal, networkParticipant, immediateParentLevel, myNewGrandParents);
+    }
+
+    private ParticipantHierarchy insertCompanyParent(InttraPrincipal inttraPrincipal, NetworkParticipant parentNetworkParticipant, NetworkParticipant childNetworkParticipant, int companyLevel) {
+
+        // Get previous value
+        ParticipantHierarchy participantHierarchyBeforeUpdate = mercuryCompanyService.getParticipantHierarchy(childNetworkParticipant.getInttraCompanyId(), companyLevel);
+
+        // Build Updated Value
+        ParticipantHierarchy myParent = ParticipantHierarchy.builder()
+                .parentNetworkParticipantId(parentNetworkParticipant.getId())
+                .parentInttraCompanyId(parentNetworkParticipant.getInttraCompanyId())
+                .childNetworkParticipantId(childNetworkParticipant.getId())
+                .childInttraCompanyId(childNetworkParticipant.getInttraCompanyId())
+                .companyLevel(companyLevel)
+                .build();
+
+        // insert parent into both mercury and inttra
+        inttraCompanyService.insertParent(myParent.getParentInttraCompanyId(), myParent.getChildInttraCompanyId(), myParent.getCompanyLevel());
+        mercuryCompanyService.insertParent(myParent.getParentInttraCompanyId(), myParent.getChildInttraCompanyId(), myParent.getCompanyLevel());
+        addAuditTrailForParticipantHierarchy(inttraPrincipal,participantHierarchyBeforeUpdate, myParent);
+
+        return myParent;
+    }
+
+    private void updateGrandParentForChildrenCompanies(InttraPrincipal inttraPrincipal, List<ParticipantHierarchy> myChildren, List<ParticipantHierarchy> myNewAllParent) {
+        for (ParticipantHierarchy phc : myChildren) {
+            NetworkParticipant cNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(phc.getChildNetworkParticipantId());
+            updateGrandParentHierarchy(inttraPrincipal, cNetworkParticipant, phc.getCompanyLevel(), myNewAllParent);
+        }
+    }
+
+    private void updateGlobalParentCompany(InttraPrincipal inttraPrincipal, int networkParticipantId, int rootParentNetworkParticipantId,
+                                           List<ParticipantHierarchy> myChildren, List<ParticipantHierarchy> myNewAllParent) {
+        if (rootParentNetworkParticipantId > 0) {
+            updateGlobalNetworkParticipant(inttraPrincipal, networkParticipantId, rootParentNetworkParticipantId);
+
+            //Update global parent to the given networkParticipant children
+            for (ParticipantHierarchy phc : myChildren) {
+                updateGlobalNetworkParticipant(inttraPrincipal, phc.getChildNetworkParticipantId(), rootParentNetworkParticipantId);
+            }
+
+            //Update global parent to the given networkParticipant parents
+            for(ParticipantHierarchy phg : myNewAllParent){
+                // Update for all parents except the root one.
+                if(phg.getParentNetworkParticipantId()  != rootParentNetworkParticipantId) {
+                    updateGlobalNetworkParticipant(inttraPrincipal, phg.getParentNetworkParticipantId(), rootParentNetworkParticipantId);
+                }
+            }
+        }
+    }
+
+    private void updateGlobalNetworkParticipant(InttraPrincipal inttraPrincipal, int networkParticipantId , Integer globalParentNetworkParticipantId) {
+
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if(networkParticipant.getGlobalParentId() != globalParentNetworkParticipantId) {
+            mercuryCompanyService.updateGlobalParent(networkParticipant.getId(), globalParentNetworkParticipantId);
+            NetworkParticipant updatedNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
+            auditTrailService.addAuditTrails(networkParticipant.getAuditTrailsOnUpdate(inttraPrincipal, updatedNetworkParticipant) );
+        }
+    }
+
+    /**
+     * Here we update the grandparents based on the company level.
+     * removing old grandparents which is greater than its company level.
+     * adding new grandparents
+     */
+
+    private void updateGrandParentHierarchy(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant, int immediateParentLevel, List<ParticipantHierarchy> newGrandParents) {
+        removeGrandParents(inttraPrincipal, networkParticipant, immediateParentLevel);
+        if(newGrandParents != null && !newGrandParents.isEmpty()) {
+            int index = 1;
+
+            // IMP: Always Sort Grand Parents based in asc order by the company Level
+            List<ParticipantHierarchy> newGrandParentsSorted = newGrandParents.stream().sorted(Comparator.comparing(ParticipantHierarchy::getCompanyLevel)).collect(Collectors.toList());
+            for (ParticipantHierarchy myGParent : newGrandParentsSorted) {
+                int grandParentCompanyLevel = immediateParentLevel + index; // Grandparent level is incrementally greater than provided parent level
+                NetworkParticipant pNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(myGParent.getParentNetworkParticipantId());
+                insertCompanyParent(inttraPrincipal, pNetworkParticipant, networkParticipant, grandParentCompanyLevel);
+                index++; // increment the index
+            }
+        }
+    }
+
+    private void removeCompanyParent(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant, int companyLevel) {
+        // Remove company parent only
+        ParticipantHierarchy participantHierarchyBeforeUpdate = mercuryCompanyService.getParticipantHierarchy(networkParticipant.getInttraCompanyId(), companyLevel);
+        inttraCompanyService.removeParent(networkParticipant.getInttraCompanyId(), companyLevel);
+        mercuryCompanyService.removeParent(networkParticipant.getInttraCompanyId(), companyLevel);
+        addAuditTrailForParticipantHierarchy(inttraPrincipal,participantHierarchyBeforeUpdate, null);
+    }
+
+    private void removeGrandParents(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant, Integer companyLevel){
+        // Remove grandparents
+        List<ParticipantHierarchy> myGrandParents = Optional.ofNullable(mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId())).orElse(Collections.emptyList())
+                .stream().filter(participantHierarchy ->  participantHierarchy.getCompanyLevel() > companyLevel)
+                .sorted(Comparator.comparing(ParticipantHierarchy::getCompanyLevel))
+                .collect(Collectors.toList());
+
+        //remove grandparents for its children
+        for (ParticipantHierarchy phg : myGrandParents) {
+            NetworkParticipant cNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(phg.getChildNetworkParticipantId());
+            removeCompanyParent(inttraPrincipal, cNetworkParticipant, phg.getCompanyLevel());
+        }
+    }
+
+    private void addAuditTrailForParticipantHierarchy(InttraPrincipal inttraPrincipal, ParticipantHierarchy before, ParticipantHierarchy after) {
+        List<AuditTrail> auditTrailList = new ArrayList<>();
+        if(before != null || after != null) {
+            if(before == null) {
+                auditTrailList = after.getAuditTrailsOnCreation(inttraPrincipal);
+            }
+            else if(after == null) {
+                auditTrailList = before.getAuditTrailsOnDeletion(inttraPrincipal);
+            }
+            else {
+                auditTrailList = before.getAuditTrailsOnUpdate(inttraPrincipal, after);
+            }
+            auditTrailService.addAuditTrails(auditTrailList);
+        }
     }
 
     @Deprecated

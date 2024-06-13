@@ -5,6 +5,7 @@ import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESApproveP
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccess;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessAddress;
 import com.inttra.mercury.networkparticipant.persistence.inttra.model.ESRequestForAccessContact;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
@@ -158,4 +159,12 @@ public interface InttraCompanyMapper {
   void updateCompanyGovernmentId(@Param("governmentId") String governmentId,
                                  @Param("inttraCompanyId")Integer inttraCompanyId,
                                  @Param("lastModifiedBy")Integer userId);
+
+  @Delete("DELETE FROM INTTRA.ES_COMPANY_PREDECESSOR " +
+          "WHERE PREDECESSOR_COMPANY_ID = #{inttraCompany} AND COMPANY_LEVEL = #{companyLevel}")
+  int removeParent(@Param("inttraCompany") int inttraCompany, @Param("companyLevel") int companyLevel);
+
+  @Insert("INSERT INTO INTTRA.ES_COMPANY_PREDECESSOR (COMPANY_ID, PREDECESSOR_COMPANY_ID, COMPANY_LEVEL) " +
+          "VALUES (#{inttraParentCompany}, #{inttraCompany}, #{companyLevel})")
+  int insertParent(@Param("inttraParentCompany") int inttraParentCompany, @Param("inttraCompany") int inttraCompany, @Param("companyLevel") int companyLevel);
 }

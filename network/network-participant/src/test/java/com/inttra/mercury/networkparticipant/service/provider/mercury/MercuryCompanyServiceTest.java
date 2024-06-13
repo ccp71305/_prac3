@@ -13,6 +13,7 @@ import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
+import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
@@ -24,10 +25,12 @@ import org.junit.Test;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -285,5 +288,92 @@ public class MercuryCompanyServiceTest {
                     .country(countryName)
                     .build()))
             .build();
+  }
+  @Test()
+  public void testGetParent() {
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
+    NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+    when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+    when(networkParticipantDao.getNetworkParticipantById(101)).thenReturn(testNp);
+    when(networkParticipantDao.getParentNetworkParticipant(1001)).thenReturn(Optional.of(testNp));
+    mercuryCompanyService.getParentNetworkParticipant(1001);
+  }
+  @Test()
+  public void testGetParticipantHierarchy() {
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(120).inttraCompanyId(834286).build();
+    NetworkParticipant testNp = NetworkParticipant.builder().id(287).inttraCompanyId(834263).build();
+    ParticipantHierarchy ph = ParticipantHierarchy.builder()
+            .parentNetworkParticipantId(120)
+            .parentInttraCompanyId(834286)
+            .childInttraCompanyId(834263)
+            .childNetworkParticipantId(287)
+            .companyLevel(1).build();
+    when(networkParticipantDao.getNetworkParticipantById(120)).thenReturn(networkParticipant);
+    when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
+    when(networkParticipantDao.getParticipantHierarchy(834263, 1)).thenReturn(ph);
+    mercuryCompanyService.getParticipantHierarchy(834263, 1);
+  }
+  @Test()
+  public void testGetAllChildren() {
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(120).inttraCompanyId(834286).build();
+    NetworkParticipant testNp = NetworkParticipant.builder().id(287).inttraCompanyId(834263).build();
+    ParticipantHierarchy ph = ParticipantHierarchy.builder()
+            .parentNetworkParticipantId(120)
+            .parentInttraCompanyId(834286)
+            .childInttraCompanyId(834263)
+            .childNetworkParticipantId(287)
+            .companyLevel(1).build();
+    ParticipantHierarchy ph2 = ParticipantHierarchy.builder()
+            .parentInttraCompanyId(802441)
+            .childInttraCompanyId(802442)
+            .companyLevel(1).build();
+    ParticipantHierarchy ph1 = ParticipantHierarchy.builder()
+            .parentInttraCompanyId(802441)
+            .childInttraCompanyId(900395)
+            .companyLevel(2).build();
+    List<ParticipantHierarchy> participantHierarchyList = new ArrayList<>();
+    participantHierarchyList.add(ph);
+    participantHierarchyList.add(ph1);
+    participantHierarchyList.add(ph2);
+    when(networkParticipantDao.getNetworkParticipantById(120)).thenReturn(networkParticipant);
+    when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
+    when(networkParticipantDao.getParticipantHierarchy(287, 1)).thenReturn(ph);
+    when(networkParticipantDao.getAllChildrenByNetworkParticipantId(287)).thenReturn(participantHierarchyList);
+    when(networkParticipantDao.getAllChildrenByNetworkParticipantId(120)).thenReturn(participantHierarchyList);
+    mercuryCompanyService.getAllChildren(287);
+    mercuryCompanyService.getAllParents(120);
+  }
+  @Test
+  public void testRemoveParent(){
+    NetworkParticipant testNp = NetworkParticipant.builder().id(287).inttraCompanyId(834263).build();
+    when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
+    mercuryCompanyService.removeParent(834263,1);
+    verify(networkParticipantDao).removeParent(834263, 1);
+  }
+
+  @Test
+  public void testInsertParent(){
+    NetworkParticipant networkParticipant = NetworkParticipant.builder().id(120).inttraCompanyId(834286).build();
+    NetworkParticipant testNp = NetworkParticipant.builder().id(287).inttraCompanyId(834263).build();
+    when(networkParticipantDao.getNetworkParticipantById(120)).thenReturn(networkParticipant);
+    when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
+    mercuryCompanyService.insertParent(834286, 834263, 1);
+    verify(networkParticipantDao).insertParent(834286, 834263,1);
+  }
+
+  @Test
+  public void testGetParentNetworkParticipantId(){
+    NetworkParticipant testNp = NetworkParticipant.builder().id(287).inttraCompanyId(834263).build();
+    when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
+    mercuryCompanyService.getNetworkParticipantByInttraCompanyId(String.valueOf(834263));
+    verify(networkParticipantDao).getNetworkParticipantByInttraCompanyId(String.valueOf(834263));
+  }
+
+  @Test
+  public void testUpdateGlobalParent(){
+    NetworkParticipant testNp = NetworkParticipant.builder().id(287).inttraCompanyId(834263).build();
+    when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
+    mercuryCompanyService.updateGlobalParent(287, 834263);
+    verify(networkParticipantDao).updateGlobalParent(287,834263);
   }
 }
