@@ -7,6 +7,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jacoco.plugin.version>0.8.11</jacoco.plugin.version>
+        <dependency-check.version>9.2.0</dependency-check.version>
     </properties>
 
     <groupId>com.inttra.mercury</groupId>
@@ -652,11 +653,12 @@
                     <plugin>
                         <groupId>org.owasp</groupId>
                         <artifactId>dependency-check-maven</artifactId>
-                        <version>9.1.0</version>
+                        <version>${dependency-check.version}</version>
                         <executions>
                             <execution>
+                                <phase>package</phase>
                                 <goals>
-                                    <goal>check</goal>
+                                    <goal>aggregate</goal>
                                 </goals>
                             </execution>
                         </executions>
