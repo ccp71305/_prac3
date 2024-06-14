@@ -21,4 +21,5 @@ public class PortDetails {
     private String customsCutoffDateGmt;    // Unknown - GMT date
     private String arrivalDateLocal;        // Local datetime of arrival
     private String arrivalDateGmt;          // GMT datetime of arrival
+    private CutOff cutOff;                  // CutOff dates
 }
