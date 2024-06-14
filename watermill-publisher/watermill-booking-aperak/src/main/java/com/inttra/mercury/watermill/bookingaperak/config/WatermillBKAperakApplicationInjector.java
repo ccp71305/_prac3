@@ -24,7 +24,7 @@ import com.inttra.mercury.watermill.commons.sqs.SQSClient;
 import com.inttra.mercury.watermill.commons.sqs.SQSListener;
 import com.inttra.mercury.watermill.commons.sqs.SQSListenerClient;
 import com.inttra.mercury.watermill.commons.threaddispatcher.AsyncDispatcher;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import io.grpc.ManagedChannel;
 import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;

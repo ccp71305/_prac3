@@ -5,7 +5,7 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.watermill.booking.config.WatermillBKApplicationInjector;
 import com.inttra.mercury.watermill.booking.config.WatermillBookingConfig;
 import com.inttra.mercury.watermill.commons.sqs.ListenerManager;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
