@@ -139,7 +139,7 @@ public class UserResource {
             User user = userService.getUserById(userId);
             // check if loggedin user has same company or parent company of searched user.
             if (loggedInUser.getCompanyId().equals(user.getCompanyId())
-                    || persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), user.getCompanyId())) {
+                    || persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), user.getNetworkParticipantId())) {
                 return user;
             }
         }
