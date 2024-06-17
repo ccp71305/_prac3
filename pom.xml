@@ -650,25 +650,25 @@
                             </execution>
                         </executions>
                     </plugin>
-                    <plugin>
-                        <groupId>org.owasp</groupId>
-                        <artifactId>dependency-check-maven</artifactId>
-                        <version>${dependency-check.version}</version>
-                        <executions>
-                            <execution>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>aggregate</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/</outputDirectory>
-                            <nexusAnalyzerEnabled>false</nexusAnalyzerEnabled>
-                            <assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>
-                            <msbuildAnalyzerEnabled>false</msbuildAnalyzerEnabled>
-                        </configuration>
-                    </plugin>
+<!--                    <plugin>-->
+<!--                        <groupId>org.owasp</groupId>-->
+<!--                        <artifactId>dependency-check-maven</artifactId>-->
+<!--                        <version>${dependency-check.version}</version>-->
+<!--                        <executions>-->
+<!--                            <execution>-->
+<!--                                <phase>package</phase>-->
+<!--                                <goals>-->
+<!--                                    <goal>aggregate</goal>-->
+<!--                                </goals>-->
+<!--                            </execution>-->
+<!--                        </executions>-->
+<!--                        <configuration>-->
+<!--                            <outputDirectory>${project.build.directory}/</outputDirectory>-->
+<!--                            <nexusAnalyzerEnabled>false</nexusAnalyzerEnabled>-->
+<!--                            <assemblyAnalyzerEnabled>false</assemblyAnalyzerEnabled>-->
+<!--                            <msbuildAnalyzerEnabled>false</msbuildAnalyzerEnabled>-->
+<!--                        </configuration>-->
+<!--                    </plugin>-->
                 </plugins>
             </build>
         </profile>
