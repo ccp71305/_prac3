@@ -910,8 +910,8 @@
             {{~/if ~}}
 
             {{~#if PlaceOfReceipt.locationDate.dateValue}}
-            <strong>ETD</strong><br/>
-            <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDate }}</span><br/>
+            <strong>Earliest Departure Date</strong><br/>
+            <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDateWithTime }}</span><br/>
             {{~/if ~}}
         </td>
         <td colspan="2">
