@@ -836,7 +836,7 @@
                    {{~ else equals 'FinalPortForAMSDocumentation' locationType }}AMS Filing Due Date
                    {{~ else equals 'FirstUSPort' locationType }}Arrival Date at US First US Port
                    {{~ else equals 'LastNonUSPort' locationType }}AMS Filing Due Date
-                   {{~/equals}}: {{ locationDate.formattedDate}}<br/>
+                   {{~/equals}}: {{ locationDate.formattedDateWithTime}}<br/>
                 {{~/if ~}}
                 </span>
             {{~/each ~}}
