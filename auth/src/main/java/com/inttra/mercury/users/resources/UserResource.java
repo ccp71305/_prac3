@@ -137,7 +137,9 @@ public class UserResource {
         
         if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
             User user = userService.getUserById(userId);
-            if (loggedInUser.getCompanyId().equals(user.getCompanyId())) {
+            // check if loggedin user has same company or parent company of searched user.
+            if (loggedInUser.getCompanyId().equals(user.getCompanyId())
+                    || persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), user.getNetworkParticipantId())) {
                 return user;
             }
         }
@@ -201,9 +203,10 @@ public class UserResource {
         }
 
         //INTTRA/Non INTTRA Users that are updating themselves or another user when they have company admin. 
-        if (loggedInUser.getCompanyId().equals(requestedUser.getCompanyId()) &&
-                (loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
-                        || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))) {
+        if ((loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
+                || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))
+            && (loggedInUser.getCompanyId().equals(requestedUser.getCompanyId())
+                || persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), user.getCompanyId()))) {
 
             // Do not allow updates to STAGED/SUSPENDED/DELETED users by any one other than INTTRA users w/ Network Admin privs.
             if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
