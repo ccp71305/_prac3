@@ -1020,7 +1020,7 @@
                           {{~ else equals 'EstimatedDepartureDate' this.type}}Estimated Departure Date
                           {{~ else equals 'ClosingDate' type}}Closing Date
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
-                          {{~/equals}}: {{ formattedDate }}
+                          {{~/equals}}: {{ formattedDateWithTime }}
                    {{~/each~}}
                 {{~/if }}<br/>
                 {{~#if endLocation }}
@@ -1034,7 +1034,7 @@
                           {{~ else equals 'EstimatedDepartureDate' this.type}}Estimated Departure Date
                           {{~ else equals 'ClosingDate' type}}Closing Date
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
-                          {{~/equals}}: {{ formattedDate }}
+                          {{~/equals}}: {{ formattedDateWithTime }}
                    {{~/each~}}
                 {{~/if }}
              </span>
