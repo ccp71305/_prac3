@@ -924,8 +924,8 @@
             {{~/if ~}}
 
             {{~#if PlaceOfDelivery.locationDate.dateValue}}
-            <strong>ETA</strong><br/>
-            <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDate }}</span><br/>
+            <strong>Latest Delivery Date</strong><br/>
+            <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDateWithTime }}</span><br/>
             {{~/if ~}}
         </td>
     </tr>
