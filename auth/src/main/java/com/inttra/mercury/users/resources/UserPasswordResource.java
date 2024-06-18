@@ -195,7 +195,8 @@ public class UserPasswordResource {
         if (authRequest == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        return passwordValidator.validatePassword(authRequest.getPassword(),  null);
+        User user = !Strings.isNullOrEmpty(authRequest.getUsername()) ? userService.getUserByLogin(authRequest.getUsername()) : null;
+        return passwordValidator.validatePassword(authRequest.getPassword(),  user);
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
