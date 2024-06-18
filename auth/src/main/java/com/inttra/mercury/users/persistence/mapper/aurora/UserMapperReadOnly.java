@@ -61,10 +61,10 @@ public interface UserMapperReadOnly {
     })
     List<UserRole> getUserRoles(UserCompany userCompany);
 
-    @Select("SELECT description FROM PasswordSequences where description = #{password}")
+    @Select("SELECT description FROM PasswordSequences where description = #{password} LIMIT 1")
     List<String> getPasswordCommonWordMatches(String password);
 
-    @Select("SELECT description FROM PasswordSequences where description like #{password}")
+    @Select("SELECT description FROM PasswordSequences where description like #{password}  LIMIT 1")
     List<String> getPasswordSequenceMatches(String password);
 
     @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +

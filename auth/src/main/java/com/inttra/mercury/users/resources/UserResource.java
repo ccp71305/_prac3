@@ -12,6 +12,7 @@ import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.ChangePasswordResponse;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
 import com.inttra.mercury.users.model.MigrateUserRequest;
@@ -59,6 +60,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.inttra.mercury.users.model.ChangePasswordResponse.CHANGE_PWD_RESP_STATUS_SUCCESS;
 import static com.inttra.mercury.users.providers.inttra.UserService.IDP_PROVIDER_INTTRA;
 
 /**
@@ -296,13 +298,13 @@ public class UserResource {
         if (migrateUserRequest == null
                 || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
-                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))
-                || Strings.isNullOrEmpty(migrateUserRequest.getNewPassword())
-                || (!userService.validatePassword(migrateUserRequest.getNewPassword()))) {
+                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         User userToMigrate = userService.getUserByLogin(migrateUserRequest.getLoginName());
+        validatePassword(migrateUserRequest.getNewPassword(), userToMigrate);
+
         Integer legacyUserIdToMigrate = userToMigrate.getUserId();
 
         if(!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
@@ -425,18 +427,15 @@ public class UserResource {
                     userService.sendMigrationConfirmationEmail(user);
                 }
             } else {
-                if (userService.validatePassword(changePasswordRequest.getNewPassword())) {
-                    changePasswordRequest.setLoginName(user.getLoginName());
-                    if (user.isLegacyUser()) {
-                        ptuiUserService.setPassword(changePasswordRequest);
-                        ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
-                    } else {
-                        userService.activateUser(changePasswordRequest);
-                    }
-                    userService.sendChangePwdConfEmail(user);
+                validatePassword(changePasswordRequest.getNewPassword(), user);
+                changePasswordRequest.setLoginName(user.getLoginName());
+                if (user.isLegacyUser()) {
+                    ptuiUserService.setPassword(changePasswordRequest);
+                    ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
                 } else {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                    userService.activateUser(changePasswordRequest);
                 }
+                userService.sendChangePwdConfEmail(user);
             }
            tokenService.invalidateToken(changePasswordRequest.getToken());
         } else {
@@ -875,6 +874,16 @@ public class UserResource {
                             .collect(Collectors.toSet()));
                 }
             }
+        }
+    }
+
+    private void validatePassword(String newPassword,  User recipientUser)  {
+        ChangePasswordResponse changePasswordResponse  = ChangePasswordResponse.builder()
+                .passwordValidations(userService.validatePassword(newPassword, recipientUser))
+                .build();
+
+        if(!CHANGE_PWD_RESP_STATUS_SUCCESS.equalsIgnoreCase(changePasswordResponse.getStatus()))  {
+            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(changePasswordResponse).build());
         }
     }
 

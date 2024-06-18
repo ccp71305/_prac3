@@ -75,7 +75,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.users.resources.UserResource.CARRIER_ROLES_CATEGORY;
@@ -696,17 +695,8 @@ public class UserService {
         }
     }
 
-    public boolean validatePassword(String password) {
-        List<PasswordValidation> passwordValidations = passwordValidator.validatePassword(password);
-
-        AtomicBoolean validationSuccess = new AtomicBoolean(true);
-        passwordValidations.forEach(passwordValidation -> {
-            if (!passwordValidation.isValidationStatus()) {
-                validationSuccess.set(false);
-            }
-        });
-
-        return validationSuccess.get();
+    public List<PasswordValidation> validatePassword(String password, User user) {
+        return passwordValidator.validatePassword(password, user);
     }
 
     public void sendMigrationEmail(User newUser, Boolean resendFlag) {
