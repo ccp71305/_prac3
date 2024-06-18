@@ -483,7 +483,7 @@ public class UserResourceTest {
 
     @Test
     public void migrateUser() {
-        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("Password-1").build());
+        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
         Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
     }
 

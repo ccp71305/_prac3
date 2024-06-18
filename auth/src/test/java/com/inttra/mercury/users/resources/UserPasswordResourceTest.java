@@ -38,7 +38,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -109,17 +108,11 @@ public class UserPasswordResourceTest {
         Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
         Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD").build())));
         Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcd1234").build())));
-        Assert.assertTrue(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234").build())));
+        Assert.assertTrue(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234$AWD232211").build())));
     }
 
     private boolean checkPasswordValidationSuccess(List<PasswordValidation> passwordValidations){
-        AtomicBoolean validationSuccess = new AtomicBoolean(true);
-        passwordValidations.forEach(passwordValidation -> {
-            if (!passwordValidation.isValidationStatus()) {
-                validationSuccess.set(false);
-            }
-        });
-        return(validationSuccess.get());
+       return passwordValidations.stream().allMatch(pValidation -> pValidation.isValidationStatus());
     }
 
 }
