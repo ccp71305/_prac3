@@ -231,7 +231,7 @@ public class MenuResource {
         }
 
         // Handle special characters such as :, – or ? which would cause YAML file creation to fail
-        displayName = "\"" + displayName + "\"";
+        displayName = "\"" + displayName.replaceAll("\"","\\\\\"") + "\"";
         MenuConfig menuConfig = MenuConfig.builder()
                 .companyName(loggedInUser.getCompanyName())
                 .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
