@@ -9,7 +9,7 @@ public abstract class VariablesConverterSupport {
 
 	private static final DateTimeFormatter processedTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMM dd, yyyy 'at' HH:mm z").withZone(ZoneId.of("GMT"));
 	
-    public static final String generateProcessedTime(Clock clock) {
+    public static String generateProcessedTime(Clock clock) {
     	return processedTimeFormatter.format(OffsetDateTime.now(clock));
     }
 

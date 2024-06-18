@@ -836,7 +836,7 @@
                    {{~ else equals 'FinalPortForAMSDocumentation' locationType }}AMS Filing Due Date
                    {{~ else equals 'FirstUSPort' locationType }}Arrival Date at US First US Port
                    {{~ else equals 'LastNonUSPort' locationType }}AMS Filing Due Date
-                   {{~/equals}}: {{ locationDate.formattedDate}}<br/>
+                   {{~/equals}}: {{ locationDate.formattedDateWithTime}}<br/>
                 {{~/if ~}}
                 </span>
             {{~/each ~}}
@@ -845,7 +845,7 @@
 
             {{~#if Contract.creationDate.dateValue }}
                 <strong>CUSTOMER TRANSACTION ASSEMBLED DATE</strong><br/>
-                <span class="data_nopad">{{ Contract.creationDate.formattedDate }}</span><br/>
+                <span class="data_nopad">{{ Contract.creationDate.formattedDateWithTime }}</span><br/>
             {{~/if ~}}<br/>
         {{~/if ~}}
         </td>
@@ -910,8 +910,8 @@
             {{~/if ~}}
 
             {{~#if PlaceOfReceipt.locationDate.dateValue}}
-            <strong>ETD</strong><br/>
-            <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDate }}</span><br/>
+            <strong>Earliest Departure Date</strong><br/>
+            <span class="data_nopad">{{ PlaceOfReceipt.locationDate.formattedDateWithTime }}</span><br/>
             {{~/if ~}}
         </td>
         <td colspan="2">
@@ -924,8 +924,8 @@
             {{~/if ~}}
 
             {{~#if PlaceOfDelivery.locationDate.dateValue}}
-            <strong>ETA</strong><br/>
-            <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDate }}</span><br/>
+            <strong>Latest Delivery Date</strong><br/>
+            <span class="data_nopad">{{ PlaceOfDelivery.locationDate.formattedDateWithTime }}</span><br/>
             {{~/if ~}}
         </td>
     </tr>
@@ -965,8 +965,8 @@
         {{~/if~}}
 
         {{~#if FirstMainCarriage.startLocation.locationDate }}
-            <strong>SAIL DATE</strong><br/>
-            <span class="data_nopad">{{ FirstMainCarriage.startLocation.locationDate.formattedDate}}</span><br/>
+            <strong>ESTIMATED SAIL DATE</strong><br/>
+            <span class="data_nopad">{{ FirstMainCarriage.startLocation.locationDate.formattedDateWithTime}}</span><br/>
         {{~/if~}}
         </td>
         <td colspan="2">
@@ -979,7 +979,7 @@
 
         {{~#if LastMainCarriage.endLocation.locationDate }}
             <strong>ESTIMATED ARRIVAL DATE</strong><br/>
-            <span class="data_nopad">{{ LastMainCarriage.endLocation.locationDate.formattedDate}}</span><br/>
+            <span class="data_nopad">{{ LastMainCarriage.endLocation.locationDate.formattedDateWithTime}}</span><br/>
         {{~/if~}}<br/>
         </td>
     </tr>
@@ -1020,7 +1020,7 @@
                           {{~ else equals 'EstimatedDepartureDate' this.type}}Estimated Departure Date
                           {{~ else equals 'ClosingDate' type}}Closing Date
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
-                          {{~/equals}}: {{ formattedDate }}
+                          {{~/equals}}: {{ formattedDateWithTime }}
                    {{~/each~}}
                 {{~/if }}<br/>
                 {{~#if endLocation }}
@@ -1034,7 +1034,7 @@
                           {{~ else equals 'EstimatedDepartureDate' this.type}}Estimated Departure Date
                           {{~ else equals 'ClosingDate' type}}Closing Date
                           {{~ else equals 'EarliestDepartureDate' type}}Earliest Departure Date
-                          {{~/equals}}: {{ formattedDate }}
+                          {{~/equals}}: {{ formattedDateWithTime }}
                    {{~/each~}}
                 {{~/if }}
              </span>
