@@ -13,10 +13,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Data
 @AllArgsConstructor
@@ -66,24 +65,22 @@ public class ParticipantHierarchy extends ComparableObject<ParticipantHierarchy>
     public List<AuditTrail> getAuditTrails(InttraPrincipal inttraPrincipal, ParticipantHierarchy previousObject, ParticipantHierarchy newObject) {
         List<Field> diffList = compare(previousObject, newObject, ParticipantHierarchy.class);
         String entityId = String.valueOf(previousObject != null ? previousObject.getChildNetworkParticipantId(): newObject.getChildNetworkParticipantId());
-        return diffList.stream().filter(Objects::nonNull)
-                .map(field -> {
-                    AuditTrail auditTrail = AuditTrail.builder()
-                            .type(ParticipantHierarchy.class)
-                            .displayName("Participant Hierarchy")
-                            .entityId(entityId)
-                            .attributeName("Participant Hierarchy")
-                            .previousValue(previousObject == null ? "" : previousObject.toString())
-                            .newValue(newObject == null ? "" : newObject.toString())
-                            .createdById(String.valueOf(inttraPrincipal.getId()))
-                            .createdByName(inttraPrincipal.getName())
-                            .createdDate(new Date())
-                            .previousEntity(previousObject == null ? new ParticipantHierarchy() : previousObject)
-                            .build();
-                    return auditTrail;
-                })
-                .collect(Collectors.toList());
+        if (!diffList.isEmpty()) {
+            return Collections.singletonList(AuditTrail.builder()
+                    .type(ParticipantHierarchy.class)
+                    .displayName("Participant Hierarchy")
+                    .entityId(entityId)
+                    .attributeName("Participant Hierarchy")
+                    .previousValue(previousObject == null ? "" : previousObject.toString())
+                    .newValue(newObject == null ? "" : newObject.toString())
+                    .createdById(String.valueOf(inttraPrincipal.getId()))
+                    .createdByName(inttraPrincipal.getName())
+                    .createdDate(new Date())
+                    .previousEntity(previousObject == null ? new ParticipantHierarchy() : previousObject)
+                    .build());
+        }
+        else {
+            return Collections.emptyList();
+        }
     }
-
-
 }

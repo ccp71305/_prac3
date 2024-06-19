@@ -230,6 +230,7 @@ public class CompanyService {
                                                     .findFirst()
                                                     .map(ParticipantHierarchy::getParentNetworkParticipantId)
                                                     .orElse(null);
+            mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(rootParentNetworkParticipantId, "Invalid GlobalNetworkParticipant Id");
             updateGlobalParentCompany(inttraPrincipal, networkParticipantId, rootParentNetworkParticipantId, myChildren, myNewAllParent);
 
         }
