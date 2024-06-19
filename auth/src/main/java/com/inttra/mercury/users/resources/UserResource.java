@@ -139,7 +139,7 @@ public class UserResource {
             User user = userService.getUserById(userId);
             // check if loggedin user has same company or parent company of searched user.
             if (loggedInUser.getCompanyId().equals(user.getCompanyId())
-                    || persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), user.getNetworkParticipantId())) {
+                    || persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), user.getCompanyId())) {
                 return user;
             }
         }
@@ -206,8 +206,7 @@ public class UserResource {
         if ((loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
                 || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))
             && (loggedInUser.getCompanyId().equals(requestedUser.getCompanyId())
-                || persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), user.getCompanyId()))) {
-
+                || persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), requestedUser.getCompanyId()))) {
             // Do not allow updates to STAGED/SUSPENDED/DELETED users by any one other than INTTRA users w/ Network Admin privs.
             if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
                     || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)
@@ -835,7 +834,10 @@ public class UserResource {
      */
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) &&
+                (!loggedInUser.getCompanyId().equals(user.getCompanyId())
+                    || persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), user.getCompanyId()))
+            ) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
     }

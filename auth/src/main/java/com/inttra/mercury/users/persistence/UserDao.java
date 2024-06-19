@@ -21,6 +21,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class UserDao {
 
@@ -277,6 +278,17 @@ public class UserDao {
         List<Integer> relatedCompanies = mapperReadOnly.getRelatedCompanies(sourceParticipantId);
 
         if (relatedCompanies != null && relatedCompanies.contains(targetParticipantId)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean validateChildCompany(int parentInttraCompanyId , Integer childInttraCompanyId) {
+        List<Integer> childCompanies = mapperReadOnly.getChildrenInttraCompanyIds(parentInttraCompanyId);
+
+        if (childCompanies != null && childCompanies.contains(childInttraCompanyId)) {
+            System.out.println("inside if ");
             return true;
         }
 
