@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserExport;
@@ -12,7 +13,6 @@ import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.ChangePasswordResponse;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
 import com.inttra.mercury.users.model.MigrateUserRequest;
@@ -60,7 +60,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.users.model.ChangePasswordResponse.CHANGE_PWD_RESP_STATUS_SUCCESS;
 import static com.inttra.mercury.users.providers.inttra.UserService.IDP_PROVIDER_INTTRA;
 
 /**
@@ -878,12 +877,9 @@ public class UserResource {
     }
 
     private void validatePassword(String newPassword,  User recipientUser)  {
-        ChangePasswordResponse changePasswordResponse  = ChangePasswordResponse.builder()
-                .passwordValidations(userService.validatePassword(newPassword, recipientUser))
-                .build();
-
-        if(!CHANGE_PWD_RESP_STATUS_SUCCESS.equalsIgnoreCase(changePasswordResponse.getStatus()))  {
-            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(changePasswordResponse).build());
+        List<PasswordValidation> passwordValidations = userService.validatePassword(newPassword, recipientUser);
+        if(passwordValidations != null && passwordValidations.stream().allMatch(PasswordValidation::isValidationStatus))  {
+            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(passwordValidations).build());
         }
     }
 

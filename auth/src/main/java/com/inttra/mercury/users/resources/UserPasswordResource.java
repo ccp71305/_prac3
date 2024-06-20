@@ -12,7 +12,6 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.ChangePasswordResponse;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.PasswordValidationService;
@@ -33,8 +32,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.SecurityContext;
 import java.util.List;
-
-import static com.inttra.mercury.users.model.ChangePasswordResponse.CHANGE_PWD_RESP_STATUS_SUCCESS;
 
 /**
  * Resource for User Management
@@ -206,12 +203,9 @@ public class UserPasswordResource {
     }
 
     private void validatePassword(String newPassword,  User recipientUser)  {
-        ChangePasswordResponse changePasswordResponse  = ChangePasswordResponse.builder()
-                .passwordValidations(userService.validatePassword(newPassword, recipientUser))
-                .build();
-
-        if(!CHANGE_PWD_RESP_STATUS_SUCCESS.equalsIgnoreCase(changePasswordResponse.getStatus()))  {
-            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(changePasswordResponse).build());
+        List<PasswordValidation> passwordValidations = userService.validatePassword(newPassword, recipientUser);
+        if(passwordValidations != null && passwordValidations.stream().allMatch(PasswordValidation::isValidationStatus))  {
+            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(passwordValidations).build());
         }
     }
 
