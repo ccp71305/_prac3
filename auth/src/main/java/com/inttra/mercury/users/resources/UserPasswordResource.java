@@ -192,7 +192,13 @@ public class UserPasswordResource {
         if (authRequest == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        User user = !Strings.isNullOrEmpty(authRequest.getUsername()) ? userService.getUserByLogin(authRequest.getUsername()) : null;
+        User user = null;
+        try {
+            user = !Strings.isNullOrEmpty(authRequest.getUsername()) ? userService.getUserByLogin(authRequest.getUsername()) : null;
+        }
+        catch (Exception ex) {
+            // do nothing
+        }
         return passwordValidator.validatePassword(authRequest.getPassword(),  user);
     }
 
