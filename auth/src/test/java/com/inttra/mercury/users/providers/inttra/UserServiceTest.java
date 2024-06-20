@@ -30,7 +30,6 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
-import org.apache.commons.text.similarity.JaccardSimilarity;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -270,15 +269,5 @@ public class UserServiceTest {
         user.setIdpProvider("GOOGLE");
         userService.activateSSOUser(user);
         verify(userDao, times(1)).activateUser(999);
-    }
-
-    @Test
-    public void testPassword() {
-        System.out.println(passwordSimilarity("ABDC23232", "ABDC23232$"));
-    }
-
-    private Double passwordSimilarity(String text1, String text2) {
-        JaccardSimilarity jaccardSimilarity = new JaccardSimilarity();
-        return jaccardSimilarity.apply(text1, text2);
     }
 }
