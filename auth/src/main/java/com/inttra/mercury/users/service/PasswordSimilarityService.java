@@ -12,6 +12,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Password Similarity check service and extention to Jaccard Similarity impl.
+ */
 @Slf4j
 public class PasswordSimilarityService extends JaccardSimilarity {
     private static double MIN_JACCARD_SIMILARITY_THRESHOLD = 0.5; // higher the number --> higher similar co-efficient
@@ -21,6 +24,9 @@ public class PasswordSimilarityService extends JaccardSimilarity {
         init();
     }
 
+    /**
+     * Set the common passwords to compare against,
+     */
     private void init() {
         try {
             this.commonPasswords = Arrays.stream(ResourceHelper.getResourceAsString("security/commonlyusedpassword.txt").split(System.lineSeparator())).collect(Collectors.toList());

@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.PasswordValidationType;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetMandat
 import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetUnsupported;
 import static com.inttra.mercury.auth.model.PasswordValidationType.CommonPasswords;
 import static com.inttra.mercury.auth.model.PasswordValidationType.CommonWords;
+import static com.inttra.mercury.auth.model.PasswordValidationType.ExistingPassword;
 import static com.inttra.mercury.auth.model.PasswordValidationType.KeyboardSequences;
 import static com.inttra.mercury.auth.model.PasswordValidationType.PasswordLength;
 
@@ -105,6 +107,13 @@ public class PasswordValidationServiceTest {
     @Test
     public void validatePasswordCommonPasswordsUserLastName() {
         Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").surName("Smith").build(), CommonPasswords));
+    }
+
+    @Test
+    public void validateExistingPassword() {
+        String existingPassword = new CryptoLib(10).hash("Smith@");
+        System.out.println();
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").password(existingPassword).surName("John").build(), ExistingPassword));
     }
 
     private boolean validatePasswordRule(String password, User user, PasswordValidationType passwordValidationType) {

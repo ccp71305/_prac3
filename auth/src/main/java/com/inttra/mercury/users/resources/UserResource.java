@@ -878,7 +878,7 @@ public class UserResource {
 
     private void validatePassword(String newPassword,  User recipientUser)  {
         List<PasswordValidation> passwordValidations = userService.validatePassword(newPassword, recipientUser);
-        if(passwordValidations != null && passwordValidations.stream().allMatch(PasswordValidation::isValidationStatus))  {
+        if(passwordValidations != null && !passwordValidations.stream().allMatch(PasswordValidation::isValidationStatus))  {
             throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(passwordValidations).build());
         }
     }

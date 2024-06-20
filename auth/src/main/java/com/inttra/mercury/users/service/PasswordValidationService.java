@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.PasswordValidationType;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.persistence.UserDao;
 
 import java.io.IOException;
@@ -16,16 +17,29 @@ import java.util.regex.Pattern;
 import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetUnsupported;
 import static com.inttra.mercury.auth.model.PasswordValidationType.PasswordLength;
 
+/**
+ * Password Validation Service
+ */
 public class PasswordValidationService {
 
-    private PasswordSimilarityService passwordSimilarityService;
+    private final PasswordSimilarityService passwordSimilarityService;
     private final UserDao userDao;
+    private final CryptoLib cryptoLib;
+
 
     @Inject
-    public PasswordValidationService(UserDao userDao, PasswordSimilarityService passwordSimilarityService) throws IOException {
+    public PasswordValidationService(UserDao userDao, PasswordSimilarityService passwordSimilarityService, CryptoLib cryptoLib) throws IOException {
         this.userDao = userDao;
         this.passwordSimilarityService = passwordSimilarityService;
+        this.cryptoLib = cryptoLib;
     }
+
+    /**
+     * Validate password for all the defined validation type
+     * @param password
+     * @param recipientUser
+     * @return
+     */
     public List<PasswordValidation> validatePassword(String password, User recipientUser) {
         List<PasswordValidation> passwordValidationResults = new ArrayList<>();
        for (PasswordValidationType passwordValidationType : PasswordValidationType.values()) {
@@ -40,6 +54,20 @@ public class PasswordValidationService {
        return passwordValidationResults;
     }
 
+    /**
+     * Validation predicates based on the validation type
+     * 
+     * 1. PasswordLength uses regex to validation if the lenght of the password is between 14 & 25
+     * 2. Characterset Mandate -> uses regex to make sure at least 1 number, 1 uppercase, 1 lower case and 1 special character is used in the password.
+     * 3. UnSupported characters -> uses regex to make sure unsupported characters are not used in the password.
+     * 4. Common Words -> dataset of  common words to be avoided in the password.
+     * 5. Common passwords -> Using Jaccard Similarity to make sure commons password and similar ones are not used.
+     * 6. Keyboard sequence -> prevent some of the keyboard sequences.
+     * 7. Existing password -> prevents re-using the same password.
+     *
+     * @param passwordValidationType
+     * @return
+     */
     private BiPredicate<String, User> getPredicates(PasswordValidationType passwordValidationType) {
         switch (passwordValidationType) {
             case PasswordLength:
@@ -64,10 +92,22 @@ public class PasswordValidationService {
             case CommonPasswords:
                 return (password, user) -> (!Strings.isNullOrEmpty(password) && passwordSimilarityService.validate(password, user));
 
+            case ExistingPassword:
+                return (password, user) -> checkIfUserhasSamePassword(password, user);
+
             default:
                 throw new IllegalArgumentException("Invalid password validation type");
 
         }
+    }
+
+    private boolean checkIfUserhasSamePassword(String password, User recipientUser) {
+        if(!Strings.isNullOrEmpty(password)) {
+            return (recipientUser != null && !Strings.isNullOrEmpty(recipientUser.getPassword())) ?
+                    !cryptoLib.verifyHash(password, recipientUser.getPassword()) : true;
+            // return true if user is missing
+        }
+        return false;
     }
 
 }
