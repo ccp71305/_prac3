@@ -834,11 +834,11 @@ public class UserResource {
      */
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
-        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) &&
-                (!loggedInUser.getCompanyId().equals(user.getCompanyId())
-                    || !persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), user.getCompanyId()))
+        if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && !loggedInUser.getCompanyId().equals(user.getCompanyId())
             ) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
+            if (!persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), user.getCompanyId())) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
         }
     }
 
