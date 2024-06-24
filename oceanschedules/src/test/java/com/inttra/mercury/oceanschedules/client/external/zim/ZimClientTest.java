@@ -159,6 +159,79 @@ public class ZimClientTest {
             "        ]\n" +
             "    }\n" +
             "}";
+    private static final String zimResponseStringForLloydsCodeNull = "{\n" +
+            "    \"response\": {\n" +
+            "        \"routes\": [\t\t\t\n" +
+            "            {\n" +
+            "                \"routeSequence\": 8,\n" +
+            "                \"departurePort\": \"CNSHA\",\n" +
+            "                \"departurePortName\": \"SHANGHAI (SH)\",\n" +
+            "                \"departureDate\": \"2024-03-09T02:00:00.000+02:00\",\n" +
+            "                \"arrivalPort\": \"USLAX\",\n" +
+            "                \"arrivalPortName\": \"LOS ANGELES (CA)\",\n" +
+            "                \"arrivalDate\": \"2024-04-22T02:00:00.000+03:00\",\n" +
+            "                \"transitTime\": 44,\n" +
+            "                \"routeLegCount\": 1,\n" +
+            "                \"routeLegs\": [\n" +
+            "                    {\n" +
+            "                        \"legOrder\": 1,\n" +
+            "                        \"departurePortName\": \"SHANGHAI (SH)\",\n" +
+            "                        \"departurePort\": \"CNSHA\",\n" +
+            "                        \"departureDate\": \"2024-03-09T02:00:00.000+02:00\",\n" +
+            "                        \"arrivalPortName\": \"NEW YORK (NY)\",\n" +
+            "                        \"arrivalPort\": \"USNYC\",\n" +
+            "                        \"arrivalDate\": \"2024-04-10T02:00:00.000+03:00\",\n" +
+            "                        \"line\": \"ZXB\",\n" +
+            "                        \"vesselName\": \"ZIM SAVANNAH\",\n" +
+            "                        \"vesselCode\": \"UWK   \",\n" +
+            "                        \"lloydsCode\": null,\n" +
+            "                        \"callSign\": null,\n" +
+            "                        \"voyage\": \"21\",\n" +
+            "                        \"leg\": \"E\",\n" +
+            "                        \"consortSailingNumber\": null,\n" +
+            "                        \"depotFrom\": \"TGD\",\n" +
+            "                        \"depotTo\": \"TMT\",\n" +
+            "                        \"docClosingDate\": null,\n" +
+            "                        \"vgmClosingDate\": null,\n" +
+            "                        \"firstGateInDate\": null,\n" +
+            "                        \"containerClosingDate\": null,\n" +
+            "                        \"hazardousDocsCutOff\": null,\n" +
+            "                        \"amsClosingDate\": null,\n" +
+            "                        \"reeferEntryPortCutOffDate\": null,\n" +
+            "                        \"usDocClosingDate\": null\n" +
+            "                    },\n" +
+            "                    {\n" +
+            "                        \"legOrder\": 2,\n" +
+            "                        \"departurePortName\": \"NEW YORK (NY)\",\n" +
+            "                        \"departurePort\": \"USNYC\",\n" +
+            "                        \"departureDate\": \"2024-04-11T02:00:00.000+03:00\",\n" +
+            "                        \"arrivalPortName\": \"LOS ANGELES (CA)\",\n" +
+            "                        \"arrivalPort\": \"USLAX\",\n" +
+            "                        \"arrivalDate\": \"2024-04-22T02:00:00.000+03:00\",\n" +
+            "                        \"line\": null,\n" +
+            "                        \"vesselName\": \"Land Trans\",\n" +
+            "                        \"vesselCode\": null,\n" +
+            "                        \"lloydsCode\": null,\n" +
+            "                        \"callSign\": null,\n" +
+            "                        \"voyage\": null,\n" +
+            "                        \"leg\": null,\n" +
+            "                        \"consortSailingNumber\": null,\n" +
+            "                        \"depotFrom\": null,\n" +
+            "                        \"depotTo\": null,\n" +
+            "                        \"docClosingDate\": null,\n" +
+            "                        \"vgmClosingDate\": null,\n" +
+            "                        \"firstGateInDate\": null,\n" +
+            "                        \"containerClosingDate\": null,\n" +
+            "                        \"hazardousDocsCutOff\": null,\n" +
+            "                        \"amsClosingDate\": null,\n" +
+            "                        \"reeferEntryPortCutOffDate\": null,\n" +
+            "                        \"usDocClosingDate\": null\n" +
+            "                    }\n" +
+            "                ]\n" +
+            "            }\n" +
+            "        ]\n" +
+            "    }\n" +
+            "}";
     private static final ObjectMapper mapper = new ObjectMapper();
     private static final DateTimeFormatter scheduleFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -176,6 +249,7 @@ public class ZimClientTest {
     ZimAuthClient zimAuthClient;
     OceanSchedulesConfig osConfig;
     ZimResponse zimResponse;
+    ZimResponse zimResponseForNoLloydsCode;
     RealTimeCacheDao realTimeCacheDao;
 
     @Before
@@ -191,6 +265,30 @@ public class ZimClientTest {
         zimClient = new ZimClient(externalServiceDefinition, client, elasticSearchClient, zimAuthClient,realTimeCacheDao,null, osConfig);
 
         zimResponse = mapper.readValue(zimResponseString, new TypeReference<ZimResponse>(){});
+        zimResponseForNoLloydsCode = mapper.readValue(zimResponseStringForLloydsCodeNull, new TypeReference<ZimResponse>() {});
+    }
+
+    @Test
+    public void validSummaryMappingForNoLloydsCode(){
+        List<InttraSchedule> schedules = zimClient.mapCarrierResponseToSchedules(zimResponseForNoLloydsCode);
+        InttraSchedule schedule = schedules.get(0);
+
+        assertEquals(zimResponseForNoLloydsCode.getResponse().getRoutes().size(), schedules.size());
+        assertEquals(ZIMU, schedule.getScac());
+        assertEquals("ZXB", schedule.getServiceName());
+        assertEquals("ZIM SAVANNAH", schedule.getVesselName());
+        assertEquals("21E", schedule.getVoyageNumber());
+        assertEquals(null, schedule.getImoNumber());
+        assertEquals("CNSHA", schedule.getOriginUnloc());
+        assertNull(schedule.getOriginTerminal());
+        assertEquals("USLAX", schedule.getDestinationUnloc());
+        assertNull(schedule.getDestinationTerminal());
+        assertEquals("2024-03-09 02:00:00", schedule.getOriginDepartureDate().format(scheduleFormatter));
+        assertEquals("2024-04-22 02:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
+        assertEquals(null, schedule.getTerminalCutoff());
+        assertNull(schedule.getTotalDuration());
+        assertEquals("transshipment", schedule.getScheduleType());
+
     }
 
     @Test
