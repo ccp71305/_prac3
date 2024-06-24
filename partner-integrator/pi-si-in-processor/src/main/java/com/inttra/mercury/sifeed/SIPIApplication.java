@@ -9,7 +9,7 @@ import com.inttra.mercury.common.listener.mq.ListenerManager;
 import com.inttra.mercury.common.networkservices.LocalCacheModule;
 import com.inttra.mercury.sifeed.config.SIApplicationConfig;
 import com.inttra.mercury.sifeed.config.SIApplicationInjector;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

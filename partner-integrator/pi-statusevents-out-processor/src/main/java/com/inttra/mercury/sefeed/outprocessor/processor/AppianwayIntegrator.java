@@ -10,9 +10,9 @@ import com.inttra.mercury.common.support.Json;
 import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.sefeed.model.ProcessRequest;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.common.Subscription.Action;
+import com.inttra.mercury.common.Subscription.ActionType;
+import com.inttra.mercury.common.Subscription.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;

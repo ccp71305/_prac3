@@ -3,8 +3,8 @@ package com.inttra.mercury.sifeed.impl;
 import com.fasterxml.jackson.databind.AnnotationIntrospector;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.module.jaxb.JaxbAnnotationIntrospector;
-import com.fasterxml.jackson.module.jaxb.JaxbAnnotationModule;
+import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationIntrospector;
+import com.fasterxml.jackson.module.jakarta.xmlbind.JakartaXmlBindAnnotationModule;
 import com.inttra.mercury.common.schema.sivalidate.v1.ChannelTypeValues;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSI;
 import com.inttra.mercury.common.schema.sivalidate.v1.ValidateSIIPayloadBodyType;
@@ -1080,10 +1080,10 @@ public class CanonicalBuilderTest {
 
     public CanonicalBuilderTest() throws Exception {
         AnnotationIntrospector introspector =
-                new JaxbAnnotationIntrospector(mapper.getTypeFactory());
+                new JakartaXmlBindAnnotationIntrospector(mapper.getTypeFactory());
         mapper.setAnnotationIntrospector(introspector);
 
-        JaxbAnnotationModule module = new JaxbAnnotationModule();
+        JakartaXmlBindAnnotationModule module = new JakartaXmlBindAnnotationModule();
         mapper.registerModule(module);
 
     }

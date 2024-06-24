@@ -2,8 +2,8 @@ package com.inttra.mercury.sifeed.alias;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.common.exception.EPersistence;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.Handle;
+import org.jdbi.v3.core.Handle;
+import org.jdbi.v3.core.Jdbi;
 
 import java.sql.Array;
 import java.sql.Connection;
@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class CAliasDao {
-    private final DBI jdbi;
+    private final Jdbi jdbi;
 
     @Inject
-    public CAliasDao(DBI jdbi) {
+    public CAliasDao(Jdbi jdbi) {
         this.jdbi = jdbi;
     }
 

@@ -9,8 +9,8 @@ import com.inttra.mercury.bkfeed.vo.CContactVO;
 import com.inttra.mercury.bkfeed.vo.CLineItemReeferVO;
 import com.inttra.mercury.bkfeed.vo.CTransportLocationVO;
 import lombok.extern.slf4j.Slf4j;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.Handle;
+import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.Handle;
 
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
@@ -27,10 +27,10 @@ import java.util.List;
  */
 @Slf4j
 public class BookingFeedDao {
-    private final DBI jdbi;
+    private final Jdbi jdbi;
 
     @Inject
-    public BookingFeedDao(DBI jdbi) {
+    public BookingFeedDao(Jdbi jdbi) {
         this.jdbi = jdbi;
     }
 

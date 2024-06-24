@@ -15,9 +15,9 @@ import com.inttra.mercury.common.listener.mq.MQService;
 import com.inttra.mercury.common.networkservices.geography.GeographyService;
 import com.inttra.mercury.common.networkservices.geography.GeographyServiceCacheImpl;
 import com.inttra.mercury.config.ServiceDefinition;
-import io.dropwizard.jdbi.DBIFactory;
-import io.dropwizard.setup.Environment;
-import org.skife.jdbi.v2.DBI;
+import io.dropwizard.core.setup.Environment;
+import io.dropwizard.jdbi3.JdbiFactory;
+import org.jdbi.v3.core.Jdbi;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -59,13 +59,9 @@ public class BLApplicationInjector extends AbstractModule {
     public void configure() {
         bind(Listener.class).to(MQListener.class);
         bind(MQConfig.class).toInstance(blPIApplicationConfig.getMqPickupConfig());
-        final DBIFactory factory = new DBIFactory();
-        try {
-            DBI jdbi = factory.build(environment, blPIApplicationConfig.getDataSourceFactory(), "oracle");
-            bind(DBI.class).toInstance(jdbi);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+        final JdbiFactory factory = new JdbiFactory();
+        Jdbi jdbi = factory.build(environment, blPIApplicationConfig.getDatabase(), "oracle");
+        bind(Jdbi.class).toInstance(jdbi);
 
         AmazonDynamoDB client = DynamoSupport.newClient(blPIApplicationConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);

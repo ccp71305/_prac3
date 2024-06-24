@@ -3,7 +3,7 @@ package com.inttra.mercury.bkfeed.dao;
 import com.inttra.mercury.booking.model.BookingDetail;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 @Slf4j
 public class BookingLocator {

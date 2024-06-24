@@ -8,7 +8,7 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 @Slf4j
 public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashAndSortKey<String, String>> {

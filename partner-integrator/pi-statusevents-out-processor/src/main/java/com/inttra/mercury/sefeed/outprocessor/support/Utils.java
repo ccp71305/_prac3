@@ -20,10 +20,10 @@ import com.inttra.mercury.common.exception.ERuntime;
 import com.inttra.mercury.common.util.CJAXBContextFactory;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
-import javax.xml.bind.Unmarshaller;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.Unmarshaller;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
@@ -204,7 +204,7 @@ public class Utils {
                 case JsonTokenId.ID_NUMBER_INT:
                     return new Date(Long.parseLong(p.getText()));
                 case JsonTokenId.ID_NUMBER_FLOAT:
-                    return new Date(new Double(p.getText()).longValue());
+                    return new Date(Double.valueOf(p.getText()).longValue());
                 default:
                     return null;
             }

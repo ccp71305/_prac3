@@ -10,7 +10,7 @@ import com.inttra.mercury.common.networkservices.participant.NetworkParticipantS
 import com.inttra.mercury.common.networkservices.participant.model.NetworkParticipant;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.Objects;
 import java.util.Optional;
 

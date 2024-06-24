@@ -7,7 +7,7 @@ import com.inttra.mercury.sefeed.outprocessor.command.CreateTables;
 import com.inttra.mercury.sefeed.outprocessor.command.DeleteTables;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationInjector;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

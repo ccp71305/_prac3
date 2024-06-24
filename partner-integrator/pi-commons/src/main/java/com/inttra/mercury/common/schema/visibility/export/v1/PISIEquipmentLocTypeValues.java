@@ -10,9 +10,9 @@ package com.inttra.mercury.common.schema.visibility.export.v1;
 
 import com.inttra.mercury.common.schema.visibility.core.v1.LocationTypeValues;
 
-import javax.xml.bind.annotation.XmlEnum;
-import javax.xml.bind.annotation.XmlEnumValue;
-import javax.xml.bind.annotation.XmlType;
+import jakarta.xml.bind.annotation.XmlEnum;
+import jakarta.xml.bind.annotation.XmlEnumValue;
+import jakarta.xml.bind.annotation.XmlType;
 
 
 /**

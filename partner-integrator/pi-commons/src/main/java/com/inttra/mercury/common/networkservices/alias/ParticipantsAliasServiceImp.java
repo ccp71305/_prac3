@@ -7,8 +7,8 @@ import com.inttra.mercury.common.networkservices.alias.model.Alias;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.inject.Named;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
 @Slf4j

@@ -6,10 +6,9 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.networkservices.NetworkServicesException;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import lombok.extern.slf4j.Slf4j;
 

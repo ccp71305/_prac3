@@ -5,5 +5,5 @@
 // Generated on: 2016.03.18 at 02:00:10 AM EDT 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://xml.inttra.com/core/services/01")
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://xml.inttra.com/core/services/01")
 package com.inttra.mercury.common.schema.visibility.export.v1;

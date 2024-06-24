@@ -15,7 +15,7 @@ import com.inttra.mercury.sefeed.outprocessor.dao.ContainerEventDao;
 import com.inttra.mercury.sefeed.outprocessor.handler.PISEFeedHandler;
 import com.inttra.mercury.sefeed.outprocessor.service.CacheSubscriptionService;
 import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import org.apache.commons.lang3.StringUtils;

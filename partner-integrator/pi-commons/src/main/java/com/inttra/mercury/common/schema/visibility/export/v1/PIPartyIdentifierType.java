@@ -8,7 +8,7 @@
 
 package com.inttra.mercury.common.schema.visibility.export.v1;
 
-import javax.xml.bind.annotation.*;
+import jakarta.xml.bind.annotation.*;
 
 
 /**

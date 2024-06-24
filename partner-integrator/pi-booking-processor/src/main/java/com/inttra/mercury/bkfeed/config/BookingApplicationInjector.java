@@ -21,9 +21,9 @@ import com.inttra.mercury.common.networkservices.participant.NetworkParticipantS
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServiceCacheImpl;
 import com.inttra.mercury.config.ServiceDefinition;
-import io.dropwizard.jdbi.DBIFactory;
-import io.dropwizard.setup.Environment;
-import org.skife.jdbi.v2.DBI;
+import io.dropwizard.core.setup.Environment;
+import io.dropwizard.jdbi3.JdbiFactory;
+import org.jdbi.v3.core.Jdbi;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -65,13 +65,9 @@ public class BookingApplicationInjector extends AbstractModule {
     public void configure() {
         bind(com.inttra.mercury.common.listener.mq.Listener.class).to(MQListener.class);
         bind(MQConfig.class).toInstance(bookingPIApplicationConfig.getMqPickupConfig());
-        final DBIFactory factory = new DBIFactory();
-        try {
-            DBI jdbi = factory.build(environment, bookingPIApplicationConfig.getDataSourceFactory(), "oracle");
-            bind(DBI.class).toInstance(jdbi);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+        final JdbiFactory factory = new JdbiFactory();
+        Jdbi jdbi = factory.build(environment, bookingPIApplicationConfig.getDatabase(), "oracle");
+        bind(Jdbi.class).toInstance(jdbi);
 
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingPIApplicationConfig.getDynamoDbConfig());

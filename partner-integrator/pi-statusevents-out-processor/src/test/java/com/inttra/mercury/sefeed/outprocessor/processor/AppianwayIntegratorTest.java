@@ -6,13 +6,13 @@ import com.inttra.mercury.common.config.SQSConfig;
 import com.inttra.mercury.common.messaging.SQSClient;
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
-import com.inttra.mercury.common.support.Json;
+import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.common.workspace.S3WorkspaceService;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.sefeed.model.ProcessRequest;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.WatermillPublisherConfig;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import org.junit.Before;
@@ -74,7 +74,7 @@ public class AppianwayIntegratorTest {
 
     @Test
     public void testProcessingNormalFlow() throws Exception {
-        Subscription subscription = Json.fromJsonString(TestUtil.loadResource("subscription_2.json"), Subscription.class);
+        Subscription subscription = JsonSupport.fromJson(TestUtil.loadResource("subscription_2.json"), Subscription.class);
         List<Subscription> listSubscriptions = new ArrayList<>();
         listSubscriptions.add(subscription);
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
@@ -86,7 +86,7 @@ public class AppianwayIntegratorTest {
 
     @Test
     public void testReProcessingFlow() throws Exception {
-        Subscription subscription = Json.fromJsonString(TestUtil.loadResource("subscription_2.json"), Subscription.class);
+        Subscription subscription = JsonSupport.fromJson(TestUtil.loadResource("subscription_2.json"), Subscription.class);
         List<Subscription> listSubscriptions = new ArrayList<>();
         listSubscriptions.add(subscription);
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");

@@ -8,7 +8,7 @@
 
 package com.inttra.mercury.common.schema.bkws.validate.v1;
 
-import javax.xml.bind.annotation.XmlRegistry;
+import jakarta.xml.bind.annotation.XmlRegistry;
 
 
 /**

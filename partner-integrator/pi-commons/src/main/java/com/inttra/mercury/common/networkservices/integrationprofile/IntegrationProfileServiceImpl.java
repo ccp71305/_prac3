@@ -5,7 +5,7 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
 @Slf4j

@@ -27,8 +27,8 @@ import com.inttra.mercury.blfeed.model.Weight;
 import com.inttra.mercury.blfeed.model.types.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.Handle;
+import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.Handle;
 
 import java.sql.Connection;
 import java.sql.Date;
@@ -44,10 +44,10 @@ import java.util.Map;
 
 @Slf4j
 public class BLDao {
-    private final DBI jdbi;
+    private final Jdbi jdbi;
 
     @Inject
-    public BLDao(DBI jdbi) {
+    public BLDao(Jdbi jdbi) {
         this.jdbi = jdbi;
     }
 

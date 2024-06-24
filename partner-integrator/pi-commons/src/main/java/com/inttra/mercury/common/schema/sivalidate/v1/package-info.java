@@ -5,5 +5,5 @@
 // Generated on: 2012.06.19 at 02:46:18 PM EDT 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://xml.inttra.com/si/services/01")
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://xml.inttra.com/si/services/01")
 package com.inttra.mercury.common.schema.sivalidate.v1;

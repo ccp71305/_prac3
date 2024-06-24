@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.bkfeed.vo.BookingSupplementDetails;
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import lombok.extern.slf4j.Slf4j;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.Handle;
+import org.jdbi.v3.core.Jdbi;
+import org.jdbi.v3.core.Handle;
 
 import java.math.BigDecimal;
 import java.sql.CallableStatement;
@@ -19,10 +19,10 @@ import static com.inttra.mercury.bkfeed.dao.BookingFeedSql.BOOKING_FEED_SUPPLIME
 
 @Slf4j
 public class BookingSupplementDao {
-    private final DBI jdbi;
+    private final Jdbi jdbi;
 
     @Inject
-    public BookingSupplementDao(DBI jdbi) {
+    public BookingSupplementDao(Jdbi jdbi) {
         this.jdbi = jdbi;
     }
 

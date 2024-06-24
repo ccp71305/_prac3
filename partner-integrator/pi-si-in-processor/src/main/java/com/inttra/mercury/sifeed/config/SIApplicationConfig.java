@@ -9,8 +9,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -37,12 +37,12 @@ public class SIApplicationConfig extends ApplicationConfiguration {
     private int listenerThreads;
 
     @JsonProperty("database")
-    public DataSourceFactory getDataSourceFactory() {
+    public DataSourceFactory getDatabase() {
         return database;
     }
 
     @JsonProperty("database")
-    public void setDataSourceFactory(DataSourceFactory factory) {
+    public void setDatabase(DataSourceFactory factory) {
         this.database = factory;
     }
 }

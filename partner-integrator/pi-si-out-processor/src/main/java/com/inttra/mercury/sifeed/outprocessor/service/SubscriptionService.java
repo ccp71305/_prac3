@@ -7,14 +7,16 @@ import com.inttra.mercury.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.shippinginstruction.model.EnrichedAttributes;
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.condition.ConditionEvaluator;
+import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.common.Subscription.Action;
+import com.inttra.mercury.common.Subscription.Subscription;
+import com.inttra.mercury.common.Subscription.TargetType;
+import com.inttra.mercury.common.Subscription.ValueType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -67,11 +69,11 @@ public class SubscriptionService {
         Map<String, Object> valuesMap = new HashMap<>();
         List lst = getAllTransactionPartyId(siVersion);
         if (lst != null && !lst.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, lst);
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.TRANSACTION_PARTY.name(), ValueType.INTTRA_COMPANY_ID.name()), lst);
         }
 
         for (Subscription subscription : listSubscriptions) {
-            if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
+            if (ConditionEvaluator.evaluateConditions(Collections.unmodifiableList(subscription.getConditions()),
                     ConditionOperator.AND,
                     valuesMap
             )) {

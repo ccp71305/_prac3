@@ -171,7 +171,7 @@
                 "FunctionName": {
                     "Fn::Sub": "${Account}_${Environment}_lambda_pi_${Application}_stream"
                 },
-                "Runtime": "java8",
+                "Runtime": "java17",
                 "Handler": "com.inttra.mercury.pi.StreamToSnSProcessor::handleRequest",
                 "Role": {
                     "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"

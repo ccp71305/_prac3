@@ -5,5 +5,5 @@
 // Generated on: 2013.07.30 at 02:12:37 PM IST 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://xml.kewill.com/masterdata/01")
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://xml.kewill.com/masterdata/01")
 package com.inttra.mercury.common.schema.visibility.export.md.v1;

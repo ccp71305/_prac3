@@ -37,7 +37,7 @@ import com.inttra.mercury.messaging.logging.EventPublisher;
 import com.inttra.mercury.messaging.logging.SNSEventPublisher;
 import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.sefeed.outprocessor.processor.OutboundProcessor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;

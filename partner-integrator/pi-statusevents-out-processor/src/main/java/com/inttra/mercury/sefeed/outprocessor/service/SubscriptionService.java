@@ -7,11 +7,11 @@ import com.inttra.mercury.common.messaging.RecoverableException;
 import com.inttra.mercury.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.common.networkservices.NetworkServicesException;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.common.Subscription.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;

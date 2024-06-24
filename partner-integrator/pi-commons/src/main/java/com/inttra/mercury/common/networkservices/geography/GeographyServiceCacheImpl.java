@@ -11,7 +11,7 @@ import com.inttra.mercury.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.common.networkservices.geography.model.LocationIdentifierType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
+import jakarta.inject.Named;
 import java.util.List;
 import java.util.Optional;
 

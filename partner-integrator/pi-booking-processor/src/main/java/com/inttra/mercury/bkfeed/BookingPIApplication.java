@@ -10,7 +10,7 @@ import com.inttra.mercury.bkfeed.resources.BookingFeedResource;
 import com.inttra.mercury.common.listener.mq.Listener;
 import com.inttra.mercury.common.listener.mq.ListenerManager;
 import com.inttra.mercury.common.networkservices.LocalCacheModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

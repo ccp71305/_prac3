@@ -8,7 +8,7 @@ import com.inttra.mercury.sifeed.outprocessor.command.DeleteTables;
 import com.inttra.mercury.sifeed.outprocessor.config.SIFeedApplicationConfig;
 import com.inttra.mercury.sifeed.outprocessor.config.SIFeedApplicationInjector;
 import com.inttra.mercury.sifeed.outprocessor.resource.SIResource;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

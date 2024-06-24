@@ -1,8 +1,10 @@
 package com.inttra.mercury.sefeed.outprocessor.service;
 
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.condition.ConditionEvaluator;
+import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.common.Subscription.Subscription;
+import com.inttra.mercury.common.Subscription.TargetType;
+import com.inttra.mercury.common.Subscription.ValueType;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
@@ -27,20 +29,20 @@ public class SubscriptionHelper {
             eventCode = containerEvent.getEnrichedProperties().getStatusEventCode().getEventCode();
 
         if (eventCode != null)
-            valuesMap.put(ConditionEvaluator.CONDITION_EVENT_CODE, eventCode);
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.EVENT_CODE.name(), ValueType.EVENT_CODE.name()), eventCode);
 
         if (!transParties.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, transParties);
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.TRANSACTION_PARTY.name(), ValueType.INTTRA_COMPANY_ID.name()), transParties);
         }
 
         List<String> partiesWO4F = getAllTransactionPartyIdWO4F(containerEvent);
         if (!partiesWO4F.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_WO4F_INTTRACOMPANYID, partiesWO4F);
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.TRANSACTION_PARTY_WO_4F.name(), ValueType.INTTRA_COMPANY_ID.name()), partiesWO4F);
         }
 
         if (listSubscriptions != null)
             for (Subscription subscription : listSubscriptions) {
-                        if (ConditionEvaluator.evaluateConditions(subscription.getConditions(),
+                        if (ConditionEvaluator.evaluateConditions(Collections.unmodifiableList(subscription.getConditions()),
                                 ConditionOperator.AND,
                                 valuesMap
                         )) {

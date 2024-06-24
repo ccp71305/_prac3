@@ -21,9 +21,9 @@ import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServ
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.sifeed.listener.listener.MQListener;
 import com.inttra.mercury.sifeed.listener.listener.SIFeedTask;
-import io.dropwizard.jdbi.DBIFactory;
-import io.dropwizard.setup.Environment;
-import org.skife.jdbi.v2.DBI;
+import io.dropwizard.jdbi3.JdbiFactory;
+import io.dropwizard.core.setup.Environment;
+import org.jdbi.v3.core.Jdbi;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -65,13 +65,9 @@ public class SIApplicationInjector extends AbstractModule {
     public void configure() {
         bind(Listener.class).to(MQListener.class);
         bind(MQConfig.class).toInstance(siPIApplicationConfig.getMqPickupConfig());
-        final DBIFactory factory = new DBIFactory();
-        try {
-            DBI jdbi = factory.build(environment, siPIApplicationConfig.getDataSourceFactory(), "oracle");
-            bind(DBI.class).toInstance(jdbi);
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+        final JdbiFactory factory = new JdbiFactory();
+        Jdbi jdbi = factory.build(environment, siPIApplicationConfig.getDatabase(), "oracle");
+        bind(Jdbi.class).toInstance(jdbi);
 
 
         AmazonDynamoDB client = DynamoSupport.newClient(siPIApplicationConfig.getDynamoDbConfig());

@@ -5,5 +5,5 @@
 // Generated on: 2013.12.12 at 04:33:55 PM IST 
 //
 
-@javax.xml.bind.annotation.XmlSchema(namespace = "http://xml.inttra.com/shared/services/04")
+@jakarta.xml.bind.annotation.XmlSchema(namespace = "http://xml.inttra.com/shared/services/04")
 package com.inttra.mercury.common.schema.shared.v4;

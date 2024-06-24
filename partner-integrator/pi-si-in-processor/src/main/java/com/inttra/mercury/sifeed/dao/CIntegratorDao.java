@@ -6,8 +6,8 @@ import com.inttra.mercury.sifeed.util.CSIBuilderVO;
 import com.inttra.mercury.sifeed.util.CSIFeedHelper;
 import com.inttra.mercury.sifeed.util.CSIPackageDescVO;
 import lombok.extern.slf4j.Slf4j;
-import org.skife.jdbi.v2.DBI;
-import org.skife.jdbi.v2.Handle;
+import org.jdbi.v3.core.Handle;
+import org.jdbi.v3.core.Jdbi;
 
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -17,10 +17,10 @@ import java.sql.Connection;
  */
 @Slf4j
 public class CIntegratorDao {
-    private final DBI jdbi;
+    private final Jdbi jdbi;
 
     @Inject
-    public CIntegratorDao(DBI jdbi) {
+    public CIntegratorDao(Jdbi jdbi) {
         this.jdbi = jdbi;
     }
 

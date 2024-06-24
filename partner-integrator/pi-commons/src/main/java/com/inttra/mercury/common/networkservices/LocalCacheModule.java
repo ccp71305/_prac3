@@ -21,10 +21,10 @@ import com.inttra.mercury.common.networkservices.referencedata.PackageTypeCacheK
 import com.inttra.mercury.common.networkservices.referencedata.ReferenceDataServiceImpl;
 import com.inttra.mercury.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.common.networkservices.referencedata.model.PackageType;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
+import jakarta.inject.Named;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;

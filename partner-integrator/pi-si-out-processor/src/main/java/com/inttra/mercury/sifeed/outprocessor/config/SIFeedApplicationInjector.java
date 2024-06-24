@@ -31,7 +31,7 @@ import com.inttra.mercury.common.workspace.WorkspaceService;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.sifeed.outprocessor.processor.OutboundProcessor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
