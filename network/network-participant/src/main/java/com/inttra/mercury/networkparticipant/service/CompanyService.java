@@ -184,8 +184,7 @@ public class CompanyService {
      */
 
     public NetworkParticipant getParent(InttraPrincipal inttraPrincipal, int networkParticipantId){
-
-        mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(networkParticipantId, "Invalid NetworkParticipant Id");
+        Optional.ofNullable(mercuryCompanyService.getNetworkParticipantById(networkParticipantId)).orElseThrow(() -> new IllegalArgumentException("Invalid NetworkParticipant Id"));
         return mercuryCompanyService.getParentNetworkParticipant(networkParticipantId).orElse(null);
     }
 
@@ -329,11 +328,29 @@ public class CompanyService {
     private void updateGlobalNetworkParticipant(InttraPrincipal inttraPrincipal, int networkParticipantId , Integer globalParentNetworkParticipantId) {
 
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-        if(networkParticipant.getGlobalParentId() != globalParentNetworkParticipantId) {
+        NetworkParticipant oldGlobalParentParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getGlobalParentId());
+        NetworkParticipant newGlobalParentParticipant = mercuryCompanyService.getNetworkParticipantById(globalParentNetworkParticipantId);
+        if((oldGlobalParentParticipant == null && newGlobalParentParticipant != null) || (oldGlobalParentParticipant != null && newGlobalParentParticipant == null) || (oldGlobalParentParticipant != null && newGlobalParentParticipant != null && oldGlobalParentParticipant.getId() != newGlobalParentParticipant.getId())) {
             mercuryCompanyService.updateGlobalParent(networkParticipant.getId(), globalParentNetworkParticipantId);
-            NetworkParticipant updatedNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
-            auditTrailService.addAuditTrails(networkParticipant.getAuditTrailsOnUpdate(inttraPrincipal, updatedNetworkParticipant) );
+            addAuditTrailForGlobalParent(inttraPrincipal, networkParticipant, oldGlobalParentParticipant, newGlobalParentParticipant);
         }
+    }
+    private void addAuditTrailForGlobalParent(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant, NetworkParticipant oldGlobalParentParticipant, NetworkParticipant newGlobalParentParticipant){
+        String oldGlobalNetworkParentParticipant = oldGlobalParentParticipant != null ? oldGlobalParentParticipant.getId() + "(" + oldGlobalParentParticipant.getName() + ")": null;
+        String newGlobalNetworkParentParticipant = newGlobalParentParticipant != null ? newGlobalParentParticipant.getId() + "(" + newGlobalParentParticipant.getName() + ")": null;
+        AuditTrail auditTrail = AuditTrail.builder()
+                .type(NetworkParticipant.class)
+                .displayName("Network Participant")
+                .entityId(String.valueOf(networkParticipant.getId()))
+                .attributeName("Global Parent Id")
+                .previousValue(oldGlobalNetworkParentParticipant)
+                .newValue(newGlobalNetworkParentParticipant)
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new Date())
+                .previousEntity(networkParticipant)
+                .build();
+        auditTrailService.addAuditTrail(auditTrail);
     }
 
     /**

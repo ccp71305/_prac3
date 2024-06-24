@@ -100,16 +100,16 @@ public class CompanyServiceTest {
     public void getParentNetworkParticipant(){
         NetworkParticipant testNp = NetworkParticipant.builder().id(201).status("active").inttraCompanyId(802442).build();
         NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(200).status("active").inttraCompanyId(802441).build();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id")).thenReturn(testNp);
+        when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(testNp);
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.getParent(inttraPrincipal , 201);
-        verify(mercuryCompanyService).getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id");
+        verify(mercuryCompanyService).getNetworkParticipantById(201);
         verify(mercuryCompanyService).getParentNetworkParticipant(201);
     }
     @Test(expected = IllegalArgumentException.class)
     public void testGetParentNetworkParticipant(){
         NetworkParticipant testNp = NetworkParticipant.builder().id(201).status("inactive").inttraCompanyId(802442).build();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id")).thenThrow(new IllegalArgumentException("Invalid networkparticipant id"));
+        when(mercuryCompanyService.getNetworkParticipantById(201)).thenThrow(new IllegalArgumentException("Invalid networkparticipant id"));
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.getParent(inttraPrincipal, 201);
     }

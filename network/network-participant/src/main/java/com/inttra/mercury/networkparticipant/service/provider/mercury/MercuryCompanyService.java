@@ -244,6 +244,9 @@ public class MercuryCompanyService {
     }
 
     public NetworkParticipant getNetworkParticipantById(Integer networkParticipantId) {
+        if (networkParticipantId==null){
+            return null;
+        }
         return networkParticipantDao.getNetworkParticipantById(networkParticipantId);
     }
 
