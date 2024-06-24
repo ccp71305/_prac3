@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserExport;
@@ -298,13 +299,13 @@ public class UserResource {
         if (migrateUserRequest == null
                 || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
                 || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
-                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))
-                || Strings.isNullOrEmpty(migrateUserRequest.getNewPassword())
-                || (!userService.validatePassword(migrateUserRequest.getNewPassword()))) {
+                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
         User userToMigrate = userService.getUserByLogin(migrateUserRequest.getLoginName());
+        validatePassword(migrateUserRequest.getNewPassword(), userToMigrate);
+
         Integer legacyUserIdToMigrate = userToMigrate.getUserId();
 
         if(!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
@@ -427,18 +428,15 @@ public class UserResource {
                     userService.sendMigrationConfirmationEmail(user);
                 }
             } else {
-                if (userService.validatePassword(changePasswordRequest.getNewPassword())) {
-                    changePasswordRequest.setLoginName(user.getLoginName());
-                    if (user.isLegacyUser()) {
-                        ptuiUserService.setPassword(changePasswordRequest);
-                        ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
-                    } else {
-                        userService.activateUser(changePasswordRequest);
-                    }
-                    userService.sendChangePwdConfEmail(user);
+                validatePassword(changePasswordRequest.getNewPassword(), user);
+                changePasswordRequest.setLoginName(user.getLoginName());
+                if (user.isLegacyUser()) {
+                    ptuiUserService.setPassword(changePasswordRequest);
+                    ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
                 } else {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                    userService.activateUser(changePasswordRequest);
                 }
+                userService.sendChangePwdConfEmail(user);
             }
            tokenService.invalidateToken(changePasswordRequest.getToken());
         } else {
@@ -880,6 +878,13 @@ public class UserResource {
                             .collect(Collectors.toSet()));
                 }
             }
+        }
+    }
+
+    private void validatePassword(String newPassword,  User recipientUser)  {
+        List<PasswordValidation> passwordValidations = userService.validatePassword(newPassword, recipientUser);
+        if(passwordValidations != null && !passwordValidations.stream().allMatch(PasswordValidation::isValidationStatus))  {
+            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(passwordValidations).build());
         }
     }
 

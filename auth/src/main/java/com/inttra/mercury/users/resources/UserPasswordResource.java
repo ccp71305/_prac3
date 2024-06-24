@@ -10,11 +10,11 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.users.providers.inttra.UserService;
-import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.misc.AuthHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -117,10 +117,7 @@ public class UserPasswordResource {
     @Timed
     @Path("/change")
     public void changePassword(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
-                !(userService.validatePassword(changePasswordRequest.getNewPassword()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
+        changePasswordRequest.setNewPassword(Strings.nullToEmpty(changePasswordRequest.getNewPassword())); // set null to empty
 
         if (Strings.isNullOrEmpty(changePasswordRequest.getOldPassword())) {
             if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
@@ -130,6 +127,9 @@ public class UserPasswordResource {
                 if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
                     User user = userService.getUserById(tokenObj.getUserId());
                     changePasswordRequest.setLoginName(user.getLoginName());
+
+                    // validate password
+                    validatePassword(changePasswordRequest.getNewPassword(),  user);
                     if (user.isLegacyUser()) {
                         ptuiUserService.setPassword(changePasswordRequest);
                     } else {
@@ -146,6 +146,7 @@ public class UserPasswordResource {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
             User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+            validatePassword(changePasswordRequest.getNewPassword(),  user);
             try {
                 if (user.isLegacyUser()) {
                     ptuiUserService.validateLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
@@ -168,14 +169,12 @@ public class UserPasswordResource {
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void setPassword(@Context SecurityContext securityContext, ChangePasswordRequest changePasswordRequest){
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-
         if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
-                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword()) ||
-                !(userService.validatePassword(changePasswordRequest.getNewPassword()))) {
+                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-
         User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+        validatePassword(changePasswordRequest.getNewPassword(),  user);
         verifyUserCompany(loggedInUser, user);
 
         if (user.isLegacyUser()) {
@@ -193,12 +192,26 @@ public class UserPasswordResource {
         if (authRequest == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        return passwordValidator.validatePassword(authRequest.getPassword());
+        User user = null;
+        try {
+            user = !Strings.isNullOrEmpty(authRequest.getUsername()) ? userService.getUserByLogin(authRequest.getUsername()) : null;
+        }
+        catch (Exception ex) {
+            // do nothing
+        }
+        return passwordValidator.validatePassword(authRequest.getPassword(),  user);
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
         if ((!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)) && (!loggedInUser.getCompanyId().equals(user.getCompanyId()))) {
             throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+    }
+
+    private void validatePassword(String newPassword,  User recipientUser)  {
+        List<PasswordValidation> passwordValidations = userService.validatePassword(newPassword, recipientUser);
+        if(passwordValidations != null && !passwordValidations.stream().allMatch(PasswordValidation::isValidationStatus))  {
+            throw new WebApplicationException(Response.status(Response.Status.BAD_REQUEST).entity(passwordValidations).build());
         }
     }
 

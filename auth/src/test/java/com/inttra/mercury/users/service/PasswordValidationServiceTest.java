@@ -1,10 +1,14 @@
 package com.inttra.mercury.users.service;
 
 import com.inttra.mercury.auth.model.PasswordValidation;
+import com.inttra.mercury.auth.model.PasswordValidationType;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -12,17 +16,17 @@ import org.junit.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
+import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetMandate;
+import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetUnsupported;
+import static com.inttra.mercury.auth.model.PasswordValidationType.CommonPasswords;
+import static com.inttra.mercury.auth.model.PasswordValidationType.CommonWords;
+import static com.inttra.mercury.auth.model.PasswordValidationType.ExistingPassword;
+import static com.inttra.mercury.auth.model.PasswordValidationType.KeyboardSequences;
+import static com.inttra.mercury.auth.model.PasswordValidationType.PasswordLength;
+
+@Slf4j
 public class PasswordValidationServiceTest {
-
-    private static final String VALIDATION_TYPE_LENGTH="PasswordLength";
-    private static final String VALIDATION_TYPE_CHARSET="CharsetRequirement";
-    private static final String VALIDATION_TYPE_CHAR_UNSUPPORTED="UnsupportedChars";
-    private static final String VALIDATION_TYPE_COMMON_WORDS="CommonWords";
-    private static final String VALIDATION_TYPE_SEQ="KeyboardSequences";
-
     private static PasswordValidationService passwordValidationService;
 
     @ClassRule
@@ -39,74 +43,85 @@ public class PasswordValidationServiceTest {
 
     @Test
     public void validateNullPassword() {
-        validatePasswordRule(null, VALIDATION_TYPE_LENGTH);
+        Assert.assertFalse(validatePasswordRule(null, null, PasswordLength));
+        Assert.assertFalse(validatePasswordRule("", null, PasswordLength));
     }
 
     @Test
     public void validatePasswordMinLength() {
-        validatePasswordRule("sdF1", VALIDATION_TYPE_LENGTH);
+        Assert.assertFalse(validatePasswordRule("sdF1",  null, PasswordLength));
+        Assert.assertTrue(validatePasswordRule("hsjash12345678",  null, PasswordLength));
     }
 
     @Test
     public void validatePasswordMaxLength() {
-        validatePasswordRule("sdF1wertyuiopasdfghjklzxcv", VALIDATION_TYPE_LENGTH);
+        Assert.assertTrue(validatePasswordRule("sdF1wertyuiopasdfghjklzxc",  null, PasswordLength));
+        Assert.assertFalse(validatePasswordRule("sdF1wertyuiopasdfghjklzxc1",  null, PasswordLength));
     }
 
     @Test
-    public void validatePasswordNumber() {
-        validatePasswordRule("awdrgyJIL", VALIDATION_TYPE_CHARSET);
+    public void validateCharacterSet() {
+        Assert.assertTrue(validatePasswordRule("awdrgy12JIL@",    null, CharsetMandate));
+    }
+
+    @Test
+    public void validateNumber()  {
+        Assert.assertFalse(validatePasswordRule("awdrgyJIL@",    null, CharsetMandate));  // Missing Number
     }
 
     @Test
     public void validatePasswordUpper() {
-        validatePasswordRule("123ghjklq", VALIDATION_TYPE_CHARSET);
+        Assert.assertFalse(validatePasswordRule("awdrgy12@",  null, CharsetMandate));
     }
 
     @Test
     public void validatePasswordLower() {
-        validatePasswordRule("123SDFGHJKL", VALIDATION_TYPE_CHARSET);
+        Assert.assertFalse(validatePasswordRule("ASASASA12JIL@",   null, CharsetMandate));
     }
 
     @Test
     public void validatePasswordUnsupported() {
-        validatePasswordRule("123SD Fghjkl", VALIDATION_TYPE_CHAR_UNSUPPORTED);
+        Assert.assertFalse(validatePasswordRule("123SD Fghjkl",   null, CharsetUnsupported));
     }
 
     @Test
     public void validatePasswordSequences() {
-        validatePasswordRule("123456789", VALIDATION_TYPE_SEQ);
+        Assert.assertFalse(validatePasswordRule("123456789",    null, KeyboardSequences));
     }
 
     @Test
     public void validatePasswordCommonWords() {
-        validatePasswordRule("sandrine", VALIDATION_TYPE_COMMON_WORDS);
+        Assert.assertFalse(validatePasswordRule("sandrine",   null, CommonWords));
     }
 
     @Test
-    public void validateRightPassword() {
-        List<PasswordValidation> passwordValidations = passwordValidationService.validatePassword("123SDFghjkl");
-
-        AtomicBoolean validationSuccess = new AtomicBoolean(true);
-        passwordValidations.forEach(passwordValidation -> {
-            if (!passwordValidation.isValidationStatus()) {
-                validationSuccess.set(false);
-            }
-        });
-        Assert.assertTrue(validationSuccess.get());
+    public void validatePasswordCommonPasswords() {
+        Assert.assertFalse(validatePasswordRule("Password123456",  null, CommonPasswords));
     }
 
-    private void validatePasswordRule(String password, String validationRule) {
-        List<PasswordValidation> passwordValidations = passwordValidationService.validatePassword(password);
+    @Test
+    public void validatePasswordCommonPasswordsUserFirstName() {
+        Assert.assertFalse(validatePasswordRule("John123",  User.builder().firstName("John").surName("Smith").build(), CommonPasswords));
+    }
 
-        AtomicBoolean validationSuccess = new AtomicBoolean(false);
-        passwordValidations.forEach(passwordValidation -> {
-            System.out.println(validationRule + ": " + passwordValidation.getValidationType() + ": " + passwordValidation.isValidationStatus());
-            if (passwordValidation.getValidationType().equals(validationRule)) {
-                if (!passwordValidation.isValidationStatus()) {
-                    validationSuccess.set(true);
-                }
-            }
-        });
-        Assert.assertTrue(validationSuccess.get());
+    @Test
+    public void validatePasswordCommonPasswordsUserLastName() {
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").surName("Smith").build(), CommonPasswords));
+    }
+
+    @Test
+    public void validateExistingPassword() {
+        String existingPassword = new CryptoLib(10).hash("Smith@");
+        System.out.println();
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").password(existingPassword).surName("John").build(), ExistingPassword));
+    }
+
+    private boolean validatePasswordRule(String password, User user, PasswordValidationType passwordValidationType) {
+        boolean validationStatus = passwordValidationService.validatePassword(password, user)
+                .stream().filter(pValidation  -> passwordValidationType.name().equalsIgnoreCase(pValidation.getValidationType()))
+                .map(PasswordValidation::isValidationStatus).findFirst().orElse(false);
+
+        log.info("Validation Rule: " + passwordValidationType.name() + " - Status: " + validationStatus);
+        return  validationStatus;
     }
 }
