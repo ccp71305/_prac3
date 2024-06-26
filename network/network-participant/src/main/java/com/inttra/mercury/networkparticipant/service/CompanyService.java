@@ -212,6 +212,20 @@ public class CompanyService {
             throw new IllegalArgumentException("Invalid Parent company configuration, missing inttraCompany Id");
         }
 
+        /**
+         * Getting the parent network participant for the newParentNetworkParticipant.
+         * checking whether the given network participant and parent network participant are same or not
+         * if same, then interchanging between parent and child company is not possible
+         * for example : child parent companylevel
+         *                x    y         1
+         * now interchanging between x and y is not possible like : y x 1 (not possible)
+         */
+
+        Optional<NetworkParticipant> oldParentNetworkParticipant = mercuryCompanyService.getParentNetworkParticipant(newParentNetworkParticipant.getId());
+        if(oldParentNetworkParticipant.get().getId() == networkParticipant.getId()){
+            throw new IllegalArgumentException("Interchange between parent and child not possible");
+        }
+
         Optional<NetworkParticipant> existingParentNetworkParticipant = mercuryCompanyService.getParentNetworkParticipant(networkParticipant.getId());
         if (existingParentNetworkParticipant.isEmpty()  || existingParentNetworkParticipant.get().getInttraCompanyId() != newParentNetworkParticipant.getInttraCompanyId()) {
 
@@ -336,8 +350,8 @@ public class CompanyService {
         }
     }
     private void addAuditTrailForGlobalParent(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant, NetworkParticipant oldGlobalParentParticipant, NetworkParticipant newGlobalParentParticipant){
-        String oldGlobalNetworkParentParticipant = oldGlobalParentParticipant != null ? oldGlobalParentParticipant.getId() + "(" + oldGlobalParentParticipant.getName() + ")": null;
-        String newGlobalNetworkParentParticipant = newGlobalParentParticipant != null ? newGlobalParentParticipant.getId() + "(" + newGlobalParentParticipant.getName() + ")": null;
+        String oldGlobalNetworkParentParticipant = oldGlobalParentParticipant != null ? oldGlobalParentParticipant.getInttraCompanyId() + "(" + oldGlobalParentParticipant.getName() + ")": null;
+        String newGlobalNetworkParentParticipant = newGlobalParentParticipant != null ? newGlobalParentParticipant.getInttraCompanyId() + "(" + newGlobalParentParticipant.getName() + ")": null;
         AuditTrail auditTrail = AuditTrail.builder()
                 .type(NetworkParticipant.class)
                 .displayName("Network Participant")
