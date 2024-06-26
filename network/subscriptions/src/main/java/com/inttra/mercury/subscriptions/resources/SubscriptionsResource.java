@@ -35,8 +35,11 @@ import jakarta.ws.rs.core.StreamingOutput;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+
+import static com.inttra.mercury.subscriptions.model.Constant.MODULE_PAYLOAD_FIELD_INCLUSION_MAP;
 
 @Singleton
 @Path("/subscription")
@@ -259,5 +262,13 @@ public class SubscriptionsResource {
                     .header("Content-Disposition", "attachment; filename=" + fileName)
                     .build();
         }
+    }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}/preferenceoptions/includefields")
+    public List<PayloadField> getPreferenceValuesForFieldInclusion(@PathParam("moduleType") @NotNull String module) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return MODULE_PAYLOAD_FIELD_INCLUSION_MAP.getOrDefault(moduleType, Collections.emptyList());
     }
 }
