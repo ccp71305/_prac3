@@ -162,7 +162,7 @@ public class CompanyServiceTest {
         NetworkParticipant testNp = NetworkParticipant.builder().id(200).inttraCompanyId(802441).status("active").globalParentId(120).build();
         NetworkParticipant testNp1 = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").build();
         NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395).status("active").build();
-        NetworkParticipant pNp = NetworkParticipant.builder().id(120).inttraCompanyId(800000).status("active").build();
+        NetworkParticipant pNp = NetworkParticipant.builder().id(120).inttraCompanyId(800000).status("inactive").build();
         ParticipantHierarchy ph = ParticipantHierarchy.builder()
                 .parentNetworkParticipantId(200)
                 .parentInttraCompanyId(802441)

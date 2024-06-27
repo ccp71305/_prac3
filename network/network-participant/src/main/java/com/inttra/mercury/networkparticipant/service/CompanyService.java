@@ -222,7 +222,7 @@ public class CompanyService {
          */
 
         Optional<NetworkParticipant> oldParentNetworkParticipant = mercuryCompanyService.getParentNetworkParticipant(newParentNetworkParticipant.getId());
-        if(oldParentNetworkParticipant.get().getId() == networkParticipant.getId()){
+        if(oldParentNetworkParticipant.isPresent() && oldParentNetworkParticipant.get().getId() == networkParticipant.getId()){
             throw new IllegalArgumentException("Interchange between parent and child not possible");
         }
 
@@ -243,7 +243,6 @@ public class CompanyService {
                                                     .findFirst()
                                                     .map(ParticipantHierarchy::getParentNetworkParticipantId)
                                                     .orElse(null);
-            mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(rootParentNetworkParticipantId, "Invalid GlobalNetworkParticipant Id");
             updateGlobalParentCompany(inttraPrincipal, networkParticipantId, rootParentNetworkParticipantId, myChildren, myNewAllParent);
 
         }
