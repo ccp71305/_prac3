@@ -19,4 +19,6 @@ public class Location {
     private String carrierSiteGeoId;
     private String locationType;
     private String locationName;
+    private String siteUNLocationCode;
+    private String cityUNLocationCode;
 }
