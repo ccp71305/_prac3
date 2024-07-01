@@ -218,13 +218,28 @@ public class CompanyService {
          * if same, then interchanging between parent and child company is not possible
          * for example : child parent companylevel
          *                x    y         1
+         *                y    z         1
+         *                x    z         2
          * now interchanging between x and y is not possible like : y x 1 (not possible)
+         * Now for x adding z as an immediate parent should not be allowed, Interchanging between x and z is not possible
          */
 
-        Optional<NetworkParticipant> oldParentNetworkParticipant = mercuryCompanyService.getParentNetworkParticipant(newParentNetworkParticipant.getId());
-        if(oldParentNetworkParticipant.isPresent() && oldParentNetworkParticipant.get().getId() == networkParticipant.getId()){
-            throw new IllegalArgumentException("Interchange between parent and child not possible");
+        List<ParticipantHierarchy> myExistingAllParent = mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId());
+        for (ParticipantHierarchy phe : myExistingAllParent) {
+            NetworkParticipant cNetworkParticipant = mercuryCompanyService.getNetworkParticipantById(phe.getParentNetworkParticipantId());
+            if(cNetworkParticipant != null && newParentNetworkParticipant != null && cNetworkParticipant.getId() == newParentNetworkParticipant.getId()){
+                throw new IllegalArgumentException("Interchanging with in the hierarchy (parent & child) is not possible");
+            }
         }
+
+        List<ParticipantHierarchy> myExistingChildren = mercuryCompanyService.getAllChildren(networkParticipant.getId());
+        for(ParticipantHierarchy phe : myExistingChildren){
+            NetworkParticipant cNetworkParticipant = mercuryCompanyService.getNetworkParticipantById((phe.getChildNetworkParticipantId()));
+            if(cNetworkParticipant != null && newParentNetworkParticipant != null && cNetworkParticipant.getId() == newParentNetworkParticipant.getId()){
+                throw new IllegalArgumentException("Interchanging with in the hierarchy (parent & child) is not possible");
+            }
+        }
+
 
         Optional<NetworkParticipant> existingParentNetworkParticipant = mercuryCompanyService.getParentNetworkParticipant(networkParticipant.getId());
         if (existingParentNetworkParticipant.isEmpty()  || existingParentNetworkParticipant.get().getInttraCompanyId() != newParentNetworkParticipant.getInttraCompanyId()) {
