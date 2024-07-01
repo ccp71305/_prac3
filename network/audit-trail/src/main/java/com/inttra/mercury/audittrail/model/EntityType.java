@@ -3,6 +3,10 @@ package com.inttra.mercury.audittrail.model;
 import lombok.Getter;
 
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public enum EntityType {
     NetworkParticipant("NetworkParticipant"),
@@ -20,6 +24,13 @@ public enum EntityType {
     public static EntityType fromTypeCode(String typeCode) {
         return Arrays.stream(EntityType.values()).filter(entityType -> typeCode.equalsIgnoreCase(entityType.getTypeCode()))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid entity type"));
+    }
+
+    public static Map<EntityType, List<EntityType>> CONNECTED_ENTITY_TYPES_MAP;
+
+    static {
+        CONNECTED_ENTITY_TYPES_MAP = new HashMap<>();
+        CONNECTED_ENTITY_TYPES_MAP.put(NetworkParticipant, Collections.singletonList(ParticipantHierarchy));
     }
 
 }

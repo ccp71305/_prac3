@@ -6,6 +6,8 @@ import com.inttra.mercury.audittrail.model.AuditTrails;
 import com.inttra.mercury.audittrail.model.EntityType;
 import com.inttra.mercury.audittrail.persistance.AuditTrailDao;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class AuditTrailService {
@@ -26,6 +28,10 @@ public class AuditTrailService {
     }
 
     public AuditTrails findAuditTrails(EntityType entityType, String entityId, int limit, int offset) {
-        return auditTrailDao.findAuditTrails(entityType.getTypeCode(), entityId, limit, offset);
+        List<String> entityTypeList = new ArrayList<>();
+        entityTypeList.add(entityType.getTypeCode());
+        EntityType.CONNECTED_ENTITY_TYPES_MAP.getOrDefault(entityType, Collections.EMPTY_LIST)
+                .forEach(connectedEntityType -> entityTypeList.add(((EntityType)connectedEntityType).getTypeCode()));
+        return auditTrailDao.findAuditTrails(entityTypeList, entityId, limit, offset);
     }
 }

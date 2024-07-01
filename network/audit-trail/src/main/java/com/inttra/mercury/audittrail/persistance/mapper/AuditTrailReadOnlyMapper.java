@@ -30,11 +30,13 @@ public interface AuditTrailReadOnlyMapper {
             @Result(column = "previousEntity", property = "previousEntityStr")
 
     })
-    public List<AuditTrail> findAuditTrails(@NotNull @Param("entityType") String entityType,
+    public List<AuditTrail> findAuditTrails(@NotNull @Param("entityTypes") List<String> entityTypes,
                                             @NotNull @Param("entityId") String entityId,
                                             int limit, int offset);
 
-    @Select("Select count(1) from Network.AuditTrail where entityType = #{entityType} and entityId = #{entityId} ")
-    long findAuditTrailTotalCount(@NotNull @Param("entityType") String entityType,
+    @Select({"<script>", "Select count(1) from Network.AuditTrail where entityId = #{entityId} and " +
+            " entityType in ", "<foreach item='item' index='index' collection='entityTypes' open='(' separator=',' close=')'> #{item} </foreach> ",
+            "</script>"})
+    long findAuditTrailTotalCount(@NotNull @Param("entityTypes") List<String> entityTypes,
                                   @NotNull @Param("entityId") String entityId);
 }

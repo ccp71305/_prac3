@@ -27,9 +27,9 @@ public class AuditTrailDao {
         return auditTrailMapper.getAuditTrails(entityType, entityId, 0, 0);
     }
 
-    public AuditTrails findAuditTrails(String entityType, String entityId, int limit, int offset) {
-        long totalCount = auditTrailReadOnlyMapper.findAuditTrailTotalCount(entityType, entityId);
-        List<AuditTrail> results = auditTrailReadOnlyMapper.findAuditTrails(entityType, entityId, limit, offset);
+    public AuditTrails findAuditTrails(List<String> entityTypes, String entityId, int limit, int offset) {
+        long totalCount = auditTrailReadOnlyMapper.findAuditTrailTotalCount(entityTypes, entityId);
+        List<AuditTrail> results = auditTrailReadOnlyMapper.findAuditTrails(entityTypes, entityId, limit, offset);
         return AuditTrails.builder().total(totalCount).batchsize(results.size()).results(results).build();
     }
 }
