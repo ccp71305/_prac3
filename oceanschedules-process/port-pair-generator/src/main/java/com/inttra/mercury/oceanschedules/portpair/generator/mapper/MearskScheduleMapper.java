@@ -54,7 +54,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
     private final GeographyClient geographyClient;
     private final CountryClient countryClient;
     private final CarrierConfig maerskCarrierConfig;
-    Map<String, String> replaceUnlocCodeList = getUnlocCodeToBeReplacedList();
+    private static final Map<String, String> unLocReplacementMap = Map.of("COSPC", "COCTG","COCNR", "COCTG");
 
 
     @Inject
@@ -94,12 +94,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
         }
         return Collections.emptySet();
     }
-    private Map<String, String> getUnlocCodeToBeReplacedList() {
-        Map<String, String> replaceUnlocCodeList = new HashMap<>();
-        replaceUnlocCodeList.put("COSPC", "COCTG");
 
-        return replaceUnlocCodeList;
-    }
 
 
     private Stream<InttraSchedule> createInttraSchedules(List<TransportSchedule> transportSchedules, String scacCode) {
@@ -126,26 +121,30 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                             inttraSchedule.setServiceName(firstLiner.getServiceName());
                             inttraSchedule.setVoyageNumber(firstLiner.getConveyanceNumber());
                         }
+                        String summaryOriginUnloc = transportSchedule.getFacilities().getCollectionOrigin().getCityUNLocationCode();
+                        Geography summaryOriginGeo = getGeographyFromUnLocationCode(summaryOriginUnloc, "Could not find Origin Location From Maersk cityUNLocationCode");
                         InttraLeg firstLeg = inttraLegs.get(0);
-                        inttraSchedule.setOriginUnloc(firstLeg.getDepartureUnloc());
-                        inttraSchedule.setOriginCityName(firstLeg.getDepartureCityName());
-                        inttraSchedule.setOriginSubdivision(firstLeg.getDepartureSubdivision());
-                        inttraSchedule.setOriginCountry(firstLeg.getDepartureCountry());
+                        inttraSchedule.setOriginUnloc(summaryOriginUnloc);
+                        inttraSchedule.setOriginCityName(summaryOriginGeo.getLocationName());
+                        inttraSchedule.setOriginSubdivision(summaryOriginGeo.getSubdivisionName());
+                        inttraSchedule.setOriginCountry(summaryOriginGeo.getCountryName());
                         inttraSchedule.setOriginTerminal(firstLeg.getDepartureTerminal());
-                        inttraSchedule.setOriginLocationId(firstLeg.getDepartureLocationId());
+                        inttraSchedule.setOriginLocationId(summaryOriginGeo.getLocationId());
                         inttraSchedule.setOriginPortType(firstLeg.getDeparturePortType());
                         inttraSchedule.setOriginDepartureDate(firstLeg.getDepartureDepartureDate());
                         inttraSchedule.setOriginDepartureDateActual(firstLeg.getDepartureDepartureDateActual());
                         inttraSchedule.setOriginArrivalDate(firstLeg.getDepartureArrivalDate());
                         inttraSchedule.setOriginArrivalDateActual(firstLeg.getDepartureArrivalDateActual());
 
+                        String summaryDestinationUnloc = transportSchedule.getFacilities().getDeliveryDestination().getCityUNLocationCode();
+                        Geography summaryDestinationGeo = getGeographyFromUnLocationCode(summaryDestinationUnloc, "Could not find Destination Location From Maersk cityUNLocationCode");
                         InttraLeg lastLeg = inttraLegs.get(inttraLegs.size()-1);
-                        inttraSchedule.setDestinationUnloc(lastLeg.getArrivalUnloc());
-                        inttraSchedule.setDestinationCityName(lastLeg.getArrivalCityName());
-                        inttraSchedule.setDestinationSubdivision(lastLeg.getArrivalSubdivision());
-                        inttraSchedule.setDestinationCountry(lastLeg.getArrivalCountry());
+                        inttraSchedule.setDestinationUnloc(summaryDestinationUnloc);
+                        inttraSchedule.setDestinationCityName(summaryDestinationGeo.getLocationName());
+                        inttraSchedule.setDestinationSubdivision(summaryDestinationGeo.getSubdivisionName());
+                        inttraSchedule.setDestinationCountry(summaryDestinationGeo.getCountryName());
                         inttraSchedule.setDestinationTerminal(lastLeg.getArrivalTerminal());
-                        inttraSchedule.setDestinationLocationId(lastLeg.getArrivalLocationId());
+                        inttraSchedule.setDestinationLocationId(summaryDestinationGeo.getLocationId());
                         inttraSchedule.setDestinationPortType(lastLeg.getArrivalPortType());
                         inttraSchedule.setDestinationArrivalDate(lastLeg.getArrivalArrivalDate());
                         inttraSchedule.setDestinationArrivalDateActual(lastLeg.getArrivalArrivalDateActual());
@@ -243,7 +242,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
             inttraLeg.setTransportName(getInttraTransportType(transport.getTransportMode()));
         }
 
-        String departureUnloc = replaceUnlocCodeList.containsKey(transportLeg.getFacilities().getStartLocation().getUnLocationCode())?replaceUnlocCodeList.get(transportLeg.getFacilities().getStartLocation().getUnLocationCode()):transportLeg.getFacilities().getStartLocation().getUnLocationCode();
+        String departureUnloc = unLocReplacementMap.containsKey(transportLeg.getFacilities().getStartLocation().getUnLocationCode())?unLocReplacementMap.get(transportLeg.getFacilities().getStartLocation().getUnLocationCode()):transportLeg.getFacilities().getStartLocation().getUnLocationCode();
         Geography legOrigin = getGeographyFromUnLocationCode(departureUnloc, "Could not find Departure Location From Maersk Leg: ");
         inttraLeg.setDepartureUnloc(legOrigin.getUnLocode());
         inttraLeg.setDepartureLocationId(legOrigin.getLocationId());
@@ -253,7 +252,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
         inttraLeg.setDepartureCountry(legOrigin.getCountryName());
         inttraLeg.setDepartureTerminal(transportLeg.getFacilities().getStartLocation().getLocationName());
 
-        String arrivalUnloc = replaceUnlocCodeList.containsKey(transportLeg.getFacilities().getEndLocation().getUnLocationCode())?replaceUnlocCodeList.get(transportLeg.getFacilities().getEndLocation().getUnLocationCode()):transportLeg.getFacilities().getEndLocation().getUnLocationCode();
+        String arrivalUnloc = unLocReplacementMap.containsKey(transportLeg.getFacilities().getEndLocation().getUnLocationCode())?unLocReplacementMap.get(transportLeg.getFacilities().getEndLocation().getUnLocationCode()):transportLeg.getFacilities().getEndLocation().getUnLocationCode();
         Geography legDestination = getGeographyFromUnLocationCode(arrivalUnloc, "Could not find Arrival Location From Maersk Leg: ");
         inttraLeg.setArrivalUnloc(legDestination.getUnLocode());
         inttraLeg.setArrivalLocationId(legDestination.getLocationId());
