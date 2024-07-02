@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.PasswordValidationType;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.persistence.UserDao;
+import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -103,11 +104,35 @@ public class PasswordValidationService {
 
     private boolean checkIfUserhasSamePassword(String password, User recipientUser) {
         if(!Strings.isNullOrEmpty(password)) {
-            return (recipientUser != null && !Strings.isNullOrEmpty(recipientUser.getPassword())) ?
-                    !cryptoLib.verifyHash(password, recipientUser.getPassword()) : true;
+            try {
+                String recipientPassword = getUserPassword(recipientUser);
+                if(recipientUser != null && !Strings.isNullOrEmpty(recipientPassword)) {
+                    return recipientUser.isLegacyUser() ?
+                            !MD5Util.generateDigest(password).equals(recipientPassword) :
+                            !cryptoLib.verifyHash(password, recipientPassword);
+                }
+                else {
+                    return true;
+                }
+            }
+            catch (Exception ex) {
+                //  do nothing
+            }
             // return true if user is missing
         }
         return false;
+    }
+
+    private String getUserPassword(User recipientUser) {
+        if(recipientUser != null && Strings.isNullOrEmpty(recipientUser.getPassword())) {
+            if(recipientUser.isLegacyUser()) {
+                return userDao.getLegacyUserPassword(recipientUser.getLegacyUserId());
+            }
+            else {
+                return  userDao.getUserPassword(recipientUser.getUserId());
+            }
+        }
+        return null;
     }
 
 }

@@ -8,6 +8,7 @@ import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -110,17 +111,21 @@ public class PasswordValidationServiceTest {
     }
 
     @Test
-    public void validateExistingPassword() {
+    public void validateExistingPasswordCloud() {
         String existingPassword = new CryptoLib(10).hash("Smith@");
-        System.out.println();
-        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").password(existingPassword).surName("John").build(), ExistingPassword));
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").legacyUser(false).password(existingPassword).surName("John").build(), ExistingPassword));
+    }
+
+    @Test
+    public void validateExistingPasswordLegacy() throws Exception {
+        String existingPassword = MD5Util.generateDigest("Smith@");
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").legacyUser(true).password(existingPassword).surName("John").build(), ExistingPassword));
     }
 
     private boolean validatePasswordRule(String password, User user, PasswordValidationType passwordValidationType) {
         boolean validationStatus = passwordValidationService.validatePassword(password, user)
                 .stream().filter(pValidation  -> passwordValidationType.name().equalsIgnoreCase(pValidation.getValidationType()))
                 .map(PasswordValidation::isValidationStatus).findFirst().orElse(false);
-
         log.info("Validation Rule: " + passwordValidationType.name() + " - Status: " + validationStatus);
         return  validationStatus;
     }
