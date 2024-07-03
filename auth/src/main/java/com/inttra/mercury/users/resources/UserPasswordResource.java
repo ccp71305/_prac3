@@ -197,7 +197,7 @@ public class UserPasswordResource {
             user = !Strings.isNullOrEmpty(authRequest.getUsername()) ? userService.getUserByLogin(authRequest.getUsername()) : null;
         }
         catch (Exception ex) {
-            // do nothing
+            log.info("Error while fetching user by loginName: ", ex);
         }
         return passwordValidator.validatePassword(authRequest.getPassword(),  user);
     }

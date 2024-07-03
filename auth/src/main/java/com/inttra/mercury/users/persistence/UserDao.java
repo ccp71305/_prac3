@@ -344,4 +344,12 @@ public class UserDao {
     public List<Integer>  getChildrenInttraCompanyIds(int parentInttraCompanyId) {
         return mapperReadOnly.getChildrenInttraCompanyIds(parentInttraCompanyId);
     }
+
+    public String getUserPassword(int userId) {
+        return mapperReadOnly.getUserPassword(userId);
+    }
+
+    public String getLegacyUserPassword(int legacyUserId) {
+        return mapperReadOnly.getLegacyUserPassword(legacyUserId);
+    }
 }

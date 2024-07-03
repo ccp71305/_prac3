@@ -156,4 +156,10 @@ public interface UserMapperReadOnly {
     @Select("SELECT nphv.childInttraCompanyId FROM Network.V_NetworkParticipant_Hierarchy nphv WHERE " +
             " nphv.parentInttraCompanyId = #{parentInttraCompanyId}")
     List<Integer> getChildrenInttraCompanyIds(@Param("parentInttraCompanyId") int parentInttraCompanyId);
+
+    @Select("SELECT password FROM Network.`User` WHERE userId = #{userId}")
+    String getUserPassword(@Param("userId") int userId);
+
+    @Select("SELECT password FROM Network.LEGACY_USERS WHERE USER_ID = #{legacyUserId}")
+    String getLegacyUserPassword(@Param("legacyUserId") int legacyUserId);
 }
