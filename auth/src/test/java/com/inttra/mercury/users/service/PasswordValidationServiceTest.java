@@ -30,6 +30,7 @@ import static com.inttra.mercury.auth.model.PasswordValidationType.PasswordLengt
 public class PasswordValidationServiceTest {
     private static PasswordValidationService passwordValidationService;
 
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Arrays.asList(UserMapper.class, UserMapperReadOnly.class),
@@ -113,15 +114,14 @@ public class PasswordValidationServiceTest {
     @Test
     public void validateExistingPasswordCloud() {
         String existingPassword = new CryptoLib(10).hash("Smith@");
-        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").legacyUser(false).password(existingPassword).surName("John").build(), ExistingPassword));
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().userId(101).firstName("John").legacyUser(false).password(existingPassword).surName("John").build(), ExistingPassword));
     }
 
     @Test
     public void validateExistingPasswordLegacy() throws Exception {
         String existingPassword = MD5Util.generateDigest("Smith@");
-        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().firstName("John").legacyUser(true).password(existingPassword).surName("John").build(), ExistingPassword));
+        Assert.assertFalse(validatePasswordRule("Smith@",  User.builder().legacyUserId(101).firstName("John").legacyUser(true).password(existingPassword).surName("John").build(), ExistingPassword));
     }
-
     private boolean validatePasswordRule(String password, User user, PasswordValidationType passwordValidationType) {
         boolean validationStatus = passwordValidationService.validatePassword(password, user)
                 .stream().filter(pValidation  -> passwordValidationType.name().equalsIgnoreCase(pValidation.getValidationType()))

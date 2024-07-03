@@ -124,13 +124,11 @@ public class PasswordValidationService {
     }
 
     private String getUserPassword(User recipientUser) {
-        if(recipientUser != null && Strings.isNullOrEmpty(recipientUser.getPassword())) {
-            if(recipientUser.isLegacyUser()) {
-                return userDao.getLegacyUserPassword(recipientUser.getLegacyUserId());
+        if(recipientUser != null ) {
+            if(Strings.isNullOrEmpty(recipientUser.getPassword())) {
+                return recipientUser.isLegacyUser() ? userDao.getLegacyUserPassword(recipientUser.getLegacyUserId()) : userDao.getUserPassword(recipientUser.getUserId());
             }
-            else {
-                return  userDao.getUserPassword(recipientUser.getUserId());
-            }
+            return recipientUser.getPassword();
         }
         return null;
     }
