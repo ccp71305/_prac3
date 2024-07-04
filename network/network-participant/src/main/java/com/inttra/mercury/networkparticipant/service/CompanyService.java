@@ -364,8 +364,8 @@ public class CompanyService {
         }
     }
     private void addAuditTrailForGlobalParent(InttraPrincipal inttraPrincipal, NetworkParticipant networkParticipant, NetworkParticipant oldGlobalParentParticipant, NetworkParticipant newGlobalParentParticipant){
-        String oldGlobalNetworkParentParticipant = oldGlobalParentParticipant != null ? oldGlobalParentParticipant.getInttraCompanyId() + "(" + oldGlobalParentParticipant.getName() + ")": null;
-        String newGlobalNetworkParentParticipant = newGlobalParentParticipant != null ? newGlobalParentParticipant.getInttraCompanyId() + "(" + newGlobalParentParticipant.getName() + ")": null;
+        String oldGlobalNetworkParentParticipant = oldGlobalParentParticipant != null ? oldGlobalParentParticipant.getName() + " (" + oldGlobalParentParticipant.getInttraCompanyId() + ")": null;
+        String newGlobalNetworkParentParticipant = newGlobalParentParticipant != null ? newGlobalParentParticipant.getName() + " (" + newGlobalParentParticipant.getInttraCompanyId() + ")": null;
         AuditTrail auditTrail = AuditTrail.builder()
                 .type(NetworkParticipant.class)
                 .displayName("Network Participant")
