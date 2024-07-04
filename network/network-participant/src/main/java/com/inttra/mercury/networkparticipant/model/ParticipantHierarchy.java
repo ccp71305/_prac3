@@ -42,7 +42,7 @@ public class ParticipantHierarchy extends ComparableObject<ParticipantHierarchy>
 
     @Override
     public String toString() {
-        return String.format("Parent InttraCompanyId: %s, Child InttraCompanyId: %s, CompanyLevel: %s", this.parentInttraCompanyId, this.childInttraCompanyId, this.companyLevel.toString());
+        return String.format("Parent Inttra CompanyId: %s, Child Inttra CompanyId: %s, Company Level: %s", this.parentInttraCompanyId, this.childInttraCompanyId, this.companyLevel.toString());
 
     }
 
