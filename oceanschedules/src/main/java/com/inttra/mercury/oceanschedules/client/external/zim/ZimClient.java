@@ -124,16 +124,18 @@ public class ZimClient extends ExternalClient<ZimResponse> {
         List<InttraLeg> inttraLegs = createlegs(route);
         int noOfLegs = inttraLegs.size();
         Optional<InttraLeg> firstNonLandTransInttraLeg = getFirstNonLandTransInttraLeg(inttraLegs);
+        Optional<InttraLeg> firstNonLandTransAndNonFeederInttraLeg = getFirstNonLandTransAndNonFeederInttraLeg(inttraLegs);
         Optional<InttraLeg> firstInttraLeg = Optional.ofNullable(inttraLegs.get(0));
         Optional<RouteLeg> firstZimLeg = Optional.ofNullable(routeLegs.get(0));
         Optional<InttraLeg> lastInttraLeg = Optional.ofNullable(inttraLegs.get(noOfLegs - 1));
         Boolean isFirstInttraLegLandTrans = firstInttraLeg.isPresent() && firstInttraLeg.get().getTransportName() != null ? firstInttraLeg.get().getTransportName().equals(LAND_TRANS):Boolean.FALSE;
-        Optional<InttraLeg> vesselLeg = isFirstInttraLegLandTrans?firstNonLandTransInttraLeg:firstInttraLeg;
+        Boolean isFirstInttraLegLandTransOrFedder = firstInttraLeg.isPresent() && firstInttraLeg.get().getTransportName() != null ? firstInttraLeg.get().getTransportName().equals(LAND_TRANS) || firstInttraLeg.get().getTransportName().equals(FEEDER):Boolean.FALSE;
+        Optional<InttraLeg> vesselLeg = isFirstInttraLegLandTransOrFedder? firstNonLandTransAndNonFeederInttraLeg :firstInttraLeg;
         InttraSchedule inttraSchedule = InttraSchedule.builder()
                 .scac(ZIM_SCAC)
                 .serviceName(vesselLeg.map(InttraLeg::getServiceName).orElse(null))
-                .vesselName(vesselLeg.map(InttraLeg::getTransportName).orElse(null))
-                .voyageNumber(isFirstInttraLegLandTrans || FEEDER.equals(firstInttraLeg.get().getTransportName()) ? getFirstConveyenceNumber(inttraLegs) : firstInttraLeg.map(InttraLeg::getConveyanceNumber).orElse(null))
+                .vesselName(isFirstInttraLegLandTrans?firstNonLandTransInttraLeg.map(InttraLeg::getTransportName).orElse(null):firstInttraLeg.map(InttraLeg::getTransportName).orElse(null))
+                .voyageNumber(isFirstInttraLegLandTransOrFedder ? getFirstConveyenceNumber(inttraLegs) : firstInttraLeg.map(InttraLeg::getConveyanceNumber).orElse(null))
                 .imoNumber(vesselLeg.map(InttraLeg::getTransportID).orElse(null))
                 .originUnloc(firstInttraLeg.map(InttraLeg::getDepartureUnloc).orElse(null))
                 .destinationUnloc(lastInttraLeg.map(InttraLeg::getArrivalUnloc).orElse(null))
@@ -154,6 +156,10 @@ public class ZimClient extends ExternalClient<ZimResponse> {
             inttraSchedule.setLegs(null);
         }
         return inttraSchedule;
+    }
+
+    private Optional<InttraLeg> getFirstNonLandTransAndNonFeederInttraLeg(List<InttraLeg> inttraLegs) {
+        return Optional.ofNullable(inttraLegs.stream().filter(inttraLeg -> !(LAND_TRANS.equals(inttraLeg.getTransportType()) || FEEDER.equals(inttraLeg.getTransportType()))).findFirst().orElse(null));
     }
 
     private String getFirstConveyenceNumber(List<InttraLeg> inttraLegs) {
