@@ -12,7 +12,7 @@ public enum PasswordValidationType {
 
     PasswordLength("^.{14,25}$","Must be 14 - 25 characters in length."),
 
-    CharsetMandate("^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=]).{1,25}$","Must include at least 1 number, 1 upper case letter, and 1 lower case letter  and 1 special character from @#$%^&+=."),
+    CharsetMandate("^(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=]).*$","Must include at least 1 number, 1 upper case letter, and 1 lower case letter  and 1 special character from @#$%^&+=."),
 
     CharsetUnsupported("[^\\x20-\\x7E]",  "Must not include spaces or unsupported characters."),
 
