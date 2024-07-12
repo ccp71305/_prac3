@@ -97,6 +97,31 @@ public class ContainerEventValidatorTest {
     }
 
     @Test
+    public void validateCommentsSize() {
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        createExpectations(true, true, true, true);
+        String smallComment = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        containerEventSubmission.setComments(List.of(smallComment));
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals(List.of(smallComment), containerEvent.getContainerEventSubmission().getComments());
+
+        String comment = "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQR";
+        containerEventSubmission.setComments(List.of(comment));
+        containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals(List.of(comment), containerEvent.getContainerEventSubmission().getComments());
+
+        try {
+            String overSizedComment = "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTU";
+            containerEventSubmission.setComments(List.of(overSizedComment));
+            containerEventValidator.validate(containerEventSubmission);
+            fail("Exception should be thrown");
+        } catch (WebApplicationException e) {
+            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals("comments One or more comments exceed max size", e.getMessage());
+        }
+    }
+
+    @Test
     public void missingScac() {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         try {

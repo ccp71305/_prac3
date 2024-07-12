@@ -431,4 +431,14 @@ public class GISTransactionTest {
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         Assertions.assertThat(result).contains("Loc Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
     }
+
+    @Test
+    public void testCommentsValue() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+        String testComment = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        containerEvent.getContainerEventSubmission().setComments(List.of(testComment));
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        Assertions.assertThat(result).contains(testComment);
+    }
 }

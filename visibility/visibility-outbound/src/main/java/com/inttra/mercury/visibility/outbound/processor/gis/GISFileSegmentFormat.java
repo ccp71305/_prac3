@@ -10,7 +10,7 @@ public enum GISFileSegmentFormat {
     DSTATUS315("%-11s%-3s"),
     DSTSREF315("%-11s%-3s%-35s"),
     DSTSDT315("%-11s%-3s%-35s%-3s"),
-    DSTSTXT315("%-11s%-3s%-70s"),
+    DSTSTXT315("%-11s%-3s%-512s"),
     DSTSLOC315("%-11s%-3s%-25s%-3s%-3s%-70s%-25s%-3s%-25s%-3s"),
     DTRANSMV315("%-11s%-3s%-17s%-3s%-17s%-35s%-9s%-3s%-35s%-3s"),
     DTRANLOC315("%-11s%-3s%-25s%-3s%-3s%-70s"),

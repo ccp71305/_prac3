@@ -56,7 +56,7 @@ public class ContainerEventSubmission {
     @ApiModelProperty(value = "Transportation details for equipment.")
     private TransportationDetail transportationDetails;
 
-    @StringCollectionPattern(max = 70, message = "One or more comments exceed max size")
+    @StringCollectionPattern(max = 512, message = "One or more comments exceed max size")
     @ApiModelProperty(value = "Comments.")
     private List<String> comments;
 
