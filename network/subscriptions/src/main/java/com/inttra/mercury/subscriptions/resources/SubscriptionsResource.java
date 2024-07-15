@@ -39,7 +39,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static com.inttra.mercury.subscriptions.model.Constant.MODULE_PAYLOAD_FIELD_INCLUSION_MAP;
+import static com.inttra.mercury.subscriptions.model.Constant.MODULE_GROUPED_PREFERENCES;
 
 @Singleton
 @Path("/subscription")
@@ -266,9 +266,9 @@ public class SubscriptionsResource {
 
     @GET
     @Timed
-    @Path("/{moduleType}/preferenceoptions/includefields")
-    public List<PayloadField> getPreferenceValuesForFieldInclusion(@PathParam("moduleType") @NotNull String module) {
+    @Path("/{moduleType}/groupedpreferences")
+    public List<GroupedPreference> getPreferenceValuesForFieldInclusion(@PathParam("moduleType") @NotNull String module) {
         ModuleType moduleType = ModuleType.fromCode(module);
-        return MODULE_PAYLOAD_FIELD_INCLUSION_MAP.getOrDefault(moduleType, Collections.emptyList());
+        return MODULE_GROUPED_PREFERENCES.getOrDefault(moduleType, Collections.emptyList());
     }
 }

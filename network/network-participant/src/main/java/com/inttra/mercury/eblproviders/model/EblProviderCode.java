@@ -4,7 +4,9 @@ public enum EblProviderCode {
     WAVE_BL("WAVE BL", "WL"),
     CARGO_X("CargoX", "CX"),
     ESSDOCS("essDOCS", "ED"),
-    BOLERO("Bolero", "BO");
+    BOLERO("Bolero", "BO"),
+
+    IQAX("IQAX", "IQ");
 
     private String name;
     private String code;
