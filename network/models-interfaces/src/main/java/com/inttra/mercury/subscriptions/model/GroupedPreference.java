@@ -5,12 +5,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class PayloadField {
-    private String name;
+public class GroupedPreference {
 
-    private String displayName;
+    private String groupName;
+
+    private String groupDisplayName;
+
+    private List<Preference> preferences;
 }
