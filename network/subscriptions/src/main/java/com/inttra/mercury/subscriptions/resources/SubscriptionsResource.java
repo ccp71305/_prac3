@@ -8,7 +8,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.subscriptions.model.*;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
-import lombok.extern.java.Log;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -44,11 +44,11 @@ import java.util.Optional;
 
 import static com.inttra.mercury.subscriptions.model.Constant.MODULE_PAYLOAD_FIELD_INCLUSION_MAP;
 
+@Slf4j
 @Singleton
 @Path("/subscription")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-@Log
 public class SubscriptionsResource {
 
     private static final String EITHER_INTTRA_COMPANY_ID_OR_EDI_FTP_ID_ID_IS_MANDATORY = "Either InttraCompanyId or EDI ID or FTP ID is mandatory";
@@ -266,6 +266,7 @@ public class SubscriptionsResource {
                         .header("Content-Disposition", "attachment; filename=" + fileName)
                         .build();
             } catch (Exception ex) {
+                log.error(ex.getMessage());
                 Map<String, String> data = new HashMap<>();
                 data.put("error", ex.getMessage());
                 return Response.status(Response.Status.BAD_REQUEST)
