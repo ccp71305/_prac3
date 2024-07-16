@@ -2,6 +2,7 @@ package com.inttra.mercury.subscriptions.resources;
 
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
+import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -36,7 +37,9 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static com.inttra.mercury.subscriptions.model.Constant.MODULE_PAYLOAD_FIELD_INCLUSION_MAP;
@@ -246,21 +249,29 @@ public class SubscriptionsResource {
                 && (Strings.isNullOrEmpty(ediId)) ) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         } else {
-            SubscriptionSearchAttributes searchAttribute = SubscriptionSearchAttributes.builder()
-                    .module(module)
-                    .inttraCompanyId(inttraCompanyId)
-                    .isChildIncluded(isChildIncluded)
-                    .globalId(globalId)
-                    .ediId(ediId)
-                    .ftpId(ftpId).build();
-            StreamingOutput streamingOutput = subscriptionsService.exportFile(searchAttribute);
-            String fileName = SUBSCRIPTION_DATA_FILE_NAME +
-                    LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
-                    SUBSCRIPTION_DATA_FILE_EXTENSION;
-            return Response.ok(streamingOutput)
-                    .header("Content-Type", APPLICATION_EXCEL)
-                    .header("Content-Disposition", "attachment; filename=" + fileName)
-                    .build();
+            try {
+                SubscriptionSearchAttributes searchAttribute = SubscriptionSearchAttributes.builder()
+                        .module(module)
+                        .inttraCompanyId(inttraCompanyId)
+                        .isChildIncluded(isChildIncluded)
+                        .globalId(globalId)
+                        .ediId(ediId)
+                        .ftpId(ftpId).build();
+                StreamingOutput streamingOutput = subscriptionsService.exportFile(searchAttribute);
+                String fileName = SUBSCRIPTION_DATA_FILE_NAME +
+                        LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
+                        SUBSCRIPTION_DATA_FILE_EXTENSION;
+                return Response.ok(streamingOutput)
+                        .header("Content-Type", APPLICATION_EXCEL)
+                        .header("Content-Disposition", "attachment; filename=" + fileName)
+                        .build();
+            } catch (Exception ex) {
+                Map<String, String> data = new HashMap<>();
+                data.put("error", ex.getMessage());
+                return Response.status(Response.Status.BAD_REQUEST)
+                        .entity(new Gson().toJson(data))
+                        .build();
+            }
         }
     }
 
