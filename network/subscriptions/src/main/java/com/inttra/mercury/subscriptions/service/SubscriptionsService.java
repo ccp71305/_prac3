@@ -24,6 +24,8 @@ import com.inttra.mercury.subscriptions.model.export.SubscriptionHelper;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
 import org.apache.commons.lang3.StringUtils;
 
@@ -326,6 +328,9 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
                 counter++;
                 Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
                 if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
+                    if (counter == 1) {
+                        throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
+                    }
                     break;
                 } else {
                     ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(moduleType, searchAttribute, subscriptions.getResults());
