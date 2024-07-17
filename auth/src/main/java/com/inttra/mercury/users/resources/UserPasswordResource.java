@@ -97,7 +97,8 @@ public class UserPasswordResource {
                 String resetPwdLink = resetPasswordLink
                         + "?token=" + token.getAccessToken()
                         + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
-                        + "&preferredLanguage=" + user.getPreferredLanguage();
+                        + "&preferredLanguage=" + user.getPreferredLanguage()
+                        + "&userName=" + Base64.encodeBase64URLSafeString(Strings.nullToEmpty(user.getLoginName()).getBytes());
 
                 // change reset password link based on domain switch flag
                 resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, domainSwitchFlag);
