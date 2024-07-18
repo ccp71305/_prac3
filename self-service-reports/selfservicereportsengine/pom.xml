@@ -9,10 +9,13 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <properties>
-    <mercury.commons.version>1.R.00.009</mercury.commons.version>
-    <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
-    <mercury.emailsender.version>1.R.00.009</mercury.emailsender.version>
-    <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <mercury.commons.version>1.R.01.001</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.001</mercury.emailsender.version>
+        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
+        <maven.compiler.release>17</maven.compiler.release>
     </properties>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>selfservicereportsengine</artifactId>
@@ -32,12 +35,6 @@
             <artifactId>ojdbc10</artifactId>
             <version>19.14.0.0</version>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/commons-io/commons-io -->
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-            <version>2.11.0</version>
-        </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
@@ -56,7 +53,13 @@
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
-            <version>4.12</version>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>5.11.0</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -66,7 +69,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
+                <version>${maven.compiler.version}</version>
                 <executions>
                     <execution>
                         <id>compile</id>
@@ -84,14 +87,13 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <release>${maven.compiler.release}</release>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>2.3</version>
+                <version>${maven-shade-plugin.version}</version>
                 <configuration>
                     <createDependencyReducedPom>true</createDependencyReducedPom>
                     <filters>

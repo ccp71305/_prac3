@@ -5,6 +5,7 @@ set -e; set -o pipefail
 echo ${ENV} ${JVM_Xmx}
 
 cd /app
+mkdir /app/ssr
 
 # delete config of other ENVs
 for f in *_${ENV}_conf; do mv $f ${f/_${ENV}_conf/}; done
