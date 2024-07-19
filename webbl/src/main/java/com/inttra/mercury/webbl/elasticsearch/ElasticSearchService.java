@@ -53,15 +53,19 @@ public class ElasticSearchService {
         if (!isValidReferenceForSearch(reference)) {
             throw new IllegalArgumentException("Reference is invalid " + reference);
         }
-        Search referenceSearch = buildSearch(reference, carrierId);
-        JestResult result = getElasticsearchResults(referenceSearch);
-        if (result != null) {
-            SearchResult searchResult = Json.fromJsonString(result.getJsonString(), SearchResult.class);
-            if (searchResult != null && searchResult.getHits() != null &&
-                    searchResult.getHits().getHits() != null && !searchResult.getHits().getHits().isEmpty()) {
-                List<Hit> hits = searchResult.getHits().getHits();
-                return hits.stream().map(Hit::getResult).max(Comparator.comparing(BLSearchResult::getLastModifiedDateUtc));
+        try {
+            Search referenceSearch = buildSearch(reference, carrierId);
+            JestResult result = getElasticsearchResults(referenceSearch);
+            if (result != null) {
+                SearchResult searchResult = Json.fromJsonString(result.getJsonString(), SearchResult.class);
+                if (searchResult != null && searchResult.getHits() != null &&
+                        searchResult.getHits().getHits() != null && !searchResult.getHits().getHits().isEmpty()) {
+                    List<Hit> hits = searchResult.getHits().getHits();
+                    return hits.stream().map(Hit::getResult).max(Comparator.comparing(BLSearchResult::getLastModifiedDateUtc));
+                }
             }
+        } catch (Throwable e) {
+            log.error("Elastic search look up failed with error :",e);
         }
         return Optional.empty();
     }
