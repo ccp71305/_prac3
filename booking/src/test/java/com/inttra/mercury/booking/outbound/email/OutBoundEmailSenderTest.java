@@ -51,14 +51,14 @@ import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.testng.Assert;
 
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.time.Clock;

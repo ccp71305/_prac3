@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.config;
 import lombok.Data;
 import org.hibernate.validator.constraints.NotEmpty;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 @Data
 public class AppianWayConfig {

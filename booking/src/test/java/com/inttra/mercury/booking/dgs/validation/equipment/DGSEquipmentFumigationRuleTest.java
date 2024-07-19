@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
 import org.junit.Ignore;
 import org.junit.Test;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.Collections;
 

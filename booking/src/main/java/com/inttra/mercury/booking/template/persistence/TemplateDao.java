@@ -11,7 +11,7 @@ import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKeyImpl;
 
 import java.util.Optional;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 public class TemplateDao extends DynamoDBCrudRepository<Template, DynamoHashAndSortKey<String, String>> {
 

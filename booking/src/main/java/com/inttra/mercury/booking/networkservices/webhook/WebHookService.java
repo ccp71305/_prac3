@@ -7,16 +7,16 @@ import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionParameter;
-import com.inttra.mercury.subscription.model.ActionParameterType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionParameter;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionParameterType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.client.Invocation;
-import javax.ws.rs.client.WebTarget;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.client.Invocation;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.Response;
 import java.util.List;
 
 @Slf4j

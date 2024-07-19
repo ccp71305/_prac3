@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Payload;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Payload;
 
 import com.inttra.mercury.booking.model.Contract;
 

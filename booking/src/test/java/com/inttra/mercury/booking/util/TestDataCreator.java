@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.DangerType;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 public class TestDataCreator {

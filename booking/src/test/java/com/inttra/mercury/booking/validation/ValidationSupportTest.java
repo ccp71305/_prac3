@@ -2,13 +2,13 @@ package com.inttra.mercury.booking.validation;
 
 import java.util.List;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Payload;
-import javax.validation.Valid;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Payload;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import org.mockito.Mockito;
 import org.testng.Assert;
@@ -41,7 +41,7 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getKey(), "javax.validation.constraints.NotNull");
+        Assert.assertEquals(errors.get(0).getKey(), "jakarta.validation.constraints.NotNull");
         Assert.assertTrue(errors.get(0).getMessage().contains("may not be null"));
     }
 
@@ -62,7 +62,7 @@ public class ValidationSupportTest {
         Assert.assertNotNull(errorsTooShort);
         Assert.assertEquals(errorsTooShort.size(), 1);
         Assert.assertEquals(
-            errorsTooShort.get(0).getKey(), "javax.validation.constraints.Size");
+            errorsTooShort.get(0).getKey(), "jakarta.validation.constraints.Size");
         Assert.assertEquals(errorsTooShort.get(0).getCode(), "999990");
         Assert.assertTrue(errorsTooShort.get(0).getMessage().contains("cannot exceed 10"));
 
@@ -74,7 +74,7 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsTooLong);
         Assert.assertEquals(errorsTooLong.size(), 1);
-        Assert.assertEquals(errorsTooLong.get(0).getKey(), "javax.validation.constraints.Size");
+        Assert.assertEquals(errorsTooLong.get(0).getKey(), "jakarta.validation.constraints.Size");
         Assert.assertEquals(errorsTooShort.get(0).getCode(), "999990");
         Assert.assertTrue(errorsTooLong.get(0).getMessage().contains("cannot exceed 10"));
     }
@@ -94,7 +94,7 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsTooSmall);
         Assert.assertEquals(errorsTooSmall.size(), 1);
-        Assert.assertEquals(errorsTooSmall.get(0).getKey(), "javax.validation.constraints.Min");
+        Assert.assertEquals(errorsTooSmall.get(0).getKey(), "jakarta.validation.constraints.Min");
         Assert.assertTrue(errorsTooSmall.get(0).getMessage().contains("must be at least 10"));
 
         TestMinMax contractTooLarge = new TestMinMax();
@@ -105,7 +105,7 @@ public class ValidationSupportTest {
 
         Assert.assertNotNull(errorsTooLarge);
         Assert.assertEquals(errorsTooLarge.size(), 1);
-        Assert.assertEquals(errorsTooLarge.get(0).getKey(), "javax.validation.constraints.Max");
+        Assert.assertEquals(errorsTooLarge.get(0).getKey(), "jakarta.validation.constraints.Max");
         Assert.assertTrue(errorsTooLarge.get(0).getMessage().contains("must be no more than 20"));
     }
     
@@ -132,12 +132,12 @@ public class ValidationSupportTest {
         // order of validation errors is not guaranteed
         for (int i = 0, len = errorsInvalid.size(); i < len; i++) {
         	if (errorsInvalid.get(i).getMessage().contains("country")) {
-                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
+                Assert.assertEquals(errorsInvalid.get(i).getKey(), "jakarta.validation.constraints.Size");
                 Assert.assertEquals(errorsInvalid.get(i).getCode(), "999990"); // country overrides default size code
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("Country Name cannot exceed 70"));
         	}
         	else if (errorsInvalid.get(i).getMessage().contains("city")) {
-                Assert.assertEquals(errorsInvalid.get(i).getKey(), "javax.validation.constraints.Size");
+                Assert.assertEquals(errorsInvalid.get(i).getKey(), "jakarta.validation.constraints.Size");
                 Assert.assertEquals(errorsInvalid.get(i).getCode(), "999990");
                 Assert.assertTrue(errorsInvalid.get(i).getMessage().contains("City cannot exceed 35"));
         	}

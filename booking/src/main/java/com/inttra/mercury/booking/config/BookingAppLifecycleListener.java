@@ -1,16 +1,18 @@
 package com.inttra.mercury.booking.config;
 
-import io.dropwizard.setup.Environment;
+
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.util.component.LifeCycle;
-import org.eclipse.jetty.util.component.LifeCycle.Listener;
+//import org.eclipse.jetty.util.component.LifeCycle;
+//import org.eclipse.jetty.util.component.LifeCycle.Listener;
 
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 
 @Slf4j
-public class BookingAppLifecycleListener implements Listener {
+public class BookingAppLifecycleListener implements LifeCycle.Listener {
 
     private Environment environment;
     private ExecutorService outboundExecutorService;

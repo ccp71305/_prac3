@@ -8,15 +8,14 @@ import com.inttra.mercury.booking.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.outbound.services.DummyOutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
+import io.dropwizard.core.setup.Environment;
+import io.dropwizard.util.Duration;
+import lombok.AllArgsConstructor;
 
 import java.util.Queue;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
-
-import io.dropwizard.setup.Environment;
-import io.dropwizard.util.Duration;
-import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 public class OutboundServiceModule extends AbstractModule {

@@ -17,7 +17,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;

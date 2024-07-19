@@ -14,7 +14,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.util.Optional;
 
 public class LocationEnrichment {

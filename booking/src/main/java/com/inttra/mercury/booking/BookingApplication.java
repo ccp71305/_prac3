@@ -40,15 +40,15 @@ import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.util.CollectionSupport;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.eclipse.jetty.http.HttpStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
@@ -210,7 +210,7 @@ public class BookingApplication {
 	}
 
 	private static void configureLifecycle(BookingConfig bookingConfig, Environment environment, Injector injector) {
-		environment.lifecycle().addLifeCycleListener(new BookingAppLifecycleListener(
+		environment.lifecycle().addEventListener(new BookingAppLifecycleListener(
 				environment,
 				injector.getInstance(Key.get(ExecutorService.class, Names.named(OutboundServiceModule.NAME))),
 				injector.getInstance(Key.get(Queue.class, Names.named(OutboundServiceModule.NAME))),

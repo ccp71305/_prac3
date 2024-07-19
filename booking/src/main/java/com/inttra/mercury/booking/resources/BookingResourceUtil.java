@@ -7,7 +7,7 @@ import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.service.BookingResult;
 
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 

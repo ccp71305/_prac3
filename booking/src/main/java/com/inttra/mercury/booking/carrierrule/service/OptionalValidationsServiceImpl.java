@@ -1,19 +1,15 @@
 package com.inttra.mercury.booking.carrierrule.service;
 
-import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
-import com.inttra.mercury.booking.validation.OptionalValidations;
-import com.inttra.mercury.booking.validation.ValidationRuleInfo;
 import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;

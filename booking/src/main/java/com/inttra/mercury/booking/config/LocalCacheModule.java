@@ -7,6 +7,7 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsServiceImpl;
 import com.inttra.mercury.booking.dgs.service.DGSServiceImpl;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
@@ -32,11 +33,10 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
 import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
-import com.inttra.mercury.subscription.model.Subscription;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
+import jakarta.inject.Named;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;

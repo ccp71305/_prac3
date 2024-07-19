@@ -21,7 +21,6 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.ContractEnum;
 import com.inttra.mercury.booking.model.SOBookingRequestContract;
 import com.inttra.mercury.booking.model.SOCancelContract;
 import com.inttra.mercury.util.CollectionSupport;

@@ -45,11 +45,11 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.filters.JerseyClientRequestLoggingFilter;
 import io.dropwizard.client.JerseyClientBuilder;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.glassfish.jersey.client.ClientProperties;
 
-import javax.inject.Named;
-import javax.ws.rs.client.Client;
+import jakarta.inject.Named;
+import jakarta.ws.rs.client.Client;
 
 public class BookingApplicationInjector extends AbstractModule {
 

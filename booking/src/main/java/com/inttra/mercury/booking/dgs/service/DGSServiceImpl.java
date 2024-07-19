@@ -5,11 +5,11 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.booking.model.DGSDetails;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;

@@ -8,9 +8,9 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.ValidationMessage;
 import lombok.Getter;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.util.stream.Collectors;
 
@@ -77,7 +77,7 @@ public class InternalException extends RuntimeException {
                     gen.writeEndObject();
                 } else {
                     gen.writeStringField("exception-message", value.getException().getMessage());
-                    gen.writeStringField("exception", ExceptionUtils.getFullStackTrace(value.getException()));
+                    gen.writeStringField("exception", ExceptionUtils.getStackTrace(value.getException()));
 
                 }
             }

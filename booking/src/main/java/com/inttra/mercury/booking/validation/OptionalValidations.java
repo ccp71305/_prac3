@@ -34,7 +34,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.util.CollectionSupport;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;

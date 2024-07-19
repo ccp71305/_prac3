@@ -10,7 +10,13 @@ public enum ValueType {
     CHANNEL("Channel name"),
     PARTY_ROLE("PartyRole"),
     BOOKING_STATE("Booking State"),
-    GLOBAL_PARENT_ID("Global Parent Id");
+    CONTEXT_CODE("Context Code"),
+    GLOBAL_PARENT_ID("Global Parent Id"),
+    IDP_PROVIDER("IDP_PROVIDER"),
+    EVENT_CODE("EVENT_CODE"),
+    BOOLEAN("BOOLEAN"),
+    BOOKING_SOURCE("BOOKING_SOURCE");
+
 
     @Getter
     private String description;

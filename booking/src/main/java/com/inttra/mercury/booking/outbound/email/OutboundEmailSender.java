@@ -30,7 +30,7 @@ import com.inttra.mercury.email.service.TemplateEmailSender;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;

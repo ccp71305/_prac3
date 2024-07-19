@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.service;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import com.inttra.mercury.booking.config.ElasticsearchConfig;
 import com.inttra.mercury.booking.elasticsearch.Indexer;

@@ -6,9 +6,9 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.util.Optional;
 
 public class UserServiceImpl implements UserService {

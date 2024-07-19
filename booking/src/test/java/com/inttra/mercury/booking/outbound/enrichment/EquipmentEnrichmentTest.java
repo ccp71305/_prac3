@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
@@ -8,10 +10,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.HaulageArrangementType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
-import com.inttra.mercury.subscription.SubscriptionPreferences;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

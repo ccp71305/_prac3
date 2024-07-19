@@ -1,15 +1,15 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import org.junit.Assert;
 import org.testng.annotations.Test;
 

@@ -70,6 +70,12 @@ import com.inttra.mercury.booking.networkservices.participant.NetworkParticipant
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.OutboundSupport;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
@@ -87,18 +93,14 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import com.inttra.mercury.condition.ConditionEvaluator;
+import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.condition.Operator;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.ActionType;
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Operator;
-import com.inttra.mercury.subscription.model.Subscription;
-import com.inttra.mercury.subscription.model.TargetType;
-import com.inttra.mercury.subscription.model.ValueType;
 import com.inttra.mercury.util.CollectionSupport;
-import org.apache.commons.lang.StringUtils;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.apache.commons.lang3.StringUtils;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
@@ -107,7 +109,6 @@ import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import javax.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -673,7 +674,8 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
+        conditionValueMap.put(conditionKey,"requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
@@ -730,7 +732,8 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_BOOKING_ORIGINATED_CHANNEL",Channel.EDI.name());
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.BOOKING_ORIGINATED_CHANNEL.name(), ValueType.CHANNEL.name());
+        conditionValueMap.put(conditionKey,Channel.EDI.name());
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
@@ -811,7 +814,8 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
+        conditionValueMap.put(conditionKey,"requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
@@ -1534,7 +1538,7 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        conditionValueMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name()),"requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
@@ -1656,7 +1660,8 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
+        conditionValueMap.put(conditionKey,"requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
@@ -1736,7 +1741,8 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","confirmBooking");
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
+        conditionValueMap.put(conditionKey,"confirmBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
@@ -1828,7 +1834,8 @@ public class OutboundServiceTest {
     
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
+        conditionValueMap.put(conditionKey,"requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
@@ -1881,12 +1888,12 @@ public class OutboundServiceTest {
     }
     
     private Condition getContextCondition(String contextCodeValue) {
-        return Condition.builder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
+        return Condition.bookingConditionBuilder().targetType(TargetType.CONTEXT_CODE).operator(Operator.EQ)
                 .valueType(ValueType.CONTEXT_CODE).values(Arrays.asList(contextCodeValue)).build();
     }
 
     private Condition getChannelCondition(String channelValue) {
-        return Condition.builder().targetType(TargetType.BOOKING_ORIGINATED_CHANNEL).operator(Operator.EQ)
+        return Condition.bookingConditionBuilder().targetType(TargetType.BOOKING_ORIGINATED_CHANNEL).operator(Operator.EQ)
                 .valueType(ValueType.CHANNEL).values(Arrays.asList(channelValue)).build();
     }
 
@@ -2397,7 +2404,8 @@ public class OutboundServiceTest {
 
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
-        conditionValueMap.put("CONDITION_CONTEXT_CODE","requestBooking");
+        String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
+        conditionValueMap.put(conditionKey,"requestBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();

@@ -3,10 +3,10 @@ package com.inttra.mercury.booking.util;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.internal.engine.constraintvalidation.ConstraintValidatorContextImpl;
 
-import javax.validation.Constraint;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
-import javax.validation.Payload;
+import jakarta.validation.Constraint;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.Payload;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -20,7 +20,7 @@ import java.util.List;
 @Documented
 public @interface StringListPattern {
     int max();
-    String message() default "{javax.validation.constraints.Size.message}";
+    String message() default "{jakarta.validation.constraints.Size.message}";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 

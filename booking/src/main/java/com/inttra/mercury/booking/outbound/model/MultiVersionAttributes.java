@@ -241,6 +241,7 @@ public class MultiVersionAttributes {
     }
     
     @DynamoDBIgnore
+    @JsonIgnore
     public Stream<String> getAllPartyCompanyIds() {
         List<String> allParties = partyMap.values()
             .stream()

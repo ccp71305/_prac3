@@ -23,7 +23,7 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 @Path("/admin/")
-public class SelfServiceEngineAdminResource {
+public class    SelfServiceEngineAdminResource {
 
     private ReportRequestService reportRequestService;
 

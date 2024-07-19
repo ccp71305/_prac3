@@ -14,7 +14,7 @@ import com.inttra.mercury.booking.template.persistence.TemplateSummaryDao;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 
 import org.apache.poi.ss.formula.functions.T;
 import org.mockito.ArgumentMatcher;

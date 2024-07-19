@@ -12,8 +12,8 @@ import com.inttra.mercury.booking.template.persistence.TemplateSummaryDao;
 import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 
-import javax.inject.Inject;
-import javax.ws.rs.NotFoundException;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
 import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.List;

@@ -7,9 +7,9 @@ import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.core.GenericType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;

@@ -8,7 +8,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 
 import java.util.Locale;
 import java.util.MissingResourceException;
-import javax.el.ELContext;
+import jakarta.el.ELContext;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 

@@ -10,16 +10,15 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.booking.networkservices.subscription.model.BookingSource;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.subscription.model.BookingSource;
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.Operator;
-import com.inttra.mercury.subscription.model.Subscription;
-import com.inttra.mercury.subscription.model.TargetType;
-import com.inttra.mercury.subscription.model.ValueType;
-import org.junit.Ignore;
+import com.inttra.mercury.condition.Operator;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
@@ -99,7 +98,7 @@ public class SubscriptionConditionEvaluatorTest {
     }
 
     private Condition getCondition(TargetType targetType, Operator operator, ValueType valueType, List<String> valueList) {
-        return Condition.builder().targetType(targetType).operator(operator)
+        return Condition.bookingConditionBuilder().targetType(targetType).operator(operator)
             .valueType(valueType).values(valueList).build();
     }
 

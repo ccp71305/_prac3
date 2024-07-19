@@ -1,6 +1,6 @@
 package com.inttra.mercury.booking.networkservices.subscription;
 
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 
 import java.util.List;
 

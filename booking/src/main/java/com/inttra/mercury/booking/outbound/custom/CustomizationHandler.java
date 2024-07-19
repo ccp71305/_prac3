@@ -18,7 +18,7 @@ import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.subscription.model.Customization;
+import com.inttra.mercury.booking.networkservices.subscription.model.Customization;
 import com.mysql.cj.util.StringUtils;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

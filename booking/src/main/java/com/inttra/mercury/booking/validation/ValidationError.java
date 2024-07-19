@@ -10,10 +10,10 @@ import lombok.*;
 import org.hibernate.validator.internal.engine.ConstraintViolationImpl;
 import org.hibernate.validator.internal.engine.path.PathImpl;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Payload;
-import javax.validation.metadata.ConstraintDescriptor;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Payload;
+import jakarta.validation.metadata.ConstraintDescriptor;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -189,12 +189,12 @@ public class ValidationError<T> implements CodedException {
 	private static String calcCodeForKey(String key) {
 		switch (key) {
 		// default keys for standard annotations
-		case "{javax.validation.constraints.Size.message}":
-		case "{javax.validation.constraints.Min.message}":
+		case "{jakarta.validation.constraints.Size.message}":
+		case "{jakarta.validation.constraints.Min.message}":
 		case "com.inttra.mercury.booking.util.StringListPattern":
 		case "com.inttra.mercury.booking.util.DoubleLengthValidator":
 			return "999990";
-		case "{javax.validation.constraints.Max.message}":
+		case "{jakarta.validation.constraints.Max.message}":
 			return "777770";
 		default:
 			return key;

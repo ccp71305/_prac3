@@ -1,23 +1,21 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Scanner;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.config.ElasticsearchConfig;
 import com.inttra.mercury.module.JestModule;
-
-import io.dropwizard.cli.ConfiguredCommand;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.cli.ConfiguredCommand;
+import io.dropwizard.core.setup.Bootstrap;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.indices.IndicesExists;
 import io.searchbox.indices.mapping.PutMapping;
 import net.sourceforge.argparse4j.inf.Namespace;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Scanner;
 
 public class CreateIndex extends ConfiguredCommand<BookingConfig> {
 	
@@ -29,7 +27,7 @@ public class CreateIndex extends ConfiguredCommand<BookingConfig> {
 	
     @Override
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
-                       BookingConfig bookingConfig) throws Exception {
+					   BookingConfig bookingConfig) throws Exception {
     	
     	ElasticsearchConfig elasticConfig = bookingConfig.getElasticsearchConfig();
     	

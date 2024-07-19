@@ -10,8 +10,8 @@ import com.inttra.mercury.booking.dao.BookingDetailDao;
 import com.inttra.mercury.booking.lambda.S3ArchiveHandler;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import io.dropwizard.cli.ConfiguredCommand;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.cli.ConfiguredCommand;
+import io.dropwizard.core.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 import net.sourceforge.argparse4j.inf.Subparser;
 import org.slf4j.Logger;
@@ -39,7 +39,7 @@ public class S3Archive extends ConfiguredCommand<BookingConfig> {
 
 	@Override
 	protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
-			BookingConfig bookingConfig) throws Exception {
+					   BookingConfig bookingConfig) throws Exception {
 
 		ClientConfiguration noRetriesConfig = new ClientConfiguration().withMaxErrorRetry(0);
 		AmazonS3 s3 = AmazonS3ClientBuilder.standard().withClientConfiguration(noRetriesConfig).build();

@@ -5,7 +5,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 
 import java.util.List;
 
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

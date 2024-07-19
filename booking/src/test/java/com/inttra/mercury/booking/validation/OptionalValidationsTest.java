@@ -49,7 +49,7 @@ import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.util.CollectionSupport;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -57,6 +57,7 @@ import org.testng.annotations.Test;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -1087,7 +1088,7 @@ public class OptionalValidationsTest {
 
 		TransactionParty carrier = TransactionParty.builder().partyRole(PartyRole.Carrier.toString()).partyName1("MSC").build();
 
-		OffsetDateTime now = OffsetDateTime.now();
+		OffsetDateTime now = OffsetDateTime.ofInstant(Clock.systemUTC().instant(), ZoneOffset.UTC.normalized());
 		
 		List<Leg> legs = CollectionSupport.list(
 				Leg.builder()

@@ -5,27 +5,23 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
-
-import java.io.File;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import io.dropwizard.core.server.DefaultServerFactory;
+import io.dropwizard.core.setup.Environment;
+import io.dropwizard.jetty.HttpConnectorFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.testng.SkipException;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
 
-import io.dropwizard.jetty.HttpConnectorFactory;
-import io.dropwizard.server.DefaultServerFactory;
-import io.dropwizard.setup.Environment;
+import java.io.File;
 
 /**
  * Base class for tests that initializes DynamoDB and Mercury clients via Guice and a Dropwizard
  * config file.
  */
-public class AbstractIntegrationTest {
 
-    private static final Logger logger = LoggerFactory.getLogger(AbstractIntegrationTest.class);
-    
+@Slf4j
+public class AbstractIntegrationTest {
     private static ServerSupport serverSupport;
     
     private static InttraServer<BookingConfig> bookingServer;
@@ -44,7 +40,7 @@ public class AbstractIntegrationTest {
     	String filename = System.getProperty("bookingConfig");
 
         if (filename == null || "".equals(filename) || !new File(filename).exists()) {
-            logger.info("Skipping integration tests");
+            log.info("Skipping integration tests");
             throw new SkipException("Skipping integration tests");
         }
         
@@ -79,8 +75,8 @@ public class AbstractIntegrationTest {
         File tmp = File.createTempFile("config", ".yaml");
         tmp.deleteOnExit();
         om.writeValue(tmp, serverConfig);
-        
-        logger.info(String.format("Reading properties from %s", tmp.getAbsoluteFile()));
+
+        log.info(String.format("Reading properties from %s", tmp.getAbsoluteFile()));
         
         return tmp;
 
@@ -103,7 +99,7 @@ public class AbstractIntegrationTest {
     		serverSupport.start();
     	}
     	else {
-    		logger.info("Not starting in-memory servers");
+            log.info("Not starting in-memory servers");
     	}
     	
     	File config = getBookingServerConfigFile(serverSupport);

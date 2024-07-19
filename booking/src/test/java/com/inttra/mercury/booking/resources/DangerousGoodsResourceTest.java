@@ -3,10 +3,11 @@ package com.inttra.mercury.booking.resources;
 import com.inttra.mercury.booking.dgs.resource.DangerousGoodsResource;
 import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.model.DGSDetails;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -43,19 +44,22 @@ public class DangerousGoodsResourceTest {
         try {
             resource.getDGSDetails("1120", "a");
         } catch (WebApplicationException e) {
-            assertThat(e).isNotNull().hasFieldOrPropertyWithValue("detailMessage", "HTTP 404 Not Found");
+            Assert.assertNotNull(e);
+            Assert.assertEquals("HTTP 404 Not Found", e.getMessage());
         }
 
         try {
             resource.getDGSDetails("0", "a");
         } catch (WebApplicationException e) {
-            assertThat(e).isNotNull().hasFieldOrPropertyWithValue("detailMessage", "HTTP 400 Bad Request");
+            Assert.assertNotNull(e);
+            Assert.assertEquals("HTTP 400 Bad Request", e.getMessage());
         }
 
         try {
             resource.getDGSDetails(null, null);
         } catch (WebApplicationException e) {
-            assertThat(e).isNotNull().hasFieldOrPropertyWithValue("detailMessage", "HTTP 400 Bad Request");
+            Assert.assertNotNull(e);
+            Assert.assertEquals("HTTP 400 Bad Request", e.getMessage());
         }
     }
 }

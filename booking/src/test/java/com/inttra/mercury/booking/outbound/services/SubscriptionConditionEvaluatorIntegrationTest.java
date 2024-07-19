@@ -15,16 +15,16 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.networkservices.userservice.UserServiceImpl;
 import com.inttra.mercury.booking.service.BookingDisposition;
 import com.inttra.mercury.booking.service.BookingResult;
 import com.inttra.mercury.booking.service.BookingService;
-import com.inttra.mercury.subscription.model.Condition;
-import com.inttra.mercury.subscription.model.Operator;
-import com.inttra.mercury.subscription.model.Subscription;
-import com.inttra.mercury.subscription.model.TargetType;
-import com.inttra.mercury.subscription.model.ValueType;
+import com.inttra.mercury.condition.Operator;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -336,8 +336,7 @@ public class SubscriptionConditionEvaluatorIntegrationTest extends AbstractInteg
 
 
     private Condition getCondition(TargetType targetType, Operator operator, ValueType valueType, List<String> valueList) {
-      return Condition.builder().targetType(targetType).operator(operator)
-          .valueType(valueType).values(valueList).build();
+      return Condition.bookingConditionBuilder().targetType(targetType).operator(operator).valueType(valueType).values(valueList).build();
     }
 
     private BookingService newBookingService() {

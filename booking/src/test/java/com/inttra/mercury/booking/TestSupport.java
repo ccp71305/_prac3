@@ -47,7 +47,7 @@ import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.core.SearchResult;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;

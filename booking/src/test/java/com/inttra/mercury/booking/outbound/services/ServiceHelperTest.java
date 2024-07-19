@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
@@ -8,8 +9,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.Json;
-import com.inttra.mercury.subscription.SubscriptionPreferences;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.Mockito;

@@ -3,9 +3,9 @@ package com.inttra.mercury.booking.networkservices.subscription;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
-import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 

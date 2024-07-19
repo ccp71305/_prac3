@@ -1,16 +1,14 @@
 package com.inttra.mercury.booking.elasticsearch;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.config.ElasticSearchServiceConfig;
 import com.inttra.mercury.module.JestModule;
-
-import io.dropwizard.cli.ConfiguredCommand;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.cli.ConfiguredCommand;
+import io.dropwizard.core.setup.Bootstrap;
 import io.searchbox.client.JestClient;
 import net.sourceforge.argparse4j.inf.Namespace;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class DeleteIndex extends ConfiguredCommand<BookingConfig> {
 
@@ -22,7 +20,7 @@ public class DeleteIndex extends ConfiguredCommand<BookingConfig> {
 	
     @Override
     protected void run(Bootstrap<BookingConfig> bootstrap, Namespace namespace,
-                       BookingConfig bookingConfig) throws Exception {
+					   BookingConfig bookingConfig) throws Exception {
     	
     	ElasticSearchServiceConfig elasticConfig = bookingConfig.getElasticsearchConfig();
 

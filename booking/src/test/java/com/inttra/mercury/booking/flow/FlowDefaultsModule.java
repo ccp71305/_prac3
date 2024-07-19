@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.flow;
 
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasServiceImp;
@@ -13,7 +14,6 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionServiceImpl;
-import com.inttra.mercury.subscription.model.Subscription;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.mockito.Mockito;
@@ -33,7 +33,7 @@ public class FlowDefaultsModule extends AbstractModule {
 	protected void configure() {
 
 		if (defaults != null) {
-			List<Subscription> subscriptions = defaults.getSubscriptions(); 
+			List<Subscription> subscriptions = defaults.getSubscriptions();
 			if (subscriptions != null) {
 				Map<Integer, List<Subscription>> byCompanyId = subscriptions
 						.stream()

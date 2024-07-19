@@ -6,13 +6,11 @@ import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
 import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.NetworkServicesException;
 import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Optional;
-
-import javax.ws.rs.core.MultivaluedHashMap;
-
-import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class IntegrationProfileFormatServiceImpl implements IntegrationProfileFormatService {

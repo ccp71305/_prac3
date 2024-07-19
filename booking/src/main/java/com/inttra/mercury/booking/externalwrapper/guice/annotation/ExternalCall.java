@@ -3,15 +3,15 @@ package com.inttra.mercury.booking.externalwrapper.guice.annotation;
 import com.inttra.mercury.booking.externalwrapper.ExternalCallWrapper;
 import com.inttra.mercury.booking.externalwrapper.guice.ExternalWrapperModule;
 
-import javax.ws.rs.InternalServerErrorException;
-import javax.ws.rs.NotAuthorizedException;
+import jakarta.ws.rs.InternalServerErrorException;
+import jakarta.ws.rs.NotAuthorizedException;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Inherited;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 
 /**
  * Executes method in the following sequence:

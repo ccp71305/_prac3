@@ -24,12 +24,14 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.BookingSource;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.networkservices.userservice.UserService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.Action;
-import com.inttra.mercury.subscription.model.BookingSource;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.condition.ConditionEvaluator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -85,7 +87,7 @@ public class SubscriptionConditionEvaluator {
 
     public boolean evaluateSubscriptionCondition(Subscription subscription , Map<String, Object> conditionValueMap, Function<List<Action>, Boolean> actionPredicate) {
         if (subscription != null && subscription.getActions() != null && actionPredicate.apply(subscription.getActions())) {
-            return ConditionEvaluator.evaluateConditions(subscription.getConditions(), subscription.getConditionOperator(), conditionValueMap);
+            return ConditionEvaluator.evaluateConditions(Collections.unmodifiableList(subscription.getConditions()), subscription.getConditionOperator(), conditionValueMap, false);
         }
 
         return false;
@@ -113,57 +115,63 @@ public class SubscriptionConditionEvaluator {
             }
         }
 
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, contextCode);
+        valuesMap.put(getConditionKey(TargetType.CONTEXT_CODE, ValueType.CONTEXT_CODE), contextCode);
         
         // PlaceOfReceipt UNLOC
-        valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_UNLOC, getUnlocCode(placeOfReceipt));
+        valuesMap.put(getConditionKey(TargetType.PLACE_OF_RECEIPT, ValueType.UNLOC), getUnlocCode(placeOfReceipt));
 
         // PlaceOfReceipt Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_PLACE_OF_RECEIPT_COUNTRY_CODE, getCountryCode(placeOfReceipt));
+        valuesMap.put(getConditionKey(TargetType.PLACE_OF_RECEIPT, ValueType.COUNTRY_CODE), getCountryCode(placeOfReceipt));
 
         // PortOfLoad UNLOC
-        valuesMap.put(ConditionEvaluator.CONDITION_PORT_OF_LOAD_UNLOC, getUnlocCode(portOfLoad));
+        valuesMap.put(getConditionKey(TargetType.PORT_OF_LOAD, ValueType.UNLOC), getUnlocCode(portOfLoad));
 
         // PortOfLoad Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_PORT_OF_LOAD_COUNTRY_CODE, getCountryCode(portOfLoad));
+        valuesMap.put(getConditionKey(TargetType.PORT_OF_LOAD, ValueType.COUNTRY_CODE), getCountryCode(portOfLoad));
 
         // BookingOffice UNLOC
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_OFFICE_UNLOC, getUnlocCode(bookingOffice));
+        valuesMap.put(getConditionKey(TargetType.BOOKING_OFFICE, ValueType.UNLOC), getUnlocCode(bookingOffice));
 
         // BookingOffice Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_OFFICE_COUNTRY_CODE, getCountryCode(bookingOffice));
+        valuesMap.put(getConditionKey(TargetType.BOOKING_OFFICE, ValueType.COUNTRY_CODE), getCountryCode(bookingOffice));
 
         // BookersLocation UNLOC
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_UNLOC, getUnlocCode(bookersLocation));
+        valuesMap.put(getConditionKey(TargetType.BOOKERS_LOCATION, ValueType.UNLOC), getUnlocCode(bookersLocation));
 
         // BookersLocation Country Code
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKERS_LOCATION_COUNTRY_CODE, (!Strings.isNullOrEmpty(getCountryCode(bookersLocation))) ? getCountryCode(bookersLocation) : (bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : ""));
+        valuesMap.put(getConditionKey(TargetType.BOOKERS_LOCATION, ValueType.COUNTRY_CODE), (!Strings.isNullOrEmpty(getCountryCode(bookersLocation))) ? getCountryCode(bookersLocation) : (bookersCountry != null ? getCountryCodeFromCountry(bookersCountry) : ""));
 
         // Booking State
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_STATE, bookingState != null ? bookingState.toString() : "");
+        valuesMap.put(getConditionKey(TargetType.BOOKING_STATE, ValueType.BOOKING_STATE), bookingState != null ? bookingState.toString() : "");
 
         // DGS Booking
-        valuesMap.put(ConditionEvaluator.CONDITION_IS_DGS_BOOKING, String.valueOf(booking.hasDangerousGoods()));
+        valuesMap.put(getConditionKey(TargetType.IS_DGS_BOOKING, ValueType.BOOLEAN), String.valueOf(booking.hasDangerousGoods()));
 
         // Booking Source.
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_SOURCE, booking.isNonInttraBooking() ? BookingSource.NON_INTTRA.toString() : BookingSource.INTTRA.toString());
+        valuesMap.put(getConditionKey(TargetType.BOOKING_SOURCE, ValueType.BOOKING_SOURCE), booking.isNonInttraBooking() ? BookingSource.NON_INTTRA.toString() : BookingSource.INTTRA.toString());
 
         //BookerId
-        valuesMap.put(ConditionEvaluator.CONDITION_BOOKER_INTTRACOMPANYID, booking.getBookerId());
+        valuesMap.put(getConditionKey(TargetType.BOOKER, ValueType.INTTRA_COMPANY_ID), booking.getBookerId());
 
         // TransactionParty
-        valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, getAllTransactionPartyId(booking));
+        valuesMap.put(getConditionKey(TargetType.TRANSACTION_PARTY, ValueType.INTTRA_COMPANY_ID), getAllTransactionPartyId(booking));
 
         // Booking Channel - only applicable for Inttra bookings, valid channel values and context code being present
         if (!booking.isNonInttraBooking() &&
                 isBookingChannelConditionApplicable(booking) &&
                 bookingState != null && BookingProcessorTask.CPD.equalsIgnoreCase(bookingState.getContextCode())) {
-            valuesMap.put(ConditionEvaluator.CONDITION_BOOKING_ORIGINATED_CHANNEL, getBookingChannel(booking));
+            valuesMap.put(getConditionKey(TargetType.BOOKING_ORIGINATED_CHANNEL, ValueType.CHANNEL), getBookingChannel(booking));
         }
 
         //idp Provider of booker
-        valuesMap.put(ConditionEvaluator.CONDITION_CUSTOMER_IDPPROVIDER, getIdpProvider(booking));
+        valuesMap.put(getConditionKey(TargetType.IDP_PROVIDER, ValueType.IDP_PROVIDER), getIdpProvider(booking));
         return valuesMap;
+    }
+
+    private String getConditionKey(TargetType targetType, ValueType valueType) {
+        Objects.requireNonNull(targetType);
+        Objects.requireNonNull(valueType);
+        return String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, targetType.name(), valueType.name());
     }
 
     private List<String> getAllTransactionPartyId(Booking booking) {

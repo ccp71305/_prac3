@@ -6,7 +6,7 @@ import com.inttra.mercury.booking.inbound.confirmation.types.SplitReason;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 @Data

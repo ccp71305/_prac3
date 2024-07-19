@@ -8,16 +8,18 @@ import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.networkservices.auth.Token;
 import com.inttra.mercury.booking.util.Json;
+import io.dropwizard.core.server.DefaultServerFactory;
 import io.dropwizard.jetty.HttpConnectorFactory;
-import io.dropwizard.server.DefaultServerFactory;
-import java.io.File;
-import java.util.Date;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.SkipException;
 import org.testng.annotations.AfterGroups;
 import org.testng.annotations.BeforeGroups;
+
+import java.io.File;
+import java.util.Date;
+import java.util.UUID;
+
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;

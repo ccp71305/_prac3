@@ -4,7 +4,7 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import lombok.Data;
 
-import javax.ws.rs.NotFoundException;
+import jakarta.ws.rs.NotFoundException;
 
 @Data
 public class BookingNotFoundException extends NotFoundException implements CodedException {

@@ -16,18 +16,22 @@ import com.inttra.mercury.transformer.task.TransformationParamsProvider;
 import com.inttra.mercury.transformer.task.TransformerErrorHandler;
 import com.inttra.mercury.transformer.task.TransformerTask;
 import com.inttra.mercury.transformer.transformer.TransformationProcessor;
-import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
-import java.time.Clock;
+import com.inttra.mercury.transformer.transformer.TransformerPreprocessor;
 import org.joda.time.DateTime;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
+import java.time.Clock;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 public class TransformerTest {
@@ -52,6 +56,8 @@ public class TransformerTest {
 
     private TransformerTask transformerTask;
 
+    private TransformerPreprocessor transformerPreprocessor;
+
     @BeforeMethod
     public void testMap() {
 
@@ -71,11 +77,12 @@ public class TransformerTest {
         contextConfig.setErrorQueue(ERROR_QUEUE);
 
         transformationProcessor = new TransformationProcessor(null);
+        transformerPreprocessor = mock(TransformerPreprocessor.class);
 
         given(configurationMock.getComponentName()).willReturn(COMPONENT_NAME);
         transformerTask = new TransformerTask(transformationProcessor, workspaceServiceMock,
             configurationMock, sqsClientMock, eventLoggerMock, transformerErrorHandlerMock,
-            paramsResolver, structuralValidationFAProcessor, randomGeneratorMock, Clock.systemUTC());
+            paramsResolver, structuralValidationFAProcessor, randomGeneratorMock, Clock.systemUTC(), transformerPreprocessor);
     }
 
     @Test(enabled=false)

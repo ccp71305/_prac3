@@ -19,7 +19,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.time.Clock;
 import java.util.List;
 import java.util.Set;
@@ -76,7 +76,7 @@ public class ValidationPlanFactoryTest {
         Assert.assertNotNull(errors);
         Assert.assertTrue(errors.size() > 0);
         Assert.assertEquals(errors.get(0).getMessage(), "The value of fail may not be null. Details: fail");
-        Assert.assertEquals(errors.get(0).getKey(), "javax.validation.constraints.NotNull");
+        Assert.assertEquals(errors.get(0).getKey(), "jakarta.validation.constraints.NotNull");
     }
 
     @Data

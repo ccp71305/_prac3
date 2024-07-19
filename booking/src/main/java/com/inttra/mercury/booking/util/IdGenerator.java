@@ -2,8 +2,8 @@ package com.inttra.mercury.booking.util;
 
 import com.inttra.mercury.booking.config.BookingConfig;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;

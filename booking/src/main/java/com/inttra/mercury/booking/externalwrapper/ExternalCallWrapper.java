@@ -15,7 +15,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.GenericType;
 import lombok.extern.slf4j.Slf4j;
 import org.aopalliance.intercept.MethodInvocation;
 import static com.inttra.mercury.booking.externalwrapper.Throwables.unwrap;
