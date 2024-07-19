@@ -6,7 +6,7 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.webbl.externalwrapper.exception.RecoverableException;
 import com.inttra.mercury.webbl.networkservices.NetworkServicesException;
 import lombok.extern.slf4j.Slf4j;
@@ -18,10 +18,10 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Singleton
 public class CacheSubscriptionService {
-    private static final int CACHE_EXPIRY_IN_MINUTES = 60;
-    private static final int CACHE_MAX_SIZE = 1000;
     public static final String INTTRA_COMPANY_ID = "INTTRACompanyId";
     public static final String FTP = "FTP";
+    private static final int CACHE_EXPIRY_IN_MINUTES = 60;
+    private static final int CACHE_MAX_SIZE = 1000;
     private final LoadingCache<SubscriptionCacheKey, List<Subscription>> subscriptionCache;
 
     @Inject
@@ -29,16 +29,16 @@ public class CacheSubscriptionService {
         this.subscriptionCache = CacheBuilder.newBuilder()
                 .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
                 .maximumSize(CACHE_MAX_SIZE).build(new CacheLoader<SubscriptionCacheKey, List<Subscription>>() {
-            public List<Subscription> load(SubscriptionCacheKey cacheKey) {
-                if (INTTRA_COMPANY_ID.equals(cacheKey.getType())) {
-                return subscriptionService.getSubscriptionList(cacheKey.getValue());
-                } else if (FTP.equals(cacheKey.getType())){
-                    return subscriptionService.getFTPIdSubscriptions(cacheKey.getValue());
-                } else {
-                    return subscriptionService.getSubscriptionList(cacheKey.getValue());
-                }
-            }
-        });
+                    public List<Subscription> load(SubscriptionCacheKey cacheKey) {
+                        if (INTTRA_COMPANY_ID.equals(cacheKey.getType())) {
+                            return subscriptionService.getSubscriptionList(cacheKey.getValue());
+                        } else if (FTP.equals(cacheKey.getType())) {
+                            return subscriptionService.getFTPIdSubscriptions(cacheKey.getValue());
+                        } else {
+                            return subscriptionService.getSubscriptionList(cacheKey.getValue());
+                        }
+                    }
+                });
     }
 
     public List<Subscription> getSubscriptions(String companyId) {

@@ -12,13 +12,13 @@ public enum DateFormat {
     YYMMDDHHMM(DateTimeFormatter.ofPattern("uuMMddHHmm"), (formatter, dateValue) -> LocalDateTime.parse(dateValue, formatter), true),
     CCYYMMDD(DateTimeFormatter.ofPattern("uuuuMMdd"), (formatter, dateValue) -> LocalDate.parse(dateValue, formatter).atTime(0, 0), false);
 
-    private DateTimeFormatter formatter;
+    private final DateTimeFormatter formatter;
 
-    private BiFunction<DateTimeFormatter, String, LocalDateTime> parser;
+    private final BiFunction<DateTimeFormatter, String, LocalDateTime> parser;
 
-    private boolean hasTimeComponent;
+    private final boolean hasTimeComponent;
 
-    private DateFormat(DateTimeFormatter formatter, BiFunction<DateTimeFormatter, String, LocalDateTime> parser, boolean hasTimeComponent) {
+    DateFormat(DateTimeFormatter formatter, BiFunction<DateTimeFormatter, String, LocalDateTime> parser, boolean hasTimeComponent) {
         this.formatter = formatter;
         this.parser = parser;
         this.hasTimeComponent = hasTimeComponent;

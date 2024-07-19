@@ -9,10 +9,10 @@ public enum MoveType {
     DoorToDoor(4, "Door To Door");
 
     @Getter
-    private String description;
+    private final String description;
 
     @Getter
-    private int id;
+    private final int id;
 
     MoveType(int id, String description) {
         this.id = id;

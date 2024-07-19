@@ -13,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class Hit {
-      List<Hit> hits;
-      @JsonProperty("_source")
-      BLSearchResult result;
+    List<Hit> hits;
+    @JsonProperty("_source")
+    BLSearchResult result;
 }

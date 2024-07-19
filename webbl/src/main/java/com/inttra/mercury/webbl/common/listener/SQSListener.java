@@ -24,7 +24,6 @@ public class SQSListener implements Listener {
     private final String queueUrl;
     private final int maxNumberOfMessages;
     private volatile boolean interrupted = false;
-    private boolean processed = false;
 
     /**
      * Constructs an SQS Listener

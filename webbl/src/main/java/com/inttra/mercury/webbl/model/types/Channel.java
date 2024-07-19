@@ -9,7 +9,7 @@ public enum Channel {
     DESKTOP("Desktop");
 
     @Getter
-    private String description;
+    private final String description;
 
     Channel(String description) {
         this.description = description;

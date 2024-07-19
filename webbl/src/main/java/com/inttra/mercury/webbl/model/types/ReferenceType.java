@@ -23,10 +23,10 @@ public enum ReferenceType {
     INTTRASINumber(19, "INTTRA SI Number");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     ReferenceType(int id, String description) {
         this.id = id;

@@ -7,7 +7,7 @@ public enum EquipmentSupplierType {
     CarrierSupplied("Carrier Supplied");
 
     @Getter
-    private String description;
+    private final String description;
 
     EquipmentSupplierType(String description) {
         this.description = description;

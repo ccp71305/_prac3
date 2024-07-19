@@ -7,10 +7,10 @@ public enum ServiceType {
     FCLLCL(2, "FCL/LCL");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     ServiceType(int id, String description) {
         this.id = id;

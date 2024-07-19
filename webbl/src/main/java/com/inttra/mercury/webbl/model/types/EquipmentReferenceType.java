@@ -9,7 +9,7 @@ public enum EquipmentReferenceType {
     OrderNumber(4);
 
     @Getter
-    private int id;
+    private final int id;
 
     EquipmentReferenceType(int id) {
         this.id = id;

@@ -11,9 +11,9 @@ public enum SealIssuerType {
     Unknown(6, "Unknown");
 
     @Getter
-    private int id;
+    private final int id;
     @Getter
-    private String description;
+    private final String description;
 
     SealIssuerType(int id, String description) {
         this.id = id;

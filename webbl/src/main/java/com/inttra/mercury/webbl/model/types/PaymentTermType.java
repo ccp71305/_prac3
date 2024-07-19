@@ -9,10 +9,10 @@ public enum PaymentTermType {
     ThirdPartyToPay(4, "Third Party to Pay");
 
     @Getter
-    private String description;
+    private final String description;
 
     @Getter
-    private int id;
+    private final int id;
 
     PaymentTermType(int id, String description) {
         this.id = id;

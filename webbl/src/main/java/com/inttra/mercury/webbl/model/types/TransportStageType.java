@@ -8,7 +8,7 @@ public enum TransportStageType {
     OnCarriage(4);
 
     @Getter
-    private int id;
+    private final int id;
 
     TransportStageType(int id) {
         this.id = id;

@@ -12,10 +12,10 @@ public enum TransportModeType {
     Rail_RoadTransport(7, "Rail/Road");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     TransportModeType(int id, String description) {
         this.description = description;

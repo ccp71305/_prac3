@@ -2,8 +2,8 @@ package com.inttra.mercury.webbl.exceptions;
 
 public interface CodedException {
 
-    public String getCode();
+    String getCode();
 
-    public String getMessage();
+    String getMessage();
 
 }

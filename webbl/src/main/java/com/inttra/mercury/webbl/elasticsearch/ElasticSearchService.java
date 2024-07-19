@@ -33,27 +33,31 @@ import java.util.stream.Collectors;
 @Singleton
 public class ElasticSearchService {
 
-    private final JestClient jestClient;
-
     public static final String SCROLL_TIMEOUT = "1m";
     public static final Map<String, BillOfLadingIndexAttributes> indexAttributesMap = Map.of(ElasticsearchTypeName.bl.name(), BillOfLadingIndexAttributes.getBillOfLadingAttributes());
-    protected static final Set<String> allSourceFields = indexAttributesMap.values().stream().flatMap(attributes -> attributes.getAttributeNames().stream()).collect(Collectors.toSet());
     public static final int RESULT_SIZE = 10000;
+    protected static final Set<String> allSourceFields = indexAttributesMap.values().stream().flatMap(attributes -> attributes.getAttributeNames().stream()).collect(Collectors.toSet());
+    private final JestClient jestClient;
 
     @Inject
     public ElasticSearchService(JestClient jestClient) {
         this.jestClient = jestClient;
     }
 
+    private static boolean isValidReferenceForSearch(Reference reference) {
+        return reference != null && Arrays.asList(ReferenceType.BillOfLadingNumber, ReferenceType.BookingNumber).contains(reference.getReferenceType())
+                && StringUtils.isNotBlank(reference.getReferenceValue());
+    }
+
     public Optional<BLSearchResult> findBillOfLadingIdByReference(Reference reference, Integer carrierId) {
         if (!isValidReferenceForSearch(reference)) {
-            throw new IllegalArgumentException("Reference is invalid "+reference);
+            throw new IllegalArgumentException("Reference is invalid " + reference);
         }
         Search referenceSearch = buildSearch(reference, carrierId);
         JestResult result = getElasticsearchResults(referenceSearch);
         if (result != null) {
-            SearchResult  searchResult = Json.fromJsonString(result.getJsonString(), SearchResult.class);
-            if( searchResult != null && searchResult.getHits() != null &&
+            SearchResult searchResult = Json.fromJsonString(result.getJsonString(), SearchResult.class);
+            if (searchResult != null && searchResult.getHits() != null &&
                     searchResult.getHits().getHits() != null && !searchResult.getHits().getHits().isEmpty()) {
                 List<Hit> hits = searchResult.getHits().getHits();
                 return hits.stream().map(Hit::getResult).max(Comparator.comparing(BLSearchResult::getLastModifiedDateUtc));
@@ -70,7 +74,7 @@ public class ElasticSearchService {
                 log.debug("Response code = {}, error message = {}, json result = {}", result.getResponseCode(), result.getErrorMessage(), result.getJsonString());
                 if (result.getResponseCode() != 200) {
                     if (result.getResponseCode() == 429) {
-                         throw new RecoverableException("Elastic search failed due to too many requests",null);
+                        throw new RecoverableException("Elastic search failed due to too many requests", null);
                     } else {
                         throw new Exception(String.format("Elasticsearch request failed with response code %s, %s", result.getResponseCode(), result.getErrorMessage()));
                     }
@@ -81,8 +85,7 @@ public class ElasticSearchService {
         } catch (RecoverableException e) {
             log.error("Failed to execute search", e);
             throw e;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             log.error("Failed to execute search", e);
             result = null;
         }
@@ -98,7 +101,7 @@ public class ElasticSearchService {
 
         // Date Range
         indexQuery.must(QueryBuilders.rangeQuery(indexAttributes.getAttributeName(BillOfLadingIndexAttributes.LAST_MODIFIED_ATTRIBUTE_KEY)).gte("now-365d/d").to("now/d"));
-        indexQuery.must(QueryBuilders.termQuery(BillOfLadingIndexAttributes.CARRIER_ID_ATTRIBUTE_KEY,carrierId));
+        indexQuery.must(QueryBuilders.termQuery(BillOfLadingIndexAttributes.CARRIER_ID_ATTRIBUTE_KEY, carrierId));
         String attributeName = indexAttributes.getAttributeName(reference.getReferenceType().name());
         if (attributeName != null) {
             indexQuery.should(QueryBuilders.matchPhraseQuery(attributeName, reference.getReferenceValue()));
@@ -109,8 +112,7 @@ public class ElasticSearchService {
     }
 
     public Search buildSearch(Reference reference, Integer carrierId) {
-        if (isValidReferenceForSearch(reference))
-        {
+        if (isValidReferenceForSearch(reference)) {
             Search.Builder searchBuilder = buildSearchCriteria(reference, carrierId);
             searchBuilder.setParameter(Parameters.SCROLL, SCROLL_TIMEOUT);
             return searchBuilder.build();
@@ -137,11 +139,6 @@ public class ElasticSearchService {
         allSourceFields.forEach(searchBuilder::addSourceIncludePattern);
 
         return searchBuilder;
-    }
-
-    private static boolean isValidReferenceForSearch(Reference reference) {
-        return reference != null && Arrays.asList(ReferenceType.BillOfLadingNumber, ReferenceType.BookingNumber).contains(reference.getReferenceType())
-                && StringUtils.isNotBlank(reference.getReferenceValue());
     }
 
 }

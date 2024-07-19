@@ -39,7 +39,7 @@ public class WebBLPDFInboundProcessorTaskTest {
 
     BLDao dao;
     ArgumentCaptor<Boolean> booleanCaptor;
-    ArgumentCaptor<Map<String,String>> tokensCaptor;
+    ArgumentCaptor<Map<String, String>> tokensCaptor;
 
     @BeforeClass
     public void setUp() {
@@ -50,7 +50,7 @@ public class WebBLPDFInboundProcessorTaskTest {
         networkParticipantService = mock(CacheNetworkParticipantService.class);
         dao = mock(BLDao.class);
         outboundService = mock(OutboundService.class);
-        task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService, networkParticipantService);
+        task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService, networkParticipantService, null, null, null);
     }
 
     @Test
@@ -59,13 +59,13 @@ public class WebBLPDFInboundProcessorTaskTest {
         Message message = Mockito.mock(Message.class);
         when(message.getBody()).thenReturn(TestUtil.loadResource("meta_data.json"));
         MetaData metaData = Json.fromJsonString(TestUtil.loadResource("meta_data.json"), MetaData.class);
-        Future<?> f =  task.process(List.of(message), successCallback);
+        Future<?> f = task.process(List.of(message), successCallback);
 
         try {
             f.get();
-            verify(eventLogger).logCloseRunEvent(any(), any(), any(), any(), any(), any(),booleanCaptor.capture(),tokensCaptor.capture());
+            verify(eventLogger).logCloseRunEvent(any(), any(), any(), any(), any(), any(), booleanCaptor.capture(), tokensCaptor.capture());
             assertThat(booleanCaptor.getValue()).isFalse();
-            assertThat(tokensCaptor.getValue()).isNotNull().contains(entry("blNumber","blNum123"));
+            assertThat(tokensCaptor.getValue()).isNotNull().contains(entry("blNumber", "blNum123"));
         } catch (Exception e) {
             e.printStackTrace();
             fail();

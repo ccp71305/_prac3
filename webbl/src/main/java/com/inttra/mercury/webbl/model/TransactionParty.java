@@ -51,9 +51,7 @@ public class TransactionParty {
         protected String partyName;
         protected String address;
         protected List<Contact> contacts = new ArrayList<>();
-        ;
         protected List<Charge> charges = new ArrayList<>();
-        ;
         protected String partyResolvedAlias;
         protected String partyScac;
 

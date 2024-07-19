@@ -31,10 +31,10 @@ public class ValidationContext {
     private WebBL webBL;
 
     @Getter
-    private List<ValidationRule> validationRules = new ArrayList<>();
+    private final List<ValidationRule> validationRules = new ArrayList<>();
 
     @Getter
-    private List<ValidationError> validationErrors = new ArrayList<>();
+    private final List<ValidationError> validationErrors = new ArrayList<>();
 
     @Getter
     private Channel channel;
@@ -57,8 +57,7 @@ public class ValidationContext {
     }
 
     public Locale getLocale() {
-        if (actor instanceof User) {
-            User user = (User) actor;
+        if (actor instanceof User user) {
             String preferredLanguage = user.getPreferredLanguage();
             if (StringUtils.isNotBlank(preferredLanguage)) {
                 // auth represents this as lang_country formatted string, e.g. fr_FR

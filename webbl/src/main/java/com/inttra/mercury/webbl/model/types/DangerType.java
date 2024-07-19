@@ -8,10 +8,10 @@ public enum DangerType {
     MinorDanger(3, "Minor Danger");
 
     @Getter
-    private String description;
+    private final String description;
 
     @Getter
-    private int id;
+    private final int id;
 
     DangerType(int id, String description) {
         this.id = id;

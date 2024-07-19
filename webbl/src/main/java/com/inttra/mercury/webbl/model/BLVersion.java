@@ -32,6 +32,23 @@ import java.util.Date;
 public class BLVersion implements Expires, DynamoHashAndSortKey<String, String> {
 
     public static final String INTTRA_REFERENCE_NUMBER_INDEX = "INTTRA_REFERENCE_NUMBER_INDEX";
+    @DynamoDBIgnore
+    private String id;
+    @DynamoDBIgnore
+    private String sequenceNumber;
+    @DynamoDBAttribute
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_INDEX)
+    private String blInttraReferenceNumber;
+    private String carrierId;
+    private String requestorId;
+    private String shipperId;
+    private String bookingNumber;
+    private String blNumber;
+    @DynamoDBAttribute
+    private String message;
+    @DynamoDBAttribute
+    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    private Date expiresOn;
 
     public BLVersion(String id, String state, Date expiresOn, String inttraReferenceNumber) {
         this.id = id;
@@ -39,13 +56,6 @@ public class BLVersion implements Expires, DynamoHashAndSortKey<String, String> 
                 Strings.nullToEmpty(inttraReferenceNumber));
         setExpiresOn(expiresOn);
     }
-
-
-    @DynamoDBIgnore
-    private String id;
-
-    @DynamoDBIgnore
-    private String sequenceNumber;
 
     @Override
     @JsonIgnore
@@ -60,27 +70,6 @@ public class BLVersion implements Expires, DynamoHashAndSortKey<String, String> 
     public void setSortKey(String sortKey) {
         this.sequenceNumber = sortKey;
     }
-
-    @DynamoDBAttribute
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = INTTRA_REFERENCE_NUMBER_INDEX)
-    private String blInttraReferenceNumber;
-
-    private String carrierId;
-
-    private String requestorId;
-
-    private String shipperId;
-
-    private String bookingNumber;
-
-    private String blNumber;
-
-    @DynamoDBAttribute
-    private String message;
-
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
-    private Date expiresOn;
 
     @Override
     @JsonIgnore

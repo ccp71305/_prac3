@@ -7,7 +7,7 @@ public enum GoodsClassificationType {
     WCO(2);
 
     @Getter
-    private int id;
+    private final int id;
 
     GoodsClassificationType(int id) {
         this.id = id;

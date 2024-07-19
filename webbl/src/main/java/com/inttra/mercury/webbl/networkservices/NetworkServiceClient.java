@@ -91,13 +91,13 @@ public class NetworkServiceClient {
 
 
         //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect / retrieve " + url  + " from network after 3 retries.");
+        throw new RuntimeException("Could not connect / retrieve " + url + " from network after 3 retries.");
     }
 
     @Timed
     private <T, P> Optional<T> getInternal(final String path,
-                                 final MultivaluedMap<String, P> params,
-                                 final Function<Invocation.Builder, T> function) {
+                                           final MultivaluedMap<String, P> params,
+                                           final Function<Invocation.Builder, T> function) {
         final WebTarget webTarget = prepareWebTarget(path, params);
         Exception lastException = null;
         //college retry
@@ -133,7 +133,7 @@ public class NetworkServiceClient {
         }
 
         //exhausted retries throw InternalServer Exception.
-        throw new RuntimeException("Could not connect / retrieve " + path  + " from network after 3 retries.");
+        throw new RuntimeException("Could not connect / retrieve " + path + " from network after 3 retries.");
     }
 
     private Invocation.Builder prepareAuthenticatedRequest(final WebTarget webTarget) {
@@ -152,7 +152,7 @@ public class NetworkServiceClient {
     private <P> WebTarget prepareWebTarget(final String url,
                                            final MultivaluedMap<String, P> params) {
         WebTarget target = client.target(url);
-        
+
         if (params != null) {
             for (Map.Entry<String, List<P>> entry : params.entrySet()) {
                 if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {

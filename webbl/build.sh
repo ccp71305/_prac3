@@ -8,7 +8,7 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P jdk11-ext-commons,sonar -Dsonar.projectName=Ocean-Logistics-WebBL -Dsonar.projectKey=mercury-services.webbl -Dsonar.dependencyCheck.htmlReportPath=webbl/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} -am
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-WebBL -Dsonar.projectKey=mercury-services.webbl -Dsonar.dependencyCheck.htmlReportPath=webbl/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} -am
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}
 
@@ -32,10 +32,6 @@ if [ -z $DEPLOY_USER ]; then
   DEPLOY_USER=eoadmin
 fi
 mv * $docker_build/app/
-
-if [ -z $DEPLOY_IMG ]; then
-  DEPLOY_IMG=e2openjre11
-fi
 
 echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
 ADD --chown=$DEPLOY_USER:$DEPLOY_USER app /app/\n" > $docker_build/Dockerfile

@@ -29,7 +29,7 @@ public class BillOfLadingIndexAttributes {
         this.attributeMap.put(CARRIER_ID_ATTRIBUTE_KEY, carrierIdAttributeName);
         this.attributeMap.put(COMPANY_ID_LIST_ATTRIBUTE_KEY, companyIdListAttributeName);
         this.attributeMap.put(BL_ID_ATTRIBUTE_KEY, blId);
-        referenceTypeToAttributeName.forEach((key,value) -> this.attributeMap.put(key.name(), value));
+        referenceTypeToAttributeName.forEach((key, value) -> this.attributeMap.put(key.name(), value));
     }
 
     public static BillOfLadingIndexAttributes getBillOfLadingAttributes() {
@@ -50,6 +50,7 @@ public class BillOfLadingIndexAttributes {
      * The Bill of Lading Reference context has a key of "BillOfLadingNumber"
      * The mapping for the Booking type is "BillOfLadingNumber" -> "billOfLadingNumbers"
      * The mapping for the si type is "BillOfLadingNumber" -> "blReferenceNumbers"
+     *
      * @param attributeKey - Key representing business context of attribute
      * @return String
      */
@@ -59,6 +60,7 @@ public class BillOfLadingIndexAttributes {
 
     /**
      * Get name of type
+     *
      * @return String
      */
     public String getType() {
@@ -67,6 +69,7 @@ public class BillOfLadingIndexAttributes {
 
     /**
      * Get collection of type specific attribute names
+     *
      * @return Collection<String>
      */
     public Collection<String> getAttributeNames() {

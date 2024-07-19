@@ -6,7 +6,7 @@ public enum ContactType {
     NotificationContact(3),
     EmergencyDangerousGoodsContact(9999);
 
-    private int id;
+    private final int id;
 
     ContactType(int id) {
         this.id = id;

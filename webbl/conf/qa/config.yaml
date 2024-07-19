@@ -70,6 +70,26 @@ appianWayConfig:
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
   parallelism: 3
+  database:
+    # the name of the JDBC driver, mysql in our case
+    driverClass: software.aws.rds.jdbc.mysql.Driver
+    # the username
+    user: ${awsps:/inttra2/qa/mercuryservices/billoflading/db/user}
+    # the password
+    password: ${awsps:/inttra2/qa/mercuryservices/billoflading/db/password}
+    # the JDBC URL; the database is called Network
+    url: jdbc:mysql:aws://qa-network-db-cluster.cluster-cnxcksehojac.us-east-1.rds.amazonaws.com:3306/BillOfLading
+    properties:
+      trustServerCertificate: true
+      useSSL: true
+      requireSSL: true
+      autoReconnect: true
+      charSet: UTF-8
+      characterEncoding: UTF-8
+    # Connection pool Settings
+    initialSize: 5
+    minSize: 5
+    maxSize: 35
 
 blElasticSearchConfig:
   endpointUrl: https://search-inttra2-qa-es-bk-search-pp2qouzowny5ofoszywwqmmkkm.us-east-1.es.amazonaws.com/
@@ -83,4 +103,12 @@ emailSenderConfig:
   internalEmails:
     - appianway@inttra.com
 
-snsEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
+snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
+
+retryConfig:
+  retryIntervalInMinutes: 10
+  firstRetryGapInMinutes: 20
+  secondRetryGapInMinutes: 30
+  thirdRetryGapInMinutes: 60
+  fourthRetryGapInMinutes: 120
+  lastRetryGapInDays: 1

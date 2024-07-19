@@ -85,7 +85,7 @@ public class NetworkParticipant {
 
     @JsonIgnore
     public String getCustomerPrimaryCountry() {
-        if(this.address != null && !this.address.isEmpty()) {
+        if (this.address != null && !this.address.isEmpty()) {
             return this.address.get(0).getCountry();
         }
         return null;
@@ -93,7 +93,7 @@ public class NetworkParticipant {
 
     @JsonIgnore
     public Address getPrimaryAddress() {
-        if(this.address != null && !this.address.isEmpty()) {
+        if (this.address != null && !this.address.isEmpty()) {
             return this.address.get(0);
         }
         return null;

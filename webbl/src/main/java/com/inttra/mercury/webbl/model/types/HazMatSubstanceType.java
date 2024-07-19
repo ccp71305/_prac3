@@ -9,7 +9,7 @@ public enum HazMatSubstanceType {
     Gas("Gas");
 
     @Getter
-    private String description;
+    private final String description;
 
     HazMatSubstanceType(String description) {
         this.description = description;

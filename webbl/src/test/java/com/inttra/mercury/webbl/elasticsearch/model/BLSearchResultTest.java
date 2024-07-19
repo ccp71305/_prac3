@@ -21,7 +21,7 @@ public class BLSearchResultTest {
         BLSearchResult result1 = BLSearchResult.builder().id("1").lastModifiedDateUtc(formatter.parse("2022-10-04 18:06:18")).build();
         BLSearchResult result2 = BLSearchResult.builder().id("2").lastModifiedDateUtc(formatter.parse("2023-10-04 18:06:18")).build();
         BLSearchResult result3 = BLSearchResult.builder().id("3").lastModifiedDateUtc(formatter.parse("2022-10-05 18:06:18")).build();
-        List<BLSearchResult> resultList = Arrays.asList(result1,result2,result3);
+        List<BLSearchResult> resultList = Arrays.asList(result1, result2, result3);
         List<BLSearchResult> sortedList = resultList.stream().sorted(Comparator.comparing(BLSearchResult::getLastModifiedDateUtc, Comparator.reverseOrder())).collect(Collectors.toList());
         assertThat(sortedList).isNotNull();
         assertThat(sortedList.get(0)).isNotNull().extracting("id").isEqualTo("2");

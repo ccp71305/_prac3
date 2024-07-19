@@ -1,8 +1,12 @@
 package com.inttra.mercury.webbl.config;
 
+import io.dropwizard.db.DataSourceFactory;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @Data
 public class AppianWayConfig {
@@ -38,5 +42,11 @@ public class AppianWayConfig {
     private boolean listenerEnabled = true;
 
     private boolean outboundEnabled = true;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory database;
 
 }

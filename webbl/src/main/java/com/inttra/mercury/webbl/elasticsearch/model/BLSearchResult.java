@@ -16,13 +16,13 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class BLSearchResult{
-      List<String> companiesWithAccess;
-      List<String> blReferenceNumbers;
-      List<String> carrierBookingNumbers;
-      String carrierId;
-      @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-      Date lastModifiedDateUtc;
-      @JsonProperty("siId")
-      String id;
+public class BLSearchResult {
+    List<String> companiesWithAccess;
+    List<String> blReferenceNumbers;
+    List<String> carrierBookingNumbers;
+    String carrierId;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    Date lastModifiedDateUtc;
+    @JsonProperty("siId")
+    String id;
 }

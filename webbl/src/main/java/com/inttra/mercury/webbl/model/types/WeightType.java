@@ -7,10 +7,10 @@ public enum WeightType {
     LBR(4, "Pounds");
 
     @Getter
-    private String description;
+    private final String description;
 
     @Getter
-    private int id;
+    private final int id;
 
     WeightType(int id, String description) {
         this.id = id;

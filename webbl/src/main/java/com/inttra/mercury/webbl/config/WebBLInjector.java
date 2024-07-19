@@ -31,13 +31,15 @@ import java.util.Arrays;
 public class WebBLInjector extends AbstractModule {
 
     private final WebBLConfig config;
+    private final Environment environment;
 
-    public WebBLInjector(WebBLConfig config) {
+    public WebBLInjector(WebBLConfig config, Environment environment) {
         this.config = config;
+        this.environment = environment;
     }
 
     public static WebBLInjector generator(WebBLConfig bc, Environment environment) {
-        return new WebBLInjector(bc);
+        return new WebBLInjector(bc, environment);
     }
 
     @Override
@@ -51,6 +53,7 @@ public class WebBLInjector extends AbstractModule {
         bind(AuthClient.class).asEagerSingleton();
         bind(Clock.class).toInstance(Clock.systemUTC());
         bind(EmailSenderConfig.class).toInstance(config.getEmailSenderConfig());
+
         if (config.getServiceDefinitions() != null) {
             config.getServiceDefinitions()
                     .forEach(sd -> bind(ServiceDefinition.class)
@@ -95,8 +98,8 @@ public class WebBLInjector extends AbstractModule {
 
     @Provides
     @Singleton
-    protected EmailTemplatesLoader createEmailTemplateLoader(){
-        return new EmailTemplatesLoader(Arrays.asList("SuccessTemplate.json","ErrorTemplate.json"));
+    protected EmailTemplatesLoader createEmailTemplateLoader() {
+        return new EmailTemplatesLoader(Arrays.asList("SuccessTemplate.json", "ErrorTemplate.json"));
     }
 
 

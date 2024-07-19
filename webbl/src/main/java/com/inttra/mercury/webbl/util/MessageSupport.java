@@ -30,12 +30,12 @@ import java.util.concurrent.ConcurrentMap;
  */
 public class MessageSupport {
 
-    private String bundleName;
+    private final String bundleName;
 
-    private ConcurrentMap<Locale, ResourceBundle> messages =
+    private final ConcurrentMap<Locale, ResourceBundle> messages =
             new ConcurrentHashMap<Locale, ResourceBundle>();
 
-    private ExpressionFactory expressionFactory = new ExpressionFactoryImpl();
+    private final ExpressionFactory expressionFactory = new ExpressionFactoryImpl();
 
     public MessageSupport(String bundleName) {
         this.bundleName = String.format("i18n/%s", bundleName);
@@ -48,9 +48,9 @@ public class MessageSupport {
 
         return new ELContext() {
 
-            private CompositeELResolver resolver = new CompositeELResolver();
-            private FunctionMapper functionMapper = new FunctionMapperImpl();
-            private VariableMapper variableMapper = new VariableMapperImpl();
+            private final CompositeELResolver resolver = new CompositeELResolver();
+            private final FunctionMapper functionMapper = new FunctionMapperImpl();
+            private final VariableMapper variableMapper = new VariableMapperImpl();
 
             {
                 resolver.add(new ELResolverImpl(CollectionSupport.map(kvs)));
@@ -118,7 +118,7 @@ public class MessageSupport {
 
     static class VariableMapperImpl extends VariableMapper {
 
-        private Map<String, ValueExpression> expressions = new HashMap<String, ValueExpression>();
+        private final Map<String, ValueExpression> expressions = new HashMap<String, ValueExpression>();
 
         @Override
         public ValueExpression resolveVariable(String variable) {
@@ -137,7 +137,7 @@ public class MessageSupport {
 
         public static final String TRUNC_LOCAL_NAME = "trunc";
 
-        private Map<String, Method> methods = new HashMap<String, Method>();
+        private final Map<String, Method> methods = new HashMap<String, Method>();
 
         public FunctionMapperImpl() {
             try {
@@ -169,9 +169,9 @@ public class MessageSupport {
 
     static class ELResolverImpl extends ELResolver {
 
-        private Map<String, Object> root;
+        private final Map<String, Object> root;
 
-        private MapELResolver resolver = new MapELResolver(true);
+        private final MapELResolver resolver = new MapELResolver(true);
 
         public ELResolverImpl(Map<String, Object> root) {
             this.root = root;

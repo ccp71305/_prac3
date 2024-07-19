@@ -174,9 +174,9 @@ public class ValidationError implements CodedException {
                         code,
                         "rule",
                         rule,
-						"validationType",
+                        "validationType",
                         validationType
-                        ));
+                ));
     }
 
     public void setMessage(String message) {

@@ -4,9 +4,9 @@ import java.util.Date;
 
 public interface Expires {
 
-    public static final String EXPIRES_ON_ATTRIBUTE_NAME = "expiresOn";
+    String EXPIRES_ON_ATTRIBUTE_NAME = "expiresOn";
 
-    public Date getExpiresOn();
+    Date getExpiresOn();
 
 }
 

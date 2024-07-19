@@ -9,7 +9,6 @@ import jakarta.ws.rs.client.WebTarget;
 import lombok.extern.slf4j.Slf4j;
 
 
-
 @Singleton
 @Slf4j
 public class AuthClient {
@@ -34,7 +33,7 @@ public class AuthClient {
     public synchronized boolean newToken() {
         if (token == null || !token.isValid()) {//Guard against generating tokens for every thread making a newToken request.
             long start = System.currentTimeMillis();
-            WebTarget target = client.target(definition.getUri() );
+            WebTarget target = client.target(definition.getUri());
             //Parameterstore has to be used here manually because this class is initialized during server configuration
             //and before ParameterStoreLookup has had a chance to decode the config.
             token = target.request()

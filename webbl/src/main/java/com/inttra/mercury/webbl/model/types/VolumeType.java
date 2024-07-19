@@ -7,10 +7,10 @@ public enum VolumeType {
     FTQ(6, "Cubic Feet");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     VolumeType(int id, String description) {
         this.id = id;

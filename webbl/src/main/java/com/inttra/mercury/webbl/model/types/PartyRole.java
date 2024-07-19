@@ -25,7 +25,7 @@ public enum PartyRole {
     IntermediateStopOff("Intermediate Stop Off"),
     FullDropOFF("Full DropOFF");
 
-    private String description;
+    private final String description;
 
     PartyRole(String description) {
         this.description = description;

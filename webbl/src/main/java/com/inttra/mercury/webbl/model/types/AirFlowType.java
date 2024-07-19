@@ -6,10 +6,10 @@ public enum AirFlowType {
     CBM(7, "CubicMetersPerHour");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     AirFlowType(int id, String description) {
         this.id = id;

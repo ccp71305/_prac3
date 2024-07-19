@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SearchResult {
-      @JsonProperty("hits")
-      Hit hits;
+    @JsonProperty("hits")
+    Hit hits;
 }
 

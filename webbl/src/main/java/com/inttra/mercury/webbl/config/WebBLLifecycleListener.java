@@ -12,13 +12,13 @@ import java.util.concurrent.ExecutorService;
 @Slf4j
 public class WebBLLifecycleListener implements Listener {
 
-    private Environment environment;
-    private ExecutorService outboundExecutorService;
-    private ExecutorService pdfProcessorExecutorService;
-    private ExecutorService zipProcessorExecutorService;
-    private Queue outboundWorkQueue;
-    private Queue pdfProcessorWorkQueue;
-    private Queue zipProcessorWorkQueue;
+    private final Environment environment;
+    private final ExecutorService outboundExecutorService;
+    private final ExecutorService pdfProcessorExecutorService;
+    private final ExecutorService zipProcessorExecutorService;
+    private final Queue outboundWorkQueue;
+    private final Queue pdfProcessorWorkQueue;
+    private final Queue zipProcessorWorkQueue;
 
     public WebBLLifecycleListener(Environment environment,
                                   ExecutorService outboundExecutorService,

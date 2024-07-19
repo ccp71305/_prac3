@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.webbl.externalwrapper.exception.RecoverableException;
 import com.inttra.mercury.webbl.networkservices.NetworkServiceClient;
 import com.inttra.mercury.webbl.networkservices.NetworkServicesException;
@@ -43,7 +43,7 @@ public class SubscriptionService {
     }
 
     public List<Subscription> getFTPIdSubscriptions(String ftpId) {
-        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE +"/ftpid/"+ ((ftpId != null) ? ftpId : "");
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + "/ftpid/" + ((ftpId != null) ? ftpId : "");
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
         Optional<List<Subscription>> subscriptions = client.get(serviceUri, params, new GenericType<List<Subscription>>() {
         });
@@ -53,7 +53,8 @@ public class SubscriptionService {
     private Optional<Subscription> getSubscriptionByHashKey(String hashKey) {
         String serviceUri = serviceDefinition.getUri() + "/subscription/" + hashKey;
         final MultivaluedHashMap<String, Integer> params = new MultivaluedHashMap<>();
-        return client.get(serviceUri, params, new GenericType<Subscription>() {});
+        return client.get(serviceUri, params, new GenericType<Subscription>() {
+        });
     }
 
     public List<Subscription> getSubscriptionList(String inttraCompanyId) {

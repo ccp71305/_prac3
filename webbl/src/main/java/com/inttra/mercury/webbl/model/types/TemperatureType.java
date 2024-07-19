@@ -7,10 +7,10 @@ public enum TemperatureType {
     FAH(2, "Fahrenheit");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     TemperatureType(int id, String description) {
         this.id = id;

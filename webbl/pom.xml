@@ -15,9 +15,9 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.00.009</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.00.009</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.00.009</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.002</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.002</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.002</mercury.emailsender.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <swagger.version>2.2.20</swagger.version>
@@ -25,6 +25,8 @@
         <elasticsearch.version>6.6.2</elasticsearch.version>
         <org.testing.version>7.9.0</org.testing.version>
         <assertj-core.version>3.25.3</assertj-core.version>
+        <aws-mysql-jdbc.version>1.1.15</aws-mysql-jdbc.version>
+        <mockito-core.version>5.12.0</mockito-core.version>
     </properties>
 
     <dependencies>
@@ -51,12 +53,6 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>subscriptionhelper</artifactId>
-            <version>1.0</version>
-            <scope>compile</scope>
-        </dependency>
-        <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-jaxrs2-jakarta</artifactId>
             <version>${swagger.version}</version>
@@ -77,6 +73,11 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>software.aws.rds</groupId>
+            <artifactId>aws-mysql-jdbc</artifactId>
+            <version>${aws-mysql-jdbc.version}</version>
+        </dependency>
+        <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
             <version>${org.testing.version}</version>
@@ -88,30 +89,36 @@
             <version>${assertj-core.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito-core.version}</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
-             <!--<plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>jaxb2-maven-plugin</artifactId>
-                <version>3.1.0</version>
-                <executions>
-                    <execution>
-                        <id>xjc</id>
-                        <goals>
-                            <goal>xjc</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <packageName>com.inttra.mercury.webbl.model.schema</packageName>
-                    <sources>
-                        <source>src/main/resources/xsd/BLData.xsd</source>
-                    </sources>
-                    <outputDirectory>${basedir}/src/main/java</outputDirectory>
-                    <clearOutputDir>false</clearOutputDir>
-                </configuration>
-            </plugin>-->
+            <!--<plugin>
+               <groupId>org.codehaus.mojo</groupId>
+               <artifactId>jaxb2-maven-plugin</artifactId>
+               <version>3.1.0</version>
+               <executions>
+                   <execution>
+                       <id>xjc</id>
+                       <goals>
+                           <goal>xjc</goal>
+                       </goals>
+                   </execution>
+               </executions>
+               <configuration>
+                   <packageName>com.inttra.mercury.webbl.model.schema</packageName>
+                   <sources>
+                       <source>src/main/resources/xsd/BLData.xsd</source>
+                   </sources>
+                   <outputDirectory>${basedir}/src/main/java</outputDirectory>
+                   <clearOutputDir>false</clearOutputDir>
+               </configuration>
+           </plugin>-->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -164,8 +171,8 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <source>11</source>
-                    <target>11</target>
+                    <source>17</source>
+                    <target>17</target>
                 </configuration>
             </plugin>
             <plugin>

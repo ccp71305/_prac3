@@ -57,8 +57,7 @@ public class Token {
     private Date tokenLastAccessUtc;
 
     private static ZonedDateTime addSeconds(Date date, Integer seconds) {
-        return ZonedDateTime.ofInstant(date.toInstant(), ZoneOffset.UTC)
-                .plus(seconds, ChronoUnit.SECONDS);
+        return ZonedDateTime.ofInstant(date.toInstant(), ZoneOffset.UTC).plusSeconds(seconds);
     }
 
     @JsonIgnore

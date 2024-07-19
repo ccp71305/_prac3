@@ -4,7 +4,7 @@ public enum ValidationType {
     ERROR("error"),
     WARNING("warning");
 
-    private String validationType;
+    private final String validationType;
 
     ValidationType(String validationType) {
         this.validationType = validationType;

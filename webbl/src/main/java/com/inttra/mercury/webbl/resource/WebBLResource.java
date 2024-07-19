@@ -42,11 +42,9 @@ import java.util.Optional;
 @Singleton
 public class WebBLResource {
 
-    WebBLPDFInboundProcessorTask webBLPDFInboundProcessorTask;
-
     private final ElasticSearchService elasticSearchService;
-
     private final BLDao dao;
+    WebBLPDFInboundProcessorTask webBLPDFInboundProcessorTask;
 
     @Inject
     public WebBLResource(WebBLPDFInboundProcessorTask webBLPDFInboundProcessorTask, ElasticSearchService elasticSearchService, BLDao dao) {
@@ -62,7 +60,7 @@ public class WebBLResource {
     @Operation(summary = "Retrieve webbl by bl number. ")
     @Parameters({@Parameter(name = "Authorization", description = "Provide your access token for authorization", required = true, example = "Bearer <your-token-here>", in = ParameterIn.HEADER)})
     public Response getBillofLading(@Context SecurityContext sc,
-                                      @PathParam("blNumber") String blNumber, @PathParam("carrierId") Integer carrierId) {
+                                    @PathParam("blNumber") String blNumber, @PathParam("carrierId") Integer carrierId) {
 
         InttraPrincipal currentUser = (InttraPrincipal) sc.getUserPrincipal();
         if (currentUser != null && currentUser.getCompanyId() != 1000) {
@@ -80,10 +78,10 @@ public class WebBLResource {
         return Response.status(Response.Status.NOT_FOUND).build();
     }
 
-    private BLVersion getRelavantBLVersion(List<BLVersion> blVersions){
+    private BLVersion getRelavantBLVersion(List<BLVersion> blVersions) {
         BLVersion blVersion = null;
-        if(blVersions!= null && !blVersions.isEmpty()) {
-            if (blVersions.size() ==1) {
+        if (blVersions != null && !blVersions.isEmpty()) {
+            if (blVersions.size() == 1) {
                 blVersion = blVersions.get(0);
             } else {
                 Optional<BLVersion> finalBLVersion = blVersions.stream()
@@ -93,6 +91,6 @@ public class WebBLResource {
 
             }
         }
-        return  blVersion;
+        return blVersion;
     }
 }

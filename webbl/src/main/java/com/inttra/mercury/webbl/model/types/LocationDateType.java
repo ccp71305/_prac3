@@ -7,7 +7,7 @@ public enum LocationDateType {
     PortOfLoadDate(2);
 
     @Getter
-    private int id;
+    private final int id;
 
     LocationDateType(int id) {
         this.id = id;

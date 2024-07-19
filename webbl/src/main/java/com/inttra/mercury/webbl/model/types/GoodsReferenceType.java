@@ -10,9 +10,9 @@ public enum GoodsReferenceType {
     ExportLicense(5, "Export License");
 
     @Getter
-    private int id;
+    private final int id;
     @Getter
-    private String description;
+    private final String description;
 
     GoodsReferenceType(int id, String description) {
         this.id = id;

@@ -30,4 +30,8 @@ public class WebBLConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     private String snsEventTopicArn;
+
+    @JsonProperty
+    @NotNull
+    private RetryConfig retryConfig;
 }

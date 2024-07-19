@@ -19,7 +19,7 @@ public enum LocationType {
     ContainerStuffingLocation(14);
 
     @Getter
-    private int id;
+    private final int id;
 
     LocationType(int id) {
         this.id = id;

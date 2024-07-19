@@ -7,10 +7,10 @@ public enum ChargeReferenceType {
     FinancialManagementReference(2, "Other Charge Definition");
 
     @Getter
-    private int id;
+    private final int id;
 
     @Getter
-    private String description;
+    private final String description;
 
     ChargeReferenceType(int id, String description) {
         this.id = id;

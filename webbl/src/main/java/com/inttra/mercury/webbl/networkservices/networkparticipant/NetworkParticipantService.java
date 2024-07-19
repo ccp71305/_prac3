@@ -19,7 +19,7 @@ public class NetworkParticipantService {
 
     @Inject
     public NetworkParticipantService(@Named(NETWORK_PARTICIPANTS_KEY) final ServiceDefinition serviceDefinition,
-                               final NetworkServiceClient client) {
+                                     final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
     }

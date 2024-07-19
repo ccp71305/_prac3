@@ -35,9 +35,9 @@ import java.util.function.Consumer;
 public class WebBLZipInboundProcessorTask {
     public static final MessageSupport messages = new MessageSupport("webbl");
     final ExecutorService executor;
-    private S3WorkspaceService s3WorkspaceService;
-    private OutboundService outboundService;
-    private WebBLConfig webBLConfig;
+    private final S3WorkspaceService s3WorkspaceService;
+    private final OutboundService outboundService;
+    private final WebBLConfig webBLConfig;
 
 
     @Inject
@@ -95,7 +95,7 @@ public class WebBLZipInboundProcessorTask {
                 try {
                     execute(message, successCallback);
                 } catch (Exception e) {
-                    log.error(String.format("Error handling message %s with receipt handle %s: %s", message.getMessageId(), message.getReceiptHandle(), e.toString()), e);
+                    log.error(String.format("Error handling message %s with receipt handle %s: %s", message.getMessageId(), message.getReceiptHandle(), e), e);
                 }
             }
         }

@@ -8,7 +8,7 @@ public enum PackageType {
     INNERINNER(3);
 
     @Getter
-    private int id;
+    private final int id;
 
     PackageType(int id) {
         this.id = id;
