@@ -9,7 +9,7 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 echo "Installing Fonts dependencies"
 yum -y install freetype fontconfig dejavu-sans-fonts
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P jdk11-ext-commons,sonar -Dsonar.projectName=Ocean-Logistics-Self-Service-Reports -Dsonar.projectKey=mercury-services.selfservicereports -Dsonar.dependencyCheck.htmlReportPath=self-service-reports/selfservicereportsengine/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-Self-Service-Reports -Dsonar.projectKey=mercury-services.selfservicereports -Dsonar.dependencyCheck.htmlReportPath=self-service-reports/selfservicereportsengine/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}
 

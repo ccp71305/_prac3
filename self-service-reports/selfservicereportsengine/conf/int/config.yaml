@@ -158,7 +158,7 @@ processorConfiguration:
   deleteFileProcessIntervalInSeconds: 60
 
 #tempFileStorageLocation: C:\WorkSpace\temp\ssr\tempFileStorageLocation
-tempFileStorageLocation: /e2open/var/ssr
+tempFileStorageLocation: /app/ssr
 
 emailSenderConfig:
   sourceEmail: INTTRA Self Service Reports <no-reply@ssr-alpha.inttra.com>

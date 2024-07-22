@@ -127,7 +127,7 @@ processorConfiguration:
   # Invoke delete process after every x seconds
   deleteFileProcessIntervalInSeconds: 60
 
-tempFileStorageLocation: /e2open/var/ssr
+tempFileStorageLocation: /app/ssr
 
 emailSenderConfig:
   sourceEmail: INTTRA Self Service Reports <no-reply@ssr-test.inttra.com>
