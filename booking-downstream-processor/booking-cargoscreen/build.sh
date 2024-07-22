@@ -30,5 +30,5 @@ docker_build=/build/src/out/docker_build
 mkdir $docker_build
 tar --owner=root --group=root -czf $docker_build/${RELEASE_NAME}.tar.gz *
 
-echo -e "FROM ${ECR_REPO}:openjre11\n\
+echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
 ADD ${RELEASE_NAME}.tar.gz /app/\n" > $docker_build/Dockerfile
