@@ -316,6 +316,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
 
         List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
                                                                 : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
+        int emptySheet = 0;
         for (ModuleType moduleType : modules) {
             searchAttribute.setModule(moduleType);
 
@@ -329,7 +330,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
                 Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
                 if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
                     if (counter == 1) {
-                        throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
+                        emptySheet++;
                     }
                     break;
                 } else {
@@ -343,6 +344,10 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
                     }
                 }
             }
+        }
+
+        if (emptySheet == modules.size()) {
+            throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
         }
 
         return excelWriter.getWorkBookAsStreaming();
