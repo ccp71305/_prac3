@@ -1,5 +1,6 @@
 package com.inttra.mercury.subscriptions.service;
 
+import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -21,16 +22,19 @@ import com.inttra.mercury.subscriptions.model.TargetType;
 import com.inttra.mercury.subscriptions.model.ValueType;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import com.inttra.mercury.util.JsonSupport;
 import jakarta.ws.rs.core.StreamingOutput;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
+import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -589,6 +593,15 @@ public class SubscriptionsServiceTest {
         Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(companySearchAttributes)))
                 .thenReturn(companySubscriptions);
 
+        NetworkParticipant nc1 = NetworkParticipant.builder().id(103).inttraCompanyId(123456).build();
+        NetworkParticipant nc2 = NetworkParticipant.builder().id(102).inttraCompanyId(123457).build();
+        List<NetworkParticipant> childnps = new ArrayList<>();
+        childnps.add(nc1);
+        childnps.add(nc2);
+        Mockito.when(networkParticipantService.getNetworkParticipantChildren(101))
+                .thenReturn(childnps);
+        companySearchAttributes.setRelatedCompanyIds(childnps.stream().map(NetworkParticipant :: getInttraCompanyId).collect(Collectors.toList()));
+
         Subscriptions subscriptions = subscriptionsService.searchSubscriptions(companySearchAttributes);
 
         Assert.assertNotNull(subscriptions);
@@ -603,6 +616,42 @@ public class SubscriptionsServiceTest {
         verify(networkParticipantService, times(2)).getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent, 101);
         verify(networkParticipantService, times(16)).getSubModuleEntitlements(any(com.inttra.mercury.networkparticipant.model.ModuleType.class), anyInt());
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
+    }
+
+    @Test
+    public void searchSubscriptionsWithRelatedCompanyIdsInBatches() {
+        Mockito.when(networkParticipantService.getChildrenNetworkParticipantIds(Mockito.eq(1000)))
+                .thenReturn(Arrays.asList(888999));
+        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(1000))).thenReturn(Optional.empty());
+        int batchSize = 49;
+        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(888799))).thenReturn(Optional.of(NetworkParticipant.builder().id(101).build()));
+        Map<String, String> subModuleEntitlements = new HashMap<>();
+        subModuleEntitlements.put("PremiumVisibility", "true");
+        Mockito.when(networkParticipantService.getSubModuleEntitlements(Mockito.eq(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent), Mockito.eq(101))).thenReturn(subModuleEntitlements);
+        List<Integer> relatedCompanyIds = new ArrayList<>();
+        for (int i = 0; i <= batchSize * 2; i++) {
+            relatedCompanyIds.add(i);
+        }
+        companySearchAttributes.setRelatedCompanyIds(relatedCompanyIds);
+        Subscription companySubscription = Subscription.builder().contextCode(ContextCode.requestBooking)
+                .hashKey(UUID.randomUUID().toString())
+                .inttraCompanyId(1000).moduleType(ModuleType.Booking).activeFlag(true)
+                .actions(Arrays.asList(Action.builder().actionType(ActionType.EMAIL).refId("test1000@inttra.com").build()))
+                .build();
+        Subscriptions companySubscriptions1 = Subscriptions.builder()
+                .total(5)
+                .offSet(0)
+                .batchSize(3)
+                .results(new LinkedList<>(List.of(companySubscription, activeSubscription, inactiveSubscription)))
+                .build();
+        for(List<Integer> batchRelatedCompanyIds : Lists.partition(companySearchAttributes.getRelatedCompanyIds(), batchSize)) {
+            SubscriptionSearchAttributes copyOfSubscriptionSearchAttributes = JsonSupport.deepCopy(companySearchAttributes);
+            copyOfSubscriptionSearchAttributes.setRelatedCompanyIds(batchRelatedCompanyIds);
+            when(subscriptionsDao.searchSubscriptions(copyOfSubscriptionSearchAttributes)).thenReturn(companySubscriptions1);
+        }
+        Subscriptions subscriptions = subscriptionsService.searchSubscriptions(companySearchAttributes);
+        Assert.assertNotNull(subscriptions);
+        verify(networkParticipantService, times(5)).getNetworkParticipantByINTTRACompanyId(1000);
     }
 
 

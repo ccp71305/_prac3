@@ -30,4 +30,20 @@ public class Subscriptions {
     private Integer batchSize;
 
     private List<Subscription> results;
+
+    public void add(Subscriptions batchSubscriptions) {
+        if (this.getResults() == null) {
+            this.setResults(batchSubscriptions.getResults());
+        } else {
+            this.getResults().addAll(batchSubscriptions.getResults());
+        }
+        this.setBatchSize(
+                this.getBatchSize() == null ? batchSubscriptions.getBatchSize()
+                        : batchSubscriptions.getBatchSize() + this.getBatchSize()
+        );
+        this.setTotal(
+                this.getTotal() == null ? batchSubscriptions.getTotal()
+                        : batchSubscriptions.getTotal() + this.getTotal()
+        );
+    }
 }

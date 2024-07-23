@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscriptions.service;
 
 import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
@@ -24,6 +25,7 @@ import com.inttra.mercury.subscriptions.model.export.SubscriptionHelper;
 import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
+import com.inttra.mercury.util.JsonSupport;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.StreamingOutput;
@@ -41,6 +43,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
     public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
     public static final int BATCH_SIZE_FOR_EXPORTS = 100;
+    private static final int BATCH_SIZE_FOR_SEARCH = 49;
 
     private SubscriptionsDao subscriptionsDao;
     private CustomizationConfigurationDao customizationConfigurationdao;
@@ -246,7 +249,28 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         * */
         boolean isSubmoduleRequired = (searchAttribute.getInttraCompanyId() != null || searchAttribute.getGlobalId() != null) ? true : false;
         assignRelatedCompanyIds(searchAttribute);
-        Subscriptions results = subscriptionsDao.searchSubscriptions(searchAttribute);
+        /*
+         * 1. if relatedCompanyIds are more than or equal to 50, We are getting Amazon DynamoDB Exception.
+         * 2. To avoid that we are searching subscriptions based on batches.
+         * 3. Batch size limit is 49.
+         * 4. everytime at the end of each iteration we are setting the relatedCompanyIds list to original otherwise we may indexoutofbound exception.
+         * 5. Searching based on ediId or ftpId we can directly get the result because no involvement of relatedCompanyIds concept.
+         * */
+
+        Subscriptions results = new Subscriptions();
+        results.setOffSet(searchAttribute.getOffset());
+        //Everytime it enters if relatedCompanyIds are present.
+        if(searchAttribute.getRelatedCompanyIds() != null && !searchAttribute.getRelatedCompanyIds().isEmpty()){
+            for(List<Integer> batchRelatedCompanyIds : Lists.partition(searchAttribute.getRelatedCompanyIds(), BATCH_SIZE_FOR_SEARCH)) {
+                SubscriptionSearchAttributes copyOfSubscriptionSearchAttributes = JsonSupport.deepCopy(searchAttribute);
+                copyOfSubscriptionSearchAttributes.setRelatedCompanyIds(batchRelatedCompanyIds);
+                Subscriptions batchSubscriptions = subscriptionsDao.searchSubscriptions(copyOfSubscriptionSearchAttributes);
+                results.add(batchSubscriptions);
+            }
+        }
+        else{
+            results = subscriptionsDao.searchSubscriptions(searchAttribute);
+        }
 
         // Add submodule entitlement as readonly configuration only if search by company id
         return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
