@@ -1,0 +1,52 @@
+server:
+  type: default
+  rootPath: /booking-bridge
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+securityResources:
+  oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
+
+dynamoDbConfig:
+  environment: inttra_int
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+  sseEnabled: false
+
+logging:
+  level: ERROR
+  loggers:
+    "com.inttra.mercury":
+      level: INFO
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+
+inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound
+
+waitTimeSeconds: 20
+maxNumberOfMessages: 1
+
+snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
+
+mqPickupConfig:
+  hostName: 10.1.37.92
+  channel: JBOSS.CHL1
+  port: 1424
+  queueMgrName: QMGR1
+  queueName: BK.TXN.I.PKP
+  backoutQueue: BK.TXN.ERR.PKP
+  backoutThreshold: 3

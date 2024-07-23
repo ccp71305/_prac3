@@ -1,0 +1,40 @@
+server:
+  type: default
+  rootPath: /booking-bridge
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+dynamoDbConfig:
+  environment: inttra2_prod
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+  sseEnabled: false
+
+logging:
+  level: ERROR
+  loggers:
+    "com.inttra.mercury.webbl":
+      level: INFO
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+inQueueUrl: https://queue.amazonaws.com/081020446316/inttra2_pr_sqs_bk_bridge_inbound
+
+
+snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
+
+waitTimeSeconds: 20
+maxNumberOfMessages: 1
