@@ -68,36 +68,34 @@ public class MaerskClient extends ExternalClient {
         Map<String, Object> maerskRequest = ObjectMapperUtil.fromJsonString(requestPayload, Map.class);
         MultivaluedMap<String, Object> maerskRequestMap = new MultivaluedHashMap<>(maerskRequest);
         String status="SUCCESS";
-        String errorMessage=null;
+        String errorMessage="";
         String responseHttpStatusCode= "200";
-       try {
-            for (String[] dateTypeValue : MAERSK_DATE_TYPE_VALUES) {
-                {
-                    maerskRequestMap.putSingle(MAERSK_SEARCH_DATE_TYPE, dateTypeValue[0]);
-                    maerskRequestMap.putSingle(MAERSK_SEARCH_FROM_DATE, LocalDate.now(Clock.systemUTC()).minusDays(Long.valueOf(dateTypeValue[1])).format(MAERSK_REQUEST_DATE_FORMAT));
-                    maerskRequestMap.putSingle(DATE_RANGE, P_8_W);
-                    String carrierPayload= ObjectMapperUtil.toJsonString(maerskRequestMap);
-                    log.info("Carrier Payload {} ",carrierPayload);
-                    ExternalAPIResponse externalAPIResponse = processRequest(0, maerskRequestMap,portPair.getScac());
-                    if (externalAPIResponse != null) {
-                        carrierAPIResponses.add(externalAPIResponse);
-                    }
+        for (String[] dateTypeValue : MAERSK_DATE_TYPE_VALUES) {
+            try {
+                maerskRequestMap.putSingle(MAERSK_SEARCH_DATE_TYPE, dateTypeValue[0]);
+                maerskRequestMap.putSingle(MAERSK_SEARCH_FROM_DATE, LocalDate.now(Clock.systemUTC()).minusDays(Long.valueOf(dateTypeValue[1])).format(MAERSK_REQUEST_DATE_FORMAT));
+                maerskRequestMap.putSingle(DATE_RANGE, P_8_W);
+                String carrierPayload = ObjectMapperUtil.toJsonString(maerskRequestMap);
+                log.info("Carrier Payload {} ", carrierPayload);
+                ExternalAPIResponse externalAPIResponse = processRequest(0, maerskRequestMap, portPair.getScac());
+                if (externalAPIResponse != null) {
+                    carrierAPIResponses.add(externalAPIResponse);
                 }
+                errorMessage += " Carrier call for Date " + maerskRequestMap.get(MAERSK_SEARCH_FROM_DATE) + " is SUCCESS.";
 
-            }
-        }catch (Exception e){
-            log.error("Port Pair processing failed. id {} ,Exception {}",portPair.getId(),e.getMessage());
-            status="ERROR";
-            errorMessage= e.getMessage();
-            if(e instanceof ExternalAPIException){
-                ExternalAPIException eae= (ExternalAPIException) e;
-                responseHttpStatusCode = String.valueOf(eae.getHttpStatusCode());
+            } catch (Exception e) {
+                status = "ERROR";
+                errorMessage += " Carrier call for Date " + maerskRequestMap.get(MAERSK_SEARCH_FROM_DATE) + " failed with error " + e.getMessage() + ".";
+                log.error("Port Pair processing failed for id {} , date {}, Exception {}", portPair.getId(), maerskRequestMap.get(MAERSK_SEARCH_FROM_DATE), e.getMessage());
+                if (e instanceof ExternalAPIException) {
+                    ExternalAPIException eae = (ExternalAPIException) e;
+                    responseHttpStatusCode = String.valueOf(eae.getHttpStatusCode());
+                }
             }
 
-        }finally {
-           portPairDao.updatePortPair(portPair,status,errorMessage,responseHttpStatusCode);
         }
-
+        if ("SUCCESS".equals(status)) {errorMessage=null;}
+        portPairDao.updatePortPair(portPair,status,errorMessage,responseHttpStatusCode);
         return carrierAPIResponses;
     }
 
