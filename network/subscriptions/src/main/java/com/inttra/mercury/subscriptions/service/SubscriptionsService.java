@@ -258,19 +258,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
          * */
 
         Subscriptions results = new Subscriptions();
-        results.setOffSet(searchAttribute.getOffset());
-        //Everytime it enters if relatedCompanyIds are present.
-        if(searchAttribute.getRelatedCompanyIds() != null && !searchAttribute.getRelatedCompanyIds().isEmpty()){
-            for(List<Integer> batchRelatedCompanyIds : Lists.partition(searchAttribute.getRelatedCompanyIds(), BATCH_SIZE_FOR_SEARCH)) {
-                SubscriptionSearchAttributes copyOfSubscriptionSearchAttributes = JsonSupport.deepCopy(searchAttribute);
-                copyOfSubscriptionSearchAttributes.setRelatedCompanyIds(batchRelatedCompanyIds);
-                Subscriptions batchSubscriptions = subscriptionsDao.searchSubscriptions(copyOfSubscriptionSearchAttributes);
-                results.add(batchSubscriptions);
-            }
-        }
-        else{
-            results = subscriptionsDao.searchSubscriptions(searchAttribute);
-        }
+        addBatchSubscriptions(results, searchAttribute);
 
         // Add submodule entitlement as readonly configuration only if search by company id
         return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
@@ -351,7 +339,8 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
 
             while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
                 counter++;
-                Subscriptions subscriptions = subscriptionsDao.searchSubscriptions(searchAttribute);
+                Subscriptions subscriptions = new Subscriptions();
+                addBatchSubscriptions(subscriptions, searchAttribute);
                 if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
                     if (counter == 1) {
                         emptySheet++;
@@ -375,6 +364,24 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         }
 
         return excelWriter.getWorkBookAsStreaming();
+    }
+
+    private Subscriptions addBatchSubscriptions(Subscriptions subscriptions, SubscriptionSearchAttributes searchAttribute) {
+        subscriptions.setOffSet(searchAttribute.getOffset());
+        //Everytime it enters if relatedCompanyIds are present.
+        if(searchAttribute.getRelatedCompanyIds() != null && !searchAttribute.getRelatedCompanyIds().isEmpty()){
+            for(List<Integer> batchRelatedCompanyIds : Lists.partition(searchAttribute.getRelatedCompanyIds(), BATCH_SIZE_FOR_SEARCH)) {
+                SubscriptionSearchAttributes copyOfSubscriptionSearchAttributes = JsonSupport.deepCopy(searchAttribute);
+                copyOfSubscriptionSearchAttributes.setRelatedCompanyIds(batchRelatedCompanyIds);
+                Subscriptions batchSubscriptions = subscriptionsDao.searchSubscriptions(copyOfSubscriptionSearchAttributes);
+                subscriptions.add(batchSubscriptions);
+            }
+        }
+        else{
+            subscriptions.add(subscriptionsDao.searchSubscriptions(searchAttribute));
+            return subscriptions;
+        }
+        return subscriptions;
     }
 
     private ResultSheet getSubscriptionResultSheet(ModuleType moduleType,

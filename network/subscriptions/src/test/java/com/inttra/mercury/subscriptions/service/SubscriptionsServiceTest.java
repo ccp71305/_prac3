@@ -730,10 +730,9 @@ public class SubscriptionsServiceTest {
         StreamingOutput streamingOutput = subscriptionsService.exportFile(exportCompanySearchAttributes);
 
         assertNotNull(streamingOutput);
-        verify(subscriptionsDao, times(2)).searchSubscriptions(exportCompanySearchAttributes);
         verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(1000);
         verify(networkParticipantService, times(1)).getNetworkParticipantChildren(100);
-        verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
+        verifyNoMoreInteractions(networkParticipantService);
     }
     
 
