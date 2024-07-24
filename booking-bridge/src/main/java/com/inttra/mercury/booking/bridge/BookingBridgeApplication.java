@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.bridge.config.BookingBridgeApplicationInjector
 import com.inttra.mercury.booking.bridge.config.BookingBridgeApplicationModule;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.config.InboundServiceModule;
+import com.inttra.mercury.booking.bridge.dynamo.CreateTables;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -41,6 +42,7 @@ public class BookingBridgeApplication {
     public static InttraServer<BookingBridgeConfig> newServer() {
         InttraServer server = InttraServer.<BookingBridgeConfig>builder()
                 .moduleGenerator(BookingBridgeApplicationInjector::generator)
+                .command(new CreateTables())
                 .configurationClass(BookingBridgeConfig.class)
                 .moduleGenerator((c, e) -> new BookingBridgeApplicationModule(e))
                 .moduleGenerator((c, e) -> new InboundServiceModule(e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
