@@ -215,7 +215,7 @@ public class WebBLPDFInboundProcessorTask {
             if (retryRequest == null) {
                 final String metaFileName = metaData.getFileName() + "/" + UUID.randomUUID() + ".json";
                 s3WorkspaceService.putObject(webBLConfig.getAppianWayConfig().getS3WorkSpaceLocation(), metaFileName, Json.toJsonString(metaData));
-                RetryRequest request = RetryRequest.builder().queueStatus(STATUS_IN_QUEUE).workflowId(workFlowId).workspaceFilePath(metaFileName).retryCount(1).build();
+                RetryRequest request = RetryRequest.builder().queueStatus(STATUS_IN_QUEUE).workflowId(workFlowId).workspaceFilePath(metaFileName).retryCount(0).build();
                 request.setNextRetryDate(Date.from(Instant.now().plus(webBLConfig.getRetryConfig().getFirstRetryGapInMinutes(), ChronoUnit.MINUTES)));
                 retryService.save(request);
             }
