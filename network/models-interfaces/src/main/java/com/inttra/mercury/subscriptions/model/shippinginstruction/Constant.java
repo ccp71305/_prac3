@@ -30,13 +30,21 @@ public class Constant {
                 Preference.builder().attName("supplementary_declarant_eori").attDisplayName("Supplementary Declarant EORI")
                         .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_SUPP_DECLARANT_EORI")
                         .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_SUPP_DECLARANT_EORI")
+                        .build(),
+                Preference.builder().attName("house_bill_indicator").attDisplayName("House Bill Indicator")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_HBL_INDICATOR")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_HBL_INDICATOR")
+                        .build(),
+                Preference.builder().attName("goods_delivered_to_eu_indicator").attDisplayName("Goods Delivered To EU Indicator")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
                         .build()
         );
 
         SHIPPING_INSTRUCTION_GROUPED_PREFERENCES  =  Arrays.asList(
           GroupedPreference.builder()
-                  .groupName("SI_PREFERENCE_ICS2_FIELDS_TO_CARRIER")
-                  .groupDisplayName("SI_PREFERENCE_ICS2_FIELDS_TO_CARRIER")
+                  .groupName("SI_PREFERENCE_INCLUDE_IN_CARRIER_EDI")
+                  .groupDisplayName("SI_PREFERENCE_INCLUDE_IN_CARRIER_EDI")
                   .preferences(shippingInstructionPreferences)
                   .build()
         );
