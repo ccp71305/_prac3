@@ -81,7 +81,7 @@ public class WebBLPDFInboundProcessorTask {
     }
 
     private static Date getNextRetryDate(RetryRequest retryRequest, RetryConfig config) {
-        return switch (retryRequest.getRetryCount()) {
+        return switch (retryRequest.getRetryCount() + 1) {
             case 2 ->
                     Date.from(retryRequest.getNextRetryDate().toInstant().plus(config.getSecondRetryGapInMinutes(), ChronoUnit.MINUTES));
             case 3 ->
@@ -137,7 +137,7 @@ public class WebBLPDFInboundProcessorTask {
         Map<String, String> tokens = new HashMap<>();
         String workFlowId = null;
         boolean isProcessingSuccess = true;
-        int attemptCount = retryRequest != null ? retryRequest.getRetryCount() : 0;
+        int attemptCount = retryRequest != null ? retryRequest.getRetryCount() + 1 : 0;
         try {
             if (retryRequest == null) {
                 metaData = Json.fromJsonString(message.getBody(), MetaData.class);
@@ -206,7 +206,7 @@ public class WebBLPDFInboundProcessorTask {
     private void handleError(List<ValidationError> errors, RetryRequest retryRequest, Exception e, MetaData metaData, int attemptCount, String workFlowId) {
         if (e instanceof BLNumberNotFound || e instanceof CarrierNotFound) {
             outboundService.processError(metaData, errors);
-        } else if (attemptCount == MAX_RETRY_COUNT) {
+        } else if (attemptCount > MAX_RETRY_COUNT) {
             outboundService.processError(metaData, errors);
             log.info("Retry exhausted for BL PDF :{}", metaData.getProjections().get(ORIGINAL_FILE_NAME));
             retryService.delete(retryRequest);
@@ -224,7 +224,7 @@ public class WebBLPDFInboundProcessorTask {
             retryRequest.setRetryCount(retryRequest.getRetryCount() + 1);
             retryRequest.setQueueStatus(STATUS_IN_QUEUE);
             retryService.update(retryRequest);
-            log.info("Sending BL PDF for {} retry :{}", retryRequest.getRetryCount(), metaData.getProjections().get(ORIGINAL_FILE_NAME));
+            log.info("Sending BL PDF for {} retry :{} at : {}", retryRequest.getRetryCount(), metaData.getProjections().get(ORIGINAL_FILE_NAME), retryRequest.getNextRetryDate());
         }
     }
 
