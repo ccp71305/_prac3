@@ -32,6 +32,7 @@ import java.util.concurrent.ExecutorService;
 public class WebBLApplication {
 
     public static void main(final String[] args) throws Exception {
+        log.info("Java Version : {}", Runtime.version());
         List<Class<?>> dbMappers = new ArrayList<>(List.of(RetryRequestMapper.class));
         InttraServer<WebBLConfig> server = InttraServer.<WebBLConfig>builder()
                 .moduleGenerator(WebBLInjector::generator)
