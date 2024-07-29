@@ -64,6 +64,7 @@ public class NetworkServiceClient {
             try {
                 return function.apply(preparedRequest);
             } catch (ProcessingException pe) {
+                log.error("Processing exception", pe);
                 if (pe.getCause() instanceof SocketTimeoutException) {
                     log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
@@ -107,6 +108,7 @@ public class NetworkServiceClient {
                 T response = function.apply(preparedRequest);
                 return Optional.ofNullable(response);
             } catch (ProcessingException pe) {
+                log.error("Processing exception", pe);
                 if (pe.getCause() instanceof SocketTimeoutException) {
                     log.info("SocketTimeOutException occurred while calling GET  to following service: " + webTarget.getUri().toString() + ": " + pe.getMessage());
                 } else {
