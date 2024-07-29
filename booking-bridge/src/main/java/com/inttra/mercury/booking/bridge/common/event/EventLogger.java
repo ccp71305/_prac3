@@ -20,7 +20,7 @@ public class EventLogger {
     private final EventPublisher eventPublisher;
     private final EventGenerator eventGenerator;
     private final BookingBridgeConfig bookingBridgeConfig;
-    private final static String componentName = "booking";
+    private final static String componentName = "booking-bridge";
     private final Clock clock;
     
     private Map<String, MetaData> workflows = new HashMap();

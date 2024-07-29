@@ -43,19 +43,6 @@
             </exclusions>
         </dependency>
 
-
-      <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>message-register</artifactId>
-            <version>1.0</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
-                    <artifactId>commons</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
         <dependency>
             <groupId>com.ibm</groupId>
             <artifactId>jms</artifactId>

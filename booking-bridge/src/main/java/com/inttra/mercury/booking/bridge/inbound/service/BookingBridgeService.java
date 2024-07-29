@@ -1,19 +1,18 @@
 package com.inttra.mercury.booking.bridge.inbound.service;
 
 import com.ibm.mq.MQMessage;
+import com.inttra.mercury.booking.bridge.common.event.Event;
 import com.inttra.mercury.booking.bridge.common.event.EventLogger;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.dao.XlogDetailDao;
 import com.inttra.mercury.booking.bridge.model.XlogDetail;
 import com.inttra.mercury.booking.bridge.mq.MQService;
-import com.inttra.mercury.messageRegister.model.RegisterCreateResponse;
-import com.inttra.mercury.messageRegister.model.RegisterCreateResponseEnum;
-import com.inttra.mercury.messageRegister.model.RegisterRequest;
-import com.inttra.mercury.messageRegister.service.MessageRegisterService;
+import com.inttra.mercury.booking.bridge.networkservices.messageRegister.MessageRegisterService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.joda.time.LocalDate;
 
 import java.time.Instant;
 import java.util.Date;
@@ -47,14 +46,12 @@ public class BookingBridgeService {
 
 
 
-    public void routeToDestination(String xlogId) {
-
-        RegisterRequest registerRequest = new RegisterRequest("BRIDGE_"+xlogId, DEFAULT_START_TIMEOUT);
+    public void routeToDestination(String xlogId, Event inbound) {
+        String messageKey = "BRIDGE_" + xlogId;
         try {
-        RegisterCreateResponse registerCreateResponse = messageRegisterService.createMessageRegister(registerRequest);
+            boolean registerCreateResponse = messageRegisterService.lockMessage(messageKey);
 
-         if(registerCreateResponse != null){
-            if(registerCreateResponse.getResponse().equals(RegisterCreateResponseEnum.CREATED)){
+         if(registerCreateResponse){
 
                 List<XlogDetail> xlogDetails = xlogDetailDao.findByXlogId(xlogId);
 
@@ -62,30 +59,33 @@ public class BookingBridgeService {
                     XlogDetail xlogDetail = xlogDetails.get(0);
                     if (StringUtils.isNotBlank(xlogDetail.getXlogId())){
                         log.info("xlog already routed to mq:"+xlogDetail.getXlogId());
+
                     }
                 }else{
-                    //save to db
-                    xlogDetailDao.save(XlogDetail.builder().createdDate(Date.from(Instant.now())).xlogId(xlogId).build());
                     MQMessage mqMessage = new MQMessage();
-                    mqMessage.writeInt(xlogId.length());
-                    mqMessage.writeBytes(xlogId);
-                    mqService.sendToQueue("",mqMessage);
-
+                    mqMessage.writeString(xlogId);
+                    mqService.sendToQueue(config.getMqPickupConfig().getQueueName(),mqMessage);
+                    mqService.commit();
+                    log.info("Routed to MQ successfully:"+xlogId);
+                    //save to db
+                    xlogDetailDao.save(XlogDetail.builder().createdDate(Date.from(Instant.now())).xlogId(xlogId).expiresOn(calcExpiresOn()).build());
+                    log.info("Details Saved to DB successfully:"+xlogId);
                 }
-                messageRegisterService.updateMessageRegister(registerRequest);
-            }/*else{
+                messageRegisterService.releaseLock(messageKey);
+         }
+          /*else{
                 //do nothing
             }*/
 
-         }
         } catch (Exception e) {
-            messageRegisterService.updateMessageRegister(registerRequest);
+            messageRegisterService.releaseLock(messageKey);
             throw new RuntimeException(e); // TODO
         }
 
+    }
 
-        //put to mq
-
-
+    static final Date calcExpiresOn() {
+        LocalDate expiresOn = new LocalDate().plusDays(7);
+        return expiresOn.toDate();
     }
 }

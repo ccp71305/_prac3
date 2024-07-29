@@ -13,11 +13,20 @@ server:
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate
 
+serviceDefinitions:
+  - name: auth
+    uri: https://api-alpha.inttra.com
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra/int/booking/mercuryservices/authclientsecret}
+  - name: message-register
+    uri: https://api-alpha.inttra.com/network/utility/message-register
+
 dynamoDbConfig:
-  environment: inttra_int
+  environment: inttra_int_booking
   readCapacityUnits: 25
   writeCapacityUnits: 25
   sseEnabled: false
+
 
 logging:
   level: ERROR
@@ -35,7 +44,7 @@ logging:
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 
-inQueueUrl: https://queue.amazonaws.com/081020446316/inttra_int_sqs_bk_inbound
+inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_booking_bridge_inbound
 
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
@@ -44,9 +53,14 @@ snsTopicARN: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event
 
 mqPickupConfig:
   hostName: 10.1.37.92
-  channel: JBOSS.CHL1
+  channel: JAVA_CHANNEL1
   port: 1424
   queueMgrName: QMGR1
-  queueName: BK.TXN.I.PKP
-  backoutQueue: BK.TXN.ERR.PKP
+  queueName: MIS.PICKUP.I
+  backoutQueue: MIS.PICKUP.ERR
   backoutThreshold: 3
+
+# for retries using capped exponential backoff w/ jitter in NetworkServiceClient
+maxRetries: 5
+maxDelay: 12000
+baseDelay: 200

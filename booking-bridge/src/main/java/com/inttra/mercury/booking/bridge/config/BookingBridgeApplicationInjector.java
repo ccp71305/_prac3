@@ -12,14 +12,17 @@ import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Names;
 import com.inttra.mercury.booking.bridge.common.event.EventPublisher;
 import com.inttra.mercury.booking.bridge.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.bridge.common.listener.Listener;
 import com.inttra.mercury.booking.bridge.common.listener.SQSListener;
 import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
+import com.inttra.mercury.booking.bridge.dynamo.DynamoSupport;
 import com.inttra.mercury.booking.bridge.inbound.BookingBridgeProcessorTask;
 import com.inttra.mercury.booking.bridge.mq.MQConfig;
 import com.inttra.mercury.booking.bridge.mq.MQService;
+import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
@@ -79,6 +82,14 @@ public class BookingBridgeApplicationInjector extends AbstractModule {
         bind(Listener.class).to(SQSListener.class);
 
         bind(EventPublisher.class).to(SNSEventPublisher.class);
+
+        if (bookingBridgeConfig.getServiceDefinitions() != null) {
+            bookingBridgeConfig.getServiceDefinitions()
+                    .forEach(sd -> bind(ServiceDefinition.class)
+                            .annotatedWith(Names.named(sd.getName()))
+                            .toInstance(sd));
+        }
+
 
     }
 

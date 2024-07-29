@@ -5,7 +5,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.bridge.common.event.Event;
-import com.inttra.mercury.booking.bridge.common.event.EventGenerator;
 import com.inttra.mercury.booking.bridge.common.event.EventLogger;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.inbound.service.BookingBridgeService;
@@ -75,21 +74,23 @@ public class BookingBridgeProcessorTask {
 	public XlogDetail execute(Message message, Consumer<Message> successCallback) {
 		MetaData metaData = null;
 		Event inbound = null;
-		boolean success = true;
+		boolean success = false;
 		Map<String, String> tokens = new HashMap<>();
-		tokens.put(EventGenerator.TOKEN_IGNORED, "false");
 		try {
 			metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+			inbound = eventLogger.logStartRunEventWithMessage(metaData,"-inbound");
 			String xlogId = metaData.getProjections() != null ? metaData.getProjections().get(MetaData.Projection.XLOG_ID) : null;
 
 			inbound = eventLogger.logStartRunEventWithMessage(metaData, "-inbound");
 
 			if(StringUtils.isNotBlank(xlogId)){
-				bookingBridgeService.routeToDestination(xlogId);
+				bookingBridgeService.routeToDestination(xlogId,inbound);
 			}
-
+			success = true;
 		}catch(Exception e){
-
+		}finally{
+			successCallback.accept(message);
+			eventLogger.logCloseRunEvent(inbound, metaData, success, tokens);
 		}
 		return null;
 	}

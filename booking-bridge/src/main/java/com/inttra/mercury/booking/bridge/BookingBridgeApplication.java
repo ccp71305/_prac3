@@ -34,7 +34,7 @@ public class BookingBridgeApplication {
             listenerManager.start();
         }
         else {
-            logger.info("Not starting Appian Way listener");
+            logger.info("Not starting Booking Bridge listener");
         }
 
     }

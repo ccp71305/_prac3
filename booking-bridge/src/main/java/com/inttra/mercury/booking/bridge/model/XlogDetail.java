@@ -26,8 +26,6 @@ import java.util.Date;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class XlogDetail implements Expires, DynamoHashKey<String> {
 
-    public static final String XLOG_ID_INDEX = "XLOG_ID_INDEX";
-	
     @DynamoDBIgnore
     private String xlogId;
 
@@ -69,7 +67,5 @@ public class XlogDetail implements Expires, DynamoHashKey<String> {
         expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
         this.expiresOn = expiresOn;
     }
-
-
 
 }
