@@ -32,7 +32,6 @@ import com.inttra.mercury.webbl.validation.ValidationError;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -182,7 +181,7 @@ public class WebBLPDFInboundProcessorTask {
             }
         } catch (BillOfLadingNotFound | BLNumberNotFound | CarrierNotFound e) {
             isProcessingSuccess = false;
-            handleError(errors, retryRequest, e, metaData, attemptCount, workFlowId);
+            retryRequest = handleError(errors, retryRequest, e, metaData, attemptCount, workFlowId);
         } catch (Exception e) {
             log.error("Unknown error while processing BL ", e);
             isProcessingSuccess = false;
@@ -191,22 +190,20 @@ public class WebBLPDFInboundProcessorTask {
                 workFlowId = String.valueOf(UUID.randomUUID());
             }
             if (retryRequest != null) {
-                tokens.put("remainingRetries", String.valueOf(MAX_RETRY_COUNT - retryRequest.getRetryCount()));
-                tokens.put("nextRetry", retryRequest.getNextRetryDate().toString());
-            } else if (!isProcessingSuccess) {
-                tokens.put("remainingRetries", String.valueOf(MAX_RETRY_COUNT));
-                tokens.put("nextRetry", Date.from(Instant.now().plus(webBLConfig.getRetryConfig().getFirstRetryGapInMinutes(), ChronoUnit.MINUTES)).toString());
+                tokens.put("attemptCount", String.valueOf(attemptCount));
+                tokens.put("nextRetryDate", retryRequest.getNextRetryDate().toString());
             }
+
             eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW, workFlowId, message != null ? message.getBody() : Json.toJsonString(retryRequest), PDF_PROCESSOR, LocalDateTime.now(), isProcessingSuccess, tokens);
             successCallback.accept(message);
         }
         return WebBLResult.builder().errors(errors).build();
     }
 
-    private void handleError(List<ValidationError> errors, RetryRequest retryRequest, Exception e, MetaData metaData, int attemptCount, String workFlowId) {
+    private RetryRequest handleError(List<ValidationError> errors, RetryRequest retryRequest, Exception e, MetaData metaData, int attemptCount, String workFlowId) {
         if (e instanceof BLNumberNotFound || e instanceof CarrierNotFound) {
             outboundService.processError(metaData, errors);
-        } else if (attemptCount > MAX_RETRY_COUNT) {
+        } else if (attemptCount >= MAX_RETRY_COUNT) {
             outboundService.processError(metaData, errors);
             log.info("Retry exhausted for BL PDF :{}", metaData.getProjections().get(ORIGINAL_FILE_NAME));
             retryService.delete(retryRequest);
@@ -216,16 +213,19 @@ public class WebBLPDFInboundProcessorTask {
                 final String metaFileName = metaData.getFileName() + "/" + UUID.randomUUID() + ".json";
                 s3WorkspaceService.putObject(webBLConfig.getAppianWayConfig().getS3WorkSpaceLocation(), metaFileName, Json.toJsonString(metaData));
                 RetryRequest request = RetryRequest.builder().queueStatus(STATUS_IN_QUEUE).workflowId(workFlowId).workspaceFilePath(metaFileName).retryCount(0).build();
-                request.setNextRetryDate(Date.from(Instant.now().plus(webBLConfig.getRetryConfig().getFirstRetryGapInMinutes(), ChronoUnit.MINUTES)));
-                retryService.save(request);
+                request.setNextRetryDate(Date.from(retryService.getDBDate().toInstant().plus(webBLConfig.getRetryConfig().getFirstRetryGapInMinutes(), ChronoUnit.MINUTES)));
+                retryService.insert(request);
+                retryRequest = request;
             }
         } else {
-            retryRequest.setNextRetryDate(getNextRetryDate(retryRequest, webBLConfig.getRetryConfig()));
             retryRequest.setRetryCount(retryRequest.getRetryCount() + 1);
+            retryRequest.setNextRetryDate(getNextRetryDate(retryRequest, webBLConfig.getRetryConfig()));
             retryRequest.setQueueStatus(STATUS_IN_QUEUE);
             retryService.update(retryRequest);
             log.info("Sending BL PDF for {} retry :{} at : {}", retryRequest.getRetryCount(), metaData.getProjections().get(ORIGINAL_FILE_NAME), retryRequest.getNextRetryDate());
         }
+
+        return retryRequest;
     }
 
     private Optional<String> extractBlNumber(String fileName) {

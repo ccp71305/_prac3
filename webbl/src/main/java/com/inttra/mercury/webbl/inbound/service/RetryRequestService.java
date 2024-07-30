@@ -5,6 +5,7 @@ import com.inttra.mercury.webbl.model.RetryRequest;
 import com.inttra.mercury.webbl.persistence.RetryRequestDao;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Date;
 import java.util.List;
 
 @Slf4j
@@ -17,8 +18,12 @@ public class RetryRequestService {
         this.requestDao = requestDao;
     }
 
-    public void save(RetryRequest retryRequest) {
-        requestDao.save(retryRequest);
+    public Date getDBDate() {
+        return requestDao.getDBDate();
+    }
+
+    public void insert(RetryRequest retryRequest) {
+        requestDao.insert(retryRequest);
     }
 
     public void update(RetryRequest retryRequest) {

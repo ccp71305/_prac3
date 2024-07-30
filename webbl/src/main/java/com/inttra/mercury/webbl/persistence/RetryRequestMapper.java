@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.Date;
 import java.util.List;
 
 public interface RetryRequestMapper {
@@ -14,8 +15,11 @@ public interface RetryRequestMapper {
             "FROM RetryRequest WHERE nextRetryDate < SYSDATE() AND status = 'IN_QUEUE'")
     List<RetryRequest> getRetryRequests();
 
+    @Select("SELECT SYSDATE() FROM Dual")
+    Date getDBDate();
+
     @Insert("INSERT INTO RetryRequest (workspaceFilePath, retryCount, nextRetryDate, workflowId, status) " +
-            "VALUES(#{workspaceFilePath}, #{retryCount}, SYSDATE(), #{workflowId}, #{queueStatus})")
+            "VALUES(#{workspaceFilePath}, #{retryCount}, #{nextRetryDate}, #{workflowId}, #{queueStatus})")
     void insertRetryRequest(RetryRequest retryRequest);
 
     @Update("UPDATE RetryRequest rr set rr.retryCount = #{retryCount}, rr.nextRetryDate = #{nextRetryDate}, rr.status = #{queueStatus}" +
