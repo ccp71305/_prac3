@@ -1,7 +1,7 @@
 package com.inttra.mercury.booking.bridge.inbound.service;
 
 import com.ibm.mq.MQMessage;
-import com.inttra.mercury.booking.bridge.common.event.Event;
+import com.inttra.mercury.booking.bridge.common.event.EventGenerator;
 import com.inttra.mercury.booking.bridge.common.event.EventLogger;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.dao.XlogDetailDao;
@@ -17,6 +17,7 @@ import org.joda.time.LocalDate;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Singleton
 @Slf4j
@@ -46,10 +47,11 @@ public class BookingBridgeService {
 
 
 
-    public void routeToDestination(String xlogId, Event inbound) {
+    public void routeToDestination(String xlogId, Map<String, String> tokens) {
         String messageKey = "BRIDGE_" + xlogId;
         try {
-            boolean registerCreateResponse = messageRegisterService.lockMessage(messageKey);
+            tokens.put(EventGenerator.TOKEN_XLOG_ID,xlogId );
+            boolean registerCreateResponse = messageRegisterService.lockMessage(messageKey,tokens);
 
          if(registerCreateResponse){
 
@@ -59,27 +61,30 @@ public class BookingBridgeService {
                     XlogDetail xlogDetail = xlogDetails.get(0);
                     if (StringUtils.isNotBlank(xlogDetail.getXlogId())){
                         log.info("xlog already routed to mq:"+xlogDetail.getXlogId());
-
+                        tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"IGNORED");
                     }
                 }else{
+                    String queueName = config.getMqPickupConfig().getQueueName();
                     MQMessage mqMessage = new MQMessage();
                     mqMessage.writeString(xlogId);
-                    mqService.sendToQueue(config.getMqPickupConfig().getQueueName(),mqMessage);
+                    mqService.sendToQueue(queueName,mqMessage);
                     mqService.commit();
                     log.info("Routed to MQ successfully:"+xlogId);
                     //save to db
+                    tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"ROUTED");
+                    tokens.put(EventGenerator.DROP_OFF_QUEUE,queueName);
                     xlogDetailDao.save(XlogDetail.builder().createdDate(Date.from(Instant.now())).xlogId(xlogId).expiresOn(calcExpiresOn()).build());
                     log.info("Details Saved to DB successfully:"+xlogId);
                 }
                 messageRegisterService.releaseLock(messageKey);
          }
-          /*else{
-                //do nothing
-            }*/
+          else{
+             tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"IGNORED");
+            }
 
         } catch (Exception e) {
             messageRegisterService.releaseLock(messageKey);
-            throw new RuntimeException(e); // TODO
+            throw new RuntimeException(e);
         }
 
     }

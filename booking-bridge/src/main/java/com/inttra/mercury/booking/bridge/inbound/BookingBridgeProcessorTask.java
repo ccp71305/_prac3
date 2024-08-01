@@ -5,10 +5,11 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.bridge.common.event.Event;
+import com.inttra.mercury.booking.bridge.common.event.EventGenerator;
 import com.inttra.mercury.booking.bridge.common.event.EventLogger;
+import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.inbound.service.BookingBridgeService;
-import com.inttra.mercury.booking.bridge.model.XlogDetail;
 import com.inttra.mercury.booking.bridge.util.Json;
 import com.inttra.mercury.messaging.model.MetaData;
 import jakarta.inject.Named;
@@ -30,23 +31,26 @@ public class BookingBridgeProcessorTask {
 	private BookingBridgeService bookingBridgeService;
 	private EventLogger eventLogger;
 	final ExecutorService executor;
+	SQSClient sqsClient;
 	private BookingBridgeConfig bookingBridgeConfig;
 
     public BookingBridgeProcessorTask(BookingBridgeService bookingBridgeService,
-									  EventLogger eventLogger, BookingBridgeConfig config) {
+									  EventLogger eventLogger, BookingBridgeConfig config,SQSClient sqsClient) {
         this(bookingBridgeService, eventLogger,
-            Executors.newSingleThreadExecutor(), config);
+            Executors.newSingleThreadExecutor(), config, sqsClient);
     }
 
     @Inject
     public BookingBridgeProcessorTask(BookingBridgeService bookingBridgeService,
 									  EventLogger eventLogger,
 									  @Named("processor") ExecutorService executorService,
-									  BookingBridgeConfig config) {
+									  BookingBridgeConfig config,
+									  SQSClient sqsClient) {
         this.bookingBridgeService = bookingBridgeService;
         this.eventLogger = eventLogger;
         this.executor = executorService;
         this.bookingBridgeConfig = config;
+		this.sqsClient = sqsClient;
     }
 
     @Timed
@@ -71,27 +75,37 @@ public class BookingBridgeProcessorTask {
     }
 
 	@Timed
-	public XlogDetail execute(Message message, Consumer<Message> successCallback) {
+	public void execute(Message message, Consumer<Message> successCallback) {
 		MetaData metaData = null;
 		Event inbound = null;
 		boolean success = false;
 		Map<String, String> tokens = new HashMap<>();
 		try {
 			metaData = Json.fromJsonString(message.getBody(), MetaData.class);
-			inbound = eventLogger.logStartRunEventWithMessage(metaData,"-inbound");
 			String xlogId = metaData.getProjections() != null ? metaData.getProjections().get(MetaData.Projection.XLOG_ID) : null;
-
 			inbound = eventLogger.logStartRunEventWithMessage(metaData, "-inbound");
 
 			if(StringUtils.isNotBlank(xlogId)){
-				bookingBridgeService.routeToDestination(xlogId,inbound);
+				bookingBridgeService.routeToDestination(xlogId,tokens);
 			}
 			success = true;
 		}catch(Exception e){
+			exceptionHandler(message,e,tokens);
 		}finally{
 			successCallback.accept(message);
 			eventLogger.logCloseRunEvent(inbound, metaData, success, tokens);
 		}
-		return null;
+	}
+
+
+	protected void exceptionHandler(Message sqsMessage, Exception exception, Map<String, String> tokens) {
+		String dlq =  bookingBridgeConfig.getInQueueUrl()+"_dlq";
+		try {
+			log.info("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), dlq);
+			sqsClient.sendMessage(dlq, sqsMessage.getBody());
+			tokens.put(EventGenerator.TOKEN_DLQ, dlq);
+		} catch (Exception e) {
+			log.error("Could not send SQS Message {} to DLQ SQS {}", sqsMessage.getMessageId(), dlq, e);
+		}
 	}
 }

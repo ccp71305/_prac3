@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.bridge.networkservices.messageRegister;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.name.Named;
+import com.inttra.mercury.booking.bridge.common.event.EventGenerator;
 import com.inttra.mercury.booking.bridge.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.bridge.networkservices.messageRegister.model.RegisterRequest;
 import com.inttra.mercury.booking.bridge.networkservices.messageRegister.model.RegisterResponseEnum;
@@ -44,10 +45,14 @@ public class MessageRegisterService {
      * @return True - The message is not being used by another process. Work can continue.
      * False - The message is being used by another process. Stop work.
      */
-    public boolean lockMessage(String messageKey) {
+    public boolean lockMessage(String messageKey,Map<String, String> tokens) {
         RegisterRequest registerRequest = new RegisterRequest(messageKey, DEFAULT_START_TIMEOUT);
-        Map<String, String> result = networkServiceClient.post(messageRegisterDefinition.getUri(), registerRequest, new GenericType<Map<String, String>>(){});
+        Map<String, String> result = networkServiceClient.post(messageRegisterDefinition.getUri(), registerRequest, new GenericType<>(){});
         log.info("Message Register Response for key {} is {}",messageKey, result);
+        if(result != null) {
+           result.keySet().stream().filter(resp->resp.equals("response"))
+                   .findFirst().ifPresent(resp-> tokens.put(EventGenerator.TOKEN_LOCK_STATE,result.get("response")));
+        }
         return !(result == null ||
                 result.isEmpty() ||
                 Strings.isNullOrEmpty(result.get(RESPONSE_KEY)) ||
