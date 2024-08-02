@@ -4,18 +4,19 @@ import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.booking.bridge.common.event.Event;
 import com.inttra.mercury.booking.bridge.common.event.EventGenerator;
 import com.inttra.mercury.booking.bridge.common.event.EventLogger;
 import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.inbound.service.BookingBridgeService;
 import com.inttra.mercury.booking.bridge.util.Json;
+import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,13 +78,15 @@ public class BookingBridgeProcessorTask {
 	@Timed
 	public void execute(Message message, Consumer<Message> successCallback) {
 		MetaData metaData = null;
-		Event inbound = null;
 		boolean success = false;
 		Map<String, String> tokens = new HashMap<>();
+		Map<String, Object> messages = new HashMap<>();
+		String workflowId = null;
 		try {
 			metaData = Json.fromJsonString(message.getBody(), MetaData.class);
 			String xlogId = metaData.getProjections() != null ? metaData.getProjections().get(MetaData.Projection.XLOG_ID) : null;
-			inbound = eventLogger.logStartRunEventWithMessage(metaData, "-inbound");
+			workflowId = metaData.getWorkflowId();
+			eventLogger.logStartRunEventWithMessage(metaData,"-inbound");
 
 			if(StringUtils.isNotBlank(xlogId)){
 				bookingBridgeService.routeToDestination(xlogId,tokens);
@@ -93,7 +96,11 @@ public class BookingBridgeProcessorTask {
 			exceptionHandler(message,e,tokens);
 		}finally{
 			successCallback.accept(message);
-			eventLogger.logCloseRunEvent(inbound, metaData, success, tokens);
+			if (workflowId == null) {
+				workflowId = "No-workflow-id";
+			}
+			eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW,
+					workflowId, "booking-bridge", LocalDateTime.now(), success, tokens);
 		}
 	}
 

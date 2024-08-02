@@ -2,12 +2,15 @@ package com.inttra.mercury.booking.bridge.common.event;
 
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.util.Json;
+import com.inttra.mercury.messaging.model.Annotations;
+import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -35,47 +38,6 @@ public class EventLogger {
         this.clock = Clock.systemUTC();
     }
 
-    public Event logStartRunEvent(final MetaData metaData, final String componentSuffix) {
-        final Event startRunEvent = eventGenerator.getStartRunEvent(
-                metaData,
-                UUID.randomUUID().toString(),
-                Json.toJsonString(metaData),
-                componentName + componentSuffix,
-                bookingBridgeConfig.getInQueueUrl());
-
-        startRunEvent.getTokens().put("pickupQueue", bookingBridgeConfig.getInQueueUrl());
-        
-        eventPublisher.publishEvent(Arrays.asList(startRunEvent));
-
-        log.debug("Published START_RUN_EVENT message: {}", startRunEvent);
-        return startRunEvent;
-    }
-
-    public void logCloseRunEvent(final Event startRunEvent,
-                                 final MetaData metadata,
-                                 final boolean success,
-                                 final Map<String, String> tokens) {
-        final Event closeRunEvent = eventGenerator.getCloseRunEvent(
-                startRunEvent,
-                metadata,
-                success,
-                tokens
-        );
-        eventPublisher.publishEvent(Arrays.asList(closeRunEvent));
-        log.debug("Published CLOSE_RUN_EVENT message: {}", closeRunEvent);
-    }
-
-
-    public void logCloseWorkflowEvent(final MetaData metaData,
-                                      final boolean success) {
-        final Event closeWorkflowEvent = eventGenerator.getCloseWorkflowEvent(metaData, componentName, success);
-        eventPublisher.publishEvent(Arrays.asList(closeWorkflowEvent));
-
-        log.debug("Published CLOSE_WORKFLOW_EVENT message: {}", closeWorkflowEvent);
-    }
-
-
-
 
     public Event logStartRunEventWithMessage(final MetaData metaData, final String componentSuffix) {
         final Event startRunEvent = eventGenerator.getStartRunEvent(
@@ -92,5 +54,16 @@ public class EventLogger {
 
         log.debug("Published START_RUN_EVENT message: {}", startRunEvent);
         return startRunEvent;
+    }
+
+    public void logCloseRunEvent(MetaData metaData, Event.SubType subType, String runId, String componentName, LocalDateTime startDateTime, boolean success, Map<String, String> tokens) {
+        this.logCloseRunEvent(metaData, subType, runId, componentName, startDateTime, success, tokens, (Annotations)null);
+    }
+
+    public void logCloseRunEvent(MetaData metaData,Event.SubType subType, String runId, String componentName, LocalDateTime startDateTime, boolean success, Map<String, String> tokens, Annotations annotations) {
+        Event closeRunEvent = eventGenerator.getCloseRunEvent(metaData, subType, componentName, runId, startDateTime, success, tokens);
+        closeRunEvent.setAnnotations(annotations);
+        eventPublisher.publishEvent(Arrays.asList(closeRunEvent));
+        log.debug("Published CLOSE_RUN_EVENT message: {}", closeRunEvent);
     }
 }

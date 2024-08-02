@@ -1,5 +1,7 @@
 package com.inttra.mercury.booking.bridge.common.event;
 
+import com.inttra.mercury.messaging.model.Event;
+
 import java.util.List;
 
 /**
