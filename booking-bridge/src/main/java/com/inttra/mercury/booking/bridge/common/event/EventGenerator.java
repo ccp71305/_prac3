@@ -44,7 +44,7 @@ public class EventGenerator {
     }
 
 
-    public Event getStartRunEvent(final MetaData workflowAware,
+    public Event getStartWorkflowEvent(final MetaData workflowAware,
                                   final String runId,
                                   final String content,
                                   final String componentName,
@@ -53,21 +53,18 @@ public class EventGenerator {
         HashMap tokens = new HashMap<>();
         tokens.put(PICK_UP_QUEUE, queueUrl);
 
+            return eventFromWorkflowAware(workflowAware)
+                    .setCategory(SYSTEM)
+                    .setRunId(runId)
+                    .setComponent(componentName)
+                    .setType(START_WORKLOW)
+                    .setStartTimestamp(LocalDateTime.now(clock))
+                    .setEventContentFromJsonString(content)
+                    .setPickupMessage(Json.toJsonString(workflowAware))
+                    .setStatus(STATUS_SUCCESS)
+                    .setTokens(tokens)
+                    .build();
 
-        Event.Builder builder = eventFromWorkflowAware(workflowAware)
-                .setCategory(SYSTEM)
-                .setComponent(componentName)
-                .setRunTag(componentName + RUN_POSTFIX)
-                .setRunId(runId)
-                .setType(START_RUN)
-                .setEventContentFromJsonString(content)
-                .setPickupMessage(Json.toJsonString(workflowAware))
-                .setStartTimestamp(LocalDateTime.now(clock))
-                .setTokens(tokens);
-
-            builder.setSubType(Event.SubType.START_WORKFLOW.getName());
-
-            return builder.build();
     }
 
 

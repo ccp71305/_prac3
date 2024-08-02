@@ -40,7 +40,7 @@ public class EventLogger {
 
 
     public Event logStartRunEventWithMessage(final MetaData metaData, final String componentSuffix) {
-        final Event startRunEvent = eventGenerator.getStartRunEvent(
+        final Event startRunEvent = eventGenerator.getStartWorkflowEvent(
                 metaData,
                 UUID.randomUUID().toString(),
                 Json.toJsonString(metaData),
