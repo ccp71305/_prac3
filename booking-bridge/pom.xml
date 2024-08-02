@@ -22,7 +22,7 @@
         <org.testing.version>7.9.0</org.testing.version>
         <assertj-core.version>3.25.3</assertj-core.version>
         <mockito-core.version>5.12.0</mockito-core.version>
-        <ibm.mq.version>7.0.1.9</ibm.mq.version>
+        <ibm.mq.version>8.0.0.4</ibm.mq.version>
     </properties>
 
     <dependencies>
@@ -93,12 +93,12 @@
             <artifactId>jmqi</artifactId>
             <version>${ibm.mq.version}</version>
         </dependency>
-        <dependency>
+      <!--  <dependency>
             <groupId>com.ibm</groupId>
             <artifactId>pcf</artifactId>
             <version>${ibm.mq.version}</version>
         </dependency>
-
+-->
         <dependency>
             <groupId>org.testng</groupId>
             <artifactId>testng</artifactId>
@@ -118,13 +118,6 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-    <repositories>
-    <repository>
-        <id>remote-repo-ibm-mq-repo</id>
-        <name>remote-repo-ibm-mq-repo</name>
-        <url>s3://inttra-deployment/remote-repo/ibm-mq-repo/</url>
-    </repository>
-    </repositories>
     <build>
         <plugins>
             <plugin>

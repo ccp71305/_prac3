@@ -62,6 +62,7 @@ public class BookingBridgeService {
                     if (StringUtils.isNotBlank(xlogDetail.getXlogId())){
                         log.info("xlog already routed to mq:"+xlogDetail.getXlogId());
                         tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"IGNORED");
+                        tokens.put(EventGenerator.TOKEN_IGNORED,"true");
                     }
                 }else{
                     String queueName = config.getMqPickupConfig().getQueueName();
@@ -72,6 +73,7 @@ public class BookingBridgeService {
                     log.info("Routed to MQ successfully:"+xlogId);
                     //save to db
                     tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"ROUTED");
+                    tokens.put(EventGenerator.TOKEN_IGNORED,"false");
                     tokens.put(EventGenerator.DROP_OFF_QUEUE,queueName);
                     xlogDetailDao.save(XlogDetail.builder().createdDate(Date.from(Instant.now())).xlogId(xlogId).expiresOn(calcExpiresOn()).build());
                     log.info("Details Saved to DB successfully:"+xlogId);
@@ -80,6 +82,7 @@ public class BookingBridgeService {
          }
           else{
              tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"IGNORED");
+             tokens.put(EventGenerator.TOKEN_IGNORED,"true");
             }
 
         } catch (Exception e) {

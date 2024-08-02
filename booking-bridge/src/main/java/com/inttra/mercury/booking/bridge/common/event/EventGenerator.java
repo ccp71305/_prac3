@@ -29,11 +29,10 @@ public class EventGenerator {
     private static final String RUN_POSTFIX = "Run";
     
     
-    public static final String TOKEN_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber";
     public static final String TOKEN_XLOG_ID = "xlogId";
-    public static final String TOKEN_IS_LEGACY = "isLegacy";
     public static final String TOKEN_LOCK_STATE = "lockState";
     public static final String TOKEN_ROUTING_STATUS = "routingStatus";
+    public static final String TOKEN_IGNORED = "ignored";
 
     private final Clock clock;
 
