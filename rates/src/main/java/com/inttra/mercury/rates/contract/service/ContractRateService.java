@@ -22,8 +22,8 @@ import com.inttra.mercury.rates.networkservices.subscription.SubscriptionClient;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.WebApplicationException;;
+import jakarta.ws.rs.core.Response;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;

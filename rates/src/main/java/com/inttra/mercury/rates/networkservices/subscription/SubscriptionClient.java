@@ -10,7 +10,7 @@ import com.inttra.mercury.rates.networkservices.NetworkClient;
 import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.GenericType;
 import java.util.List;
 
 /**

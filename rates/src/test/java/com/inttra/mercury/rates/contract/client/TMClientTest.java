@@ -22,9 +22,9 @@ import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.WebApplicationException;;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.time.LocalDate;

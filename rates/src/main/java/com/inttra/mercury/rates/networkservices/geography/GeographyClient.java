@@ -10,8 +10,8 @@ import com.inttra.mercury.rates.networkservices.NetworkClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;

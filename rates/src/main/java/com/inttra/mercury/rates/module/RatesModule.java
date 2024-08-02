@@ -4,7 +4,7 @@ import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.config.RatesConfig;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 
 public class RatesModule extends AbstractModule {
