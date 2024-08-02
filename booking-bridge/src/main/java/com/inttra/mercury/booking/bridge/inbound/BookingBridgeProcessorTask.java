@@ -80,7 +80,6 @@ public class BookingBridgeProcessorTask {
 		MetaData metaData = null;
 		boolean success = false;
 		Map<String, String> tokens = new HashMap<>();
-		Map<String, Object> messages = new HashMap<>();
 		String workflowId = null;
 		try {
 			metaData = Json.fromJsonString(message.getBody(), MetaData.class);

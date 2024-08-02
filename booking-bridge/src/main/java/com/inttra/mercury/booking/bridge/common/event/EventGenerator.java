@@ -54,7 +54,7 @@ public class EventGenerator {
         tokens.put(PICK_UP_QUEUE, queueUrl);
 
 
-        return eventFromWorkflowAware(workflowAware)
+        Event.Builder builder = eventFromWorkflowAware(workflowAware)
                 .setCategory(SYSTEM)
                 .setComponent(componentName)
                 .setRunTag(componentName + RUN_POSTFIX)
@@ -63,7 +63,11 @@ public class EventGenerator {
                 .setEventContentFromJsonString(content)
                 .setPickupMessage(Json.toJsonString(workflowAware))
                 .setStartTimestamp(LocalDateTime.now(clock))
-                .setTokens(tokens).build();
+                .setTokens(tokens);
+
+            builder.setSubType(Event.SubType.START_WORKFLOW.getName());
+
+            return builder.build();
     }
 
 

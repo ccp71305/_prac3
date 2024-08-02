@@ -48,7 +48,6 @@ public class EventLogger {
                 bookingBridgeConfig.getInQueueUrl());
 
         startRunEvent.getTokens().put("pickupQueue", bookingBridgeConfig.getInQueueUrl());
-        startRunEvent.getTokens().put("pickupMessage", Json.toJsonString(metaData));
 
         eventPublisher.publishEvent(Arrays.asList(startRunEvent));
 
