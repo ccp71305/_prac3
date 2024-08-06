@@ -7,7 +7,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
-import jakarta.ws.rs.WebApplicationException;;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.WebTarget;
 

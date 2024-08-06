@@ -71,7 +71,7 @@ spotRateConfig:
       readTimeout: 15000
       queryParams:
       headers:
-        Authorization: ${awsps:/inttra2/qa/rates/config/maerskAPIToken}
+        Consumer-key: ${awsps:/inttra2/qa/rates/config/maerskAPIToken}
       scacs:
         - MAEU
         - SAFM
@@ -85,7 +85,7 @@ spotRateConfig:
       readTimeout: 15000
       queryParams:
       headers:
-        Authorization: ${awsps:/inttra2/qa/rates/config/maerskAPIToken}
+        Consumer-key: ${awsps:/inttra2/qa/rates/config/maerskAPIToken}
       scacs:
         - MAEU
         - SAFM

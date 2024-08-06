@@ -32,7 +32,7 @@ import mockit.MockUp;
 import mockit.Mocked;
 import org.junit.Test;
 
-import jakarta.ws.rs.WebApplicationException;;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.io.IOException;
 import java.time.LocalDate;
