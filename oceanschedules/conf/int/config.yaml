@@ -224,6 +224,17 @@ externalServiceDefinitions:
     scacs:
       - SJHH
     cacheExpiryMinutes: 10
+  - name: hapagLloyd
+    uri: https://api.hlag.com/v0/point-to-point-routes
+    queryParams:
+    method: GET
+    headers:
+      x-ibm-client-id: ${awsps:/inttra/int/oceanschedules/hapagLloyd/clientId}
+      x-ibm-client-secret: ${awsps:/inttra/int/oceanschedules/hapagLloyd/clientSecret}
+    retry: 2
+    scacs:
+      - HLCU
+    cacheExpiryMinutes: 10
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
   tokenUrl: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token
@@ -251,6 +262,21 @@ zimAuthServiceDefinitions:
   client_id: ${awsps:/inttra/int/oceanschedules/zim/clientId}
   client_secret: ${awsps:/inttra/int/oceanschedules/zim/clientSecret}
   OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra/int/oceanschedules/zim/ocpApimSubscriptionKey}
+
+hapagLloydAuthServiceDefinitions:
+  tokenUrl: https://api.hlag.com/v1/basis/authentication/authenticate
+  x-ibm-client-id: ${awsps:/inttra/int/oceanschedules/hapagLloyd/clientId}
+  x-ibm-client-secret: ${awsps:/inttra/int/oceanschedules/hapagLloyd/clientSecret}
+  userId: ${awsps:/inttra/int/oceanschedules/hapagLloydAuth/userId}
+  orgUnit: ${awsps:/inttra/int/oceanschedules/hapagLloydAuth/orgUnit}
+  password: ${awsps:/inttra/int/oceanschedules/hapagLloydAuth/password}
+
+timezoneServiceDefinitions:
+  timezoneAuthuri: https://oidcp.e2open.com/auth/realms/master/protocol/openid-connect/token
+  client_id: ${awsps:/inttra/int/oceanschedules/timezoneService/clientId}
+  client_secret: ${awsps:/inttra/int/oceanschedules/timezoneService/clientSecret}
+  uri: https://api.e2open.com/content/location/v1/UnlocodeTimezone
+  tid: "INTTRA"
 
 surroundingPortMapping:
   USEWR: 'NEW_YORK_NY_UNITED_STATES'
