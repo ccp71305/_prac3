@@ -8,7 +8,7 @@ VALUES('45PW', '45PT', '3', 'Platform based container for named cargo - Carrier 
 
 INSERT INTO Network.ContainerType
 (typeCode, groupCode, typeCategory, description, shortDescription, oogFlag, listHeight, height, listLength, `length`, listWidth, width, spareIndicator, nonStandardType, displayFlag, displayCategory, statusCode, lastModifiedDate, lastModifiedBy)
-VALUES('LNRB', 'LNRT', 'Reefer', 'Thermal container mechanically refrigerated and heated', '45 Thermal Mechanical Reefer and Heated (LNRB)', 0, '9ft 6in', 9.50, '45ft', 45, '8ft 2in', 8.17, 0, '9', 1, 'Refrigerated', 'active', CURRENT_TIMESTAMP, 'Admin');
+VALUES('LNRB', 'LNRT', 'Reefer', 'Thermal container mechanically refrigerated and heated', '45 Reefer High Cube (LNRB)', 0, '9ft 6in', 9.50, '45ft', 45, '8ft 2in', 8.17, 0, '9', 1, 'Refrigerated', 'active', CURRENT_TIMESTAMP, 'Admin');
 
 
 UPDATE Network.ContainerType
