@@ -154,10 +154,13 @@ public class BookingProcessorTask {
 			return false;
 		}
 		if (inttraRefAsNumber < INTTRAREF_SEED_VALUE) {
-            // exit for legacy bookings
-        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
-			sendToSqs(metaData,"");//TODO
-
+			log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+            // route for legacy bookings
+			if(null != metaData && metaData.getProjections()!= null
+					&& StringUtils.isNotBlank(metaData.getProjections().get(MetaData.Projection.XLOG_ID))) {
+				sendToSqs(metaData, bookingConfig.getBookingBridgeSQS());
+				log.info("Routed To Booking Bridge. Workflow Id : ", Booking.getWorkflowId(metaData));
+			}
         	return false;
         }
 

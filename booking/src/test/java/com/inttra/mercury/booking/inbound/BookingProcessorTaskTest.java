@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
@@ -84,6 +85,7 @@ public class BookingProcessorTaskTest {
     private OptionalValidationsService optionalValidationService;
     private JestClient jestClient;
     private static final String STAND_ALONE_BOOKING_MIGRATED = "standAloneBookingMigrated";
+    private SQSClient sqsClient;
 
     @BeforeClass
     public void setup() {
@@ -95,13 +97,14 @@ public class BookingProcessorTaskTest {
         bookingConfig = mock(BookingConfig.class);
         eventLogger = mock(EventLogger.class);
         jestClient = mock(JestClient.class);
+        sqsClient = mock(SQSClient.class);
         when(migrationLogic.isRACMigrated(any())).thenReturn(true);
         when(bookingConfig.getNonInttraEnabled()).thenReturn("true");
         optionalValidationService = mock(OptionalValidationsService.class);
         nonInttraBookingValidator = new NonInttraBookingValidator(bookingConfig, optionalValidationService, partyLocator, jestClient);
 
         processor = new BookingProcessorTask(s3WorkspaceService, bookingService,
-                partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig, nonInttraBookingValidator);
+                partyLocator,outboundService, eventLogger, migrationLogic, bookingConfig, nonInttraBookingValidator,sqsClient);
     }
 
     @BeforeMethod
@@ -578,8 +581,8 @@ public class BookingProcessorTaskTest {
     	ConfirmPendingMessage confirm = new ConfirmPendingMessage();
     	confirm.setBookingState(BookingState.CONFIRM);
     	confirm.setInttraReference("0123456789"); // less than 14 digits
-
-    	Assert.assertFalse(processor.shouldProcess(confirm));
+        SQSClient sqsClient = mock(SQSClient.class);
+    	Assert.assertFalse(processor.shouldProcess(confirm,null));
     }
 
     @Test
@@ -878,7 +881,7 @@ public class BookingProcessorTaskTest {
     	confirm.setBookingState(BookingState.CONFIRM);
     	confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); // needs to be greater than 2 bn seed value
 
-    	Assert.assertTrue(processor.shouldProcess(confirm));
+    	Assert.assertTrue(processor.shouldProcess(confirm,null));
 
     }
 
@@ -888,7 +891,7 @@ public class BookingProcessorTaskTest {
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setInttraReference(TestSupport.genRandomString("INTTRAREF_")); // needs to be greater than 2 bn seed value
-        Assert.assertFalse(processor.shouldProcess(confirm));
+        Assert.assertFalse(processor.shouldProcess(confirm,null));
     }
 
     @Test

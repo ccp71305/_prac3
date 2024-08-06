@@ -85,7 +85,7 @@ public class BookingBridgeProcessorTask {
 			metaData = Json.fromJsonString(message.getBody(), MetaData.class);
 			String xlogId = metaData.getProjections() != null ? metaData.getProjections().get(MetaData.Projection.XLOG_ID) : null;
 			workflowId = metaData.getWorkflowId();
-			eventLogger.logStartRunEventWithMessage(metaData,"-inbound");
+			eventLogger.logStartRunEventWithMessage(metaData,"");
 
 			if(StringUtils.isNotBlank(xlogId)){
 				bookingBridgeService.routeToDestination(xlogId,tokens);
