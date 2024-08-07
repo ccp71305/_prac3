@@ -11,7 +11,7 @@ server:
       port: 8081
 
 dynamoDbConfig:
-  environment: inttra2_test
+  environment: inttra2_test_booking
   readCapacityUnits: 25
   writeCapacityUnits: 25
   sseEnabled: false
@@ -19,7 +19,7 @@ dynamoDbConfig:
 logging:
   level: ERROR
   loggers:
-    "com.inttra.mercury.webbl":
+    "com.inttra.mercury":
       level: INFO
     "org.eclipse.jetty":
       level: ERROR
@@ -31,9 +31,23 @@ logging:
     - type: console
       logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
-inQueueUrl: https://queue.amazonaws.com/081020446316/inttra2_cv_sqs_bk_bridge_inbound
+inQueueUrl: https://queue.amazonaws.com/642960533737/inttra2_cv_sqs_bk_bridge_inbound
 
 snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
 
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
+
+mqPickupConfig:
+  hostName: 10.130.233.12
+  channel: JAVA_CHANNEL1
+  port: 1424
+  queueMgrName: QMGR1
+  queueName: MIS.PICKUP.I
+  backoutQueue: MIS.PICKUP.ERR
+  backoutThreshold: 3
+
+# for retries using capped exponential backoff w/ jitter in NetworkServiceClient
+maxRetries: 5
+maxDelay: 12000
+baseDelay: 200
