@@ -29,7 +29,6 @@ public class BookingBridgeService {
     private BookingBridgeConfig config;
     private MessageRegisterService messageRegisterService;
     private MQService mqService;
-    private static final int DEFAULT_START_TIMEOUT = 5 * 60;
 
     @Inject
     public BookingBridgeService(
