@@ -29,7 +29,7 @@ logging:
       level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 inQueueUrl: https://queue.amazonaws.com/642960533737/inttra2_pr_sqs_bk_bridge_inbound
 

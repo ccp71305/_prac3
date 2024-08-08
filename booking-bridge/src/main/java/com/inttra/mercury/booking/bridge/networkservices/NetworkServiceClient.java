@@ -48,16 +48,8 @@ public class NetworkServiceClient {
         this.config = config;
     }
 
-    public <T, U> T put(final String url, final U payload, final Class<T> response) {
-        return putInternal(url, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON), response));
-    }
-
     public <T, U> T put(final String url, final U payload, final GenericType<T> response) {
         return putInternal(url, (request) -> request.put(Entity.entity(payload, APPLICATION_JSON), response));
-    }
-
-    public <T, U> T post(final String url, final U payload, final Class<T> response) {
-        return postInternal(url, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
     }
 
     public <T, U> T post(final String url, final U payload, final GenericType<T> response) {

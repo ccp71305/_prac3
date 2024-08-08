@@ -41,7 +41,7 @@ logging:
       level: ERROR
   appenders:
     - type: console
-      logFormat: "%-5p [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
 
 
 inQueueUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_booking_bridge_inbound
