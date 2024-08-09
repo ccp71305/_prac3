@@ -10,6 +10,17 @@ server:
     - type: http
       port: 8081
 
+securityResources:
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com
+    clientId: booking_app
+    clientSecret: ${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
+  - name: message-register
+    uri: https://api-beta.inttra.com/network/utility/message-register
+
 dynamoDbConfig:
   environment: inttra2_qa_booking
   readCapacityUnits: 25
