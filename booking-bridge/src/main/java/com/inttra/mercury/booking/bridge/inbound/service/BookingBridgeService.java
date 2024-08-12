@@ -51,7 +51,7 @@ public class BookingBridgeService {
         try {
             tokens.put(EventGenerator.TOKEN_XLOG_ID,xlogId );
             boolean registerCreateResponse = messageRegisterService.lockMessage(messageKey,tokens);
-
+         //check if response = CREATED - locked in message register table
          if(registerCreateResponse){
 
                 List<XlogDetail> xlogDetails = xlogDetailDao.findByXlogId(xlogId);
@@ -64,7 +64,7 @@ public class BookingBridgeService {
                         tokens.put(EventGenerator.TOKEN_IGNORED,"true");
                     }
                 }else{
-                    String queueName = config.getMqPickupConfig().getQueueName();
+                    String queueName = config.getMqConfig().getQueueName();
                     MQMessage mqMessage = new MQMessage();
                     mqMessage.writeString(xlogId);
                     mqService.sendToQueue(queueName,mqMessage);

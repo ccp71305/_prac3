@@ -39,12 +39,12 @@ public class EventLogger {
     }
 
 
-    public Event logStartRunEventWithMessage(final MetaData metaData, final String componentSuffix) {
+    public Event logStartRunEventWithMessage(final MetaData metaData) {
         final Event startRunEvent = eventGenerator.getStartWorkflowEvent(
                 metaData,
                 UUID.randomUUID().toString(),
                 Json.toJsonString(metaData),
-                componentName + componentSuffix,
+                componentName ,
                 bookingBridgeConfig.getInQueueUrl());
 
         startRunEvent.getTokens().put("pickupQueue", bookingBridgeConfig.getInQueueUrl());
@@ -55,7 +55,7 @@ public class EventLogger {
         return startRunEvent;
     }
 
-    public void logCloseRunEvent(MetaData metaData, Event.SubType subType, String runId, String componentName, LocalDateTime startDateTime, boolean success, Map<String, String> tokens) {
+    public void logCloseRunEvent(MetaData metaData, Event.SubType subType, String runId, LocalDateTime startDateTime, boolean success, Map<String, String> tokens) {
         this.logCloseRunEvent(metaData, subType, runId, componentName, startDateTime, success, tokens, (Annotations)null);
     }
 

@@ -29,7 +29,7 @@ public class BookingBridgeConfig extends ApplicationConfiguration {
 
     @JsonProperty
     @NotNull
-    private MQConfig mqPickupConfig;
+    private MQConfig mqConfig;
 
     private int waitTimeSeconds;
     private int maxNumberOfMessages;

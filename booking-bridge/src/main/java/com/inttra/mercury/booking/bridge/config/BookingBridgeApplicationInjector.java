@@ -58,7 +58,7 @@ public class BookingBridgeApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
         log.info("BookingBridgeApplicationInjector configure - binding");
-        MQConfig mqConfig = bookingBridgeConfig.getMqPickupConfig();
+        MQConfig mqConfig = bookingBridgeConfig.getMqConfig();
         try {
             bind(MQService.class).toInstance(new MQService(mqConfig));
         } catch (Exception e) {

@@ -120,7 +120,7 @@ public class BookingBridgeProcessorTaskTest {
         doNothing().when(mqService).commit();
 
         doNothing().when(snsClient).sendMessage(any(), any());
-        when(bookingBridgeConfig.getMqPickupConfig()).thenReturn(mqConfig);
+        when(bookingBridgeConfig.getMqConfig()).thenReturn(mqConfig);
         when(mqConfig.getQueueName()).thenReturn("MIS.PICKUP.I");
 
         Consumer<Message> successCallback = mock(Consumer.class);
@@ -131,7 +131,7 @@ public class BookingBridgeProcessorTaskTest {
             verify(xlogDetailDao).save(any(XlogDetail.class));
             ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
             verify(eventLogger).logCloseRunEvent(any(), eq(Event.SubType.CLOSE_WORKFLOW),
-                    any(), any(), any(), eq(true), tokens.capture());
+                    any(), any(), eq(true), tokens.capture());
             verify(messageRegisterServiceSpy).releaseLock(any());
             verify(successCallback).accept(eq(message));
             assertTrue(tokens.getValue().containsKey(EventGenerator.TOKEN_ROUTING_STATUS));
@@ -178,7 +178,7 @@ public class BookingBridgeProcessorTaskTest {
             verify(xlogDetailDao).findByXlogId(any());
             ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
             verify(eventLogger).logCloseRunEvent(any(), eq(Event.SubType.CLOSE_WORKFLOW),
-                    any(), any(), any(), eq(true), tokens.capture());
+                    any(), any(), eq(true), tokens.capture());
             verify(messageRegisterServiceSpy).releaseLock(eq("BRIDGE_12345"));
             verify(successCallback).accept(eq(message));
             assertTrue(tokens.getValue().containsKey(EventGenerator.TOKEN_ROUTING_STATUS));
@@ -219,7 +219,7 @@ public class BookingBridgeProcessorTaskTest {
             verify(xlogDetailDao,never()).findByXlogId(any());
             ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
             verify(eventLogger).logCloseRunEvent(any(), eq(Event.SubType.CLOSE_WORKFLOW),
-                    any(), any(), any(), eq(true), tokens.capture());
+                    any(), any(), eq(true), tokens.capture());
             verify(messageRegisterServiceSpy,never()).releaseLock(any());
             verify(successCallback).accept(eq(message));
             assertTrue(tokens.getValue().containsKey(EventGenerator.TOKEN_ROUTING_STATUS));

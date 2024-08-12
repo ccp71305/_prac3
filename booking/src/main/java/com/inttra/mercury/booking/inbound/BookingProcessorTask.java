@@ -145,7 +145,7 @@ public class BookingProcessorTask {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
-	boolean shouldProcess(ConfirmPendingMessage carrierRequest, MetaData metaData) {
+	boolean shouldProcess(ConfirmPendingMessage carrierRequest) {
 
 		long inttraRefAsNumber;
 		try {
@@ -155,19 +155,21 @@ public class BookingProcessorTask {
 		}
 		if (inttraRefAsNumber < INTTRAREF_SEED_VALUE) {
 			log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
-            // route for legacy bookings
-			if(null != metaData && metaData.getProjections()!= null
-					&& StringUtils.isNotBlank(metaData.getProjections().get(MetaData.Projection.XLOG_ID))) {
-				sendToSqs(metaData, bookingConfig.getBookingBridgeSQS());
-				log.info("Routed To Booking Bridge. Workflow Id : ", Booking.getWorkflowId(metaData));
-			}
-        	return false;
+			return false;
         }
 
         return true;
     }
-    
-    @Timed
+
+	private void routeToBookingBridge(MetaData metaData) {
+		if(null != metaData && metaData.getProjections()!= null
+				&& StringUtils.isNotBlank(metaData.getProjections().get(MetaData.Projection.XLOG_ID))) {
+			sendToSqs(metaData, bookingConfig.getBookingBridgeSQS());
+			log.info("Routed To Booking Bridge. Workflow Id : ", Booking.getWorkflowId(metaData));
+		}
+	}
+
+	@Timed
     public BookingResult execute(Message message, Consumer<Message> successCallback) {
     	return execute(message, successCallback, new ArrayList<ValidationError>());
     }
@@ -500,13 +502,16 @@ public class BookingProcessorTask {
 					log.info("NIB confirm message is ignored for processing as NIB processing flag " +
 							"is false and/or Carrier is not enabled for NIB processing in cloud and/or " +
 							"matching core booking was found for workflowId {}",Booking.getWorkflowId(metaData));
+					routeToBookingBridge(metaData);//ION-9209
 					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 					return new BookingResult();
 				}
 			}
 		} else {
 			// keep existing check for InttraRef 
-			if (!shouldProcess(carrierRequest,metaData)) {
+			if (!shouldProcess(carrierRequest)) {
+				// route for legacy bookings
+				routeToBookingBridge(metaData);
 				tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 				return new BookingResult();
 			}

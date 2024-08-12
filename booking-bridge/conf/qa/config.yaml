@@ -16,8 +16,8 @@ securityResources:
 serviceDefinitions:
   - name: auth
     uri: https://api-beta.inttra.com
-    clientId: booking_app
-    clientSecret: ${awsps:/inttra2/qa/booking/mercuryservices/authclientsecret}
+    clientId: 1000-34132
+    clientSecret: ${awsps:/inttra2/qa/mercuryservices/booking-bridge/authclientsecret}
   - name: message-register
     uri: https://api-beta.inttra.com/network/utility/message-register
 
@@ -49,7 +49,7 @@ snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
 waitTimeSeconds: 20
 maxNumberOfMessages: 1
 
-mqPickupConfig:
+mqConfig:
   hostName: 10.1.37.58
   channel: JAVA_CHANNEL1
   port: 1424

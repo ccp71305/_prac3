@@ -582,7 +582,7 @@ public class BookingProcessorTaskTest {
     	confirm.setBookingState(BookingState.CONFIRM);
     	confirm.setInttraReference("0123456789"); // less than 14 digits
         SQSClient sqsClient = mock(SQSClient.class);
-    	Assert.assertFalse(processor.shouldProcess(confirm,null));
+    	Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
     @Test
@@ -881,7 +881,7 @@ public class BookingProcessorTaskTest {
     	confirm.setBookingState(BookingState.CONFIRM);
     	confirm.setInttraReference(TestSupport.genRandomLong(2000000000L).toString()); // needs to be greater than 2 bn seed value
 
-    	Assert.assertTrue(processor.shouldProcess(confirm,null));
+    	Assert.assertTrue(processor.shouldProcess(confirm));
 
     }
 
@@ -891,7 +891,7 @@ public class BookingProcessorTaskTest {
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);
         confirm.setInttraReference(TestSupport.genRandomString("INTTRAREF_")); // needs to be greater than 2 bn seed value
-        Assert.assertFalse(processor.shouldProcess(confirm,null));
+        Assert.assertFalse(processor.shouldProcess(confirm));
     }
 
     @Test

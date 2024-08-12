@@ -85,12 +85,12 @@ public class BookingBridgeProcessorTask {
 			metaData = Json.fromJsonString(message.getBody(), MetaData.class);
 			String xlogId = metaData.getProjections() != null ? metaData.getProjections().get(MetaData.Projection.XLOG_ID) : null;
 			workflowId = metaData.getWorkflowId();
-			eventLogger.logStartRunEventWithMessage(metaData,"");
+			eventLogger.logStartRunEventWithMessage(metaData);
 
 			if(StringUtils.isNotBlank(xlogId)){
 				bookingBridgeService.routeToDestination(xlogId,tokens);
+				success = true;
 			}
-			success = true;
 		}catch(Exception e){
 			exceptionHandler(message,e,tokens);
 		}finally{
@@ -99,7 +99,7 @@ public class BookingBridgeProcessorTask {
 				workflowId = "No-workflow-id";
 			}
 			eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW,
-					workflowId, "booking-bridge", LocalDateTime.now(), success, tokens);
+					workflowId, LocalDateTime.now(), success, tokens);
 		}
 	}
 
