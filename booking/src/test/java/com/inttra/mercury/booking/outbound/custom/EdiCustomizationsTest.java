@@ -23,6 +23,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
@@ -1087,7 +1088,7 @@ public class EdiCustomizationsTest {
 
         assertThat(mc1StartLocation).isNotNull();
         assertThat(mc1StartLocation.getLocationDates()).isNotNull();
-        assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate));
+        assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate).findFirst().isPresent()).isTrue();
         assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate).findFirst().get().getDateValue().equals("20230714")).isTrue();
         assertThat(mc1StartLocation.getLocationDates().stream().filter(locationDate->locationDate.getType() == LocationDateType.ClosingDate).findFirst().get().getDateFormat() == DateFormat.CCYYMMDD).isTrue();
 
@@ -1152,7 +1153,7 @@ public class EdiCustomizationsTest {
 
 
         assertThat(closingDates).isNotNull();
-        assertThat(closingDates.size() == 1);
+        assertThat(closingDates.size() == 1).isTrue();
         assertThat(closingDates.stream().filter(dt->dt.getType()==LocationDateType.ClosingDate).findAny().isPresent()).isTrue();
         assertThat(closingDates.get(0).getDateValue().equals("20230715231433")).isTrue();
         assertThat(closingDates.get(0).getDateFormat() == DateFormat.CCYYMMDDHHMMSS).isTrue();
@@ -1293,7 +1294,7 @@ public class EdiCustomizationsTest {
 
 
         assertThat(closingDates).isNotNull();
-        assertThat(closingDates.size() == 1);
+        Assert.assertTrue(closingDates.size() == 1);
         assertThat(closingDates.stream().filter(dt->dt.getType()==LocationDateType.ClosingDate).findAny().isPresent()).isTrue();
         assertThat(closingDates.get(0).getDateValue().equals("20230714")).isTrue();
         assertThat(closingDates.get(0).getDateFormat() == DateFormat.CCYYMMDD).isTrue();
@@ -1374,13 +1375,167 @@ public class EdiCustomizationsTest {
 
 
         assertThat(closingDates).isNotNull();
-        assertThat(closingDates.size() == 1);
+        Assert.assertTrue(closingDates.size() == 1);
         assertThat(closingDates.stream().filter(dt->dt.getType()==LocationDateType.ClosingDate).findAny().isPresent()).isTrue();
         assertThat(closingDates.get(0).getDateValue().equals("20230711")).isTrue();
         assertThat(closingDates.get(0).getDateFormat() == DateFormat.CCYYMMDD).isTrue();
 
     }
 
+    @Test
+    public void testBookingOfficeCustomizationOverwrite(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
 
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        bookingRequestContract.setParties(Collections.singletonList(carrier));
+        Location l1 = Location.builder().locationType(LocationType.PlaceOfReceipt)
+                .country(Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("US").countryName("UNITED STATES").build())
+                .city("New York")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("USNYC").build();
+
+        Location l2 = Location.builder().locationType(LocationType.BookingOffice)
+                .country(Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("US").countryName("UNITED STATES").build())
+                .city("New York")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("USNYC").build();
+
+        List<Location> locs = new ArrayList<>();
+        locs.add(l1);
+        locs.add(l2);
+
+        bookingRequestContract.setTransactionLocations(locs);
+
+        ediCustomizations.bookingOfficeCustomization(bookingRequestContract,null,Collections.emptyList(), Collections.emptyList());
+
+        Location bookingOff = bookingRequestContract.getTransactionLocations().stream().filter(loc->loc.getLocationType()==LocationType.BookingOffice).findFirst().orElse(null);
+
+
+        assertThat(bookingOff).isNotNull();
+        Assert.assertTrue(bookingOff.getCountry().getCountryCodeValue().equalsIgnoreCase("GB"));
+        Assert.assertTrue(bookingOff.getCountry().getCountryCodeType()==CountryCodeType.ISO);
+        Assert.assertTrue(bookingOff.getCountry().getCountryName().equalsIgnoreCase("UNITED KINGDOM"));
+        Assert.assertTrue(bookingOff.getIdentifierValue().equalsIgnoreCase("GBLIB"));
+        Assert.assertTrue(bookingOff.getIdentifierType()==LocationIdentifierType.UNLOC);
+        Assert.assertTrue(bookingOff.getCity().equalsIgnoreCase("Liverpool Bay Terminal"));
+
+        Location plor = bookingRequestContract.getTransactionLocations().stream().filter(loc->loc.getLocationType()==LocationType.PlaceOfReceipt).findFirst().orElse(null);
+
+        assertThat(plor).isNotNull();
+        Assert.assertTrue(plor.getCountry().getCountryCodeValue().equalsIgnoreCase("US"));
+        Assert.assertTrue(plor.getCountry().getCountryCodeType()==CountryCodeType.ISO);
+        Assert.assertTrue(plor.getCountry().getCountryName().equalsIgnoreCase("UNITED STATES"));
+        Assert.assertTrue(plor.getIdentifierValue().equalsIgnoreCase("USNYC"));
+        Assert.assertTrue(plor.getIdentifierType()==LocationIdentifierType.UNLOC);
+        Assert.assertTrue(plor.getCity().equalsIgnoreCase("NEW YORK"));
+
+    }
+
+
+    @Test
+    public void testBookingOfficeCustomizationOverwriteAlias(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        bookingRequestContract.setParties(Collections.singletonList(carrier));
+        Location l1 = Location.builder().locationType(LocationType.PlaceOfReceipt)
+                .country(Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("US").countryName("UNITED STATES").build())
+                .city("New York")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("USNYC").build();
+
+        Location l2 = Location.builder().locationType(LocationType.BookingOffice)
+                .country(Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("US").countryName("UNITED STATES").build())
+                .city("New York")
+                .identifierType(LocationIdentifierType.PartnerAlias)
+                .identifierValue("GBLIB").build();
+
+        List<Location> locs = new ArrayList<>();
+        locs.add(l1);
+        locs.add(l2);
+
+        bookingRequestContract.setTransactionLocations(locs);
+
+        ediCustomizations.bookingOfficeCustomization(bookingRequestContract,null,Collections.emptyList(), Collections.emptyList());
+
+        Location bookingOff = bookingRequestContract.getTransactionLocations().stream().filter(loc->loc.getLocationType()==LocationType.BookingOffice).findFirst().orElse(null);
+
+
+        assertThat(bookingOff).isNotNull();
+        Assert.assertTrue(bookingOff.getCountry().getCountryCodeValue().equalsIgnoreCase("GB"));
+        Assert.assertTrue(bookingOff.getCountry().getCountryCodeType()==CountryCodeType.ISO);
+        Assert.assertTrue(bookingOff.getCountry().getCountryName().equalsIgnoreCase("UNITED KINGDOM"));
+        Assert.assertTrue(bookingOff.getIdentifierValue().equalsIgnoreCase("GBLIB"));
+        Assert.assertTrue(bookingOff.getIdentifierType()==LocationIdentifierType.UNLOC);
+        Assert.assertTrue(bookingOff.getCity().equalsIgnoreCase("Liverpool Bay Terminal"));
+
+        Location plor = bookingRequestContract.getTransactionLocations().stream().filter(loc->loc.getLocationType()==LocationType.PlaceOfReceipt).findFirst().orElse(null);
+
+        assertThat(plor).isNotNull();
+        Assert.assertTrue(plor.getCountry().getCountryCodeValue().equalsIgnoreCase("US"));
+        Assert.assertTrue(plor.getCountry().getCountryCodeType()==CountryCodeType.ISO);
+        Assert.assertTrue(plor.getCountry().getCountryName().equalsIgnoreCase("UNITED STATES"));
+        Assert.assertTrue(plor.getIdentifierValue().equalsIgnoreCase("USNYC"));
+        Assert.assertTrue(plor.getIdentifierType()==LocationIdentifierType.UNLOC);
+        Assert.assertTrue(plor.getCity().equalsIgnoreCase("NEW YORK"));
+
+    }
+
+    @Test
+    public void testBookingOfficeCustomizationSupplement(){
+        BookingRequestContract bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setBookingState(BookingState.REQUEST);
+
+        TransactionParty carrier = TransactionParty.builder()
+                .partyRole(PartyRole.Carrier.toString())
+                .partyResolvedAlias("MOLU")
+                .build();
+
+        bookingRequestContract.setParties(Collections.singletonList(carrier));
+        Location l1 = Location.builder().locationType(LocationType.PlaceOfReceipt)
+                .country(Country.builder().countryCodeType(CountryCodeType.ISO).countryCodeValue("US").countryName("UNITED STATES").build())
+                .city("New York")
+                .identifierType(LocationIdentifierType.UNLOC)
+                .identifierValue("USNYC").build();
+
+        List<Location> locs = new ArrayList<>();
+        locs.add(l1);
+
+        bookingRequestContract.setTransactionLocations(locs);
+
+        ediCustomizations.bookingOfficeCustomization(bookingRequestContract,null,Collections.emptyList(), Collections.emptyList());
+
+        Location bookingOff = bookingRequestContract.getTransactionLocations().stream().filter(loc->loc.getLocationType()==LocationType.BookingOffice).findFirst().orElse(null);
+
+
+        assertThat(bookingOff).isNotNull();
+        Assert.assertTrue(bookingOff.getCountry().getCountryCodeValue().equalsIgnoreCase("GB"));
+        Assert.assertTrue(bookingOff.getCountry().getCountryCodeType()==CountryCodeType.ISO);
+        Assert.assertTrue(bookingOff.getCountry().getCountryName().equalsIgnoreCase("UNITED KINGDOM"));
+        Assert.assertTrue(bookingOff.getIdentifierValue().equalsIgnoreCase("GBLIB"));
+        Assert.assertTrue(bookingOff.getIdentifierType()==LocationIdentifierType.UNLOC);
+        Assert.assertTrue(bookingOff.getCity().equalsIgnoreCase("Liverpool Bay Terminal"));
+
+        Location plor = bookingRequestContract.getTransactionLocations().stream().filter(loc->loc.getLocationType()==LocationType.PlaceOfReceipt).findFirst().orElse(null);
+
+        assertThat(plor).isNotNull();
+        Assert.assertTrue(plor.getCountry().getCountryCodeValue().equalsIgnoreCase("US"));
+        Assert.assertTrue(plor.getCountry().getCountryCodeType()==CountryCodeType.ISO);
+        Assert.assertTrue(plor.getCountry().getCountryName().equalsIgnoreCase("UNITED STATES"));
+        Assert.assertTrue(plor.getIdentifierValue().equalsIgnoreCase("USNYC"));
+        Assert.assertTrue(plor.getIdentifierType()==LocationIdentifierType.UNLOC);
+        Assert.assertTrue(plor.getCity().equalsIgnoreCase("NEW YORK"));
+
+    }
 
 }
