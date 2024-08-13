@@ -120,6 +120,7 @@ public class MetaData implements WorkflowAware {
         public static final String APERAK_ACTION = "aperakAction";
         
         public static final String INBOUND_S3_FILENAME = "inboundS3FileName";
+        public static final String XLOG_ID = "xlogId";
     }
     
 }

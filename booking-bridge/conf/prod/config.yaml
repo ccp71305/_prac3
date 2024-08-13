@@ -1,0 +1,65 @@
+server:
+  type: default
+  rootPath: /booking-bridge
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8080
+  adminConnectors:
+    - type: http
+      port: 8081
+
+securityResources:
+  oauthTokenValidationUri: https://api.inttra.com/auth/validate
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com/auth
+    clientId: 1000-84382
+    clientSecret: ${awsps:/inttra2/prod/mercuryservices/booking-bridge/authclientsecret}
+  - name: message-register
+    uri: https://api.inttra.com/network/utility/message-register
+
+dynamoDbConfig:
+  environment: inttra2_prod_booking
+  readCapacityUnits: 25
+  writeCapacityUnits: 25
+  sseEnabled: false
+
+logging:
+  level: ERROR
+  loggers:
+    "com.inttra.mercury":
+      level: INFO
+    "org.eclipse.jetty":
+      level: ERROR
+    "org.apache.http":
+      level: ERROR
+    "org.coursera.metrics.datadog.transport":
+      level: ERROR
+  appenders:
+    - type: console
+      logFormat: "%-5p [%t] [%d{yyyy-MM-dd HH:mm:ss.SSS}] [id:%X{ID}] %c: %msg%n"
+
+inQueueUrl: https://queue.amazonaws.com/642960533737/inttra2_pr_sqs_booking_bridge_inbound
+
+
+snsTopicARN: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
+
+waitTimeSeconds: 20
+maxNumberOfMessages: 1
+
+mqConfig:
+  hostName: 172.17.3.36
+  channel: JAVA_CHANNEL1
+  port: 1424
+  queueMgrName: QMGR1
+  queueName: MIS.PICKUP.I
+  backoutQueue: MIS.PICKUP.ERR
+  backoutThreshold: 3
+
+# for retries using capped exponential backoff w/ jitter in NetworkServiceClient
+maxRetries: 5
+maxDelay: 12000
+baseDelay: 200

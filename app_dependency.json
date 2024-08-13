@@ -42,7 +42,8 @@
     "registration",
     "watermill-publisher/watermill-commons",
     "tx-tracking",
-    "bill-of-lading"
+    "bill-of-lading",
+    "booking-bridge"
 
   ], 
   "db-migration": [

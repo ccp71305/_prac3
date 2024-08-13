@@ -799,5 +799,6 @@
         <module>booking-downstream-processor</module>
         <module>bill-of-lading</module>
         <module>webbl</module>
+        <module>booking-bridge</module>
     </modules>
 </project>

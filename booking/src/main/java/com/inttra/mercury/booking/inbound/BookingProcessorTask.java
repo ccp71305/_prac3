@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
 import com.inttra.mercury.booking.common.event.EventLogger;
+import com.inttra.mercury.booking.common.messaging.SQSClient;
 import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
@@ -57,14 +58,14 @@ import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
+import jakarta.inject.Named;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
-import jakarta.inject.Named;
-import jakarta.validation.constraints.NotNull;
-import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -103,6 +104,7 @@ public class BookingProcessorTask {
     final ExecutorService executor;
 	private BookingConfig bookingConfig;
     private NonInttraBookingValidator nonInttraBookingValidator;
+	private SQSClient sqsClient;
 	public static final String ERROR_213002 = "213002";
 	public static final String ERROR_215053 = "215053";
 	public static final String ERROR_000304 = "000304";
@@ -115,9 +117,9 @@ public class BookingProcessorTask {
     public BookingProcessorTask(S3WorkspaceService s3WorkspaceService, BookingService bookingService,
                                 PartyLocator partyLocator, OutboundService outboundService,
                                 EventLogger eventLogger, MigrationLogic migrationLogic, BookingConfig config, 
-								NonInttraBookingValidator nonInttraBookingValidator) {
+								NonInttraBookingValidator nonInttraBookingValidator,SQSClient sqsClient) {
         this(s3WorkspaceService, bookingService, partyLocator, outboundService, eventLogger,
-            Executors.newSingleThreadExecutor(), migrationLogic, config, nonInttraBookingValidator);
+            Executors.newSingleThreadExecutor(), migrationLogic, config, nonInttraBookingValidator,sqsClient);
     }
 
     @Inject
@@ -125,7 +127,7 @@ public class BookingProcessorTask {
                                 PartyLocator partyLocator, OutboundService outboundService, EventLogger eventLogger,
                                 @Named("processor") ExecutorService executorService, MigrationLogic migrationLogic,
 								BookingConfig config,
-								NonInttraBookingValidator nonInttraBookingValidator) {
+								NonInttraBookingValidator nonInttraBookingValidator, SQSClient sqsClient) {
         this.s3WorkspaceService = s3WorkspaceService;
         this.bookingService = bookingService;
         this.partyLocator = partyLocator;
@@ -135,6 +137,7 @@ public class BookingProcessorTask {
         this.migrationLogic = migrationLogic;
         this.bookingConfig = config;
         this.nonInttraBookingValidator = nonInttraBookingValidator;
+		this.sqsClient = sqsClient;
     }
 
     @Timed
@@ -151,15 +154,22 @@ public class BookingProcessorTask {
 			return false;
 		}
 		if (inttraRefAsNumber < INTTRAREF_SEED_VALUE) {
-            // exit for legacy bookings
-        	log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
-        	return false;
+			log.info(String.format("Ignoring legacy booking with INTTRA reference %s", carrierRequest.getInttraReference()));
+			return false;
         }
 
         return true;
     }
-    
-    @Timed
+
+	private void routeToBookingBridge(MetaData metaData) {
+		if(null != metaData && metaData.getProjections()!= null
+				&& StringUtils.isNotBlank(metaData.getProjections().get(MetaData.Projection.XLOG_ID))) {
+			sendToSqs(metaData, bookingConfig.getBookingBridgeSQS());
+			log.info("Routed To Booking Bridge. Workflow Id : ", Booking.getWorkflowId(metaData));
+		}
+	}
+
+	@Timed
     public BookingResult execute(Message message, Consumer<Message> successCallback) {
     	return execute(message, successCallback, new ArrayList<ValidationError>());
     }
@@ -492,6 +502,7 @@ public class BookingProcessorTask {
 					log.info("NIB confirm message is ignored for processing as NIB processing flag " +
 							"is false and/or Carrier is not enabled for NIB processing in cloud and/or " +
 							"matching core booking was found for workflowId {}",Booking.getWorkflowId(metaData));
+					routeToBookingBridge(metaData);//ION-9209
 					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 					return new BookingResult();
 				}
@@ -499,6 +510,8 @@ public class BookingProcessorTask {
 		} else {
 			// keep existing check for InttraRef 
 			if (!shouldProcess(carrierRequest)) {
+				// route for legacy bookings
+				routeToBookingBridge(metaData);
 				tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 				return new BookingResult();
 			}
@@ -684,6 +697,20 @@ public class BookingProcessorTask {
 	// For FlowTest mocking
 	public void setNonInttraBookingValidator(NonInttraBookingValidator nonInttraBookingValidator) {
 		this.nonInttraBookingValidator = nonInttraBookingValidator;
+	}
+
+
+	public void sendToSqs(MetaData metaData,
+						  String sqsUrl) {
+		try {
+			String metadataStr = Json.toJsonString(metaData);
+			log.debug("Send metadata to SQS.");
+			log.debug("metadata:" + metadataStr);
+			sqsClient.sendMessage(sqsUrl, metadataStr);
+
+		} catch (Exception ex) {
+			throw ex;
+		}
 	}
 	
 }

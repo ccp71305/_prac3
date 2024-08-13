@@ -81,4 +81,6 @@ public class BookingConfig extends ApplicationConfiguration {
     private WatermillConfig watermillConfig;
 
     private int dynamoExceptionMaxRetryCount;
+
+    private String bookingBridgeSQS;
 }
