@@ -34,6 +34,12 @@
             <version>${jmockit.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>booking</artifactId>
+            <version>2.1.7.M</version>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
 
     <build>

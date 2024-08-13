@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.subscription;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 public class SubscriptionHelper {
 
     public static final String PUBLISH_CONTAINER_EVENT = "publishContainerEvent";
+    public static final String PARTY_ROLE_BOOKER = "Booker";
 
     public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent, Set<Subscription> allSubscriptions) {
         Map<String, Object> valuesMap = new HashMap<>();
@@ -32,6 +34,10 @@ public class SubscriptionHelper {
             valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.EVENT_CODE.name(), ValueType.EVENT_CODE.name()), eventCode);
         }
 
+        List<String> bookerCompanyIds = getBookerCompanyIds(containerEvent);
+        if (!bookerCompanyIds.isEmpty()) {
+            valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.BOOKER.name(), ValueType.INTTRA_COMPANY_ID.name()), bookerCompanyIds);
+        }
        /*
         List<String> transParties = getAllTransactionPartyId(containerEvent);
          if (!transParties.isEmpty()) {
@@ -48,6 +54,21 @@ public class SubscriptionHelper {
                         subscription.getConditionOperator() != null ?
                                 subscription.getConditionOperator() : ConditionOperator.AND,
                         valuesMap)).collect(Collectors.toSet());
+    }
+
+    private static List<String> getBookerCompanyIds(ContainerEvent containerEvent) {
+        List<String> bookerCompanyIds = new ArrayList<>();
+
+        ContainerEventEnrichedProperties enrichedAttributes = containerEvent.getEnrichedProperties();
+        if (enrichedAttributes != null && enrichedAttributes.getMatchedBookings() != null) {
+            bookerCompanyIds = enrichedAttributes.getMatchedBookings()
+                    .stream()
+                    .flatMap(item -> item.getBookingParties().stream()
+                            .filter(bk -> PARTY_ROLE_BOOKER.equals(bk.getPartyRole())).
+                            map(TransactionParty::getPartyINTTRACompanyId)).
+                    collect(Collectors.toList());
+        }
+        return bookerCompanyIds;
     }
 
     private static List<String> getAllTransactionPartyId(ContainerEvent containerEvent) {

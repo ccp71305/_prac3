@@ -17,8 +17,12 @@
     <properties>
         <visibility-model-s3-repo-url>s3://inttra-deployment/Visibility/repo</visibility-model-s3-repo-url>
     </properties>
-
     <dependencies>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>booking</artifactId>
+            <version>2.1.7.M</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>

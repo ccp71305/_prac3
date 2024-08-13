@@ -1,14 +1,22 @@
 package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
+import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
+import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.visibility.common.booking.BookingService;
+import com.inttra.mercury.visibility.common.model.booking.BookingDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
 import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
 import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
@@ -18,11 +26,15 @@ import io.searchbox.core.Search;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
@@ -31,12 +43,14 @@ public class TransactionSearchService {
     private final TypeReference<Map<String, Object>> SINGLE_SEARCH_RESULT_TYPE = new TypeReference<Map<String, Object>>() {};
     private final JestClient jestClient;
     private final TransactionQueryUtil transactionQueryUtil;
+    private final BookingService bookingService;
 
     @Inject
     public TransactionSearchService(JestClient jestClient,
-                                    TransactionQueryUtil transactionQueryUtil) {
+                                    TransactionQueryUtil transactionQueryUtil, BookingService bookingService) {
         this.jestClient = jestClient;
         this.transactionQueryUtil = transactionQueryUtil;
+        this.bookingService = bookingService;
     }
 
     public boolean findMatchingTransactions(ContainerEvent containerEvent) {
@@ -186,9 +200,12 @@ public class TransactionSearchService {
         if (referenceAttribute != null && ((value = source.get(referenceAttribute)) != null)) {
             if (transactionQueryUtil.isBookingType(type)) {
                 String nonInttraBookingAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.NON_INTTRA_BOOKING_ATTRIBUTE_KEY);
+                Optional<List<BookingDetail>> details = bookingService.getBookingByInttraRef(String.valueOf(value));
+                Set<TransactionParty> bookingParties = details.map(TransactionSearchService::getTransactionParties).orElse(Collections.emptySet());
                 MatchedBooking matchedBooking = MatchedBooking.builder()
                         .bookingNumber((String) value)
                         .nonInttraBooking((Boolean) source.getOrDefault(nonInttraBookingAttribute, Boolean.FALSE))
+                        .bookingParties(bookingParties)
                         .build();
                 enrichedProperties.getMatchedBookings().add(matchedBooking);
             } else if (transactionQueryUtil.isShippingInstructions(type)) {
@@ -199,6 +216,27 @@ public class TransactionSearchService {
                 log.warn("Did not add INTTRA Reference {}, UNKNOWN INDEX {}", value, type);
             }
         }
+    }
+
+    private static Set<TransactionParty> getTransactionParties(List<BookingDetail> details){
+        Set<TransactionParty> transactionParties = new HashSet<>();
+        if (details != null && !details.isEmpty()) {
+            List<com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty> bkParties;
+
+            if(details.get(0).getCoreBooking())
+            {
+                bkParties = calcAllHeaderParties(details);
+            }
+            else {
+                bkParties = calcAllHeaderPartiesFromEnrichedAttributes(details);
+            }
+            transactionParties = bkParties.stream().map(party -> TransactionParty.builder()
+                    .partyRole(party.getPartyRole())
+                    .partyAlias(party.getPartyAlias())
+                    .partyINTTRACompanyId(party.getPartyINTTRACompanyId())
+                    .partyName(party.getPartyName()).build()).collect(Collectors.toSet());
+        }
+        return transactionParties;
     }
 
     private void addCompanyId(String type, Map<String, Object> source, Set<String> companyIds) {
@@ -248,6 +286,59 @@ public class TransactionSearchService {
                                 containerEvent.getEnrichedProperties().getMatchedBillOfLadings().size() > 0)
                                 ? "Bill Of Lading," : "")
                 .replaceAll(",$", "");
+    }
+
+    private static List<com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty> calcAllHeaderPartiesFromEnrichedAttributes(List<BookingDetail> details) {
+        if (details != null && !details.isEmpty()) {
+            BookingDetail lastVersion = details.get(details.size() - 1);
+            MultiVersionAttributes multiVersionAttributes = lastVersion.getEnrichedAttributes().getMultiVersionAttributes();
+            if (multiVersionAttributes.hasCodedParties()) {
+                   return multiVersionAttributes.getAllParties().collect(Collectors.toList());
+            }
+        }
+        return Collections.emptyList();
+    }
+
+    private static List<com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty> calcAllHeaderParties(List<BookingDetail> details) {
+        Map<String, com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty> transactionPartyMap = new HashMap<>();
+        if (details != null) {
+            for (int index = 0; index < details.size(); index++) {
+                Contract contract = details.get(index).getPayload();
+                EnrichedAttributes enrichedAttributes = details.get(index).getEnrichedAttributes();
+
+                for (com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty party : contract.getTransactionParties()) {
+                    com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty transactionParty = enrichedAttributes.getResolvedParty(party.calcPartyRole());
+
+                    // Incase party identifier is not provided.
+                    if (transactionParty == null) {
+                        transactionParty = com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty.builder().partyRole(party.getPartyRole())
+                                .build();
+                    }
+
+                    // set the contacts from source.
+                    transactionParty.setContacts(party.getContacts());
+
+                    String mapKey = String.format("%s_%s", Strings.nullToEmpty(transactionParty.getPartyId()),
+                            transactionParty.calcPartyRole().toString());
+
+                    // For Carrier push notification, always get the latest TransactionParty from the carrier transaction
+                    if (PartyRole.Carrier.equals(party.calcPartyRole()) && contract.getBookingStateValue().isCarrierStatus()) {
+                        transactionPartyMap.put(mapKey, transactionParty);
+                    } else {
+                        if (!transactionPartyMap.containsKey(mapKey)) {
+                            transactionPartyMap.put(mapKey, transactionParty);
+                        } else {
+                            // override the party if the latest party has notification email address.
+                            if (!transactionParty.getPushNotificationEmailAddresses().isEmpty()) {
+                                transactionPartyMap.put(mapKey, transactionParty);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return new ArrayList<>(transactionPartyMap.values());
     }
 
 }
