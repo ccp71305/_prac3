@@ -8,12 +8,15 @@ import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -22,13 +25,13 @@ import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import jakarta.ws.rs.WebApplicationException;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
 
-import jakarta.ws.rs.WebApplicationException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -50,6 +53,8 @@ public class OutboundSingleTransactionProcessorTest {
     private GISOutboundGenerator gisOutboundGenerator;
     @Mocked
     private ContainerEventOutboundDao containerEventOutboundDao;
+    @Mocked
+    private ContainerEventDao containerEventDao;
     @Mocked
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
     @Mocked
@@ -84,6 +89,7 @@ public class OutboundSingleTransactionProcessorTest {
                 config,
                 gisOutboundGenerator,
                 containerEventOutboundDao,
+                containerEventDao,
                 containerEventOutboundThresholdDao,
                 integrationProfileFormatService,
                 eventLogHandler);
@@ -92,6 +98,8 @@ public class OutboundSingleTransactionProcessorTest {
     @Test
     public void singleBatchTransaction() {
         ContainerEventOutbound containerEventOutbound = createOutbound();
+        ContainerEvent containerEventInbound = ContainerEvent.builder().build();
+        ContainerEventOutboundMetaData outboundMetaData = ContainerEventOutboundMetaData.builder().inboundEvent(containerEventInbound).outboundEvent(containerEventOutbound).build();
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
         integrationProfileFormat.setIntegrationProfileFormatAttributes(List.of(
                 IntegrationProfileFormatAttribute.builder()
@@ -110,11 +118,13 @@ public class OutboundSingleTransactionProcessorTest {
             result = containerEventOutbound;
             integrationProfileFormatService.getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
             result = integrationProfileFormat;
+            containerEventDao.findById(containerEventOutbound.getInboundContainerEventId());
+            result = containerEventInbound;
         }};
 
         outboundSingleTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutbound, sqsMessage);
+            gisOutboundGenerator.createAndSendSingleTransaction(outboundMetaData, sqsMessage);
         }};
     }
 
@@ -182,6 +192,7 @@ public class OutboundSingleTransactionProcessorTest {
         containerEventOutbound.setExpiresOn(new Date(LocalDate.of(2022,1,1).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()));
         containerEventOutbound.setSubscription(new Subscription());
         containerEventOutbound.setGisOutboundDetails(new GISOutboundDetails());
+        containerEventOutbound.setInboundContainerEventId("123");
         return containerEventOutbound;
     }
 

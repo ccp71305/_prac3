@@ -56,7 +56,6 @@ public class GISOutboundGeneratorTest {
                 gisTransaction,
                 s3WorkspaceService,
                 config,
-                integrationProfileFormatService,
                 eventLogger,
                 randomGenerator
         );

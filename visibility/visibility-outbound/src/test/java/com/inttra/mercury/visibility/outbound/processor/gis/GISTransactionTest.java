@@ -1,7 +1,6 @@
 package com.inttra.mercury.visibility.outbound.processor.gis;
 
 import com.google.common.collect.Sets;
-import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
@@ -13,6 +12,7 @@ import com.inttra.mercury.visibility.common.networkservices.geography.GeographyR
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.outbound.TestUtil;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -28,9 +28,7 @@ import java.util.Set;
 
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationGeography;
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationWithDetails;
-import static com.inttra.mercury.visibility.outbound.TestUtil.scac;
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class GISTransactionTest {
@@ -77,7 +75,7 @@ public class GISTransactionTest {
         assertEquals(22, transaction.size());
     }
 
-    @Test
+    /*@Test
     public void excludeNonInttraBookingOnWithNonInttaBooking() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "true");
@@ -85,7 +83,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(true);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertNull(result);
-    }
+    }*/
 
     @Test
     public void excludeNonInttraBookingOnWithInttaBooking() {
@@ -112,7 +110,7 @@ public class GISTransactionTest {
         assertEquals(22, transaction.size());
     }
 
-    @Test
+    /*@Test
     public void noPreferences() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().setPreferences(null);
@@ -128,7 +126,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertNull(result);
-    }
+    }*/
 
     @Test
     public void excludeSealNumbers() {

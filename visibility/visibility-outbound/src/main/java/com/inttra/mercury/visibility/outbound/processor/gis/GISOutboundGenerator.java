@@ -4,14 +4,15 @@ import com.amazonaws.services.sqs.model.Message;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
-import com.google.inject.name.Named;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
-import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -44,7 +45,6 @@ public class GISOutboundGenerator {
     private final S3WorkspaceService s3WorkspaceService;
     private final OutboundProcessorConfig config;
     private final String s3KeyPrefix;
-    private final IntegrationProfileFormatService integrationProfileFormatService;
     private final EventLogHandler eventLogger;
     private final RandomGenerator randomGenerator;
 
@@ -54,7 +54,6 @@ public class GISOutboundGenerator {
                                 GISTransaction gisTransaction,
                                 S3WorkspaceService s3WorkspaceService,
                                 OutboundProcessorConfig config,
-                                @Named("IPFService") IntegrationProfileFormatService integrationProfileFormatService,
                                 EventLogHandler eventLogger,
                                 RandomGenerator randomGenerator) {
         this.containerEventOutboundDao = containerEventOutboundDao;
@@ -63,13 +62,14 @@ public class GISOutboundGenerator {
         this.s3WorkspaceService = s3WorkspaceService;
         this.config = config;
         this.s3KeyPrefix = appendSlash(this.config.getOutboundS3path());
-        this.integrationProfileFormatService = integrationProfileFormatService;
         this.eventLogger = eventLogger;
         this.randomGenerator = randomGenerator;
     }
 
-    public void createAndSendSingleTransaction(ContainerEventOutbound containerEventOutbound, Message sqsMessage) {
-        createAndSendTransactions(List.of(containerEventOutbound), sqsMessage.getBody());
+    public void createAndSendSingleTransaction(ContainerEventOutboundMetaData containerEventOutbound, Message sqsMessage) {
+        if (!excludeTransaction(containerEventOutbound.getOutboundEvent(), containerEventOutbound.getInboundEvent())) {
+            createAndSendTransactions(List.of(containerEventOutbound), sqsMessage.getBody());
+        }
     }
 
     public OutboundTransactionResults createAndSendBatchTransactions(Integer ipfId, Integer batchSize, Date lastTransactionCreateDate) {
@@ -81,9 +81,13 @@ public class GISOutboundGenerator {
                 lastTransactionCreateDate.getTime(),
                 transactionCount);
         if (transactionCount > 0) {
-            List<List<ContainerEventOutbound>> containerEventOutboundBatches = Lists.partition(containerEventOutboundList, batchSize);
+            List<ContainerEventOutboundMetaData> qualifiedEvents = containerEventOutboundList.stream()
+                    .map(item -> ContainerEventOutboundMetaData.builder().outboundEvent(item).inboundEvent(getInboundContainerEvent(item.getInboundContainerEventId())).build())
+                    .filter(item -> !excludeTransaction(item.getOutboundEvent(), item.getInboundEvent()))
+                    .toList();
+            List<List<ContainerEventOutboundMetaData>> containerEventOutboundBatches = Lists.partition(qualifiedEvents, batchSize);
             // throw error when any batch fails
-            for (List<ContainerEventOutbound> listOfContainerEventOutbound : containerEventOutboundBatches) {
+            for (List<ContainerEventOutboundMetaData> listOfContainerEventOutbound : containerEventOutboundBatches) {
                 createAndSendTransactions(listOfContainerEventOutbound, null);
             }
             return OutboundTransactionResults.builder()
@@ -98,10 +102,10 @@ public class GISOutboundGenerator {
         }
     }
 
-    private void createAndSendTransactions(List<ContainerEventOutbound> containerEventOutboundList,
+    private void createAndSendTransactions(List<ContainerEventOutboundMetaData> containerEventOutboundList,
                                            String eventLogContent) {
         AtomicReference<String> s3FileName = new AtomicReference<>();
-        s3FileName.set(createS3FileName(containerEventOutboundList.get(0).getGisOutboundDetails()));
+        s3FileName.set(createS3FileName(containerEventOutboundList.get(0).getOutboundEvent().getGisOutboundDetails()));
         String fileContents = containerEventOutboundList
                 .stream()
                 .map(containerEventOutbound -> generateTransaction(containerEventOutbound, s3FileName.get(), eventLogContent))
@@ -110,14 +114,14 @@ public class GISOutboundGenerator {
         persistToS3(fileContents, s3FileName.get());
     }
 
-    private String generateTransaction(ContainerEventOutbound containerEventOutbound,
+    private String generateTransaction(ContainerEventOutboundMetaData containerEventOutboundMetaData,
                                        String s3FileName,
                                        String eventLogContent) {
         MetaData transactionMetaData = null;
         String gisData = null;
-        ContainerEvent containerEvent = null;
+        ContainerEvent containerEvent = containerEventOutboundMetaData.getInboundEvent();
+        ContainerEventOutbound containerEventOutbound = containerEventOutboundMetaData.getOutboundEvent();
         try {
-            containerEvent = getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId());
             transactionMetaData = createTransactionMetaData(containerEvent);
             gisData = gisTransaction.build(containerEventOutbound, containerEvent);
             if (gisData != null) {
@@ -165,7 +169,7 @@ public class GISOutboundGenerator {
         }
         return s3KeyPrefix +
                 gisOutboundDetails.getReceiverEDIId() + "_" +
-                gisOutboundDetails.getOutboundFormat().getFormat()  + "_" +
+                gisOutboundDetails.getOutboundFormat().getFormat() + "_" +
                 Instant.now(Clock.systemUTC()).toEpochMilli() + "_" +
                 RandomStringUtils.randomNumeric(RANDOM_ID_LENGTH) + ".txt";
     }
@@ -209,7 +213,7 @@ public class GISOutboundGenerator {
                           boolean status,
                           Exception failure,
                           String s3FileName) {
-        Map<String, String> tokens =  ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
+        Map<String, String> tokens = ProcessingConstants.buildContainerEventOutboundTokens(containerEventOutbound);
         tokens.putAll(ProcessingConstants.buildContainerEventTokens(containerEvent));
         tokens.put(ProcessingConstants.CE_OUT_FILE, s3FileName);
         if (status && !IGNORED_OUTPUT_FILENAME.equals(s3FileName)) {
@@ -224,4 +228,29 @@ public class GISOutboundGenerator {
         eventLogger.logEvent(metaData, content, OutboundSingleTransactionProcessor.COMPONENT, status, tokens, failure);
     }
 
+    private boolean excludeTransaction(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+        boolean excludeTransaction = false;
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
+        if (preferences == null || preferences.isEmpty()) {
+            excludeTransaction = true;
+        }
+
+        if (null != preferences) {
+            String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "").toUpperCase();
+            if (!carrierList.endsWith(",")) {
+                carrierList = carrierList + ",";
+            }
+            boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
+            boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
+                    && containerEventInbound.getEnrichedProperties().getMatchedBookings() != null
+                    && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().allMatch(MatchedBooking::isNonInttraBooking);
+            excludeTransaction = excludeCarrier || excludeNonInttraBooking;
+        }
+        if (excludeTransaction) {
+            MetaData transactionMetaData = createTransactionMetaData(containerEventInbound);
+            logEvent(transactionMetaData, null, containerEventOutbound, containerEventInbound, true, null, IGNORED_OUTPUT_FILENAME);
+        }
+
+        return excludeTransaction;
+    }
 }
