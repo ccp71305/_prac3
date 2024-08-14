@@ -134,14 +134,10 @@ public class ExternalAuthResource {
             }
             if (regenerateToken) {
                 /** Generate token */
-                user.setRoles(userService.getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
-                user.setLegacyRoles(userService.getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
-
-                token = generateTokenForUser(user, PASSWORD);
+               token = generateTokenForUser(user, PASSWORD);
 
                 // Evaluate domains
                 String primaryDomain = AuthHelper.getDomain(httpRequest);
-                String secondaryDomain = AuthHelper.getOtherDomain(primaryDomain);
 
                 // Add cookies
                 AuthHelper.addTokenCookie(httpResponse, token.getAccessToken(), primaryDomain);

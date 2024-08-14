@@ -78,15 +78,6 @@ public class PTUIUserService {
         return ptuiUserDao.getLegacyUser(userId, inttraCompanyId);
     }
 
-    public User getPTUIUser(String loginName) {
-        List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getUserForLogin(loginName);
-
-        if (null == ptuiUserDetailsList || ptuiUserDetailsList.size() == 0) {
-            throw new NotFoundException();
-        }
-        PTUIUserDetails ptuiUserDetails = ptuiUserDetailsList.stream().filter(pud -> pud.getLoginName().equals(loginName)).findFirst().orElse(null);
-        return getUserFromLegacyUser(loginAudit(ptuiUserDetails, true));
-    }
     public User validateLogin(String loginName, String password) {
         List<PTUIUserDetails> ptuiUserDetailsList = ptuiUserDao.getUserForLogin(loginName);
 

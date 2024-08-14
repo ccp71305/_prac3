@@ -805,14 +805,6 @@ public class UserService {
         user.setPrincipalType(USER_PRINCIPAL_TYPE);
         return setUserEntitlementsAndRoles(user);
     }
-
-    public User getUser(String loginName) {
-        User user = userDao.getUserForLogin(loginName);
-        user.setId(user.getUserId().toString());
-        user.setChannel(WEB_CHANNEL);
-        user.setPrincipalType(USER_PRINCIPAL_TYPE);
-        return setUserEntitlementsAndRoles(user);
-    }
     private User validateLogin(User user, String password) {
         if (user != null && !(Strings.isNullOrEmpty(user.getPassword()))) {
             if ((user.getUserStatus() == null || !user.getUserStatus().equals(USER_STATUS_ACTIVE))

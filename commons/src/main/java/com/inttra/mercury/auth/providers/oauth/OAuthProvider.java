@@ -127,7 +127,7 @@ public class OAuthProvider {
     }
 
 
-    public InttraPrincipal getInttraPrincipal(String accessToken, String rootPath, String sudoCompanyId, String sudoModule, String e2ProxyLogin) {
+    public InttraPrincipal getInttraPrincipal(String accessToken, String rootPath, String sudoCompanyId, String sudoModule, String e2ProxyLoginName) {
         WebTarget webResource = jerseyClient.target(inttraPrincipalURL);
         Invocation.Builder invocationBuilder = webResource.request(MediaType.APPLICATION_JSON_TYPE).header("Authorization", accessToken);
 
@@ -138,8 +138,8 @@ public class OAuthProvider {
                     .header("sudoModule", sudoModule)
                     .header("rootPath", rootPath);
         }
-        if (StringUtils.isNotBlank(e2ProxyLogin)) {
-            invocationBuilder.header("e2ProxyLogin", e2ProxyLogin);
+        if (StringUtils.isNotBlank(e2ProxyLoginName)) {
+            invocationBuilder.header("e2ProxyLoginName", e2ProxyLoginName);
         }
 
         Response response = invocationBuilder.get();
