@@ -53,7 +53,7 @@ public class XSSFilter implements ContainerRequestFilter {
                     .filter(Objects::nonNull)
                     .flatMap(List::stream)
                     .filter(Objects::nonNull)
-                    .anyMatch(paramValue -> XSSUtils.matchedXSSPattern(paramValue) || XSSUtils.hasHTMLTags(paramValue));
+                    .anyMatch(paramValue -> XSSUtils.matchedXSSPattern(paramValue));
         }
         return false;
     }
