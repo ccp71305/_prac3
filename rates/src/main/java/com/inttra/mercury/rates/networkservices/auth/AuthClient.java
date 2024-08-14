@@ -7,9 +7,9 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.WebTarget;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.WebTarget;
 
 /**
  * Retrieve and save access tokens for Network Services

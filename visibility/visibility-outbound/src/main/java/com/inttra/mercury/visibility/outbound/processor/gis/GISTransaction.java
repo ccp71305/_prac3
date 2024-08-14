@@ -9,7 +9,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.EmptyIndicatorC
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
-import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
@@ -88,7 +87,6 @@ public class GISTransaction {
         referenceTypeOrder.add(ReferenceType.PurchaseOrderNumber);
     }
 
-    private static final String DEFAULT_TRANSPORT_ID = "NONE";
     private final ParticipantService participantService;
     private final GeographyResolutionService geographyResolutionService;
 
@@ -100,25 +98,7 @@ public class GISTransaction {
     }
 
     public String build(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
-        return (excludeTransaction(containerEventOutbound, containerEventInbound))
-                ? null
-                : buildTransaction(containerEventOutbound, containerEventInbound);
-    }
-
-    private boolean excludeTransaction(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
-        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
-        if (preferences == null || preferences.isEmpty()) {
-            return true;
-        }
-        String carrierList = preferences.getOrDefault(ContainerEventPreferences.excludedCarrierList.name(), "").toUpperCase();
-        if (!carrierList.endsWith(",")) {
-            carrierList = carrierList + ",";
-        }
-        boolean excludeCarrier = carrierList.contains(containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode().toUpperCase() + ",");
-        boolean excludeNonInttraBooking = Boolean.parseBoolean(preferences.getOrDefault(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false"))
-                && containerEventInbound.getEnrichedProperties().getMatchedBookings() != null
-                && containerEventInbound.getEnrichedProperties().getMatchedBookings().stream().allMatch(MatchedBooking::isNonInttraBooking);
-        return excludeCarrier || excludeNonInttraBooking;
+        return buildTransaction(containerEventOutbound, containerEventInbound);
     }
 
     private String buildTransaction(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
@@ -282,7 +262,7 @@ public class GISTransaction {
         maxRefCount = addVesselCoordinatesReferences(containerEventInbound, sb, maxRefCount);
         addReferences(containerEventOutbound, containerEventInbound, sb, maxRefCount);
 
-        return (sb.length() > 0)
+        return (!sb.isEmpty())
                 ? sb.substring(0, sb.length()-1)
                 : null;
     }
@@ -326,8 +306,9 @@ public class GISTransaction {
         } else {
             includedReferences.add(ReferenceType.CarrierBookingReference);
         }
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
         boolean includeMultipleBLReferences =
-                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeMultipleBLReferences.name(), "false"));
+                Boolean.parseBoolean(preferences != null ?containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeMultipleBLReferences.name(), "false") : "false");
         Map<ReferenceType, Set<Reference>> referenceMap = collectReferences(containerEventInbound,includedReferences, useMatchedReferences);
 
         maxRefCount = buildReferenceStrings(sb, referenceMap, includeMultipleBLReferences, maxRefCount);
@@ -420,10 +401,8 @@ public class GISTransaction {
     }
 
     private Set<ReferenceType> getIncludedReferences(ContainerEventOutbound containerEventOutbound) {
-        String referenceList = containerEventOutbound
-                .getSubscription()
-                .getPreferences()
-                .get(ContainerEventPreferences.includeTransactionReferences.name());
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
+        String referenceList = preferences != null ? preferences.get(ContainerEventPreferences.includeTransactionReferences.name()) : null;
         return (StringUtils.isBlank(referenceList))
                 ? Collections.emptySet()
                 : Arrays.stream(referenceList.split(","))
@@ -432,8 +411,9 @@ public class GISTransaction {
     }
 
     private int addSealNumberReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, StringBuilder sb, int maxRefCount) {
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
         if (containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers() != null &&
-                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeSealNumbers.name(), "false"))) {
+                Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeSealNumbers.name(), "false") : "false")) {
             Iterator<String> sealNumbers = containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().iterator();
             while (sealNumbers.hasNext() && (maxRefCount-- > 0)) {
                 sb.append(
@@ -470,7 +450,7 @@ public class GISTransaction {
           - name: DSTSDT315_FreeTxt
 */
         List<String> comments = containerEventInbound.getContainerEventSubmission().getComments();
-        return (comments != null && comments.size() > 0 && !StringUtils.isBlank(comments.get(0)))
+        return (comments != null && !comments.isEmpty() && !StringUtils.isBlank(comments.get(0)))
                 ? String.format(GISFileSegmentFormat.DSTSTXT315.getStringFormat()
                 , GISFileSegmentFormat.DSTSTXT315.name()
                 , "AAI"
@@ -525,7 +505,7 @@ public class GISTransaction {
             return "";
         }
         VesselDetail vesselDetail = transportationDetail.getVesselDetails();
-        String transportId = "";
+        String transportId;
         String transportIdQualifier = "";
         String voyageNumber = StringUtils.isBlank(transportationDetail.getVoyageNumber()) ? "-----" : transportationDetail.getVoyageNumber();
         if (!StringUtils.isBlank(vesselDetail.getImoNumber())) {
@@ -613,8 +593,9 @@ public class GISTransaction {
 
     private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
                                                      TransportationLocation transportationLocation, Map<LocationType, Integer> locationTypeCount) {
+        Map<String, String> preferences  = containerEventOutbound.getSubscription().getPreferences();
         boolean shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes =
-                Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "false"));
+                Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "false") : "false");
         Integer locationTypeCounter = getLocationTypeCounter(locationTypeCount, transportationLocation);
 
         // When the preference is not selected don't send transhipment ports in EDIFACT o/b
@@ -671,10 +652,10 @@ public class GISTransaction {
 */
         EquipmentDetail equipmentDetail = containerEventInbound.getContainerEventSubmission().getEquipmentDetails();
         ContainerType resolvedContainerType = containerEventInbound.getEnrichedProperties().getIsoContainerType();
-
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
         String isoCode = (resolvedContainerType == null)
                 ? equipmentDetail.getEquipmentSizeTypeCode()
-                : (Boolean.parseBoolean(containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.isoContainerCodeToGroupCode.name(), "false")))
+                : (Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.isoContainerCodeToGroupCode.name(), "false") :"false"))
                 ? resolvedContainerType.getGroupCode()
                 : resolvedContainerType.getTypeCode();
         return String.format(GISFileSegmentFormat.DEQUIPM315.getStringFormat()

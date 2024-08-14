@@ -7,6 +7,7 @@ import java.util.Arrays;
 
 public enum TargetType {
 
+    CARGO_TYPE("CargoType", ValueType.CARGO_TYPE),
     PLACE_OF_RECEIPT("Place Of Receipt", ValueType.UNLOC, ValueType.COUNTRY_CODE),
     PLACE_OF_DELIVERY("Place Of Delivery", ValueType.UNLOC, ValueType.COUNTRY_CODE),
     PORT_OF_DISCHARGE("Port Of Discharge", ValueType.UNLOC, ValueType.COUNTRY_CODE),
@@ -27,10 +28,11 @@ public enum TargetType {
     REQUESTER("Requester", ValueType.UNLOC, ValueType.COUNTRY_CODE, ValueType.INTTRA_COMPANY_ID),
     IDP_PROVIDER("IDP Provider", ValueType.IDP_PROVIDER),
     EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE),
-
     BOOKING_OFFICE("Booking Office", ValueType.UNLOC, ValueType.COUNTRY_CODE),
-    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);
-
+    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
+    SHIPPER("Shipper", ValueType.INTTRA_COMPANY_ID),
+    NOTIFY_PARTY("Notify Party", ValueType.INTTRA_COMPANY_ID),
+    PORT_PAIR_COMBINATION("Port_Pair_Combination", ValueType.PORT_PAIR_COMBINATION);
     @Getter
     private String description;
     private ValueType[] supportedValueTypes;

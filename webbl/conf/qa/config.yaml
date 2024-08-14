@@ -107,8 +107,8 @@ snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event
 
 retryConfig:
   retryIntervalInMinutes: 10
-  firstRetryGapInMinutes: 20
-  secondRetryGapInMinutes: 30
-  thirdRetryGapInMinutes: 60
-  fourthRetryGapInMinutes: 120
+  firstRetryGapInMinutes: 10
+  secondRetryGapInMinutes: 10
+  thirdRetryGapInMinutes: 10
+  fourthRetryGapInMinutes: 10
   lastRetryGapInDays: 1

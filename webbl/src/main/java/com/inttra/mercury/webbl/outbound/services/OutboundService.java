@@ -1,7 +1,7 @@
 package com.inttra.mercury.webbl.outbound.services;
 
 import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.networkservices.subscription.model.Action;
+import com.inttra.mercury.subscription.model.Action;
 import com.inttra.mercury.webbl.model.BLVersion;
 import com.inttra.mercury.webbl.validation.ValidationError;
 

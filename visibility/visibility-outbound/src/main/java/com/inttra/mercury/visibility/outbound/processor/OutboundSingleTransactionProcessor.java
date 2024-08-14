@@ -7,9 +7,12 @@ import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
+import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundThresholdDao;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
@@ -25,6 +28,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -37,6 +41,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
     private final SqsMessageHandler sqsMessageHandler;
     private final GISOutboundGenerator gisOutboundGenerator;
     private final ContainerEventOutboundDao containerEventOutboundDao;
+    private final ContainerEventDao containerEventDao;
     private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
     private final IntegrationProfileFormatService integrationProfileFormatService;
     private final EventLogHandler eventLogHandler;
@@ -45,11 +50,12 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
     public OutboundSingleTransactionProcessor(SQSClient sqsClient,
                                               OutboundProcessorConfig config,
                                               GISOutboundGenerator gisOutboundGenerator,
-                                              ContainerEventOutboundDao containerEventOutboundDao,
+                                              ContainerEventOutboundDao containerEventOutboundDao, ContainerEventDao containerEventDao,
                                               ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                               IntegrationProfileFormatService integrationProfileFormatService,
                                               EventLogHandler eventLogHandler) {
         this.config = config;
+        this.containerEventDao = containerEventDao;
         SqsProcessConfig sqsProcessConfig = config.getSingleTransactionSqsProcessConfig();
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
         this.gisOutboundGenerator = gisOutboundGenerator;
@@ -106,7 +112,10 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                             containerEventOutbound.getInboundContainerEventId(),
                             containerEventOutbound.getHashKey(),
                             containerEventOutbound.getSortKey());
-                    gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutbound, sqsMessage);
+                    ContainerEventOutboundMetaData containerEventOutboundMetaData = ContainerEventOutboundMetaData.builder()
+                            .outboundEvent(containerEventOutbound)
+                            .inboundEvent(getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId())).build();
+                    gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutboundMetaData, sqsMessage);
                 } else {
                     boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(
                             ipf.getIntegrationProfileFormatId(), ipf.getTransactionsPerFile(), ipf.getTimeLimitInMinutes());
@@ -181,6 +190,14 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                         containerEventOutbound.getSubscription(),
                         containerEventOutbound.getInboundContainerEventId(),
                         containerEventOutbound.getGisOutboundDetails());
+    }
+
+    private ContainerEvent getInboundContainerEvent(String inboundContainerEventId) {
+        List<ContainerEvent> containerEvents = containerEventDao.findById(inboundContainerEventId);
+        if (containerEvents == null || containerEvents.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Could not find inbound transaction with ID %s", inboundContainerEventId));
+        }
+        return containerEvents.get(0);
     }
 
 }

@@ -9,7 +9,7 @@ import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.rates.config.ExternalServiceDefinition;
 import com.inttra.mercury.rates.config.RatesConfig;
 import com.inttra.mercury.rates.spot.dynamodb.DynamoSupport;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 
 public class SpotRatesModule extends AbstractModule {

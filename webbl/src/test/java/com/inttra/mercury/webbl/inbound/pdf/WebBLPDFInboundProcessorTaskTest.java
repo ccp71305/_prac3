@@ -3,6 +3,8 @@ package com.inttra.mercury.webbl.inbound.pdf;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.messaging.logging.EventLogger;
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.webbl.config.RetryConfig;
+import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.dao.BLDao;
 import com.inttra.mercury.webbl.elasticsearch.ElasticSearchService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
@@ -32,7 +34,7 @@ public class WebBLPDFInboundProcessorTaskTest {
     EventLogger eventLogger;
     WebBLPDFInboundProcessorTask task;
     ElasticSearchService elasticSearchService;
-
+    WebBLConfig config;
     OutboundService outboundService;
 
     CacheNetworkParticipantService networkParticipantService;
@@ -46,11 +48,15 @@ public class WebBLPDFInboundProcessorTaskTest {
         booleanCaptor = ArgumentCaptor.forClass(Boolean.class);
         tokensCaptor = ArgumentCaptor.forClass(Map.class);
         eventLogger = mock(EventLogger.class);
+        config = new WebBLConfig();
+        RetryConfig retryConfig = new RetryConfig();
+        retryConfig.setFirstRetryGapInMinutes(1);
+        config.setRetryConfig(retryConfig);
         elasticSearchService = mock(ElasticSearchService.class);
         networkParticipantService = mock(CacheNetworkParticipantService.class);
         dao = mock(BLDao.class);
         outboundService = mock(OutboundService.class);
-        task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService, networkParticipantService, null, null, null);
+        task = new WebBLPDFInboundProcessorTask(Executors.newSingleThreadExecutor(), eventLogger, elasticSearchService, dao, outboundService, networkParticipantService, null, config, null);
     }
 
     @Test

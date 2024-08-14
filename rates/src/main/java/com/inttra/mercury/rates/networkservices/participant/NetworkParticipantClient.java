@@ -13,8 +13,8 @@ import io.searchbox.strings.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;

@@ -7,7 +7,7 @@ import com.inttra.mercury.rates.module.RatesModule;
 import com.inttra.mercury.rates.contract.resource.ContractRateResource;
 import com.inttra.mercury.rates.spot.module.SpotRatesModule;
 import com.inttra.mercury.rates.spot.resource.SpotRatesResource;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 import java.util.ArrayList;
 import java.util.List;

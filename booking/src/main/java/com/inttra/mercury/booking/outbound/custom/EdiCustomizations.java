@@ -17,12 +17,16 @@ import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransportLeg;
+import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
@@ -720,6 +724,38 @@ public class EdiCustomizations {
                         }
 
                         bookingRequestContract.setTransportLegs(legs);
+                    }
+                }
+        }
+        return true;
+    }
+
+    public boolean bookingOfficeCustomization(Contract contract, String carrierSCAC, List<String> customizedCarrierScacs, List<BRReference> customerReferernces) {
+
+        switch (contract.getBookingStateValue()) {
+            case REQUEST:
+            case AMEND:
+            case CANCEL:
+                BookingRequestContract bookingRequestContract = (BookingRequestContract) contract;
+
+                if (bookingRequestContract.getTransactionLocations() != null) {
+                    Location bookingOffice = bookingRequestContract.getTransactionLocations()
+                            .stream().filter(location->location.getLocationType() == LocationType.BookingOffice)
+                            .findAny().orElse(null);
+
+                    if (null == bookingOffice ||
+                            !(bookingOffice.getIdentifierType()==LocationIdentifierType.UNLOC
+                                    && bookingOffice.getIdentifierValue().equals("GBLIB"))) {
+                        bookingRequestContract.getTransactionLocations()
+                                .removeIf(location->location.getLocationType() == LocationType.BookingOffice);
+                        bookingOffice = new Location();
+                        bookingOffice.setLocationType(LocationType.BookingOffice);
+                        bookingOffice.setIdentifierType(LocationIdentifierType.UNLOC);
+                        bookingOffice.setIdentifierValue("GBLIB");
+                        bookingOffice.setCity("Liverpool Bay Terminal");
+                        bookingOffice.setCountry(Country.builder().countryCodeType(CountryCodeType.ISO)
+                                .countryCodeValue("GB").countryName("UNITED KINGDOM").build());
+                        bookingRequestContract.getTransactionLocations().add(bookingOffice);
                     }
                 }
         }

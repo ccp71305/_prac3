@@ -6,7 +6,7 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.inttra.mercury.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.webbl.externalwrapper.exception.RecoverableException;
 import com.inttra.mercury.webbl.networkservices.NetworkServicesException;
 import lombok.extern.slf4j.Slf4j;
