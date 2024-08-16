@@ -117,6 +117,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api-alpha.inttra.com/network/message/format
+  - name: booking
+    uri: https://api-alpha.inttra.com/booking
 
 securityResources:
   oauthTokenValidationUri: https://api-alpha.inttra.com/auth/validate

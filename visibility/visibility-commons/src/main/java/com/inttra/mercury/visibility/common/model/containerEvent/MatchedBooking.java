@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Set;
+
 @JsonIgnoreProperties(ignoreUnknown=true)
 @Data
 @Builder
@@ -14,4 +16,5 @@ import lombok.NoArgsConstructor;
 public class MatchedBooking {
     private String bookingNumber;
     private boolean nonInttraBooking;
+    private Set<TransactionParty> bookingParties;
 }

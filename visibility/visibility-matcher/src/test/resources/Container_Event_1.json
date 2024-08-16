@@ -133,7 +133,15 @@
     "matchedBookings": [
       {
         "bookingNumber": "2008856006",
-        "nonInttraBooking": false
+        "nonInttraBooking": false,
+        "bookingParties": [
+          {
+            "partyINTTRACompanyId" : "802441",
+            "partyName": "randomName",
+            "partyAlias": "randomAlias",
+            "partyRole": "BOOKER"
+          }
+        ]
       }
     ],
     "matchedShippingInstructions": [],

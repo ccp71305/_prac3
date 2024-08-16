@@ -4,7 +4,8 @@ import lombok.Getter;
 
 public enum TargetType {
     CONTEXT_CODE("Context Code", ValueType.CONTEXT_CODE),
-    EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE);
+    EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE),
+    BOOKER("BOOKER",ValueType.INTTRA_COMPANY_ID);
 
     @Getter
     private String description;

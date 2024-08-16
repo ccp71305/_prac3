@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
+import com.inttra.mercury.visibility.common.booking.BookingService;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.matcher.processor.TestUtil;
 import io.searchbox.action.Action;
@@ -35,10 +36,12 @@ public class TransactionSearchServiceTest {
 
     private TransactionQueryUtil transactionQueryUtil = new TransactionQueryUtil();
     private TransactionSearchService transactionSearchService;
+    @Mocked
+    private BookingService bookingService;
 
     @Before
     public void setup() {
-        transactionSearchService = new TransactionSearchService(jestClient, transactionQueryUtil);
+        transactionSearchService = new TransactionSearchService(jestClient, transactionQueryUtil,bookingService);
     }
 
     @Test(expected = IllegalArgumentException.class)
