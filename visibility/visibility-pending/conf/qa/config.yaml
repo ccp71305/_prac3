@@ -137,8 +137,6 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api-beta.inttra.com/network/message/format
-  - name: booking
-    uri: https://api-beta.inttra.com/booking
 
 securityResources:
   oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
