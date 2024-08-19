@@ -116,8 +116,6 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/participant/integrationProfile/format
   - name: format
     uri: https://api-test.inttra.com/network/message/format
-  - name: booking
-    uri: https://api-test.inttra.com/booking
 
 securityResources:
   oauthTokenValidationUri: https://api-test.inttra.com/auth/validate

@@ -17,4 +17,6 @@ public class MatchedBooking {
     private String bookingNumber;
     private boolean nonInttraBooking;
     private Set<TransactionParty> bookingParties;
+    private String shipmentId;
+    private String freightForwarderReferenceNumber;
 }
