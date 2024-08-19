@@ -325,7 +325,9 @@ public class GISTransaction {
                         .collect(Collectors.groupingBy(Reference::getReferenceType, Collectors.toCollection(LinkedHashSet::new)));
         if (useMatchedReferences) {
             containerEventInbound.getEnrichedProperties().getMatchedReferences().stream()
-                    .filter(reference -> !reference.isIgnoreForOutbound() && includedReferences.contains(reference.getReferenceType()))
+                    .filter(reference -> !reference.isIgnoreForOutbound()
+                            && ReferenceType.BillOfLadingNumber != reference.getReferenceType()
+                            && includedReferences.contains(reference.getReferenceType()))
                     .collect(Collectors.groupingBy(Reference::getReferenceType, Collectors.toSet())).forEach((key,
                                                                                                               value) -> {
                         if (references.containsKey(key)) {
