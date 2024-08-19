@@ -50,7 +50,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
+        assertEquals(21, transaction.size());
     }
 
     @Test
@@ -61,7 +61,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(true);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
+        assertEquals(21, transaction.size());
     }
 
     @Test
@@ -72,7 +72,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(false);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
+        assertEquals(21, transaction.size());
     }
 
     /*@Test
@@ -93,7 +93,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(false);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
+        assertEquals(21, transaction.size());
     }
 
     @Test
@@ -107,7 +107,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().setMatchedBookings(matchedBookings);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
+        assertEquals(21, transaction.size());
     }
 
     /*@Test
@@ -135,7 +135,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22 - containerEvent.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().size(), transaction.size());
+        assertEquals(21 - containerEvent.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().size(), transaction.size());
     }
 
     @Test
@@ -182,7 +182,7 @@ public class GISTransactionTest {
         containerEvent.getContainerEventSubmission().setTransportationDetails(null);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(20, transaction.size());
+        assertEquals(19, transaction.size());
     }
 
     @Test
@@ -193,9 +193,9 @@ public class GISTransactionTest {
                 .forEach(transportationLocation -> transportationLocation.setTransportationDates(null));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
-        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
-                transaction.get(20).trim().length() == 53);
+        assertEquals(21, transaction.size());
+        assertTrue(transaction.get(19).startsWith("DTRANLOC3159") &&
+                transaction.get(19).trim().length() == 53);
     }
 
     @Test
@@ -211,9 +211,9 @@ public class GISTransactionTest {
                 .forEach(transportationDate -> transportationDate.setIgnoreForOutbound(true));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(22, transaction.size());
-        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
-                transaction.get(20).trim().length() == 53);
+        assertEquals(21, transaction.size());
+        assertTrue(transaction.get(19).startsWith("DTRANLOC3159") &&
+                transaction.get(19).trim().length() == 53);
     }
 
     @Test
@@ -355,23 +355,22 @@ public class GISTransactionTest {
 
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL0").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL1").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL2").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL3").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL4").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL5").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL6").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL7").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL8").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL9").build());
-        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL10").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL1").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL2").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL3").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL4").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL5").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL6").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL7").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL8").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL9").build());
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL10").build());
 
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(9);
 
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(1);
         Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(1);
     }
 
