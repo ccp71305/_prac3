@@ -18,7 +18,7 @@
     <repositories>
         <repository>
             <id>inttra-maven</id>
-            <url>https://ci.inttra.com/maven2</url>
+            <url>https://inttra-ci.dev.e2open.com/maven2</url>
         </repository>
         <repository>
             <id>projectlombok.org</id>

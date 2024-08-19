@@ -17,7 +17,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <ibm.mq.version>7.0.1.9</ibm.mq.version>
+        <ibm.mq.version>8.0.0.4</ibm.mq.version>
         <oracle.ojdbc10.version>19.14.0.0</oracle.ojdbc10.version>
         <aws.java.sdk.version>1.12.715</aws.java.sdk.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
@@ -119,11 +119,6 @@
             <version>${ibm.mq.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.ibm</groupId>
-            <artifactId>pcf</artifactId>
-            <version>${ibm.mq.version}</version>
-        </dependency>
-        <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc10</artifactId>
             <version>${oracle.ojdbc10.version}</version>
@@ -186,16 +181,4 @@
             </extension>
         </extensions>
     </build>
-    <repositories>
-        <repository>
-            <id>remote-repo-ibm-mq-repo</id>
-            <name>remote-repo-ibm-mq-repo</name>
-            <url>s3://inttra-deployment/remote-repo/ibm-mq-repo/</url>
-        </repository>
-        <repository>
-            <id>remote-repo-oracle-repo</id>
-            <name>remote-repo-oracle-repo</name>
-            <url>s3://inttra-deployment/remote-repo/oracle-repo/</url>
-        </repository>
-    </repositories>
 </project>
