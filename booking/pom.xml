@@ -152,6 +152,7 @@
             <groupId>com.inttra.mercury.utils</groupId>
             <artifactId>local-elasticsearch</artifactId>
             <version>1.R.01.002</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>io.swagger</groupId>
