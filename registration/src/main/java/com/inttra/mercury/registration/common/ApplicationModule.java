@@ -5,6 +5,8 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.registration.config.RegistrationConfig;
+import com.inttra.mercury.security.XSSFilter;
+import com.inttra.mercury.security.XSSInterceptor;
 import io.dropwizard.core.setup.Environment;
 import io.dropwizard.util.Duration;
 
@@ -39,6 +41,17 @@ public class ApplicationModule extends AbstractModule {
      */
     @Override
     protected void configure() {
+
+        /**
+         * Adding XSS Validation implementation
+         * XSS Interceptor validates the Post/Put message payloads.
+         * XSS Filter validates Headers & Query String parameters.
+         *
+         * In case the values match XSS patterns, IllegalArgumentException is thrown
+         */
+        this.environment.jersey().register(XSSInterceptor.class);
+        this.environment.jersey().register(XSSFilter.class);
+
         // Assume in worst case each record takes 10s to process, then within 30s it can process (30/10)*30 = 90 records
         // So choose any number smaller than 90 for the queue size should be safe to finish within 30s, here we choose 75.
         ArrayBlockingQueue outboundWorkQueue = new ArrayBlockingQueue<>(75);
