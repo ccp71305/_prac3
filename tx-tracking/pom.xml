@@ -13,22 +13,35 @@
         <groupId>com.inttra.mercury</groupId>
         <version>1.0</version>
     </parent>
-    
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <mercury.commons.version>1.R.01.001</mercury.commons.version>
-        <mercury.emailsender.version>1.R.01.001</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.003</mercury.commons.version>
+        <mercury.emailsender.version>1.R.01.002</mercury.emailsender.version>
         <junit4.version>4.13.2</junit4.version>
-        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <snakeyaml.version>2.2</snakeyaml.version>
+        <dropwizard.testing.version>4.0.7</dropwizard.testing.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
+        <log4j-core.version>2.23.1</log4j-core.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j-core.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
+            <exclusions>
+                <exclusion>
+                    <artifactId>dropwizard-metrics-datadog</artifactId>
+                    <groupId>com.inttra.mercury</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
@@ -45,7 +58,20 @@
                     <groupId>org.apache.logging.log4j</groupId>
                     <artifactId>log4j-api</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>org.yaml</groupId>
+                    <artifactId>snakeyaml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>${snakeyaml.version}</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
