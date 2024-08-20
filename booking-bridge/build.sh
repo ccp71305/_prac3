@@ -1,4 +1,4 @@
-mvn #!/usr/bin/env bash
+#!/usr/bin/env bash
 set -e
 set -o pipefail
 
@@ -8,12 +8,11 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-Booking-Bridge -Dsonar.projectKey=mercury-services.booking-bridge -Dsonar.dependencyCheck.htmlReportPath=booking-bridge/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-Booking-Bridge -Dsonar.projectKey=mercury-services.booking-bridge -Dsonar.dependencyCheck.htmlReportPath=booking-bridge/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make
 bld_dir=./build_tmp
-mkdir -p ${bld_dir}
+mkdir ${bld_dir}
 
-mv ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
-
+mv ${app_dir}/target/$app_jar ${bld_dir}/${RELEASE_NAME}.jar
 sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
 for i in int qa cvt prod
