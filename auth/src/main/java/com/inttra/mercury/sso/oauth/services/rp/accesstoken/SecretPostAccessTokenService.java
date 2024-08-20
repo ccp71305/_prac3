@@ -3,11 +3,11 @@ package com.inttra.mercury.sso.oauth.services.rp.accesstoken;
 import com.google.inject.Inject;
 import com.inttra.mercury.sso.oauth.model.ClientAuthenticationMethodType;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
 import java.util.Map;
 
 @Slf4j

@@ -28,6 +28,8 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.core.SecurityContext;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
@@ -35,8 +37,6 @@ import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;

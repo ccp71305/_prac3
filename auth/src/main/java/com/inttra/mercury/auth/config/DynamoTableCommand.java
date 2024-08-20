@@ -31,7 +31,7 @@ import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.sso.common.model.SSOMessageDetail;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
-import io.dropwizard.setup.Bootstrap;
+import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import org.apache.commons.lang3.tuple.Pair;

@@ -29,13 +29,13 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.SecurityContext;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.HashSet;

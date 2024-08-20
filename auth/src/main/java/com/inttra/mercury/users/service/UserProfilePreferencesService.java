@@ -1,10 +1,9 @@
 package com.inttra.mercury.users.service;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.users.model.UserProfilePreference;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.annotations.Select;
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 

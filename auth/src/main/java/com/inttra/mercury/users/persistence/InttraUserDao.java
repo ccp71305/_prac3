@@ -1,9 +1,9 @@
 package com.inttra.mercury.users.persistence;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 
-import javax.inject.Inject;
 import java.math.BigDecimal;
 
 public class InttraUserDao {

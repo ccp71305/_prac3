@@ -5,14 +5,14 @@ import com.google.common.cache.CacheLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Named;
 import com.inttra.mercury.cache.GuavaCacheMetrics;
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.model.EntityReferrer;
 import com.inttra.mercury.sso.saml.services.metadata.ReferrerHostProvider;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Named;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;

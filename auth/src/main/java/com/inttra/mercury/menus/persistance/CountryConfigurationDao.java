@@ -2,7 +2,7 @@ package com.inttra.mercury.menus.persistance;
 
 import com.google.inject.Inject;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public class CountryConfigurationDao {

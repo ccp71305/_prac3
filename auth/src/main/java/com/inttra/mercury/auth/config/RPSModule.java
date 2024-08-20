@@ -3,7 +3,7 @@ package com.inttra.mercury.auth.config;
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class RPSModule extends AbstractModule {
 

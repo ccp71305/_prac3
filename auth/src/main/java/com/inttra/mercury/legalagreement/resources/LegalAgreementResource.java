@@ -4,10 +4,16 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.legalagreement.model.LegalAgreement;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
 import java.util.List;
 
 @Singleton

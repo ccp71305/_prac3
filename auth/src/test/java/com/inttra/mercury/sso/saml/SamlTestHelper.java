@@ -13,6 +13,7 @@ import com.inttra.mercury.auth.config.assertion.CustomizationType;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.metadata.ResourceMetadataProvider;
 import com.inttra.mercury.util.ResourceHelper;
+import jakarta.servlet.http.Cookie;
 import org.bouncycastle.asn1.ASN1EncodableVector;
 import org.bouncycastle.asn1.ASN1Encoding;
 import org.bouncycastle.asn1.ASN1Integer;
@@ -49,7 +50,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 
-import javax.servlet.http.Cookie;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;

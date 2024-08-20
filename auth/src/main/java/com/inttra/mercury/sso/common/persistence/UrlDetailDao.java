@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.sso.common.model.UrlDetail;
 import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapper;
 import com.inttra.mercury.sso.common.persistence.mapper.UrlDetailMapperReadOnly;
+import jakarta.ws.rs.NotFoundException;
 
-import javax.ws.rs.NotFoundException;
 import java.util.List;
 
 public class UrlDetailDao {

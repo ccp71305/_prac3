@@ -11,6 +11,8 @@ import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.sso.SSOHelper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -35,8 +37,6 @@ import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.message.encoder.MessageEncodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.ws.security.SecurityPolicyRule;
-import org.opensaml.ws.transport.http.HttpServletRequestAdapter;
-import org.opensaml.ws.transport.http.HttpServletResponseAdapter;
 import org.opensaml.xml.XMLObject;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.security.SecurityException;
@@ -46,9 +46,6 @@ import org.opensaml.xml.validation.ValidatorSuite;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -59,6 +56,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import jakarta.servlet.http.Cookie;
 
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildIssuer;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.buildStatus;
@@ -218,7 +216,7 @@ public abstract class SamlService extends CredentialService {
     protected void buildAndSendSamlOutboundMessage(SignableSAMLObject samlObject, HttpServletResponse response,
                                                    Endpoint endPoint, String relayState) throws MessageEncodingException {
         Credential credential = resolveCredential(hostEntityId);
-        HttpServletResponseAdapter outTransport = new HttpServletResponseAdapter(response, false);
+        CustomHttpServletResponseAdapter outTransport = new CustomHttpServletResponseAdapter(response, false);
         SAMLMessageContext messageContext = new SAMLMessageContext();
         messageContext.setOutboundMessageTransport(outTransport);
         messageContext.setPeerEntityEndpoint(endPoint);
@@ -231,8 +229,8 @@ public abstract class SamlService extends CredentialService {
     }
 
     private void populateGenericContext(HttpServletRequest request, HttpServletResponse response, SAMLMessageContext context) {
-        HttpServletRequestAdapter inTransport = new HttpServletRequestAdapter(request);
-        HttpServletResponseAdapter outTransport = new HttpServletResponseAdapter(response, request.isSecure());
+        CustomHttpServletRequestAdapter inTransport = new CustomHttpServletRequestAdapter(request);
+        CustomHttpServletResponseAdapter outTransport = new CustomHttpServletResponseAdapter(response, request.isSecure());
         context.setInboundMessageTransport(inTransport);
         context.setOutboundMessageTransport(outTransport);
         context.setMetadataProvider(this.metadataManager);

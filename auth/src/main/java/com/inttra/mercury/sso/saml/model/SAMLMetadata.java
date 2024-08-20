@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.util.HashSet;
 import java.util.List;
 

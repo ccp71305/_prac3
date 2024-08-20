@@ -15,8 +15,8 @@ import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 public class AuthServiceConfig extends ApplicationConfiguration
         implements DatabaseAppConfig {

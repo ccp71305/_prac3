@@ -6,11 +6,12 @@ import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import com.inttra.mercury.sso.oauth.services.common.OAuthSessionService;
 import com.inttra.mercury.sso.saml.services.common.SamlSessionService;
 import com.inttra.mercury.sso.saml.services.metadata.MetadataService;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.WebApplicationException;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.WebApplicationException;
+
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;

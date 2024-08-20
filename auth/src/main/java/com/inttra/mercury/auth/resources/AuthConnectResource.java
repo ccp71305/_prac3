@@ -10,11 +10,18 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.*;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
 
 /**
  * {@inheritDoc}

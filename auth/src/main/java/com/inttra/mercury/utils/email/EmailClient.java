@@ -3,9 +3,9 @@ package com.inttra.mercury.utils.email;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
 import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
 import com.amazonaws.services.simpleemail.model.*;
+import com.google.inject.Inject;
 import com.inttra.mercury.config.ApplicationConfiguration;
 
-import javax.inject.Inject;
 
 public class EmailClient {
 

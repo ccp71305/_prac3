@@ -9,14 +9,15 @@ import com.inttra.mercury.sso.saml.model.EntityDescriptorType;
 import com.inttra.mercury.sso.saml.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.saml.model.ReferrerRequest;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.RoleDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
 
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.ForbiddenException;
-import javax.ws.rs.NotFoundException;
+;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
 import java.util.List;

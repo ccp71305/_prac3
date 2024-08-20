@@ -27,10 +27,10 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.core.SecurityContext;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 
-import javax.ws.rs.core.SecurityContext;
 import java.util.*;
 
 import static org.junit.Assert.assertTrue;

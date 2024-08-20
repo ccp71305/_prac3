@@ -47,11 +47,11 @@ import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.client.ClientBuilder;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 
-import javax.ws.rs.client.ClientBuilder;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertTrue;
@@ -76,7 +76,7 @@ public class TokenServiceTest {
 
     private static UserService userService;
 
-    private static javax.ws.rs.client.Client jerseyClient;
+    private static jakarta.ws.rs.client.Client jerseyClient;
 
     private static EntitlementsService entitlementsService;
     private static EntitlementsDao entitlementsDao;

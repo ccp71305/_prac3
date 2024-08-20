@@ -11,6 +11,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
+import com.inttra.mercury.sso.saml.services.common.CustomHttpServletResponseAdapter;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
@@ -19,6 +20,9 @@ import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.sso.SSOHelper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Context;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.apache.velocity.VelocityContext;
@@ -49,9 +53,6 @@ import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 import org.springframework.security.saml.util.VelocityFactory;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.Context;
 import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -249,7 +250,7 @@ public class SpService extends SamlService {
             VelocityContext context = new VelocityContext();
             context.put(PARAM_REDIRECT_URL, redirectUrl);
 
-            HTTPOutTransport outTransport = new HttpServletResponseAdapter(response, false);
+            HTTPOutTransport outTransport = new CustomHttpServletResponseAdapter(response, false);
             HTTPTransportUtils.addNoCacheHeaders(outTransport);
             HTTPTransportUtils.setUTF8Encoding(outTransport);
             HTTPTransportUtils.setContentType(outTransport, CONTENT_TYPE_HTML);
