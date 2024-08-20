@@ -30,12 +30,12 @@ public class XSSFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext requestContext) throws IOException {
 
         // find XSS values in Header Values
-        if(hasXSSValues(requestContext.getHeaders())) {
+        if (hasXSSValues(requestContext.getHeaders())) {
             throw new IllegalArgumentException("XSS Values found in Headers. Please check the request");
         }
 
         // find XSS values in Query Parameters Values
-        if(hasXSSValues(requestContext.getUriInfo().getQueryParameters())) {
+        if (hasXSSValues(requestContext.getUriInfo().getQueryParameters())) {
             throw new IllegalArgumentException("XSS Values found in Query Parameters. Please check the request");
         }
 
@@ -45,10 +45,10 @@ public class XSSFilter implements ContainerRequestFilter {
 
 
     private boolean hasXSSValues(MultivaluedMap<String, String> parameters) {
-        if(parameters != null && !parameters.isEmpty()) {
+        if (parameters != null && !parameters.isEmpty()) {
             return parameters.entrySet().stream()
                     .filter(Objects::nonNull)
-                    .filter(entry -> !EXCLUDED_HEADERS.contains(Strings.nullToEmpty(entry.getKey()).toLowerCase()) )
+                    .filter(entry -> !EXCLUDED_HEADERS.contains(Strings.nullToEmpty(entry.getKey()).toLowerCase()))
                     .map(Map.Entry::getValue)
                     .filter(Objects::nonNull)
                     .flatMap(List::stream)

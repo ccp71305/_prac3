@@ -27,12 +27,12 @@ import java.util.Map;
 public class XSSInterceptor implements ReaderInterceptor {
     @Override
     public Object aroundReadFrom(ReaderInterceptorContext readerInterceptorContext) throws IOException, WebApplicationException {
-        if(readerInterceptorContext.getHeaders() != null) {
-            String contentType =  readerInterceptorContext.getHeaders().getFirst("Content-Type");
+        if (readerInterceptorContext.getHeaders() != null) {
+            String contentType = readerInterceptorContext.getHeaders().getFirst("Content-Type");
 
             // Validate the input only for Json Payload messages
-            if(MediaType.APPLICATION_JSON.equalsIgnoreCase(contentType)) {
-                try(InputStream inputStream = readerInterceptorContext.getInputStream()) {
+            if (MediaType.APPLICATION_JSON.equalsIgnoreCase(contentType)) {
+                try (InputStream inputStream = readerInterceptorContext.getInputStream()) {
                     byte[] inputByteArr = inputStream.readAllBytes();
                     String requestBody = new String(inputByteArr, StandardCharsets.UTF_8);
 
@@ -43,22 +43,31 @@ public class XSSInterceptor implements ReaderInterceptor {
                 }
             }
         }
-        return  readerInterceptorContext.proceed();
+        return readerInterceptorContext.proceed();
     }
 
-    private String handlingHTMLTags(String requestBody)  {
+    private String handlingHTMLTags(String requestBody) {
         try {
 
             return handleJsonNode(JsonSupport.OBJECT_MAPPER.readTree(requestBody)).toString();
 
         } catch (Exception e) {
-            throw new IllegalArgumentException("Error while parsing json : " +  e.getMessage(), e);
+            throw new IllegalArgumentException("Error while parsing json : " + e.getMessage(), e);
         }
 
     }
 
+    /*
+    Passing the Json node for handling the Html tags
+    As it is a recursive function
+        1.Checks if it is an object - Calls back handleJsonNode.
+        2.Checks if it is an Array - Calls back handleJsonNode.
+        3.Finally, Check if Value contains Html Tag or Matches any Patterns.
+            If True : Replace the Existing Html with Empty String ""  .
+              HTML : <p>Sample</p> = >Sample</p>
+              Patterns : "eval(.?)Name" = "Name".
+     */
     private JsonNode handleJsonNode(JsonNode jsonNode) {
-        ArrayNode clearedArray = JsonSupport.OBJECT_MAPPER.createArrayNode();
         if (jsonNode.isObject()) {
             ObjectNode objectNode = (ObjectNode) jsonNode;
             Iterator<Map.Entry<String, JsonNode>> iter = objectNode.fields();
@@ -68,7 +77,7 @@ public class XSSInterceptor implements ReaderInterceptor {
 //              Checking if the entry is an Array
                 if (entry.getValue().isArray()) {
                     entry.getValue().elements().forEachRemaining(listEntry -> {
-                        if (listEntry.isObject()){
+                        if (listEntry.isObject()) {
                             handleJsonNode(listEntry);
                         }
                     });
@@ -79,26 +88,22 @@ public class XSSInterceptor implements ReaderInterceptor {
                 }
 //              Checkig of the String contains "<"  Or XssPattern
                 if (entry.getValue().toString().contains("<") || XSSUtils.matchedXSSPattern(entry.getValue().toString())) {
-
-                    if(entry.getValue().isArray()){
-
-                        for (JsonNode value : entry.getValue())
-                        {
+                    if (entry.getValue().isArray()) {
+                        ArrayNode clearedArray = JsonSupport.OBJECT_MAPPER.createArrayNode();
+                        for (JsonNode value : entry.getValue()) {
                             String cleanedValue = XSSUtils.checkAndReplaceHTMLTagsAndPatterns(String.valueOf(value));
-                            clearedArray.add(cleanedValue.replace("\"",""));
+                            clearedArray.add(cleanedValue.replace("\"", ""));
 
                         }
-                        ((ObjectNode) jsonNode).put(entry.getKey(),clearedArray);
-                    }
-                    else {
+                        ((ObjectNode) jsonNode).put(entry.getKey(), clearedArray);
+                    } else {
                         String cleanedValue = XSSUtils.checkAndReplaceHTMLTagsAndPatterns(entry.getValue().asText());
                         ((ObjectNode) jsonNode).put(entry.getKey(), cleanedValue);
                     }
                 }
             }
-        }
-        else {
-            throw new IllegalArgumentException("Error while parsing json : "+jsonNode);
+        } else {
+            throw new IllegalArgumentException("Error while parsing json : " + jsonNode);
         }
         return jsonNode;
     }

@@ -27,12 +27,17 @@ public class XSSUtils {
     }
 
     //Loading Html tags to a list
+
+    /**
+     * All the Html tags in the resource file will be loaded into the htmlTagsAsStr
+     **/
     private static List<String> loadHtmlTags() throws IOException {
         String htmlTagsAsStr = ResourceHelper.getResourceAsString(htmlTags);
         return htmlTagsAsStr.lines().collect(Collectors.toList());
     }
 
 
+    //Building the buildXSSRegexPatterns
     private static List<Pattern> buildXSSRegexPatterns() {
         return Arrays.asList(
                 // Avoid anything in a src='...' type of expression
@@ -62,14 +67,21 @@ public class XSSUtils {
         );
     }
 
+    /**
+     * Boolean Function returns True if Patterns matched
+     *
+     * @param request
+     * @return
+     */
     public static boolean matchedXSSPattern(String request) {
         return !Strings.isNullOrEmpty(request) &&
                 XSS_REGEX_PATTERNS.stream().anyMatch(pattern -> pattern.matcher(request).find());
     }
 
     /**
-     * Check if the provide text has Html  tag.
-     * Safelist.none() will remove all the html tags except literal values hence the comparison will yield
+     * Check if the provide text has Html tag.
+     * checkAndReplaceHTMLTagsAndPatterns will check the Values and prreplace with an "" in place of Html tag
+     * "Sample Test<p></p>" = "Sample Test></p>"
      *
      * @param value
      * @return
@@ -79,7 +91,7 @@ public class XSSUtils {
         if (!Strings.isNullOrEmpty(value)) {
 
             for (String htmTag : XSS_HTML_TAGS) {
-                if (value.contains(htmTag) || value.contains(htmTag+" ")) {
+                if (value.contains(htmTag) || value.contains(htmTag + " ")) {
                     value = value.replace(htmTag, "");
                 }
             }
@@ -87,12 +99,13 @@ public class XSSUtils {
         }
         return value;
     }
-    /**
-     * @param value
-     *  @return
-     */
 
-    // checks for the Pattern present in the value
+    /**
+     * Check for the Patterns if present in the value then replace the Matched value with "".
+     *
+     * @param value
+     * @return
+     */
     public static String checkAndReplaceXSSPatterns(String value) {
         if (matchedXSSPattern(value)) {
             for (Pattern pattern : XSS_REGEX_PATTERNS) {

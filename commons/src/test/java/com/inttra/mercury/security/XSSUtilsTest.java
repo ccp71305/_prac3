@@ -48,18 +48,18 @@ public class XSSUtilsTest {
     @Test
     public void validateForHTMLWithNewLineCharacter() {
         String stringWithHtml = XSSUtils.checkAndReplaceHTMLTagsAndPatterns("<a>Sample Text");
-        Assert.assertEquals(stringWithHtml,">Sample Text");
-        Assert.assertNotEquals(stringWithHtml,"<p>Sample Text");
+        Assert.assertEquals(stringWithHtml, ">Sample Text");
+        Assert.assertNotEquals(stringWithHtml, "<p>Sample Text");
     }
 
     @Test
     public void testForXSSAllowedValuesForHTMLValidation() throws IOException {
         ArrayList<String> allowedTxtAsList = getResource("xss/allowedtext.txt");
         ArrayList<String> allowedTxtAsListAfterClean = new ArrayList<>();
-        for (String ac : allowedTxtAsList){
+        for (String ac : allowedTxtAsList) {
             allowedTxtAsListAfterClean.add(XSSUtils.checkAndReplaceHTMLTagsAndPatterns(ac));
         }
-        Assert.assertEquals(allowedTxtAsListAfterClean.toString(),allowedTxtAsList.toString());
+        Assert.assertEquals(allowedTxtAsListAfterClean.toString(), allowedTxtAsList.toString());
     }
 
     @Test
@@ -67,10 +67,10 @@ public class XSSUtilsTest {
         ArrayList<String> blockedTxtAsList = getResource("xss/blockedtext.txt");
         ArrayList<String> blockedAfterTxtAsList = getResource("xss/blockedaftertext.txt");
         ArrayList<String> blockedTxtAsListAfterClean = new ArrayList<>();
-        for(String bt : blockedTxtAsList){
+        for (String bt : blockedTxtAsList) {
             blockedTxtAsListAfterClean.add(XSSUtils.checkAndReplaceHTMLTagsAndPatterns(bt));
         }
-        Assert.assertEquals(blockedAfterTxtAsList.toString(),blockedTxtAsListAfterClean.toString());
+        Assert.assertEquals(blockedAfterTxtAsList.toString(), blockedTxtAsListAfterClean.toString());
 
     }
 
@@ -101,11 +101,11 @@ public class XSSUtilsTest {
                 "    ]\n" +
                 "}";
 
-        Assert.assertEquals(XSSUtils.checkAndReplaceXSSPatterns(request),requestAfterPattrenCheck);
+        Assert.assertEquals(XSSUtils.checkAndReplaceXSSPatterns(request), requestAfterPattrenCheck);
     }
 
     @Test
-    public void validateForpattrenExp2(){
+    public void validateForpattrenExp2() {
         String request = "{\n" +
                 "    \"firstName\": \"First Name javascript:hello\",\n" +
                 "    \"surName\": \"Beta\",\n" +
@@ -130,9 +130,8 @@ public class XSSUtilsTest {
                 "        \"NETWORK_USER\"\n" +
                 "    ]\n" +
                 "}";
-        Assert.assertEquals(XSSUtils.checkAndReplaceXSSPatterns(request),requestAfterclean);
+        Assert.assertEquals(XSSUtils.checkAndReplaceXSSPatterns(request), requestAfterclean);
     }
-
 
 
     public ArrayList<String> getResource(String filename) throws IOException {
