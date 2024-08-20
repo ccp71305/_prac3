@@ -59,7 +59,7 @@ public class BookingBridgeService {
                 if(xlogDetails != null && !xlogDetails.isEmpty()) {
                     XlogDetail xlogDetail = xlogDetails.get(0);
                     if (StringUtils.isNotBlank(xlogDetail.getXlogId())){
-                        log.info("xlog already routed to mq:"+xlogDetail.getXlogId());
+                        log.info("Xlog already routed to mq:"+xlogDetail.getXlogId());
                         tokens.put(EventGenerator.TOKEN_ROUTING_STATUS,"IGNORED");
                         tokens.put(EventGenerator.TOKEN_IGNORED,"true");
                     }
@@ -85,6 +85,7 @@ public class BookingBridgeService {
             }
 
         } catch (Exception e) {
+            log.error("Exception occurred for xlogId : "+xlogId,e);
             messageRegisterService.releaseLock(messageKey);
             throw new RuntimeException(e);
         }
