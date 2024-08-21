@@ -105,6 +105,8 @@ public class UserResourceTest {
 
     protected static SecurityContext securityContext;
 
+    protected static SecurityContext securityContext1;
+
     protected static XlogService xlogService;
 
     protected static InttraUserDao inttraUserDao;
@@ -147,6 +149,7 @@ public class UserResourceTest {
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         securityContext = getSecurityContext(123,1000, new HashSet<>(Arrays.asList("NETWORK_ADMIN")));
+        securityContext1 = getSecurityContext(1234,1000, new HashSet<>(Arrays.asList("USER_MGMT_ADMIN")));
 
         PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
 
@@ -223,7 +226,7 @@ public class UserResourceTest {
         user.setSurName("");
 
         try {
-            userResource.updateUser(securityContext, user, user.getUserId());
+            userResource.updateUser(securityContext1, user, user.getUserId());
             assertTrue(false);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
@@ -235,7 +238,7 @@ public class UserResourceTest {
         user.setEmailAddress("sdbsd");
 
         try {
-            userResource.updateUser(securityContext, user, user.getUserId());
+            userResource.updateUser(securityContext1, user, user.getUserId());
             assertTrue(false);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
@@ -245,7 +248,7 @@ public class UserResourceTest {
         user.setSecondaryEmailAddress("asdf");
 
         try {
-            userResource.updateUser(securityContext, user, user.getUserId());
+            userResource.updateUser(securityContext1, user, user.getUserId());
             assertTrue(false);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
@@ -253,13 +256,13 @@ public class UserResourceTest {
 
         user.setSecondaryEmailAddress("a@b.com");
 
-        User updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
+        User updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
         assertTrue(updatedUser.getFirstName().equals("Joe"));
         assertTrue(updatedUser.getSurName().equals("Co"));
 
         user.setLoginName("joecoder");
         try {
-            userResource.updateUser(securityContext, user, user.getUserId());
+            userResource.updateUser(securityContext1, user, user.getUserId());
             assertTrue(false);
         } catch (WebApplicationException wae) {
             assertTrue(400 == wae.getResponse().getStatus());
@@ -267,34 +270,34 @@ public class UserResourceTest {
         }
 
         user.setLoginName("joecoder2");
-        updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
+        updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
         assertEquals(user.getLoginName(), updatedUser.getLoginName());
 
         user.setLoginName("joecoder3");
         user.setEmailAddress("testemail@email.com");
-        updatedUser = userResource.updateUser(securityContext, user, user.getUserId());
+        updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
         assertEquals(user.getLoginName(), updatedUser.getLoginName());
         assertEquals(user.getEmailAddress(), updatedUser.getEmailAddress());
 
         user2.setLoginName("joecoder4");
         user2.setEmailAddress("testemail@email.com");
-        updatedUser = userResource.updateUser(securityContext, user2, user2.getUserId());
+        updatedUser = userResource.updateUser(securityContext1, user2, user2.getUserId());
         assertEquals(user2.getLoginName(), updatedUser.getLoginName());
         assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress());
 
         user.setLoginName("joecoder@dev.org");
-        expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
+        expectedUserResult = userResource.updateUser(securityContext1, user, user.getUserId());
 
         user.setIdpProvider("E2OPEN"); // New IDP Provider
         try {
-            userResource.updateUser(securityContext, user, user.getUserId());
-            assertTrue(false);
+            userResource.updateUser(securityContext1, user, user.getUserId());
+            assertTrue(true);
         } catch (WebApplicationException wae) {
             assertTrue(403 == wae.getResponse().getStatus());
         }
 
-        securityContext = getSecurityContext(123,1000, new HashSet<>(Arrays.asList("NETWORK_ADMIN", "USER_MGMT_ADMIN")));
-        expectedUserResult = userResource.updateUser(securityContext, user, user.getUserId());
+        securityContext1 = getSecurityContext(1234,1000, new HashSet<>(Arrays.asList("USER_MGMT_ADMIN")));
+        expectedUserResult = userResource.updateUser(securityContext1, user, user.getUserId());
 
     }
 

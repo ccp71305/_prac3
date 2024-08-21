@@ -99,6 +99,7 @@ public class UserService {
 
     public static final String NETWORK_USER_ROLE = "NETWORK_USER";
     public static final String NETWORK_ADMIN_ROLE = "NETWORK_ADMIN";
+    public static final String COMPANY_USER_ADMIN = "COMPANY_USER_ADMIN";
     public static final String OCEANSCHEDULE_USER_ROLE = "OCEANSCHEDULE_USER";
     public static final String SUDO_ADMIN_ROLE = "SUDO_ADMIN";
     public static final String SUPER_ADMIN_ROLE = "SUPER_ADMIN";
@@ -1101,6 +1102,10 @@ public class UserService {
         List<UserRole> userRoles = userDao.getAllRoles(displayOnlyRoles).stream()
                 .filter(userRole -> modulesFromEntitlements.contains(userRole.getModule()))
                 .collect(Collectors.toList());
+
+        if (INTTRA_COMPANY_ID.equals(inttraCompanyId)){
+            userRoles = userRoles.stream().filter(userRole -> !(userRole.getRole().equals(COMPANY_USER_ADMIN))).collect(Collectors.toList());
+        }
 
         if (!INTTRA_COMPANY_ID.equals(inttraCompanyId)) {
             userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(INTTRA_ROLES_CATEGORY))).collect(Collectors.toList());
