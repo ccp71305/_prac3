@@ -14,6 +14,8 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.security.XSSFilter;
+import com.inttra.mercury.security.XSSInterceptor;
 import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.PreviousDayStartDateTimeTokenResolver;
 import com.inttra.mercury.txtracking.report.TokenResolver;
@@ -38,6 +40,19 @@ public class TxTrackingModule extends AbstractModule {
 
     @Override
     protected void configure() {
+
+
+        /**
+         * Adding XSS Validation implementation
+         * XSS Interceptor validates the Post/Put message payloads.
+         * XSS Filter validates Headers & Query String parameters.
+         *
+         * In case the values match XSS patterns, IllegalArgumentException is thrown
+         */
+        this.environment.jersey().register(XSSInterceptor.class);
+        this.environment.jersey().register(XSSFilter.class);
+
+
         bind(ReprocessConfig.class).toInstance(config.getReprocessConfig());
         bind(TxReportConfig.class).toInstance(config.getTxReportConfig());
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().build());
