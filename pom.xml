@@ -20,10 +20,6 @@
             <id>inttra-maven</id>
             <url>https://inttra-ci.dev.e2open.com/maven2</url>
         </repository>
-        <repository>
-            <id>projectlombok.org</id>
-            <url>http://projectlombok.org/mavenrepo</url>
-        </repository>
     </repositories>
     <profiles>
         <profile>

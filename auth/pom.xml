@@ -305,10 +305,6 @@
     </dependencies>
     <repositories>
         <repository>
-            <id>projectlombok.org</id>
-            <url>http://projectlombok.org/mavenrepo</url>
-        </repository>
-        <repository>
             <id>shibboleth</id>
             <name>shibboleth</name>
             <url>https://build.shibboleth.net/nexus/content/repositories/releases/</url>
