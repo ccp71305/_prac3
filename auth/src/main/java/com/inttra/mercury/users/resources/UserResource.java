@@ -149,7 +149,7 @@ public class UserResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({"USER_MGMT_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(@Context SecurityContext securityContext, User user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyUserCompany(loggedInUser, user);
@@ -175,7 +175,7 @@ public class UserResource {
     /**
      *
      * 1. User can update his own info. Logged in user = userId Param
-     * 2. INTTRA users with Network Admin Role can update all users.
+     * 2. INTTRA users with USER_MGMT_ADMIN_ROLE can update all users.
      * 3. INTTRA users with Company Admin Role can update all users. 
      * 4. Users with Company User Admin Role can update users only from their company. 
      * 
@@ -199,7 +199,7 @@ public class UserResource {
 
         // INTTRA users w/ Admin Privs
         if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
-                && loggedInUser.getRoles().contains(NETWORK_ADMIN)) {
+                && loggedInUser.getRoles().contains(USER_MGMT_ADMIN_ROLE)) {
             allowed = true;
         }
 
@@ -258,7 +258,7 @@ public class UserResource {
     @DELETE
     @Timed
     @Path("/{userId}")
-    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
+    @RolesAllowed({"USER_MGMT_ADMIN_ROLE", "COMPANY_USER_ADMIN"})
     public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         User user = userService.getUserById(userId);

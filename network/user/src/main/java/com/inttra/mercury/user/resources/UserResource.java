@@ -69,7 +69,7 @@ public class UserResource {
 
     @POST
     @Path("/create")
-    @RolesAllowed({"NETWORK_ADMIN", "REGISTRATION_ADMIN"})
+    @RolesAllowed({"USER_MGMT_ADMIN", "REGISTRATION_ADMIN"})
     public User createUser(@Context SecurityContext securityContext, @NotNull User newUser, @NotNull @HeaderParam("Authorization") String authorization) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         return userService.createUser(loggedInUser, newUser, authorization);
