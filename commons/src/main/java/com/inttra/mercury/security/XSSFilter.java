@@ -5,10 +5,12 @@ import com.google.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
+import javax.ws.rs.WebApplicationException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerRequestFilter;
 import javax.ws.rs.container.PreMatching;
 import javax.ws.rs.core.MultivaluedMap;
+import javax.ws.rs.core.Response;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -30,13 +32,13 @@ public class XSSFilter implements ContainerRequestFilter {
     public void filter(ContainerRequestContext requestContext) throws IOException {
 
         // find XSS values in Header Values
-        if (hasXSSValues(requestContext.getHeaders())) {
-            throw new IllegalArgumentException("XSS Values found in Headers. Please check the request");
+        if(hasXSSValues(requestContext.getHeaders())) {
+            throw new WebApplicationException("XSS Values found in Headers. Please check the request", Response.Status.BAD_REQUEST);
         }
 
         // find XSS values in Query Parameters Values
-        if (hasXSSValues(requestContext.getUriInfo().getQueryParameters())) {
-            throw new IllegalArgumentException("XSS Values found in Query Parameters. Please check the request");
+        if(hasXSSValues(requestContext.getUriInfo().getQueryParameters())) {
+            throw new WebApplicationException("XSS Values found in Query Parameters. Please check the request", Response.Status.BAD_REQUEST);
         }
 
         //TODO: Cookie Validation TBD
