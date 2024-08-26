@@ -34,6 +34,7 @@ import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import com.inttra.mercury.users.service.UserProfilePreferencesService;
 import com.inttra.mercury.utils.misc.AuthHelper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.axis.utils.StringUtils;
 
 import javax.annotation.security.RolesAllowed;
 import javax.servlet.http.HttpServletRequest;
@@ -262,15 +263,35 @@ public class AuthResource {
     public InttraPrincipal getPrincipal(@HeaderParam("Authorization") String access_token,
                                         @HeaderParam("sudoCompanyId") String sudoCompanyId,
                                         @HeaderParam("sudoModule") String sudoModule,
-                                        @HeaderParam("rootPath") String rootPath) {
+                                        @HeaderParam("rootPath") String rootPath,
+                                        @HeaderParam("e2ProxyLoginName") String e2ProxyLoginName) {
+
+
         if (!Strings.isNullOrEmpty(access_token)) {
             Token token = tokenService.validateToken(access_token);
+            if (uiConfigurationService.getE2ProxyEnabled()) {
+                if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
+                    // User request, originating from UI. Validate e2Proxy credentials
+                    if (StringUtils.isEmpty(e2ProxyLoginName)) {
+                        log.error("e2Proxy loginName not available for request token {} .", access_token);
+                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    } else {
+                        User user = userService.getUserById(token.getUserId());
+                        if (user != null && !user.getLoginName().equals(e2ProxyLoginName)) {
+                            log.error("User mismatch . e2Proxy User {} , inttra user {} ",e2ProxyLoginName,user.getLoginName());
+                            //e2Proxy loginName does not belong to the token.
+                            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                        }else{
+                            log.info("e2Proxy loginName {} matches with token {} ",e2ProxyLoginName,access_token);
+                        }
+                    }
+                }
+            }
             if (!Strings.isNullOrEmpty(rootPath)) {
                 validateRootPath(token, rootPath);
             }
             return getInttraPrincipal(token, sudoCompanyId, sudoModule);
-        }
-        else {
+        } else {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
         }
 

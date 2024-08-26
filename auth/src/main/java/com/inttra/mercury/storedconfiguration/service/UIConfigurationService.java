@@ -18,6 +18,8 @@ public class UIConfigurationService {
     private static final String CARRIER_CONNECTIONS_V2_ENABLED = "carrierConnectionsV2Enabled";
     private static final String DOMAIN_SWITCH_FLAG = "domain_switch";
 
+    private static final String E2_PROXY_ENABLED = "e2ProxyEnabled";
+
     @Inject
     public UIConfigurationService(UIConfigurationReadMapper mapper) {
         this.mapper = mapper;
@@ -41,6 +43,10 @@ public class UIConfigurationService {
 
     public boolean getDomainSwitchFlag() {
         return getNamedConfigValueAsBoolean(DOMAIN_SWITCH_FLAG);
+    }
+
+    public boolean getE2ProxyEnabled() {
+        return getNamedConfigValueAsBoolean(E2_PROXY_ENABLED);
     }
 
     private boolean getNamedConfigValueAsBoolean(String name) {

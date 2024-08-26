@@ -123,6 +123,8 @@ public class PTUIUserService {
         }
     }
 
+
+
     public void updateUserLegalAgreement(PTUIUserDetails ptuiUserDetails) {
         ptuiUserDao.updateUserLegalAgreement(ptuiUserDetails);
     }

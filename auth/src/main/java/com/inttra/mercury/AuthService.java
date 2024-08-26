@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.auth.resources.AuthConnectResource;
 import com.inttra.mercury.auth.resources.AuthResource;
+import com.inttra.mercury.auth.resources.ExternalAuthResource;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.clients.resources.ClientResource;
@@ -99,7 +100,8 @@ public class AuthService {
                 MetadataResource.class,
                 SSOResource.class,
                 OAuthMetadataResource.class,
-                OAuthResource.class));
+                OAuthResource.class,
+                ExternalAuthResource.class));
 
 
         //Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
