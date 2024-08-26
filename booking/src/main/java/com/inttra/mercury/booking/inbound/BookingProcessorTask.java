@@ -495,17 +495,18 @@ public class BookingProcessorTask {
 					}
 				}
 			} else {
-				// NIB flag is not enabled or the given carrier is not enabled for cloud processing or a core booking with matching carrier and cbn was found
+				// NIB flag is not enabled or the given carrier is not enabled for cloud processing
+				// or a core booking with matching carrier and cbn was found
 				// we should only IGNORE and bypass processing if true NIB 
 				// An INTTRA split reconfirm should proceed 
-				if(!inttraSplitReconfirm) {
+				//if(!inttraSplitReconfirm) {
 					log.info("NIB confirm message is ignored for processing as NIB processing flag " +
 							"is false and/or Carrier is not enabled for NIB processing in cloud and/or " +
 							"matching core booking was found for workflowId {}",Booking.getWorkflowId(metaData));
 					routeToBookingBridge(metaData);//ION-9209
 					tokens.put(EventGenerator.TOKEN_IGNORED, "true");
 					return new BookingResult();
-				}
+				//}
 			}
 		} else {
 			// keep existing check for InttraRef 
