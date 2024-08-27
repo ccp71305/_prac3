@@ -140,7 +140,10 @@
   ], 
   "network/blacklist-email": [
     "network/server"
-  ], 
+  ],
+  "network/models-interfaces": [
+    "network/server"
+  ],
   "network/configuration-service": [
     "network/server"
   ], 

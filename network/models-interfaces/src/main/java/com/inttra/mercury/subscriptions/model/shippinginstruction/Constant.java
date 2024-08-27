@@ -38,6 +38,18 @@ public class Constant {
                 Preference.builder().attName("goods_delivered_to_eu_indicator").attDisplayName("Goods Delivered To EU Indicator")
                         .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
                         .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
+                        .build(),
+                Preference.builder().attName("warehouse_keeper").attDisplayName("WareHouse Keeper")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER")
+                        .build(),
+                Preference.builder().attName("actual_notify_party").attDisplayName("Actual Notify Party")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_ACTUAL_NOTIFY_PARTY")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_ACTUAL_NOTIFY_PARTY")
+                        .build(),
+                Preference.builder().attName("cargo_party_communications").attDisplayName("Cargo Party Communications")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_CARGO_PARTY_COMMUNICATIONS")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_CARGO_PARTY_COMMUNICATIONS")
                         .build()
         );
 
