@@ -154,6 +154,12 @@ public class UserResource {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyUserCompany(loggedInUser, user);
 
+        if (user.getCompanyId().equals(INTTRA_COMPANY_ID)){
+            if(user.getRoles().contains(COMPANY_USER_ADMIN)){
+                throw new IllegalArgumentException("User is not allowed to add the company user admin role");
+            }
+        }
+
         if (Strings.isNullOrEmpty(user.getIdpProvider())) {
             user.setIdpProvider(IDP_PROVIDER_INTTRA);
         }
