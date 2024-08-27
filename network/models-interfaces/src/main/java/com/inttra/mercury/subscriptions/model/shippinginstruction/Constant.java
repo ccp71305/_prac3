@@ -39,6 +39,10 @@ public class Constant {
                         .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
                         .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
                         .build(),
+                Preference.builder().attName("structured_address_elements").attDisplayName("Structured Address Elements")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS")
+                        .build(),
                 Preference.builder().attName("warehouse_keeper").attDisplayName("WareHouse Keeper")
                         .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER")
                         .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER")
