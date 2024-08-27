@@ -38,6 +38,10 @@ public class Constant {
                 Preference.builder().attName("goods_delivered_to_eu_indicator").attDisplayName("Goods Delivered To EU Indicator")
                         .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
                         .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR")
+                        .build(),
+                Preference.builder().attName("structured_address_elements").attDisplayName("Structured Address Elements")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS")
                         .build()
         );
 
