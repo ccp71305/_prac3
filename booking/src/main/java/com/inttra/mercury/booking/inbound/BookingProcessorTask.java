@@ -410,6 +410,8 @@ public class BookingProcessorTask {
 
     	// exit for legacy bookings
     	if (!migrationLogic.isRACMigrated(customerRequest)) {
+			// route for legacy bookings
+			routeToBookingBridge(metaData);
     		tokens.put(EventGenerator.TOKEN_IGNORED, "true");
     		return new BookingResult();
     	}
