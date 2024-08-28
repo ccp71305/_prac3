@@ -42,6 +42,18 @@ public class Constant {
                 Preference.builder().attName("structured_address_elements").attDisplayName("Structured Address Elements")
                         .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS")
                         .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS")
+                        .build(),
+                Preference.builder().attName("warehouse_keeper").attDisplayName("WareHouse Keeper")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER")
+                        .build(),
+                Preference.builder().attName("actual_notify_party").attDisplayName("Actual Notify Party")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_ACTUAL_NOTIFY_PARTY")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_ACTUAL_NOTIFY_PARTY")
+                        .build(),
+                Preference.builder().attName("cargo_party_communications").attDisplayName("Cargo Party Communications")
+                        .preferenceName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_CARGO_PARTY_COMMUNICATIONS")
+                        .preferenceDisplayName("SI_PREFERENCE_GRP_INCLUDE_FIELDS_CARGO_PARTY_COMMUNICATIONS")
                         .build()
         );
 
