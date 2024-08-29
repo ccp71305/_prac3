@@ -3,8 +3,6 @@ package com.inttra.mercury.sefeed.outprocessor;
 import com.google.inject.Injector;
 import com.inttra.mercury.InttraServer;
 import com.inttra.mercury.common.listener.sqs.ListenerManager;
-import com.inttra.mercury.sefeed.outprocessor.command.CreateTables;
-import com.inttra.mercury.sefeed.outprocessor.command.DeleteTables;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationConfig;
 import com.inttra.mercury.sefeed.outprocessor.config.SEFeedApplicationInjector;
 import io.dropwizard.core.setup.Environment;
@@ -20,8 +18,6 @@ public class StatusEventPIOBApplication {
     public static InttraServer<SEFeedApplicationConfig> newServer() {
         return InttraServer.<SEFeedApplicationConfig>builder()
                 .configurationClass(SEFeedApplicationConfig.class)
-                .command(new CreateTables())
-                .command(new DeleteTables())
                 .moduleGenerator(SEFeedApplicationInjector::generator)
                 .postSetupHook(StatusEventPIOBApplication::startListener)
                 .build();

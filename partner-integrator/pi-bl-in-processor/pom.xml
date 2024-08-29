@@ -18,7 +18,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
         <elasticsearch.version>7.9.0</elasticsearch.version>
-        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
+        <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
@@ -66,6 +66,10 @@
                 <exclusion>
                     <groupId>org.apache.logging.log4j</groupId>
                     <artifactId>log4j-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>snakeyaml</artifactId>
+                    <groupId>org.yaml</groupId>
                 </exclusion>
             </exclusions>
         </dependency>

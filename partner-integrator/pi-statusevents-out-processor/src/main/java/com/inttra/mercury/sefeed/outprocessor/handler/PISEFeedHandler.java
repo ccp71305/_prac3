@@ -71,13 +71,13 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationD
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-
 import jakarta.inject.Singleton;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
@@ -117,14 +117,14 @@ public class PISEFeedHandler {
         }
 
         if (StringUtils.isNotBlank(geography.getSubdivisionName())) {
-            if (locationSystemLiteral.length() > 0 && locationSystemLiteral.lastIndexOf(",") != locationSystemLiteral.length() - 1) {
+            if (!locationSystemLiteral.isEmpty() && locationSystemLiteral.lastIndexOf(",") != locationSystemLiteral.length() - 1) {
                 locationSystemLiteral.append(", ");
             }
             locationSystemLiteral.append(geography.getSubdivisionName());
         }
 
         if (StringUtils.isNotBlank(geography.getCountryName())) {
-            if (locationSystemLiteral.length() > 0 && locationSystemLiteral.lastIndexOf(",") != locationSystemLiteral.length() - 1) {
+            if (!locationSystemLiteral.isEmpty() && locationSystemLiteral.lastIndexOf(",") != locationSystemLiteral.length() - 1) {
                 locationSystemLiteral.append(", ");
             }
             locationSystemLiteral.append(geography.getCountryName());
@@ -132,32 +132,12 @@ public class PISEFeedHandler {
         return locationSystemLiteral.toString();
     }
 
-    /**
-     * Method to get parties with access.
-     *
-     * @param containerEvent Container Event
-     * @param booking Booking
-     * @return PIPartiesWithAccessType
-     */
-    private PIPartiesWithAccessType getPartiesWithAccess(final ContainerEvent containerEvent,
-                                                         final Booking booking) {
-        final PIPartiesWithAccessType partiesWithAccess = new PIPartiesWithAccessType();
-        final Set<String> bkMatchedParties = new HashSet<>();
-
-        ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
-        getBookingParties(booking, partiesWithAccess, bkMatchedParties);
-        getNonBookingMatchedParties(partiesWithAccess, bkMatchedParties, enrichedProperties);
-        get4FParties(partiesWithAccess, enrichedProperties);
-
-        return partiesWithAccess;
-    }
-
     private static void get4FParties(PIPartiesWithAccessType partiesWithAccess, ContainerEventEnrichedProperties enrichedProperties) {
         if (enrichedProperties.getRequestedRecipients() != null) {
             enrichedProperties.getRequestedRecipients().forEach(fourFParty -> {
                 Optional<PIPartyIdentifierType> existingParty =
                         partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(fourFParty.getInttraCompanyId())).findFirst();
-                if (!existingParty.isPresent()) {
+                if (existingParty.isEmpty()) {
                     final PIPartyIdentifierType party = new PIPartyIdentifierType();
                     party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                     //party.setTransactionType(PIPartyIdentifierTransactionTypeValues.FF);
@@ -172,7 +152,7 @@ public class PISEFeedHandler {
         if (enrichedProperties.getRecipientCompanyIds() != null) {
             enrichedProperties.getRecipientCompanyIds().stream().filter(partyId -> !bkMatchedParties.contains(partyId) && !INTTRA_COMPANY_ID.equals(partyId)).forEach(partyId -> {
                 Optional<PIPartyIdentifierType> existingParty = partiesWithAccess.getPartyIdentifier().stream().filter(item -> item.getValue().equals(partyId)).findFirst();
-                if (!existingParty.isPresent()) {
+                if (existingParty.isEmpty()) {
                     final PIPartyIdentifierType party = new PIPartyIdentifierType();
                     party.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
                     party.setValue(partyId);
@@ -183,10 +163,10 @@ public class PISEFeedHandler {
     }
 
     private static void getBookingParties(Booking booking, PIPartiesWithAccessType partiesWithAccess,
-                                          Set<String> bkMatchedParties) {
+                                          Set<String> bkMatchedParties, ContainerEventEnrichedProperties enrichedProperties) {
+        final Set<String> addedRoles = new HashSet<>();
+        final Set<String> bkCompaniesWithoutRole = new HashSet<>();
         if (booking != null) {
-            final Set<String> addedRoles = new HashSet<>();
-            final Set<String> bkCompaniesWithoutRole = new HashSet<>();
             List<TransactionParty> bkParties;
             if (booking.isCoreBooking()) {
                 bkParties = booking.calcAllHeaderParties();
@@ -202,7 +182,7 @@ public class PISEFeedHandler {
                     identifierType.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
                 }
                 if (identifierType.getRole() == null) {
-                    if(bkCompaniesWithoutRole.contains(party.getPartyINTTRACompanyId())) {
+                    if (bkCompaniesWithoutRole.contains(party.getPartyINTTRACompanyId())) {
                         return;
                     }
                     bkCompaniesWithoutRole.add(party.getPartyINTTRACompanyId());
@@ -213,7 +193,69 @@ public class PISEFeedHandler {
                 bkMatchedParties.add(party.getPartyINTTRACompanyId());
                 addedRoles.add(party.getPartyRole());
             });
+        } else if (enrichedProperties.getMatchedBookings() != null) {
+            enrichedProperties.getMatchedBookings().stream().findFirst().ifPresent(matchedBooking -> {
+                        if (matchedBooking.getBookingParties() != null) {
+                            for (com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty party : matchedBooking.getBookingParties()) {
+                                if (ALLOWED_PARTIES.contains(party.getPartyRole())
+                                        && party.getPartyINTTRACompanyId() != null) {
+                                    final PIPartyIdentifierType identifierType = new PIPartyIdentifierType();
+                                    identifierType.setType(PIPartyIdentifierTypeValues.INTTRA_COMPANY_ID);
+                                    if (!addedRoles.contains(party.getPartyRole())) {
+                                        identifierType.setTransactionType(PIPartyIdentifierTransactionTypeValues.Booking);
+                                        identifierType.setRole(PIPartyIdentifierRoleValues.fromValue(party.getPartyRole()));
+                                    }
+                                    if (identifierType.getRole() == null) {
+                                        if (bkCompaniesWithoutRole.contains(party.getPartyINTTRACompanyId())) {
+                                            continue;
+                                        }
+                                        bkCompaniesWithoutRole.add(party.getPartyINTTRACompanyId());
+                                    }
+
+                                    identifierType.setValue(party.getPartyINTTRACompanyId());
+                                    partiesWithAccess.getPartyIdentifier().add(identifierType);
+                                    bkMatchedParties.add(party.getPartyINTTRACompanyId());
+                                    addedRoles.add(party.getPartyRole());
+                                }
+                            }
+                        }
+                    });
         }
+    }
+
+    private static void setForwardersReferenceNumber(List<PIEventReferenceType> referenceList, String freightForwarderReferenceNumber) {
+        if (StringUtils.isNotBlank(freightForwarderReferenceNumber) && referenceList != null) {
+            PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull).filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType())).findFirst().orElse(null);
+
+            if (frieghtForwarderReference != null) {
+                frieghtForwarderReference.setValue(freightForwarderReferenceNumber);
+            } else {
+                frieghtForwarderReference = new PIEventReferenceType();
+                frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
+                frieghtForwarderReference.setValue(freightForwarderReferenceNumber);
+                referenceList.add(frieghtForwarderReference);
+            }
+        }
+    }
+
+    /**
+     * Method to get parties with access.
+     *
+     * @param containerEvent Container Event
+     * @param booking        Booking
+     * @return PIPartiesWithAccessType
+     */
+    private PIPartiesWithAccessType getPartiesWithAccess(final ContainerEvent containerEvent,
+                                                         final Booking booking) {
+        final PIPartiesWithAccessType partiesWithAccess = new PIPartiesWithAccessType();
+        final Set<String> bkMatchedParties = new HashSet<>();
+
+        ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
+        getBookingParties(booking, partiesWithAccess, bkMatchedParties, enrichedProperties);
+        getNonBookingMatchedParties(partiesWithAccess, bkMatchedParties, enrichedProperties);
+        get4FParties(partiesWithAccess, enrichedProperties);
+
+        return partiesWithAccess;
     }
 
     /**
@@ -244,18 +286,25 @@ public class PISEFeedHandler {
      * Method to get BK matching data.
      *
      * @param containerEvent the ContainerEvent
-     * @param  booking the booking
+     * @param booking        the booking
      * @return List<PIMatchedCoreTransactionType>
      */
     private List<PIMatchedCoreTransactionType> getBKMatchData(final ContainerEvent containerEvent, final Booking booking) {
         final List<PIMatchedCoreTransactionType> bkMatchData = new ArrayList<>();
-        if (null != booking) {
+        Set<MatchedBooking> matchedBookings = containerEvent.getEnrichedProperties().getMatchedBookings();
+        String inttraReferenceNumber = null;
+        if (matchedBookings != null && !matchedBookings.isEmpty()) {
+            inttraReferenceNumber = matchedBookings.stream().findFirst().get().getBookingNumber();
+        } else if (booking != null){
+            inttraReferenceNumber = booking.getInttraReferenceNumber();
+        }
+        if (null != inttraReferenceNumber) {
             final PIMatchedCoreTransactionType transactionType = new PIMatchedCoreTransactionType();
             final PIMatchedTransactionIdentifiersType identifierType = new PIMatchedTransactionIdentifiersType();
 
             transactionType.setType(PIMatchedTransactionTypeValues.BOOKING);
             identifierType.setType(PIMatchedTransactionIdentifierTypeValues.INTTRA_REFERENCE);
-            identifierType.setValue(booking.getInttraReferenceNumber());
+            identifierType.setValue(inttraReferenceNumber);
             transactionType.setIdentifiers(identifierType);
             bkMatchData.add(transactionType);
         }
@@ -515,7 +564,7 @@ public class PISEFeedHandler {
      * Gets the event references.
      *
      * @param containerEvent the event details
-     * @param booking first matched booking
+     * @param booking        first matched booking
      * @return the event references
      */
     private PIEventDetailsType.EventReferences getEventReferences(final ContainerEvent containerEvent,
@@ -538,8 +587,14 @@ public class PISEFeedHandler {
 
         //Set Shipment ID and Forwards Ref from first matched booking
         if (booking != null) {
-            setFrieghtForwarderReferenceNumber(eventReferences.getReference(), booking.getLatestCustomerContract());
-            setShipmentID(eventReferences.getReference(), booking);
+            setFreightForwarderReferenceNumber(eventReferences.getReference(), booking.getLatestCustomerContract());
+            setShipmentID(eventReferences.getReference(), booking.getShipmentId());
+        } else if (containerEvent.getEnrichedProperties().getMatchedBookings() != null) {
+            Optional<MatchedBooking> firstMatchedBooking = containerEvent.getEnrichedProperties().getMatchedBookings().stream().findFirst();
+            if (firstMatchedBooking.isPresent()) {
+                setForwardersReferenceNumber(eventReferences.getReference(), firstMatchedBooking.get().getFreightForwarderReferenceNumber());
+                setShipmentID(eventReferences.getReference(), firstMatchedBooking.get().getShipmentId());
+            }
         }
 
         return eventReferences;
@@ -569,7 +624,7 @@ public class PISEFeedHandler {
      * Gets the event details.
      *
      * @param containerEvent the event details vo
-     * @param booking matched booking
+     * @param booking        matched booking
      * @return the event details
      */
     private PIEventDetailsType getEventDetails(final ContainerEvent containerEvent, final Booking booking) {
@@ -599,12 +654,11 @@ public class PISEFeedHandler {
         return eventDetails;
     }
 
-
     /**
      * Gets the details.
      *
      * @param containerEvent the details vo
-     * @param booking matched booking if available
+     * @param booking        matched booking if available
      * @return the details
      */
     private PISETransactionDetailsType getDetails(final ContainerEvent containerEvent,
@@ -627,7 +681,7 @@ public class PISEFeedHandler {
      * @return the transport
      */
     private PISETransLocType getTransport(final ContainerEvent containerEvent) {
-        PISETransLocType transport = null;
+        PISETransLocType transport;
         TransLocCarriageType carriage = getCarriage(containerEvent);
         PISETransLocLocationsType locations = getLocations(containerEvent);
         transport = new PISETransLocType();
@@ -640,7 +694,7 @@ public class PISEFeedHandler {
      * Gets the transactions.
      *
      * @param containerEvent the ContainerEvent
-     * @param booking the Booking
+     * @param booking        the Booking
      * @return the transactions
      */
     private PIMatchedCoreTransactionsType getTransactions(final ContainerEvent containerEvent, final Booking booking) {
@@ -667,7 +721,7 @@ public class PISEFeedHandler {
      * Get XML properties section populated
      *
      * @param containerEvent Container Event
-     * @param booking Booking
+     * @param booking        Booking
      * @return PISETransactionPropertiesType
      */
     private PISETransactionPropertiesType getProperties(final ContainerEvent containerEvent,
@@ -700,7 +754,7 @@ public class PISEFeedHandler {
                 && !containerEvent.getEnrichedProperties().getMatchedBookings().isEmpty()) {
             MatchedBooking firstMatchedBooking =
                     containerEvent.getEnrichedProperties().getMatchedBookings().stream().findFirst().orElse(null);
-            if (firstMatchedBooking != null) {
+            if (firstMatchedBooking != null && (firstMatchedBooking.getBookingParties() == null || firstMatchedBooking.getBookingParties().isEmpty())) {
                 booking = bookingDao.findBookingByInttraReference(firstMatchedBooking.getBookingNumber());
             }
         }
@@ -796,24 +850,24 @@ public class PISEFeedHandler {
             marshaller.marshal(annotatedObject, payloadWriter);
             payload = payloadWriter.toString();
         } catch (JAXBException e) {
-            log.error("XML Creation failed" + e.getMessage());
+            log.error("XML Creation failed {}", e.getMessage());
         }
 
         return payload;
     }
 
-    private void setFrieghtForwarderReferenceNumber(List<PIEventReferenceType> referenceList, Contract latestCustomerContract) {
+    private void setFreightForwarderReferenceNumber(List<PIEventReferenceType> referenceList, Contract latestCustomerContract) {
         if (latestCustomerContract != null) {
-            String frieghtForwarderReferenceNumber = getReferenceValue(latestCustomerContract.calcTransactionReferences());
-            if (StringUtils.isNotBlank(frieghtForwarderReferenceNumber) && referenceList != null) {
+            String freightForwarderReferenceNumber = getReferenceValue(latestCustomerContract.calcTransactionReferences());
+            if (StringUtils.isNotBlank(freightForwarderReferenceNumber) && referenceList != null) {
                 PIEventReferenceType frieghtForwarderReference = referenceList.stream().filter(Objects::nonNull).filter(ref -> PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER.equals(ref.getType())).findFirst().orElse(null);
 
                 if (frieghtForwarderReference != null) {
-                    frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                    frieghtForwarderReference.setValue(freightForwarderReferenceNumber);
                 } else {
                     frieghtForwarderReference = new PIEventReferenceType();
                     frieghtForwarderReference.setType(PIEventReferenceTypeValues.FREIGHT_FORWARDER_REF_NUMBER);
-                    frieghtForwarderReference.setValue(frieghtForwarderReferenceNumber);
+                    frieghtForwarderReference.setValue(freightForwarderReferenceNumber);
                     referenceList.add(frieghtForwarderReference);
                 }
             }
@@ -827,11 +881,11 @@ public class PISEFeedHandler {
         return null;
     }
 
-    private void setShipmentID(List<PIEventReferenceType> referenceList, Booking booking) {
-        if (booking.getShipmentId() != null) {
+    private void setShipmentID(List<PIEventReferenceType> referenceList, String shipmentId) {
+        if (StringUtils.isNotBlank(shipmentId)) {
             PIEventReferenceType shipmentIdReference = new PIEventReferenceType();
             shipmentIdReference.setType(PIEventReferenceTypeValues.SHIPMENT_ID);
-            shipmentIdReference.setValue(booking.getShipmentId());
+            shipmentIdReference.setValue(shipmentId);
             referenceList.add(shipmentIdReference);
         }
     }

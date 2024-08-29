@@ -1,9 +1,11 @@
 package com.inttra.mercury.sefeed.outprocessor.processor;
 
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+
+
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
+import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.sqs.model.Message;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
@@ -31,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class OutboundProcessor extends AbstractTask {
@@ -78,14 +79,11 @@ public class OutboundProcessor extends AbstractTask {
 
     public void processMessage(ProcessRequest request) {
         if (!request.isReprocess()) {
-            log.info("Starting processing of visibility Container Event message with id :" + request.getContainerEventId());
+            log.info("Starting processing of visibility Container Event message with id :{}", request.getContainerEventId());
             processContainerEvent(request.getContainerEventId(), null);
         } else {
-            log.info("Starting re-processing of visibility Container Events with ids :" +
-                    request.getContainerEventIds().stream().collect(Collectors.joining(",")));
-            request.getContainerEventIds().stream().forEach(containerEventId -> {
-                processContainerEvent(containerEventId, request);
-            });
+            log.info("Starting re-processing of visibility Container Events with ids :{}", String.join(",", request.getContainerEventIds()));
+            request.getContainerEventIds().forEach(containerEventId -> processContainerEvent(containerEventId, request));
         }
     }
 
@@ -104,11 +102,11 @@ public class OutboundProcessor extends AbstractTask {
                     tokens.put(TOKENS_REPROCESS, Boolean.TRUE.toString());
                 }
 
-                log.info("Fetched Container Event from DB with Id :" + keyId);
+                log.info("Fetched Container Event from DB with Id :{}", keyId);
                 if (containerEvent != null && containerEvent.getEnrichedProperties() != null) {
                     String payload = feedHandler.exportContainerEventAsXML(containerEvent);
 
-                    if (Boolean.TRUE.booleanValue() == configuration.isEnableLoggingPayload()) {
+                    if (configuration.isEnableLoggingPayload()) {
                         tokens.put(TOKENS_PI_XML_PAYLOAD, payload);
                     }
                     tokens.put(TOKENS_BOOKING_NUMBER,containerEvent.getBookingNumber());
@@ -123,7 +121,7 @@ public class OutboundProcessor extends AbstractTask {
 
                     if (!GPS_EVENT_CODE.equalsIgnoreCase(containerEvent.getContainerEventSubmission().getEventTypeCode())) {
                         appianwayIntegrator.outbound(payload, subscriptionList, keyId, metaData, tokens, processRequest);
-                        log.info("Successfully Processed Visibility Container Event message with id :" + keyId);
+                        log.info("Successfully Processed Visibility Container Event message with id :{}", keyId);
                         processingStatus = true;
                     } else {
                         tokens.put(IGNORED_TOKEN, Boolean.TRUE.toString());
@@ -134,7 +132,7 @@ public class OutboundProcessor extends AbstractTask {
             }
         } catch (Exception ex) {
             tokens.put(TOKEN_EXCEPTION, JsonSupport.toJsonString(ex));
-            log.error("Error processing Visibility Container Event message with id :" + keyId, ex);
+            log.error("Error processing Visibility Container Event message with id :{}", keyId, ex);
             throw new RuntimeException(ex);
         } finally {
             eventLogger.logCloseRunEvent(metaData, null, workflowId, null, PISE_OUT_PROCESSOR, LocalDateTime.now(), processingStatus, tokens);
@@ -154,7 +152,7 @@ public class OutboundProcessor extends AbstractTask {
                 }
                 request = ProcessRequest.builder().containerEventId( keys.get("id").getS()).isReprocess(false).build();
             } else {
-                log.info(String.format("Ignoring the non-modify events for container event with  :%s for event %s", keys.get("id").getS(), dynamodbStreamRecord.getEventName()));
+                log.info("Ignoring the non-modify events for container event with  :{} for event {}", keys.get("id").getS(), dynamodbStreamRecord.getEventName());
             }
         } catch (Exception e) {
             log.info("Attempting to check if the request is for reprocess");
