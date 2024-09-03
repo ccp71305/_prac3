@@ -50,7 +50,7 @@ public class OutboundServiceModule extends AbstractModule {
 		} else {
 			//Reluctantly adding this as integration tests instantiate OutboundServiceImpl even though PR config 
 			//disables Outbound.
-			outboundExecutor = environment.lifecycle().executorService(NAME).maxThreads(1).workQueue(outboundWorkQueue).build();
+			outboundExecutor = environment.lifecycle().executorService(NAME).maxThreads(10).workQueue(outboundWorkQueue).build();
 			bind(ExecutorService.class).annotatedWith(Names.named(NAME)).toInstance(outboundExecutor);
 			bind(OutboundService.class).to(DummyOutboundService.class);
 			bind(EventPublisher.class).to(DummyEventPublisher.class);
