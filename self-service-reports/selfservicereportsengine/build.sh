@@ -4,7 +4,7 @@ set -o pipefail
 
 echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app_jar=$app_jar\n${ECR_REPO}"
 
-. git-version.sh ./git.properties
+. git-version.sh ./git.properties $app_dir
 
 echo "Installing Fonts dependencies"
 yum -y install freetype fontconfig dejavu-sans-fonts
