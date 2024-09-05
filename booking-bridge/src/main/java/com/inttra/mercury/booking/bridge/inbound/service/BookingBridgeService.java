@@ -67,7 +67,7 @@ public class BookingBridgeService {
                     String queueName = config.getMqConfig().getQueueName();
                     MQMessage mqMessage = new MQMessage();
                     mqMessage.writeString(xlogId);
-                    mqService.sendToQueue(queueName,mqMessage);
+                    mqService.sendToQueue(mqMessage);
                     mqService.commit();
                     log.info("Routed to MQ successfully:"+xlogId);
                     //save to db

@@ -31,6 +31,8 @@ public class MQService {
                 configuration.getQueueMgrName());
         MQException.logExclude(MQException.MQRC_NO_MSG_AVAILABLE);
         log.info("Queue Manager connection obtained - " + configuration.getQueueMgrName());
+        openQueueForPut(configuration.getQueueName());
+        log.info("Queue opened for Put - " + configuration.getQueueName());
     }
 
     private MQQueueManager getMQManager(String hostName, String channel, int port,
@@ -44,13 +46,11 @@ public class MQService {
         return new MQQueueManager(queueMgrName);
     }
 
-    public void sendToQueue(String queueName, MQMessage retrievedMessage) throws Exception {
-        MQQueue myPutQueue = mqMgr.accessQueue(queueName, OPEN_OPTIONS_FOR_PUT,
-                null, null, null);
+    public void sendToQueue(MQMessage retrievedMessage) throws Exception {
         MQPutMessageOptions pmo = new MQPutMessageOptions();
         //pmo.options = pmo.options | PUT_OPTIONS;
         //pmo.contextReference = queue;
-        myPutQueue.put(retrievedMessage, pmo);
+        queue.put(retrievedMessage, pmo);
     }
 
     public String getMessage(MQMessage retrievedMessage) throws Exception {
@@ -69,8 +69,19 @@ public class MQService {
     }
 
     public void close() throws Exception {
-        queue.close();
-        mqMgr.close();
+        log.info("Closing MQ queue manager");
+        if(queue.isOpen()) {
+            queue.close();
+        }
+        if(mqMgr.isOpen()) {
+            mqMgr.close();
+        }
+        log.info("MQ queue manager closed");
+    }
+
+    private void openQueueForPut(String queueName) throws Exception {
+        queue = mqMgr.accessQueue(queueName, OPEN_OPTIONS_FOR_PUT,
+                null, null, null);
     }
 }
 
