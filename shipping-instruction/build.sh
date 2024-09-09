@@ -4,7 +4,7 @@ set -o pipefail
 
 echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app_jar=$app_jar\n${ECR_REPO}"
 
-. git-version.sh ./git.properties
+. git-version.sh ./git.properties $app_dir
 
 $M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P jdk11-ext-commons,sonar -Dsonar.projectName=Ocean-Logistics-Cloud-SI -Dsonar.projectKey=mercury-services.shipping-instruction -Dsonar.dependencyCheck.htmlReportPath=shipping-instruction/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make -Dbuild.number=${RELEASE_NAME}
 bld_dir=./build_tmp
