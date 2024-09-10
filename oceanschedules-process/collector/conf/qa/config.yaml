@@ -68,6 +68,9 @@ scheduleCollectorConfig:
     url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_os_port_pair_generator
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_os_port_pair_generator_dlq
 
+s3Config:
+  s3WorkspaceBucket: inttra2-qa-osng-workspace
+  s3SqsPayloadPath: os/prefetch/payloads
 # Database settings.
 database:
   # the name of the JDBC driver, mysql in our case
