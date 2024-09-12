@@ -518,6 +518,11 @@ public class NetworkParticipantService {
     public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
         return networkParticipantDao.getNetworkParticipantChildren(parentNetworkParticipantId);
     }
+    public List<NetworkParticipant> getActiveNetworkParticipantChildren(int parentNetworkParticipantId) {
+        List<NetworkParticipant> childrenNetworkParticipant = networkParticipantDao.getNetworkParticipantChildren(parentNetworkParticipantId);
+        childrenNetworkParticipant = childrenNetworkParticipant.stream().filter(np1 -> !(np1.getStatus().equals("inactive"))).collect(Collectors.toList());
+        return childrenNetworkParticipant;
+    }
 
     public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
         return networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId);
