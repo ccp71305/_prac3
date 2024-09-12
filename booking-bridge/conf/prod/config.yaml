@@ -15,7 +15,7 @@ securityResources:
 
 serviceDefinitions:
   - name: auth
-    uri: https://api.inttra.com/auth
+    uri: https://api.inttra.com
     clientId: 1000-84382
     clientSecret: ${awsps:/inttra2/prod/mercuryservices/booking-bridge/authclientsecret}
   - name: message-register
