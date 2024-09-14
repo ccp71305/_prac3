@@ -51,7 +51,7 @@ waitTimeSeconds: 20
 maxNumberOfMessages: 1
 
 mqConfig:
-  hostName: 172.17.3.36
+  hostName: 172.17.2.36
   channel: JAVA_CHANNEL1
   port: 1424
   queueMgrName: QMGR1
