@@ -111,6 +111,7 @@ public interface NetworkParticipantReadOnlyMapper {
             "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from Network.NetworkParticipant n  " +
             " inner join Network.V_NetworkParticipant_Hierarchy nphv on n.Id = nphv.childNetworkParticipantId " +
             " WHERE nphv.parentNetworkParticipantId = #{parentNetworkParticipantId} and n.status = 'Active' "})
+    @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> getActiveNetworkParticipantChildren(@Param("parentNetworkParticipantId") int parentNetworkParticipantId);
 
     @Select("SELECT nphv.childNetworkParticipantId FROM Network.V_NetworkParticipant_Hierarchy nphv WHERE " +
