@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.lambda;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.Item;
 import com.amazonaws.services.dynamodbv2.document.Table;
+import com.amazonaws.services.dynamodbv2.document.spec.GetItemSpec;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
@@ -41,6 +42,7 @@ public class VisibilityS3ArchiverTest {
 
     @Mocked
     Table table;
+
     @Mocked
     Item containerEventItem;
     private VisibilityS3Archiver visibilityS3Archiver;
@@ -59,7 +61,7 @@ public class VisibilityS3ArchiverTest {
             dynamoDB.getTable(anyString);
             result = table;
 
-            table.getItem(anyString, anyString);
+            table.getItem(withAny(new GetItemSpec()));
             result = containerEventItem;
 
             containerEventItem.asMap();
@@ -87,7 +89,7 @@ public class VisibilityS3ArchiverTest {
             dynamoDB.getTable(anyString);
             result = table;
 
-            table.getItem(anyString, anyString);
+            table.getItem(withAny(new GetItemSpec()));
             result = containerEventItem;
 
             containerEventItem.asMap();
@@ -115,7 +117,7 @@ public class VisibilityS3ArchiverTest {
             dynamoDB.getTable(anyString);
             result = table;
 
-            table.getItem(anyString, anyString);
+            table.getItem(withAny(new GetItemSpec()));
             result = containerEventItem;
 
             containerEventItem.asMap();
@@ -147,7 +149,7 @@ public class VisibilityS3ArchiverTest {
             dynamoDB.getTable(anyString);
             result = table;
 
-            table.getItem(anyString, anyString);
+            table.getItem(withAny(new GetItemSpec()));
             result = containerEventItem;
 
             containerEventItem.asMap();

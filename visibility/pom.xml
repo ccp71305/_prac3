@@ -23,8 +23,8 @@
         <swagger.compile.version>3.1.7</swagger.compile.version>
         <jmockit.version>1.49</jmockit.version>
         <es.version>6.8.13</es.version>
-        <mercury.commons.version>1.R.01.001</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.005</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
         <junit4.version>4.13.2</junit4.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>

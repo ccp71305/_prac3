@@ -3,6 +3,7 @@ package com.inttra.mercury.visibility.lambda;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
 import com.amazonaws.services.dynamodbv2.document.Item;
 import com.amazonaws.services.dynamodbv2.document.Table;
+import com.amazonaws.services.dynamodbv2.document.spec.GetItemSpec;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
@@ -68,7 +69,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         try {
             for (SQSEvent.SQSMessage sqsMessage : sqsEvent.getRecords()) {
                 SNSEvent.SNS sns = mapper.readValue(sqsMessage.getBody(), SNSEvent.SNS.class);
-                if (sns == null || sns.getMessage() == null || sns.getMessage().trim().length() == 0) {
+                if (sns == null || sns.getMessage() == null || sns.getMessage().trim().isEmpty()) {
                     log.warn("SQS did not contain a valid SNS message");
                     return true;
                 }
@@ -84,7 +85,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
                 } else if (dynamodbStreamRecord.getDynamodb() == null) {
                     log.warn("DynamoDB Record not provided - Dynamodb Stream Record: {}, {}", dynamodbStreamRecord, sns.getMessage());
                     return true;
-                } else if (dynamodbStreamRecord.getDynamodb().getKeys() == null || dynamodbStreamRecord.getDynamodb().getKeys().size() == 0) {
+                } else if (dynamodbStreamRecord.getDynamodb().getKeys() == null || dynamodbStreamRecord.getDynamodb().getKeys().isEmpty()) {
                     log.warn("No keys found for DynamoDB Record - {}", dynamodbStreamRecord.getDynamodb());
                     return true;
                 } else if (!dynamodbStreamRecord.getDynamodb().getKeys().containsKey(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY)) {
@@ -94,11 +95,12 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
                 dynamoDbId = dynamodbStreamRecord.getDynamodb().getKeys().get(HandlerSupport.DYNAMODB_TABLE_PRIMARY_KEY).getS();
                 Table table = dynamoDB.getTable(containerEventTableName);
-                Item item = table.getItem("id", dynamoDbId);
+                GetItemSpec readSpec = new GetItemSpec().withPrimaryKey("id", dynamoDbId).withConsistentRead(true);
+                Item item = table.getItem(readSpec);
                 if (item != null) {
                     Map<String, Object> itemAsMap = item.asMap();
 
-                    String containerEventSubmissionJson = (String)itemAsMap.getOrDefault("containerEventSubmission", null);
+                    String containerEventSubmissionJson = (String) itemAsMap.getOrDefault("containerEventSubmission", null);
                     Map<String, Object> containerEventSubmission = stringToMap(containerEventSubmissionJson);
                     if (containerEventSubmission != null) {
 
@@ -149,7 +151,7 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
             log.error("Failed to process transaction : {}\n", ex.getMessage(), ex);
             throw new VisibilityS3ArchiveException(String.format("Failed to write ContainerEvent to S3 for Key Id -> %s", dynamoDbId), ex);
         } finally {
-            log.info("Time to run = {}ms", (System.currentTimeMillis() - st) ) ;
+            log.info("Time to run = {}ms", (System.currentTimeMillis() - st));
         }
         return true;
     }
@@ -162,27 +164,28 @@ public class VisibilityS3Archiver implements RequestHandler<SQSEvent, Boolean> {
 
     private String createS3Key(OffsetDateTime offsetDateTime, String id) {
         return String.format("%d/%02d/%02d/%02d/%s",
-                offsetDateTime.get(ChronoField.YEAR),
-                offsetDateTime.get(ChronoField.MONTH_OF_YEAR),
-                offsetDateTime.get(ChronoField.DAY_OF_MONTH),
-                offsetDateTime.get(ChronoField.HOUR_OF_DAY),
+                offsetDateTime.getYear(),
+                offsetDateTime.getMonth().getValue(),
+                offsetDateTime.getDayOfMonth(),
+                offsetDateTime.getHour(),
                 id);
     }
 
     private String getStatusCode(Map<String, Object> enrichmentProperties) {
         if (enrichmentProperties != null) {
-            Map<String, Object> statusEventCode = (Map<String, Object>)enrichmentProperties.getOrDefault("statusEventCode", null);
+            Map<String, Object> statusEventCode = (Map<String, Object>) enrichmentProperties.getOrDefault("statusEventCode", null);
             if (statusEventCode != null) {
-                return (String)statusEventCode.getOrDefault("eventCode", null);
+                return (String) statusEventCode.getOrDefault("eventCode", null);
             }
         }
         return null;
     }
 
     private Map<String, Object> stringToMap(String source) {
-        if (source != null && source.trim().length() > 0) {
+        if (source != null && !source.trim().isEmpty()) {
             try {
-                return mapper.readValue(source, new TypeReference<Map<String, Object>>() {});
+                return mapper.readValue(source, new TypeReference<Map<String, Object>>() {
+                });
             } catch (IOException e) {
                 log.warn("Could not parse source {}", source, e);
             }
