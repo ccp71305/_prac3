@@ -115,6 +115,7 @@
                                     <finalName>visibility-model-${project.version}.M</finalName>
                                     <includes>
                                         <include>com/inttra/mercury/visibility/common/model/</include>
+                                        <include>com/inttra/mercury/visibility/common/**/model/</include>
                                     </includes>
                                 </configuration>
                             </execution>
