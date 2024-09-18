@@ -311,6 +311,11 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
     @Transactional
     public CarrierConnectionRequest upsertCarrierConnectionRequest(InttraPrincipal inttraPrincipal, CarrierConnectionRequest carrierConnectionRequest) {
         NetworkParticipant loggedInUserNp = validateLoggedInUserAsAdmin(inttraPrincipal, getLoggedInUserNetworkParticipantSupplier(inttraPrincipal));
+        Optional<NetworkParticipant> custNetworkParticipant = networkParticipantService.getNetworkParticipantById(carrierConnectionRequest.getCustomerNetworkParticipantId());
+        if(custNetworkParticipant.get().getStatus().equalsIgnoreCase("inactive")){
+            log.error("Inactive Customer NetworkParticipant Id: {} attempted to place a connection request", carrierConnectionRequest.getCustomerNetworkParticipantId());
+            throw new IllegalArgumentException("Inactive Customer can't place the connection request");
+        }
         checkIfLoggedInUserCanUpsertConnectionRequest(loggedInUserNp, carrierConnectionRequest);
 
         prepCarrierConnectionRequest(carrierConnectionRequest);
