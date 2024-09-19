@@ -40,168 +40,171 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.Mockito.when;
+
 public class CarrierValidationsTest {
 
-    private OptionalValidationsService optionalValidationsService;
-    private String carrierId;
-    private CarrierValidations carrierValidations;
-    private ValidationContext validationContext;
+	private OptionalValidationsService optionalValidationsService;
+	private String carrierId;
+	private CarrierValidations carrierValidations;
+	private ValidationContext validationContext;
 
-    @Before
-    public void setUp(){
-        optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
-        carrierId = TestSupport.genRandomString("CARRIER_");
-        carrierValidations = new CarrierValidations(optionalValidationsService);
-        validationContext = Mockito.mock(ValidationContext.class);
-    }
+	@Before
+	public void setUp(){
+		optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
+		carrierId = TestSupport.genRandomString("CARRIER_");
+		carrierValidations = new CarrierValidations(optionalValidationsService);
+		validationContext = Mockito.mock(ValidationContext.class);
+		when(validationContext.getLocale()).thenCallRealMethod();
+	}
 
-    @Test
-    public void matchCarrierOnRecord() {
+	@Test
+	public void matchCarrierOnRecord() {
 
-        String carrierId = TestSupport.genRandomString("CARRIER_");
-        String swapCarrierId = TestSupport.genRandomString("CARRIER_");
-        String swapCarrierName = TestSupport.genRandomString("CARRIER_");
+		String carrierId = TestSupport.genRandomString("CARRIER_");
+		String swapCarrierId = TestSupport.genRandomString("CARRIER_");
+		String swapCarrierName = TestSupport.genRandomString("CARRIER_");
 
-        String newCarrierId = TestSupport.genRandomString("CARRIER_");
-        String newCarrierName = TestSupport.genRandomString("CAR_Name");
+		String newCarrierId = TestSupport.genRandomString("CARRIER_");
+		String newCarrierName = TestSupport.genRandomString("CAR_Name");
 
-        ValidationContext validationContext = Mockito.mock(ValidationContext.class);
-        TransactionParty newCarrier = new TransactionParty();
-        newCarrier.setPartyINTTRACompanyId(newCarrierId);
-        Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
-        resolvedParties.put(PartyRole.Carrier, newCarrier);
-        Mockito.when(validationContext.getResolvedParties()).thenReturn(resolvedParties);
+		ValidationContext validationContext = Mockito.mock(ValidationContext.class);
+		TransactionParty newCarrier = new TransactionParty();
+		newCarrier.setPartyINTTRACompanyId(newCarrierId);
+		Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
+		resolvedParties.put(PartyRole.Carrier, newCarrier);
+		Mockito.when(validationContext.getResolvedParties()).thenReturn(resolvedParties);
 
-        Booking booking = Mockito.mock(Booking.class);
-        TransactionParty swapCarrier = new TransactionParty();
-        swapCarrier.setPartyINTTRACompanyId(swapCarrierId);
-        swapCarrier.setPartyName(swapCarrierName);
-        Mockito.when(validationContext.getBooking()).thenReturn(booking);
-        Mockito.when(validationContext.getBooking().calcCarrier()).thenReturn(swapCarrier);
+		Booking booking = Mockito.mock(Booking.class);
+		TransactionParty swapCarrier = new TransactionParty();
+		swapCarrier.setPartyINTTRACompanyId(swapCarrierId);
+		swapCarrier.setPartyName(swapCarrierName);
+		Mockito.when(validationContext.getBooking()).thenReturn(booking);
+		Mockito.when(validationContext.getBooking().calcCarrier()).thenReturn(swapCarrier);
 
-        List<BookingDetail> bookingDetails = new ArrayList<>();
+		List<BookingDetail> bookingDetails = new ArrayList<>();
 
-        BookingDetail bookingDetail = Mockito.mock(BookingDetail.class);
-        bookingDetails.add(bookingDetail);
-        Mockito.when(validationContext.getBooking()).thenReturn(booking);
-        Mockito.when(validationContext.getBooking().getDetails()).thenReturn(bookingDetails);
+		BookingDetail bookingDetail = Mockito.mock(BookingDetail.class);
+		bookingDetails.add(bookingDetail);
+		Mockito.when(validationContext.getBooking()).thenReturn(booking);
+		Mockito.when(validationContext.getBooking().getDetails()).thenReturn(bookingDetails);
 
-        BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
-        Party newCarrier1 = Mockito.mock(Party.class);
-        Mockito.when(contract.getCarrier()).thenReturn(newCarrier1);
-        Mockito.when(contract.getCarrier().getPartyName()).thenReturn(newCarrierName);
+		BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+		Party newCarrier1 = Mockito.mock(Party.class);
+		Mockito.when(contract.getCarrier()).thenReturn(newCarrier1);
+		Mockito.when(contract.getCarrier().getPartyName()).thenReturn(newCarrierName);
 
-        CarrierValidations carrierValidations = new CarrierValidations(optionalValidationsService);
-        List<ValidationError> errors = carrierValidations.matchCarrierOnRecord(contract, validationContext);
+		CarrierValidations carrierValidations = new CarrierValidations(optionalValidationsService);
+		List<ValidationError> errors = carrierValidations.matchCarrierOnRecord(contract, validationContext);
 
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200118);
-    }
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200118);
+	}
 
-    @Test
-    public void doesCarrierAllowSMBN_BookerMatches() {
-        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
-        BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
+	@Test
+	public void doesCarrierAllowSMBN_BookerMatches() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
 
-        OptionalValidation smbnRule1 = OptionalValidation.builder()
-                .ruleName(OptionalValidations.SMBN_RULENAME)
-                .conditionOperator(ConditionOperator.AND)
-                .conditions(Collections.singletonList(Condition.builder()
-                        .operator(Operator.EQ)
-                        .targetType(TargetType.BOOKER)
-                        .valueType(ValueType.INTTRA_COMPANY_ID)
-                        .values(Collections.singletonList("666666"))
-                        .build()))
-                .build();
+		OptionalValidation smbnRule1 = OptionalValidation.builder()
+				.ruleName(OptionalValidations.SMBN_RULENAME)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.singletonList(Condition.builder()
+						.operator(Operator.EQ)
+						.targetType(TargetType.BOOKER)
+						.valueType(ValueType.INTTRA_COMPANY_ID)
+						.values(Collections.singletonList("666666"))
+						.build()))
+				.build();
 
-        OptionalValidation smbnRule2 = OptionalValidation.builder()
-                .ruleName(OptionalValidations.SMBN_RULENAME)
-                .conditionOperator(ConditionOperator.AND)
-                .conditions(Collections.singletonList(Condition.builder()
-                        .operator(Operator.EQ)
-                        .targetType(TargetType.BOOKER)
-                        .valueType(ValueType.INTTRA_COMPANY_ID)
-                        .values(Collections.singletonList("666667"))
-                        .build()))
-                .build();
+		OptionalValidation smbnRule2 = OptionalValidation.builder()
+				.ruleName(OptionalValidations.SMBN_RULENAME)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.singletonList(Condition.builder()
+						.operator(Operator.EQ)
+						.targetType(TargetType.BOOKER)
+						.valueType(ValueType.INTTRA_COMPANY_ID)
+						.values(Collections.singletonList("666667"))
+						.build()))
+				.build();
 
-        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
-        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+		TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
 
-        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
-        Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
-        Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
-        Mockito.when(validationContext.getBooker()).thenReturn(booker);
-        Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(true);
-        Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+		Mockito.when(validationContext.getBooker()).thenReturn(booker);
+		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(true);
+		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
 
-        List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
-    }
+		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+	}
 
-    @Test
-    public void doesCarrierAllowSMBN_BookerDoesNotMatches() {
-        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
-        BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
+	@Test
+	public void doesCarrierAllowSMBN_BookerDoesNotMatches() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
 
-        OptionalValidation smbnRule1 = OptionalValidation.builder()
-                .ruleName(OptionalValidations.SMBN_RULENAME)
-                .conditionOperator(ConditionOperator.AND)
-                .conditions(Collections.singletonList(Condition.builder()
-                        .operator(Operator.EQ)
-                        .targetType(TargetType.BOOKER)
-                        .valueType(ValueType.INTTRA_COMPANY_ID)
-                        .values(Collections.singletonList("666668"))
-                        .build()))
-                .build();
+		OptionalValidation smbnRule1 = OptionalValidation.builder()
+				.ruleName(OptionalValidations.SMBN_RULENAME)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.singletonList(Condition.builder()
+						.operator(Operator.EQ)
+						.targetType(TargetType.BOOKER)
+						.valueType(ValueType.INTTRA_COMPANY_ID)
+						.values(Collections.singletonList("666668"))
+						.build()))
+				.build();
 
-        OptionalValidation smbnRule2 = OptionalValidation.builder()
-                .ruleName(OptionalValidations.SMBN_RULENAME)
-                .conditionOperator(ConditionOperator.AND)
-                .conditions(Collections.singletonList(Condition.builder()
-                        .operator(Operator.EQ)
-                        .targetType(TargetType.BOOKER)
-                        .valueType(ValueType.INTTRA_COMPANY_ID)
-                        .values(Collections.singletonList("666667"))
-                        .build()))
-                .build();
+		OptionalValidation smbnRule2 = OptionalValidation.builder()
+				.ruleName(OptionalValidations.SMBN_RULENAME)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.singletonList(Condition.builder()
+						.operator(Operator.EQ)
+						.targetType(TargetType.BOOKER)
+						.valueType(ValueType.INTTRA_COMPANY_ID)
+						.values(Collections.singletonList("666667"))
+						.build()))
+				.build();
 
-        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
-        TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+		TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
 
-        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
-        Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
-        Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
-        Mockito.when(validationContext.getBooker()).thenReturn(booker);
-        Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(false);
-        Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+		Mockito.when(validationContext.getBooker()).thenReturn(booker);
+		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
 
-        List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
-    }
+		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
+	}
 
-    //NO SMBN configuration
-    @Test
-    public void doesCarrierAllowSMBN_NoRule() {
-        BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
-        BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
-        TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+	//NO SMBN configuration
+	@Test
+	public void doesCarrierAllowSMBN_NoRule() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		BRReference bookingNumber = BRReference.builder().referenceType(BRReferenceType.BookingNumber).referenceValue(TestSupport.genRandomString("BK_NM_")).build();
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
 
-        Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
-        Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.emptyList());
-        Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
-        
-        List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
-    }
+		Mockito.when(requestContract.calcTransactionReferences()).thenReturn(Collections.singletonList(bookingNumber));
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.emptyList());
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 
-    @Test
+		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_200068);
+	}
+
+	@Test
 	public void testDGSNetweightRequired_NoDGSHasNetWeight(){
 		BookingState[] states = { BookingState.REQUEST, BookingState.AMEND};
 
@@ -238,20 +241,20 @@ public class CarrierValidationsTest {
 					.inCount(3402)
 					.goodsNetWeight(cargoNetWeight).build();
 
-            OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
-                    .ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
-                    .conditionOperator(ConditionOperator.OR)
-                    .conditions(Collections.emptyList())
-                    .build();
+			OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
+					.ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
+					.conditionOperator(ConditionOperator.OR)
+					.conditions(Collections.emptyList())
+					.build();
 
-            TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+			TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
-            Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
-            Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+			Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
+			Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 
 			List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
 
-            Assert.assertEquals(errors.size(), 0);
+			Assert.assertEquals(errors.size(), 0);
 		}
 	}
 
@@ -301,20 +304,20 @@ public class CarrierValidationsTest {
 
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
 
-            OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
-                    .ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
-                    .conditionOperator(ConditionOperator.OR)
-                    .conditions(Collections.emptyList())
-                    .build();
+			OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
+					.ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
+					.conditionOperator(ConditionOperator.OR)
+					.conditions(Collections.emptyList())
+					.build();
 
-            TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
-            Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
-            Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
-            Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+			TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+			Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
+			Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 
-            List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
+			List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
 
-            Assert.assertEquals(errors.size(), 0);
+			Assert.assertEquals(errors.size(), 0);
 		}
 	}
 
@@ -366,21 +369,21 @@ public class CarrierValidationsTest {
 
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
 
-            OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
-                    .ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
-                    .conditionOperator(ConditionOperator.OR)
-                    .conditions(Collections.emptyList())
-                    .build();
+			OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
+					.ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
+					.conditionOperator(ConditionOperator.OR)
+					.conditions(Collections.emptyList())
+					.build();
 
-            TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
-            Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
-            Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
-            Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+			TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+			Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
+			Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 
-            List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
+			List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
 
-            Assert.assertTrue(errors.size()>0);
-            Assert.assertTrue(errors.get(0).getCode().equals(CarrierValidations.ERROR_300002));
+			Assert.assertTrue(errors.size()>0);
+			Assert.assertTrue(errors.get(0).getCode().equals(CarrierValidations.ERROR_300002));
 
 		}
 	}
@@ -426,20 +429,20 @@ public class CarrierValidationsTest {
 
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
 
-            OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
-                    .ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
-                    .conditionOperator(ConditionOperator.OR)
-                    .conditions(Collections.emptyList())
-                    .build();
+			OptionalValidation dgsNetWeightRule = OptionalValidation.builder()
+					.ruleName(OptionalValidations.DGS_NET_WEIGHT_REQUIRED)
+					.conditionOperator(ConditionOperator.OR)
+					.conditions(Collections.emptyList())
+					.build();
 
-            TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
-            Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
-            Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
-            Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+			TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
+			Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(dgsNetWeightRule));
+			Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 
-            List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
+			List<ValidationError> errors = carrierValidations.dgsNetWeightRequired(contract, validationContext);
 
-            Assert.assertEquals(errors.size(), 0);
+			Assert.assertEquals(errors.size(), 0);
 		}
 	}
 
@@ -500,10 +503,10 @@ public class CarrierValidationsTest {
 					.build();
 
 			validationContext = new ValidationContext(Mockito.mock(InttraPrincipal.class), Mockito.mock(Booking.class),
-			new HashSet<>(Collections.singletonList(carrier)),
-			null,
-			null,
-			Channel.WEB, null, null, Mockito.mock(NetworkParticipantService.class));
+					new HashSet<>(Collections.singletonList(carrier)),
+					null,
+					null,
+					Channel.WEB, null, null, Mockito.mock(NetworkParticipantService.class));
 
 
 			Mockito.when(contract.calcPackageDetails()).thenReturn(CollectionSupport.list(outer1, outer2, inner1));
@@ -591,4 +594,96 @@ public class CarrierValidationsTest {
 
 		}
 	}
+
+	@Test
+	public void testRoRoAllowed(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setCargoRoRoIndicator(true);
+
+		OptionalValidation roroRule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.RORO_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(null)
+				.build();
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(roroRule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+	}
+
+
+	@Test
+	public void testBreakBulkAllowed(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setCargoBreakBulkIndicator(true);
+
+		OptionalValidation bbRule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(bbRule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isBreakbulkAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+	}
+
+	@Test
+	public void testRoRoNotAllowed(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setCargoRoRoIndicator(true);
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300003);
+	}
+
+	@Test
+	public void testBbNotAllowed(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setCargoBreakBulkIndicator(true);
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.RORO_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isBreakbulkAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300004);
+	}
+
 }

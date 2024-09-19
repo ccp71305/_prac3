@@ -190,6 +190,8 @@ public class ValidationPlanFactory {
 		rules.add(carrierValidations::smartContainerAllowed);
 		rules.add(inttraValidations::isBookingFromOrToSanctionedCountry);
 		rules.add(carrierValidations::dgsNetWeightRequired);
+		rules.add(carrierValidations::isRoRoAllowed);
+		rules.add(carrierValidations::isBreakbulkAllowed);
 
 		if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
 			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);

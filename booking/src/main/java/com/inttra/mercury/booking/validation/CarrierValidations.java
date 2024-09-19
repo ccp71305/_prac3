@@ -15,6 +15,8 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -53,7 +55,7 @@ public class CarrierValidations {
 
     public List<ValidationError> bookingMustExist(
         Contract contract, ValidationContext validationContext) {
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+        List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() == null) {
             if (contract.getCarrierReferenceNumber() != null) {
                 errors.add(ValidationError.builder(messages, "CV-1").build());
@@ -66,7 +68,7 @@ public class CarrierValidations {
 
     public List<ValidationError> bookingMustNotExist(
         Contract contract, ValidationContext validationContext) {
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+        List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() != null) {
             errors.add(ValidationError.builder(messages, "CV-2").build());
         }
@@ -141,7 +143,7 @@ public class CarrierValidations {
 
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
-        if (dgsNetWeightRequiredRule.isPresent() && ( (dgsNetWeightRequiredRule.get().getConditions().isEmpty()||dgsNetWeightRequiredRule.get().getConditions()==null)
+        if (dgsNetWeightRequiredRule.isPresent() && ((dgsNetWeightRequiredRule.get().getConditions()==null || dgsNetWeightRequiredRule.get().getConditions().isEmpty())
         || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
 
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
@@ -159,12 +161,13 @@ public class CarrierValidations {
     }
 
     public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {
-        String roroIndicator = null; //TODO -  get once model changes are done
-        if (StringUtils.isNotBlank(roroIndicator)) {
+        Boolean roroIndicator = contract.getCargoRoRoIndicator();
+        if (roroIndicator != null && roroIndicator) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
-                List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(RORO_ALLOWED)).collect(Collectors.toList());
-                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator()))) {
+                Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(RORO_ALLOWED)).findFirst();
+                if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
+                        || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
                     return Collections.emptyList();
                 }
             }
@@ -174,12 +177,13 @@ public class CarrierValidations {
     }
 
     public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {
-        String breakbulkIndicator = null;// //TODO -  get once model changes are done
-        if (StringUtils.isNotBlank(breakbulkIndicator)) {
+        Boolean breakbulkIndicator = contract.getCargoBreakBulkIndicator();
+        if (breakbulkIndicator!=null && breakbulkIndicator) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
-                List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(BREAKBULK_ALLOWED)).collect(Collectors.toList());
-                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator()))) {
+                Optional<OptionalValidation> bbRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(BREAKBULK_ALLOWED)).findFirst();
+                if (bbRule.isPresent() && ((bbRule.get().getConditions()==null || bbRule.get().getConditions().isEmpty())
+                        || context.isActivated(bbRule.get().getConditions(),bbRule.get().getConditionOperator())) ) {
                     return Collections.emptyList();
                 }
             }
