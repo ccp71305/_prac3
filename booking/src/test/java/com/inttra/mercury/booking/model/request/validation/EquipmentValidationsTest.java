@@ -565,4 +565,52 @@ public class EquipmentValidationsTest {
 
         Assert.assertEquals(1, errors.size());
     }
+
+    @Test    
+    public void testEquipmentCountFCL_not_RoRo_BreakBulk() {
+        bookingRequestContract.setServiceType(ServiceType.FCLFCL);
+        bookingRequestContract.setEquipments(Collections.emptyList());
+        bookingRequestContract.setCargoBreakBulkIndicator(false);
+        bookingRequestContract.setCargoRoRoIndicator(false);
+
+        List<ValidationError> errors = equipmentValidations.checkEquipmentCount(bookingRequestContract, validationContext);        
+        assertThat(errors)
+                .isNotNull()
+                .isNotEmpty()
+                .extracting(ValidationError::getCode)
+                .containsExactlyInAnyOrder("221108");
+    }
+
+    @Test
+    public void testEquipmentCountZero_FCL_BreakBulk() {
+        bookingRequestContract.setServiceType(ServiceType.FCLFCL);
+        bookingRequestContract.setEquipments(Collections.emptyList());
+        bookingRequestContract.setCargoBreakBulkIndicator(true);
+        bookingRequestContract.setCargoRoRoIndicator(false);
+
+        List<ValidationError> errors = equipmentValidations.checkEquipmentCount(bookingRequestContract, validationContext);
+        assertThat(errors).isNullOrEmpty();                
+    }
+
+    @Test
+    public void testEquipmentCountZero_FCL_RoRo() {
+        bookingRequestContract.setServiceType(ServiceType.FCLFCL);
+        bookingRequestContract.setEquipments(Collections.emptyList());
+        bookingRequestContract.setCargoRoRoIndicator(true);
+        bookingRequestContract.setCargoBreakBulkIndicator(false);
+
+        List<ValidationError> errors = equipmentValidations.checkEquipmentCount(bookingRequestContract, validationContext);
+        assertThat(errors).isNullOrEmpty();
+    }
+
+    @Test
+    public void testEquipmentCountZero_FCL_RoRo_BreakBulk() {
+        bookingRequestContract.setServiceType(ServiceType.FCLFCL);
+        bookingRequestContract.setEquipments(Collections.emptyList());
+        bookingRequestContract.setCargoRoRoIndicator(true);
+        bookingRequestContract.setCargoBreakBulkIndicator(true);
+
+        List<ValidationError> errors = equipmentValidations.checkEquipmentCount(bookingRequestContract, validationContext);
+        assertThat(errors).isNullOrEmpty();
+    }
 }
