@@ -145,7 +145,7 @@ public class BookingRequestContract implements Contract {
     
     @JsonProperty
     @ApiModelProperty(value = "Indicator For BreakBulk cargo")
-    private boolean cargoBreakBulkIndicator;    
+    private boolean IFTMBF_XML_;    
 
     @JsonProperty
     @DynamoDBTypeConvertedEnum
