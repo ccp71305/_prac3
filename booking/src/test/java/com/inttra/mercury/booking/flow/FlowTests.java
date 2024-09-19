@@ -1,14 +1,13 @@
 package com.inttra.mercury.booking.flow;
 
-import java.util.Set;
-import java.util.regex.Pattern;
-
-import org.apache.commons.lang3.StringUtils;
-import org.reflections.Reflections;
-import org.reflections.scanners.ResourcesScanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.annotations.Factory;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 public class FlowTests {
 
@@ -16,13 +15,16 @@ public class FlowTests {
 
 	@Factory
 	public Object[] factory() throws Exception {
-		Reflections reflections = new Reflections("flow", new ResourcesScanner());
-		Set<String> configs = reflections.getResources(Pattern.compile("(.*)(config\\.yml)"));
-		String filter = System.getenv("flow");
+		Set<String> configs = new HashSet<>();
+		Arrays.stream(new File("src/test/resources/flow").listFiles())
+				.flatMap(file -> Arrays.stream(file.listFiles()))
+				.filter(internalName -> internalName.getPath().endsWith("config.yml"))
+				.map(internalName -> internalName.getPath().replace("src\\test\\resources\\", ""))
+				.forEach(configs::add);
+
 		return configs.stream()
 				.sorted()
-				.filter(x -> StringUtils.isBlank(filter) ? true : x.indexOf(filter) != -1)
-				.map(x -> { 
+				.map(x -> {
 					try { 
 						logger.info(String.format("Found test config %s", x));
 						return new FlowTest(x); 
