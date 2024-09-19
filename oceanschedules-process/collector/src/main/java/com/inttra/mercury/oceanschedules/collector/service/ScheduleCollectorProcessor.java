@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.collector.service;
 
+import com.amazonaws.services.sqs.AmazonSQS;
+import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
@@ -29,6 +31,8 @@ public class ScheduleCollectorProcessor {
     public static final int TERMINATION_WAIT_TIMEOUT_IN_SECONDS = 120;
     private final Map<String, OceanSchedulesMapper> oceanSchedulesMappers;
     private final SQSClient sqsClient;
+
+    private final AmazonSQS extendedSqs;
     private final String outboundSqsUrl;
     private PortPairReadOnlyDao portPairReadOnlyDao;
     private OceanSchedulesCollectorConfig configuration;
@@ -36,12 +40,13 @@ public class ScheduleCollectorProcessor {
     @Inject
     public ScheduleCollectorProcessor(Set<OceanSchedulesMapper> externalOceanSchedulesClients,
                                       SQSClient sqsClient, PortPairReadOnlyDao portPairReadOnlyDao,
-                                      OceanSchedulesCollectorConfig configuration) {
+                                      OceanSchedulesCollectorConfig configuration,AmazonSQS extendedSqs) {
         this.oceanSchedulesMappers = new HashMap<>();
         externalOceanSchedulesClients.forEach(externalOceanSchedulesClient -> {
             externalOceanSchedulesClient.getScacCodes().forEach(scac -> oceanSchedulesMappers.put(scac.toUpperCase(), externalOceanSchedulesClient));
         });
         this.sqsClient = sqsClient;
+        this.extendedSqs =extendedSqs;
         this.outboundSqsUrl = configuration.getScheduleCollectorConfig().getOutboundScheduleSqs().getUrl();
         this.portPairReadOnlyDao=portPairReadOnlyDao;
         this.configuration=configuration;
@@ -105,7 +110,7 @@ public class ScheduleCollectorProcessor {
     private void sendToOutboundSqs(ExternalAPIResponse externalAPIResponse) {
         String sqsMessageBody = ObjectMapperUtil.toJsonString(externalAPIResponse);
         log.info("SQS Payload {} ",sqsMessageBody);
-        sqsClient.sendMessage(outboundSqsUrl, sqsMessageBody);
+        sqsClient.sendMessage(outboundSqsUrl,sqsMessageBody);
     }
 
 

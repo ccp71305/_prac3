@@ -25,6 +25,11 @@ public class OceanSchedulesCollectorConfig extends ApplicationConfiguration impl
     @NotNull
     private DataSourceFactory database;
 
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private S3Config s3Config;
 
     @Valid
     @NotNull

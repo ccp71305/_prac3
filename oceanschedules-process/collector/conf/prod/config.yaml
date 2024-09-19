@@ -68,7 +68,9 @@ scheduleCollectorConfig:
     url: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_os_port_pair_generator
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_os_port_pair_generator_dlq
 
-# Database settings.
+s3Config:
+  s3WorkspaceBucket: inttra2-pr-osng-workspace
+  s3SqsPayloadPath: os/prefetch/payloads
 
 # Database settings.
 database:

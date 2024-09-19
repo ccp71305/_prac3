@@ -1,5 +1,7 @@
 package com.inttra.mercury.oceanschedules.portpair.generator.module;
 
+import com.amazon.sqs.javamessaging.AmazonSQSExtendedClient;
+import com.amazon.sqs.javamessaging.ExtendedClientConfiguration;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -38,10 +40,15 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         install(new JestModule(configuration.getPortPairGeneratorConfig().getEsConfiguration()));
         bind(OceanSchedulesPortPairGeneratorConfig.class).toInstance(configuration);
         bind(PortPairGeneratorConfig.class).toInstance(configuration.getPortPairGeneratorConfig());
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_listener).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
-
+        AmazonS3 s3= AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
+        bind(AmazonS3.class).toInstance(s3);
+        ExtendedClientConfiguration extendedClientConfig =
+                new ExtendedClientConfiguration()
+                        .withLargePayloadSupportEnabled(s3, configuration.getS3Config().getS3WorkspaceBucket());
+        AmazonSQS sqsExtended =
+                new AmazonSQSExtendedClient(AmazonSQSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sqs_listener).build(), extendedClientConfig);
+        bind(AmazonSQS.class).toInstance(sqsExtended);
         if (configuration.getServiceDefinitions() != null) {
             configuration.getServiceDefinitions()
                     .forEach(sd -> bind(ServiceDefinition.class)

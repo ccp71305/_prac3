@@ -85,3 +85,7 @@ portPairGeneratorConfig:
     endpointUrl: https://search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
     region: us-east-1
     service: es
+
+s3Config:
+  s3WorkspaceBucket: inttra2-qa-osng-workspace
+  s3SqsPayloadPath: os/prefetch/payloads
