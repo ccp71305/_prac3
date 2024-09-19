@@ -18,6 +18,8 @@ import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
@@ -31,6 +33,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -182,7 +185,7 @@ public class OutboundProcessorTest {
         String xmlPayload = xmlCaptor.getValue();
         verify(subscriptionService,never() ).getSubscriptionsByHashKeys(any());
         verify(cacheSubscriptionService, times(1)).getSubscriptions(containerEvent);
-        assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isZero();
+        assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isNotZero();
         assertThat(StringUtils.countMatches(xmlPayload, "TransactionType=\"Booking\">")).isZero();
     }
 
@@ -200,7 +203,42 @@ public class OutboundProcessorTest {
         String xmlPayload = xmlCaptor.getValue();
         verify(subscriptionService,times(1) ).getSubscriptionsByHashKeys(any());
         verify(cacheSubscriptionService, never()).getSubscriptions(containerEvent);
-        assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isZero();
+        assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isNotZero();
         assertThat(StringUtils.countMatches(xmlPayload, "TransactionType=\"Booking\">")).isZero();
+    }
+
+    @Test
+    public void testPIBookingFromContainerEventMetaData() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
+        Set<MatchedBooking> matchedBookings = containerEvent.getEnrichedProperties().getMatchedBookings();
+        MatchedBooking matchedBooking = matchedBookings.stream().findFirst().get();
+
+        TransactionParty booker = TransactionParty.builder().partyName("Booker").partyRole("Booker").partyINTTRACompanyId("802441").build();
+        TransactionParty shipper = TransactionParty.builder().partyName("Shipper").partyRole("Shipper").partyINTTRACompanyId("802442").build();
+        TransactionParty carrier = TransactionParty.builder().partyName("Carrier").partyRole("Carrier").partyINTTRACompanyId("802435").build();
+        matchedBooking.setBookingParties(Set.of(booker, shipper, carrier));
+
+        matchedBooking.setShipmentId("ShipmentID");
+        matchedBooking.setFreightForwarderReferenceNumber("FFNumber");
+        matchedBookings.add(matchedBooking);
+        containerEvent.getEnrichedProperties().setMatchedBookings(matchedBookings);
+
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn("{\"containerEventIds\":[\"ce:3cffa946-e434-41dd-a34a-3669fe0db1cf\"],\"subscriptionIds\":[\"ffee635c-e9e8-49b6-ad19-ba97449c262a\"]}");
+        outboundProcessor.process(message, "queuename");
+        verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        String xmlPayload = xmlCaptor.getValue();
+        verify(subscriptionService,times(1) ).getSubscriptionsByHashKeys(any());
+        verify(cacheSubscriptionService, never()).getSubscriptions(containerEvent);
+        assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isOne();
+        assertThat(StringUtils.countMatches(xmlPayload, "Role=\"Shipper\" TransactionType=\"Booking\">802442<")).isOne();
+        assertThat(StringUtils.countMatches(xmlPayload, "Role=\"Carrier\" TransactionType=\"Booking\">802435<")).isOne();
+        assertThat(StringUtils.countMatches(xmlPayload, "Role=\"Booker\" TransactionType=\"Booking\">802441<")).isOne();
+        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"FreightForwarderRefNumber\">FFNumber</Reference>")).isOne();
+        assertThat(StringUtils.countMatches(xmlPayload, "<Reference Type=\"ShipmentID\">ShipmentID</Reference>")).isOne();
     }
 }
