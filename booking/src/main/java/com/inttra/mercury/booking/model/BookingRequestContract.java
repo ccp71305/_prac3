@@ -138,6 +138,14 @@ public class BookingRequestContract implements Contract {
     @JsonProperty
     @ApiModelProperty(value = "If out of gauge details follow, this must be true")
     private Boolean cargoOutofGaugeIndicator;
+    
+    @JsonProperty
+    @ApiModelProperty(value = "Indicator For RollOnRollOff cargo")
+    private Boolean cargoRoRoIndicator;
+    
+    @JsonProperty
+    @ApiModelProperty(value = "Indicator For BreakBulk cargo")
+    private Boolean cargoBreakBulkIndicator;    
 
     @JsonProperty
     @DynamoDBTypeConvertedEnum
