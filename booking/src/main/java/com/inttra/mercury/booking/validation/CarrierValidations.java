@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.validation;
 
-import com.google.common.base.Strings;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -16,6 +15,8 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -31,6 +32,11 @@ public class CarrierValidations {
     public static final String SMART_CONTAINER_ALLOWED = "smartContainerAllowed";
 
     public static final String DGS_NET_WEIGHT_REQUIRED = "dgsNetWeightRequired";
+
+    public static final String RORO_ALLOWED = "roroAllowed";
+
+    public static final String BREAKBULK_ALLOWED = "breakbulkAllowed";
+
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
@@ -42,12 +48,14 @@ public class CarrierValidations {
     static final String ERROR_200068 = "200068";
     static final String ERROR_300001 = "300001";
     static final String ERROR_300002 = "300002";
+    static final String ERROR_300003 = "300003";
+    static final String ERROR_300004 = "300004";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
     public List<ValidationError> bookingMustExist(
         Contract contract, ValidationContext validationContext) {
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+        List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() == null) {
             if (contract.getCarrierReferenceNumber() != null) {
                 errors.add(ValidationError.builder(messages, "CV-1").build());
@@ -60,7 +68,7 @@ public class CarrierValidations {
 
     public List<ValidationError> bookingMustNotExist(
         Contract contract, ValidationContext validationContext) {
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+        List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() != null) {
             errors.add(ValidationError.builder(messages, "CV-2").build());
         }
@@ -94,7 +102,7 @@ public class CarrierValidations {
         String bookingNumberReference = contract.calcTransactionReferences().stream()
                 .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equalsIgnoreCase(reference.calcReferenceType()))
                 .map(TransactionReference::getReferenceValue).filter(ref -> ref != null).findFirst().orElse("");
-        if (!Strings.isNullOrEmpty(bookingNumberReference)) {
+        if (StringUtils.isNotBlank(bookingNumberReference)) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
                 List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMBN_RULENAME)).collect(Collectors.toList());
@@ -135,7 +143,7 @@ public class CarrierValidations {
 
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
-        if (dgsNetWeightRequiredRule.isPresent() && ( (dgsNetWeightRequiredRule.get().getConditions().isEmpty()||dgsNetWeightRequiredRule.get().getConditions()==null)
+        if (dgsNetWeightRequiredRule.isPresent() && ((dgsNetWeightRequiredRule.get().getConditions()==null || dgsNetWeightRequiredRule.get().getConditions().isEmpty())
         || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
 
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
@@ -149,10 +157,39 @@ public class CarrierValidations {
                 }
             }
         }
-
-
         return errors;
+    }
 
+    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {
+        Boolean roroIndicator = contract.getCargoRoRoIndicator();
+        if (roroIndicator != null && roroIndicator) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+            if (!rules.isEmpty()) {
+                Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(RORO_ALLOWED)).findFirst();
+                if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
+                        || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
+                    return Collections.emptyList();
+                }
+            }
+            return Collections.singletonList(ValidationError.builder(messages, ERROR_300003).name(context.getCarrier().getPartyName()).build());
+        }
+        return Collections.emptyList();
+    }
+
+    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {
+        Boolean breakbulkIndicator = contract.getCargoBreakBulkIndicator();
+        if (breakbulkIndicator!=null && breakbulkIndicator) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+            if (!rules.isEmpty()) {
+                Optional<OptionalValidation> bbRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(BREAKBULK_ALLOWED)).findFirst();
+                if (bbRule.isPresent() && ((bbRule.get().getConditions()==null || bbRule.get().getConditions().isEmpty())
+                        || context.isActivated(bbRule.get().getConditions(),bbRule.get().getConditionOperator())) ) {
+                    return Collections.emptyList();
+                }
+            }
+            return Collections.singletonList(ValidationError.builder(messages, ERROR_300004).name(context.getCarrier().getPartyName()).build());
+        }
+        return Collections.emptyList();
     }
 
 }
