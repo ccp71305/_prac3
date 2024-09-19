@@ -116,7 +116,7 @@ public class BookingBridgeProcessorTaskTest {
         when(xlogDetailDao.findByXlogId(any())).thenReturn(Collections.emptyList());
         doReturn(null).when(xlogDetailDao).save(any(XlogDetail.class));
 
-        doNothing().when(mqService).sendToQueue(any(),any());
+        doNothing().when(mqService).sendToQueue(any());
         doNothing().when(mqService).commit();
 
         doNothing().when(snsClient).sendMessage(any(), any());

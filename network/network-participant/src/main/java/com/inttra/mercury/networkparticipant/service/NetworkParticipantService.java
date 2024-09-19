@@ -518,6 +518,10 @@ public class NetworkParticipantService {
     public List<NetworkParticipant> getNetworkParticipantChildren(int parentNetworkParticipantId) {
         return networkParticipantDao.getNetworkParticipantChildren(parentNetworkParticipantId);
     }
+    public List<NetworkParticipant> getActiveNetworkParticipantChildren(int parentNetworkParticipantId) {
+        List<NetworkParticipant> activeChildrenNetworkParticipant = networkParticipantDao.getActiveNetworkParticipantChildren(parentNetworkParticipantId);
+        return activeChildrenNetworkParticipant;
+    }
 
     public List<Integer> getChildrenNetworkParticipantIds(int parentNetworkParticipantId) {
         return networkParticipantDao.getChildrenNetworkParticipantIds(parentNetworkParticipantId);

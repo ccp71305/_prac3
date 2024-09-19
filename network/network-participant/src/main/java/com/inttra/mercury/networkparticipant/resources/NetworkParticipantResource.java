@@ -555,7 +555,7 @@ public class NetworkParticipantResource {
     @Timed
     @Path("/{parentNetworkParticipantId}/v2/children")
     public List<NetworkParticipant> getNetworkParticipantChildren(@PathParam("parentNetworkParticipantId") Integer parentNetworkParticipantId) {
-        return networkParticipantService.getNetworkParticipantChildren(parentNetworkParticipantId);
+        return networkParticipantService.getActiveNetworkParticipantChildren(parentNetworkParticipantId);
     }
 
     @GET

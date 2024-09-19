@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.bridge.config;
 
 
+import com.inttra.mercury.booking.bridge.mq.MQService;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.util.component.LifeCycle;
@@ -15,13 +16,16 @@ public class BookingBridgeAppLifecycleListener implements LifeCycle.Listener {
     private Environment environment;
     private ExecutorService processorExecutorService;
     private Queue processorWorkQueue;
+    private MQService mqService;
 
     public BookingBridgeAppLifecycleListener(Environment environment,
                                              ExecutorService processorExecutorService,
-                                             Queue processorWorkQueue) {
+                                             Queue processorWorkQueue,
+                                             MQService mqService) {
         this.environment = environment;
         this.processorExecutorService = processorExecutorService;
         this.processorWorkQueue = processorWorkQueue;
+        this.mqService = mqService;
     }
 
     @Override
@@ -57,6 +61,14 @@ public class BookingBridgeAppLifecycleListener implements LifeCycle.Listener {
         } else {
             log.error("Processor queue size {}", processorQueueSize);
             log.error("Processor executor service shut down is not completed");
+        }
+
+        if(mqService != null){
+            try {
+                mqService.close();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 }

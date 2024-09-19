@@ -339,7 +339,9 @@ public class EquipmentValidations {
         List<ValidationError> error = new ArrayList<>();
         List<Equipment> equipmentList = bookingRequestContract.calcEquipment();
 
-        if (bookingRequestContract.getServiceType() == ServiceType.FCLFCL && equipmentList.size() == 0) {
+        if (bookingRequestContract.getServiceType() == ServiceType.FCLFCL && equipmentList.size() == 0
+                && !(bookingRequestContract.getCargoRoRoIndicator() || bookingRequestContract.getCargoBreakBulkIndicator())
+        ) {
             error.add(ValidationError.builder(messages, ERROR_221108).build());
         }
         return error;

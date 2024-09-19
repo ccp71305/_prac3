@@ -58,12 +58,12 @@ public class BookingBridgeApplicationInjector extends AbstractModule {
     @Override
     public void configure() {
         log.info("BookingBridgeApplicationInjector configure - binding");
-        MQConfig mqConfig = bookingBridgeConfig.getMqConfig();
+        /*MQConfig mqConfig = bookingBridgeConfig.getMqConfig();
         try {
             bind(MQService.class).toInstance(new MQService(mqConfig));
         } catch (Exception e) {
             throw new RuntimeException(e);
-        }
+        }*/
 
         AmazonDynamoDB client = DynamoSupport.newClient(bookingBridgeConfig.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
@@ -91,6 +91,13 @@ public class BookingBridgeApplicationInjector extends AbstractModule {
         }
 
 
+    }
+
+    @Provides
+    @Singleton
+    MQService provideMQService() throws Exception {
+        MQConfig mqConfig = bookingBridgeConfig.getMqConfig();
+        return new MQService(mqConfig);
     }
 
 }

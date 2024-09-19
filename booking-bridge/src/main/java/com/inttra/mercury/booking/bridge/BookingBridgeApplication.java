@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.bridge.config.BookingBridgeApplicationInjector
 import com.inttra.mercury.booking.bridge.config.BookingBridgeApplicationModule;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.dynamo.CreateTables;
+import com.inttra.mercury.booking.bridge.mq.MQService;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
@@ -55,7 +56,8 @@ public class BookingBridgeApplication {
         environment.lifecycle().addEventListener(new BookingBridgeAppLifecycleListener(
                 environment,
                 injector.getInstance(Key.get(ExecutorService.class, Names.named("processor"))),
-                injector.getInstance(Key.get(Queue.class, Names.named("processor")))));
+                injector.getInstance(Key.get(Queue.class, Names.named("processor"))),
+                injector.getInstance(MQService.class)));
     }
 
 
