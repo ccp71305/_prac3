@@ -570,8 +570,6 @@ public class EquipmentValidationsTest {
     public void testEquipmentCountFCL_not_RoRo_BreakBulk() {
         bookingRequestContract.setServiceType(ServiceType.FCLFCL);
         bookingRequestContract.setEquipments(Collections.emptyList());
-        bookingRequestContract.setCargoBreakBulkIndicator(false);
-        bookingRequestContract.setCargoRoRoIndicator(false);
 
         List<ValidationError> errors = equipmentValidations.checkEquipmentCount(bookingRequestContract, validationContext);        
         assertThat(errors)

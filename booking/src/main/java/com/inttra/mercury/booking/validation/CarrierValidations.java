@@ -15,6 +15,7 @@ import com.inttra.mercury.booking.util.MessageSupport;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.constraints.NotNull;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -160,36 +161,31 @@ public class CarrierValidations {
         return errors;
     }
 
-    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {
-        Boolean roroIndicator = contract.getCargoRoRoIndicator();
-        if (roroIndicator != null && roroIndicator) {
-            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
-            if (!rules.isEmpty()) {
-                Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(RORO_ALLOWED)).findFirst();
-                if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
-                        || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
-                    return Collections.emptyList();
-                }
-            }
-            return Collections.singletonList(ValidationError.builder(messages, ERROR_300003).name(context.getCarrier().getPartyName()).build());
+    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {        
+        if (contract.isCargoRoRoIndicator()) {
+            return getValidationErrors(context, RORO_ALLOWED, ERROR_300003);
         }
         return Collections.emptyList();
     }
 
-    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {
-        Boolean breakbulkIndicator = contract.getCargoBreakBulkIndicator();
-        if (breakbulkIndicator!=null && breakbulkIndicator) {
-            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
-            if (!rules.isEmpty()) {
-                Optional<OptionalValidation> bbRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(BREAKBULK_ALLOWED)).findFirst();
-                if (bbRule.isPresent() && ((bbRule.get().getConditions()==null || bbRule.get().getConditions().isEmpty())
-                        || context.isActivated(bbRule.get().getConditions(),bbRule.get().getConditionOperator())) ) {
-                    return Collections.emptyList();
-                }
-            }
-            return Collections.singletonList(ValidationError.builder(messages, ERROR_300004).name(context.getCarrier().getPartyName()).build());
+    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {        
+        if (contract.isCargoBreakBulkIndicator()) {
+            return getValidationErrors(context, BREAKBULK_ALLOWED, ERROR_300004);
         }
         return Collections.emptyList();
+    }
+
+    @NotNull
+    private List<ValidationError> getValidationErrors(ValidationContext context, String roroBreakBulkOV, String errorCode) {
+        List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+        if (!rules.isEmpty()) {
+            Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(roroBreakBulkOV)).findFirst();
+            if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
+                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
+                return Collections.emptyList();
+            }
+        }
+        return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
     }
 
 }
