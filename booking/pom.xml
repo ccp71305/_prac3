@@ -17,7 +17,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <testng.version>6.8</testng.version>
+        <testng.version>7.10.2</testng.version>
         <hystrix.dropwizard.version>1.0.2</hystrix.dropwizard.version>
         <unitofmeasure.version>1.0.8</unitofmeasure.version>
         <guava-retrying.version>2.0.0</guava-retrying.version>
