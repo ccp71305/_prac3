@@ -111,7 +111,15 @@ public class ConfirmPendingMessage implements Contract {
     @Valid
     @JsonProperty
     private Boolean cargoEnvironmentalPollutantIndicator;
-
+    
+    @Valid
+    @JsonProperty 
+    private boolean cargoRoRoIndicator;
+    
+    @Valid
+    @JsonProperty    
+    private boolean cargoBreakBulkIndicator;
+    
     @Valid
     @JsonProperty
     private Boolean cargoOutofGaugeIndicator;
