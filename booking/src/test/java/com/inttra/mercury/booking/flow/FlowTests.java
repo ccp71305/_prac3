@@ -19,7 +19,7 @@ public class FlowTests {
 		Arrays.stream(new File("src/test/resources/flow").listFiles())
 				.flatMap(file -> Arrays.stream(file.listFiles()))
 				.filter(internalName -> internalName.getPath().endsWith("config.yml"))
-				.map(internalName -> internalName.getPath().replace("src\\test\\resources\\", ""))
+				.map(internalName -> internalName.getPath().replace("src//test//resources//", "").replace("src\\test\\resources\\",""))
 				.forEach(configs::add);
 
 		return configs.stream()
