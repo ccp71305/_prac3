@@ -141,11 +141,11 @@ public class BookingRequestContract implements Contract {
     
     @JsonProperty
     @ApiModelProperty(value = "Indicator For RollOnRollOff cargo")
-    private Boolean cargoRoRoIndicator;
+    private boolean cargoRoRoIndicator;
     
     @JsonProperty
     @ApiModelProperty(value = "Indicator For BreakBulk cargo")
-    private Boolean cargoBreakBulkIndicator;    
+    private boolean cargoBreakBulkIndicator;    
 
     @JsonProperty
     @DynamoDBTypeConvertedEnum

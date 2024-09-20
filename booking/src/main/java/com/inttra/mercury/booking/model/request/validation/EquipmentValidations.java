@@ -340,8 +340,8 @@ public class EquipmentValidations {
         List<Equipment> equipmentList = bookingRequestContract.calcEquipment();
 
         if (bookingRequestContract.getServiceType() == ServiceType.FCLFCL && equipmentList.size() == 0
-                && !(bookingRequestContract.getCargoRoRoIndicator() || bookingRequestContract.getCargoBreakBulkIndicator())
-        ) {
+                && !(bookingRequestContract.isCargoRoRoIndicator() ||
+                bookingRequestContract.isCargoBreakBulkIndicator())) {
             error.add(ValidationError.builder(messages, ERROR_221108).build());
         }
         return error;
