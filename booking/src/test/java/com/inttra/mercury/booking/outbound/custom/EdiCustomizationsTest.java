@@ -32,6 +32,7 @@ import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -792,7 +793,7 @@ public class EdiCustomizationsTest {
 
 
     @Test
-    public void testAddressFormattingStrInput() throws JsonProcessingException {
+    public void testAddressFormattingStrInput() throws IOException {
 
         ConfirmPendingMessage confirm = new ConfirmPendingMessage();
         confirm.setBookingState(BookingState.CONFIRM);

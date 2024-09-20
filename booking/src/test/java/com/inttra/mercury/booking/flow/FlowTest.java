@@ -47,7 +47,7 @@ public class FlowTest extends AbstractIntegrationTest {
 	@Getter
 	private InttraPrincipal createdBy;
 	
-	public FlowTest(String config) throws JsonMappingException, IOException {
+	public FlowTest(String config) throws IOException {
 		Path path = Paths.get(config);
 		this.name = String.valueOf(path.getName(path.getNameCount() - 2));
 		this.config = objectMapper.readValue(TestSupport.getResource(config), FlowConfig.class);
