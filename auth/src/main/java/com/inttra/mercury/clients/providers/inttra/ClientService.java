@@ -1,6 +1,7 @@
 package com.inttra.mercury.clients.providers.inttra;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.persistence.RolesDao;
@@ -9,13 +10,12 @@ import com.inttra.mercury.clients.persistence.ClientDao;
 import com.inttra.mercury.entitlements.model.Entitlement;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.security.CryptoLib;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.mybatis.guice.transactional.Transactional;
 
-import javax.inject.Inject;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;

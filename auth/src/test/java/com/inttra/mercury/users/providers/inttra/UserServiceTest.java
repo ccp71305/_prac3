@@ -30,11 +30,11 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.WebApplicationException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.WebApplicationException;
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
 import java.util.Collections;

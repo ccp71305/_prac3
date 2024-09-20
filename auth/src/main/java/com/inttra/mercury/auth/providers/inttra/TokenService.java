@@ -1,15 +1,15 @@
 package com.inttra.mercury.auth.providers.inttra;
 
 import com.google.common.base.Strings;
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Client;
 import com.inttra.mercury.auth.model.ContextSwitchRequest;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.TokenDao;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 
-import javax.inject.Inject;
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;

@@ -11,7 +11,7 @@ import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.SPMetadataProvider;
 import com.inttra.mercury.sso.saml.services.metadata.StoredMetadataProvider;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.DefaultBootstrap;
 import org.opensaml.common.binding.security.IssueInstantRule;

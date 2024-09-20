@@ -22,15 +22,15 @@ import com.inttra.mercury.utils.email.EmailClient;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.utils.misc.RandomGenerator;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
-import javax.ws.rs.WebApplicationException;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.SecurityContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;

@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.common;
 
+import com.inttra.mercury.sso.saml.customsaml.decoder.CustomHTTPRedirectDeflateDecoder;
 import lombok.extern.slf4j.Slf4j;
 import org.opensaml.common.binding.SAMLMessageContext;
 import org.opensaml.saml2.binding.decoding.HTTPRedirectDeflateDecoder;
@@ -10,7 +11,7 @@ import org.opensaml.xml.parse.ParserPool;
  * Custom decoder for HTTP Get
  */
 @Slf4j
-public class CustomHttpGetDecoder extends HTTPRedirectDeflateDecoder {
+public class CustomHttpGetDecoder extends CustomHTTPRedirectDeflateDecoder {
 
     private final String DEFAULT_SAML_SCHEME = "https:";
     private final String HTTP_REGEX = "http:";

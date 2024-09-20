@@ -5,13 +5,13 @@ import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import com.inttra.mercury.sso.oauth.services.common.OAuthSessionService;
 import com.inttra.mercury.sso.saml.services.common.SamlSessionService;
 import com.inttra.mercury.sso.saml.services.metadata.MetadataService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
-import javax.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collections;

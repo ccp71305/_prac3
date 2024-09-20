@@ -1,9 +1,9 @@
 package com.inttra.mercury.utils.email;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
 
-import javax.inject.Inject;
 import java.util.HashMap;
 import java.util.Map;
 

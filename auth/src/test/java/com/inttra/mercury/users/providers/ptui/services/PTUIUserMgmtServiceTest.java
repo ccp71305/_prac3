@@ -5,11 +5,12 @@ import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.core.SecurityContext;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.core.SecurityContext;
+
 import java.util.Arrays;
 import java.util.HashSet;
 

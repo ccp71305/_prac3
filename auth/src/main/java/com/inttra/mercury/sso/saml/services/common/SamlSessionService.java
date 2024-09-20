@@ -1,11 +1,11 @@
 package com.inttra.mercury.sso.saml.services.common;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.sso.saml.services.sp.SpService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import javax.servlet.http.HttpServletResponse;
 
 @Slf4j
 public class SamlSessionService {

@@ -1,11 +1,12 @@
 package com.inttra.mercury.sso.oauth.services;
 
+import com.google.inject.Inject;
+import com.google.inject.name.Named;
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.common.model.IdReferrer;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import javax.inject.Named;
+
 import java.util.Objects;
 import java.util.Set;
 

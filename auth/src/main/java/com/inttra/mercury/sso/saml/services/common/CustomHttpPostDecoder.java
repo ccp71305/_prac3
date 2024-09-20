@@ -1,6 +1,7 @@
 package com.inttra.mercury.sso.saml.services.common;
 
 import com.google.common.base.Strings;
+import com.inttra.mercury.sso.saml.customsaml.decoder.CustomBaseSAML2MessageDecoder;
 import org.apache.commons.io.IOUtils;
 import org.opensaml.common.SAMLObject;
 import org.opensaml.common.binding.SAMLMessageContext;
@@ -26,7 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CustomHttpPostDecoder extends BaseSAML2MessageDecoder {
+public class CustomHttpPostDecoder extends CustomBaseSAML2MessageDecoder {
 
     private final Logger log = LoggerFactory.getLogger(CustomHttpPostDecoder.class);
     private final Charset CHARSET_UTF8 = Charset.forName("UTF-8");

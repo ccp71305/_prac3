@@ -5,7 +5,7 @@ import com.inttra.mercury.auth.config.EnvironmentConfig;
 //import com.inttra.mercury.security.XSSFilter;
 //import com.inttra.mercury.security.XSSInterceptor;
 import com.inttra.mercury.security.Encryptor;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class AuthApplicationModule extends AbstractModule {
 

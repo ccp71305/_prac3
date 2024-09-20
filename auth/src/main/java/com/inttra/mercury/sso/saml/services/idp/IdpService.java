@@ -21,6 +21,10 @@ import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandl
 import com.inttra.mercury.sso.saml.services.idp.customization.ExtendedAttributeCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
 import org.opensaml.saml2.core.Assertion;
@@ -43,10 +47,6 @@ import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.SecurityContext;
 import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.net.URISyntaxException;

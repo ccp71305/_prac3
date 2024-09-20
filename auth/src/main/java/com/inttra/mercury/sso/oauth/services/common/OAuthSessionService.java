@@ -3,9 +3,9 @@ package com.inttra.mercury.sso.oauth.services.common;
 import com.google.inject.Inject;
 import com.inttra.mercury.sso.oauth.services.HostEvaluationService;
 import com.inttra.mercury.sso.oauth.services.rp.RelyingPartyService;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.servlet.http.HttpServletResponse;
 
 @Slf4j
 public class OAuthSessionService {

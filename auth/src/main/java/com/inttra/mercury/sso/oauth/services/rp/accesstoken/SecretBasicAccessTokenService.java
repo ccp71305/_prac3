@@ -4,13 +4,13 @@ import com.google.inject.Inject;
 import com.inttra.mercury.sso.oauth.model.ClientAuthenticationMethodType;
 import com.inttra.mercury.sso.oauth.model.OAuthClientInfo;
 import com.nimbusds.jose.util.Base64;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.MultivaluedMap;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.util.UriUtils;
 
-import javax.ws.rs.client.Client;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.MultivaluedMap;
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 import java.util.Map;

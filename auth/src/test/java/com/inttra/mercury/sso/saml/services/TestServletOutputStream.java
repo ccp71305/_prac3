@@ -1,7 +1,9 @@
 package com.inttra.mercury.sso.saml.services;
 
-import javax.servlet.ServletOutputStream;
-import javax.servlet.WriteListener;
+;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.WriteListener;
+
 import java.io.IOException;
 
 public class TestServletOutputStream extends ServletOutputStream {

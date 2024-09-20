@@ -2,7 +2,7 @@ package com.inttra.mercury.auth.model;
 
 import lombok.Getter;
 
-import javax.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotEmpty;
 
 /**
  * Enum to define the types of password validations.
