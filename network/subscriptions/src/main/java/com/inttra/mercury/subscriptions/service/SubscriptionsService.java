@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 public class SubscriptionsService implements SubscriptionReadOnlyService {
     private static final String CUSTOMIZATIONS_NOT_AVAILABLE = " customization(s) not available";
     public static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
-    public static final int BATCH_SIZE_FOR_EXPORTS = 100;
+    public static final int BATCH_SIZE_FOR_EXPORTS = 3000;
     private static final int BATCH_SIZE_FOR_SEARCH = 49;
 
     private SubscriptionsDao subscriptionsDao;
