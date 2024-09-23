@@ -53,6 +53,7 @@ public class IdpServiceResource {
             }
 
         } catch (Exception e) {
+            log.error("Exception in /saml/idp/metadata",e);
             throw new RuntimeException(e);
         }
     }
@@ -67,6 +68,7 @@ public class IdpServiceResource {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithServiceName(request, response, loggedInUser, serviceName);
         } catch (Exception ex) {
+            log.error("Exception in /saml/idp/singlesignonservice",ex);
             throw new RuntimeException(ex);
         }
     }
@@ -80,6 +82,7 @@ public class IdpServiceResource {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
         } catch (Exception ex) {
+            log.error("Exception in /saml/idp/"+SINGLE_SIGN_ON_REDIRECT_PATH,ex);
             throw new RuntimeException(ex);
         }
     }
@@ -93,6 +96,7 @@ public class IdpServiceResource {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
         } catch (Exception ex) {
+            log.error("Exception in /saml/idp/"+SINGLE_SIGN_ON_POST_PATH,ex);
             throw new RuntimeException(ex);
         }
     }
@@ -105,6 +109,7 @@ public class IdpServiceResource {
         try {
             idpService.doSingleLogout(request, response);
         } catch (Exception ex) {
+            log.error("Exception in /saml/idp/"+SINGLE_LOGOUT_POST_PATH,ex);
             throw new RuntimeException(ex);
         }
     }
@@ -117,6 +122,7 @@ public class IdpServiceResource {
         try {
             idpService.doSingleLogout(request, response);
         } catch (Exception ex) {
+            log.error("Exception in /saml/idp/"+SINGLE_LOGOUT_REDIRECT_PATH,ex);
             throw new RuntimeException(ex);
         }
     }
