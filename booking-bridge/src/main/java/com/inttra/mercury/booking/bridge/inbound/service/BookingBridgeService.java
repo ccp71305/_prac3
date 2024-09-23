@@ -51,9 +51,10 @@ public class BookingBridgeService {
 
     public void routeToDestination(String xlogId, Map<String, String> tokens) {
         String messageKey = "BRIDGE_" + xlogId;
+        boolean registerCreateResponse = false;
         try {
             tokens.put(EventGenerator.TOKEN_XLOG_ID,xlogId );
-            boolean registerCreateResponse = messageRegisterService.lockMessage(messageKey,tokens);
+            registerCreateResponse = messageRegisterService.lockMessage(messageKey,tokens);
             //check if response = CREATED - locked in message register table
             if(registerCreateResponse){
 
@@ -95,7 +96,9 @@ public class BookingBridgeService {
             throw new RuntimeException(ex);
         }
         finally {
-            messageRegisterService.releaseLock(messageKey);
+            if(registerCreateResponse) {
+                messageRegisterService.releaseLock(messageKey);
+            }
         }
 
     }
