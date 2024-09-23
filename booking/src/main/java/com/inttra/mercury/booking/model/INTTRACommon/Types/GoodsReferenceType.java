@@ -6,7 +6,8 @@ public enum GoodsReferenceType {
     PurchaseOrderNumber("Purchase Order Number"),
     ExportLicenseNumber("Export License Number"),
     CanadianCargoControlNumber("Canadian Cargo Control Number"),
-    UniqueConsignmentNumber("Unique Consignment Number");
+    UniqueConsignmentNumber("Unique Consignment Number"),
+    ShipmentIdentifyingNumber("Shipment Identifying Number");
 
     private String description;
 
