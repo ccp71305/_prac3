@@ -13,8 +13,8 @@ import com.inttra.mercury.user.service.UserReadOnlyService;
 import com.inttra.mercury.user.service.UserService;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
-import com.inttra.mercury.security.XSSFilter;
-import com.inttra.mercury.security.XSSInterceptor;
+//import com.inttra.mercury.security.XSSFilter;
+//import com.inttra.mercury.security.XSSInterceptor;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
 
 /**
@@ -43,8 +43,8 @@ public class ServerModule extends AbstractModule {
          *
          * In case the values match XSS patterns, IllegalArgumentException is thrown
          */
-        this.environment.jersey().register(XSSInterceptor.class);
-        this.environment.jersey().register(XSSFilter.class);
+//        this.environment.jersey().register(XSSInterceptor.class);
+//        this.environment.jersey().register(XSSFilter.class);
 
         // Register Multipart for upload features
         this.environment.jersey().register(MultiPartFeature.class);
