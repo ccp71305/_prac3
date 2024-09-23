@@ -106,9 +106,9 @@ emailSenderConfig:
 snsEventTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_event
 
 retryConfig:
-  retryIntervalInMinutes: 30
-  firstRetryGapInMinutes: 60
-  secondRetryGapInMinutes: 120
-  thirdRetryGapInMinutes: 180
-  fourthRetryGapInMinutes: 300
+  retryIntervalInMinutes: 15
+  firstRetryGapInMinutes: 15
+  secondRetryGapInMinutes: 30
+  thirdRetryGapInMinutes: 60
+  fourthRetryGapInMinutes: 120
   lastRetryGapInDays: 1
