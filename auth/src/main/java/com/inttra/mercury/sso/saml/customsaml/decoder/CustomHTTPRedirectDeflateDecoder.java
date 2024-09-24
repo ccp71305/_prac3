@@ -1,8 +1,3 @@
-//
-// Source code recreated from a .class file by IntelliJ IDEA
-// (powered by FernFlower decompiler)
-//
-
 package com.inttra.mercury.sso.saml.customsaml.decoder;
 
 import java.io.ByteArrayInputStream;
@@ -36,11 +31,6 @@ public class CustomHTTPRedirectDeflateDecoder extends CustomBaseSAML2MessageDeco
 
     protected boolean isIntendedDestinationEndpointURIRequired(SAMLMessageContext samlMsgCtx) {
         return this.isMessageSigned(samlMsgCtx);
-    }
-
-    @Override
-    protected String getIntendedDestinationEndpointURI(SAMLMessageContext var1) throws MessageDecodingException {
-        return null;
     }
 
     protected void doDecode(MessageContext messageContext) throws MessageDecodingException {
