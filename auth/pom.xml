@@ -18,7 +18,7 @@
     <properties>
         <build.number>1.0</build.number>
         <oracle.version>19.14.0.0</oracle.version>
-        <mercury.commons.version>1.R.01.005</mercury.commons.version>
+        <mercury.commons.version>1.R.01.006</mercury.commons.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
         <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
