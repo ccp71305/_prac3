@@ -38,14 +38,18 @@ public class XSSInterceptor implements ReaderInterceptor {
 
                     //getting the request body after checking for HTML Tags and PATTERNS
                     String requestBodyAfterHTMLHandling = handlingHTMLTags(requestBody);
-
-                    readerInterceptorContext.setInputStream(new ByteArrayInputStream(requestBodyAfterHTMLHandling.getBytes(StandardCharsets.UTF_8)));
+                    if ("[]".equals(requestBodyAfterHTMLHandling)) {
+                        return readerInterceptorContext.proceed();
+                    } else {
+                        readerInterceptorContext.setInputStream(new ByteArrayInputStream(requestBodyAfterHTMLHandling.getBytes(StandardCharsets.UTF_8)));
+                    }
+                }catch (Exception e) {
+                    throw new IllegalArgumentException("Error while parsing json : " + e.getMessage(), e);
                 }
             }
         }
         return readerInterceptorContext.proceed();
     }
-
     private String handlingHTMLTags(String requestBody) {
         try {
 
@@ -101,6 +105,12 @@ public class XSSInterceptor implements ReaderInterceptor {
                         ((ObjectNode) jsonNode).put(entry.getKey(), cleanedValue);
                     }
                 }
+            }
+        } else if (jsonNode.isArray()) {
+            if(jsonNode.isEmpty()) {
+                return jsonNode;
+            }else {
+                handleJsonNode(jsonNode.get(0));
             }
         } else {
             throw new IllegalArgumentException("Error while parsing json : " + jsonNode);
