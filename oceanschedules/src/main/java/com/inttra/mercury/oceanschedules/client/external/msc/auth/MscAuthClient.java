@@ -78,6 +78,7 @@ public class MscAuthClient {
                     return token;
                 } else {
                     log.error("{} request made to MSC Auth API is not successful with {} retry {}", HttpMethod.POST, response.getStatusInfo(), i);
+                    response.close();
                 }
             } catch (Exception e) {
                 throw new CommonClientException("Unknown Error calling MSC Auth API.", e);

@@ -66,7 +66,9 @@ public class TimezoneAuthClient {
                 } else {
                     token = null;
                     log.error("{} request made to Timezone Auth API {} is not successful with {} retry {}", HttpMethod.POST, target.getUri().toString(), response.getStatusInfo(), i);
+                    response.close();
                 }
+
             } catch (Exception e) {
                 throw new CommonClientException("Unknown Error calling Timezone Auth API", e);
             }

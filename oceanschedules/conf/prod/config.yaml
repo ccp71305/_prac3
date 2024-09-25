@@ -91,6 +91,8 @@ jerseyClient:
   chunkedEncodingEnabled: false
   timeout: 10s
   retries: 1
+  connectionRequestTimeout: 1000ms
+  maxConnections: 2048
 
 securityResources:
   oauthTokenValidationUri: https://api.inttra.com/auth/validate
