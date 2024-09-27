@@ -123,9 +123,6 @@ public class BookingServiceTest {
     private BookingAuthorizer bookingAuthorizer;
 
     @Mock
-    private GeographyService geographyService;
-
-    @Mock
     private LocationEnrichment locationEnrichment;
 
     @Mock
@@ -236,6 +233,9 @@ public class BookingServiceTest {
     @Mock
     AppianWayConfig appianWayConfig;
 
+    @Mock
+    BookingReinstatementService bookingReinstatementService;
+
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
@@ -267,7 +267,7 @@ public class BookingServiceTest {
                 networkParticipantService,
                 config,
                 s3WorkspaceService,
-                appianWayConfig);
+                appianWayConfig,bookingReinstatementService);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
@@ -406,7 +406,7 @@ public class BookingServiceTest {
                 details.get(0).getBookingId(), res.getBooking().getBookingId());
         Assert.assertTrue(details.get(0).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
         Assert.assertEquals(details.get(0).getPayload(), input);
-        Assert.assertEquals(details.get(0).getVersion(), new Integer(1));
+        Assert.assertEquals(details.get(0).getVersion(), 1);
         Assert.assertNotNull(details.get(0).getAudit());
         Assert.assertNotNull(details.get(0).getExpiresOn());
         Assert.assertEquals(details.get(0).getExpiresOn(), res.getBooking().getExpiresOn());

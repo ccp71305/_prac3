@@ -96,6 +96,7 @@ public class BookingService {
     private static final int MAX_RR_ATTEMPTS = 3;
     private static final MessageSupport messages = new MessageSupport("BookingState");
     public static final String ERROR_213001 = "213001";
+    private BookingReinstatementService bookingReinstatementService;
 
     @Inject
     public BookingService(
@@ -113,7 +114,8 @@ public class BookingService {
             NetworkParticipantService networkParticipantService,
             BookingConfig config,
             S3WorkspaceService s3WorkspaceService,
-            AppianWayConfig appianWayConfig) {
+            AppianWayConfig appianWayConfig,
+            BookingReinstatementService bookingReinstatementService) {
         this.bookingDetailDao = bookingDetailDao;
         this.bookingLocator = bookingLocator;
         this.relay = relay;
@@ -129,6 +131,7 @@ public class BookingService {
         this.config = config;
         this.s3WorkspaceService = s3WorkspaceService;
         this.appianWayConfig = appianWayConfig;
+        this.bookingReinstatementService = bookingReinstatementService;
     }
 
     /**
@@ -465,7 +468,7 @@ public class BookingService {
                 || originalBookingState == BookingState.CONFIRM
                 || originalBookingState == BookingState.PENDING
                 || originalBookingState == BookingState.REQUEST
-                || originalBookingState == BookingState.AMEND)
+                || originalBookingState == BookingState.AMEND) // TODO split decline behaviour to be investigated
                 &&
                 (splitBookingState == BookingState.CONFIRM
                         || splitBookingState == BookingState.PENDING
@@ -516,7 +519,9 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
-            
+            //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
+            bookingReinstatementService.validateIfReinstatement(contract,context,attributes);
+
             bookingResult =  update(contract, attributes, metaData, context, to.get());
         } else {
             bookingResult =  create(contract, attributes, metaData, context, BookingState.CONFIRM);
@@ -568,6 +573,8 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
+            //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
+            bookingReinstatementService.validateIfReinstatement(contract,context,attributes);
             bookingResult = update(contract, attributes, metaData, context, to.get());
         } else {
             bookingResult = create(contract, attributes, metaData, context, BookingState.PENDING);
@@ -717,6 +724,8 @@ public class BookingService {
                             contract.getBookingStateValue(),
                             contract,
                             attributes);
+            //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
+            bookingReinstatementService.validateIfReinstatement(contract,context,attributes);
             BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {

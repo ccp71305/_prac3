@@ -40,7 +40,7 @@ public class BookerValidations {
     public List<ValidationError> carrierReferenceNumberMustMatch(
         BookingRequestContract contract, ValidationContext context) {
 
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+        List<ValidationError> errors = new ArrayList<>();
 
         Booking booking = context.getBooking();
 
@@ -61,7 +61,7 @@ public class BookerValidations {
     
     public List<ValidationError> rejectIfNonInttra(
             Contract contract, ValidationContext context) {
-    	List<ValidationError> errors = new ArrayList<ValidationError>();
+    	List<ValidationError> errors = new ArrayList<>();
     	Booking booking = context.getBooking();
     	if (booking != null && booking.isNonInttraBooking()) {
     		errors.add(ValidationError.builder(messages, ERROR_000200).build());
@@ -71,8 +71,8 @@ public class BookerValidations {
 
     // 200065 -- carrier reference number must be unique
     public List<ValidationError> carrierReferenceNumberMustBeUnique(
-        Contract contract, ValidationContext context) throws Exception {
-        List<ValidationError> errors = new ArrayList<ValidationError>();
+        Contract contract, ValidationContext context) {
+        List<ValidationError> errors = new ArrayList<>();
         String carrierBookingNumberReference = contract.calcTransactionReferences().stream()
             .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.toString().equals(reference.calcReferenceType()))
             .map(reference -> reference.getReferenceValue()).filter(ref-> ref != null).findFirst().orElse("");
