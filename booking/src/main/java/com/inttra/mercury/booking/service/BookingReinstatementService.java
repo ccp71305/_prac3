@@ -23,12 +23,10 @@ import java.util.stream.Collectors;
 @Slf4j
 public class BookingReinstatementService {
 
-    BookerValidations bookerValidations;
     BookingReinstatementValidations bookingReinstatementValidations;
 
     @Inject
-    public BookingReinstatementService(BookerValidations bookerValidations,BookingReinstatementValidations bookingReinstatementValidations){
-        this.bookerValidations = bookerValidations;
+    public BookingReinstatementService(BookingReinstatementValidations bookingReinstatementValidations){
         this.bookingReinstatementValidations = bookingReinstatementValidations;
     }
 
