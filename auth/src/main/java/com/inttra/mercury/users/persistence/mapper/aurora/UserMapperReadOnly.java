@@ -3,6 +3,7 @@ package com.inttra.mercury.users.persistence.mapper.aurora;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
+import com.inttra.mercury.users.model.CompanyDomainWhitelist;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserCompany;
@@ -162,4 +163,8 @@ public interface UserMapperReadOnly {
 
     @Select("SELECT password FROM Network.LEGACY_USERS WHERE USER_ID = #{legacyUserId}")
     String getLegacyUserPassword(@Param("legacyUserId") int legacyUserId);
+
+    @Select("SELECT id, inttraCompanyId, domain, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.CompanyDomainWhitelist where inttraCompanyId = #{inttraCompanyId} and lower(domain) = #{domain}")
+    CompanyDomainWhitelist getDomainWhitelist(@Param("domain") String domain, @Param("inttraCompanyId") Integer companyId);
 }

@@ -121,6 +121,8 @@ public class UserServiceTest {
   public void createUser() {
 
     User user = ResourceHelper.getJsonResource("newuser.json", User.class);
+    when(mercuryUserService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
+
     when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
       @Override
       public User answer(InvocationOnMock invocationOnMock) throws Throwable {
@@ -150,6 +152,7 @@ public class UserServiceTest {
     verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
     verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
     verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
+    verify(mercuryUserService, times(1)).isWhitelistedDomain(any(String.class),any(Integer.class));
     verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
 
@@ -349,6 +352,7 @@ public class UserServiceTest {
     });
     when(authClient.getAuthProviderNames(anyString())).thenReturn(Collections.singletonList("TESTIDPPROVIDER"));
     when(userComplianceService.doCompliance(any(User.class))).thenReturn(true);
+    when(mercuryUserService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
     userService.createSSOUser((InttraPrincipal) securityContext.getUserPrincipal(), user, token);
     ArgumentCaptor<User> userArgumentCaptor = ArgumentCaptor.forClass(User.class);
     verify(mercuryUserService, times(1)).activateUser(userArgumentCaptor.capture());
@@ -365,6 +369,8 @@ public class UserServiceTest {
     verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
     verify(mercuryUserService, times(1)).getUserById(1002, true);
     verify(authClient, times(1)).getAuthProviderNames(anyString());
+    verify(mercuryUserService, times(1)).isWhitelistedDomain(any(String.class),any(Integer.class));
+
     verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
 
