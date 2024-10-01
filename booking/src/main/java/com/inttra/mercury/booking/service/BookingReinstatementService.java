@@ -7,7 +7,6 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MetaData;
-import com.inttra.mercury.booking.validation.BookerValidations;
 import com.inttra.mercury.booking.validation.BookingReinstatementValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
