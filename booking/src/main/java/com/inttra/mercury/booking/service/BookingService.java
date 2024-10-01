@@ -520,7 +520,7 @@ public class BookingService {
                             contract,
                             attributes);
             //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
-            bookingReinstatementService.validateIfReinstatement(contract,context,attributes);
+            bookingReinstatementService.validateReinstatement(metaData,contract,context,attributes);
 
             bookingResult =  update(contract, attributes, metaData, context, to.get());
         } else {
@@ -574,7 +574,7 @@ public class BookingService {
                             contract,
                             attributes);
             //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
-            bookingReinstatementService.validateIfReinstatement(contract,context,attributes);
+            bookingReinstatementService.validateReinstatement(metaData, contract,context,attributes);
             bookingResult = update(contract, attributes, metaData, context, to.get());
         } else {
             bookingResult = create(contract, attributes, metaData, context, BookingState.PENDING);
@@ -725,7 +725,7 @@ public class BookingService {
                             contract,
                             attributes);
             //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
-            bookingReinstatementService.validateIfReinstatement(contract,context,attributes);
+            bookingReinstatementService.validateReinstatement(metaData, contract,context,attributes);
             BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
