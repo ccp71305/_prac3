@@ -5,7 +5,9 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.common.model.UrlDetail;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.utils.sso.Constants;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.Base64;
@@ -29,9 +31,12 @@ public class UrlMappingService {
 
     private ServiceCache<String, List<UrlDetail>> urlMappingCache;
 
+    private UIConfigurationService uiConfigurationService;
+
     @Inject
-    public UrlMappingService(@Named(SSO_URL_MAPPER_CACHE) ServiceCache<String, List<UrlDetail>> urlMappingCache) {
+    public UrlMappingService(@Named(SSO_URL_MAPPER_CACHE) ServiceCache<String, List<UrlDetail>> urlMappingCache,UIConfigurationService uiConfigurationService) {
         this.urlMappingCache = urlMappingCache;
+        this.uiConfigurationService=uiConfigurationService;
     }
 
     public String getMappedUrl(String urlParamsBase64Encoded) {
@@ -46,11 +51,18 @@ public class UrlMappingService {
                     .urlDetail(getUrlDetail(appName, function))
                     .build();
             mappedUrl = urlBuilder.buildUrl();
+            if(uiConfigurationService.getDomainSwitchFlag() && !mappedUrl.contains(Constants.COOKIE_DOMAIN_E2OPEN) ){
+                log.info("DomainSwitchFlag true. replacing domain");
+                mappedUrl= mappedUrl.replace(Constants.COOKIE_DOMAIN,Constants.COOKIE_DOMAIN_E2OPEN);
+            }
             log.info(String.format("Mapped Url for appName: %s & function: %s is %s", appName, function, mappedUrl));
         }
         catch (Exception ex) {
             log.error("Error while mapping url with params:  " + urlParamsBase64Encoded, ex);
             mappedUrl = getDefaultMappedUrl();
+            if(uiConfigurationService.getDomainSwitchFlag() && !mappedUrl.contains(com.inttra.mercury.utils.sso.Constants.COOKIE_DOMAIN_E2OPEN) ){
+                mappedUrl= mappedUrl.replace(Constants.COOKIE_DOMAIN,Constants.COOKIE_DOMAIN_E2OPEN);
+            }
             log.error("Mapped default url: " + mappedUrl);
         }
         return mappedUrl;

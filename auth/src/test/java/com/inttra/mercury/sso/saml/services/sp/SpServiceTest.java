@@ -8,6 +8,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.cache.ServiceCache;
+import com.inttra.mercury.sso.common.services.UrlMappingService;
 import com.inttra.mercury.sso.saml.SamlTestHelper;
 import com.inttra.mercury.sso.saml.services.TestServletOutputStream;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
@@ -15,6 +16,7 @@ import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.saml.Constants;
@@ -93,6 +95,10 @@ public class SpServiceTest {
     private HostEvaluationService hostEvaluationService =  mock(HostEvaluationService.class);
     private ServiceCache<String, String> entityAuthProviderMappingCache = mock(ServiceCache.class);
 
+    private UIConfigurationService uiConfigurationService = mock(UIConfigurationService.class);
+
+    private UrlMappingService urlMappingService = mock (UrlMappingService.class);
+
     @Before
     public void setUp() throws Exception {
         parserPool = new StaticBasicParserPool();
@@ -113,9 +119,11 @@ public class SpServiceTest {
         Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         when(entityAuthProviderMappingCache.getValue(anyString())).thenReturn(Optional.of("E2OPEN"));
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
+
         spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
                 mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
-                hostEvaluationService, entityAuthProviderMappingCache);
+                hostEvaluationService, entityAuthProviderMappingCache,uiConfigurationService,urlMappingService);
     }
 
     @Test
@@ -186,9 +194,9 @@ public class SpServiceTest {
         spService.processResponseMessage(request, response);
 
         ArgumentCaptor<Cookie> cookieArgumentCaptor = ArgumentCaptor.forClass(Cookie.class);
-        verify(response, times(2)).addCookie(cookieArgumentCaptor.capture());
+        verify(response, times(4)).addCookie(cookieArgumentCaptor.capture());
         Assert.assertNotNull(cookieArgumentCaptor.getAllValues());
-        Assert.assertEquals(2, cookieArgumentCaptor.getAllValues().size());
+        Assert.assertEquals(4, cookieArgumentCaptor.getAllValues().size());
         Assert.assertEquals(COOKIE_NAME_TOKEN, cookieArgumentCaptor.getAllValues().get(0).getName());
         Assert.assertEquals(COOKIE_NAME_SCOPE, cookieArgumentCaptor.getAllValues().get(1).getName());
     }
@@ -234,3 +242,4 @@ public class SpServiceTest {
         spService.initiateSingleLogout(request, response);
     }
 }
+

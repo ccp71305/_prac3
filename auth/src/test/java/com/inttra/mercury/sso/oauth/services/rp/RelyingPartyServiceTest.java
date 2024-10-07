@@ -14,6 +14,7 @@ import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import com.inttra.mercury.sso.oauth.services.rp.accesstoken.AccessTokenService;
 import com.inttra.mercury.sso.oauth.services.rp.accesstoken.AccessTokenServiceProvider;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
@@ -68,6 +69,8 @@ public class RelyingPartyServiceTest {
     String destinationUrlBase64Encoded = Base64.getEncoder().encodeToString("https://test.inttra.com".getBytes(StandardCharsets.UTF_8));
     private final String tokenValue = UUID.randomUUID().toString();
 
+    private UIConfigurationService uiConfigurationService;
+
     @Before
     public void setUp() throws Exception {
         oAuthMetadataService = mock(OAuthMetadataService.class);
@@ -75,8 +78,9 @@ public class RelyingPartyServiceTest {
         ssoMessageRepository = mock(SSOMessageRepository.class);
         userService = mock(UserService.class);
         accessTokenServiceProvider = mock(AccessTokenServiceProvider.class);
+        uiConfigurationService= mock(UIConfigurationService.class);
         relyingPartyService = new RelyingPartyService(oAuthMetadataService, authenticationRequestUrlBuilder, ssoMessageRepository,
-                accessTokenServiceProvider, userService, mock(EnvironmentConfig.class));
+                accessTokenServiceProvider, userService, mock(EnvironmentConfig.class),uiConfigurationService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
                 .firstName("Test").surName("User")

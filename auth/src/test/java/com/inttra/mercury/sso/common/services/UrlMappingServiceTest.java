@@ -2,6 +2,7 @@ package com.inttra.mercury.sso.common.services;
 
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.common.model.UrlDetail;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -22,10 +23,13 @@ public class UrlMappingServiceTest {
     private ServiceCache<String, List<UrlDetail>> urlMappingCache;
     private UrlMappingService urlMappingService;
 
+    private UIConfigurationService uiConfigurationService;
+
     @Before
     public void setUp() throws Exception {
         urlMappingCache = mock(ServiceCache.class);
-        urlMappingService = new UrlMappingService(urlMappingCache);
+        uiConfigurationService= mock(UIConfigurationService.class);
+        urlMappingService = new UrlMappingService(urlMappingCache,uiConfigurationService);
         UrlDetail urlDetail = UrlDetail.builder()
                 .id(1)
                 .component("Dashboard")
@@ -37,6 +41,7 @@ public class UrlMappingServiceTest {
                 .baseUrl("https://my.inttra.com")
                 .build();
         when(urlMappingCache.getValue(anyString())).thenReturn(Optional.of(Collections.singletonList(urlDetail)));
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
     }
 
     @Test

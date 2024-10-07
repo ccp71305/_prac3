@@ -15,6 +15,7 @@ import com.inttra.mercury.sso.oauth.model.OIDAuthenticationException;
 import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import com.inttra.mercury.sso.oauth.services.rp.accesstoken.AccessTokenService;
 import com.inttra.mercury.sso.oauth.services.rp.accesstoken.AccessTokenServiceProvider;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.utils.sso.SSOHelper;
@@ -71,6 +72,8 @@ public class RelyingPartyService {
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
     private static final String AUTHORIZATION_CODE = "authorization_code";
 
+    private UIConfigurationService uiConfigurationService;
+
 
     @Inject
     public RelyingPartyService(OAuthMetadataService oAuthMetadataService,
@@ -78,7 +81,8 @@ public class RelyingPartyService {
                                SSOMessageRepository ssoMessageRepository,
                                AccessTokenServiceProvider accessTokenServiceProvider,
                                UserService userService,
-                               EnvironmentConfig environmentConfig) {
+                               EnvironmentConfig environmentConfig,
+                               UIConfigurationService uiConfigurationService) {
         this.oAuthMetadataService = oAuthMetadataService;
         this.base64Decoder = Base64.getDecoder();
         this.authenticationRequestUrlBuilder = authenticationRequestUrlBuilder;
@@ -86,6 +90,7 @@ public class RelyingPartyService {
         this.accessTokenServiceProvider = accessTokenServiceProvider;
         this.userService = userService;
         this.environmentConfig = environmentConfig;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     public void sendAuthorizationRequest(HttpServletResponse response,
@@ -198,9 +203,9 @@ public class RelyingPartyService {
             log.info(String.format("StateId: %s - Token Generated", state));
 
             // set cookie and redirect
-            httpServletResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken()));
-            httpServletResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope()));
-
+            httpServletResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken(),uiConfigurationService.getDomainSwitchFlag()));
+            httpServletResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope(),uiConfigurationService.getDomainSwitchFlag()));
+            log.info("RelyingPartyService  Redirecting");
             httpServletResponse.sendRedirect(ssoMessageDetail.getDestinationUrl());
 
         } else {

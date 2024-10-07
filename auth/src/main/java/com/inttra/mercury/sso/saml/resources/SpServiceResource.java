@@ -77,7 +77,7 @@ public class SpServiceResource {
                                  @QueryParam("referer") String referrerUrlBase64Encoded,
                                  @QueryParam("destinationUrl") String destinationUrlBase64Encoded) {
         try {
-            log.debug("Post AuthNRequest");
+            log.info("SpServiceResource:sendAuthNRequest referrerUrlBase64Encoded {} destinationUrlBase64Encoded {}",referrerUrlBase64Encoded,destinationUrlBase64Encoded);
             spService.sendAuthNRequest(response, referrerUrlBase64Encoded, destinationUrlBase64Encoded);
         } catch (Exception ex) {
             log.error("Error while sending authentication request:", ex);

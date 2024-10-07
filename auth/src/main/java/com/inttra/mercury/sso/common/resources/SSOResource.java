@@ -62,6 +62,7 @@ public class SSOResource {
     public void getUserSession(@Context HttpServletResponse httpServletResponse,
                                  @QueryParam("refererHost") @NotNull String refererHostBase64Encoded,
                                  @QueryParam("destinationParams") @NotNull String destinationParamsBase64Encoded) {
+        log.info("SSOResource:getUserSession refererHostBase64Encoded {}  destinationParamsBase64Encoded {}",refererHostBase64Encoded,destinationParamsBase64Encoded);
         ssoService.getUserSession(httpServletResponse, refererHostBase64Encoded, destinationParamsBase64Encoded);
     }
 
