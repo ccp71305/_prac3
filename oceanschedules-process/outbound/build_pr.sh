@@ -5,5 +5,5 @@ set -o pipefail
 
 echo app_dir=${app_dir}
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn test -P dw-2-jdk11 -P \!current -P \!dw-1.3.9-jdk11 -P \!dw-1.3.9 -P \!dw-1.3.9-jdk11-java8 -pl ${app_dir} --also-make 2>&1
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn test -P mercury-commons -pl ${app_dir} --also-make 2>&1
 

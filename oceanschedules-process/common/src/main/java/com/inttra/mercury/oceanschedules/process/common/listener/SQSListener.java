@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
  */
 public class SQSListener implements Listener {
 
-    private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
+    public static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
     private final Consumer<List<Message>> taskProcessor;

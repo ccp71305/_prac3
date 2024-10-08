@@ -8,7 +8,7 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.Netw
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.country.model.Country;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.GenericType;
 import java.util.Optional;
 
 

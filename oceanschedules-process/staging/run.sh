@@ -8,10 +8,11 @@ if [[ -z $JVM_Xmx ]]; then
 fi
 
 cd /app
+mkdir /app/data
 
 # delete config of other ENVs
 for f in *_${ENV}_conf; do mv $f ${f/_${ENV}_conf/}; done
 ls -l; rm -f *_conf
 
 # ${RELEASE_NAME} would be replaced at build time
-exec java -Xms512m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar ./config.yaml
+exec java --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED -Xms512m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar ./config.yaml
