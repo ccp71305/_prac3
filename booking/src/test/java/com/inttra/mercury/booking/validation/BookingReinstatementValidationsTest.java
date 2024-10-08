@@ -17,70 +17,6 @@ import java.util.List;
 
 public class BookingReinstatementValidationsTest {
 
-    @Test
-    public void testCarrierReferenceNumberMustBeUnique_neg() {
-
-        String carrierId = TestSupport.genRandomString("CARRIER_");
-        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-
-        Booking booking = Mockito.mock(Booking.class);
-        Mockito.when(booking.getCarrierId()).thenReturn(carrierId);
-        Mockito.when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
-        Mockito.when(booking.calcState()).thenReturn(BookingState.CONFIRM);
-
-        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
-        Mockito.when(
-                        bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
-                                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
-                .thenReturn(Collections.singletonList(booking));
-
-        BookingReinstatementValidations validations = new BookingReinstatementValidations(bookingLocator);
-
-
-        ValidationContext context = Mockito.mock(ValidationContext.class);
-        Mockito.when(context.getCarrier())
-                .thenReturn(SimpleParty.builder()
-                        .partyRole(PartyRole.Carrier)
-                        .partyId(carrierId)
-                        .partyName1(carrierId)
-                        .build());
-
-        List<ValidationError> errors = validations.carrierReferenceNumberMustBeUnique(carrierReferenceNumber, context);
-
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), BookingReinstatementValidations.ERROR_221105);
-    }
-
-    @Test
-    public void testCarrierReferenceNumberMustBeUnique_pos() {
-
-        String carrierId = TestSupport.genRandomString("CARRIER_");
-        String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
-
-
-        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
-        Mockito.when(
-                        bookingLocator.findByCarrierIdAndCarrierReferenceNumber(
-                                Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber)))
-                .thenReturn(Collections.emptyList());
-
-        BookingReinstatementValidations validations = new BookingReinstatementValidations(bookingLocator);
-
-
-        ValidationContext context = Mockito.mock(ValidationContext.class);
-        Mockito.when(context.getCarrier())
-                .thenReturn(SimpleParty.builder()
-                        .partyRole(PartyRole.Carrier)
-                        .partyId(carrierId)
-                        .partyName1(carrierId)
-                        .build());
-
-        List<ValidationError> errors = validations.carrierReferenceNumberMustBeUnique(carrierReferenceNumber, context);
-
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
-    }
 
     @Test
     public void shipmentIdMustBeUnique_provided_neg() {
@@ -183,7 +119,5 @@ public class BookingReinstatementValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 0);
     }
-
-
 
 }

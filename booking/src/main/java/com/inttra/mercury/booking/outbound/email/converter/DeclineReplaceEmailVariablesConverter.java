@@ -6,6 +6,7 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.email.module.EmailSenderConfig;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.Clock;
 import java.util.ArrayList;
@@ -53,7 +54,7 @@ public class DeclineReplaceEmailVariablesConverter {
                         reference -> {
                             // value mapper
                             ArrayList<BCReference> val = new ArrayList<>();
-                            if (org.apache.commons.lang.StringUtils.isNotEmpty(reference.getReferenceValue())) {
+                            if (StringUtils.isNotEmpty(reference.getReferenceValue())) {
                                 val.add(reference);
                             }
                             return val;

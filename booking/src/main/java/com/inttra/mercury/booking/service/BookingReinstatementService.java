@@ -14,9 +14,8 @@ import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.Collections;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Singleton
 @Slf4j
@@ -41,20 +40,15 @@ public class BookingReinstatementService {
                     List<ValidationError> errors = bookingReinstatementValidations.shipmentIdMustBeUnique(contract.getShipmentId(),context.getBooker(),true);
                     List<BookingDetail> bookingDetails = booking.getDetails();
                     if(bookingDetails != null && bookingDetails.size() > 0) {
-                        Set<String> shipmentIds = bookingDetails.stream().map(BookingDetail::getShipmentId).collect(Collectors.toSet());
-                        Set<String> carrierBookingNumbers = bookingDetails.stream().map(BookingDetail::getCarrierReferenceNumber).collect(Collectors.toSet());
-                        for (String shipmentId : shipmentIds) {
-                            if(StringUtils.isNotBlank(shipmentId)){
-                                errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(shipmentId,context.getBooker(),true));
+                       Collections.reverse(bookingDetails);
+                       String latestCustomerShipmentId = bookingDetails.stream()
+                               .filter(detail->(detail.getState()==BookingState.REQUEST || detail.getState()==BookingState.AMEND
+                                       || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).map(BookingDetail::getShipmentId).findFirst().orElse(null);
+
+                            if(StringUtils.isNotBlank(latestCustomerShipmentId)){
+                                errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,context.getBooker(),false));
                                 break;
                             }
-                        }
-
-                        for(String ocbn : carrierBookingNumbers){
-                            if(StringUtils.isNotBlank(ocbn)){
-                                errors.addAll(bookingReinstatementValidations.carrierReferenceNumberMustBeUnique(ocbn,context));
-                            }
-                        }
                     }
                     if(errors != null && !errors.isEmpty()) {
                         errors.forEach(x -> x.calcMessage(contract, context));
