@@ -37,18 +37,17 @@ public class BookingReinstatementService {
                 case DECLINE, CANCEL -> {
                     contract.setReinstated(true);
                     log.info("---Validating Reinstatment for workflowId---"+Booking.getWorkflowId(metaData));
-                    List<ValidationError> errors = bookingReinstatementValidations.shipmentIdMustBeUnique(contract.getShipmentId(),context.getBooker(),true);
+                    List<ValidationError> errors = bookingReinstatementValidations.shipmentIdMustBeUnique(contract.getShipmentId(), context.getBooker(), true);
                     List<BookingDetail> bookingDetails = booking.getDetails();
                     if(bookingDetails != null && bookingDetails.size() > 0) {
-                       Collections.reverse(bookingDetails);
-                       String latestCustomerShipmentId = bookingDetails.stream()
-                               .filter(detail->(detail.getState()==BookingState.REQUEST || detail.getState()==BookingState.AMEND
-                                       || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).map(BookingDetail::getShipmentId).findFirst().orElse(null);
+                        Collections.reverse(bookingDetails);
+                        String latestCustomerShipmentId = bookingDetails.stream()
+                                .filter(detail->(detail.getState()==BookingState.REQUEST || detail.getState()==BookingState.AMEND
+                                        || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).map(BookingDetail::getShipmentId).findFirst().orElse(null);
 
-                            if(StringUtils.isNotBlank(latestCustomerShipmentId)){
-                                errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,context.getBooker(),false));
-                                break;
-                            }
+                        if(StringUtils.isNotBlank(latestCustomerShipmentId)){
+                            errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,context.getBooker(),false));
+                        }
                     }
                     if(errors != null && !errors.isEmpty()) {
                         errors.forEach(x -> x.calcMessage(contract, context));
