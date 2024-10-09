@@ -36,7 +36,7 @@ public class BookingReinstatementService {
             switch (fromState) {
                 case DECLINE, CANCEL -> {
                     contract.setReinstated(true);
-                    log.info("---Validating Reinstatment for workflowId---"+Booking.getWorkflowId(metaData));
+                    log.info("---Validating Reinstatement for workflowId---"+Booking.getWorkflowId(metaData));
                     List<ValidationError> errors = bookingReinstatementValidations.shipmentIdMustBeUnique(contract.getShipmentId(), context.getBooker(), true);
                     List<BookingDetail> bookingDetails = booking.getDetails();
                     if(bookingDetails != null && bookingDetails.size() > 0) {
@@ -51,7 +51,7 @@ public class BookingReinstatementService {
                     }
                     if(errors != null && !errors.isEmpty()) {
                         errors.forEach(x -> x.calcMessage(contract, context));
-                        log.error("---Errors while validating reinstatment for workflowId---"+Booking.getWorkflowId(metaData));
+                        log.error("---Errors while validating reinstatement for workflowId---"+Booking.getWorkflowId(metaData));
                         throw new BookingValidationException("Validation errors in reinstatement from "+fromState+
                                 "to "+contract.getBookingStateValue(), errors,
                                 contract, attributes);

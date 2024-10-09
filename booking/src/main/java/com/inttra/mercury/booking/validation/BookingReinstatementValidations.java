@@ -29,7 +29,7 @@ public class BookingReinstatementValidations {
     public List<ValidationError> shipmentIdMustBeUnique(
             String shipmentId, Party booker,boolean provided) {
         List<ValidationError> errors = new ArrayList<>();
-        if (StringUtils.isNotBlank(shipmentId)) {
+        if (StringUtils.isNotBlank(shipmentId) && booker != null && booker.getPartyId() != null) {
             List<Booking> bookings = bookingLocator.findByBookerIdAndShipmentId(booker.getPartyId(),
                     shipmentId);
             if (bookings != null && bookings.size() > 0) {
