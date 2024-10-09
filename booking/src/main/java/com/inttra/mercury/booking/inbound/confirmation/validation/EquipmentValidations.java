@@ -352,7 +352,7 @@ public class EquipmentValidations {
     //215235 - Temperature variance details cannot be provided for equipment without an active temperature setting.
     private void activeReeferFlagsWithoutTemperature(Equipment equipment, List<ValidationError> errors) {
         if (equipment.getReeferHandling() != null && equipment.getTemperature() == null) {
-            if (org.apache.commons.lang.StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance())
+            if (StringUtils.isNotBlank(equipment.getReeferHandling().getTemperatureVariance())
                     || equipment.getReeferHandling().isHumidity()
                     || StringUtils.isNotBlank(equipment.getReeferHandling().getComments())
                     || equipment.getReeferHandling().isVentClosed()) {
