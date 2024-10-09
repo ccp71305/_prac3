@@ -57,7 +57,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/user/create
   - name: ui-configuration
     uri: https://api-alpha.inttra.com/network/ui-configuration
-
+  - name: domain-whitelist
+    uri: https://api-alpha.inttra.com/network/participant/domainwhitelist
 dynamoDbConfig:
   environment: inttra_int_registration
   readCapacityUnits: 10

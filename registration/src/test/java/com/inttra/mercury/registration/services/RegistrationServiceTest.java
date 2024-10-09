@@ -11,9 +11,11 @@ import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
+import com.inttra.mercury.registration.networkservices.domainwhitelist.DomainWhitelistService;
 import com.inttra.mercury.registration.networkservices.user.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
@@ -56,6 +58,8 @@ public class RegistrationServiceTest {
   private EmailSender emailSender;
   private UserService userService;
 
+  private DomainWhitelistService domainWhitelistService;
+
   @Before
   public void setUp() throws Exception {
 
@@ -65,9 +69,9 @@ public class RegistrationServiceTest {
     registrationDetailService = mock(RegistrationDetailService.class);
     emailSender = mock(EmailSender.class);
     userService = mock(UserService.class);
-
+    domainWhitelistService = mock(DomainWhitelistService.class);
     registrationService = new RegistrationService(executorService, companyService,
-            companyComplianceService, registrationDetailService, emailSender, userService);
+            companyComplianceService, registrationDetailService, emailSender, userService,domainWhitelistService);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -379,6 +383,10 @@ public class RegistrationServiceTest {
   public void createCompany() {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     List<RegistrationStatus> updatedStatuses = new ArrayList<>();
+    CompanyDomainWhitelist companyDomainWhitelist = new CompanyDomainWhitelist();
+    companyDomainWhitelist.setDomain("test.com");
+    companyDomainWhitelist.setInttraCompanyId(802441);
+    when(domainWhitelistService.addCompanyDomainWhitelist(anyString(),anyString())).thenReturn(companyDomainWhitelist);
     when(registrationDetailService.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
@@ -397,6 +405,7 @@ public class RegistrationServiceTest {
     verify(companyService, times(1)).createCompany(any(CompanyCreationRequest.class));
     verify(registrationDetailService, times(1)).validateAndGet(anyString(), any(Integer.class), anyString());
     verify(registrationDetailService, times(4)).supplementAndUpdate(any(RegistrationDetail.class), any(RegistrationDetail.class), any(InttraPrincipal.class));
+    verify(domainWhitelistService,times(1)).addCompanyDomainWhitelist(anyString(),anyString());
     verifyNoMoreInteractions(registrationDetailService, companyService);
     Assert.assertTrue(updatedStatuses.equals(Arrays.asList(RegistrationStatus.COMPANY_CREATED, RegistrationStatus.USER_CREATED, RegistrationStatus.COMPLETED)));
   }

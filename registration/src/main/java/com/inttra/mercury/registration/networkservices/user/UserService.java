@@ -25,6 +25,8 @@ public class UserService {
     public User createUser(User userRequest) {
         Response response = client.post(serviceDefinition.getUri() , userRequest, Response.class);
         if(response.getStatus() != Response.Status.OK.getStatusCode()) {
+             String errorMessage = response.readEntity(String.class);
+            log.error("Error while creating User Response status {}  Response message {} ",response.getStatus(),errorMessage);
             throw new RuntimeException("Error while creating User");
         }
         return response.readEntity(User.class);
