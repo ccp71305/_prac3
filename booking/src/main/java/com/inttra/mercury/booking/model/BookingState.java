@@ -161,25 +161,25 @@ public enum BookingState {
         		new Failure(BookingState.CONFIRM, BookingState.PENDING, ERROR_213001));
         transitions.put(
         		new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.PENDING),
-        		new Failure(BookingState.DECLINE, BookingState.PENDING, ERROR_213001));
+                new Success(BookingState.PENDING));//ION-9016
         transitions.put(
         		new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.CONFIRM),
-        		new Failure(BookingState.DECLINE, BookingState.CONFIRM, ERROR_213001));
+                new Success(BookingState.CONFIRM));//ION-9016
         transitions.put(
         		new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.REPLACE),
-        		new Failure(BookingState.DECLINE, BookingState.REPLACE, ERROR_213001));
+                new Success(BookingState.REPLACE));//ION-9016
         transitions.put(
         		new Transition(Optional.of(BookingState.DECLINE), PartyRole.Carrier, BookingState.AMEND),
         		new Failure(BookingState.DECLINE, BookingState.AMEND, ERROR_213001));
         transitions.put(
         		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.PENDING),
-        		new Failure(BookingState.CANCEL, BookingState.PENDING, ERROR_213001));
+                new Success(BookingState.PENDING));//ION-9016
         transitions.put(
         		new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.CONFIRM),
-        		new Failure(BookingState.CANCEL, BookingState.CONFIRM, ERROR_213001));
+                new Success(BookingState.CONFIRM));//ION-9016
         transitions.put(
                 new Transition(Optional.of(BookingState.CANCEL), PartyRole.Carrier, BookingState.REPLACE),
-                new Failure(BookingState.CANCEL, BookingState.REPLACE, ERROR_213001));
+                new Success(BookingState.REPLACE));//ION-9016
         transitions.put(
                 new Transition(Optional.of(BookingState.REPLACE), PartyRole.Carrier, BookingState.CONFIRM),
                 new Failure(BookingState.REPLACE, BookingState.CONFIRM, ERROR_213001));

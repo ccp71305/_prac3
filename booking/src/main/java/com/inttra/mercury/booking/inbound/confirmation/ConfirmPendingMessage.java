@@ -215,6 +215,10 @@ public class ConfirmPendingMessage implements Contract {
     @JsonProperty
     private String globalId;
 
+    @Valid
+    @JsonProperty
+    private boolean reinstated;
+
     @DynamoDBIgnore
     @JsonIgnore
     public Optional<TransactionParty> getSinglePartyOfType(PartyRole pr) {

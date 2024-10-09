@@ -42,7 +42,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
-import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -55,6 +54,7 @@ import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.util.TaskIdGenerator;
 import com.inttra.mercury.booking.validation.BookerValidations;
+import com.inttra.mercury.booking.validation.BookingReinstatementValidations;
 import com.inttra.mercury.booking.validation.CarrierValidations;
 import com.inttra.mercury.booking.validation.DimensionValidations;
 import com.inttra.mercury.booking.validation.InttraValidations;
@@ -79,6 +79,7 @@ import org.testng.annotations.Test;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -91,6 +92,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carr
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -121,9 +123,6 @@ public class BookingServiceTest {
 
     @Mock
     private BookingAuthorizer bookingAuthorizer;
-
-    @Mock
-    private GeographyService geographyService;
 
     @Mock
     private LocationEnrichment locationEnrichment;
@@ -181,7 +180,7 @@ public class BookingServiceTest {
 
     @Mock
     private com.inttra.mercury.booking.model.request.validation.EquipmentValidations requestAmendEquipmentValidations;
-    
+
     @Mock
     private RequestAmendDocumentValidations requestAmendDocumentValidations;
 
@@ -226,7 +225,7 @@ public class BookingServiceTest {
 
     @Mock
     private NetworkParticipantService networkParticipantService;
-    
+
     @Mock
     private DimensionValidations dimensionValidations;
     @Mock
@@ -235,6 +234,10 @@ public class BookingServiceTest {
     S3WorkspaceService s3WorkspaceService;
     @Mock
     AppianWayConfig appianWayConfig;
+
+    BookingReinstatementService bookingReinstatementService;
+
+    BookingReinstatementValidations bookingReinstatementValidations;
 
     @BeforeMethod
     public void setup() {
@@ -251,7 +254,8 @@ public class BookingServiceTest {
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService, networkParticipantService));
         idGenerator = new IdGenerator(taskIdGenerator, inttraRefConfig, null);
         EventLogger eventLogger = Mockito.mock(EventLogger.class);
-
+        bookingReinstatementValidations = Mockito.spy(new BookingReinstatementValidations(bookingLocator));
+        bookingReinstatementService = Mockito.spy(new BookingReinstatementService(bookingReinstatementValidations));
         when(migrationLogic.isParticipantMigrated(Mockito.any(), Mockito.any())).thenReturn(true);
         bookingService = new BookingService(bookingDetailDao,
                 bookingLocator,
@@ -267,7 +271,7 @@ public class BookingServiceTest {
                 networkParticipantService,
                 config,
                 s3WorkspaceService,
-                appianWayConfig);
+                appianWayConfig,bookingReinstatementService);
     }
 
     @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
@@ -375,11 +379,11 @@ public class BookingServiceTest {
         ValidationContext context = validationService.buildValidationContext(actor, input);
 
         BookingResult res = bookingService.create(
-                        input,
-                        null,
-                        null,
-                        context,
-                        expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM);
+                input,
+                null,
+                null,
+                context,
+                expectedState == BookingState.REQUEST ? BookingState.REQUEST : BookingState.CONFIRM);
 
         Assert.assertNotNull(res);
         Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
@@ -392,10 +396,10 @@ public class BookingServiceTest {
         Assert.assertNotNull(res.getBooking().getChannel());
         Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
         if (expectedState == BookingState.REQUEST) {
-        	Assert.assertFalse(res.getBooking().isNonInttraBooking());
+            Assert.assertFalse(res.getBooking().isNonInttraBooking());
         }
         else if (expectedState == BookingState.CONFIRM) {
-        	Assert.assertTrue(res.getBooking().isNonInttraBooking());
+            Assert.assertTrue(res.getBooking().isNonInttraBooking());
         }
 
         List<BookingDetail> details = res.getBooking().getDetails();
@@ -406,7 +410,7 @@ public class BookingServiceTest {
                 details.get(0).getBookingId(), res.getBooking().getBookingId());
         Assert.assertTrue(details.get(0).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
         Assert.assertEquals(details.get(0).getPayload(), input);
-        Assert.assertEquals(details.get(0).getVersion(), new Integer(1));
+        Assert.assertEquals(details.get(0).getVersion(), 1);
         Assert.assertNotNull(details.get(0).getAudit());
         Assert.assertNotNull(details.get(0).getExpiresOn());
         Assert.assertEquals(details.get(0).getExpiresOn(), res.getBooking().getExpiresOn());
@@ -871,8 +875,8 @@ public class BookingServiceTest {
 
         // XXX not correct -- the input needs to track to the proposed state
         Contract input = expectedState.isCarrierStatus()
-                        ? Mockito.mock(ConfirmPendingMessage.class)
-                        : Mockito.mock(BookingRequestContract.class);
+                ? Mockito.mock(ConfirmPendingMessage.class)
+                : Mockito.mock(BookingRequestContract.class);
         when(input.getCarrierId()).thenReturn(carrierId);
         when(input.getBookerId()).thenReturn(bookerId);
         when(input.getBookingStateValue()).thenReturn(expectedState);
@@ -1163,7 +1167,7 @@ public class BookingServiceTest {
 
         Booking original = Mockito.mock(Booking.class);
         when(original.getBookingId()).thenReturn(originalBookingId);
-    
+
         EnrichedAttributes attributes = Mockito.mock(EnrichedAttributes.class);
 
         BookingRequestContract request = new BookingRequestContract();
@@ -1730,4 +1734,568 @@ public class BookingServiceTest {
         Mockito.verify(bookingDetailDao, Mockito.times(3)).save(Mockito.any(BookingDetail.class));
         Mockito.verifyNoMoreInteractions(bookingDetailDao);
     }
+
+    @Test
+    public void testReinstateDecline(){
+        testReinstate(BookingState.DECLINE,BookingState.CONFIRM);
+    }
+
+
+    void testReinstate(BookingState currentState, BookingState expectedState) {
+
+        Contract input;
+        OffsetDateTime now = OffsetDateTime.now();
+
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+        Date expiresOn = BookingService.calcExpiresOn(now);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+
+        input = getContract(expectedState, booker, carrier, requestor, inttraReferenceNumber);
+
+        when(actor.getCompanyId()).thenReturn(requestorId);
+
+        when(bookingDetailDao.save(any(BookingDetail.class)))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
+                .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
+        SimpleParty bookerParty = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1(bookerId)
+                .build();
+        when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
+                .thenReturn(bookerParty);
+
+        Contract prior = getContract(currentState, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, prior, expiresOn);
+        detail.setState(currentState);
+        detail.setChannel(Channel.WEB);
+        detail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(detail.getPayload().getTransactionParties())
+                .build());
+        Booking booking = new Booking(detail);
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
+                .thenReturn(booking);
+        when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+        when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
+                .thenReturn(booking);
+
+        doCallRealMethod().when(bookingReinstatementService).validateReinstatement(any(),any(),any(),any());
+        when(bookingLocator.findByBookerIdAndShipmentId(any(),any())).thenReturn(Collections.EMPTY_LIST);
+
+        BookingResult res = null;
+        input.setChannel(Channel.WEB);
+        switch (expectedState) {
+            case CONFIRM:
+                res = bookingService.confirm(actor,(ConfirmPendingMessage) input, null);
+                break;
+            case PENDING:
+                res = bookingService.pending(actor,(ConfirmPendingMessage) input, null);
+                break;
+            case DECLINE:
+                res = bookingService.decline(actor,(DeclineReplaceMessage) input, null);
+                break;
+            case REPLACE:
+                res = bookingService.replace(actor,(DeclineReplaceMessage) input, null);
+                break;
+            case AMEND:
+                res = bookingService.amend(actor,(BookingRequestContract) input, null);
+                break;
+            case CANCEL:
+                res = bookingService.cancel(actor,(CancelMessage) input, null);
+                break;
+        }
+
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
+        Assert.assertEquals(res.getBooking(), booking);
+        Assert.assertEquals(res.getBooking().calcState(), expectedState);
+        Assert.assertNotNull(res.getBooking().getExpiresOn());
+        Assert.assertNotNull(res.getBooking().getChannel());
+        Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
+        Assert.assertFalse(res.getBooking().isNonInttraBooking());
+
+        List<BookingDetail> details = res.getBooking().getDetails();
+        Assert.assertNotNull(details);
+        Assert.assertTrue(details.size() > 0);
+        int last = details.size() - 1;
+        Assert.assertEquals(
+                details.get(last).getBookingId(), res.getBooking().getBookingId());
+        Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
+        Assert.assertEquals(details.get(last).getPayload(), input);
+        Assert.assertEquals(details.get(last).getVersion(), Integer.valueOf(1));
+        Assert.assertNotNull(details.get(last).getAudit());
+        Assert.assertNotNull(details.get(last).getChannel());
+        Assert.assertTrue(details.stream().allMatch(x -> x.getExpiresOn() != null));
+        Date bExpiresOn = res.getBooking().getExpiresOn();
+        Assert.assertTrue(
+                details.stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
+        Assert.assertFalse(details.get(last).isNonInttraBooking());
+
+        if(expectedState.isCarrierStatus()){
+            Mockito.verify(bookingLocator, Mockito.times(1))
+                    .getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
+        }
+        else {
+            Mockito.verify(bookingLocator, Mockito.times(1))
+                    .getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input));
+        }
+        Mockito.verify(bookingDetailDao)
+                .save(Mockito.eq(details.get(details.size() - 1)));
+        Mockito.verify(bookingEventRelay)
+                .bookingWasUpdated(Mockito.eq(res.getBooking()),
+                        Mockito.any(ValidationContext.class));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, bookingEventRelay);
+    }
+
+
+    @Test
+    public void testReinstateDeclineWithShipmentId(){
+
+
+        ConfirmPendingMessage input;
+        OffsetDateTime now = OffsetDateTime.now();
+
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+        Date expiresOn = BookingService.calcExpiresOn(now);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+
+        input = (ConfirmPendingMessage) getContract(BookingState.CONFIRM, booker, carrier, requestor, inttraReferenceNumber);
+        input.getReferences().add(BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("carr_prvd").build());
+
+        when(actor.getCompanyId()).thenReturn(requestorId);
+
+        when(bookingDetailDao.save(any(BookingDetail.class)))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
+                .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
+        SimpleParty bookerParty = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1(bookerId)
+                .build();
+        when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
+                .thenReturn(bookerParty);
+
+        Contract prior = getContract(BookingState.DECLINE, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, prior, expiresOn);
+        detail.setState(BookingState.DECLINE);
+        detail.setChannel(Channel.WEB);
+        detail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(detail.getPayload().getTransactionParties())
+                .build());
+        Booking booking = new Booking(detail);
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
+                .thenReturn(booking);
+        when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+        when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
+                .thenReturn(booking);
+
+        doCallRealMethod().when(bookingReinstatementService).validateReinstatement(any(),any(),any(),any());
+        when(bookingLocator.findByBookerIdAndShipmentId(any(),any())).thenReturn(Collections.EMPTY_LIST);
+
+        input.setChannel(Channel.WEB);
+
+
+        BookingResult res = bookingService.confirm(actor,(ConfirmPendingMessage) input, null);
+
+
+        Assert.assertNotNull(res);
+        Assert.assertEquals(res.getDisposition(), BookingDisposition.APPLIED);
+        Assert.assertEquals(res.getBooking(), booking);
+        Assert.assertEquals(res.getBooking().calcState(), BookingState.CONFIRM);
+        Assert.assertNotNull(res.getBooking().getExpiresOn());
+        Assert.assertNotNull(res.getBooking().getChannel());
+        Assert.assertEquals(res.getBooking().getChannel(), Channel.WEB);
+        Assert.assertFalse(res.getBooking().isNonInttraBooking());
+
+        List<BookingDetail> details = res.getBooking().getDetails();
+        Assert.assertNotNull(details);
+        Assert.assertTrue(details.size() > 0);
+        int last = details.size() - 1;
+        Assert.assertEquals(
+                details.get(last).getBookingId(), res.getBooking().getBookingId());
+        Assert.assertTrue(details.get(last).getSequenceNumber().endsWith(res.getBooking().getInttraReferenceNumber()));
+        Assert.assertEquals(details.get(last).getPayload(), input);
+        Assert.assertEquals(details.get(last).getVersion(), Integer.valueOf(1));
+        Assert.assertNotNull(details.get(last).getAudit());
+        Assert.assertNotNull(details.get(last).getChannel());
+        Assert.assertTrue(details.stream().allMatch(x -> x.getExpiresOn() != null));
+        Date bExpiresOn = res.getBooking().getExpiresOn();
+        Assert.assertTrue(
+                details.stream().allMatch(x -> x.getExpiresOn().equals(bExpiresOn)));
+        Assert.assertFalse(details.get(last).isNonInttraBooking());
+
+        Mockito.verify(bookingLocator, Mockito.times(1))
+                .getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input));
+
+        Mockito.verify(bookingDetailDao)
+                .save(Mockito.eq(details.get(details.size() - 1)));
+        Mockito.verify(bookingEventRelay)
+                .bookingWasUpdated(Mockito.eq(res.getBooking()),
+                        Mockito.any(ValidationContext.class));
+        Mockito.verifyNoMoreInteractions(bookingDetailDao, bookingEventRelay);
+    }
+
+
+    @Test
+    public void testReinstateDeclineWithInvalidPrvdShipmentId(){
+
+
+        ConfirmPendingMessage input;
+        OffsetDateTime now = OffsetDateTime.now();
+
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+        Date expiresOn = BookingService.calcExpiresOn(now);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+
+        input = (ConfirmPendingMessage) getContract(BookingState.CONFIRM, booker, carrier, requestor, inttraReferenceNumber);
+        input.getReferences().add(BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("carr_prvd").build());
+
+        when(actor.getCompanyId()).thenReturn(requestorId);
+
+        when(bookingDetailDao.save(any(BookingDetail.class)))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
+                .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
+        SimpleParty bookerParty = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1(bookerId)
+                .build();
+        when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
+                .thenReturn(bookerParty);
+
+        Contract prior = getContract(BookingState.DECLINE, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, prior, expiresOn);
+        detail.setState(BookingState.DECLINE);
+        detail.setChannel(Channel.WEB);
+        detail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(detail.getPayload().getTransactionParties())
+                .build());
+        Booking booking = new Booking(detail);
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
+                .thenReturn(booking);
+        when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+        when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
+                .thenReturn(booking);
+
+        doCallRealMethod().when(bookingReinstatementService).validateReinstatement(any(),any(),any(),any());
+        BookingDetail dummyActiveDetail = new BookingDetail("test","1542442",getContract(BookingState.DECLINE, bookerParty, carrier, requestor, inttraReferenceNumber),expiresOn);
+        dummyActiveDetail.setState(BookingState.AMEND);
+        when(bookingLocator.findByBookerIdAndShipmentId(any(),any())).
+                thenReturn(Collections.singletonList(new Booking(dummyActiveDetail)));
+
+        input.setChannel(Channel.WEB);
+
+        try {
+            BookingResult res = bookingService.confirm(actor, input, null);
+        }catch(BookingValidationException e){
+            Assert.assertTrue(e.getErrors().size()==1);
+            Assert.assertTrue(e.getErrors().get(0).getCode().equalsIgnoreCase("221001"));
+        }
+    }
+
+    @Test
+    public void testReinstateDeclineWithInvalidCustomerShipmentId(){
+
+
+        ConfirmPendingMessage input;
+        OffsetDateTime now = OffsetDateTime.now();
+
+        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+
+
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        String carrierId = TestSupport.genRandomString("CARRIER_");
+        String bookerId = TestSupport.genRandomString("SHIPPER_");
+        Integer requestorId = TestSupport.getRandomNumber();
+        Date expiresOn = BookingService.calcExpiresOn(now);
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+
+        SimpleParty booker  = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1("Booker")
+                .build();
+        SimpleParty carrier  = SimpleParty.builder()
+                .partyRole(Carrier)
+                .partyId(carrierId)
+                .partyName1("carrier")
+                .build();
+        SimpleParty requestor = SimpleParty.builder()
+                .partyRole(Requestor)
+                .partyId(requestorId.toString())
+                .partyName1("Requestor")
+                .build();
+
+        input = (ConfirmPendingMessage) getContract(BookingState.CONFIRM, booker, carrier, requestor, inttraReferenceNumber);
+       // input.getReferences().add(BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue("carr_prvd").build());
+
+        when(actor.getCompanyId()).thenReturn(requestorId);
+
+        when(bookingDetailDao.save(any(BookingDetail.class)))
+                .thenAnswer(
+                        new Answer<BookingDetail>() {
+                            @Override
+                            public BookingDetail answer(InvocationOnMock invocation) throws Throwable {
+                                BookingDetail detail = (BookingDetail) invocation.getArgument(0);
+                                detail.setVersion(1);
+                                return detail;
+                            }
+                        });
+        when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
+
+        /*Mockito.when(bookingService.getPartyLocator().resolveParty(Mockito.mock(Party.class),bookerId))
+                .thenReturn(new SimpleParty(PartyRole.Carrier, carrierId, carrierId));*/
+        SimpleParty bookerParty = SimpleParty.builder()
+                .partyRole(Booker)
+                .partyId(bookerId)
+                .partyName1(bookerId)
+                .build();
+        when(partyLocator.resolveParty(Mockito.any(Party.class),Mockito.eq(INTTRA_ALIAS_OWNER)))
+                .thenReturn(bookerParty);
+
+        Contract prior = getContract(BookingState.DECLINE, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail detail = new BookingDetail(bookingId, inttraReferenceNumber, prior, expiresOn);
+        detail.setState(BookingState.DECLINE);
+        detail.setChannel(Channel.WEB);
+        detail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(detail.getPayload().getTransactionParties())
+                .build());
+
+        Contract req = getContract(BookingState.REQUEST, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail reqDetail = new BookingDetail(bookingId, inttraReferenceNumber, req, expiresOn);
+        reqDetail.setShipmentId("req_shipment_id");
+        reqDetail.setState(BookingState.REQUEST);
+        reqDetail.setChannel(Channel.WEB);
+        reqDetail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(reqDetail.getPayload().getTransactionParties())
+                .build());
+
+        Contract confirm = getContract(BookingState.CONFIRM, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail confDetail = new BookingDetail(bookingId, inttraReferenceNumber, confirm, expiresOn);
+        confDetail.setState(BookingState.CONFIRM);
+        confDetail.setChannel(Channel.WEB);
+        confDetail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(confDetail.getPayload().getTransactionParties())
+                .build());
+
+        Contract amend = getContract(BookingState.AMEND, bookerParty, carrier, requestor, inttraReferenceNumber);
+        BookingDetail amendDetail = new BookingDetail(bookingId, inttraReferenceNumber, amend, expiresOn);
+        amendDetail.setState(BookingState.AMEND);
+        amendDetail.setShipmentId("amend_shipment_id");
+        amendDetail.setChannel(Channel.WEB);
+        amendDetail.setEnrichedAttributes(EnrichedAttributes.builder()
+                .transactionPartyList(amendDetail.getPayload().getTransactionParties())
+                .build());
+        List<BookingDetail> bookingDetails = new ArrayList<>();
+        bookingDetails.add(reqDetail);
+        bookingDetails.add(confDetail);
+        bookingDetails.add(amendDetail);
+        bookingDetails.add(detail);
+        Booking booking = new Booking(bookingDetails);
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(bookerId), Mockito.eq(input)))
+                .thenReturn(booking);
+        when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
+
+        when(partyLocator.resolveParty(input.getBooker(),INTTRA_ALIAS_OWNER)).thenReturn(booker);
+        when(partyLocator.resolveCarrier(input.getCarrier())).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), INTTRA_ALIAS_OWNER)).thenReturn(carrier);
+        when(partyLocator.resolveCarrier(input.getCarrier(), bookerId)).thenReturn(carrier);
+        when(partyLocator.resolveParty(SimpleParty.builder()
+                .partyRole(PartyRole.Requestor)
+                .partyId(requestorId.toString())
+                .build(), null)).thenReturn(requestor);
+        when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
+
+        Geography geo = Mockito.mock(Geography.class);
+        Country country = Mockito.mock(Country.class);
+
+
+        LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
+        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
+
+        when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
+                .thenReturn(booking);
+
+        doCallRealMethod().when(bookingReinstatementService).validateReinstatement(any(),any(),any(),any());
+        BookingDetail dummyActiveDetail = new BookingDetail("test","1542442",getContract(BookingState.DECLINE, bookerParty, carrier, requestor, inttraReferenceNumber),expiresOn);
+        dummyActiveDetail.setState(BookingState.AMEND);
+        when(bookingLocator.findByBookerIdAndShipmentId(any(),Mockito.eq("amend_shipment_id"))).
+                thenReturn(Collections.singletonList(new Booking(dummyActiveDetail)));
+
+        input.setChannel(Channel.WEB);
+
+        try {
+            BookingResult res = bookingService.confirm(actor, input, null);
+        }catch(BookingValidationException e){
+            Assert.assertTrue(e.getErrors().size()==1);
+            Assert.assertTrue(e.getErrors().get(0).getCode().equalsIgnoreCase("221104"));
+            Assert.assertTrue(e.getErrors().get(0).getMessage().equalsIgnoreCase("Latest Customer Shipment ID amend_shipment_id associated with the booking being reinstated is invalid. It must be unique among all active bookings."));
+        }
+    }
+
 }

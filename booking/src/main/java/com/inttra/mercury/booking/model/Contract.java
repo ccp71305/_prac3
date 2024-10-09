@@ -159,4 +159,9 @@ public interface Contract {
 
     @JsonIgnore
     default boolean isViaExternalLink() {return false;}
+
+    @JsonIgnore
+    default boolean isReinstated() {return false;}
+
+    default void setReinstated(boolean reinstated) {}
 }
