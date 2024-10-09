@@ -86,7 +86,7 @@ public class RequestAmendEmailVariablesConverter {
                 reference -> {
                 	// value mapper
                 	ArrayList<BRReference> val = new ArrayList<BRReference>(); 
-                	if (org.apache.commons.lang.StringUtils.isNotEmpty(reference.getReferenceValue())) {
+                	if (StringUtils.isNotEmpty(reference.getReferenceValue())) {
                 		val.add(reference);
                     }
                 	return val;
