@@ -2,8 +2,8 @@ package com.inttra.mercury;
 
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
-import com.inttra.mercury.security.XSSFilter;
-import com.inttra.mercury.security.XSSInterceptor;
+//import com.inttra.mercury.security.XSSFilter;
+//import com.inttra.mercury.security.XSSInterceptor;
 import com.inttra.mercury.security.Encryptor;
 import io.dropwizard.core.setup.Environment;
 
@@ -32,7 +32,7 @@ public class AuthApplicationModule extends AbstractModule {
          *
          * In case the values match XSS patterns, IllegalArgumentException is thrown
          */
-        this.environment.jersey().register(XSSInterceptor.class);
-        this.environment.jersey().register(XSSFilter.class);
+//        this.environment.jersey().register(XSSInterceptor.class);
+//        this.environment.jersey().register(XSSFilter.class);
     }
 }
