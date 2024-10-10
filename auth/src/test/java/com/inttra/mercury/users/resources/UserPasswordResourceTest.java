@@ -19,6 +19,7 @@ import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.providers.inttra.DomainWhiteListService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -39,6 +40,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -67,6 +69,8 @@ public class UserPasswordResourceTest {
     private  static PTUIUserService ptuiUserService;
 
     private static PasswordValidationService passwordValidator;
+
+    static DomainWhiteListService domainWhiteListService;
     
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -85,17 +89,17 @@ public class UserPasswordResourceTest {
         emailValidator = new EmailValidator();
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
-
+        domainWhiteListService= mock(DomainWhiteListService.class);
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getOfacCheckType()).thenReturn("ACCUITY");
-
+        when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), mock(TokenService.class),
                 mock(AccuityValidationService.class), templateEmailSender, mock(EmailValidator.class), mock(PasswordValidationService.class), new CryptoLib(),
-                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
+                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         instance = new UserPasswordResource(applicationConfiguration, userService,
                 databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, passwordValidator);

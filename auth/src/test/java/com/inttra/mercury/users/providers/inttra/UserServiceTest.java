@@ -69,7 +69,7 @@ public class UserServiceTest {
     private final String emailAddress3 = "testThree@email.com";
     private final int migratedCompany = 834286;
     private final int nonMigratedCompany = 834288;
-
+    static DomainWhiteListService domainWhiteListService;
 
     @Before
     public void setUp() throws Exception {
@@ -80,6 +80,7 @@ public class UserServiceTest {
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         entitlementsService = mock(EntitlementsService.class);
         rpsService = mock(RestrictedPartyScreeningService.class);
+        domainWhiteListService= mock(DomainWhiteListService.class);
         accuityValidationService = mock(AccuityValidationService.class);
         when(emailValidator.validate(emailAddress1)).thenReturn(true);
         when(emailValidator.validate(emailAddress2)).thenReturn(false);
@@ -95,11 +96,11 @@ public class UserServiceTest {
         when(userDao.getGLVParticipant(anyInt())).thenReturn(GLVParticipantModule.builder().active(true).build());
         when(userDao.getEntityIdForLoginName(anyString())).thenReturn("TEST.IDP.COM");
         when(applicationConfiguration.getOfacCheckType()).thenReturn("RPS");
-
+        when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
         userService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
                 mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
-                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService);
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService,domainWhiteListService);
     }
     
     @Test
@@ -197,7 +198,7 @@ public class UserServiceTest {
         UserService testUserService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
                 mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
-                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService);
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService,domainWhiteListService);
 
         boolean ofacStatus =  testUserService.checkOFACHit(user, "123");
         Assert.assertFalse(ofacStatus);
@@ -218,7 +219,7 @@ public class UserServiceTest {
         UserService testUserService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
                 mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
-                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService);
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService,domainWhiteListService);
         testUserService.checkOFACHit(user, "123");
     }
 

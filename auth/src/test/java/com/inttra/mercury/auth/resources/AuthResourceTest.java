@@ -43,6 +43,7 @@ import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.providers.inttra.DomainWhiteListService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -139,6 +140,8 @@ public class AuthResourceTest {
 
     private static UIConfigurationService uiConfigurationService;
 
+    static DomainWhiteListService domainWhiteListService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -152,7 +155,7 @@ public class AuthResourceTest {
 
     @BeforeClass
     public static void before() {
-
+        domainWhiteListService= mock(DomainWhiteListService.class);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
                 .firstName("Test").surName("User")
@@ -196,13 +199,13 @@ public class AuthResourceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getOfacCheckType()).thenReturn("ACCUITY");
         when(applicationConfiguration.getEnvironmentConfig()).thenReturn(EnvironmentConfig.builder().loginPortalUrl("https://login.inttra.com").build());
-
+        when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
 
         jerseyClient = ClientBuilder.newClient();
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
-                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
+                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
         authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService, uiConfigurationService);

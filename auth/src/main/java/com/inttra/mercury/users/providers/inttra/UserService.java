@@ -27,7 +27,6 @@ import com.inttra.mercury.rps.model.RpsStatus;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
-import com.inttra.mercury.users.model.CompanyDomainWhitelist;
 import com.inttra.mercury.users.model.CookieConsentAttributeType;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.InttraCurrentUser;
@@ -145,13 +144,15 @@ public class UserService {
     private final OfacCheckType ofacCheckType;
     private final RestrictedPartyScreeningService rpsService;
 
+    private  DomainWhiteListService domainWhiteListService;
+
     @Inject
     public UserService(AuthServiceConfig applicationConfiguration,
                        UserDao userDao, EntitlementsService entitlementsService,
                        PTUIUserService ptuiUserService, PTUIUserMgmtService ptuiUserMgmtService, TokenService tokenService,
                        AccuityValidationService accuityValidationService, EmailSender emailSender,
                        EmailValidator emailValidator, PasswordValidationService passwordValidationService, CryptoLib cryptoLib,
-                       XlogService xlogService, InttraUserDao inttraUserDao, RestrictedPartyScreeningService rpsService) {
+                       XlogService xlogService, InttraUserDao inttraUserDao, RestrictedPartyScreeningService rpsService, DomainWhiteListService domainWhiteListService) {
         this.userDao = userDao;
         this.entitlementsService = entitlementsService;
         this.accuityValidationService = accuityValidationService;
@@ -173,6 +174,7 @@ public class UserService {
         this.inttraUserDao = inttraUserDao;
         this.ofacCheckType = OfacCheckType.fromString(applicationConfiguration.getOfacCheckType());
         this.rpsService = rpsService;
+        this.domainWhiteListService = domainWhiteListService;
         log.info("Ofac Check Type: " + ofacCheckType.name());
     }
 
@@ -618,12 +620,12 @@ public class UserService {
         }
         if(validateEmailAddress(user.getLoginName())){
             //Login is an email address.  check if its whitelisted for the company
-            if(!isWhitelistedDomain(user.getLoginName(),user.getCompanyId())){
+            if(!domainWhiteListService.isWhitelistedDomain(user.getLoginName(),user.getCompanyId())){
                 log.info("Domain of the email {} is not whitelisted for company id {} ",user.getLoginName(),user.getCompanyId());
                 throwUserCreationError(user,"Email Domain is not whitelisted");
             }else{
                 //Login name is not email. Validate Email address for whitelisted domain
-                if(isWhitelistedDomain(user.getEmailAddress(),user.getCompanyId())){
+                if(!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(),user.getCompanyId())){
                     log.info("Login is not email. Domain of the email {} is not whitelisted for company id {} ",user.getEmailAddress(),user.getCompanyId());
                     throwUserCreationError(user,"Email Domain is not whitelisted");
                 }
@@ -632,14 +634,6 @@ public class UserService {
 
     }
 
-    private boolean isWhitelistedDomain(String emailAddress, Integer companyId) {
-        String domain = emailAddress.substring(emailAddress.indexOf("@") + 1).trim().toLowerCase();
-        CompanyDomainWhitelist companyDomainWhitelist = userDao.getDomainWhitelist(domain, companyId);
-        if (companyDomainWhitelist != null) {
-            return true;
-        }
-        return false;
-    }
 
     public void validateUserBeforeUpdate(User user, User userFromDB) {
         if (Strings.isNullOrEmpty(user.getFirstName()) || Strings.isNullOrEmpty(user.getSurName())) {
