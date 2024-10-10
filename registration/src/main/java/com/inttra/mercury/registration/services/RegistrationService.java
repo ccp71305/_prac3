@@ -227,13 +227,25 @@ public class RegistrationService {
             registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, persistedRegistrationDetail, loggedInUser);
 
 
+            /**Domain Whitelist*/
+
+            try{
+                //Add Domain white list for the email
+                CompanyDomainWhitelist companyDomainWhitelist= domainWhitelistService.addCompanyDomainWhitelist(registrationDetailToUpdate.getInttraCompanyId(),persistedRegistrationDetail.getBusinessEmail());
+                registrationDetailToUpdate.setLogMessage("Domain whitelisted for Company. Domain: "+companyDomainWhitelist.getDomain());
+                registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.DOMAIN_WHITELISTED);
+                registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, registrationDetailToUpdate, loggedInUser);
+
+            }catch (Exception e){
+                log.error("Domain whitelist failed on registration approval registration id {}",registrationId,e);
+                registrationDetailToUpdate.setLogMessage("Domain whitelist failed");
+                registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.DOMAIN_WHITELIST_FAILED);
+            }
+
             /**
              *  User Creation
              */
             try {
-
-                CompanyDomainWhitelist companyDomainWhitelist= domainWhitelistService.addCompanyDomainWhitelist(registrationDetailToUpdate.getInttraCompanyId(),persistedRegistrationDetail.getBusinessEmail());
-                registrationDetailToUpdate.setLogMessage("Domain whitelisted for Company. Domain: "+companyDomainWhitelist.getDomain());
                 User newUser = userService.createUser(buildUserRequest(registrationDetailToUpdate));
                 registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATED);
                 registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_COMPLETED + newUser.getUserId());

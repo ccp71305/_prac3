@@ -45,7 +45,7 @@ public class DomainWhitelistResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN","REGISTRATION_ADMIN"})
     public CompanyDomainWhitelist addDomainWhitelist(@Context SecurityContext context, @Valid CompanyDomainWhitelist domainWhitelist) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         try {
@@ -56,23 +56,20 @@ public class DomainWhitelistResource {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 if (e.getMessage().contains("Duplicate entry")) {
                     log.error("Domain {} already whitelisted for company {} ", domainWhitelist.getDomain(), domainWhitelist.getInttraCompanyId());
-                    throw new WebApplicationException("Domain Already whitelisted for company", Response.Status.BAD_REQUEST);
+                    throw new WebApplicationException("Domain lready whitelisted for company", Response.Status.BAD_REQUEST);
                 } else if (e.getMessage().contains("foreign key constraint fails")) {
                     log.error("Invalid Company ID {} in domain whitelist reqeust {} ", domainWhitelist.getInttraCompanyId(), domainWhitelist);
                     throw new WebApplicationException("Invalid Company ID", Response.Status.BAD_REQUEST);
                 }
-
-
             }
-
+            throw e;
         }
-        return domainWhitelist;
     }
 
     @GET
     @Timed
     @Path("/{inttraCompanyId}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN"})
     public List<CompanyDomainWhitelist> getDomainsByInttraCompanyId(@PathParam("inttraCompanyId") int inttraCompanyId) {
 
         return domainWhiteListService.getDomainsByInttraCompanyId(inttraCompanyId);
@@ -83,7 +80,7 @@ public class DomainWhitelistResource {
     @DELETE
     @Timed
     @Path("/{id}")
-    @RolesAllowed({"NETWORK_ADMIN"})
+    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN"})
     public void deleteDomainById(@Context SecurityContext context, @PathParam("id") int id) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         domainWhiteListService.deleteDomainById(id, inttraPrincipal);

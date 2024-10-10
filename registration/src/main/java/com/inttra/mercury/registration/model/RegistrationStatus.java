@@ -12,8 +12,9 @@ public enum RegistrationStatus {
     COMPLETED(true),
     FAILED(false),
     UPDATED(false),
-    DECLINED(true);
-
+    DECLINED(true),
+    DOMAIN_WHITELISTED(false),
+    DOMAIN_WHITELIST_FAILED(false);
     private boolean terminal;
 
     private RegistrationStatus(boolean terminal) {
