@@ -332,6 +332,9 @@ public class UserDao {
     public UserAttribute getUserAttribute(int userId, boolean isLegacyUser, String attributeCodeType) {
         return mapperReadOnly.getUserAttribute(userId, isLegacyUser, attributeCodeType);
     }
+    public List<String> getAllLegacyRoles(){
+        return mapperReadOnly.getAllLegacyUsers();
+    }
 
     private User getUserByIdForUpsert(int userId) {
         User user = mapper.getUserById(userId);

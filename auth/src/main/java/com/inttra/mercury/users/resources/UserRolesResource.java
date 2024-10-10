@@ -81,9 +81,23 @@ public class UserRolesResource {
 
         List<UserRole> networkRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(NETWORK_ROLE_TYPE)).collect(Collectors.toList());
         List<UserRole> legacyRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(LEGACY_ROLE_TYPE)).collect(Collectors.toList());
+        List<String> nwRolesFromDB = persistenceLayer.getAllRoles(false).stream().map(n -> n.getRole()).toList();
+        List<String> legacyRolesFromDb = persistenceLayer.getAllLegacyRoles();
 
+        //checking for the Roles from NW DB
+        networkRoles.stream().filter(role -> !nwRolesFromDB.contains(role.getRole())).findFirst().ifPresent(missingRole -> {
+            throw new ForbiddenException(missingRole.getRole()+" is not a New Role , please check the Role type");
+        });
+
+        //checking for the Roles from Legacy DB
+        legacyRoles.stream().filter(role -> !legacyRolesFromDb.contains(role.getRole())).findFirst().ifPresent(missingLegacyrole -> {
+            throw new ForbiddenException(missingLegacyrole.getRole()+" is not a Legacy Role , please check the Role type");
+        });
+
+        // or any other terminal operation
         if (!user.isLegacyUser()) {
             persistenceLayer.deleteRoles(userId);
+
             if (networkRoles.size() > 0) {
                 for (UserRole userRole : networkRoles) {
                     persistenceLayer.addUserRole(userRole);
