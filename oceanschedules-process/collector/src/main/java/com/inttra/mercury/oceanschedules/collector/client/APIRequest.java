@@ -1,8 +1,8 @@
 package com.inttra.mercury.oceanschedules.collector.client;
 
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.Optional;
 
 public interface APIRequest<T>  {

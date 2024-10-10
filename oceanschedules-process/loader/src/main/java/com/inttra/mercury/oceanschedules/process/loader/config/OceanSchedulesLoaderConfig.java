@@ -2,8 +2,8 @@ package com.inttra.mercury.oceanschedules.process.loader.config;
 
 import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 

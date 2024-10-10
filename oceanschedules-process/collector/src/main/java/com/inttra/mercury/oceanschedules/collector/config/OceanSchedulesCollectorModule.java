@@ -15,7 +15,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class OceanSchedulesCollectorModule extends AbstractModule {
     private final OceanSchedulesCollectorConfig configuration;

@@ -29,6 +29,7 @@ import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 
+import static com.inttra.mercury.oceanschedules.process.common.listener.SQSListener.logger;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 

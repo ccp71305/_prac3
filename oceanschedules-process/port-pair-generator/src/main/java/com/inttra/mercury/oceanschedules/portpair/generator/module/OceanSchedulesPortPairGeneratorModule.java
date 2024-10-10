@@ -23,7 +23,7 @@ import com.inttra.mercury.oceanschedules.portpair.generator.service.ScheduleGene
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import io.dropwizard.setup.Environment;
+import io.dropwizard.core.setup.Environment;
 
 public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
     private final OceanSchedulesPortPairGeneratorConfig configuration;

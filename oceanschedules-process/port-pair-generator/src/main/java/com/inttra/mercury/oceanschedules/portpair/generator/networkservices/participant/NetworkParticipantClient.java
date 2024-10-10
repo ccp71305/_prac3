@@ -10,8 +10,8 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.part
 import com.inttra.mercury.oceanschedules.process.common.networkservices.participant.NetworkParticipantQuery;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.ws.rs.core.GenericType;
-import javax.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.GenericType;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;

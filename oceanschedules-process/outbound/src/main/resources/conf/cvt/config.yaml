@@ -20,7 +20,7 @@ sparkConfig:
   hadoopValidateOutputSpecs: false
   kryoserializerBuffer: 512k
   outputPartitionCount: 10
-  tempDir: /e2open/var
+  tempDir: /app/data
 
 serviceDefinitions:
   - name: auth
