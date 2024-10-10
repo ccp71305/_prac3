@@ -167,4 +167,7 @@ public interface UserMapperReadOnly {
     @Select("SELECT id, inttraCompanyId, domain, lastModifiedDate, lastModifiedBy " +
             " FROM Network.CompanyDomainWhitelist where inttraCompanyId = #{inttraCompanyId} and lower(domain) = #{domain}")
     CompanyDomainWhitelist getDomainWhitelist(@Param("domain") String domain, @Param("inttraCompanyId") Integer companyId);
+
+    @Select("SELECT role_Id from Legacy_Role ")
+    List<String> getAllLegacyUsers();
 }
