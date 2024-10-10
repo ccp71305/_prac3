@@ -34,6 +34,7 @@ import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapperReadOnly;
+import com.inttra.mercury.users.providers.inttra.DomainWhiteListService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapper;
 import com.inttra.mercury.users.providers.ptui.persistence.mapper.aurora.PTUIUserMapperReadOnly;
@@ -55,6 +56,7 @@ import org.junit.Test;
 import java.util.Arrays;
 
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -96,6 +98,8 @@ public class TokenServiceTest {
 
     private static UIConfigurationService uiConfigurationService;
 
+    static DomainWhiteListService domainWhiteListService;
+
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             true,
@@ -131,7 +135,7 @@ public class TokenServiceTest {
 
         idpService = mock(IdpService.class);
         spService = mock(SpService.class);
-
+        domainWhiteListService= mock(DomainWhiteListService.class);
         applicationConfiguration = mock(AuthServiceConfig.class);
 
         when(entitlementsDao.getEntitlements(1))
@@ -141,13 +145,13 @@ public class TokenServiceTest {
         when(applicationConfiguration.getPartnerDetails()).thenReturn(Arrays.asList(new PartnerDetail(ODEX, "/redirect/validate", "simple")));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getOfacCheckType()).thenReturn("RPS");
-
+        when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
 
         jerseyClient = ClientBuilder.newClient();
 
         userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), mock(PTUIUserService.class), mock(PTUIUserMgmtService.class), tokenService,
                 mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
-                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class));
+                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
 
