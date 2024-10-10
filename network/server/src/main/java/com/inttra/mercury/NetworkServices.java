@@ -52,6 +52,8 @@ import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
 import com.inttra.mercury.dgs.resources.DGSResource;
+import com.inttra.mercury.domainwhitelist.persistence.DomainWhitelistMapper;
+import com.inttra.mercury.domainwhitelist.resource.DomainWhitelistResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
 import com.inttra.mercury.eblproviders.resource.EblProviderResource;
@@ -231,7 +233,8 @@ public class NetworkServices {
                 GeographyStagingMapper.class,
                 GeographyFileDetailsMapper.class,
                 GeographyStagingAuditMapper.class,
-                AuditTrailMapper.class);
+                AuditTrailMapper.class,
+                DomainWhitelistMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -299,7 +302,8 @@ public class NetworkServices {
                 ProviderConfigurationResource.class,
                 ProviderResource.class,
                 WaveBLResource.class,
-                AuditTrailResource.class));
+                AuditTrailResource.class,
+                DomainWhitelistResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),

@@ -12,7 +12,8 @@ public enum EntityType {
     NetworkParticipant("NetworkParticipant"),
     Alias("Alias"),
     LocationAlias("LocationAlias"),
-    ParticipantHierarchy("ParticipantHierarchy");
+    ParticipantHierarchy("ParticipantHierarchy"),
+    CompanyDomainWhitelist("CompanyDomainWhitelist");
 
     @Getter
     private String typeCode;

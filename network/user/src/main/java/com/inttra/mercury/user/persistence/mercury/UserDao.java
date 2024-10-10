@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
+import com.inttra.mercury.user.model.CompanyDomainWhitelist;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
@@ -235,5 +236,10 @@ public class UserDao {
 
     public List<User> getCompanyAdmins(int networkParticpantId) {
         return userReadOnlyMapper.getCompanyAdmins(networkParticpantId);
+    }
+
+    public CompanyDomainWhitelist getDomainWhitelist(String domain, Integer companyId) {
+
+        return userReadOnlyMapper.getDomainWhitelist(domain, companyId);
     }
 }

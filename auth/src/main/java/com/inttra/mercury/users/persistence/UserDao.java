@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
+import com.inttra.mercury.users.model.CompanyDomainWhitelist;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserOfacStatus;
@@ -351,5 +352,10 @@ public class UserDao {
 
     public String getLegacyUserPassword(int legacyUserId) {
         return mapperReadOnly.getLegacyUserPassword(legacyUserId);
+    }
+
+    public CompanyDomainWhitelist getDomainWhitelist(String domain, Integer companyId) {
+
+        return mapperReadOnly.getDomainWhitelist(domain, companyId);
     }
 }

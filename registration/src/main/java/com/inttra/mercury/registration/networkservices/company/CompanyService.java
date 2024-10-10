@@ -6,6 +6,7 @@ import com.inttra.mercury.client.ServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.registration.model.ExceptionResponse;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.util.JsonSupport;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,6 +40,7 @@ public class CompanyService {
                     ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
                     throw new RuntimeException(String.join(",",errorResponse.getErrorMessages()));
                 }
+            response.close();
         }
     }
 }

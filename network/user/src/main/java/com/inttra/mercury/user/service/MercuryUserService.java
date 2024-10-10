@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.user.model.CompanyDomainWhitelist;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
@@ -487,5 +488,14 @@ public class MercuryUserService {
 
     public List<User> getCompanyAdmins(int networkParticipantId) {
         return userDao.getCompanyAdmins(networkParticipantId);
+    }
+
+    public boolean isWhitelistedDomain(String emailAddress, Integer companyId) {
+        String domain = emailAddress.substring(emailAddress.indexOf("@") + 1).trim().toLowerCase();
+        CompanyDomainWhitelist companyDomainWhitelist = userDao.getDomainWhitelist(domain, companyId);
+        if (companyDomainWhitelist != null) {
+            return true;
+        }
+        return false;
     }
 }

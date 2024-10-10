@@ -2,6 +2,7 @@ package com.inttra.mercury.user.persistence.mercury;
 
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.user.model.CompanyDomainWhitelist;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
@@ -126,5 +127,7 @@ public interface UserReadOnlyMapper {
 
   @Select(SELECT_COMPANY_ADMINS)
   List<User> getCompanyAdmins(@Param("networkParticipantId") int networkParticipantId);
-
+   @Select("SELECT id, inttraCompanyId, domain, lastModifiedDate, lastModifiedBy " +
+          " FROM Network.CompanyDomainWhitelist where inttraCompanyId = #{inttraCompanyId} and lower(domain) = #{domain}")
+    CompanyDomainWhitelist getDomainWhitelist(@Param("domain") String domain, @Param("inttraCompanyId") Integer companyId);
 }

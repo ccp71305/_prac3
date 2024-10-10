@@ -15,10 +15,12 @@ import com.inttra.mercury.registration.networkservices.company.CompanyCompliance
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.Address;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.registration.networkservices.company.model.Contacts;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
+import com.inttra.mercury.registration.networkservices.domainwhitelist.DomainWhitelistService;
 import com.inttra.mercury.registration.networkservices.user.UserService;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,6 +62,8 @@ public class RegistrationService {
     private EmailSender emailSender;
     private UserService userService;
 
+    private DomainWhitelistService domainWhitelistService;
+
     private final List<EmailType> declinedEmailTypeList = Arrays.asList(EmailType.DNR, EmailType.DDA, EmailType.DUA);
 
     private final Set<String> defaultMercuryUserRoles = new HashSet<>(Arrays.asList("NETWORK_USER", "COMPANY_USER_ADMIN", "OCEANSCHEDULE_USER", "BOOKING_ADMIN", "BOOKING_RAC"));
@@ -81,13 +85,15 @@ public class RegistrationService {
                                CompanyComplianceService companyComplianceService,
                                RegistrationDetailService registrationDetailService,
                                EmailSender emailSender,
-                               UserService userService) {
+                               UserService userService,
+                               DomainWhitelistService domainWhitelistService) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
         this.registrationDetailService = registrationDetailService;
         this.emailSender = emailSender;
         this.userService = userService;
+        this.domainWhitelistService = domainWhitelistService;
     }
 
 
@@ -225,6 +231,9 @@ public class RegistrationService {
              *  User Creation
              */
             try {
+
+                CompanyDomainWhitelist companyDomainWhitelist= domainWhitelistService.addCompanyDomainWhitelist(registrationDetailToUpdate.getInttraCompanyId(),persistedRegistrationDetail.getBusinessEmail());
+                registrationDetailToUpdate.setLogMessage("Domain whitelisted for Company. Domain: "+companyDomainWhitelist.getDomain());
                 User newUser = userService.createUser(buildUserRequest(registrationDetailToUpdate));
                 registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATED);
                 registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_COMPLETED + newUser.getUserId());
