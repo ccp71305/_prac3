@@ -56,7 +56,7 @@ public class DomainWhitelistResource {
             if (e.getCause() instanceof SQLIntegrityConstraintViolationException) {
                 if (e.getMessage().contains("Duplicate entry")) {
                     log.error("Domain {} already whitelisted for company {} ", domainWhitelist.getDomain(), domainWhitelist.getInttraCompanyId());
-                    throw new WebApplicationException("Domain lready whitelisted for company", Response.Status.BAD_REQUEST);
+                    throw new WebApplicationException("Domain already whitelisted for company", Response.Status.BAD_REQUEST);
                 } else if (e.getMessage().contains("foreign key constraint fails")) {
                     log.error("Invalid Company ID {} in domain whitelist reqeust {} ", domainWhitelist.getInttraCompanyId(), domainWhitelist);
                     throw new WebApplicationException("Invalid Company ID", Response.Status.BAD_REQUEST);
@@ -93,7 +93,11 @@ public class DomainWhitelistResource {
             throw new WebApplicationException("Domain whitelist request missing mandatory fields", Response.Status.BAD_REQUEST);
         }
 
-        if (StringUtils.countMatches(domainWhitelist.getDomain(), ".") != 1) {
+        if (StringUtils.countMatches(domainWhitelist.getDomain(), ".") != 1 && StringUtils.countMatches(domainWhitelist.getDomain(), ".") != 2 ) {
+            throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
+        }
+
+        if(StringUtils.isBlank(domainWhitelist.getDomain().replace(".",""))){
             throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
         }
 
