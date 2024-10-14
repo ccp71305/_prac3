@@ -14,6 +14,7 @@ import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -36,23 +37,28 @@ public class BookingReinstatementService {
             switch (fromState) {
                 case DECLINE, CANCEL -> {
                     contract.setReinstated(true);
-                    log.info("---Validating Reinstatement for workflowId---"+Booking.getWorkflowId(metaData));
-                    List<ValidationError> errors = bookingReinstatementValidations.shipmentIdMustBeUnique(contract.getShipmentId(), context.getBooker(), true);
+                    log.info("---Validating Reinstatement for workflowId---{}", Booking.getWorkflowId(metaData));
+                    List<ValidationError> errors = new ArrayList<>();
                     List<BookingDetail> bookingDetails = booking.getDetails();
-                    if(bookingDetails != null && bookingDetails.size() > 0) {
+                    if(bookingDetails != null && !bookingDetails.isEmpty()) {
                         Collections.reverse(bookingDetails);
-                        String latestCustomerShipmentId = bookingDetails.stream()
+                        BookingDetail latestCustomerVersionWithShipmentId = bookingDetails.stream()
                                 .filter(detail->(detail.getState()==BookingState.REQUEST || detail.getState()==BookingState.AMEND
-                                        || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).map(BookingDetail::getShipmentId).findFirst().orElse(null);
-
-                        log.info("Latest shipment Id for workflowId {} is {}", Booking.getWorkflowId(metaData), latestCustomerShipmentId);
-                        if(StringUtils.isNotBlank(latestCustomerShipmentId)){
-                            errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,context.getBooker(),false));
+                                        || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).findFirst().orElse(null);
+                        if(latestCustomerVersionWithShipmentId != null) {
+                            String bookerId = latestCustomerVersionWithShipmentId.getBookerId();
+                            String latestCustomerShipmentId = latestCustomerVersionWithShipmentId.getShipmentId();
+                            log.info("Latest shipment Id for bookerId {} for workflowId {} is {}", bookerId, Booking.getWorkflowId(metaData), latestCustomerShipmentId);
+                            if(StringUtils.isNotBlank(latestCustomerShipmentId) && StringUtils.isNotBlank(bookerId)){
+                                errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,bookerId,false));
+                            }
                         }
+
+
                     }
-                    if(errors != null && !errors.isEmpty()) {
+                    if(!errors.isEmpty()) {
                         errors.forEach(x -> x.calcMessage(contract, context));
-                        log.error("---Errors while validating reinstatement for workflowId---"+Booking.getWorkflowId(metaData));
+                        log.error("---Errors while validating reinstatement for workflowId---{}", Booking.getWorkflowId(metaData));
                         throw new BookingValidationException("Validation errors in reinstatement from "+fromState+
                                 "to "+contract.getBookingStateValue(), errors,
                                 contract, attributes);
