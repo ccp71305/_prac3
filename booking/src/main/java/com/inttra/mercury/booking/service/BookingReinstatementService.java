@@ -45,6 +45,7 @@ public class BookingReinstatementService {
                                 .filter(detail->(detail.getState()==BookingState.REQUEST || detail.getState()==BookingState.AMEND
                                         || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).map(BookingDetail::getShipmentId).findFirst().orElse(null);
 
+                        log.info("Latest shipment Id for workflowId {} is {}", Booking.getWorkflowId(metaData), latestCustomerShipmentId);
                         if(StringUtils.isNotBlank(latestCustomerShipmentId)){
                             errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,context.getBooker(),false));
                         }

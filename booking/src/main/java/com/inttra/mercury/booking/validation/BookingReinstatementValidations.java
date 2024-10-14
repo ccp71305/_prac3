@@ -7,12 +7,14 @@ import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class BookingReinstatementValidations {
 
     BookingLocator bookingLocator;
@@ -33,10 +35,12 @@ public class BookingReinstatementValidations {
             List<Booking> bookings = bookingLocator.findByBookerIdAndShipmentId(booker.getPartyId(),
                     shipmentId);
             if (bookings != null && bookings.size() > 0) {
+                log.info("Bookings exist for shipmentId {}", shipmentId);
                 List<Booking> activeBookings = bookings.stream()
                         .filter(x -> x.calcState().isActive())
                         .collect(Collectors.toList());
                 if(activeBookings != null && activeBookings.size() > 0) {
+                    log.info("Active Bookings exist for shipmentId {}", shipmentId);
                     if(provided) {
                         errors.add(ValidationError.builder(bookingLocatorMessages, ERROR_221001).build());
                     }
