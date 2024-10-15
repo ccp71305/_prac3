@@ -28,4 +28,8 @@ public class DomainWhitelistDao {
     public void deleteDomainById(int id) {
         mapper.deleteDomainById(id);
     }
+
+    public List<CompanyDomainWhitelist> getDomainsByDomainName(String domain) {
+        return mapper.getDomainsByDomainName(domain);
+    }
 }

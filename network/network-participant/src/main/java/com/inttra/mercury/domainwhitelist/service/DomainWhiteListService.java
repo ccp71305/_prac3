@@ -69,4 +69,12 @@ public class DomainWhiteListService {
                 .build();
         auditTrailService.addAuditTrail(auditTrail);
     }
+
+    public CompanyDomainWhitelist getDomainsById(int id) {
+        return domainWhitelistDao.getDomainById(id);
+    }
+
+    public List<CompanyDomainWhitelist> getDomainsByDomainName(String domain) {
+        return domainWhitelistDao.getDomainsByDomainName(domain.toLowerCase());
+    }
 }

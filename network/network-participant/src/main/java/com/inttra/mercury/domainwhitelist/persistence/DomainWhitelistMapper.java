@@ -42,4 +42,13 @@ public interface DomainWhitelistMapper {
             @Result(column = "lastModifiedBy", property = "lastModifiedBy")
     })
     CompanyDomainWhitelist getDomainById(@Param("id") int id);
+    @Select("SELECT id, inttraCompanyId, domain, lastModifiedDate, lastModifiedBy " +
+            " FROM Network.CompanyDomainWhitelist where lower(domain) = #{domain, jdbcType=VARCHAR}")
+    @Results(id = "companyDomainWhitelistbyDomainResult", value = {
+            @Result(column = "id", property = "id"),
+            @Result(column = "domain", property = "domain"),
+            @Result(column = "lastModifiedDate", property = "lastModifiedDate"),
+            @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    List<CompanyDomainWhitelist> getDomainsByDomainName(@Param("domain") String domain);
 }
