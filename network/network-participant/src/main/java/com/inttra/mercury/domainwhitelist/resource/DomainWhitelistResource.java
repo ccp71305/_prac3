@@ -45,7 +45,7 @@ public class DomainWhitelistResource {
 
     @POST
     @Timed
-    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN","REGISTRATION_ADMIN"})
+    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN","REGISTRATION_ADMIN"})
     public CompanyDomainWhitelist addDomainWhitelist(@Context SecurityContext context, @Valid CompanyDomainWhitelist domainWhitelist) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         try {
@@ -69,18 +69,39 @@ public class DomainWhitelistResource {
     @GET
     @Timed
     @Path("/{inttraCompanyId}")
-    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN"})
+    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
     public List<CompanyDomainWhitelist> getDomainsByInttraCompanyId(@PathParam("inttraCompanyId") int inttraCompanyId) {
 
         return domainWhiteListService.getDomainsByInttraCompanyId(inttraCompanyId);
 
     }
 
+    @GET
+    @Timed
+    @Path("/id/{id}")
+    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
+    public CompanyDomainWhitelist getDomainsById(@PathParam("id") int id) {
+
+        return domainWhiteListService.getDomainsById(id);
+
+    }
+
+    @GET
+    @Timed
+    @Path("/domain/{domain}")
+    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
+    public List<CompanyDomainWhitelist> getDomainsByDomainName(@PathParam("domain") String domain) {
+        if(StringUtils.isBlank(domain)){
+            throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
+        }
+        return domainWhiteListService.getDomainsByDomainName(domain);
+    }
+
 
     @DELETE
     @Timed
     @Path("/{id}")
-    @RolesAllowed({"NETWORK_ADMIN","USER_MGMT_ADMIN"})
+    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
     public void deleteDomainById(@Context SecurityContext context, @PathParam("id") int id) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         domainWhiteListService.deleteDomainById(id, inttraPrincipal);
@@ -99,6 +120,10 @@ public class DomainWhitelistResource {
 
         if(StringUtils.isBlank(domainWhitelist.getDomain().replace(".",""))){
             throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
+        }
+
+        if(StringUtils.length(domainWhitelist.getDomain())>100){
+            throw new WebApplicationException("Domain too long", Response.Status.BAD_REQUEST);
         }
 
     }

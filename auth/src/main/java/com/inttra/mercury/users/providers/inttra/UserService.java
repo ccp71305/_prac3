@@ -618,19 +618,20 @@ public class UserService {
         if (ptuiUserService.getUserDetailsByLogin(user.getLoginName()) != null) {
             throw new WebApplicationException(USER_ALREADY_EXISTS_ERROR_MESSAGE, Response.Status.BAD_REQUEST);
         }
-        if(validateEmailAddress(user.getLoginName())){
+        if(validateEmailAddress(user.getLoginName())) {
             //Login is an email address.  check if its whitelisted for the company
-            if(!domainWhiteListService.isWhitelistedDomain(user.getLoginName(),user.getCompanyId())){
-                log.info("Domain of the email {} is not whitelisted for company id {} ",user.getLoginName(),user.getCompanyId());
-                throwUserCreationError(user,"Email Domain is not whitelisted");
-            }else{
-                //Login name is not email. Validate Email address for whitelisted domain
-                if(!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(),user.getCompanyId())){
-                    log.info("Login is not email. Domain of the email {} is not whitelisted for company id {} ",user.getEmailAddress(),user.getCompanyId());
-                    throwUserCreationError(user,"Email Domain is not whitelisted");
-                }
+            if (!domainWhiteListService.isWhitelistedDomain(user.getLoginName(), user.getCompanyId())) {
+                log.info("Domain of the email {} is not whitelisted for company id {} ", user.getLoginName(), user.getCompanyId());
+                throwUserCreationError(user, "Email Domain is not whitelisted");
+            }
+        }else {
+            //Login name is not email. Validate Email address for whitelisted domain
+            if (!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(), user.getCompanyId())) {
+                log.info("Login is not email. Domain of the email {} is not whitelisted for company id {} ", user.getEmailAddress(), user.getCompanyId());
+                throwUserCreationError(user, "Email Domain is not whitelisted");
             }
         }
+
 
     }
 
@@ -662,19 +663,20 @@ public class UserService {
             }
         }
 
-        if(validateEmailAddress(user.getLoginName())){
+        if (validateEmailAddress(user.getLoginName())) {
             //Login is an email address.  check if its whitelisted for the company
-            if(!domainWhiteListService.isWhitelistedDomain(user.getLoginName(),user.getCompanyId())){
-                log.info("Domain of the email {} is not whitelisted for company id {} ",user.getLoginName(),user.getCompanyId());
-                throwUserUpdateError(user,"Email Domain is not whitelisted");
-            }else{
-                //Login name is not email. Validate Email address for whitelisted domain
-                if(!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(),user.getCompanyId())){
-                    log.info("Login is not email. Domain of the email {} is not whitelisted for company id {} ",user.getEmailAddress(),user.getCompanyId());
-                    throwUserUpdateError(user,"Email Domain is not whitelisted");
-                }
+            if (!domainWhiteListService.isWhitelistedDomain(user.getLoginName(), user.getCompanyId())) {
+                log.info("Domain of the email {} is not whitelisted for company id {} ", user.getLoginName(), user.getCompanyId());
+                throwUserUpdateError(user, "Email Domain is not whitelisted");
+            }
+        } else {
+            //Login name is not email. Validate Email address for whitelisted domain
+            if (!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(), user.getCompanyId())) {
+                log.info("Login is not email. Domain of the email {} is not whitelisted for company id {} ", user.getEmailAddress(), user.getCompanyId());
+                throwUserUpdateError(user, "Email Domain is not whitelisted");
             }
         }
+
     }
 
     public ValidateEmailAddressResponse validateEmailAddressForRegistration(String emailAddress) {
