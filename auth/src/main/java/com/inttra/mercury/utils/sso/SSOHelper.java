@@ -14,7 +14,9 @@ import static com.inttra.mercury.sso.common.model.Constants.HOST_WWW;
 import static com.inttra.mercury.sso.common.model.Constants.HTTP;
 import static com.inttra.mercury.sso.common.model.Constants.HTTPS;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_DOMAIN;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_DOMAIN_E2OPEN;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_EXPIRY_IN_SECONDS;
+import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_DOMAIN_SWITCH;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_PATH;
@@ -54,17 +56,38 @@ public class SSOHelper {
         }
     }
 
-    public static Cookie getTokenCookie(String tokenString) {
+    public static Cookie getTokenCookie(String tokenString,boolean domainSwitchFlag) {
+        log.info("SSOHelper : getTokenCookie domainSwitchFlag {} ",domainSwitchFlag);
         Cookie cookie = new Cookie(COOKIE_NAME_TOKEN, tokenString);
-        cookie.setDomain(COOKIE_DOMAIN);
+        cookie.setDomain(domainSwitchFlag?COOKIE_DOMAIN_E2OPEN:COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
         cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
         cookie.setVersion(0);
         return cookie;
     }
 
-    public static Cookie getScopeCookie(String scope) {
+    public static Cookie getScopeCookie(String scope,boolean domainSwitchFlag) {
+        log.info("SSOHelper : getScopeCookie domainSwitchFlag {} ",domainSwitchFlag);
         Cookie cookie = new Cookie(COOKIE_NAME_SCOPE, " " + scope + " ");  // Adding leading and trailing space due to double quotes.
+        cookie.setDomain(domainSwitchFlag?COOKIE_DOMAIN_E2OPEN:COOKIE_DOMAIN);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        cookie.setVersion(0);
+        return cookie;
+    }
+
+    public static Cookie getDomainSwitchCookie(boolean domainSwitchFlag) {
+        Cookie cookie = new Cookie(COOKIE_NAME_DOMAIN_SWITCH, String.valueOf(domainSwitchFlag));  // Adding leading and trailing space due to double quotes.
+        cookie.setDomain(domainSwitchFlag?COOKIE_DOMAIN_E2OPEN:COOKIE_DOMAIN);
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        cookie.setVersion(0);
+        return cookie;
+    }
+
+
+    public static Cookie getDomainSwitchCookieOldDomain(boolean domainSwitchFlag) {
+        Cookie cookie = new Cookie(COOKIE_NAME_DOMAIN_SWITCH, String.valueOf(domainSwitchFlag));  // Adding leading and trailing space due to double quotes.
         cookie.setDomain(COOKIE_DOMAIN);
         cookie.setPath(COOKIE_PATH);
         cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
@@ -72,3 +95,4 @@ public class SSOHelper {
         return cookie;
     }
 }
+

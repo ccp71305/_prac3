@@ -10,6 +10,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.cache.ServiceCache;
+import com.inttra.mercury.sso.common.services.UrlMappingService;
 import com.inttra.mercury.sso.saml.services.common.AuthNResponseValidationRule;
 import com.inttra.mercury.sso.saml.services.common.CustomHttpServletResponseAdapter;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
@@ -17,6 +18,7 @@ import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.utils.sso.SSOHelper;
@@ -95,13 +97,18 @@ public class SpService extends SamlService {
     private Base64.Decoder base64Decoder;
     private SamlMessageStorageService samlMessageStorageService;
 
+    private UIConfigurationService uiConfigurationService;
+
+    private UrlMappingService urlMappingService;
+
     @Inject
     public SpService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
                      SamlMessageStorageService samlMessageStorageService, UserService userService,
                      HostEvaluationService hostEvaluationService,
-                     @Named(ENTITY_ID_AUTH_PROVIDER_CACHE) ServiceCache<String, String> entityIdAuthProviderNamesCache) {
+                     @Named(ENTITY_ID_AUTH_PROVIDER_CACHE) ServiceCache<String, String> entityIdAuthProviderNamesCache,UIConfigurationService uiConfigurationService,
+                     UrlMappingService urlMappingService) {
         super(samlConfig, keyManager, decoderService, encoderService,
                 securityPolicyResolver, metadataManager, peerEntityRole, tokenService,
                 samlConfig.getSp().getEntityId(), samlMessageStorageService, userService,
@@ -114,6 +121,8 @@ public class SpService extends SamlService {
         this.tokenService = tokenService;
         this.base64Decoder = Base64.getDecoder();
         this.samlMessageStorageService = samlMessageStorageService;
+        this.uiConfigurationService = uiConfigurationService;
+        this.urlMappingService = urlMappingService;
     }
 
     /**
@@ -160,8 +169,10 @@ public class SpService extends SamlService {
                                  String destinationUrlBase64Encoded) throws Exception {
         String referrerUrl = new String(base64Decoder.decode(referrerUrlBase64Encoded));
         String destinationUrl = new String(base64Decoder.decode(destinationUrlBase64Encoded));
+        log.info("SpService : sendAuthNRequest referrerUrl {}  destinationUrl {} ",referrerUrl,destinationUrl);
         String referrerEntityId =  getEntityIDFromReferrer(referrerUrl);
         if (!StringUtils.isNotEmpty(referrerEntityId)) {
+            log.error("No mapping found for given refferrer url {} ",referrerUrl);
             throw new RuntimeException("No mapping found for given refferrer url : " + referrerUrl);
         }
 
@@ -170,15 +181,16 @@ public class SpService extends SamlService {
         AssertionConsumerService assertionConsumerService = getFirstEndPoint(getHostEntityId(), AssertionConsumerService.DEFAULT_ELEMENT_NAME);
         SingleSignOnService singleSignOnService = getFirstEndPoint(referrerEntityId, SingleSignOnService.DEFAULT_ELEMENT_NAME);
         AuthnRequest authnRequest = getAuthNRequest(singleSignOnService, assertionConsumerService.getLocation(), messageId);
-
         Map<String, String> messageDetails = new HashMap<>();
         messageDetails.put(KEY_DESTINATION_URL, destinationUrl);
         messageDetails.put(KEY_RELAY_STATE, relayState);
+        log.info("SpService : sendAuthNRequest messageDetails_DESTINATION_URL {}",destinationUrl);
         samlMessageStorageService.persistSamlMessageDetail(messageId, referrerEntityId, AuthnRequest.DEFAULT_ELEMENT_LOCAL_NAME, messageDetails);
         buildAndSendSamlOutboundMessage(authnRequest, response, singleSignOnService, relayState);
     }
 
     public void processResponseMessage(@Context HttpServletRequest httpRequest, @Context HttpServletResponse httpResponse) throws SecurityException, MetadataProviderException, MessageDecodingException, ValidationException, IOException {
+        log.info("SpService processResponseMessage Method Entry.");
         SAMLMessageContext messageContext = extractSAMLMessageContext(httpRequest, httpResponse);
         Response samlResponse = (Response) messageContext.getInboundSAMLMessage();
         validateSAMLMessage(samlResponse);
@@ -200,8 +212,12 @@ public class SpService extends SamlService {
             throw new SecurityException("User not found or not active for the given userId: " + userId);
         }
         Token userToken = getToken(samlUser);
-        httpResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken()));
-        httpResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope()));
+        httpResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken(),uiConfigurationService.getDomainSwitchFlag()));
+        httpResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope(),uiConfigurationService.getDomainSwitchFlag()));
+        httpResponse.addCookie(SSOHelper.getDomainSwitchCookie(uiConfigurationService.getDomainSwitchFlag()));
+        httpResponse.addCookie(SSOHelper.getDomainSwitchCookieOldDomain(uiConfigurationService.getDomainSwitchFlag()));
+
+        log.info("SpService processResponseMessage redirecting.");
         redirectWithCookie(messageContext.getRelayState(), httpResponse);
     }
 
@@ -245,7 +261,17 @@ public class SpService extends SamlService {
 
     private void redirectWithCookie(String redirectUrl, HttpServletResponse response) {
         try {
+            log.info("redirectWithCookie: redirectUrl {} ",redirectUrl);
             // redirect to destination page.
+            if(redirectUrl.contains("/sso?appName") && uiConfigurationService.getDomainSwitchFlag()){
+                log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change",redirectUrl);
+                String appName= redirectUrl.substring((redirectUrl.lastIndexOf("=")+1)).trim();
+                String params ="{\"appName\":\""+appName+"\"}";
+                String base64EncodedParams = Base64.getEncoder().encodeToString(params.getBytes(StandardCharsets.UTF_8));
+                redirectUrl =urlMappingService.getMappedUrl(base64EncodedParams);
+                log.info("redirectWithCookie: mapped redirectUrl {} ",redirectUrl);
+            }
+
             VelocityEngine velocityEngine = VelocityFactory.getEngine();
             VelocityContext context = new VelocityContext();
             context.put(PARAM_REDIRECT_URL, redirectUrl);

@@ -52,12 +52,14 @@ public class SSOService {
                                String refererHostBas64Encoded,
                                String destinationParamBase64Encoded){
         try {
+            log.info("SSOService: getUserSession refererHostBas64Encoded {} destinationParamBase64Encoded {}",refererHostBas64Encoded,destinationParamBase64Encoded);
             String refererDecoded = new String(Base64.getDecoder().decode(refererHostBas64Encoded));
             String mappedUrl = urlMappingService.getMappedUrl(destinationParamBase64Encoded);
             String mappedUrlBase64Encoded = Base64.getUrlEncoder().encodeToString(mappedUrl.getBytes(StandardCharsets.UTF_8));
+            log.info("Mapped URL for refererDecoded {} is {} ",refererDecoded,mappedUrl);
             // encode mappedUrl
             if(samlSessionService.isSamlHost(refererDecoded)) {
-                log.debug("SAML Host, hence redirecting to SSO flow: " + refererDecoded);
+                log.info("SAML Host, hence redirecting to SSO flow: " + refererDecoded);
                 samlSessionService.getUserSession(response, refererHostBas64Encoded, mappedUrlBase64Encoded);
             } else if(oAuthSessionService.isOAuthHost(refererDecoded)) {
                 log.debug("OAuth Host, hence redirecting to SSO flow: " + refererDecoded);
