@@ -46,6 +46,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.inttra.mercury.subscriptions.model.Constant.MODULE_GROUPED_PREFERENCES;
 
@@ -267,55 +268,59 @@ public class SubscriptionsResource {
                     public void write(OutputStream outputStream) throws IOException, WebApplicationException {
                         ExcelWriter excelWriter = null;
                         int emptySheet = 0;
-
                         try {
                             excelWriter = new ExcelWriter();
-
                             log.info("starting the export process...");
                             subscriptionsService.assignRelatedCompanyIds(searchAttribute);
                             List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
                                     : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
                             for (ModuleType moduleType : modules) {
-                                int counter = 0;
+                                int counter = 1;
+                                int BATCH_SIZE = 20;
                                 searchAttribute.setModule(moduleType);
                                 searchAttribute.setOffset(0);
-                                searchAttribute.setLimit(4);
+                                searchAttribute.setLimit(BATCH_SIZE);
 
-                                while (counter <= 100) {
-                                    Subscriptions subscriptions = new Subscriptions();
+                                Set<Subscription> subscriptionHashKeys = subscriptionsService.getSubscriptionExportHashValues(searchAttribute);
+                                if (subscriptionHashKeys != null && !subscriptionHashKeys.isEmpty()) {
+                                    List<Subscription> subscriptionHashKeyValues = new ArrayList<>(subscriptionHashKeys);
 
-                                    subscriptionsService.addBatchSubscriptions(subscriptions, searchAttribute, counter);
-                                    counter++;
+                                    int batchCount = subscriptionHashKeyValues.size() > BATCH_SIZE ? Double.valueOf(Math.floor(subscriptionHashKeyValues.size() / BATCH_SIZE)).intValue() : 1;
+                                    while (counter <= batchCount) {
+                                        int endIndex = subscriptionHashKeyValues.size() > (counter * BATCH_SIZE) ? (counter * BATCH_SIZE) : subscriptionHashKeyValues.size();
+                                        List<Subscription> batchSubscriptionHashKeyValues = subscriptionHashKeyValues.subList(searchAttribute.getOffset(), endIndex);
+                                        Subscriptions subscriptionDetails = subscriptionsService.getSubscriptionDetailsForExport(batchSubscriptionHashKeyValues, searchAttribute);
 
-                                    if (subscriptions.getResults().isEmpty()) {
-                                        if(counter==1){
+                                        if (subscriptionDetails == null || subscriptionDetails.getResults().isEmpty()) {
                                             emptySheet++;
+                                            break;
                                         }
-                                        break;
+                                        counter++;
+
+                                        ResultSheet subscriptionBatchedResults = subscriptionsService.getSubscriptionResultSheet(moduleType, searchAttribute, subscriptionDetails.getResults());
+                                        excelWriter.writeToSheet(subscriptionBatchedResults);
+                                        searchAttribute.setOffset(searchAttribute.getOffset() + BATCH_SIZE);
                                     }
-
-
-                                    ResultSheet subscriptionBatchedResults = subscriptionsService.getSubscriptionResultSheet(moduleType, searchAttribute, subscriptions.getResults());
-                                    excelWriter.writeToSheet(subscriptionBatchedResults);
-                                    if(subscriptions.getTotal() < searchAttribute.getLimit()){
-                                        break;
+                                } else {
+                                    emptySheet++;
+                                    if (emptySheet == modules.size()) {
+                                        throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
                                     }
-                                    searchAttribute.setOffset(searchAttribute.getOffset() + searchAttribute.getLimit());
-
                                 }
                             }
-                            if (emptySheet == modules.size()) {
-                                throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
-                            }
                             excelWriter.getWorkBookAsStreaming().write(outputStream);
-
                             outputStream.flush();
-//                            firstBatch = false;
-                        }catch(Exception e){
+                        } catch (WebApplicationException webEx) {
+                            log.error("WebApplicationException in exportSubscription", webEx);
+                            excelWriter.writeToSheet(ResultSheet.builder().name(searchAttribute.getModule().name()).results(Collections.emptyList()).build());
+                            excelWriter.getWorkBookAsStreaming().write(outputStream);
+                            outputStream.flush();
+
+                        } catch (Exception e) {
+                            log.error("Exception in exportSubscription", e);
                             throw new WebApplicationException("error writing to excel", Response.Status.BAD_REQUEST);
-                        }
-                        finally {
-                            if(excelWriter != null){
+                        } finally {
+                            if (excelWriter != null) {
                                 try {
                                     excelWriter.close();
                                 } catch (Exception e) {
@@ -325,19 +330,17 @@ public class SubscriptionsResource {
                             }
                             outputStream.close();
                         }
-
                     }
                 };
                 String fileName = SUBSCRIPTION_DATA_FILE_NAME +
                         LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
                         SUBSCRIPTION_DATA_FILE_EXTENSION;
-                log.info("returning excel file with name: " + fileName);
                 return Response.ok(streamingOutput)
                         .header("Content-Type", APPLICATION_EXCEL)
                         .header("Content-Disposition", "attachment; filename=" + fileName)
                         .build();
             } catch (Exception ex) {
-                log.error("exception in export process: " + ex.getMessage(), ex);
+                log.error("Exception in exportSubscription", ex);
                 Map<String, String> data = new HashMap<>();
                 data.put("error", ex.getMessage());
                 return Response.status(Response.Status.BAD_REQUEST)

@@ -33,10 +33,12 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class SubscriptionsService implements SubscriptionReadOnlyService {
@@ -306,67 +308,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         return Subscriptions;
     }
 
-//    public StreamingOutput exportFile(SubscriptionSearchAttributes searchAttribute) {
-//        /*
-//         * 1. create excel writer
-//         * 2. assign related company ids for child company and global company
-//         * 3. set isSubmoduleRequired flag true if inttraCompanyId or globalId param present.
-//         * 4. if module is null in SubscriptionSearchAttributes, get all module list
-//         * 5. for each module create new sheet and write data
-//         *      1. writing subscription data in worksheet in chunks.
-//         *      2. if subscription result is empty, braking while loop - no more data to write in sheet.
-//         *      3. if subscription result is not empty, creating result sheet and writing using excel writer.
-//         *      4. assign next offset = current offset + result size.
-//         *      5. new offset is more than total than breaking while loop - no more data to write in sheet.
-//         * 6. call excelWriter.getWorkBookAsStreaming() to write workbook as streaming.
-//         * */
-//
-//        //create excel writer
-//        ExcelWriter excelWriter = new ExcelWriter();
-//
-//        assignRelatedCompanyIds(searchAttribute);
-//
-//        List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
-//                                                                : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
-//        int emptySheet = 0;
-//        for (ModuleType moduleType : modules) {
-//            searchAttribute.setModule(moduleType);
-//
-//            // we are writing subscription data in worksheet in chunks
-//            int counter = 0;        //counter for not iterate more than limit and avoid infinite iteration
-//            searchAttribute.setOffset(0);
-//            searchAttribute.setLimit(BATCH_SIZE_FOR_EXPORTS);
-//
-//            while (counter <= MAX_ITERATIONS_FOR_EXPORTS) {
-//                counter++;
-//                Subscriptions subscriptions = new Subscriptions();
-//                addBatchSubscriptions(subscriptions, searchAttribute);
-//                if (null == subscriptions.getResults() || subscriptions.getResults().isEmpty()) {
-//                    if (counter == 1) {
-//                        emptySheet++;
-//                    }
-//                    break;
-//                } else {
-//                    ResultSheet subscriptionBatchedResults = getSubscriptionResultSheet(moduleType, searchAttribute, subscriptions.getResults());
-//                    excelWriter.writeToSheet(subscriptionBatchedResults);
-//                    // assign next offset = current offset + result size
-//                    searchAttribute.setOffset(searchAttribute.getOffset() + subscriptionBatchedResults.getResults().size());
-//
-//                    if (subscriptions.getTotal() <= searchAttribute.getOffset()) {
-//                        break;
-//                    }
-//                }
-//            }
-//        }
-//
-//        if (emptySheet == modules.size()) {
-//            throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
-//        }
-//
-//        return excelWriter.getWorkBookAsStreaming();
-//    }
-
-    public Subscriptions addBatchSubscriptions(Subscriptions subscriptions, SubscriptionSearchAttributes searchAttribute) {
+    private Subscriptions addBatchSubscriptions(Subscriptions subscriptions, SubscriptionSearchAttributes searchAttribute) {
         subscriptions.setOffSet(searchAttribute.getOffset());
         //Everytime it enters if relatedCompanyIds are present.
         if(searchAttribute.getRelatedCompanyIds() != null && !searchAttribute.getRelatedCompanyIds().isEmpty()){
@@ -384,23 +326,30 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         return subscriptions;
     }
 
-    public Subscriptions addBatchSubscriptions(Subscriptions subscriptions, SubscriptionSearchAttributes searchAttribute, int counter) {
-        subscriptions.setOffSet(searchAttribute.getOffset());
+    public Set<Subscription> getSubscriptionExportHashValues(SubscriptionSearchAttributes searchAttribute) {
+        Set<Subscription> totalSubscriptions = new HashSet<>();
+
         //Everytime it enters if relatedCompanyIds are present.
         if(searchAttribute.getRelatedCompanyIds() != null && !searchAttribute.getRelatedCompanyIds().isEmpty()){
             for(List<Integer> batchRelatedCompanyIds : Lists.partition(searchAttribute.getRelatedCompanyIds(), BATCH_SIZE_FOR_SEARCH)) {
                 SubscriptionSearchAttributes copyOfSubscriptionSearchAttributes = JsonSupport.deepCopy(searchAttribute);
                 copyOfSubscriptionSearchAttributes.setRelatedCompanyIds(batchRelatedCompanyIds);
-                Subscriptions batchSubscriptions = subscriptionsDao.searchSubscriptions(copyOfSubscriptionSearchAttributes, counter);
-                subscriptions.add(batchSubscriptions);
+                List<Subscription> batchSubscriptions = subscriptionsDao.getSubscriptionExportHashValues(copyOfSubscriptionSearchAttributes);
+                totalSubscriptions.addAll(batchSubscriptions);
             }
         }
         else{
-            subscriptions.add(subscriptionsDao.searchSubscriptions(searchAttribute, counter));
-            return subscriptions;
+            totalSubscriptions.addAll(subscriptionsDao.getSubscriptionExportHashValues(searchAttribute));
+            return totalSubscriptions;
         }
-        return subscriptions;
+        return totalSubscriptions;
     }
+
+    public Subscriptions getSubscriptionDetailsForExport(List<Subscription> subscriptionHashKeys, SubscriptionSearchAttributes searchAttribute) {
+       Subscriptions subscriptions = subscriptionsDao.getSubscriptionDetailsForExport(subscriptionHashKeys, searchAttribute);
+       return subscriptions;
+    }
+
     public ResultSheet getSubscriptionResultSheet(ModuleType moduleType,
                                                    SubscriptionSearchAttributes searchAttribute,
                                                    List<Subscription> subscriptionList) {
