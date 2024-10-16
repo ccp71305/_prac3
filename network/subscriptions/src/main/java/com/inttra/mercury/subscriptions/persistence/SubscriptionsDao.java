@@ -19,6 +19,7 @@ import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.model.Subscriptions;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -40,6 +41,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
     private final ParameterStoreLookup parameterStoreLookup;
     private final Encryptor encryptor;
+    private static int lastModifiedIndex = 0;
 
     @Inject
     public SubscriptionsDao(DynamoDBMapper dynamoDBMapper,
@@ -104,6 +106,33 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         subscriptions.setBatchSize(subscriptions.getResults().size());
 
         return subscriptions;
+    }
+
+    public Subscriptions searchSubscriptions(SubscriptionSearchAttributes searchAttribute, int counter) {
+        Subscriptions subscriptions = Subscriptions.builder()
+                .offSet(searchAttribute.getOffset())
+                .build();
+
+        String selectStatement = prepareSelectQueryStatement(searchAttribute);
+
+        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
+        int endIndex = Math.min(counter*4 +4, subscriptionListFromGSI.size());
+
+        if(counter ==0){
+            lastModifiedIndex = 0;
+        }
+
+        if(lastModifiedIndex >= subscriptionListFromGSI.size()){
+            return Subscriptions.builder().total(0).batchSize(0).results(Collections.emptyList()).build();
+        }
+
+        List<Subscription> result = subscriptionListFromGSI.subList(lastModifiedIndex, endIndex);
+        List<Subscription> results = findAll(result.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList()));
+        lastModifiedIndex += 4;
+        return Subscriptions.builder().total(results.size()).batchSize(result.size()).results(results).build();
     }
 
     /**

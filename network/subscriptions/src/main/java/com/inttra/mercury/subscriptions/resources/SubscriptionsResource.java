@@ -6,6 +6,8 @@ import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.excel.impl.ExcelWriter;
+import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.subscriptions.model.*;
 import com.inttra.mercury.subscriptions.service.SubscriptionsService;
 import lombok.extern.slf4j.Slf4j;
@@ -33,9 +35,12 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.StreamingOutput;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -257,16 +262,82 @@ public class SubscriptionsResource {
                         .globalId(globalId)
                         .ediId(ediId)
                         .ftpId(ftpId).build();
-                StreamingOutput streamingOutput = subscriptionsService.exportFile(searchAttribute);
+                StreamingOutput streamingOutput = new StreamingOutput() {
+                    @Override
+                    public void write(OutputStream outputStream) throws IOException, WebApplicationException {
+                        ExcelWriter excelWriter = null;
+                        int emptySheet = 0;
+
+                        try {
+                            excelWriter = new ExcelWriter();
+
+                            log.info("starting the export process...");
+                            subscriptionsService.assignRelatedCompanyIds(searchAttribute);
+                            List<ModuleType> modules = (searchAttribute.getModule() == null) ? ModuleType.getModulesWithSubscriptions()
+                                    : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
+                            for (ModuleType moduleType : modules) {
+                                int counter = 0;
+                                searchAttribute.setModule(moduleType);
+                                searchAttribute.setOffset(0);
+                                searchAttribute.setLimit(4);
+
+                                while (counter <= 100) {
+                                    Subscriptions subscriptions = new Subscriptions();
+
+                                    subscriptionsService.addBatchSubscriptions(subscriptions, searchAttribute, counter);
+                                    counter++;
+
+                                    if (subscriptions.getResults().isEmpty()) {
+                                        if(counter==1){
+                                            emptySheet++;
+                                        }
+                                        break;
+                                    }
+
+
+                                    ResultSheet subscriptionBatchedResults = subscriptionsService.getSubscriptionResultSheet(moduleType, searchAttribute, subscriptions.getResults());
+                                    excelWriter.writeToSheet(subscriptionBatchedResults);
+                                    if(subscriptions.getTotal() < searchAttribute.getLimit()){
+                                        break;
+                                    }
+                                    searchAttribute.setOffset(searchAttribute.getOffset() + searchAttribute.getLimit());
+
+                                }
+                            }
+                            if (emptySheet == modules.size()) {
+                                throw new WebApplicationException("No records found to export.", Response.Status.BAD_REQUEST);
+                            }
+                            excelWriter.getWorkBookAsStreaming().write(outputStream);
+
+                            outputStream.flush();
+//                            firstBatch = false;
+                        }catch(Exception e){
+                            throw new WebApplicationException("error writing to excel", Response.Status.BAD_REQUEST);
+                        }
+                        finally {
+                            if(excelWriter != null){
+                                try {
+                                    excelWriter.close();
+                                } catch (Exception e) {
+                                    log.error("error while closing excel" + e.getMessage());
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                            outputStream.close();
+                        }
+
+                    }
+                };
                 String fileName = SUBSCRIPTION_DATA_FILE_NAME +
                         LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")) +
                         SUBSCRIPTION_DATA_FILE_EXTENSION;
+                log.info("returning excel file with name: " + fileName);
                 return Response.ok(streamingOutput)
                         .header("Content-Type", APPLICATION_EXCEL)
                         .header("Content-Disposition", "attachment; filename=" + fileName)
                         .build();
             } catch (Exception ex) {
-                log.error(ex.getMessage());
+                log.error("exception in export process: " + ex.getMessage(), ex);
                 Map<String, String> data = new HashMap<>();
                 data.put("error", ex.getMessage());
                 return Response.status(Response.Status.BAD_REQUEST)
