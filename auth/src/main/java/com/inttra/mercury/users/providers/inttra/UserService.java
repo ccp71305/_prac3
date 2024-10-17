@@ -659,8 +659,10 @@ public class UserService {
 
         // Validate Email address for whitelisted domain
         if (StringUtils.isNotBlank(user.getEmailAddress())) {
-            if (!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(), user.getCompanyId())) {
-                log.info("Domain of the email {} is not whitelisted for company id {} ", user.getEmailAddress(), user.getCompanyId());
+            log.info("Update user domain whitelist check. Company id from payload {} . Company id from DB {} ", user.getCompanyId(),userFromDB.getCompanyId());
+            Integer companyIdForWhitelist = user.getCompanyId() == null ? userFromDB.getCompanyId() : user.getCompanyId();
+            if (!domainWhiteListService.isWhitelistedDomain(user.getEmailAddress(), companyIdForWhitelist)) {
+                log.info("Domain of the email {} is not whitelisted for company id {} ", user.getEmailAddress(), companyIdForWhitelist);
                 throwUserUpdateError(user, "Email Domain is not whitelisted");
             }
         }
