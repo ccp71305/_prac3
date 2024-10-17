@@ -114,15 +114,19 @@ public class DomainWhitelistResource {
             throw new WebApplicationException("Domain whitelist request missing mandatory fields", Response.Status.BAD_REQUEST);
         }
 
-        if (StringUtils.countMatches(domainWhitelist.getDomain(), ".") != 1 && StringUtils.countMatches(domainWhitelist.getDomain(), ".") != 2 ) {
+        if (StringUtils.countMatches(domainWhitelist.getDomain(), ".") < 1) {
             throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
         }
 
-        if(StringUtils.isBlank(domainWhitelist.getDomain().replace(".",""))){
+        if (domainWhitelist.getDomain().startsWith(".") || domainWhitelist.getDomain().endsWith(".")) {
+            throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
+
+        }
+        if (StringUtils.isBlank(domainWhitelist.getDomain().replace(".", ""))) {
             throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
         }
 
-        if(StringUtils.length(domainWhitelist.getDomain())>100){
+        if (StringUtils.length(domainWhitelist.getDomain()) > 256) {
             throw new WebApplicationException("Domain too long", Response.Status.BAD_REQUEST);
         }
 

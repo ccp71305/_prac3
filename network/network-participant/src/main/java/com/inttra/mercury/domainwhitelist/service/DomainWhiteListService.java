@@ -27,7 +27,7 @@ public class DomainWhiteListService {
 
 
     public CompanyDomainWhitelist addDomainWhitelist(CompanyDomainWhitelist companyDomainWhitelist, InttraPrincipal inttraPrincipal) {
-
+        companyDomainWhitelist.setDomain(companyDomainWhitelist.getDomain().trim().toLowerCase());
         companyDomainWhitelist.setLastModifiedBy(inttraPrincipal.calcFullName());
         companyDomainWhitelist.setLastModifiedDate(new Date());
         int rowCount = domainWhitelistDao.insertDomainWhiteList(companyDomainWhitelist);
