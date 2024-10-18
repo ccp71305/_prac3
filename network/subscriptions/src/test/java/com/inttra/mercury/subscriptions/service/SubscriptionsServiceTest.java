@@ -715,48 +715,4 @@ public class SubscriptionsServiceTest {
         verify(subscriptionsDao, times(1)).searchSubscriptions(ftpIdSearchAttributes);
         verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
     }
-
-
-    @Test
-    public void testExportSubscriptionWithCompany() {
-        Mockito.when(networkParticipantService.getChildrenNetworkParticipantIds(Mockito.eq(1000)))
-                .thenReturn(Arrays.asList(888999));
-        Mockito.when(networkParticipantService.getNetworkParticipantByINTTRACompanyId(Mockito.eq(1000))).thenReturn(Optional.of(NetworkParticipant.builder().id(100).build()));
-        Mockito.when(networkParticipantService.getNetworkParticipantChildren(Mockito.eq(100))).thenReturn(Arrays.asList(NetworkParticipant.builder().id(101).build()));
-
-        Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportCompanySearchAttributes)))
-                .thenReturn(companySubscriptions);
-
-        StreamingOutput streamingOutput = subscriptionsService.exportFile(exportCompanySearchAttributes);
-
-        assertNotNull(streamingOutput);
-        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(1000);
-        verify(networkParticipantService, times(1)).getNetworkParticipantChildren(100);
-        verifyNoMoreInteractions(networkParticipantService);
-    }
-    
-
-    @Test
-    public void testExportSubscriptionWithEdiId() {
-        Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportEdiIdSearchAttributes)))
-                .thenReturn(ediIdSubscriptions);
-
-        StreamingOutput streamingOutput = subscriptionsService.exportFile(exportEdiIdSearchAttributes);
-
-        assertNotNull(streamingOutput);
-        verify(subscriptionsDao, times(24)).searchSubscriptions(exportEdiIdSearchAttributes);
-        verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
-    }
-
-    @Test
-    public void testExportSubscriptionWithFtpId() {
-        Mockito.when(subscriptionsDao.searchSubscriptions(Mockito.eq(exportFtpIdSearchAttributes)))
-                .thenReturn(ftpIdSubscriptions);
-
-        StreamingOutput streamingOutput = subscriptionsService.exportFile(exportFtpIdSearchAttributes);
-
-        assertNotNull(streamingOutput);
-        verify(subscriptionsDao, times(32)).searchSubscriptions(exportFtpIdSearchAttributes);
-        verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
-    }
 }

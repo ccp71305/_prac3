@@ -106,6 +106,21 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscriptions;
     }
 
+    public List<Subscription> getSubscriptionExportHashValues(SubscriptionSearchAttributes searchAttribute) {
+        String selectStatement = prepareSelectQueryStatement(searchAttribute);
+        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
+        return subscriptionListFromGSI;
+    }
+
+
+    public Subscriptions getSubscriptionDetailsForExport(List<Subscription> result, SubscriptionSearchAttributes searchAttribute) {
+        List<Subscription> results = findAll(result.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList()));
+        return Subscriptions.builder().total(results.size()).batchSize(results.size()).results(results).offSet(searchAttribute.getOffset()).build();
+    }
+
     /**
      * To prepare select query based on subscription search criteria.
      *
