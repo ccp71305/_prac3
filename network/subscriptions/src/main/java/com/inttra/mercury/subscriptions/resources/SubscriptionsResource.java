@@ -276,7 +276,7 @@ public class SubscriptionsResource {
                                     : new ArrayList<>(Collections.singleton(searchAttribute.getModule()));
                             for (ModuleType moduleType : modules) {
                                 int counter = 1;
-                                int BATCH_SIZE = 20;
+                                int BATCH_SIZE = 250;
                                 searchAttribute.setModule(moduleType);
                                 searchAttribute.setOffset(0);
                                 searchAttribute.setLimit(BATCH_SIZE);
