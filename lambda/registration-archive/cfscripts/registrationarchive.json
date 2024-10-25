@@ -93,7 +93,7 @@
         "FunctionName": {
           "Fn::Sub": "${Account}-${Environment}-lambda-${Application}"
         },
-        "Runtime": "java11",
+        "Runtime": "java17",
         "Handler": "com.inttra.mercury.registration.archive.Processor::handleRequest",
         "Role": {
           "Fn::Sub": "arn:aws:iam::${AccountId}:role/${LambdaRole}"
