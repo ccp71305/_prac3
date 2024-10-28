@@ -285,7 +285,7 @@ public class SubscriptionsResource {
                                 if (subscriptionHashKeys != null && !subscriptionHashKeys.isEmpty()) {
                                     List<Subscription> subscriptionHashKeyValues = new ArrayList<>(subscriptionHashKeys);
 
-                                    int batchCount = subscriptionHashKeyValues.size() > BATCH_SIZE ? Double.valueOf(Math.floor(subscriptionHashKeyValues.size() / BATCH_SIZE)).intValue() : 1;
+                                    int batchCount = subscriptionHashKeyValues.size() > BATCH_SIZE ? Double.valueOf(Math.ceil((double) subscriptionHashKeyValues.size() / BATCH_SIZE)).intValue() : 1;
                                     while (counter <= batchCount) {
                                         int endIndex = subscriptionHashKeyValues.size() > (counter * BATCH_SIZE) ? (counter * BATCH_SIZE) : subscriptionHashKeyValues.size();
                                         List<Subscription> batchSubscriptionHashKeyValues = subscriptionHashKeyValues.subList(searchAttribute.getOffset(), endIndex);
