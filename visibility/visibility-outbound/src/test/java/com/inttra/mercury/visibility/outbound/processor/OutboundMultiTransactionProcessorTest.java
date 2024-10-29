@@ -11,7 +11,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundTh
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
 import mockit.Capturing;
 import mockit.Expectations;
@@ -37,7 +37,7 @@ public class OutboundMultiTransactionProcessorTest {
     private ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao;
 
     @Mocked
-    private GISOutboundGenerator gisOutboundGenerator;
+    private OutboundGenerator outboundGenerator;
 
     @Mocked
     SQSClient sqsClient;
@@ -62,7 +62,7 @@ public class OutboundMultiTransactionProcessorTest {
         sqsProcessConfig.setSqsThreadPoolConfig(threadPoolConfig);
 
         config = new OutboundProcessorConfig();
-        config.setOutboundS3Bucket("bucket");
+        config.setOutboundS3BucketGIS("bucket");
         config.setOutboundS3path("path");
         config.setEnabled(true);
         config.setMultiTransactionSqsProcessConfig(sqsProcessConfig);
@@ -73,7 +73,7 @@ public class OutboundMultiTransactionProcessorTest {
                 config,
                 containerEventOutboundThresholdDao,
                 containerEventOutboundThresholdReadOnlyDao,
-                gisOutboundGenerator
+                outboundGenerator
         );
     }
 
@@ -197,7 +197,7 @@ public class OutboundMultiTransactionProcessorTest {
 
             containerEventOutboundThresholdDao.lockThreshold(anyInt, anyLong);
             result = true;
-            gisOutboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
+            outboundGenerator.createAndSendBatchTransactions(anyInt, anyInt, (Date)any);
             result = outboundTransactionResults;
             containerEventOutboundThresholdDao.unlockThreshold(anyInt, anyInt, anyLong, anyLong);
             result = true;

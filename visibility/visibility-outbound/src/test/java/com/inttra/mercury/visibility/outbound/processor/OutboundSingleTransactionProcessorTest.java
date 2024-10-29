@@ -24,7 +24,7 @@ import com.inttra.mercury.visibility.common.processor.exception.ProcessingExcept
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import jakarta.ws.rs.WebApplicationException;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -50,7 +50,7 @@ public class OutboundSingleTransactionProcessorTest {
     @Mocked
     private SqsMessageHandler sqsMessageHandler;
     @Mocked
-    private GISOutboundGenerator gisOutboundGenerator;
+    private OutboundGenerator outboundGenerator;
     @Mocked
     private ContainerEventOutboundDao containerEventOutboundDao;
     @Mocked
@@ -79,7 +79,7 @@ public class OutboundSingleTransactionProcessorTest {
 
         config = new OutboundProcessorConfig();
         config.setEnabled(true);
-        config.setOutboundS3Bucket("s3");
+        config.setOutboundS3BucketGIS("s3");
         config.setOutboundS3path("path");
         config.setMultiTransactionSqsProcessConfig(new SqsProcessConfig(threadPoolConfig, sqsConfig));
         config.setSingleTransactionSqsProcessConfig(new SqsProcessConfig(threadPoolConfig, sqsConfig));
@@ -87,7 +87,7 @@ public class OutboundSingleTransactionProcessorTest {
         outboundSingleTransactionProcessor = new OutboundSingleTransactionProcessor(
                 sqsClient,
                 config,
-                gisOutboundGenerator,
+                outboundGenerator,
                 containerEventOutboundDao,
                 containerEventDao,
                 containerEventOutboundThresholdDao,
@@ -124,7 +124,7 @@ public class OutboundSingleTransactionProcessorTest {
 
         outboundSingleTransactionProcessor.process(sqsMessage);
         new Verifications() {{
-            gisOutboundGenerator.createAndSendSingleTransaction(outboundMetaData, sqsMessage);
+            outboundGenerator.createAndSendSingleTransaction(outboundMetaData, sqsMessage);
         }};
     }
 

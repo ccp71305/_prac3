@@ -27,7 +27,7 @@ import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.outbound.TestUtil;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISTransaction;
 import mockit.Expectations;
 import mockit.Mocked;
@@ -67,7 +67,7 @@ public class OutboundSingleTransactionTest {
     @Mocked
     private S3WorkspaceService s3WorkspaceService;
 
-    private GISOutboundGenerator gisOutboundGenerator;
+    private OutboundGenerator outboundGenerator;
 
 
     private OutboundProcessorConfig config;
@@ -87,18 +87,18 @@ public class OutboundSingleTransactionTest {
 
         config = new OutboundProcessorConfig();
         config.setEnabled(true);
-        config.setOutboundS3Bucket("s3");
+        config.setOutboundS3BucketGIS("s3");
         config.setOutboundS3path("path");
         config.setMultiTransactionSqsProcessConfig(new SqsProcessConfig(threadPoolConfig, sqsConfig));
         config.setSingleTransactionSqsProcessConfig(new SqsProcessConfig(threadPoolConfig, sqsConfig));
 
-        gisOutboundGenerator = new GISOutboundGenerator(containerEventOutboundDao, containerEventDao, gisTransaction,
-                s3WorkspaceService, config, eventLogHandler, new RandomGenerator());
+        outboundGenerator = new OutboundGenerator(containerEventOutboundDao, containerEventDao, gisTransaction,
+                s3WorkspaceService, config, eventLogHandler, new RandomGenerator(), null, null, null);
 
         outboundSingleTransactionProcessor = new OutboundSingleTransactionProcessor(
                 sqsClient,
                 config,
-                gisOutboundGenerator,
+                outboundGenerator,
                 containerEventOutboundDao,
                 containerEventDao,
                 containerEventOutboundThresholdDao,

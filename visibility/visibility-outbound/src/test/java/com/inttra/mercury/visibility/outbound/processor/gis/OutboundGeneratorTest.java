@@ -26,7 +26,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
-public class GISOutboundGeneratorTest {
+public class OutboundGeneratorTest {
     @Mocked
     private ContainerEventOutboundDao containerEventOutboundDao;
     @Mocked
@@ -43,21 +43,24 @@ public class GISOutboundGeneratorTest {
     private RandomGenerator randomGenerator;
 
     private OutboundProcessorConfig config;
-    private GISOutboundGenerator gisOutboundGenerator;
+    private OutboundGenerator outboundGenerator;
 
     @Before
     public void setup() {
         config = new OutboundProcessorConfig();
         config.setOutboundS3path("path");
-        config.setOutboundS3Bucket("bucket");
-        gisOutboundGenerator = new GISOutboundGenerator(
+        config.setOutboundS3BucketGIS("bucket");
+        outboundGenerator = new OutboundGenerator(
                 containerEventOutboundDao,
                 containerEventDao,
                 gisTransaction,
                 s3WorkspaceService,
                 config,
                 eventLogger,
-                randomGenerator
+                randomGenerator,
+                null,
+                null,
+                null
         );
     }
 
@@ -85,9 +88,9 @@ public class GISOutboundGeneratorTest {
             gisTransaction.build((ContainerEventOutbound) any, (ContainerEvent) any);
             result = gisTransactionResult;
         }};
-        OutboundTransactionResults result = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, batchSize, lastTransactionCreateDate);
+        OutboundTransactionResults result = outboundGenerator.createAndSendBatchTransactions(ipfId, batchSize, lastTransactionCreateDate);
         new Verifications() {{
-            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), anyString, anyString); times = 3;
+            s3WorkspaceService.putObject(config.getOutboundS3BucketGIS(), anyString, anyString); times = 3;
         }};
         assertEquals(5, result.getProcessedTransactionCount());
     }
