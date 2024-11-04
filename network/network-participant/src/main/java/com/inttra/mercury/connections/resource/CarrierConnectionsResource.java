@@ -23,6 +23,10 @@ import com.inttra.mercury.connections.service.CarrierConnectionService;
 import com.inttra.mercury.connections.service.ConnectionRulesReadService;
 import com.inttra.mercury.connections.service.ConnectionService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
+import org.glassfish.jersey.media.multipart.FormDataParam;
+
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -41,10 +45,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.StreamingOutput;
-import lombok.extern.slf4j.Slf4j;
-import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
-import org.glassfish.jersey.media.multipart.FormDataParam;
-
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,8 +62,6 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.service.Utils.getCsvObjectWriter;
-import static com.inttra.mercury.connections.utils.LegacyRoleConstants.CARRIER_ACCOUNT_APPROVAL_VIEW;
-import static com.inttra.mercury.connections.utils.LegacyRoleConstants.CARRIER_STAFF;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
@@ -219,7 +217,7 @@ public class CarrierConnectionsResource {
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE,CARRIER_STAFF,CARRIER_ACCOUNT_APPROVAL_VIEW})
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCarrier(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
                                                                             @QueryParam("f_carr_npId") List<Integer> filteredCarrierNetworkParticipantIds,
@@ -254,7 +252,7 @@ public class CarrierConnectionsResource {
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE,CARRIER_STAFF,CARRIER_ACCOUNT_APPROVAL_VIEW})
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getCarrierConnectionRequestsByCarrierExport(@Context SecurityContext securityContext,
                                                                            @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
@@ -326,7 +324,7 @@ public class CarrierConnectionsResource {
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE,CARRIER_STAFF,CARRIER_ACCOUNT_APPROVAL_VIEW})
+            CARRIER_SUPER_USER_LEGACY_ROLE})
     public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
                                                                 @Valid @Positive @PathParam("requestId") int requestId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
