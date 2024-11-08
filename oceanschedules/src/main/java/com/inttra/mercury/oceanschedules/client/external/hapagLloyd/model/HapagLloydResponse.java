@@ -12,5 +12,6 @@ public class HapagLloydResponse {
     private PlaceOfReceipt placeOfReceipt;
     private PlaceOfDelivery placeOfDelivery;
     private Integer transitTime;
+    private List<CutOffTime> CutOffTimes;
     private List<Leg> legs;
 }
