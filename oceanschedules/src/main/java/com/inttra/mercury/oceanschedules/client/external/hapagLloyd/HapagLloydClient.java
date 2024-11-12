@@ -6,6 +6,7 @@ import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.auth.HapagLloydAuthClient;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.auth.model.HapagLloydToken;
+import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.CutOffTime;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.HapagLloydResponse;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.Leg;
 import com.inttra.mercury.oceanschedules.client.timezone.TimezoneServiceClient;
@@ -53,6 +54,11 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
     private static final Pattern ISO_UTC_DATE_TIME_PATTERN = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$");
     private static final Pattern ISO_OFFSET_DATE_TIME_PATTERN = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\+|\\-)\\d{2}:\\d{2}$");
     private static final DateTimeFormatter ISO_OFFSET_DATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+    private static  final String TERMINALCUTOFFDATETIMECODE = "FCO";
+    private static  final String SICUTOFFDATETIMECODE = "DCO";
+    private static  final String HAZBKCUTOFFDATETIMECODE = "DGC";
+    private static  final String VGMCUTOFFDATETIMECODE = "VCO";
+    private static  final String REEFERCUTOFFDATETIMECODE = "RCO";
 
 
     private TimezoneServiceClient timezoneServiceClient;
@@ -145,6 +151,7 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
                         .legs(inttraLegs)
                         .build();
 
+                setCutOffDates(hlSchedule.getCutOffTimes(), inttraSchedule);
                 if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 1) {
                     inttraSchedule.setScheduleType(TRANSSHIPMENT);
                 } else {
@@ -160,6 +167,36 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
         }
     }
 
+    private void setCutOffDates(List<CutOffTime> cutOffTimes, InttraSchedule inttraSchedule) throws Exception {
+        Map<String, String> cutOffMap = createCutOffMap(cutOffTimes);
+
+        inttraSchedule.setTerminalCutoff(setCutOffDateTime(cutOffMap.get(TERMINALCUTOFFDATETIMECODE)));
+        inttraSchedule.setSiCutoff(setCutOffDateTime(cutOffMap.get(SICUTOFFDATETIMECODE)));
+        inttraSchedule.setHazBkCutoff(setCutOffDateTime(cutOffMap.get(HAZBKCUTOFFDATETIMECODE)));
+        inttraSchedule.setVgmCutoff(setCutOffDateTime(cutOffMap.get(VGMCUTOFFDATETIMECODE)));
+        inttraSchedule.setReeferCutoff(setCutOffDateTime(cutOffMap.get(REEFERCUTOFFDATETIMECODE)));
+    }
+
+    private LocalDateTime setCutOffDateTime(String date) {
+        if (date==null || date.isEmpty()){
+            return null;
+        }
+        try {
+            LocalDateTime localDateTime = LocalDateTime.parse(date, ISO_OFFSET_DATE_TIME_FORMATTER);
+            return localDateTime;
+        }catch (Exception e) {
+            log.error("Failed to parse cutoff date: {}. Error: {}", date, e.getMessage());
+            return null;
+        }
+    }
+
+    private Map<String, String> createCutOffMap(List<CutOffTime> cutOffTimes) {
+        if (cutOffTimes == null || cutOffTimes.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return cutOffTimes.stream()
+                .collect(Collectors.toMap(CutOffTime::getCutOffDateTimeCode, CutOffTime::getCutOffDateTime));
+    }
     private boolean isHlLegsValid(List<Leg> hlLegs) throws Exception {
         try {
             if (hlLegs == null || hlLegs.isEmpty()) {
@@ -188,7 +225,7 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
                                 .serviceName(hlLeg.getCarrierServiceCode())
                                 .transportType(VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport()) ? LINER : hlLeg.getModeOfTransport())
                                 .transportName(VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport()) ? hlLeg.getVesselName() : hlLeg.getModeOfTransport())
-                                .conveyanceNumber(hlLeg.getCarrierExportVoyageNumber())
+                                .conveyanceNumber(hlLeg.getUniversalExportVoyageReference())
                                 .departureUnloc(hlLeg.getDeparture().getLocation().getUNLocationCode())
                                 .departureDate(setDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(), hlLeg.getDeparture().getDateTime()))
                                 .arrivalUnloc(hlLeg.getArrival().getLocation().getUNLocationCode())
