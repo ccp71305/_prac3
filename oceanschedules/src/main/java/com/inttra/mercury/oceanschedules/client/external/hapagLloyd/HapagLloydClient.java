@@ -191,6 +191,9 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
     }
 
     private Map<String, String> createCutOffMap(List<CutOffTime> cutOffTimes) {
+        if (cutOffTimes == null || cutOffTimes.isEmpty()) {
+            return Collections.emptyMap();
+        }
         return cutOffTimes.stream()
                 .collect(Collectors.toMap(CutOffTime::getCutOffDateTimeCode, CutOffTime::getCutOffDateTime));
     }
