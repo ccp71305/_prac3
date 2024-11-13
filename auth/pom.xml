@@ -18,10 +18,10 @@
     <properties>
         <build.number>1.0</build.number>
         <oracle.version>19.14.0.0</oracle.version>
-        <mercury.commons.version>1.R.01.009</mercury.commons.version>
+        <mercury.commons.version>1.R.01.011</mercury.commons.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <mercury.dynamodbclient.version>1.R.01.009</mercury.dynamodbclient.version>
+        <mercury.dynamodbclient.version>1.R.01.011</mercury.dynamodbclient.version>
         <dynamodb-local.version>2.0.0</dynamodb-local.version>
         <sqlite4java.version>1.0.392</sqlite4java.version>
         <mockito.version>5.10.0</mockito.version>
@@ -37,7 +37,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>email-sender</artifactId>
-            <version>1.R.01.009</version>
+            <version>1.R.01.011</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.inttra.mercury</groupId>
@@ -174,11 +174,6 @@
                     <artifactId>velocity-engine-core</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>commons-io</groupId>
-            <artifactId>commons-io</artifactId>
-            <version>2.11.0</version>
         </dependency>
         <dependency>
             <groupId>org.bouncycastle</groupId>
