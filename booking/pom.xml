@@ -596,6 +596,7 @@
                 <configuration>
                     <excludedGroups>${surefire.excluded.groups}</excludedGroups>
                     <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
+                    <argLine>${surefireArgLine}</argLine>
                 </configuration>
             </plugin>
         </plugins>
