@@ -85,6 +85,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     @JsonIgnore
     private LocalDateTime transactionDate;
 
+    @ApiModelProperty(value = "Either comments from carrier or external tracking URL for container")
+    private List<String> comments;
+
     @Override
     public int compareTo(ContainerTrackingEventMessage other) {
         if (eventDateTime == null || other == null || other.eventDateTime == null) {
