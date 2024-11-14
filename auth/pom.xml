@@ -280,6 +280,7 @@
                 <version>3.2.5</version>
                 <configuration>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
+                    <argLine>${surefireArgLine}</argLine>
                 </configuration>
             </plugin>
             <plugin>
