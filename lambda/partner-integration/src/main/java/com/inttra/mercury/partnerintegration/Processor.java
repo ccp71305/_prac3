@@ -10,7 +10,6 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent.SNS;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent;
 import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.authhelper.Authorizer;
 import com.inttra.mercury.partnerintegration.booking.OutboundService;
 
 import java.io.IOException;
