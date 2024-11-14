@@ -128,6 +128,9 @@
                         <version>3.2.5</version>
                     </dependency>
                 </dependencies>
+                <configuration>
+                    <argLine>${surefireArgLine}</argLine>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
