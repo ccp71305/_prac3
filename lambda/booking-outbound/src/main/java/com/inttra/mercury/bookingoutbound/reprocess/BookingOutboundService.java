@@ -1,7 +1,8 @@
 package com.inttra.mercury.bookingoutbound.reprocess;
 
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
-import com.inttra.mercury.authhelper.Authorizer;
+
+import com.inttra.mercury.partnerintegration.Authorizer;
 import com.inttra.mercury.partnerintegration.Utils;
 
 import javax.ws.rs.client.Client;
