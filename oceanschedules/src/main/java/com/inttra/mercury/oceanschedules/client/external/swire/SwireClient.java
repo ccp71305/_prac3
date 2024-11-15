@@ -21,6 +21,8 @@ import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -43,6 +45,8 @@ public class SwireClient extends ExternalClient<SwireResponse> {
     private static final String DESTINATION_DATE_TYPE = "Destination Arrival Date";
     private static final String LEG_DEPARTURE_DATE_TYPE = "Leg Departure Date";
     private static final String LEG_ARRIVAL_DATE_TYPE = "Leg Arrival Date";
+
+    private static final DateTimeFormatter INTTRA_INPUT_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
    private final  ObjectMapper mapper = new ObjectMapper();
 
@@ -69,11 +73,13 @@ public class SwireClient extends ExternalClient<SwireResponse> {
         return paramMap;
     }
     public void setSwireRequestDate(SwireRequest values, Map<String, Object> inputQueryParam) {
-        if (SearchDateType.ByDepartureDate.name().equalsIgnoreCase( (String)inputQueryParam.get(SEARCH_DATE_TYPE))) {
-            values.setFromdate(inputQueryParam.get(SEARCH_DATE).toString());
-        } else {
-            values.setTodate(inputQueryParam.get(SEARCH_DATE).toString());
-        }
+        values.setFromdate(inputQueryParam.get(SEARCH_DATE).toString());
+        LocalDate fromDate = LocalDate.parse((String) inputQueryParam.get(SEARCH_DATE), INTTRA_INPUT_DATE_FORMATTER);
+        Integer weeksOut = (Integer) inputQueryParam.get(WEEKS_OUT);
+        int days = weeksOut * 7;
+        LocalDate toDate = fromDate.plusDays(days);
+
+        values.setTodate(toDate.toString());
     }
     @Override
     protected GenericType<SwireResponse> getResponseType() {
