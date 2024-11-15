@@ -10,6 +10,7 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -118,6 +119,7 @@ public class ContainerTrackingSearchService {
                             .vesselIMONumber(latestEvent.getVesselIMONumber())
                             .voyageNumber(latestEvent.getVoyageNumber())
                             .transportationDetails(latestEvent.getTransportationDetails())
+                            .comments(latestEvent.getComments() != null && latestEvent.getComments().stream().filter(Objects::nonNull).count() > 0 ? latestEvent.getComments().stream().filter(Objects::nonNull).collect(Collectors.toList()) : null)
                             .transactionDate(latestEvent.getTransactionDate())
                             .build();
                 })
