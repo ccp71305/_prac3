@@ -2,6 +2,8 @@ package com.inttra.mercury.booking.config;
 
 import com.google.inject.AbstractModule;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
+import com.inttra.mercury.security.XSSFilter;
+import com.inttra.mercury.security.XSSInterceptor;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 
@@ -25,8 +27,8 @@ public class BookingApplicationModule extends AbstractModule {
          *
          * In case the values match XSS patterns, IllegalArgumentException is thrown
          */
-        //this.environment.jersey().register(XSSInterceptor.class);
-        //this.environment.jersey().register(XSSFilter.class);
+        this.environment.jersey().register(XSSInterceptor.class);
+        this.environment.jersey().register(XSSFilter.class);
 
         // Load Booking Specific Email Templates
         emailTemplateList = Arrays.asList("RequestAmendTemplate.json", "CancelTemplate.json", "DeclineReplaceTemplate.json"
