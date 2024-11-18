@@ -106,7 +106,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getParticipantExcludedCountries() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries( inttraPrincipal, 120);
+        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries( inttraPrincipal, 120, Collections.emptyList());
         assertNotNull(participantExcludedCountries);
         Assert.assertEquals(120, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(1, participantExcludedCountries.getExcludedCountries().size());
@@ -129,9 +129,9 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
 
-        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal, 120);
+        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal, 120, Collections.emptyList());
         assertNotNull(participantCustomFields);
         assertNotNull(participantCustomFields.getCustomFields());
         assertNotNull(participantCustomFields.getCustomFields().getField01());
@@ -148,7 +148,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getParticipantWithOutExcludedCountries() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries(inttraPrincipal,121);
+        ParticipantExcludedCountries participantExcludedCountries = rulesService.getParticipantExcludedCountries(inttraPrincipal,121, Collections.emptyList());
         assertNotNull(participantExcludedCountries);
         Assert.assertEquals(121, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertNull(participantExcludedCountries.getExcludedCountries());
@@ -157,7 +157,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getParticipantWithoutCustomFields() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal,121);
+        ParticipantCustomFields participantCustomFields = rulesService.getParticipantCustomFields(inttraPrincipal,121, Collections.emptyList());
         assertNotNull(participantCustomFields);
         assertNotNull(participantCustomFields.getCustomFields());
         Assert.assertNull(participantCustomFields.getCustomFields().getField01());
@@ -170,20 +170,20 @@ public class ConnectionRulesServiceTest {
     @Test(expected = NotFoundException.class)
     public void getParticipantExcludedCountriesEx1() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        rulesService.getParticipantExcludedCountries(inttraPrincipal,0);
+        rulesService.getParticipantExcludedCountries(inttraPrincipal,0, Collections.emptyList());
     }
 
     @Test(expected = NotFoundException.class)
     public void getParticipantCustomFieldsEx1() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        rulesService.getParticipantCustomFields(inttraPrincipal,0);
+        rulesService.getParticipantCustomFields(inttraPrincipal,0, Collections.emptyList());
     }
 
     @Test(expected = ForbiddenException.class)
     public void getParticipantCustomFieldsEx2() {
         // CompanyAdminRole with different company
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().roles(Collections.singleton("COMPANY_USER_ADMIN")).companyId(802441).firstName("admin").build());
-        rulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), 121);
+        rulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), 121, Collections.emptyList());
     }
 
     @Test
@@ -191,7 +191,7 @@ public class ConnectionRulesServiceTest {
         ParticipantExcludedCountries participantExcludedCountries = rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), ParticipantExcludedCountries.builder()
                 .networkParticipantId(120)
                 .excludedCountries(Arrays.asList(2075, 1947))
-                .build());
+                .build(), Collections.emptyList());
         assertNotNull(participantExcludedCountries);
         Assert.assertEquals(120, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(2, participantExcludedCountries.getExcludedCountries().size());
@@ -215,7 +215,7 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        ParticipantCustomFields newCustomFields = rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        ParticipantCustomFields newCustomFields = rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
         assertNotNull(newCustomFields);
         assertNotNull(newCustomFields.getCustomFields());
         assertNotNull(newCustomFields.getCustomFields().getField01());
@@ -233,8 +233,8 @@ public class ConnectionRulesServiceTest {
         ParticipantExcludedCountries request = ParticipantExcludedCountries.builder()
                 .networkParticipantId(120)
                 .build();
-        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
-        ParticipantExcludedCountries response = rulesService.getParticipantExcludedCountries(inttraPrincipal,120);
+        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request, Collections.emptyList());
+        ParticipantExcludedCountries response = rulesService.getParticipantExcludedCountries(inttraPrincipal,120, Collections.emptyList());
         assertNotNull(response);
         Assert.assertEquals(120, response.getNetworkParticipantId());
         Assert.assertNull(response.getExcludedCountries());
@@ -247,7 +247,7 @@ public class ConnectionRulesServiceTest {
                 .customFields(CustomFields.builder()
                         .build())
                 .build();
-        ParticipantCustomFields newCustomFields = rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        ParticipantCustomFields newCustomFields = rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
         assertNotNull(newCustomFields);
         assertNotNull(newCustomFields.getCustomFields());
         Assert.assertNull(newCustomFields.getCustomFields().getField01());
@@ -283,7 +283,7 @@ public class ConnectionRulesServiceTest {
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.LOA_UPDATES), any(List.class)))
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId("8b4508d6-2492-11ed-861d-0242ac120002").build());
         ParticipantLOA participantLOA = rulesService.setParticipantLOA(inttraPrincipal,
-                        ParticipantLOA.builder().networkParticipantId(121).loaRequired(true).build());
+                        ParticipantLOA.builder().networkParticipantId(121).loaRequired(true).build(), Collections.emptyList());
         assertNotNull(participantLOA);
         Assert.assertEquals(121, participantLOA.getNetworkParticipantId());
         Assert.assertTrue(participantLOA.isLoaRequired());
@@ -293,7 +293,7 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getConnectionRulesAttributes() {
-        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 120);
+        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 120, Collections.emptyList());
         assertNotNull(connectionRulesStatus);
         Assert.assertEquals(120, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
@@ -303,7 +303,7 @@ public class ConnectionRulesServiceTest {
 
     @Test
     public void getConnectionRulesAttributesNotFound() {
-        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 123);
+        ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.getParticipantConnectionRulesStatus((InttraPrincipal) securityContext.getUserPrincipal(), 123, Collections.emptyList());
         assertNotNull(connectionRulesStatus);
         Assert.assertEquals(123, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
@@ -317,7 +317,7 @@ public class ConnectionRulesServiceTest {
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.ENABLE_CONNECTION_RULE), any(List.class)))
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId("725b89ee-2492-11ed-861d-0242ac120002").build());
         ParticipantConnectionRulesStatus connectionRulesStatus = rulesService.setParticipantConnectionRulesStatus(inttraPrincipal,
-                ParticipantConnectionRulesStatus.builder().networkParticipantId(121).status(true).build());
+                ParticipantConnectionRulesStatus.builder().networkParticipantId(121).status(true).build(), Collections.emptyList());
         assertNotNull(connectionRulesStatus);
         Assert.assertEquals(121, connectionRulesStatus.getNetworkParticipantId());
         Assert.assertTrue(connectionRulesStatus.isStatus());
@@ -334,7 +334,7 @@ public class ConnectionRulesServiceTest {
                 .networkParticipantId(120)
                 .excludedCountries(Arrays.asList(2075, 1947))
                 .build();
-        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
+        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request, Collections.emptyList());
     }
 
     @Test(expected = ForbiddenException.class)
@@ -345,7 +345,7 @@ public class ConnectionRulesServiceTest {
                 .networkParticipantId(120)
                 .excludedCountries(Arrays.asList(2075, 1947))
                 .build();
-        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
+        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request, Collections.emptyList());
     }
 
     @Test(expected = NotFoundException.class)
@@ -354,7 +354,7 @@ public class ConnectionRulesServiceTest {
                 .networkParticipantId(120)
                 .excludedCountries(Arrays.asList(2075, 1947, 9999999)) // Invalid countryId
                 .build();
-        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
+        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request, Collections.emptyList());
     }
 
     @Test(expected = ValidationException.class)
@@ -363,7 +363,7 @@ public class ConnectionRulesServiceTest {
         ParticipantExcludedCountries request = ParticipantExcludedCountries.builder()
                 .excludedCountries(Arrays.asList(2075, 1947))
                 .build();
-        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request);
+        rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), request, Collections.emptyList());
     }
 
 
@@ -379,7 +379,7 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
     }
 
     @Test(expected = ForbiddenException.class)
@@ -394,7 +394,7 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
     }
 
     @Test(expected = ValidationException.class)
@@ -406,7 +406,7 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
     }
 
     @Test(expected = ValidationException.class)
@@ -419,7 +419,7 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields);
+        rulesService.refreshParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), requestCustomFields, Collections.emptyList());
     }
 
     @Test
@@ -441,10 +441,10 @@ public class ConnectionRulesServiceTest {
                                 .build())
                         .build())
                 .build();
-        rulesService.refreshParticipantCustomFields(inttraPrincipal, requestCustomFields);
+        rulesService.refreshParticipantCustomFields(inttraPrincipal, requestCustomFields, Collections.emptyList());
 
 
-        List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 120);
+        List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 120, Collections.emptyList());
         assertNotNull(dataFieldList);
         assertEquals(8, dataFieldList.size());
         assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
@@ -454,7 +454,7 @@ public class ConnectionRulesServiceTest {
     @Test
     public void getParticipantMasterFieldsWithNoCustomFields() {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 123);
+        List<DataField> dataFieldList = rulesService.getParticipantMasterDataFields(inttraPrincipal, 123, Collections.emptyList());
         assertNotNull(dataFieldList);
         assertEquals(5, dataFieldList.size());
         assertEquals(5, dataFieldList.stream().filter(field -> DataFieldType.Static.equals(field.getFieldType())).count());
@@ -469,10 +469,10 @@ public class ConnectionRulesServiceTest {
         rulesService.refreshParticipantExcludedCountries(inttraPrincipal, ParticipantExcludedCountries.builder()
                 .networkParticipantId(120)
                 .excludedCountries(Arrays.asList(2075))
-                .build());
+                .build(), Collections.emptyList());
 
         // Search for United States
-        List<CountryBasics> countryList = rulesService.getCountries(inttraPrincipal, 120, null);
+        List<CountryBasics> countryList = rulesService.getCountries(inttraPrincipal, 120, null, Collections.emptyList());
         assertNotNull(countryList);
         assertFalse(countryList.stream().anyMatch(country ->  country.getId() == 2075));
 
@@ -480,9 +480,9 @@ public class ConnectionRulesServiceTest {
         rulesService.refreshParticipantExcludedCountries(inttraPrincipal, ParticipantExcludedCountries.builder()
                 .networkParticipantId(120)
                 .excludedCountries(Collections.emptyList())
-                .build());
+                .build(), Collections.emptyList());
 
-        countryList = rulesService.getCountries(inttraPrincipal, 120, null);
+        countryList = rulesService.getCountries(inttraPrincipal, 120, null, Collections.emptyList());
         assertNotNull(countryList);
         assertTrue(countryList.stream().anyMatch(country ->  country.getId() == 2075));
     }
@@ -498,7 +498,7 @@ public class ConnectionRulesServiceTest {
         connRule2.setRuleId(UUID.randomUUID().toString());
 
         when(connRulesDao.find(eq(120), eq(null), eq(true))).thenReturn(Arrays.asList(connRule1, connRule2));
-        List<ConnectionRule> connectionRuleList = rulesService.getParticipantConnectionRules(inttraPrincipal, 120, null, true);
+        List<ConnectionRule> connectionRuleList = rulesService.getParticipantConnectionRules(inttraPrincipal, 120, null, true, Collections.emptyList());
         Assert.assertNotNull(connectionRuleList);
         Assert.assertEquals(2, connectionRuleList.size());
     }
@@ -511,7 +511,7 @@ public class ConnectionRulesServiceTest {
         connRule1.setRuleId(ruleId);
 
         when(connRulesDao.findByRuleId(eq(ruleId))).thenReturn(Optional.of(connRule1));
-        ConnectionRule connectionRuleResult = rulesService.getConnectionRuleById(inttraPrincipal, 120, ruleId);
+        ConnectionRule connectionRuleResult = rulesService.getConnectionRuleById(inttraPrincipal, 120, ruleId, Collections.emptyList());
         assertNotNull(connectionRuleResult);
         assertEquals(ruleId, connectionRuleResult.getRuleId());
     }
@@ -527,7 +527,7 @@ public class ConnectionRulesServiceTest {
         when(connRulesDao.add(any(ConnectionRule.class))).thenReturn(connRule1);
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
 
-        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120));
+        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120), Collections.emptyList());
         assertNotNull(connectionRuleResult);
         assertEquals(ruleId, connectionRuleResult.getRuleId());
 
@@ -566,7 +566,7 @@ public class ConnectionRulesServiceTest {
         ParticipantExcludedCountries participantExcludedCountries = rulesService.refreshParticipantExcludedCountries((InttraPrincipal) securityContext.getUserPrincipal(), ParticipantExcludedCountries.builder()
                 .networkParticipantId(122)
                 .excludedCountries(Arrays.asList(2075))
-                .build());
+                .build(), Collections.emptyList());
         assertNotNull(participantExcludedCountries);
         Assert.assertEquals(122, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(1, participantExcludedCountries.getExcludedCountries().size());
@@ -608,7 +608,7 @@ public class ConnectionRulesServiceTest {
         ParticipantExcludedCountries participantExcludedCountries = rulesService.refreshParticipantExcludedCountries(inttraPrincipal, ParticipantExcludedCountries.builder()
                 .networkParticipantId(122)
                 .excludedCountries(Arrays.asList(2075, 1947))
-                .build());
+                .build(), Collections.emptyList());
         assertNotNull(participantExcludedCountries);
         Assert.assertEquals(122, participantExcludedCountries.getNetworkParticipantId());
         Assert.assertEquals(2, participantExcludedCountries.getExcludedCountries().size());
@@ -633,10 +633,10 @@ public class ConnectionRulesServiceTest {
         when(connRulesDao.add(any(ConnectionRule.class))).thenReturn(connRule1);
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
 
-        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120));
+        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, getTestConnectionRule(120), Collections.emptyList());
         assertNotNull(connectionRuleResult);
         when((connRulesDao.findByRuleId(eq(ruleId)))).thenReturn(Optional.of(connectionRuleResult));
-        rulesService.deleteConnectionRule(inttraPrincipal, 120, connectionRuleResult.getRuleId());
+        rulesService.deleteConnectionRule(inttraPrincipal, 120, connectionRuleResult.getRuleId(), Collections.emptyList());
         verify(connRulesDao, times(1)).find(eq(120));
         verify(connRulesDao, times(1)).add(any(ConnectionRule.class));
         verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class), any(List.class));
@@ -656,7 +656,7 @@ public class ConnectionRulesServiceTest {
         when(connRulesDao.update(any(ConnectionRule.class))).thenReturn(connRule1);
         when(connAuditTrailService.save(eq(inttraPrincipal), eq(Feature.CONNECTION_RULE_UPDATES), any(List.class))).thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
 
-        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+        ConnectionRule connectionRuleResult = rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1, Collections.emptyList());
         assertNotNull(connectionRuleResult);
 
         verify(connRulesDao, times(1)).find(eq(120));
@@ -672,7 +672,7 @@ public class ConnectionRulesServiceTest {
         ConnectionRule connRule1 = getTestConnectionRule(120);
         connRule1.setNotificationEmailAddresses(Collections.emptyList());
         connRule1.setSendNotificationForNewRequests(true);
-        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1, Collections.emptyList());
 
     }
 
@@ -682,7 +682,7 @@ public class ConnectionRulesServiceTest {
         ConnectionRule connRule1 = getTestConnectionRule(120);
         connRule1.setNotificationEmailAddresses(Arrays.asList("a", "b@c"));
         connRule1.setSendNotificationForNewRequests(true);
-        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1);
+        rulesService.upsertConnectionRule(inttraPrincipal, 120, connRule1, Collections.emptyList());
     }
 
 
@@ -690,7 +690,7 @@ public class ConnectionRulesServiceTest {
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
         List<DataField> dataFieldList = new ArrayList<>();
         dataFieldList.addAll(DataField.getDefaultDataFieldsForSelection());
-        dataFieldList.addAll(rulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId).getDefinedDataFieldList());
+        dataFieldList.addAll(rulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId, Collections.emptyList()).getDefinedDataFieldList());
 
         return ConnectionRule.builder()
                 .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))
