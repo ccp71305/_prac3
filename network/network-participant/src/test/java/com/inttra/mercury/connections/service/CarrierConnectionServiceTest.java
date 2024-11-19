@@ -233,7 +233,7 @@ public class CarrierConnectionServiceTest {
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
         refreshCountryExclusion(inttraPrincipal, testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
         ConnectionRule connectionRule1 = getTestConnectionRule(120);
-        connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1);
+        connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1, Collections.emptyList());
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
@@ -257,7 +257,7 @@ public class CarrierConnectionServiceTest {
                 .thenReturn(ConnectionsAuditTrail.builder().auditTrailId(UUID.randomUUID().toString()).build());
         refreshCountryExclusion(inttraPrincipal, testCarrierNetworkParticipantId, Collections.emptyList()); // No exclusion list
         ConnectionRule connectionRule1 = getTestConnectionRule(120);
-        connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1);
+        connRulesService.upsertConnectionRule(inttraPrincipal, testCarrierNetworkParticipantId, connectionRule1, Collections.emptyList());
 
         List<DataField> masterDataFieldList = carrierConnectionService.getDataFields(inttraPrincipal, customerNetworkParticipantId, testCarrierNetworkParticipantId);
         Assert.assertNotNull(masterDataFieldList);
@@ -270,14 +270,14 @@ public class CarrierConnectionServiceTest {
                 .networkParticipantId(testCarrierNetworkParticipantId)
                 .excludedCountries(countryIdList)
                 .build();
-        connRulesService.refreshParticipantExcludedCountries(inttraPrincipal, participantExcludedCountriesRequest);
+        connRulesService.refreshParticipantExcludedCountries(inttraPrincipal, participantExcludedCountriesRequest, Collections.emptyList());
     }
 
     private ConnectionRule getTestConnectionRule(int networkParticipantId) {
 
         List<DataField> dataFieldList = new ArrayList<>();
         dataFieldList.addAll(DataField.getDefaultDataFieldsForSelection());
-        dataFieldList.addAll(connRulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId).getDefinedDataFieldList());
+        dataFieldList.addAll(connRulesService.getParticipantCustomFields((InttraPrincipal) securityContext.getUserPrincipal(), networkParticipantId, Collections.emptyList()).getDefinedDataFieldList());
 
         return ConnectionRule.builder()
                 .ruleName("Test Rule Name " + String.valueOf(new Random().nextLong()))

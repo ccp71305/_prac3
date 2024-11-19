@@ -34,6 +34,8 @@ import static com.inttra.mercury.connections.model.carrierconnections.Connection
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_ADDITIONAL_INFO;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_APPROVAL;
 import static com.inttra.mercury.connections.model.carrierconnections.ConnectionRequestStatusType.PENDING_DECLINE;
+import static com.inttra.mercury.connections.utils.LegacyRoleConstants.CARRIER_ACCOUNT_APPROVAL_VIEW;
+import static com.inttra.mercury.connections.utils.LegacyRoleConstants.CARRIER_STAFF;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
@@ -64,6 +66,12 @@ public class Utils {
     public final static List<String> CARRIER_APPROVAL_ROLES = Arrays.asList(COMPANY_USER_ADMIN_ROLE, CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE, CARRIER_SUPER_USER_LEGACY_ROLE);
 
+    public final static List<String> CARRIER_VIEW_ROLES = Arrays.asList(COMPANY_USER_ADMIN_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_VIEW,
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+            CARRIER_SUPER_USER_LEGACY_ROLE,
+            CARRIER_STAFF);
     /**
      * Validate LoggedIn user for Legacy User(id)
      * This validation should be added to the operations where legacy DB/Code is invoked.
@@ -80,10 +88,15 @@ public class Utils {
                 .anyMatch(allowedRole -> CollectionSupport.collectionHas(loggedInUser.getAllRoles(), allowedRole));
     }
 
-    public static void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant) {
+    public static void validateLoggedInUser(InttraPrincipal loggedInUser, NetworkParticipant networkParticipant, List<String> additionalAllowedRoles) {
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
         rolesCompanyIdMap.put(COMPANY_USER_ADMIN_ROLE, networkParticipant.getInttraCompanyId().toString());
+        if(additionalAllowedRoles!=null) {
+            for (String role : additionalAllowedRoles) {
+                rolesCompanyIdMap.put(role, networkParticipant.getInttraCompanyId().toString());
+            }
+        }
         AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
     }
 
@@ -149,12 +162,12 @@ public class Utils {
      * @param loggedInUser
      * @param carrierNpSupplier
      */
-    public static void validateUserHasCarrierApprovalRolesForCompany(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> carrierNpSupplier) {
+    public static void validateUserHasCarrierViewRolesForCompany(InttraPrincipal loggedInUser, Supplier<Optional<NetworkParticipant>> carrierNpSupplier) {
         NetworkParticipant networkParticipant = carrierNpSupplier.get().orElseThrow(() -> new NotFoundException("Participant not found"));
         validateNetworkParticipantAsCarrier(networkParticipant);
         Map<String, String> rolesCompanyIdMap = new HashMap<>();
         rolesCompanyIdMap.put(NETWORK_ADMIN_ROLE, INTTRA_COMPANY_ID);
-        CARRIER_APPROVAL_ROLES.forEach(role -> rolesCompanyIdMap.put(role,networkParticipant.getInttraCompanyId().toString()));
+        CARRIER_VIEW_ROLES.forEach(role -> rolesCompanyIdMap.put(role,networkParticipant.getInttraCompanyId().toString()));
         AccountValidator.validateUserAuthorization(loggedInUser, rolesCompanyIdMap);
     }
 
