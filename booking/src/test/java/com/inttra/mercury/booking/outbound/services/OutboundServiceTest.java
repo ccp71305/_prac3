@@ -2368,7 +2368,7 @@ public class OutboundServiceTest {
     @Test
     public void testMultiversionParties() throws IOException {
 
-        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("requestBooking")))
+        Subscription subscriptionA = Subscription.builder().conditions(Arrays.asList(getContextCondition("confirmBooking")))
                 .actions(Arrays.asList(getSQSAction("https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_watermill_bk")))
                 .activeFlag(true).conditionOperator(ConditionOperator.AND).groupName("GROUP_1")
                 .inttraCompanyId(-100)
@@ -2377,7 +2377,9 @@ public class OutboundServiceTest {
 
         ArgumentCaptor<String> contractArgumentCaptor = ArgumentCaptor.forClass(String.class);
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REF_");
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+
+        BookingRequestContract request = TestSupport.getJsonResource("request_mr_mn_parties.json", BookingRequestContract.class);
         ValueAddedServiceOffer vasOffer = new ValueAddedServiceOffer();
         request.setValueAddedServiceOffers(Arrays.asList(vasOffer));
         BookingDetail detail0 = new BookingDetail(bookerID, inttraReferenceNumber, request, new java.util.Date());
@@ -2385,10 +2387,20 @@ public class OutboundServiceTest {
         detail0.setEnrichedAttributes(enrichedAttributes);
         detail0.setChannel(Channel.WEB);
 
+        ConfirmPendingMessage confirm = new ConfirmPendingMessage();
+        confirm.setBookingState(BookingState.CONFIRM);
+        confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Carrier)).partyINTTRACompanyId(carrierID).build());
+        confirm.addTransactionParty(TransactionParty.builder().partyRole(String.valueOf(PartyRole.Booker)).partyINTTRACompanyId(bookerID).build());
+        confirm.setInttraReference(inttraReferenceNumber);
+        BookingDetail detail1 = new BookingDetail(bookingId, inttraReferenceNumber, confirm, new java.util.Date());
+        detail1.setState(BookingState.CONFIRM);
+        detail1.setEnrichedAttributes(enrichedAttributes);
+        detail1.setChannel(Channel.EDI);
+
         enrichedAttributes.getMultiVersionAttributes().addCodedParty(PartyRole.MainNotifyParty, OutboundSupport.getTransactionParty("001234", PartyRole.MainNotifyParty));
         enrichedAttributes.getMultiVersionAttributes().addCodedParty(PartyRole.SecondAdditionalNotifyParty, OutboundSupport.getTransactionParty("004567", PartyRole.SecondAdditionalNotifyParty));
 
-        Booking booking = new Booking(CollectionSupport.list(detail0));
+        Booking booking = new Booking(CollectionSupport.list(detail0,detail1));
         Map<String, String> projections = new HashMap();
         projections.put(MetaData.Projection.INTEGRATION_PROFILE_ID, "1");
         projections.put(MetaData.Projection.FORMAT_ID, "1");
@@ -2405,16 +2417,13 @@ public class OutboundServiceTest {
         subscriptionConditionEvaluator = mock(SubscriptionConditionEvaluator.class);
         HashMap<String, Object> conditionValueMap = new HashMap<>();
         String conditionKey = String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name());
-        conditionValueMap.put(conditionKey,"requestBooking");
+        conditionValueMap.put(conditionKey,"confirmBooking");
         when(subscriptionConditionEvaluator.getValuesForConditionEvaluation(any(Booking.class), any(BookingDetail.class))).thenReturn(conditionValueMap);
         when(subscriptionConditionEvaluator.evaluateSubscriptionConditions(any(), any(Map.class), any())).thenCallRealMethod();
         when(subscriptionConditionEvaluator.evaluateSubscriptionCondition(any(), any(Map.class), any())).thenCallRealMethod();
-        when(blacklistEmailService.validate(any(Set.class))).thenAnswer(new Answer<List<String>>() {
-            @Override
-            public List<String> answer(InvocationOnMock invocation) throws Throwable {
-                Object[] args = invocation.getArguments();
-                return new ArrayList<String>((HashSet)args[0]);
-            }
+        when(blacklistEmailService.validate(any(Set.class))).thenAnswer((Answer<List<String>>) invocation -> {
+            Object[] args = invocation.getArguments();
+            return new ArrayList<String>((HashSet)args[0]);
         });
         when(customizationHandler.applyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
         when(watermillService.sendToWatermill(any(),any(),any(),any(),any())).thenCallRealMethod();
@@ -2436,7 +2445,7 @@ public class OutboundServiceTest {
                         partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService1);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionA),
-                booking, metadata, event, detail0, bookingRequestContract, channel, enrichedAttributes, false, null);
+                booking, metadata, event, detail1, confirm, channel, enrichedAttributes, false, null);
 
         verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
         verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
