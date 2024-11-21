@@ -1092,9 +1092,13 @@ public class UserService {
             else {
                 List<Integer> allChildrenInttraCompanyIds = getChildrenInttraCompanyIds(loggedInUser.getCompanyId());
                 if(allChildrenInttraCompanyIds != null && !allChildrenInttraCompanyIds.isEmpty()) {
-                    rolesCompanyIds = allChildrenInttraCompanyIds.stream()
-                            .collect(Collectors.toMap(inttraCompanyId -> COMPANY_USER_ADMIN_ROLE,
-                                    inttraCompanyId -> inttraCompanyId.toString()));
+                    /**Child companies validation
+                     * 1) User to be edited Company is in the list of child companies for the logged in user
+                     * 2) Logged in User has COMPANY_USER_ADMIN role
+                     * */
+                    if(CollectionSupport.collectionHas(allChildrenInttraCompanyIds,userToManage.getCompanyId())){
+                        rolesCompanyIds=Map.of(COMPANY_USER_ADMIN_ROLE, loggedInUser.getCompanyId().toString());
+                    }
                 }
             }
         }
