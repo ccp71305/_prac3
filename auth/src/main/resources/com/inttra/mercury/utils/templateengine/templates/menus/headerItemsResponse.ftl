@@ -80,7 +80,7 @@
         itemLinkUrl: https://e2open.secure.force.com/liveagent
       - itemName: customerService
         itemLabel: ${langBundle['header.label.customer.service.center']}
-        itemLinkUrl: https://www.inttra.com/services/customer-service
+        itemLinkUrl: https://www.inttra.com/contact-us
   - itemName: profile<#if switchedContext>Switched</#if>
     itemLabel: ${(userName)!}
     childItems: 
