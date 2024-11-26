@@ -426,7 +426,7 @@ public class MenuResourceTest {
         Menu customerServiceMenu = headerMenus.stream().filter(menu -> menu.getItemName().equalsIgnoreCase("support")).map(Menu::getChildItems)
                 .flatMap(List::stream).filter(sMenu -> sMenu.getItemName().equalsIgnoreCase("customerService")).findFirst().orElse(null);
         Assert.assertNotNull(customerServiceMenu);
-        Assert.assertEquals("https://www.inttra.com/services/customer-service", customerServiceMenu.getItemLinkUrl());
+        Assert.assertEquals("https://www.inttra.com/contact-us", customerServiceMenu.getItemLinkUrl());
 
     }
 }
