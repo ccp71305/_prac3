@@ -19,12 +19,11 @@ import com.inttra.mercury.visibility.common.networkservices.participant.Particip
 import com.inttra.mercury.visibility.common.networkservices.referencedata.ContainerTypeService;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
 import org.apache.commons.io.IOUtils;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,9 +37,10 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ExternalContainerTrackingServiceTest {
     public static class CustomDateDeserializer extends JsonDeserializer<OffsetDateTime> {
 
@@ -77,7 +77,7 @@ public class ExternalContainerTrackingServiceTest {
     private ContainerTrackingEventMessageConverter containerTrackingEventMessageConverter;
     private ExternalContainerTrackingService containerTrackingService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerTrackingEventMessageConverter = new ContainerTrackingEventMessageConverter();
         containerTrackingService = new ExternalContainerTrackingService(containerTypeService, geographyResolutionService, networkParticipantService, containerEventTableDao, participantService);
@@ -128,8 +128,7 @@ public class ExternalContainerTrackingServiceTest {
         // test result
         String expectedJson = loadFileToString("testDynamoXMLPayloadTransferToExpectedContainers/expectedResult.json");
         Container[] expectedContainers = JsonSupport.fromJson(expectedJson, Container[].class);
-        Assert.assertEquals(Arrays.asList(expectedContainers), Arrays.asList(actualContainers));
-
+        assertEquals(Arrays.asList(expectedContainers), Arrays.asList(actualContainers));
     }
 
     @Test
@@ -157,8 +156,8 @@ public class ExternalContainerTrackingServiceTest {
 
         // test call
         List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099", 1000);
-        Assert.assertEquals(1, actualContainersBySearch.get(0).getEvents().size());
-        Assert.assertEquals(actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber(), message2.getMessage().getTransactions().getTransaction().getContent().getProperties().getTransport().getCarriage().getVessel().getLloydsCode());
+        assertEquals(1, actualContainersBySearch.get(0).getEvents().size());
+        assertEquals(actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber(), message2.getMessage().getTransactions().getTransaction().getContent().getProperties().getTransport().getCarriage().getVessel().getLloydsCode());
     }
 
     @Test
@@ -203,10 +202,10 @@ public class ExternalContainerTrackingServiceTest {
 
         // test call
         List<Container> actualContainersBySearch = containerTrackingService.searchContainerEventsByBookingNumber("QWA020181203205753099", 1000);
-        Assert.assertEquals(2, actualContainersBySearch.get(0).getEvents().size());
+        assertEquals(2, actualContainersBySearch.get(0).getEvents().size());
 
-        Assert.assertEquals("VSL_ID_2", actualContainersBySearch.get(0).getEvents().get(1).getVesselIMONumber());
-        Assert.assertEquals("IMO_2", actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber());
+        assertEquals("VSL_ID_2", actualContainersBySearch.get(0).getEvents().get(1).getVesselIMONumber());
+        assertEquals("IMO_2", actualContainersBySearch.get(0).getEvents().get(0).getVesselIMONumber());
     }
 
     @Test

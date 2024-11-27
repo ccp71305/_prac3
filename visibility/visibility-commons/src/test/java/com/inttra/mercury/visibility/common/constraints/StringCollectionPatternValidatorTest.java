@@ -2,17 +2,19 @@ package com.inttra.mercury.visibility.common.constraints;
 
 import com.inttra.mercury.visibility.common.model.constraints.StringCollectionPattern;
 import lombok.Data;
-import org.junit.Test;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 public class StringCollectionPatternValidatorTest {
     private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();

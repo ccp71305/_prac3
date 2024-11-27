@@ -1,23 +1,22 @@
 package com.inttra.mercury.visibility.inbound.model.core;
 
-import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import org.junit.jupiter.api.Test;
+
+import static org.hibernate.validator.internal.util.Contracts.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CoreToNetworkServicesFormatTest {
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void invalidValueTest() {
-        Integer formatId = CoreToNetworkServicesFormat.getNetworkServicesFormatIdByCoreFormatCode("bad");
-        assertNotNull(formatId);
+        assertThrows(IllegalArgumentException.class, () -> CoreToNetworkServicesFormat.getNetworkServicesFormatIdByCoreFormatCode("bad"));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void nullValueTest() {
-        Integer formatId = CoreToNetworkServicesFormat.getNetworkServicesFormatIdByCoreFormatCode(null);
-        assertNotNull(formatId);
-
+        assertThrows(IllegalArgumentException.class, ()-> CoreToNetworkServicesFormat.getNetworkServicesFormatIdByCoreFormatCode(null));
     }
 
     @Test

@@ -3,31 +3,37 @@ package com.inttra.mercury.visibility.common.networkservices.geography;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
 
 import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MultivaluedMap;
-import java.util.List;
+import org.apache.poi.ss.formula.functions.T;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.Optional;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class GeographyServiceImplTest {
-    @Mocked
+    @Mock
     private NetworkServiceClient client;
 
-    @Mocked
+    @Mock
     private GeographyAliasServiceImpl geographyAliasService;
 
-    private ServiceDefinition geoServiceDef;
     private GeographyServiceImpl geographyService;
 
-    @Before
+    @BeforeEach
     public void setup() {
-        geoServiceDef = new ServiceDefinition();
+        ServiceDefinition geoServiceDef = new ServiceDefinition();
         geoServiceDef.setName("geography");
         geoServiceDef.setUri("some url");
         geographyService = new  GeographyServiceImpl(geoServiceDef, client, geographyAliasService);
@@ -35,23 +41,15 @@ public class GeographyServiceImplTest {
 
     @Test
     public void codeNotFound() {
-        new Expectations() {{
-            client.get(anyString, (MultivaluedMap<String, Integer>)any, (GenericType<List<Geography>>)any);
-            result = Optional.empty();
-        }};
+        when(client.get(anyString(), any(), (GenericType<T>) any())).thenReturn(Optional.empty());
         Optional<Geography> result = geographyService.getByLocationCode("code");
         assertTrue(result.isEmpty());
     }
 
     @Test
     public void idNotFound() {
-        new Expectations() {{
-            client.get(anyString, null, (GenericType<Geography>)any);
-            result = Optional.empty();
-        }};
+        when(client.get(anyString(), eq(null), (GenericType<T>) any())).thenReturn(Optional.empty());
         Optional<Geography> result = geographyService.getById(1);
         assertTrue(result.isEmpty());
     }
-
-
 }

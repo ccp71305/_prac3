@@ -617,6 +617,9 @@
                                 <configuration>
                                     <destFile>${project.build.directory}/jacoco-ut.exec</destFile>
                                     <propertyName>surefireArgLine</propertyName>
+                                    <excludes>
+                                        <exclude>**/model/**</exclude>
+                                    </excludes>
                                 </configuration>
                             </execution>
                             <execution>
@@ -626,7 +629,7 @@
                                 </goals>
                                 <configuration>
                                     <destFile>${project.build.directory}/jacoco-it.exec</destFile>
-                                    <propertyName>surefireArgLine</propertyName>
+                                    <propertyName>failSafeArgLine</propertyName>
                                 </configuration>
                             </execution>
                             <execution>

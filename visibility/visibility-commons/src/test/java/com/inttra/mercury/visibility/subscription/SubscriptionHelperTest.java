@@ -12,9 +12,7 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.S
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,7 +21,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.Collections;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class SubscriptionHelperTest {
 
     @Test
@@ -38,15 +37,15 @@ public class SubscriptionHelperTest {
         ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("EE").build()).build()).build();
 
         Set<Subscription> filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
     }
 
     @Test
@@ -63,15 +62,15 @@ public class SubscriptionHelperTest {
         ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("A").build()).build()).build();
 
         Set<Subscription> filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
     }
 
     @Test
@@ -91,59 +90,59 @@ public class SubscriptionHelperTest {
             MatchedBooking matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomName").partyAlias("randomAlias").partyRole("Booker").partyINTTRACompanyId("802441").build())).build();
         ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("OA").build()).matchedBookings(Collections.singleton(matchedBooking)).build()).build();
         Set<Subscription> filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         subscription.setConditionOperator(ConditionOperator.OR);
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomSecondName").partyAlias("randomSecondAlias").partyRole("Booker").partyINTTRACompanyId("802442").build())).build();
         subscription.setConditionOperator(ConditionOperator.AND);
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("OA");
         containerEvent.getEnrichedProperties().setMatchedBookings(Collections.singleton(matchedBooking));
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomSecondName").partyAlias("randomSecondAlias").partyRole("Booker").partyINTTRACompanyId("802443").build())).build();
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("OA");
         containerEvent.getEnrichedProperties().setMatchedBookings(Collections.singleton(matchedBooking));
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         subscription.setConditionOperator(ConditionOperator.OR);
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         subscription.setConditionOperator(ConditionOperator.AND);
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
     }
 
@@ -164,59 +163,58 @@ public class SubscriptionHelperTest {
         MatchedBooking matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomName").partyAlias("randomAlias").partyRole("Booker").partyINTTRACompanyId("802444").build())).build();
         ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("VS").build()).matchedBookings(Collections.singleton(matchedBooking)).build()).build();
         Set<Subscription> filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         subscription.setConditionOperator(ConditionOperator.OR);
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomSecondName").partyAlias("randomSecondAlias").partyRole("Booker").partyINTTRACompanyId("802442").build())).build();
         subscription.setConditionOperator(ConditionOperator.AND);
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("OA");
         containerEvent.getEnrichedProperties().setMatchedBookings(Collections.singleton(matchedBooking));
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomSecondName").partyAlias("randomSecondAlias").partyRole("Booker").partyINTTRACompanyId("802443").build())).build();
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("OA");
         containerEvent.getEnrichedProperties().setMatchedBookings(Collections.singleton(matchedBooking));
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
+        assertEquals(0, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         subscription.setConditionOperator(ConditionOperator.OR);
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("VD");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(1, filteredSubscriptions.size());
+        assertEquals(1, filteredSubscriptions.size());
 
         subscription.setConditionOperator(ConditionOperator.AND);
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
-        Assert.assertEquals(0, filteredSubscriptions.size());
-
+        assertEquals(0, filteredSubscriptions.size());
     }
 }

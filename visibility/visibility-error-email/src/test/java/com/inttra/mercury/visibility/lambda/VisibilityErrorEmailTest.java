@@ -6,45 +6,44 @@ import com.inttra.mercury.visibility.lambda.networkservices.subscription.Subscri
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.Subscription;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
 
 import jakarta.ws.rs.WebApplicationException;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 public class VisibilityErrorEmailTest {
     VisibilityErrorEmail visibilityErrorEmail;
-    @Mocked
+    @Mock
     private SubscriptionService subscriptionService;
-    @Mocked
+    @Mock
     private ErrorEmailService errorEmailService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         visibilityErrorEmail = new VisibilityErrorEmail(subscriptionService, errorEmailService);
     }
 
     @Test
     public void noSubscriptions() {
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = Collections.emptyList();
-        }};
-
+        when(subscriptionService.getSubscriptions()).thenReturn(Collections.emptyList());
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 0;
-            errorEmailService.sendEmailByEdiId(anyString); times = 0;
-        }};
+        verify(errorEmailService, never()).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, never()).sendEmailByEdiId(anyString());
     }
 
     @Test
@@ -52,19 +51,10 @@ public class VisibilityErrorEmailTest {
         Integer companyId = null;
         String ediId = null;
         List<Subscription> subscriptions = List.of(createSubscription("not-report", companyId, ediId));
-
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = subscriptions;
-        }};
-
+        when(subscriptionService.getSubscriptions()).thenReturn(subscriptions);
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 0;
-            errorEmailService.sendEmailByEdiId(anyString); times = 0;
-        }};
-
+        verify(errorEmailService, never()).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, never()).sendEmailByEdiId(anyString());
     }
 
     @Test
@@ -75,21 +65,11 @@ public class VisibilityErrorEmailTest {
 
         Map<String, Object> reportApiResponse = new HashMap<>();
         reportApiResponse.put("CA20", "Sent email");
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = subscriptions;
-
-            errorEmailService.sendEmailByCompanyId(companyId.toString());
-            result = reportApiResponse;
-        }};
-
+        when(subscriptionService.getSubscriptions()).thenReturn(subscriptions);
+        when(errorEmailService.sendEmailByCompanyId(companyId.toString())).thenReturn(reportApiResponse);
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 1;
-            errorEmailService.sendEmailByEdiId(anyString); times = 0;
-        }};
-
+        verify(errorEmailService, times(1)).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, never()).sendEmailByEdiId(anyString());
     }
 
     @Test
@@ -100,21 +80,11 @@ public class VisibilityErrorEmailTest {
 
         Map<String, Object> reportApiResponse = new HashMap<>();
         reportApiResponse.put("EDI-ID", "Sent email");
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = subscriptions;
-
-            errorEmailService.sendEmailByEdiId(ediId);
-            result = reportApiResponse;
-        }};
-
+        when(subscriptionService.getSubscriptions()).thenReturn(subscriptions);
+        when(errorEmailService.sendEmailByEdiId(ediId)).thenReturn(reportApiResponse);
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 0;
-            errorEmailService.sendEmailByEdiId(anyString); times = 1;
-        }};
-
+        verify(errorEmailService, never()).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, times(1)).sendEmailByEdiId(anyString());
     }
 
     @Test
@@ -130,43 +100,24 @@ public class VisibilityErrorEmailTest {
 
         Map<String, Object> reportApiResponse = new HashMap<>();
         reportApiResponse.put("Customer", "Sent email");
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = subscriptions;
-
-            errorEmailService.sendEmailByCompanyId(companyId.toString());
-            result = reportApiResponse;
-
-            errorEmailService.sendEmailByEdiId(ediId);
-            result = reportApiResponse;
-        }};
-
+        when(subscriptionService.getSubscriptions()).thenReturn(subscriptions);
+        when(errorEmailService.sendEmailByCompanyId(companyId.toString())).thenReturn(reportApiResponse);
+        when(errorEmailService.sendEmailByEdiId(ediId)).thenReturn(reportApiResponse);
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 1;
-            errorEmailService.sendEmailByEdiId(anyString); times = 1;
-        }};
-
+        verify(errorEmailService, times(1)).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, times(1)).sendEmailByEdiId(anyString());
     }
 
     @Test
-    public void failedToCollectSubscriptions(@Capturing Logger logger) {
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = new WebApplicationException("Failed to get subscriptions");
-        }};
-
+    public void failedToCollectSubscriptions() {
+        when(subscriptionService.getSubscriptions()).thenThrow(new WebApplicationException("Failed to get subscriptions"));
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 0;
-            errorEmailService.sendEmailByEdiId(anyString); times = 0;
-        }};
+        verify(errorEmailService, never()).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, never()).sendEmailByEdiId(anyString());
     }
 
     @Test
-    public void failedToSendAllEmails(@Capturing Logger logger) {
+    public void failedToSendAllEmails() {
         Integer companyId = 1;
         String ediId = "ediId";
         List<Subscription> subscriptions = List.of(
@@ -178,23 +129,12 @@ public class VisibilityErrorEmailTest {
 
         Map<String, Object> reportApiResponse = new HashMap<>();
         reportApiResponse.put("Customer", "Sent email");
-        new Expectations() {{
-            subscriptionService.getSubscriptions();
-            result = subscriptions;
-
-            errorEmailService.sendEmailByCompanyId(companyId.toString());
-            result = new WebApplicationException("Failed to send company error email");
-
-            errorEmailService.sendEmailByEdiId(ediId);
-            result = reportApiResponse;
-        }};
-
+        when(subscriptionService.getSubscriptions()).thenReturn(subscriptions);
+        when(errorEmailService.sendEmailByCompanyId(companyId.toString())).thenThrow(new WebApplicationException("Failed to send company error email"));
+        when(errorEmailService.sendEmailByEdiId(ediId)).thenReturn(reportApiResponse);
         visibilityErrorEmail.handleRequest();
-
-        new Verifications() {{
-            errorEmailService.sendEmailByCompanyId(anyString); times = 1;
-            errorEmailService.sendEmailByEdiId(anyString); times = 1;
-        }};
+        verify(errorEmailService, times(1)).sendEmailByCompanyId(anyString());
+        verify(errorEmailService, times(1)).sendEmailByEdiId(anyString());
     }
 
 

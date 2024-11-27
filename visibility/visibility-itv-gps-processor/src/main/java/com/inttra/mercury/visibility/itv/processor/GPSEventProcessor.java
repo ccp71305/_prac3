@@ -5,6 +5,7 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.amazonaws.services.s3.event.S3EventNotification;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
@@ -94,7 +95,7 @@ public class GPSEventProcessor implements StatusEventProcessor<Message> {
     // S3 create -> SNS -> SQS
     private ITVEvent getITVEventFromSqsMessage(Message sqsMessage) throws IOException {
         SNSEvent.SNS sns = SNSMapper.fromJsonString(sqsMessage.getBody(), SNSEvent.SNS.class);
-        S3EventNotification s3EventNotification = S3Event.parseJson(sns.getMessage());
+        S3EventNotification s3EventNotification = Json.fromJsonString(sns.getMessage(), S3EventNotification.class);
         S3EventNotification.S3EventNotificationRecord s3EventNotificationRecord = s3EventNotification.getRecords().get(0);
         S3EventNotification.S3Entity s3Entity = s3EventNotificationRecord.getS3();
         String content = s3WorkspaceService.getEncodedContent(s3Entity.getBucket().getName(), s3Entity.getObject().getKey());

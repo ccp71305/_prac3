@@ -2,14 +2,15 @@ package com.inttra.mercury.visibility.common.model.containerEvent.converters;
 
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.util.JsonSupport;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 public class MetaDataConverterTest {
 

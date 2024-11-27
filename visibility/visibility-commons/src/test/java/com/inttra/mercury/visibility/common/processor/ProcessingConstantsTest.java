@@ -1,7 +1,7 @@
 package com.inttra.mercury.visibility.common.processor;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 

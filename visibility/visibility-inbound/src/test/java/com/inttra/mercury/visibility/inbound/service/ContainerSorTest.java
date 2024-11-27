@@ -4,16 +4,18 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.external.Container;
 import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-@RunWith(MockitoJUnitRunner.class)
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ContainerSorTest {
 
     @Test
@@ -52,10 +54,10 @@ public class ContainerSorTest {
         Collections.sort(containers);
 
         // as expected
-        Assert.assertEquals(c1.getLatestEventDateTime(), containers.get(0).getLatestEventDateTime());
-        Assert.assertEquals(c2.getLatestEventDateTime(), containers.get(1).getLatestEventDateTime());
-        Assert.assertEquals(c3.getLatestEventDateTime(), containers.get(2).getLatestEventDateTime());
-        Assert.assertEquals(c4.getLatestEventDateTime(), containers.get(3).getLatestEventDateTime());
+        assertEquals(c1.getLatestEventDateTime(), containers.get(0).getLatestEventDateTime());
+        assertEquals(c2.getLatestEventDateTime(), containers.get(1).getLatestEventDateTime());
+        assertEquals(c3.getLatestEventDateTime(), containers.get(2).getLatestEventDateTime());
+        assertEquals(c4.getLatestEventDateTime(), containers.get(3).getLatestEventDateTime());
 
     }
 }

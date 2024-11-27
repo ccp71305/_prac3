@@ -18,15 +18,16 @@ import com.inttra.mercury.visibility.itv.processor.model.ShipmentUnit;
 import com.inttra.mercury.visibility.itv.processor.model.StartLocation;
 import com.inttra.mercury.visibility.itv.processor.model.TransportLeg;
 import com.inttra.mercury.visibility.itv.processor.model.Upsert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 public class ITVGPSEventMapperTest {
     private static final String SCAC = "scac";

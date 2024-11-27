@@ -1,7 +1,5 @@
 package com.inttra.mercury.visibility.inbound.config;
 
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.multibindings.Multibinder;
 import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
@@ -17,6 +15,7 @@ import com.inttra.mercury.visibility.inbound.processor.mapper.IFTSTAMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.InboundToSubmissionMapper;
 import com.inttra.mercury.visibility.inbound.processor.mapper.T315Mapper;
 import io.dropwizard.core.setup.Environment;
+import software.amazon.awssdk.services.ses.SesClient;
 
 public class VisibilityInboundApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityInboundApplicationConfig applicationConfig;
@@ -53,7 +52,7 @@ public class VisibilityInboundApplicationInjector extends VisibilityApplicationI
         inboundTransformerBinder.addBinding(WHLCStatusTransformer.class.getSimpleName()).to(WHLCStatusTransformer.class);
         inboundTransformerBinder.addBinding(EVGCarrierTransformer.class.getSimpleName()).to(EVGCarrierTransformer.class);
 
-        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClientBuilder.defaultClient();
-        bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
+        SesClient sesClient = SesClient.create();
+        bind(SesClient.class).toInstance(sesClient);
     }
 }

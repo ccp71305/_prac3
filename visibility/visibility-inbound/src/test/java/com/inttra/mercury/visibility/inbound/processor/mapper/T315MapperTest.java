@@ -2,17 +2,17 @@ package com.inttra.mercury.visibility.inbound.processor.mapper;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class T315MapperTest {
     private T315Mapper t315Mapper;
 
-    @Before
+    @BeforeEach
     public void setup() {
         t315Mapper = new T315Mapper();
     }

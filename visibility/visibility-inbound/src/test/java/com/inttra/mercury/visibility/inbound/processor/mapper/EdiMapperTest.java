@@ -5,16 +5,16 @@ import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentif
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.inbound.processor.model.DataSourceType;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
 
 import static com.inttra.mercury.visibility.inbound.processor.mapper.EdiMapperUtil.createInboundContainerEvent;
 import static com.inttra.mercury.visibility.inbound.processor.mapper.EdiMapperUtil.createReference;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EdiMapperTest {
     private final EdiMapper mapper = new EdiMapper() {

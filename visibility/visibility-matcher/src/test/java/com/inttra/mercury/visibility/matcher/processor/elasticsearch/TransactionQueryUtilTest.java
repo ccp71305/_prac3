@@ -7,97 +7,100 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.matcher.processor.TestUtil;
 import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 public class TransactionQueryUtilTest {
     private static Gson GSON = new Gson();
     TransactionQueryUtil transactionQueryUtil;
 
-    @Before
+    @BeforeEach
     public void setup() {
         transactionQueryUtil = new TransactionQueryUtil();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void nullContainerEvent() {
-        transactionQueryUtil.buildSearch(null);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildSearch(null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void nullEnrichment() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.setEnrichedProperties(null);
-        transactionQueryUtil.buildSearch(containerEvent);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildSearch(containerEvent));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void missingNetworkParticipantEnrichment() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.getEnrichedProperties().setCarrierNetworkParticipant(null);
-        transactionQueryUtil.buildSearch(containerEvent);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildSearch(containerEvent));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void missingContainerEventSubmission() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.setContainerEventSubmission(null);
-        transactionQueryUtil.buildSearch(containerEvent);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildSearch(containerEvent));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void missingReferences() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.getContainerEventSubmission().setReferences(null);
-        transactionQueryUtil.buildSearch(containerEvent);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildSearch(containerEvent));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void invalidReferences() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.getContainerEventSubmission().setReferences(Set.of(Reference.builder().referenceType(ReferenceType.ConsigneeReferenceNumber).referenceValue("a").build()));
-        transactionQueryUtil.buildSearch(containerEvent);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildSearch(containerEvent));
     }
 
     @Test
     public void validSingleRequest() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         Search validSearch = transactionQueryUtil.buildSearch(containerEvent);
-        Assert.assertNotNull(validSearch);
-        Assert.assertEquals("_all/_search?from=0&size=10000&scroll=1m", validSearch.getURI());
+        assertNotNull(validSearch);
+        assertEquals("_all/_search?from=0&size=10000&scroll=1m", validSearch.getURI());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void nullList() {
-        transactionQueryUtil.buildMultiSearch(null);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildMultiSearch(null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void emptyList() {
-        transactionQueryUtil.buildMultiSearch(Collections.emptyList());
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildMultiSearch(Collections.emptyList()));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void invalidList() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.setEnrichedProperties(null);
         List<ContainerEvent> events = List.of(containerEvent, TestUtil.newContainerEvent());
-        transactionQueryUtil.buildMultiSearch(events);
+        assertThrows(IllegalArgumentException.class, ()->transactionQueryUtil.buildMultiSearch(events));
     }
 
     @Test
     public void validMultiSearch() {
         List<ContainerEvent> events = List.of(TestUtil.newContainerEvent(), TestUtil.newContainerEvent());
         MultiSearch validSearch = transactionQueryUtil.buildMultiSearch(events);
-        Assert.assertNotNull(validSearch);
-        Assert.assertEquals("/_msearch", validSearch.getURI());
+        assertNotNull(validSearch);
+        assertEquals("/_msearch", validSearch.getURI());
     }
 
     @Test

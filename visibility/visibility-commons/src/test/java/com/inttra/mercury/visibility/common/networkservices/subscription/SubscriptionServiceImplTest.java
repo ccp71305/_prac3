@@ -4,28 +4,34 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class SubscriptionServiceImplTest {
-    @Mocked
+    @Mock
     private NetworkServiceClient client;
-
-    private String module = ModuleType.ContainerEvent.name();
+    private final String module = ModuleType.ContainerEvent.name();
     private ServiceDefinition serviceDefinition;
     private SubscriptionServiceImpl subscriptionService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("subscription");
@@ -39,10 +45,7 @@ public class SubscriptionServiceImplTest {
         String url = serviceDefinition.getUri() + "/" + module;
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
-        new Expectations() {{
-            client.get(url, null, (GenericType<List<Subscription>>)any);
-            result = optSubscriptions;
-        }};
+        when(client.get(eq(url), eq(null), (GenericType<List<Subscription>>)any())).thenReturn(optSubscriptions);
         assertEquals(subscriptions, subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId));
     }
 
@@ -51,10 +54,7 @@ public class SubscriptionServiceImplTest {
         String inttraCompanyId = "10";
         String url = serviceDefinition.getUri() + "/" + module + "/" + inttraCompanyId;
         Optional<List<Subscription>> optSubscriptions = Optional.empty();
-        new Expectations() {{
-            client.get(url, null, (GenericType<List<Subscription>>)any);
-            result = optSubscriptions;
-        }};
+        when(client.get(eq(url), eq(null), (GenericType<List<Subscription>>)any())).thenReturn(optSubscriptions);
         assertEquals(0, subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId).size());
     }
 
@@ -64,23 +64,16 @@ public class SubscriptionServiceImplTest {
         String url = serviceDefinition.getUri() + "/" + module + "/" + inttraCompanyId;
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
-        new Expectations() {{
-            client.get(url, null, (GenericType<List<Subscription>>)any);
-            result = optSubscriptions;
-        }};
+        when(client.get(eq(url), eq(null), (GenericType<List<Subscription>>)any())).thenReturn(optSubscriptions);
         assertEquals(subscriptions, subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId));
     }
 
     @Test
     public void getAll() {
-        String inttraCompanyId = null;
         String url = serviceDefinition.getUri() + "/" + module;
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
-        new Expectations() {{
-            client.get(url, null, (GenericType<List<Subscription>>)any);
-            result = optSubscriptions;
-        }};
+        when(client.get(eq(url), eq(null), (GenericType<List<Subscription>>)any())).thenReturn(optSubscriptions);
         assertEquals(subscriptions, subscriptionService.getSubscriptions());
     }
 
@@ -90,15 +83,12 @@ public class SubscriptionServiceImplTest {
         assertNull(subscriptionService.findByHashKey(hashKey));
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void getByIdWithError() {
         String hashKey = "id";
         String url = serviceDefinition.getUri() + "/subscription/" + hashKey;
-        new Expectations() {{
-            client.get(url, null, Subscription.class);
-            result = new WebApplicationException("mocked error");
-        }};
-        subscriptionService.findByHashKey(hashKey);
+        when(client.get(url, null, Subscription.class)).thenThrow(new WebApplicationException("mocked error"));
+        assertThrows(WebApplicationException.class, ()->subscriptionService.findByHashKey(hashKey));
     }
 
     @Test
@@ -106,10 +96,7 @@ public class SubscriptionServiceImplTest {
         String hashKey = "id";
         String url = serviceDefinition.getUri() + "/subscription/" + hashKey;
         Optional<Subscription> optSubscription = Optional.empty();
-        new Expectations() {{
-            client.get(url, null, Subscription.class);
-            result = optSubscription;
-        }};
+        when(client.get(url, null, Subscription.class)).thenReturn(optSubscription);
         assertNull(subscriptionService.findByHashKey(hashKey));
     }
 
@@ -119,10 +106,7 @@ public class SubscriptionServiceImplTest {
         String url = serviceDefinition.getUri() + "/subscription/" + hashKey;
         Subscription subscription = new Subscription();
         Optional<Subscription> optSubscription = Optional.of(subscription);
-        new Expectations() {{
-            client.get(url, null, Subscription.class);
-            result = optSubscription;
-        }};
+        when(client.get(url, null, Subscription.class)).thenReturn(optSubscription);
         assertEquals(subscription, subscriptionService.findByHashKey(hashKey));
     }
 
@@ -133,10 +117,7 @@ public class SubscriptionServiceImplTest {
         System.out.println(url);
         List<Subscription> subscriptions = List.of(new Subscription());
         Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
-        new Expectations() {{
-            client.get(url, null, (GenericType<List<Subscription>>)any);
-            result = optSubscriptions;
-        }};
+        when(client.get(eq(url), eq(null), (GenericType<List<Subscription>>)any())).thenReturn(optSubscriptions);
         assertEquals(subscriptions, subscriptionService.getSubscriptionsByEdiId(ediId));
     }
 }
