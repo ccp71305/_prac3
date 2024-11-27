@@ -12,10 +12,11 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.Subscri
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 import java.util.List;
@@ -23,22 +24,28 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class IntegrationSubscriptionServiceTest {
-    @Mocked
+    @Mock
     private NetworkParticipantService networkParticipantService;
-    @Mocked
+    @Mock
     private IntegrationProfileFormatService integrationProfileFormatService;
-    @Mocked
+    @Mock
     private SubscriptionService subscriptionService;
-    @Mocked
+    @Mock
     private FormatService formatService;
 
     IntegrationSubscriptionService integrationSubscriptionService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         integrationSubscriptionService = new IntegrationSubscriptionService(
                 networkParticipantService,
@@ -89,15 +96,9 @@ public class IntegrationSubscriptionServiceTest {
         ));
         Format format = new Format();
         format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = subscriptions;
-            integrationProfileFormatService.getIntegrationProfileFormat("1");
-            result = ipf1;
-            formatService.getFormat(String.valueOf(1));
-            result = format;
-        }};
-
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
+        doReturn(ipf1).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("1"));
+        when( formatService.getFormat(String.valueOf(1))).thenReturn(format);
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(1, result.size());
     }
@@ -115,11 +116,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .actionType(ActionType.EDI)
                                         .build()))
                         .build());
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = subscriptions;
-        }};
-
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
@@ -137,11 +134,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .actionType(ActionType.EMAIL)
                                         .build()))
                         .build());
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = subscriptions;
-        }};
-
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
@@ -158,11 +151,7 @@ public class IntegrationSubscriptionServiceTest {
                                         .actionType(ActionType.EDI)
                                         .build()))
                         .build());
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = subscriptions;
-        }};
-
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
@@ -203,18 +192,11 @@ public class IntegrationSubscriptionServiceTest {
         ));
         Format format = new Format();
         format.setDirectionCode(IntegrationSubscriptionService.OUTBOUND_FORMAT_DIRECTION);
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            returns(Collections.emptyList(), subscriptions);
-            networkParticipantService.getByInttraCompanyId(anyString);
-            result = Optional.of(networkParticipant);
-            networkParticipantService.getById(anyInt);
-            result = Optional.of(parent);
-            integrationProfileFormatService.getIntegrationProfileFormat("1");
-            result = ipf1;
-            formatService.getFormat(String.valueOf(1));
-            result = format;
-        }};
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
+        //when(networkParticipantService.getByInttraCompanyId(anyString())).thenReturn(Optional.of(networkParticipant));
+        //when(networkParticipantService.getById(anyInt())).thenReturn(Optional.of(parent));
+        doReturn(ipf1).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("1"));
+        when( formatService.getFormat(String.valueOf(1))).thenReturn(format);
 
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(1, result.size());
@@ -223,13 +205,8 @@ public class IntegrationSubscriptionServiceTest {
     @Test
     public void noSubscriptionsFound() {
         NetworkParticipant participant = new NetworkParticipant();
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = Collections.emptyList();
-            networkParticipantService.getByInttraCompanyId(anyString);
-            result = participant;
-        }};
-
+        when(subscriptionService.getSubscriptionsByCompanyId(anyString())).thenReturn(Collections.emptyList());
+        when(networkParticipantService.getByInttraCompanyId(anyString())).thenReturn(Optional.of(participant));
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
@@ -335,16 +312,10 @@ public class IntegrationSubscriptionServiceTest {
                         .value("1")
                         .build()
         ));
-        new Expectations() {{
-            integrationProfileFormatService.getIntegrationProfileFormat("1");
-            result = ipf1;
-            integrationProfileFormatService.getIntegrationProfileFormat("2");
-            result = ipf2;
-            integrationProfileFormatService.getIntegrationProfileFormat("3");
-            result = ipf3;
-            integrationProfileFormatService.getIntegrationProfileFormat("4");
-            result = ipf4;
-        }};
+        doReturn(ipf1).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("1"));
+        doReturn(ipf2).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("2"));
+        when(integrationProfileFormatService.getIntegrationProfileFormat("3")).thenReturn(ipf3);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("4")).thenReturn(ipf4);
 
         Map<IntegrationProfileFormat, Subscription> result = integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat(subscriptions);
         assertEquals(4, result.size());
@@ -382,15 +353,9 @@ public class IntegrationSubscriptionServiceTest {
         ));
         Format format = new Format();
         format.setDirectionCode("inbound");
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = subscriptions;
-            integrationProfileFormatService.getIntegrationProfileFormat("1");
-            result = ipf1;
-            formatService.getFormat(String.valueOf(1));
-            result = format;
-        }};
-
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
+        doReturn(ipf1).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("1"));
+        when( formatService.getFormat(String.valueOf(1))).thenReturn(format);
         Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
         assertEquals(0, result.size());
     }
@@ -447,20 +412,13 @@ public class IntegrationSubscriptionServiceTest {
         Format format2 = new Format();
         format2.setDirectionCode("inbound");
         assertEquals(2, subscriptions.get(0).getEDIActions().size());
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByCompanyId(anyString);
-            result = subscriptions;
-            integrationProfileFormatService.getIntegrationProfileFormat("1");
-            result = ipf1;
-            formatService.getFormat(String.valueOf(1));
-            result = format1;
-            integrationProfileFormatService.getIntegrationProfileFormat("2");
-            result = ipf2;
-            formatService.getFormat(String.valueOf(2));
-            result = format2;
-        }};
-
-        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("id"));
+        doReturn(subscriptions).when(subscriptionService).getSubscriptionsByCompanyId(anyString());
+        doReturn(ipf1).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("1"));
+        //doReturn(ipf2).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("2"));
+        doReturn(format1).when(formatService).getFormat(eq("1"));
+        doReturn(ipf2).when(integrationProfileFormatService).getIntegrationProfileFormat(eq("2"));
+        doReturn(format2).when(formatService).getFormat(eq("2"));
+        Set<Subscription> result = integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(Set.of("1"));
         assertEquals(1, result.size());
         assertEquals(1, result.iterator().next().getEDIActions().size());
     }

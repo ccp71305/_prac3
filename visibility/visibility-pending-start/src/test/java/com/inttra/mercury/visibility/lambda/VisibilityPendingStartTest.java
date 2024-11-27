@@ -4,39 +4,37 @@ import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageResult;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
 public class VisibilityPendingStartTest {
-    @Mocked
+    @Mock
     private AmazonSQS sqsClient;
 
-    @Mocked
+    @Mock
     private LambdaLogger logger;
 
     private VisibilityPendingStart visibilityPendingStart;
 
-    @Before
+    @BeforeEach
     public void setup() {
         visibilityPendingStart = new VisibilityPendingStart(sqsClient, "sqs");
     }
 
     @Test
-    public void successfulSending(@Capturing Logger logger) {
-        new Expectations() {{
-            sqsClient.sendMessage(anyString, anyString);
-            result = new SendMessageResult();
-        }};
+    public void successfulSending() {
+        doReturn(new SendMessageResult()).when(sqsClient).sendMessage(anyString(), anyString());
         visibilityPendingStart.handleRequest(new ScheduledEvent());
-        new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString); times = 2560;
-        }};
-
+        verify(sqsClient, times(2560)).sendMessage(anyString(), anyString());
     }
-
 }

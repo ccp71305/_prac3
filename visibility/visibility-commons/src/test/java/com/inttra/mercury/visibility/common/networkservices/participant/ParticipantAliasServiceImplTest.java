@@ -3,31 +3,36 @@ package com.inttra.mercury.visibility.common.networkservices.participant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
 
 import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ParticipantAliasServiceImplTest {
-    @Mocked
+    @Mock
     private NetworkServiceClient client;
-
-    private ServiceDefinition serviceDefinition;
     private ParticipantAliasServiceImpl participantAliasService;
 
-    @Before
+    @BeforeEach
     public void setup() {
-        serviceDefinition = new ServiceDefinition();
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("participants/");
         serviceDefinition.setName("alias");
         participantAliasService = new ParticipantAliasServiceImpl(serviceDefinition, client);
+        clearInvocations(client);
     }
 
     @Test
@@ -37,10 +42,7 @@ public class ParticipantAliasServiceImplTest {
         String url = "participants/aliases/" + aliasName;
         List<Alias> aliasList = List.of(new Alias());
         Optional<List<Alias>> optAliasList = Optional.of(aliasList);
-        new Expectations() {{
-            client.get(url, (MultivaluedHashMap<String, Object>)any, (GenericType<List<Alias>>)any);
-            result = optAliasList;
-        }};
+        when(client.get(eq(url), any(), any(GenericType.class))).thenReturn(optAliasList);
         assertEquals(aliasList, participantAliasService.getByAliasName(aliasName, ownerParticipantId));
     }
 
@@ -51,10 +53,7 @@ public class ParticipantAliasServiceImplTest {
         String url = "participants/" + aliasPartnerId + "/aliases";
         Alias alias = new Alias();
         Optional<Alias> optAlias = Optional.of(alias);
-        new Expectations() {{
-            client.get(url, (MultivaluedHashMap<String, Object>)any, Alias.class);
-            result = optAlias;
-        }};
+        when(client.get(eq(url), any(), eq(Alias.class))).thenReturn(optAlias);
         assertEquals(alias, participantAliasService.getByParticipantId(aliasPartnerId, ownerParticipantId));
     }
 
@@ -69,11 +68,7 @@ public class ParticipantAliasServiceImplTest {
         String url = "participants/" + aliasPartnerId + "/aliases";
         Alias alias = new Alias();
         Optional<Alias> optAlias = Optional.of(alias);
-        new Expectations() {{
-            client.get(url, (MultivaluedHashMap<String, Object>)any, Alias.class);
-            result = optAlias;
-        }};
+        when(client.get(eq(url), any(), eq(Alias.class))).thenReturn(optAlias);
         assertEquals(alias, service.getByParticipantId(aliasPartnerId, ownerParticipantId));
-
     }
 }

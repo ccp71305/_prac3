@@ -5,26 +5,29 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventOutboundDaoTest {
-    @Mocked
+    @Mock
     private DynamoDBCrudRepository dynamoDBCrudRepository;
 
-    @Mocked
+    @Mock
     private DynamoDBMapper dynamoDBMapper;
 
-    @Mocked
+    @Mock
     private DynamoDBMapperConfig dynamoDBMapperConfig;
 
     private ContainerEventOutboundDao containerEventOutboundDao;
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerEventOutboundDao = new ContainerEventOutboundDao(dynamoDBMapper, dynamoDBMapperConfig);
     }
@@ -39,9 +42,7 @@ public class ContainerEventOutboundDaoTest {
                 subscription,
                 inboundId,
                 null);
-
         assertEquals(integrationProfileFormatId, containerEventOutbound.getIntegrationProfileFormatId());
         assertNotNull(containerEventOutbound.getSequenceNumber());
     }
-
 }

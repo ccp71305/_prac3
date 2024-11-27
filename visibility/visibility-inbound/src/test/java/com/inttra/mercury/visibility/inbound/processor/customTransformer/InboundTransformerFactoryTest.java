@@ -2,13 +2,14 @@ package com.inttra.mercury.visibility.inbound.processor.customTransformer;
 
 import com.inttra.mercury.visibility.inbound.processor.model.DataSourceType;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+
 
 public class InboundTransformerFactoryTest {
     private InboundTransformer commentUpdate = new InboundTransformer() {
@@ -33,7 +34,7 @@ public class InboundTransformerFactoryTest {
     );
     private InboundTransformerFactory inboundTransformerFactory;
 
-    @Before
+    @BeforeEach
     public void setup() {
         inboundTransformerFactory = new InboundTransformerFactory(transformers);
     }

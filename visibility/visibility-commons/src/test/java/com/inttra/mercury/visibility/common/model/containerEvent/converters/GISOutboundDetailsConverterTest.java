@@ -1,10 +1,10 @@
 package com.inttra.mercury.visibility.common.model.containerEvent.converters;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class GISOutboundDetailsConverterTest {
 

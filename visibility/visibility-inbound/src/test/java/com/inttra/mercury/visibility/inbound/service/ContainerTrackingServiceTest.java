@@ -33,11 +33,12 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.Status
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.inbound.persistence.dynamodb.ContainerEventTableDao;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -51,7 +52,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class ContainerTrackingServiceTest{
     ContainerTrackingService containerTrackingService;
     ResourceBundle eventCodeDescription ;
@@ -68,7 +69,7 @@ public class ContainerTrackingServiceTest{
     @Mock
     StatusEventCodeService statusEventCodeService;
 
-    @Before
+    @BeforeEach
     public void setUpDependencies() {
         containerTrackingService = new ContainerTrackingService(containerEventTableDao, containerTypeService, geographyService, networkParticipantService, participantService, statusEventCodeService);
 

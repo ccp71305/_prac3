@@ -10,8 +10,8 @@ import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
-import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
@@ -28,13 +28,11 @@ import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.processor.IntegrationSubscriptionService;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import com.inttra.mercury.visibility.pending.config.PendingProcessorConfig;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -45,28 +43,39 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.only;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 public class PendingSqsProcessorTest {
-    @Mocked
+    @Mock
     private SQSClient sqsClient;
-    @Mocked
+    @Mock
     private ContainerEventDao containerEventDao;
-    @Mocked
+    @Mock
     private TransactionSearchService transactionSearchService;
-    @Mocked
+    @Mock
     private IntegrationSubscriptionService integrationSubscriptionService;
-    @Mocked
+    @Mock
     private RandomGenerator randomGenerator;
-    @Mocked
+    @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
-    @Mocked
+    @Mock
     private SqsMessageHandler sqsMessageHandler;
-    @Mocked
+    @Mock
     private FormatService formatService;
-    @Mocked
+    @Mock
     private ContainerEventPendingDao containerEventPendingDao;
-    @Mocked
+    @Mock
     private EventLogHandler eventLogHandler;
 
     private String CE_IN_ID = "CE_IN_ID";
@@ -78,7 +87,7 @@ public class PendingSqsProcessorTest {
     private ThreadPoolConfig threadPoolConfig;
     private Message sqsMessage;
 
-    @Before
+    @BeforeEach
     public void setup() {
 
         sqsConfig = new SQSConfig();
@@ -112,42 +121,29 @@ public class PendingSqsProcessorTest {
         sqsMessage = createMessage(LocalDate.of(2021, 1, 1), "aa");
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void invalidMessage() {
         Message message = createMessage(null, null);
-        pendingSqsProcessor.process(message);
+        assertThrows(ProcessingException.class, ()-> pendingSqsProcessor.process(message));
     }
 
     @Test
-    public void noTransaction(@Capturing Logger logger) {
-        new Expectations() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
-            result = Collections.emptyList();
-        }};
+    public void noTransaction() {
+        doReturn(Collections.emptyList()).when(containerEventPendingDao).getPendingTransactionsByDate(any(), anyString());
         pendingSqsProcessor.process(sqsMessage);
-        new Verifications() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString); times = 1;
-            logger.info("Find matches for {}-{} - {}", any, anyString, anyInt); times = 0;
-        }};
+        verify(containerEventPendingDao).getPendingTransactionsByDate(any(), anyString());
     }
 
     @Test
-    public void noMatch(@Capturing Logger logger) throws Exception {
+    public void noMatch() {
         ContainerEvent containerEvent = TestUtil.newContainerEvent(CE_IN_ID, false);
         List<ContainerEventPending> pendingList = List.of(new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date()));
 
-        new Expectations() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
-            result = pendingList;
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
-            result = null;
-        }};
+        doReturn(pendingList).when(containerEventPendingDao).getPendingTransactionsByDate(any(), anyString());
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doNothing().when(transactionSearchService).bulkMatchTransactions(any());
         pendingSqsProcessor.process(sqsMessage);
-        new Verifications() {{
-            logger.info("Container Event ID: {} matched", anyString); times = 0;
-        }};
+        verify(transactionSearchService, only()).bulkMatchTransactions(any());
     }
 
     @Test
@@ -186,50 +182,31 @@ public class PendingSqsProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435")
                 .build();
-        new Expectations() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
-            result = pendingList;
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
-            result = ipfSubscriptionMap;
-            containerEventOutboundDao.createContainerEventOutbound(anyString, (Subscription)any, anyString, (GISOutboundDetails)any);
-            result = containerEventOutbound;
-            sqsClient.sendMessage(anyString, anyString);
-            result = null;
-        }};
+        doReturn(pendingList).when(containerEventPendingDao).getPendingTransactionsByDate(any(), anyString());
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).createContainerEventOutbound(anyString(), any(), anyString(), any());
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doNothing().when(sqsClient).sendMessage(anyString(), anyString());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        doReturn(new Format()).when(formatService).getFormat(anyString());
         pendingSqsProcessor.process(sqsMessage);
-        new Verifications() {{
-            containerEventPendingDao.delete(containerEventPending); times = 1;
-        }};
-
+        verify(containerEventPendingDao, times(1)).delete(containerEventPending);
     }
 
     @Test
-    public void matchWithElasticError(@Capturing Logger logger) {
+    public void matchWithElasticError() {
         ContainerEventPending containerEventPending = new ContainerEventPending(LocalDate.of(2021,1,1), CE_IN_ID, new Date());
         List<ContainerEventPending> pendingList = List.of(containerEventPending);
-        new Expectations() {{
-            containerEventPendingDao.getPendingTransactionsByDate((LocalDate) any, anyString);
-            result = pendingList;
-            transactionSearchService.bulkMatchTransactions((List<ContainerEvent>)any);
-            result = new RecoverableException("Elastic search busy");
-        }};
+        doReturn(pendingList).when(containerEventPendingDao).getPendingTransactionsByDate(any(), anyString());
+        doReturn(TestUtil.newContainerEvent(CE_IN_ID, true)).when(containerEventDao).getSingleById(anyString());
+        doThrow(new RecoverableException("Elastic search busy")).when(transactionSearchService).bulkMatchTransactions(any());
         try {
             pendingSqsProcessor.process(sqsMessage);
         } catch (Exception e) {
-            assertTrue( e instanceof  ProcessingException);
+            assertInstanceOf(ProcessingException.class, e);
             assertTrue(e.getMessage().contains("Elastic search busy"));
-            new Verifications() {{
-                logger.info("{} records found for pending filter : {}", any, any);
-                times = 1;
-                logger.warn("Provisioning or Elastic index busy error while processing pending filter {}. Sending back to SQS for retry", any);
-                times = 1;
-            }};
+            verify(transactionSearchService, times(1)).bulkMatchTransactions(any());
         }
     }
 

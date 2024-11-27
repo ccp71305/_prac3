@@ -6,32 +6,40 @@ import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatRequestParams;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+
 
 import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class IntegrationProfileFormatServiceImplTest {
-    @Mocked
+    @Mock
     private NetworkServiceClient client;
-
     private ServiceDefinition serviceDefinition;
     private IntegrationProfileFormatServiceImpl integrationProfileFormatService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("ipf");
         serviceDefinition.setName("ipf");
         integrationProfileFormatService = new IntegrationProfileFormatServiceImpl(serviceDefinition, client);
+        Mockito.clearInvocations(client);
     }
 
     @Test
@@ -40,10 +48,7 @@ public class IntegrationProfileFormatServiceImplTest {
         String url = serviceDefinition.getUri() + "/" + ipfId;
         IntegrationProfileFormat ipf = new IntegrationProfileFormat();
         Optional<IntegrationProfileFormat> optIpf = Optional.of(ipf);
-        new Expectations() {{
-            client.get(url, null, IntegrationProfileFormat.class);
-            result = optIpf;
-        }};
+        when(client.get(url, null, IntegrationProfileFormat.class)).thenReturn(optIpf);
         assertEquals(ipf, integrationProfileFormatService.getIntegrationProfileFormat(ipfId));
     }
 
@@ -60,10 +65,7 @@ public class IntegrationProfileFormatServiceImplTest {
                 .build();
         List<IntegrationProfileFormat> ipfs = List.of(new IntegrationProfileFormat());
         Optional<List<IntegrationProfileFormat>> optIpfs = Optional.of(ipfs);
-        new Expectations() {{
-            client.get(anyString, (MultivaluedHashMap<String, Object>)any, (GenericType) any);
-            result = optIpfs;
-        }};
+        when(client.get(anyString(), any(), (GenericType) any())).thenReturn(optIpfs);
         assertEquals(ipfs, integrationProfileFormatService.getIntegrationProfileFormat(params));
     }
 
@@ -73,10 +75,7 @@ public class IntegrationProfileFormatServiceImplTest {
         String url = serviceDefinition.getUri() + "/" + ipfId;
         IntegrationProfileFormat ipf = new IntegrationProfileFormat();
         Optional<IntegrationProfileFormat> optIpf = Optional.of(ipf);
-        new Expectations() {{
-            client.get(url, null, IntegrationProfileFormat.class);
-            result = optIpf;
-        }};
+        when(client.get(url, null, IntegrationProfileFormat.class)).thenReturn(optIpf);
         assertEquals(2, integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().size());
     }
 
@@ -96,10 +95,7 @@ public class IntegrationProfileFormatServiceImplTest {
         );
         ipf.setIntegrationProfileFormatAttributes(Lists.newArrayList(timeLimitInMinutes));
         Optional<IntegrationProfileFormat> optIpf = Optional.of(ipf);
-        new Expectations() {{
-            client.get(url, null, IntegrationProfileFormat.class);
-            result = optIpf;
-        }};
+        when(client.get(url, null, IntegrationProfileFormat.class)).thenReturn(optIpf);
         assertEquals("5", integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().get(0).getValue());
         assertEquals("1", integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().get(1).getValue());        assertEquals(2, integrationProfileFormatService.getIntegrationProfileFormat(ipfId).getIntegrationProfileFormatAttributes().size());
     }

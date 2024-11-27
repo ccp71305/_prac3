@@ -12,9 +12,11 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -23,25 +25,26 @@ import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventDaoTest {
-    @Mocked
+    @Mock
     private DynamoDBCrudRepository dynamoDBCrudRepository;
 
-    @Mocked
+    @Mock
     private DynamoDBMapper dynamoDBMapper;
 
-    @Mocked
+    @Mock
     private DynamoDBMapperConfig dynamoDBMapperConfig;
 
     private ContainerEventDao containerEventDao;
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerEventDao = new ContainerEventDao(dynamoDBMapper, dynamoDBMapperConfig);
     }

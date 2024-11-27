@@ -4,36 +4,44 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
+import org.elasticsearch.action.search.ClearScrollResponse;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.SearchHits;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventInboundErrorReportServiceTest {
-    @Mocked
+    @Mock
     private RestHighLevelClient restHighLevelClient;
 
-    @Mocked
+    @Mock
     private SearchResponse response;
 
-    @Mocked
+    @Mock
+    private ClearScrollResponse clearScrollResponse;
+
+    @Mock
     private SearchHits searchHits;
 
-    @Mocked
+    @Mock
     private SearchHit searchHit;
 
     private SearchHit[] searchHitsArray = new SearchHit[1];
@@ -112,7 +120,7 @@ public class ContainerEventInboundErrorReportServiceTest {
     private ContainerEventInboundErrorReportService containerEventInboundErrorReportService;
     private VisibilityInboundApplicationConfig visibilityInboundApplicationConfig;
 
-    @Before
+    @BeforeEach
     public void setup() throws IOException {
         visibilityInboundApplicationConfig = new VisibilityInboundApplicationConfig();
         ESTrackingConfig esTrackingConfig = new ESTrackingConfig();
@@ -126,17 +134,15 @@ public class ContainerEventInboundErrorReportServiceTest {
     }
 
     @Test
-    public void validTest(@Capturing Logger logger) throws IOException {
-        new Expectations() {{
-            restHighLevelClient.search((SearchRequest) any, RequestOptions.DEFAULT);
-            result = response;
-            response.getHits().getHits();
-            returns ( searchHitsArray , null);
-            response.getScrollId();
-            result = "1";
-            searchHit.getSourceAsMap();
-            result = sourceMap;
-        }};
+    public void validTest() throws IOException {
+        when(restHighLevelClient.search(any(), eq(RequestOptions.DEFAULT))).thenReturn(response);
+        when(response.getHits()).thenReturn(searchHits);
+        when(searchHits.getHits()).thenReturn(searchHitsArray,null);
+        when(response.getScrollId()).thenReturn("1");
+        when(searchHit.getSourceAsMap()).thenReturn(sourceMap);
+        when(restHighLevelClient.scroll(any(), eq(RequestOptions.DEFAULT))).thenReturn(response);
+        when(restHighLevelClient.clearScroll(any(), eq(RequestOptions.DEFAULT))).thenReturn(clearScrollResponse);
+        when(clearScrollResponse.isSucceeded()).thenReturn(true);
         String expected =  String.join(",",
                 "MIN-RequiredData5-T&T.txt",
                 "2021-07-19 14:58:52.37",
@@ -152,40 +158,35 @@ public class ContainerEventInboundErrorReportServiceTest {
                 "2021-09-19 18:15",
                 "Transformation failed");
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
-        Assert.assertEquals(2, result.size());
-        Assert.assertEquals(expected, result.get(1));
+        assertEquals(2, result.size());
+        assertEquals(expected, result.get(1));
     }
 
     @Test
-    public void noErrors(@Capturing Logger logger) throws IOException {
+    public void noErrors() throws IOException {
         Map<String, Object> sourceMap = objectMapper.readValue(sourceMapJson, new TypeReference<Map<String, Object>>(){});
         sourceMap.remove("annotations");
-        new Expectations() {{
-            restHighLevelClient.search((SearchRequest) any, RequestOptions.DEFAULT);
-            result = response;
-            response.getHits().getHits();
-            returns ( searchHitsArray , null);
-            response.getScrollId();
-            result = "1";
-            searchHit.getSourceAsMap();
-            result = sourceMap;
-        }};
+        when(restHighLevelClient.search(any(), eq(RequestOptions.DEFAULT))).thenReturn(response);
+        when(response.getHits()).thenReturn(searchHits);
+        when(searchHits.getHits()).thenReturn(searchHitsArray,null);
+        when(response.getScrollId()).thenReturn("1");
+        when(searchHit.getSourceAsMap()).thenReturn(sourceMap);
+        when(restHighLevelClient.scroll(any(), eq(RequestOptions.DEFAULT))).thenReturn(response);
+        when(restHighLevelClient.clearScroll(any(), eq(RequestOptions.DEFAULT))).thenReturn(clearScrollResponse);
+        when(clearScrollResponse.isSucceeded()).thenReturn(true);
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
-        Assert.assertEquals(1, result.size());
+        assertEquals(1, result.size());
     }
 
     @Test
-    public void noResultsErrors(@Capturing Logger logger) throws IOException {
-        new Expectations() {{
-            restHighLevelClient.search((SearchRequest) any, RequestOptions.DEFAULT);
-            result = response;
-            response.getHits().getHits();
-            result = null;
-            response.getScrollId();
-            result = "1";
-        }};
+    public void noResultsErrors() throws IOException {
+        when(restHighLevelClient.search(any(), eq(RequestOptions.DEFAULT))).thenReturn(response);
+        when(response.getHits()).thenReturn(searchHits);
+        when(searchHits.getHits()).thenReturn(null,null);
+        when(response.getScrollId()).thenReturn("1");
+        when(restHighLevelClient.clearScroll(any(), eq(RequestOptions.DEFAULT))).thenReturn(clearScrollResponse);
+        when(clearScrollResponse.isSucceeded()).thenReturn(true);
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
-        Assert.assertEquals(1, result.size());
+        assertEquals(1, result.size());
     }
-
 }

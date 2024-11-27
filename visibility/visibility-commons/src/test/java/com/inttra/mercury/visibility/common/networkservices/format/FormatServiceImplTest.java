@@ -3,24 +3,31 @@ package com.inttra.mercury.visibility.common.networkservices.format;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class FormatServiceImplTest {
-    @Mocked
+    @Mock
     private NetworkServiceClient client;
-
     private ServiceDefinition formatDef;
     private FormatServiceImpl formatService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         formatDef = new ServiceDefinition();
         formatDef.setName("format");
@@ -30,10 +37,7 @@ public class FormatServiceImplTest {
 
     @Test
     public void notFound() {
-        new Expectations() {{
-            client.get(anyString, null, Format.class);
-            result = Optional.empty();
-        }};
+        when(client.get(anyString(), any(), eq(Format.class))).thenReturn(Optional.empty());
         Format result = formatService.getFormat("test");
         assertNull(result);
     }
@@ -41,10 +45,7 @@ public class FormatServiceImplTest {
     @Test
     public void found() {
         Format format = new Format();
-        new Expectations() {{
-            client.get(anyString, null, Format.class);
-            result = Optional.of(format);
-        }};
+        when(client.get(anyString(), any(), eq(Format.class))).thenReturn(Optional.of(format));
         Format result = formatService.getFormat("test");
         assertEquals(format, result);
     }

@@ -2,16 +2,17 @@ package com.inttra.mercury.visibility.inbound.processor.mapper;
 
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 public class IFTSTAMapperTest {
 
     private IFTSTAMapper iFTSTAMapper;
 
-    @Before
+    @BeforeEach
     public void setup() {
         iFTSTAMapper = new IFTSTAMapper();
     }

@@ -3,12 +3,12 @@ package com.inttra.mercury.visibility.common.networkservices.participant;
 import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
@@ -16,41 +16,35 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ParticipantServiceTest {
     private NetworkParticipant inttra = NetworkParticipant.builder()
             .inttraCompanyId("1000")
             .id(1)
             .name("INTTRA")
             .build();
-    @Mocked
+    @Mock
     private ParticipantAliasService participantAliasService;
-
-    @Mocked
+    @Mock
     private NetworkParticipantService networkParticipantService;
-
     private ParticipantService participantService;
 
-    @Before
+    @BeforeEach
     public void setup() {
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1000");
-            result = Optional.of(inttra);
-        }};
+        when(networkParticipantService.getByInttraCompanyId("1000")).thenReturn(Optional.of(inttra));
         participantService = new ParticipantService(participantAliasService, networkParticipantService);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void missingInttra() {
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1000");
-            result = Optional.empty();
-        }};
-        ParticipantService participantService = new ParticipantService(participantAliasService, networkParticipantService);
-
+        when(networkParticipantService.getByInttraCompanyId("1000")).thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, ()->new ParticipantService(participantAliasService, networkParticipantService));
     }
 
     @Test
@@ -74,18 +68,11 @@ public class ParticipantServiceTest {
                 .refId(company.getId())
                 .active(true)
                 .build();
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-            result = Optional.of(ownerCompany);
-            participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = List.of(companyAlias);
-            networkParticipantService.getById(company.getId());
-            result = Optional.of(company);
-        }};
+        when(networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId)).thenReturn(Optional.of(ownerCompany));
+        when(participantAliasService.getByAliasName(alias, ownerCompany.getId())).thenReturn(List.of(companyAlias));
+        when(networkParticipantService.getById(company.getId())).thenReturn(Optional.of(company));
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertEquals(company, result.orElse(null));
-
     }
 
     @Test
@@ -97,16 +84,10 @@ public class ParticipantServiceTest {
                 .build();
 
         String alias = "ALIAS";
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-            result = Optional.of(ownerCompany);
-            participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = Collections.emptyList();
-        }};
+        when(networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId)).thenReturn(Optional.of(ownerCompany));
+        when(participantAliasService.getByAliasName(alias, ownerCompany.getId())).thenReturn(Collections.emptyList());
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertTrue(result.isEmpty());
-
     }
 
     @Test
@@ -130,16 +111,10 @@ public class ParticipantServiceTest {
                 .refId(company.getId())
                 .active(false)
                 .build();
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-            result = Optional.of(ownerCompany);
-            participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = List.of(companyAlias);
-        }};
+        when(networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId)).thenReturn(Optional.of(ownerCompany));
+        when(participantAliasService.getByAliasName(alias, ownerCompany.getId())).thenReturn(List.of(companyAlias));
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertNull(result.orElse(null));
-
     }
 
     @Test
@@ -177,18 +152,11 @@ public class ParticipantServiceTest {
                 .active(true)
                 .prime(true)
                 .build();
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-            result = Optional.of(ownerCompany);
-            participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = List.of(companyAlias2, companyAlias1);
-            networkParticipantService.getById(company2.getId());
-            result = Optional.of(company2);
-        }};
+        when(networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId)).thenReturn(Optional.of(ownerCompany));
+        when(participantAliasService.getByAliasName(alias, ownerCompany.getId())).thenReturn(List.of(companyAlias2, companyAlias1));
+        when(networkParticipantService.getById(company2.getId())).thenReturn(Optional.of(company2));
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertEquals(company2, result.orElse(null));
-
     }
 
     @Test
@@ -227,18 +195,11 @@ public class ParticipantServiceTest {
                 .prime(false)
                 .defaultCompany(true)
                 .build();
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-            result = Optional.of(ownerCompany);
-            participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = List.of(companyAlias1, companyAlias2);
-            networkParticipantService.getById(company2.getId());
-            result = Optional.of(company2);
-        }};
+        when(networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId)).thenReturn(Optional.of(ownerCompany));
+        when(participantAliasService.getByAliasName(alias, ownerCompany.getId())).thenReturn(List.of(companyAlias1, companyAlias2));
+        when(networkParticipantService.getById(company2.getId())).thenReturn(Optional.of(company2));
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertEquals(company2, result.orElse(null));
-
     }
 
     @Test
@@ -279,15 +240,9 @@ public class ParticipantServiceTest {
                 .prime(true)
                 .defaultCompany(true)
                 .build();
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId);
-            result = Optional.of(ownerCompany);
-            participantAliasService.getByAliasName(alias, ownerCompany.getId());
-            result = List.of(companyAlias1, companyAlias2);
-            networkParticipantService.getById(company1.getId());
-            result = Optional.of(company1);
-        }};
+        when(networkParticipantService.getByInttraCompanyId(ownerInttraCompanyId)).thenReturn(Optional.of(ownerCompany));
+        when(participantAliasService.getByAliasName(alias, ownerCompany.getId())).thenReturn(List.of(companyAlias1, companyAlias2));
+        when(networkParticipantService.getById(company1.getId())).thenReturn(Optional.of(company1));
         Optional<NetworkParticipant> result = participantService.resolveAliasByInttraCompanyId(ownerInttraCompanyId, alias);
         assertEquals(company1, result.orElse(null));
 
@@ -305,33 +260,24 @@ public class ParticipantServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    @Test(expected = NetworkServicesException.class)
+    @Test
     public void thrwosNetworkServicesException() {
         String companyId = "808080";
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(companyId);
-            result = new NetworkServicesException("mocked error");
-        }};
-        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
-    }
-
-    @Test(expected = ProcessingException.class)
-    public void thrwosProcessingException() {
-        String companyId = "808080";
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(companyId);
-            result = new ProcessingException("mocked error");
-        }};
-        Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
+        when(networkParticipantService.getByInttraCompanyId(companyId)).thenThrow(new NetworkServicesException("mocked error"));
+        assertThrows(NetworkServicesException.class, ()-> participantService.getByInttraCompanyId(companyId));
     }
 
     @Test
-    public void throwsWebApplicationException(@Capturing Logger logger) {
+    public void thrwosProcessingException() {
         String companyId = "808080";
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(companyId);
-            result = new WebApplicationException("mocked error");
-        }};
+        when(networkParticipantService.getByInttraCompanyId(companyId)).thenThrow(new ProcessingException("mocked error"));
+        assertThrows(ProcessingException.class, ()-> participantService.getByInttraCompanyId(companyId));
+    }
+
+    @Test
+    public void throwsWebApplicationException() {
+        String companyId = "808080";
+        when(networkParticipantService.getByInttraCompanyId(companyId)).thenThrow(new WebApplicationException("mocked error"));
         Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
         assertTrue(result.isEmpty());
     }

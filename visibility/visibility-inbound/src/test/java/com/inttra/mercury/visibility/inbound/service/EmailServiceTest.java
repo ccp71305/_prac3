@@ -10,42 +10,51 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.A
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.email.EmailSender;
 import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+
 
 import jakarta.ws.rs.WebApplicationException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
+
+@ExtendWith(MockitoExtension.class)
 public class EmailServiceTest {
-    @Mocked
+    @Mock
     private NetworkParticipantService networkParticipantService;
 
-    @Mocked
+    @Mock
     private SubscriptionService subscriptionService;
 
-    @Mocked
+    @Mock
     private EmailSender emailSender;
 
-    @Mocked
+    @Mock
     private ContainerEventInboundErrorReportService reportService;
 
-    @Mocked
+    @Mock
     private BlacklistEmailService blacklistEmailService;
 
     private EmailService emailService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         emailService = new EmailService(
                 networkParticipantService,
@@ -55,29 +64,22 @@ public class EmailServiceTest {
                 blacklistEmailService);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void sendByScacNullScac() {
-        emailService.sendInboundErrorReportByScacCode(null, null, null);
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByScacCode(null, null, null));
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void sendByScacNoEmail() {
         String scac = "scac";
         String upperScac = scac.toUpperCase();
         String inttraCompanyId = "123";
         NetworkParticipant networkParticipant = createNetworkParticipant(upperScac, inttraCompanyId);
         Subscription subscription = createSubscription(null, Integer.parseInt(inttraCompanyId));
-        new Expectations() {{
-            networkParticipantService.getByScacCode(upperScac);
-            result = Optional.of(networkParticipant);
-
-            subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
-            result = List.of(subscription);
-
-            blacklistEmailService.validate((List<String>)any);
-            result = Collections.emptySet();
-        }};
-        emailService.sendInboundErrorReportByScacCode(scac, null, null);
+        when(networkParticipantService.getByScacCode(upperScac)).thenReturn(Optional.of(networkParticipant));
+        when(subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId)).thenReturn(List.of(subscription));
+        when(blacklistEmailService.validate(any())).thenReturn(Collections.emptySet());
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByScacCode(scac, null, null));
     }
 
     @Test
@@ -89,20 +91,10 @@ public class EmailServiceTest {
         Set<String> emails = Set.of("em1", "em2");
         NetworkParticipant networkParticipant = createNetworkParticipant(upperScac, inttraCompanyId);
         Subscription subscription = createSubscription(null, Integer.parseInt(inttraCompanyId));
-        new Expectations() {{
-            networkParticipantService.getByScacCode(upperScac);
-            result = Optional.of(networkParticipant);
-
-            subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
-            result = List.of(subscription);
-
-            blacklistEmailService.validate((List<String>)any);
-            result = emails;
-
-            reportService.getInboundErrorsByScac(anyString, (LocalDateTime)any, (LocalDateTime)any)   ;
-            result = Collections.emptyList();
-
-        }};
+        when(networkParticipantService.getByScacCode(upperScac)).thenReturn(Optional.of(networkParticipant));
+        when(subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId)).thenReturn(List.of(subscription));
+        when(blacklistEmailService.validate(any())).thenReturn(emails);
+        when(reportService.getInboundErrorsByScac(anyString(), any(), any())).thenReturn(Collections.emptyList());
         Map<String, String> result = emailService.sendInboundErrorReportByScacCode(scac, null, null);
         assertEquals(2, result.size());
         assertEquals("No errors to report - did not send email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
@@ -118,28 +110,15 @@ public class EmailServiceTest {
         List<String> errors = List.of("header", "error 1");
         NetworkParticipant networkParticipant = createNetworkParticipant(upperScac, inttraCompanyId);
         Subscription subscription = createSubscription(null, Integer.parseInt(inttraCompanyId));
-        new Expectations() {{
-            networkParticipantService.getByScacCode(upperScac);
-            result = Optional.of(networkParticipant);
-
-            subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
-            result = List.of(subscription);
-
-            blacklistEmailService.validate((List<String>)any);
-            result = emails;
-
-            reportService.getInboundErrorsByScac(anyString, (LocalDateTime)any, (LocalDateTime)any)  ;
-            result = errors;
-
-            emailSender.sendReport(anyString, anyString, anyString, errors);
-            result = true;
-
-        }};
+        when(networkParticipantService.getByScacCode(upperScac)).thenReturn(Optional.of(networkParticipant));
+        when(subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId)).thenReturn(List.of(subscription));
+        when(blacklistEmailService.validate(any())).thenReturn(emails);
+        when(reportService.getInboundErrorsByScac(anyString(), any(), any())).thenReturn(errors);
+        when(emailSender.sendReport(anyString(), anyString(), anyString(), eq(errors))).thenReturn(true);
         Map<String, String> result = emailService.sendInboundErrorReportByScacCode(scac, null, null);
         assertEquals(3, result.size());
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
         assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
-
     }
 
     @Test
@@ -152,23 +131,11 @@ public class EmailServiceTest {
         List<String> errors = List.of("header", "error 1");
         NetworkParticipant networkParticipant = createNetworkParticipant(upperScac, inttraCompanyId);
         Subscription subscription = createSubscription(null, Integer.parseInt(inttraCompanyId));
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId(inttraCompanyId);
-            result = Optional.of(networkParticipant);
-
-            subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId);
-            result = List.of(subscription);
-
-            blacklistEmailService.validate((List<String>)any);
-            result = emails;
-
-            reportService.getInboundErrorsByScac(anyString, (LocalDateTime)any, (LocalDateTime)any)  ;
-            result = errors;
-
-            emailSender.sendReport(anyString, anyString, anyString, errors);
-            result = true;
-
-        }};
+        when(networkParticipantService.getByInttraCompanyId(inttraCompanyId)).thenReturn(Optional.of(networkParticipant));
+        when(subscriptionService.getSubscriptionsByCompanyId(inttraCompanyId)).thenReturn(List.of(subscription));
+        when(blacklistEmailService.validate(any())).thenReturn(emails);
+        when(reportService.getInboundErrorsByScac(anyString(), any(), any())).thenReturn(errors);
+        when(emailSender.sendReport(anyString(), anyString(), anyString(), eq(errors))).thenReturn(true);
         Map<String, String> result = emailService.sendInboundErrorReportByInttraCompanyId(inttraCompanyId, null, null);
         assertEquals(3, result.size());
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
@@ -187,20 +154,10 @@ public class EmailServiceTest {
         List<String> errors = List.of("header", "error 1");
         NetworkParticipant networkParticipant = createNetworkParticipant(upperScac, inttraCompanyId);
         Subscription subscription = createSubscription(upperEdiId, null);
-        new Expectations() {{
-            subscriptionService.getSubscriptionsByEdiId(upperEdiId);
-            result = List.of(subscription);
-
-            blacklistEmailService.validate((List<String>)any);
-            result = emails;
-
-            reportService.getInboundErrorsByScac(anyString, (LocalDateTime)any, (LocalDateTime)any)  ;
-            result = errors;
-
-            emailSender.sendReport(anyString, anyString, anyString, errors);
-            result = true;
-
-        }};
+        when(subscriptionService.getSubscriptionsByEdiId(upperEdiId)).thenReturn(List.of(subscription));
+        when(blacklistEmailService.validate(any())).thenReturn(emails);
+        when(reportService.getInboundErrorsByScac(anyString(), any(), any())).thenReturn(errors);
+        when(emailSender.sendReport(anyString(), anyString(), anyString(), eq(errors))).thenReturn(true);
         Map<String, String> result = emailService.sendInboundErrorReportByEdiId(ediId, null, null);
         assertEquals(3, result.size());
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
