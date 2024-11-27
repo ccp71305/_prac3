@@ -19,11 +19,14 @@ import org.mockito.Spy;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.function.Function;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -162,7 +165,7 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void makeApiCallCriticalFailure() {
+    public void makeApiCallCriticalFailure() throws URISyntaxException {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -170,9 +173,10 @@ public class ExternalClientTest {
         MultivaluedMap<String, Object> headers = null;
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
-       // when( builder.get(eq(String.class))).thenThrow(new Exception(error));
+        // when( builder.get(eq(String.class))).thenThrow(new Exception(error));
         BDDMockito.willAnswer(invocation -> { throw new Exception(error); }).given(builder).get(eq(String.class));
-
+        when(webTarget.getUri()).thenReturn(new URI("Dummy"));
+        when(mockedClient.target(anyString())).thenReturn(webTarget);
         try {
             ExternalClient externalClient = new ExternalClient(mockedClient);
             externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
@@ -182,7 +186,7 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void makeApiCallOneProcessingException() {
+    public void makeApiCallOneProcessingException() throws URISyntaxException {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -191,8 +195,9 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         String expectedResult = "passed";
-        when( builder.get(eq(String.class))).thenThrow(new ProcessingException(error));
-        when( builder.get(eq(String.class))).thenReturn(expectedResult);
+        when( builder.get(eq(String.class))).thenThrow(new ProcessingException(error)).thenReturn(expectedResult);
+        when(webTarget.getUri()).thenReturn(new URI(externalUrl));
+        when(mockedClient.target(anyString())).thenReturn(webTarget);
 
         ExternalClient externalClient = new ExternalClient(mockedClient);
         String actualResult = externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
@@ -202,7 +207,7 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void makeApiCallOneWebApplicationException() {
+    public void makeApiCallOneWebApplicationException() throws URISyntaxException {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -211,8 +216,9 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         String expectedResult = "passed";
-        when( builder.get(eq(String.class))).thenThrow(new WebApplicationException(error));
-        when( builder.get(eq(String.class))).thenReturn(expectedResult);
+        when( builder.get(eq(String.class))).thenThrow(new WebApplicationException(error)).thenReturn(expectedResult);
+        when(webTarget.getUri()).thenReturn(new URI("Dummy"));
+        when(mockedClient.target(anyString())).thenReturn(webTarget);
 
         ExternalClient externalClient = new ExternalClient(mockedClient);
         String actualResult = externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
@@ -221,7 +227,7 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void makeApiCallExceedErrorLimit() {
+    public void makeApiCallExceedErrorLimit() throws URISyntaxException {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -230,8 +236,9 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         String expectedResult = "passed";
-            when( builder.get(eq(String.class))).thenThrow(new WebApplicationException(error));
-            when(webTarget.getUri().toASCIIString()).thenReturn(externalUrl);
+        when( builder.get(eq(String.class))).thenThrow(new WebApplicationException(error));
+        when(webTarget.getUri()).thenReturn(new URI(externalUrl));
+        when(mockedClient.target(anyString())).thenReturn(webTarget);
 
         ExternalClient externalClient = new ExternalClient(mockedClient);
         try {
