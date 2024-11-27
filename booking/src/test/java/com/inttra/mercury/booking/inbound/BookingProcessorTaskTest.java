@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.exceptions.StateTransitionException;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
+import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
@@ -43,6 +44,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.util.CollectionSupport;
 import io.searchbox.client.JestClient;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.time.DateUtils;
 import org.mockito.Mockito;
@@ -51,7 +53,6 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
-import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,7 +70,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.anyBoolean;
-import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -166,6 +166,88 @@ public class BookingProcessorTaskTest {
         try {
             f.get();
             verify(bookingService).request(any(), eq(contract), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void testValidAmend() throws IOException {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").
+                fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingState.AMEND);
+        contract.setChannel(Channel.EDI);
+        contract.setInttraReference("123456789123456");
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(bookingService.amend(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+
+
+        //Then
+        try {
+            f.get();
+            verify(bookingService).amend(any(), eq(contract), any(MetaData.class));
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void testValidCancel() throws IOException {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+
+        MetaData metaData = MetaData.builder().bucket("bucket").
+                fileName("filename").projections(projections).notificationParties(Collections.emptyList()).build();
+
+        CancelMessage contract = new CancelMessage();
+
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").partyRole(PartyRole.Booker.toString()).build());
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("6789").partyRole(PartyRole.Carrier.toString()).build());
+        contract.setChannel(Channel.EDI);
+        contract.setInttraReference("123456789123456");
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(bookingService.cancel(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+
+
+        //Then
+        try {
+            f.get();
+            verify(bookingService).cancel(any(), eq(contract), any(MetaData.class));
             verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
             verify(successCallback).accept(eq(message));
         } catch (Exception e) {
@@ -1152,6 +1234,62 @@ public class BookingProcessorTaskTest {
         when(bookingService.request(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
         doNothing().when(partyValidations).verifyBooker(any(),any(),any());
        // doCallRealMethod().when(sqsClientRouting).sendMessage(anyString(),anyString());
+        when(bookingConfig.getBookingBridgeSQS()).thenReturn("junit_test_bk_bridge_sqs");
+        when(partyLocator.findNetworkParticipant(any())).thenReturn(Optional.ofNullable(NetworkParticipant.builder()
+                .moduleStatus(Collections.singletonList(ParticipantModule.builder()
+                        .module("Booking").migrated(1).migratedDate(DateUtils.addDays(new Date(), -1)).build())).build()));
+
+        Consumer<Message> successCallback = mock(Consumer.class);
+        Future<?> f = processorRouting.process(Collections.singletonList(message), successCallback);
+
+
+        //Then
+        try {
+            f.get();
+            verifyNoInteractions(bookingService);
+            verify(eventLogger).logCloseRunEvent(any(), eq(metaData), eq(true), any());
+            verify(successCallback).accept(eq(message));
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+
+    @Test
+    public void testUnmigratedAmendWithIPF1() throws IOException {
+        //Given
+        Map<String, String> projections = new HashMap<>();
+        projections.put(MetaData.Projection.CONTEXT_CODE, BookingProcessorTask.RAC);
+        projections.put(MetaData.Projection.XLOG_ID,"34567890");
+
+        MetaData metaData = MetaData.builder().bucket("bucket")
+                .fileName("filename").projections(projections)
+                .notificationParties(Collections.emptyList()).build();
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setInttraReference("12345");
+        contract.getParties().add(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        contract.setBookingState(BookingState.AMEND);
+        contract.setChannel(Channel.EDI);
+
+        amazonSQS = mock(AmazonSQS.class);
+        sqsClientRouting = new SQSClient(amazonSQS);
+        migrationLogicRouting = new MigrationLogic(bookingLocator,partyLocator,partyValidations);
+        processorRouting = new BookingProcessorTask(s3WorkspaceService, bookingService,
+                partyLocator,outboundService, eventLogger, migrationLogicRouting, bookingConfig, nonInttraBookingValidator,sqsClientRouting);
+
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+
+        log.error(Json.toJsonString(contract));
+        when(s3WorkspaceService.getContent(anyString(), anyString(), any())).thenReturn(Json.toJsonString(contract));
+        when(partyLocator.resolveParty(any(), any())).thenReturn(TransactionParty.builder().partyINTTRACompanyId("12345").build());
+        when(bookingService.request(any(), eq(contract), any())).thenReturn(new BookingResult(null, null, BookingDisposition.APPLIED));
+        doNothing().when(partyValidations).verifyBooker(any(),any(),any());
+        // doCallRealMethod().when(sqsClientRouting).sendMessage(anyString(),anyString());
         when(bookingConfig.getBookingBridgeSQS()).thenReturn("junit_test_bk_bridge_sqs");
         when(partyLocator.findNetworkParticipant(any())).thenReturn(Optional.ofNullable(NetworkParticipant.builder()
                 .moduleStatus(Collections.singletonList(ParticipantModule.builder()
