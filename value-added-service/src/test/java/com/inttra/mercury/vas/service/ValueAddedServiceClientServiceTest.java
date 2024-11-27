@@ -14,6 +14,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -21,15 +24,23 @@ import java.util.Set;
 
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class ValueAddedServiceClientServiceTest {
     private final Set<String> SCAC_SET = getScacSet();
-    @Mocked
     private ValueAddedServiceDao valueAddedServiceDao;
     private ValueAddedServiceConfig valueAddedServiceConfig;
+    CmaValueAddedServiceClient cmaClient;
+    InttraPrincipal actor;
 
     @Before
     public void setup() {
+        valueAddedServiceDao = mock(ValueAddedServiceDao.class);
+        cmaClient = mock(CmaValueAddedServiceClient.class);
+        actor = mock(InttraPrincipal.class);
         valueAddedServiceConfig = new ValueAddedServiceConfig();
         valueAddedServiceConfig.setValueAddedServiceEnabled("true");
     }
@@ -52,14 +63,12 @@ public class ValueAddedServiceClientServiceTest {
     }
 
     @Test
-    public void testClientWithNullScacList(@Mocked CmaValueAddedServiceClient cmaClient) {
+    public void testClientWithNullScacList() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest("scac");
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = null;
-        }};
+
+        Mockito.when(cmaClient.getScacs()).thenReturn(null);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, null);
         assertEquals(0, valueAddedServices.size());
@@ -67,44 +76,35 @@ public class ValueAddedServiceClientServiceTest {
 
 
     @Test
-    public void testClientWithEmptyScacList(@Mocked CmaValueAddedServiceClient cmaClient) {
+    public void testClientWithEmptyScacList() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest("scac");
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = new HashSet<>();
-        }};
+        Mockito.when(cmaClient.getScacs()).thenReturn(new HashSet<>());
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, null);
         assertEquals(0, valueAddedServices.size());
     }
 
     @Test
-    public void testClientWithScacListNullRequestedScacCode(@Mocked CmaValueAddedServiceClient cmaClient,
-                                                            @Mocked InttraPrincipal actor) {
+    public void testClientWithScacListNullRequestedScacCode() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest(null);
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-        }};
+       when(
+            cmaClient.getScacs()).thenReturn(SCAC_SET);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(0, valueAddedServices.size());
     }
 
     @Test
-    public void testClientWithScacListEmptyRequestedScacCode(@Mocked CmaValueAddedServiceClient cmaClient,
-                                                             @Mocked InttraPrincipal actor) {
+    public void testClientWithScacListEmptyRequestedScacCode() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest("");
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-        }};
+        when(
+            cmaClient.getScacs()).thenReturn(SCAC_SET);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(0, valueAddedServices.size());
@@ -116,45 +116,33 @@ public class ValueAddedServiceClientServiceTest {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest("invalidScac");
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-        }};
+       when(
+            cmaClient.getScacs()).thenReturn(SCAC_SET);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> valueAddedServices = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(0, valueAddedServices.size());
     }
 
     @Test
-    public void testClientWithScacListFailedProcess(@Mocked CmaValueAddedServiceClient cmaClient,
-                                                    @Mocked InttraPrincipal actor) {
+    public void testClientWithScacListFailedProcess() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest(SCAC_SET.iterator().next());
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-            cmaClient.process(valueAddedServiceRequest, actor);
-            result = new WebApplicationException("mocked error");
-        }};
+            when(cmaClient.getScacs()).thenReturn(SCAC_SET);
+            when(cmaClient.process(any(), any())).thenThrow(new WebApplicationException("mocked error"));
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> result = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(0, result.size());
     }
 
     @Test
-    public void testClientLowerCaseScacCode(@Mocked CmaValueAddedServiceClient cmaClient,
-                                            @Mocked InttraPrincipal actor) {
+    public void testClientLowerCaseScacCode() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceResponse expectedResponse = new ValueAddedServiceResponse();
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest(SCAC_SET.iterator().next().toLowerCase());
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-            cmaClient.process(valueAddedServiceRequest, actor);
-            result = expectedResponse;
-        }};
+        when(cmaClient.getScacs()).thenReturn(SCAC_SET);
+        when(cmaClient.process(any(), any())).thenReturn(expectedResponse);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(expectedResponse, actualResponse.get(0));
@@ -162,18 +150,13 @@ public class ValueAddedServiceClientServiceTest {
     }
 
     @Test
-    public void testClientSuccess(@Mocked CmaValueAddedServiceClient cmaClient,
-                                  @Mocked InttraPrincipal actor) {
+    public void testClientSuccess() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         ValueAddedServiceResponse expectedResponse = new ValueAddedServiceResponse();
         ValueAddedServiceRequest valueAddedServiceRequest = createInttraVasRequest(SCAC_SET.iterator().next());
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-            cmaClient.process(valueAddedServiceRequest, actor);
-            result = expectedResponse;
-        }};
+        when(cmaClient.getScacs()).thenReturn(SCAC_SET);
+        when(cmaClient.process(any(), any())).thenReturn(expectedResponse);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.getValueAddedServices(valueAddedServiceRequest, actor);
         assertEquals(expectedResponse, actualResponse.get(0));
@@ -181,34 +164,25 @@ public class ValueAddedServiceClientServiceTest {
     }
 
     @Test
-    public void testFindByIdNullValue(@Mocked CmaValueAddedServiceClient cmaClient,
-                                      @Mocked InttraPrincipal actor) {
+    public void testFindByIdNullValue() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-        }};
+        when(cmaClient.getScacs()).thenReturn(SCAC_SET);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.findSavedValueAddedServiceById(null);
         assertEquals(0, actualResponse.size());
     }
 
     @Test
-    public void testFindByIdWithValue(@Mocked CmaValueAddedServiceClient cmaClient,
-                                      @Mocked InttraPrincipal actor) {
+    public void testFindByIdWithValue() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         List<DynamoDBValueAddedService> dynamoDBResults = new ArrayList<>();
         dynamoDBResults.add(createDynamoDBValueAddedService("1"));
         dynamoDBResults.add(createDynamoDBValueAddedService("2"));
         dynamoDBResults.add(createDynamoDBValueAddedService("3"));
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-            valueAddedServiceDao.findById(anyString);
-            result = dynamoDBResults;
-        }};
+        when(cmaClient.getScacs()).thenReturn(SCAC_SET);
+            when(valueAddedServiceDao.findById(anyString())).thenReturn(dynamoDBResults);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.findSavedValueAddedServiceById("id");
         assertEquals(3, actualResponse.size());
@@ -218,8 +192,7 @@ public class ValueAddedServiceClientServiceTest {
     }
 
     @Test
-    public void testFindByIdWithNullDynamoDBResult(@Mocked CmaValueAddedServiceClient cmaClient,
-                                                   @Mocked InttraPrincipal actor) {
+    public void testFindByIdWithNullDynamoDBResult() {
         Set<ExternalValueAddedServiceClient> valueAddedServiceClients = new HashSet<>();
         valueAddedServiceClients.add(cmaClient);
         List<DynamoDBValueAddedService> dynamoDBResults = new ArrayList<>();
@@ -227,12 +200,8 @@ public class ValueAddedServiceClientServiceTest {
         dynamoDBResults.add(createDynamoDBValueAddedService("2"));
         dynamoDBResults.get(1).setInttraResponse(null);
         dynamoDBResults.add(createDynamoDBValueAddedService("3"));
-        new Expectations() {{
-            cmaClient.getScacs();
-            result = SCAC_SET;
-            valueAddedServiceDao.findById(anyString);
-            result = dynamoDBResults;
-        }};
+        when(cmaClient.getScacs()).thenReturn(SCAC_SET);
+        when(valueAddedServiceDao.findById(anyString())).thenReturn(dynamoDBResults);
         ValueAddedServiceClientService valueAddedServiceClientService = new ValueAddedServiceClientService(valueAddedServiceClients, valueAddedServiceDao, valueAddedServiceConfig);
         List<ValueAddedServiceResponse> actualResponse = valueAddedServiceClientService.findSavedValueAddedServiceById("id");
         assertEquals(2, actualResponse.size());
@@ -241,7 +210,7 @@ public class ValueAddedServiceClientServiceTest {
     }
 
     @Test
-    public void testDisabledValueAddedServiceApi(@Mocked CmaValueAddedServiceClient cmaClient) {
+    public void testDisabledValueAddedServiceApi() {
         ValueAddedServiceConfig localValueAddedServiceConfig = new ValueAddedServiceConfig();
         localValueAddedServiceConfig.setValueAddedServiceEnabled("false");
 
@@ -253,7 +222,7 @@ public class ValueAddedServiceClientServiceTest {
     }
 
     @Test
-    public void testUnknownValueForValueAddedServiceEnabled(@Mocked CmaValueAddedServiceClient cmaClient) {
+    public void testUnknownValueForValueAddedServiceEnabled() {
         ValueAddedServiceConfig localValueAddedServiceConfig = new ValueAddedServiceConfig();
         localValueAddedServiceConfig.setValueAddedServiceEnabled("blah");
 

@@ -1,10 +1,5 @@
 package com.inttra.mercury.vas.client;
 
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Test;
-
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.Client;
@@ -14,6 +9,13 @@ import jakarta.ws.rs.client.SyncInvoker;
 import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.BDDMockito;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.mockito.Spy;
+
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -21,9 +23,34 @@ import java.util.function.Function;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class ExternalClientTest {
+
+    @Mock
+    WebTarget webTarget;
+
+    @Mock
+    Client mockedClient;
+
+    @Spy
+    Invocation.Builder builder;
+
     private final Client client = ClientBuilder.newClient();
+
+    @Before
+    public void setup(){
+        MockitoAnnotations.initMocks(this);
+
+        when(webTarget.request()).thenReturn(builder);
+        when(builder.accept(eq(APPLICATION_JSON))).thenReturn(builder);
+        when(builder.headers(any())).thenReturn(builder);
+    }
+
 
     @Test(expected = WebApplicationException.class)
     public void makeApiCallWithNullFunction() {
@@ -76,29 +103,26 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void createRequestWithoutHeaders(@Mocked WebTarget webTarget) {
+    public void createRequestWithoutHeaders() {
         MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         headers.add("k1", "v1");
         ExternalClient externalClient = new ExternalClient(client);
         externalClient.createRequest(webTarget, null);
-        new Verifications() {{
-            webTarget.request()
-                    .accept(APPLICATION_JSON);
-        }};
+        verify(webTarget, times(1)).request();
+        verify(builder, times(1)).accept(eq(APPLICATION_JSON));
 
     }
 
     @Test
-    public void createRequestWittHeaders(@Mocked WebTarget webTarget) {
+    public void createRequestWittHeaders() {
         MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         headers.add("k1", "v1");
         ExternalClient externalClient = new ExternalClient(client);
         externalClient.createRequest(webTarget, headers);
-        new Verifications() {{
-            webTarget.request()
-                    .headers(headers)
-                    .accept(APPLICATION_JSON);
-        }};
+
+        verify(webTarget, times(1)).request();
+        verify(builder, times(1)).headers(any());
+        verify(builder, times(1)).accept(eq(APPLICATION_JSON));
 
     }
 
@@ -138,9 +162,7 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void makeApiCallCriticalFailure(@Mocked Client client,
-                                           @Mocked WebTarget webTarget,
-                                           @Mocked Invocation.Builder builder) {
+    public void makeApiCallCriticalFailure() {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -148,13 +170,11 @@ public class ExternalClientTest {
         MultivaluedMap<String, Object> headers = null;
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
-        new Expectations() {{
-            builder.get(String.class);
-            result = new Exception(error);
-        }};
+       // when( builder.get(eq(String.class))).thenThrow(new Exception(error));
+        BDDMockito.willAnswer(invocation -> { throw new Exception(error); }).given(builder).get(eq(String.class));
 
         try {
-            ExternalClient externalClient = new ExternalClient(client);
+            ExternalClient externalClient = new ExternalClient(mockedClient);
             externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
         } catch (WebApplicationException e) {
             assertEquals(error, e.getCause().getMessage());
@@ -162,9 +182,7 @@ public class ExternalClientTest {
     }
 
     @Test
-    public void makeApiCallOneProcessingException(@Mocked Client client,
-                                                  @Mocked WebTarget webTarget,
-                                                  @Mocked Invocation.Builder builder) {
+    public void makeApiCallOneProcessingException() {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -173,26 +191,18 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         String expectedResult = "passed";
-        new Expectations() {{
-            builder.get(String.class);
-            result = new ProcessingException(error);
-            result = expectedResult;
-        }};
+        when( builder.get(eq(String.class))).thenThrow(new ProcessingException(error));
+        when( builder.get(eq(String.class))).thenReturn(expectedResult);
 
-        ExternalClient externalClient = new ExternalClient(client);
+        ExternalClient externalClient = new ExternalClient(mockedClient);
         String actualResult = externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
-        new Verifications() {{
-            builder.get(String.class);
-            times = 2;
-        }};
+        verify(builder, times(2)).get(eq(String.class));
         assertEquals(expectedResult, actualResult);
 
     }
 
     @Test
-    public void makeApiCallOneWebApplicationException(@Mocked Client client,
-                                                      @Mocked WebTarget webTarget,
-                                                      @Mocked Invocation.Builder builder) {
+    public void makeApiCallOneWebApplicationException() {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -201,25 +211,17 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         String expectedResult = "passed";
-        new Expectations() {{
-            builder.get(String.class);
-            result = new WebApplicationException(error);
-            result = expectedResult;
-        }};
+        when( builder.get(eq(String.class))).thenThrow(new WebApplicationException(error));
+        when( builder.get(eq(String.class))).thenReturn(expectedResult);
 
-        ExternalClient externalClient = new ExternalClient(client);
+        ExternalClient externalClient = new ExternalClient(mockedClient);
         String actualResult = externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
-        new Verifications() {{
-            builder.get(String.class);
-            times = 2;
-        }};
+        verify(builder, times(2)).get(eq(String.class));
         assertEquals(expectedResult, actualResult);
     }
 
     @Test
-    public void makeApiCallExceedErrorLimit(@Mocked Client client,
-                                            @Mocked WebTarget webTarget,
-                                            @Mocked Invocation.Builder builder) {
+    public void makeApiCallExceedErrorLimit() {
         String error = "mocked error";
         String method = "Get";
         String externalUrl = "extUrl";
@@ -228,15 +230,10 @@ public class ExternalClientTest {
         MultivaluedMap<String, String> queryParams = null;
         Function<Invocation.Builder, String> function = builder1 -> builder1.get(String.class);
         String expectedResult = "passed";
-        new Expectations() {{
-            builder.get(String.class);
-            result = new WebApplicationException(error);
-            result = new WebApplicationException(error);
-            webTarget.getUri().toASCIIString();
-            result = externalUrl;
-        }};
+            when( builder.get(eq(String.class))).thenThrow(new WebApplicationException(error));
+            when(webTarget.getUri().toASCIIString()).thenReturn(externalUrl);
 
-        ExternalClient externalClient = new ExternalClient(client);
+        ExternalClient externalClient = new ExternalClient(mockedClient);
         try {
             externalClient.makeApiCall(method, externalUrl, retries, headers, queryParams, function);
         } catch (WebApplicationException e) {
