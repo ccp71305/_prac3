@@ -34,6 +34,7 @@
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <junit4.version>4.13.2</junit4.version>
+        <sonar.exclusions>**/externalwrapper/**,**/booking/dgs/validation/**,**/artifacts/**</sonar.exclusions>
     </properties>
 
     <distributionManagement>
@@ -513,7 +514,8 @@
                         <bookingConfig>${project.basedir}/conf/pullRequest/config.yaml</bookingConfig>
                         <buildDirectory>${project.build.directory}</buildDirectory>
                     </systemPropertyVariables>
-                    <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
+                    <argLine>${failsafeArgLine} -Dcontivo.runtime.classpath=maps/lib</argLine>
+
                 </configuration>
                 <executions>
                     <execution>
