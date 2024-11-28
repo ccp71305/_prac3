@@ -15,7 +15,7 @@ import com.inttra.mercury.util.CollectionSupport;
 
 import java.util.List;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -51,8 +51,8 @@ public class ReferenceValidationsTest {
         setReferenceType(BCReferenceType.BookingNumber, 1);
         List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
 
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(0, errorList.size());
+        Assertions.assertNotNull(errorList);
+        Assertions.assertEquals(0, errorList.size());
     }
 
     @Test
@@ -64,9 +64,9 @@ public class ReferenceValidationsTest {
             .build());
         List<ValidationError> errorList = referenceValidations.carrierBookingNumberMustExist(confirmPendingMessage,validationContext);
 
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(1, errorList.size());
-        Assert.assertEquals(ReferenceValidations.ERROR_224160, errorList.get(0).getCode());
+        Assertions.assertNotNull(errorList);
+        Assertions.assertEquals(1, errorList.size());
+        Assertions.assertEquals(ReferenceValidations.ERROR_224160, errorList.get(0).getCode());
     }
     
     @Test
@@ -102,8 +102,8 @@ public class ReferenceValidationsTest {
     	
         List<ValidationError> errorList0 = validations.carrierReferenceNumberMustBeUnique(confirm0, context);
         
-        Assert.assertNotNull(errorList0);
-        Assert.assertTrue(errorList0.isEmpty());
+        Assertions.assertNotNull(errorList0);
+        Assertions.assertTrue(errorList0.isEmpty());
         
         // confirm with a different, but unused, carrier ref 
         
@@ -115,8 +115,8 @@ public class ReferenceValidationsTest {
 
         List<ValidationError> errorList1 = validations.carrierReferenceNumberMustBeUnique(confirm1, context);
 
-        Assert.assertNotNull(errorList1);
-        Assert.assertTrue(errorList1.isEmpty());
+        Assertions.assertNotNull(errorList1);
+        Assertions.assertTrue(errorList1.isEmpty());
 
         // confirm with same carrier ref, but no inttra ref
         
@@ -127,8 +127,8 @@ public class ReferenceValidationsTest {
 
         List<ValidationError> errorList2 = validations.carrierReferenceNumberMustBeUnique(confirm2, context);
 
-        Assert.assertNotNull(errorList2);
-        Assert.assertTrue(errorList2.isEmpty());
+        Assertions.assertNotNull(errorList2);
+        Assertions.assertTrue(errorList2.isEmpty());
 
     }
 
@@ -167,9 +167,9 @@ public class ReferenceValidationsTest {
     	
         List<ValidationError> errorList = validations.carrierReferenceNumberMustBeUnique(pending, context);
         
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(errorList.size(), 1);
-        Assert.assertEquals(errorList.get(0).getCode(), ReferenceValidations.ERROR_206065);
+        Assertions.assertNotNull(errorList);
+        Assertions.assertEquals(errorList.size(), 1);
+        Assertions.assertEquals(errorList.get(0).getCode(), ReferenceValidations.ERROR_206065);
 
     }
 }

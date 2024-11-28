@@ -3,22 +3,20 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static org.junit.Assert.*;
 
 public class ReferenceValidationsTest {
 
   private BookingRequestContract bookingRequestContract;
   private ReferenceValidations referenceValidations;
 
-  @Before
+  @BeforeEach
   public void setUp() {
     bookingRequestContract = new BookingRequestContract();
     referenceValidations = new ReferenceValidations();
@@ -36,9 +34,9 @@ public class ReferenceValidationsTest {
     bookingRequestContract.setReferences(brReferences);
     List<ValidationError> errors =
             referenceValidations.checkNotBothExistContractNumberTarrifNumber(bookingRequestContract, null);
-    Assert.assertNotNull(errors);
+    Assertions.assertNotNull(errors);
     errors = errors.stream().filter(p -> p.getCode().equals("200061")).collect(Collectors.toList());
-    Assert.assertEquals(errors.size(), 1);
+    Assertions.assertEquals(errors.size(), 1);
   }
 
   @Test
@@ -51,9 +49,9 @@ public class ReferenceValidationsTest {
     bookingRequestContract.setReferences(brReferences);
     List<ValidationError> errors =
             referenceValidations.checkReferenceLength(bookingRequestContract,null);
-    Assert.assertNotNull(errors);
+    Assertions.assertNotNull(errors);
     errors = errors.stream().filter(p -> p.getCode().equals("999990")).collect(Collectors.toList());
-    Assert.assertEquals(errors.size(), 1);
+    Assertions.assertEquals(errors.size(), 1);
   }
 
   @Test
@@ -66,9 +64,9 @@ public class ReferenceValidationsTest {
     bookingRequestContract.setReferences(brReferences);
     List<ValidationError> errors =
             referenceValidations.checkReferenceLength(bookingRequestContract,null);
-    Assert.assertNotNull(errors);
+    Assertions.assertNotNull(errors);
     errors = errors.stream().filter(p -> p.getCode().equals("999990")).collect(Collectors.toList());
-    Assert.assertEquals(errors.size(), 1);
+    Assertions.assertEquals(errors.size(), 1);
   }
 
   @Test
@@ -81,9 +79,9 @@ public class ReferenceValidationsTest {
     bookingRequestContract.setReferences(brReferences);
     List<ValidationError> errors =
             referenceValidations.checkReferenceLength(bookingRequestContract,null);
-    Assert.assertNotNull(errors);
+    Assertions.assertNotNull(errors);
     errors = errors.stream().filter(p -> p.getCode().equals("999990")).collect(Collectors.toList());
-    Assert.assertEquals(errors.size(), 1);
+    Assertions.assertEquals(errors.size(), 1);
   }
 
   @Test
@@ -96,8 +94,8 @@ public class ReferenceValidationsTest {
     bookingRequestContract.setReferences(brReferences);
     List<ValidationError> errors =
             referenceValidations.checkReferenceLength(bookingRequestContract,null);
-    Assert.assertNotNull(errors);
+    Assertions.assertNotNull(errors);
     errors = errors.stream().filter(p -> p.getCode().equals("999990")).collect(Collectors.toList());
-    Assert.assertEquals(errors.size(), 1);
+    Assertions.assertEquals(errors.size(), 1);
   }
 }

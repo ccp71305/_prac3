@@ -10,8 +10,8 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.testng.Assert;
 
@@ -101,7 +101,7 @@ public class ServiceHelperTest {
 
     }
     
-    @Ignore("Temporary till resolution why Jenkins build fails for this test and Jenkins console does not print special characters ")
+    @Disabled("Temporary till resolution why Jenkins build fails for this test and Jenkins console does not print special characters ")
     public void testSplCharTranslation(){
         BookingRequestContract contract = TestSupport.getBookingContractFromResource(
                 "request_with_dgs_additional_fields.json", BookingRequestContract.class);

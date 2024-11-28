@@ -22,7 +22,7 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -112,9 +112,9 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.equipmentNumberDuplicateCheck(confirmPendingMessage,validationContext);
 
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 3);
-        Assert.assertEquals(errors.get(0).getCode(), "215170");
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(errors.size(), 3);
+        Assertions.assertEquals(errors.get(0).getCode(), "215170");
     }
 
     @Test
@@ -148,10 +148,10 @@ public class EquipmentValidationsTest {
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
 
         String errorMessage = "The equipment Size / Type Code '22B1' is invalid. It must be a valid ISO Size / Type code supported by INTTRA. Equipment Loop: 2";
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(1,validationContext.getValidationErrors().size());
-        Assert.assertEquals(errorMessage,validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertEquals(1,validationContext.getValidationErrors().size());
+        Assertions.assertEquals(errorMessage,validationContext.getValidationErrors().get(0).getMessage());
 
 
     }
@@ -182,8 +182,8 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(equipmentList);
         rules.add(equipmentValidations::checkForContainerNetWeight);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(0,validationContext.getValidationErrors().size());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertEquals(0,validationContext.getValidationErrors().size());
     }
 
     @Test
@@ -204,11 +204,11 @@ public class EquipmentValidationsTest {
         rules.add(equipmentValidations::checkForNumberOfContainers);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
 
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertEquals(1, validationContext.getValidationErrors().size());
         String errorText = "Number of Containers '2' must equal 1 if Equipment Number is provided. Equipment Loop: 1; Equipment Size/Type: 22B0; Equipment Number: HLCU7645231";
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
-        Assert.assertEquals("206763", validationContext.getValidationErrors().get(0).getKey());
+        Assertions.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertEquals("206763", validationContext.getValidationErrors().get(0).getKey());
 
     }
 
@@ -227,11 +227,11 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
         rules.add(equipmentValidations::checkForHaulageArrangementcode);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertEquals(1, validationContext.getValidationErrors().size());
         String errorText = "Equipment Haulage Arrangement Code must be same for all Equipment Groups.";
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
-        Assert.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
+        Assertions.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
     }
 
     @Test
@@ -248,11 +248,11 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
         rules.add(equipmentValidations::checkForHaulageArrangementcode);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(1, validationContext.getValidationErrors().size());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertEquals(1, validationContext.getValidationErrors().size());
         String errorText = "Equipment Haulage Arrangement Code must be same for all Equipment Groups.";
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
-        Assert.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
+        Assertions.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertEquals("206590", validationContext.getValidationErrors().get(0).getKey());
     }
 
     @Test
@@ -266,8 +266,8 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(Arrays.asList(equipment1, equipment2));
         rules.add(equipmentValidations::checkForHaulageArrangementcode);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(0, validationContext.getValidationErrors().size());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertEquals(0, validationContext.getValidationErrors().size());
     }
 
 
@@ -315,8 +315,8 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(equipmentList);
         rules.add(equipmentValidations::checkForContainerNetWeight);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertEquals(4,validationContext.getValidationErrors().size());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertEquals(4,validationContext.getValidationErrors().size());
         List<String> errorMessages = validationContext.getValidationErrors().stream()
             .map(validationError -> validationError.getMessage()).collect(Collectors.toList());
         String errorText = "Container Net Weight '%s' is invalid. It may only have a ";
@@ -324,18 +324,18 @@ public class EquipmentValidationsTest {
         errorText = errorText +  " ('.') and no comma's (','). Equipment Loop: %s; Size/Type Code: 22B1";
 
         String errorMessage = String.format(errorText,"-2000",1);
-        Assert.assertTrue(errorMessages.contains(errorMessage));
+        Assertions.assertTrue(errorMessages.contains(errorMessage));
 
         errorMessage = String.format(errorText,"2000.2534",2);
-        Assert.assertTrue(errorMessages.contains(errorMessage));
+        Assertions.assertTrue(errorMessages.contains(errorMessage));
 
         errorMessage = String.format(errorText,"20.00.2534",3);
-        Assert.assertTrue(errorMessages.contains(errorMessage));
+        Assertions.assertTrue(errorMessages.contains(errorMessage));
 
         errorMessage = String.format(errorText,"20,000.2534",4);
-        Assert.assertTrue(errorMessages.contains(errorMessage));
+        Assertions.assertTrue(errorMessages.contains(errorMessage));
 
-        Assert.assertEquals("215180",validationContext.getValidationErrors().stream()
+        Assertions.assertEquals("215180",validationContext.getValidationErrors().stream()
             .map(validationError -> validationError.getKey()).distinct().findFirst().orElse(""));
     }
 
@@ -363,8 +363,8 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(Arrays.asList(equipment));
         rules.add(equipmentValidations::checkForHaulageDate);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     @Test
@@ -392,10 +392,10 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = validationContext.getValidationErrors();
         errors = errors.stream().filter(e -> e.getCode().equals("215343")).collect(Collectors.toList());
         String errorText = "A Date may not be provided for Subcontractor Party Type. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(1, errors.size());
-        Assert.assertEquals("215343", errors.get(0).getKey());
-        Assert.assertEquals(errorText, errors.get(0).getMessage());
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals("215343", errors.get(0).getKey());
+        Assertions.assertEquals(errorText, errors.get(0).getMessage());
     }
 
     @Test
@@ -422,15 +422,15 @@ public class EquipmentValidationsTest {
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
 
         String errorText = "StopOff Positioning Date '20200518' for Ship From is invalid. When format is 'CCYYMMDDHH24MI' the date must include time component between 0000 and 2359. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(4, validationContext.getValidationErrors().size());
-        Assert.assertEquals("215295", validationContext.getValidationErrors().get(0).getKey());
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertEquals(4, validationContext.getValidationErrors().size());
+        Assertions.assertEquals("215295", validationContext.getValidationErrors().get(0).getKey());
+        Assertions.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
 
         errorText = "Earliest DropOff Date '202005181215' for Ship From is invalid. When format is 'CCYYMMDD' the date must not include time. Equipment Loop: 1; Equipment Size/Type: 220BA";
-        Assert.assertEquals("215294", validationContext.getValidationErrors().get(1).getKey());
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(1).getMessage());
+        Assertions.assertEquals("215294", validationContext.getValidationErrors().get(1).getKey());
+        Assertions.assertEquals(errorText, validationContext.getValidationErrors().get(1).getMessage());
     }
 
     @Test
@@ -495,9 +495,9 @@ public class EquipmentValidationsTest {
         confirmPendingMessage.setEquipments(Arrays.asList(equipment));
         rules.add(equipmentValidations::checkForHaulageDate);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getKey().equals(errorKey)));
-        Assert.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getMessage().equals(errorText)));
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getKey().equals(errorKey)));
+        Assertions.assertTrue(validationContext.getValidationErrors().stream().anyMatch(validationError -> validationError.getMessage().equals(errorText)));
     }
     
     private List<Equipment> getEquipments(int number){

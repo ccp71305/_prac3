@@ -15,8 +15,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import jakarta.validation.constraints.NotNull;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.testng.Assert;
 
@@ -33,7 +33,7 @@ public class InttraValidationsTest {
     private InttraValidations inttraValidations;
     private ValidationContext validationContext;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
         inttraValidations = new InttraValidations(optionalValidationsService);

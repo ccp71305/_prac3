@@ -9,7 +9,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationIdentifierTyp
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.networkservices.geography.GeographyService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.testng.annotations.Test;
 
 import java.util.List;
@@ -29,10 +29,10 @@ public class LocationEnrichmentIntegrationTest extends AbstractIntegrationTest {
         contract.addTransactionLocation(location);
         List<LocationAdditionalInfo> additional = enrichment.enrichTransactionLocation(contract, "888999", null, null);
 
-        Assert.assertNotNull(additional);
-        Assert.assertTrue(additional.size() == 1);
-        Assert.assertNotNull(additional.get(0).getGeography());
-        Assert.assertNotNull(additional.get(0).getCountry());
+        Assertions.assertNotNull(additional);
+        Assertions.assertTrue(additional.size() == 1);
+        Assertions.assertNotNull(additional.get(0).getGeography());
+        Assertions.assertNotNull(additional.get(0).getCountry());
 
     }
 }

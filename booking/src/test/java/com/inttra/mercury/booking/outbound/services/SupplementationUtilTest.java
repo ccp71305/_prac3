@@ -9,7 +9,7 @@ import com.inttra.mercury.booking.model.*;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.util.CollectionSupport;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
@@ -166,7 +166,7 @@ public class SupplementationUtilTest {
             new BCReference(BCReferenceType.FreightForwarderRefNumber, "CARRIER_FF4")
         );
 
-        Assert.assertEquals(expectedReferences, confirm2.getReferences());
+        Assertions.assertEquals(expectedReferences, confirm2.getReferences());
 
         Booking booking2 = new Booking();
         booking2.setDetails(CollectionSupport.list(detail0, detail1));
@@ -231,7 +231,7 @@ public class SupplementationUtilTest {
                 new BCReference(BCReferenceType.FreightForwarderRefNumber, "F2")
         );
 
-        Assert.assertEquals(expectedReferences, decline.getReferences());
+        Assertions.assertEquals(expectedReferences, decline.getReferences());
 
     }
 }
