@@ -356,7 +356,7 @@ public class LocationEnrichmentTest {
         Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
         Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
         Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
-        Assertions.assertNotNull(null,contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 
     @Test

@@ -38,6 +38,12 @@ import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
 import com.inttra.mercury.booking.outbound.email.OutboundEmailSender;
+import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
+import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichmentTest;
+import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
+import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
+import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
+import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichmentTest;
 import com.inttra.mercury.booking.outbound.services.EnrichmentService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
@@ -50,6 +56,8 @@ import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import jakarta.ws.rs.core.SecurityContext;
+import lombok.SneakyThrows;
+import org.apache.bcel.generic.NEW;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,10 +67,13 @@ import org.mockito.InjectMocks;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -143,10 +154,24 @@ public class OutboundResourceTest {
         DynamoDBMapper dynamoDBMapper = mock(DynamoDBMapper.class);
         DynamoDBMapperConfig dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
 
-        bookingDetailDao = spy(new BookingDetailDao(dynamoDBMapper,dynamoDBMapperConfig));
+        bookingDetailDao = new BookingDetailDao(dynamoDBMapper,dynamoDBMapperConfig){
+            @SneakyThrows
+            @Override
+            protected List<BookingDetail> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getBookingDetail("request_detail.json"));
+            }
+            @SneakyThrows
+            @Override
+            protected List<BookingDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+                return Collections.singletonList(getBookingDetail("request_detail.json"));
+            }
+
+        };
+
 
         partyNameAddressFormatter = mock(PartyNameAddressFormatter.class);
-        enrichmentService = mock(EnrichmentService.class);
+        enrichmentService = spy(new EnrichmentService(mock(LocationEnrichment.class),mock(PartyEnrichment.class),
+                mock(PackageEnrichment.class),mock(EquipmentEnrichment.class)));
         serviceHelper = mock(ServiceHelper.class);
         //subscriptionService = mock(SubscriptionService.class);
 
@@ -166,16 +191,22 @@ public class OutboundResourceTest {
     public void testGetBookingDetail() throws NoSuchMethodException, IOException {
 
       // doReturn(null).when((DynamoDBCrudRepository)bookingDetailDao).
+        /**Class<?>[] argClasses1 = { String.class,String.class,String.class,String.class ,DYNAMO_READ_BEHAVIOUR.class };
+        ReflectionSupport.invokeMethod(
+                DynamoDBCrudRepository.class.getDeclaredMethod("query",argClasses1),
+                doReturn(Collections.singletonList(getBookingDetail("request_detail.json"))).when(bookingDetailDao));
+
         Class<?>[] argClasses = { String.class,String.class, DYNAMO_READ_BEHAVIOUR.class };
         ReflectionSupport.invokeMethod(
                 DynamoDBCrudRepository.class.getDeclaredMethod("query",argClasses),
-                doReturn(Collections.singletonList(getBookingDetail("request_detail.json"))).when(bookingDetailDao));
+                doReturn(Collections.singletonList(getBookingDetail("request_detail.json"))).when(bookingDetailDao)); **/
 
         when(networkParticipantService.getAllChildren(any())).thenReturn(Optional.ofNullable(Collections.singletonList(ParticipantHierarchy
-                .builder().childInttraCompanyId(12345).build())));
+                .builder().childInttraCompanyId(1000).build())));
 
         doNothing().when(partyNameAddressFormatter).formatPartyAddressGeneralComments(any());
-        doNothing().when(enrichmentService).contractEnrichment(any(),any(),any(),any(),any(),any(),any());
+        doCallRealMethod().when(enrichmentService).enrich(any(),any(),any(),any(),nullable(boolean.class));
+        doNothing().when(enrichmentService).contractEnrichment(any(),any(),any(),any(),nullable(boolean.class),nullable(boolean.class),nullable(boolean.class));
 
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
@@ -184,11 +215,10 @@ public class OutboundResourceTest {
         BookingDetail bookingDetail = outboundResource.getBookingDetail(securityContext,"12345",1);
 
         Assertions.assertThat(bookingDetail!=null);
+        Assertions.assertThat(bookingDetail.getPayload()!=null);
+        Assertions.assertThat(bookingDetail.getPayload().getBookingStateValue()==BookingState.REQUEST);
 
     }
-
-
-
 
     private BookingDetail getBookingDetail(String fileName) throws IOException {
         String bookingDetailStr = TestSupport.getResourceAsString(fileName);
