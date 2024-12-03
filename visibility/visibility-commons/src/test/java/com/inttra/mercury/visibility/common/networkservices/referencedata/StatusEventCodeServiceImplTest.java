@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,6 +62,13 @@ public class StatusEventCodeServiceImplTest {
 
     @Test
     public void getStatus() {
+        assertThat(statusEventCodeServiceImpl.getStatusEventCode(null)).isNotNull().isEmpty();
+        Optional<List<StatusEventCode>> statusEventCodeList = populateEvents();
+        when(client.get(anyString(), any(), eq(new GenericType<List<StatusEventCode>>(){}))).thenReturn(statusEventCodeList);
+        assertEquals(statusEventCodeServiceImpl.getStatusEventCode("123").get().getEventCode(), "123");
+    }
+
+    private Optional<List<StatusEventCode>> populateEvents() {
         String eventCode = "123";
         StatusEventCode statusEventCode = StatusEventCode.builder()
                 .eventCode(eventCode)
@@ -68,12 +76,12 @@ public class StatusEventCodeServiceImplTest {
                 .active(true)
                 .description("test")
                 .build();
-        Optional<List<StatusEventCode>> statusEventCodeList = Optional.of(
-                List.of(
-                        statusEventCode
-                )
-        );
-        when(client.get(anyString(), any(), eq(new GenericType<List<StatusEventCode>>(){}))).thenReturn(statusEventCodeList);
-        assertEquals(statusEventCodeServiceImpl.getStatusEventCode(eventCode).get(), statusEventCode);
+        return Optional.of(List.of(statusEventCode));
+    }
+
+    @Test
+    public void testGetAllStatusEventCodes() {
+        doReturn(populateEvents()).when(client).get(anyString(), eq(null), eq(new GenericType<List<StatusEventCode>>(){}));
+        assertThat(statusEventCodeServiceImpl.getAllStatusEventCodes()).isNotNull().containsExactly("123");
     }
 }

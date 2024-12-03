@@ -2,7 +2,7 @@ package com.inttra.mercury.visibility.common.networkservices.geography;
 
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-import org.junit.jupiter.api.BeforeAll;
+import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,10 +11,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,6 +54,8 @@ public class GeographyResolutionServiceTest {
         when(geographyService.getById(anyInt())).thenReturn(Optional.of(geography));
         Optional<Geography> result = geographyResolutionService.getGeographyByAliasAndOwner("alias", 1);
         assertEquals(geography, result.get());
+        doThrow(new WebApplicationException()).when(geographyAliasService).getByAliasAndOwnerId(eq("alias"), eq(1));
+        assertThat(geographyResolutionService.getGeographyByAliasAndOwner("alias", 1)).isNotNull().isEmpty();
     }
 
     @Test
@@ -74,6 +80,8 @@ public class GeographyResolutionServiceTest {
         when(geographyService.getByLocationCode(anyString())).thenReturn(Optional.of(geography));
         Optional<Alias> result = geographyResolutionService.getAliasByUnlocCodeAndOwner("unloc", 1);
         assertEquals(alias, result.get());
+        doThrow(new WebApplicationException()).when(geographyService).getByLocationCode(anyString());
+        assertThat(geographyResolutionService.getAliasByUnlocCodeAndOwner("unloc", 1)).isNotNull().isEmpty();
     }
 
     @Test
@@ -88,5 +96,14 @@ public class GeographyResolutionServiceTest {
         alias.setActive(false);
         result = geographyResolutionService.getGeographyByAliasAndOwner("Alias",1);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testGetGeographyByUnlocCode(){
+        Geography geography = Geography.builder().locationId(1).build();
+        doReturn(Optional.of(geography)).when(geographyService).getByLocationCode(anyString());
+        assertThat(geographyResolutionService.getGeographyByUnlocCode("UNLOC")).isNotNull().isNotEmpty();
+        doThrow(new WebApplicationException()).when(geographyService).getByLocationCode(anyString());
+        assertThat(geographyResolutionService.getGeographyByUnlocCode("UNLOC")).isNotNull().isEmpty();
     }
 }

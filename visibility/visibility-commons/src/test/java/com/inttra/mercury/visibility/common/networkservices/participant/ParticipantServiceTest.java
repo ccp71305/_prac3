@@ -2,8 +2,9 @@ package com.inttra.mercury.visibility.common.networkservices.participant;
 
 import com.inttra.mercury.visibility.common.networkservices.exception.NetworkServicesException;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import org.junit.jupiter.api.BeforeAll;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.SubModuleEntitlement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,14 +13,24 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
+
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -280,5 +291,75 @@ public class ParticipantServiceTest {
         when(networkParticipantService.getByInttraCompanyId(companyId)).thenThrow(new WebApplicationException("mocked error"));
         Optional<NetworkParticipant> result = participantService.getByInttraCompanyId(companyId);
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testGetByScacCode(){
+        when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(inttra));
+        assertThat(participantService.getByScacCode("CA20")).isNotNull().isNotEmpty();
+
+        doThrow(new WebApplicationException()).when(networkParticipantService).getByScacCode("CU20");
+        assertThat(participantService.getByScacCode("CU20")).isNotNull().isEmpty();
+    }
+
+    @Test
+    public void testGetByGlobalId(){
+        when(networkParticipantService.getByGlobalId("123")).thenReturn(Optional.of(inttra));
+        assertThat(participantService.getByGlobalId("123")).isNotNull().isNotEmpty();
+
+        doThrow(new WebApplicationException()).when(networkParticipantService).getByGlobalId(eq("456"));
+        assertThat(participantService.getByGlobalId("456")).isNotNull().isEmpty();
+    }
+
+    @Test
+    public void testResolveCustomerRecipient(){
+        when(participantAliasService.getByAliasName(eq("alias"), eq(1000))).thenReturn(List.of(Alias.builder().active(true).refId(1000).defaultCompany(true).build()));
+        when(networkParticipantService.getById(eq(1000))).thenReturn(Optional.of(inttra));
+        assertThat(participantService.resolveCustomerRecipient(1000, "alias")).isNotNull();
+        verify(participantAliasService).getByAliasName(anyString(), anyInt());
+        verify(networkParticipantService).getById(eq(1000));
+
+        doThrow(new WebApplicationException()).when(participantAliasService).getByAliasName(eq("1001"), eq(1001));
+        doReturn(Optional.of(NetworkParticipant.builder().build())).when(networkParticipantService).getByInttraCompanyId("1001");
+        assertThat(participantService.resolveCustomerRecipient(1001, "1001")).isNotNull();
+        verify(networkParticipantService).getByInttraCompanyId("1001");
+        verify(participantAliasService, times(2)).getByAliasName(anyString(), anyInt());
+        verify(networkParticipantService).getById(1000);
+    }
+
+    @Test
+    public void testHasPremisumVisibility(){
+        List<SubModuleEntitlement> subModuleEntitlements = new ArrayList<>();
+        SubModuleEntitlement subModuleEntitlement = new SubModuleEntitlement();
+        subModuleEntitlement.setSubModule("PremiumVisibility");
+        subModuleEntitlements.add(subModuleEntitlement);
+        doReturn(subModuleEntitlements).when(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, 1000, true);
+        assertThat(participantService.hasPremiumVisibility(1000)).isTrue();
+        verify(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, 1000, true);
+    }
+
+    @Test
+    public void testGetAliasForParticipant() {
+
+        doReturn(Alias.builder().alias("123").build()).when(participantAliasService).getByParticipantId(eq(1), eq(2));
+        assertThat(participantService.getAliasForParticipant(2,1)).isNotNull();
+
+        doThrow(new WebApplicationException()).when(participantAliasService).getByParticipantId(eq(3), eq(4));
+        assertThat(participantService.getAliasForParticipant(4,3)).isNull();
+    }
+
+    @Test
+    public void testResolveInttraOwnedAlias() {
+        when(participantAliasService.getByAliasName(eq("alias"), eq(1))).thenReturn(List.of(Alias.builder().active(true).refId(1000).defaultCompany(true).build()));
+        when(networkParticipantService.getById(eq(1000))).thenReturn(Optional.of(inttra));
+        assertThat(participantService.resolveInttraOwnedAlias("alias")).isNotNull();
+        verify(participantAliasService).getByAliasName(anyString(), anyInt());
+        verify(networkParticipantService).getById(eq(1000));
+    }
+
+    @Test
+    public void testExceptionCaseGetById() {
+        doThrow(new WebApplicationException()).when(networkParticipantService).getById(eq(1000));
+        assertThat(participantService.getById(1000)).isNotNull().isEmpty();
     }
 }

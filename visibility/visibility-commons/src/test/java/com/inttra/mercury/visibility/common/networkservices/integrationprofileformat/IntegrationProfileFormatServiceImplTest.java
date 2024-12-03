@@ -9,7 +9,6 @@ import com.inttra.mercury.visibility.common.networkservices.integrationprofilefo
 
 
 import jakarta.ws.rs.core.GenericType;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -61,11 +60,13 @@ public class IntegrationProfileFormatServiceImplTest {
     @Test
     public void getByParam() {
         IntegrationProfileFormatRequestParams params = IntegrationProfileFormatRequestParams.builder()
-                .format("format")
+                .format("format").integrationProfileId(1).envelopeVersion("1").active(true)
                 .build();
         List<IntegrationProfileFormat> ipfs = List.of(new IntegrationProfileFormat());
         Optional<List<IntegrationProfileFormat>> optIpfs = Optional.of(ipfs);
         when(client.get(anyString(), any(), (GenericType) any())).thenReturn(optIpfs);
+        assertEquals(ipfs, integrationProfileFormatService.getIntegrationProfileFormat(params));
+        params = null;
         assertEquals(ipfs, integrationProfileFormatService.getIntegrationProfileFormat(params));
     }
 
