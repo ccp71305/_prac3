@@ -4,7 +4,6 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
-
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,8 +18,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)

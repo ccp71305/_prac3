@@ -3,8 +3,6 @@ package com.inttra.mercury.visibility.common.networkservices.integrationprofile;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofile.model.IntegrationProfile;
-
-
 import jakarta.ws.rs.core.GenericType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -7,26 +7,19 @@ import com.amazonaws.services.sns.AmazonSNSClientBuilder;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.google.inject.Key;
-import com.google.inject.binder.AnnotatedBindingBuilder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.messaging.logging.EventPublisher;
 import com.inttra.mercury.messaging.sns.SNSClient;
 import com.inttra.mercury.messaging.util.RandomGenerator;
-import org.elasticsearch.common.network.NetworkService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Spy;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class VisibilityApplicationInjectorTest {
 

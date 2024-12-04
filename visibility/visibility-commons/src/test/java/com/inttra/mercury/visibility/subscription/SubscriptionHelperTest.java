@@ -7,19 +7,19 @@ import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Condition;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Operator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ValueType;
-import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

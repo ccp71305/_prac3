@@ -1,8 +1,6 @@
 package com.inttra.mercury.visibility.common.logging;
 
-import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.logging.EventLogger;
-import com.inttra.mercury.messaging.logging.EventPublisher;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.util.RandomGenerator;
 import org.junit.jupiter.api.Test;
@@ -12,7 +10,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.HashMap;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.doNothing;

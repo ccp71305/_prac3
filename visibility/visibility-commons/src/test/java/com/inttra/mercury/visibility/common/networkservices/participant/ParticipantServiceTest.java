@@ -5,14 +5,13 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Al
 import com.inttra.mercury.visibility.common.networkservices.participant.model.ModuleType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.SubModuleEntitlement;
+import jakarta.ws.rs.ProcessingException;
+import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import jakarta.ws.rs.ProcessingException;
-import jakarta.ws.rs.WebApplicationException;
 
 import java.util.ArrayList;
 import java.util.Collections;

@@ -20,6 +20,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
@@ -28,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -125,6 +128,24 @@ public class VisibilityS3ArchiverTest {
         doReturn(containerEventMap).when(containerEventItem).asMap();
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, "ce:d83c70be-b46a-4b64-8087-950d4307bdf2"), null));
         verify(s3Client, times(1)).putObject(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    public void testConstructors(){
+        DynamoDB dynamoDB = Mockito.mock(DynamoDB.class);
+        AmazonS3 s3Client = Mockito.mock(AmazonS3.class);
+        try(MockedStatic<HandlerSupport> handlerSupportMockedStatic = Mockito.mockStatic(HandlerSupport.class)) {
+            handlerSupportMockedStatic.when(HandlerSupport::getS3ArchiveBucket).thenReturn("bucketName");
+            handlerSupportMockedStatic.when(HandlerSupport::getDynamodbEnvironment).thenReturn("bucketName");
+            handlerSupportMockedStatic.when(HandlerSupport::getDynamoDB).thenReturn(dynamoDB);
+            handlerSupportMockedStatic.when(HandlerSupport::newS3Client).thenReturn(s3Client);
+            assertNotNull(new VisibilityS3Archiver());
+            handlerSupportMockedStatic.verify(HandlerSupport::getS3ArchiveBucket);
+            handlerSupportMockedStatic.verify(HandlerSupport::getDynamodbEnvironment);
+            handlerSupportMockedStatic.verify(HandlerSupport::getDynamoDB);
+            handlerSupportMockedStatic.verify(HandlerSupport::newS3Client);
+
+        }
     }
 
     private SQSEvent newSQSEvent(OperationType operationType, String containerEventId) {

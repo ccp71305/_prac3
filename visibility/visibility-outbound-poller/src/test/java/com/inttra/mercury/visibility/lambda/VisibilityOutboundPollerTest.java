@@ -11,12 +11,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -70,5 +74,26 @@ public class VisibilityOutboundPollerTest  {
                 poller.handleRequest(new ScheduledEvent());
                 verify(amazonSQS, times(1)).sendMessage(anyString(), anyString());
             }
+    }
+
+    @Test
+    public void testInvalidRun() throws Exception {
+        try(MockedStatic<DriverManager> driverManager = mockStatic(DriverManager.class);
+            MockedStatic<HandlerSupport> handlerSupport = mockStatic(HandlerSupport.class)){
+            driverManager.when(()-> DriverManager.getConnection(anyString(), anyString(), anyString())).thenReturn(connection);
+            handlerSupport.when(()->  HandlerSupport.resolveSsmPath(anyString())).thenReturn("path");
+            doReturn(stmt).when(connection).createStatement();
+            doThrow(new SQLException("test", "08S02", new Throwable())).when(stmt).executeQuery(anyString());
+            VisibilityOutboundPoller poller = new VisibilityOutboundPoller(
+                    amazonSQS,
+                    SQS_URL,
+                    DB_URL,
+                    DB_USER_PATH,
+                    DB_PWD_PATH,
+                    LOG_LEVEL
+            );
+            poller.handleRequest(new ScheduledEvent());
+            verify(amazonSQS, never()).sendMessage(anyString(), anyString());
+        }
     }
 }

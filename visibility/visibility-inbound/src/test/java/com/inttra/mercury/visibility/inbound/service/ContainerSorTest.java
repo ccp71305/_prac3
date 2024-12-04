@@ -4,11 +4,7 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.external.Container;
 import com.inttra.mercury.visibility.common.model.external.ContainerTrackingEventMessage;
-
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.Collections;

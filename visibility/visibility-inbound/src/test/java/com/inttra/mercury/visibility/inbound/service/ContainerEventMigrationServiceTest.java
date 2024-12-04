@@ -10,6 +10,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventRollbackRequest;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
 import com.inttra.mercury.visibility.inbound.networkservices.integrationprofile.IntegrationProfileClient;
@@ -34,7 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -212,7 +215,6 @@ public class ContainerEventMigrationServiceTest {
 
         IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
         Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  corePreferences = newCorePreference();
-        Subscription subscription = newSubscription(inttraCompanyId);
         when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
         when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
         when(integrationProfileClient.getIntegrationProfile(
@@ -385,5 +387,41 @@ public class ContainerEventMigrationServiceTest {
                 .conditionOperator(ConditionOperator.AND)
                 .build();
     }
-    
+
+    @Test
+    public void testRollbackMigratedCustomerFromNetworkServices() {
+        ContainerEventRollbackRequest containerEventRollbackRequest = new ContainerEventRollbackRequest();
+
+        assertThrows(ValidationException.class, () -> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(null, "token"));
+        assertThrows(ValidationException.class, () -> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, null));
+        assertThrows(ValidationException.class, () -> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        containerEventRollbackRequest.setInttraCompanyId(802442);
+        containerEventRollbackRequest.setSubscriptionHashKey("123");
+        doReturn(Optional.of(defaultNetworkParticipant)).when(networkParticipantService).getByInttraCompanyId(anyString());
+        doReturn(Optional.empty()).when(subscriptionClient).getSubscriptionByHashKey(anyString(), anyString());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        Subscription subscription = Subscription.builder().build();
+        doReturn(Optional.of(subscription)).when(subscriptionClient).getSubscriptionByHashKey(anyString(), anyString());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+        containerEventRollbackRequest.setCoreSubscriptionTransporterIds(Collections.emptyList());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        containerEventRollbackRequest.setCoreSubscriptionTransporterIds(List.of(1,2));
+        doReturn(null).when(containerEventSubscriptionDao).getSubscriptionsBySubscriptionTransportId(anyInt());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        CoreContainerEventSubscription containerEventSubscription = CoreContainerEventSubscription.builder().subscriptionTransporterId(1).build();
+        doReturn(containerEventSubscription).when(containerEventSubscriptionDao).getSubscriptionsBySubscriptionTransportId(anyInt());
+        doReturn(false).when(containerEventSubscriptionDao).enableSubscription(anyInt());
+        assertFalse(containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token").getSuccessFulMigrationStatus());
+
+        doReturn(true).when(containerEventSubscriptionDao).enableSubscription(anyInt());
+        assertTrue(containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token").getSuccessFulMigrationStatus());
+
+        //doReturn(true).when(containerEventSubscriptionDao).enableSubscription(anyInt());
+        //containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token");
+
+    }
 }

@@ -38,6 +38,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -242,6 +246,67 @@ public class ExternalContainerTrackingServiceTest {
         assertThat(containers.get(0).getEvents()).hasSize(2).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA","A"));
     }
 
+    @Test
+    public void testSearchContainerEventsByEquipmentId() throws Exception {
+        ContainerEvent event = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC),
+                "IMO_1");
+        doReturn(event).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
+        doReturn(false).when(participantService).hasPremiumVisibility(anyInt());
+        ContainerEventTableQueryResults results = populateResults();
+        doReturn(results).when(containerEventTableDao).findByEquipmentId(anyString());
+        assertThat(containerTrackingService.searchContainerEventsByEquipmentId("123", 802435)).isNotEmpty();
+    }
+
+    @Test
+    public void testSearchContainerEventsByBillOfLading() throws Exception {
+        ContainerEvent event = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC),
+                "IMO_1");
+        doReturn(event).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
+        doReturn(false).when(participantService).hasPremiumVisibility(anyInt());
+        ContainerEventTableQueryResults results = populateResults();
+        doReturn(results).when(containerEventTableDao).findByBillOfLadingNumber(anyString());
+        assertThat(containerTrackingService.searchContainerEventsByBillOfLading("123", 802435)).isNotEmpty();
+    }
+
+    @Test
+    public void testSearchContainerEventsThroughAllKeys() throws Exception {
+        ContainerEvent event = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC),
+                "IMO_1");
+        doReturn(event).when(containerEventTableDao).saveContainerEvent(any(ContainerEvent.class));
+        doReturn(false).when(participantService).hasPremiumVisibility(anyInt());
+        ContainerEventTableQueryResults results = populateResults();
+        doReturn(results).when(containerEventTableDao).findByInttraReference(anyString());
+        assertThat(containerTrackingService.searchContainerEventsThroughAllKeys("123", 802435)).isNotEmpty();
+
+        ContainerEventTableQueryResults emptyResult = new ContainerEventTableQueryResults();
+        doReturn(emptyResult).when(containerEventTableDao).findByInttraReference(anyString());
+        doReturn(results).when(containerEventTableDao).findByBookingNumber(anyString());
+        assertThat(containerTrackingService.searchContainerEventsThroughAllKeys("123", 802435)).isNotEmpty();
+
+        doReturn(emptyResult).when(containerEventTableDao).findByInttraReference(anyString());
+        doReturn(emptyResult).when(containerEventTableDao).findByBookingNumber(anyString());
+        doReturn(results).when(containerEventTableDao).findByBillOfLadingNumber(anyString());
+        assertThat(containerTrackingService.searchContainerEventsThroughAllKeys("123", 802435)).isNotEmpty();
+
+        doReturn(emptyResult).when(containerEventTableDao).findByInttraReference(anyString());
+        doReturn(emptyResult).when(containerEventTableDao).findByBookingNumber(anyString());
+        doReturn(emptyResult).when(containerEventTableDao).findByBillOfLadingNumber(anyString());
+        doReturn(results).when(containerEventTableDao).findByEquipmentId(anyString());
+        assertThat(containerTrackingService.searchContainerEventsThroughAllKeys("123", 802435)).isNotEmpty();
+    }
+
     private String loadFileToString(String fileName) throws Exception {
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());
@@ -290,4 +355,22 @@ public class ExternalContainerTrackingServiceTest {
         return containerEvent;
     }
 
+    private ContainerEventTableQueryResults populateResults() throws Exception {
+        ContainerEvent normalEvent = loadContainerEvent(
+                "awsContainerEventModel/containerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,1, ZoneOffset.UTC),
+                "IMO_1");
+        ContainerEvent premiumEvent = loadContainerEvent(
+                "awsContainerEventModel/premiumContainerEvent.json",
+                "QWA020181203205753099",
+                "MAEUEQ11",
+                OffsetDateTime.of(2021,1,1,1,1,1,2, ZoneOffset.UTC),
+                "IMO_2");
+        List<ContainerEvent> containerEventList = Arrays.asList(normalEvent, premiumEvent);
+        ContainerEventTableQueryResults results = new ContainerEventTableQueryResults();
+        results.setContainerEventList(containerEventList);
+        return results;
+    }
 }

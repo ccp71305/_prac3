@@ -6,12 +6,11 @@ import com.inttra.mercury.visibility.lambda.networkservices.subscription.Subscri
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.lambda.networkservices.subscription.model.Subscription;
+import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-
-import jakarta.ws.rs.WebApplicationException;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;

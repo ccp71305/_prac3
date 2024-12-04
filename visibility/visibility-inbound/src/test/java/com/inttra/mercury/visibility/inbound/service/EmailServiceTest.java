@@ -5,13 +5,11 @@ import com.inttra.mercury.visibility.common.networkservices.participant.NetworkP
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
-import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.inbound.email.EmailSender;
 import com.inttra.mercury.visibility.inbound.reporting.ContainerEventInboundErrorReportService;
-
-
 import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 
@@ -67,6 +66,8 @@ public class EmailServiceTest {
     @Test
     public void sendByScacNullScac() {
         assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByScacCode(null, null, null));
+        doReturn(Optional.empty()).when(networkParticipantService).getByScacCode(anyString());
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByScacCode("CA20", null, null));
     }
 
     @Test
@@ -141,10 +142,21 @@ public class EmailServiceTest {
         assertEquals("Successfully sent email", result.getOrDefault(ProcessingConstants.EMAIL_STATUS, ""));
         assertTrue(result.containsKey(ProcessingConstants.EMAIL_DATE));
 
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByInttraCompanyId("", null, null));
+
+        doReturn(Optional.empty()).when(networkParticipantService).getByInttraCompanyId(anyString());
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByInttraCompanyId("123", null, null));
+
+        networkParticipant.setScacCode("");
+        doReturn(Optional.of(networkParticipant)).when(networkParticipantService).getByInttraCompanyId(anyString());
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByInttraCompanyId("123", null, null));
     }
 
     @Test
     public void sendByEdiId() throws IOException {
+
+        assertThrows(WebApplicationException.class, ()-> emailService.sendInboundErrorReportByEdiId(" ", null, null));
+
         String ediId = "edi";
         String upperEdiId = ediId.toUpperCase();
         String scac = "scac";

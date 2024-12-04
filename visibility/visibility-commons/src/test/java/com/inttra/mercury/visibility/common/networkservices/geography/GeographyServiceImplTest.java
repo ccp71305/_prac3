@@ -3,10 +3,8 @@ package com.inttra.mercury.visibility.common.networkservices.geography;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
-
 import jakarta.ws.rs.core.GenericType;
 import org.apache.poi.ss.formula.functions.T;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

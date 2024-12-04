@@ -6,7 +6,6 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-
 import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -281,6 +281,32 @@ public class SqsMessageHandlerTest {
         System.out.println("Verifications - " + LocalDateTime.now());
         verify(sqsClient, times(0)).sendMessage(anyString(), anyString());
         verify(sqsClient, atLeastOnce()).deleteMessage(anyString(), anyString());
+    }
+
+    @Test
+    void testDoNotDelete(){
+        Message sqsMessage = newSqsMessage("test");
+        assertFalse(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NOT_DELETE_KEY));
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                null);
+        sqsMessageHandler.setDoNotDelete(sqsMessage);
+        assertTrue(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NOT_DELETE_KEY));
+    }
+
+    @Test
+    void testDoNotDeleteForDLQ(){
+        Message sqsMessage = newSqsMessage("test");
+        assertFalse(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY));
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                null);
+        sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+        assertTrue(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY));
     }
 
     private Message newSqsMessage(String body) {

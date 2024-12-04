@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.visibility.inbound.config.ESTrackingConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import org.elasticsearch.action.search.ClearScrollResponse;
-import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
@@ -23,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -188,5 +189,20 @@ public class ContainerEventInboundErrorReportServiceTest {
         when(clearScrollResponse.isSucceeded()).thenReturn(true);
         List<String> result = containerEventInboundErrorReportService.getInboundErrorsByScac("test", LocalDateTime.now(), LocalDateTime.now());
         assertEquals(1, result.size());
+    }
+
+    @Test
+    public void validateGetInboundErrorsByEdiId() throws IOException {
+        assertThrows(IllegalArgumentException.class, ()->containerEventInboundErrorReportService.getInboundErrorsByEdiId(null, null, null));
+        assertThrows(IllegalArgumentException.class, ()->containerEventInboundErrorReportService.getInboundErrorsByEdiId("CA2000", null, null));
+        assertThrows(IllegalArgumentException.class, ()->containerEventInboundErrorReportService.getInboundErrorsByEdiId("CA2000", LocalDateTime.now(), null));
+
+        when(restHighLevelClient.search(any(), eq(RequestOptions.DEFAULT))).thenReturn(response);
+        when(response.getHits()).thenReturn(searchHits);
+        when(searchHits.getHits()).thenReturn(null,null);
+        when(response.getScrollId()).thenReturn("1");
+        when(restHighLevelClient.clearScroll(any(), eq(RequestOptions.DEFAULT))).thenReturn(clearScrollResponse);
+        when(clearScrollResponse.isSucceeded()).thenReturn(true);
+        assertNotNull(containerEventInboundErrorReportService.getInboundErrorsByEdiId("CA2000", LocalDateTime.now(), LocalDateTime.now()));
     }
 }

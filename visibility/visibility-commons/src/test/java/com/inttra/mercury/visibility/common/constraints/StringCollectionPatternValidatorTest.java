@@ -1,11 +1,10 @@
 package com.inttra.mercury.visibility.common.constraints;
 
 import com.inttra.mercury.visibility.common.model.constraints.StringCollectionPattern;
-import lombok.Data;
-
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import lombok.Data;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
