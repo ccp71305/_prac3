@@ -223,9 +223,9 @@ public class UserService {
         }
 
         // validate request
-        List<UserCompany> allowedUserCompanies = getUserCompanies(requestingUserId);
+        List<Integer> allowedUserCompanies = getAllRelatedINTTRACompanyIds(requestingUser.getNetworkParticipantId());
         userCompanies.forEach(userCompany -> {
-            if (!allowedUserCompanies.stream().anyMatch(allowedUserCompany -> allowedUserCompany.getInttraCompanyId().equals(userCompany.getInttraCompanyId()))) {
+            if (!allowedUserCompanies.stream().filter(Objects::nonNull).anyMatch(allowedUserCompany -> allowedUserCompany.equals(userCompany.getInttraCompanyId()))) {
                 throw new ForbiddenException("User does not have access to link company: " + userCompany.getInttraCompanyId());
             }
         });
@@ -967,6 +967,10 @@ public class UserService {
 
     public List<UserCompany> getUserCompanies(int userId) {
         return userDao.getUserCompanies(userId);
+    }
+
+    public List<Integer> getAllRelatedINTTRACompanyIds(int networkWorkParticipantId) {
+        return userDao.getAllRelatedINTTRACompanyIds(networkWorkParticipantId);
     }
 
     public void addUserCompany(Integer userId, Integer companyId) {

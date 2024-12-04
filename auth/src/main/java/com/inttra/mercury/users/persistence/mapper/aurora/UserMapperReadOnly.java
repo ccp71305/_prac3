@@ -170,4 +170,9 @@ public interface UserMapperReadOnly {
 
     @Select("SELECT role_Id from Legacy_Role ")
     List<String> getAllLegacyUsers();
+
+    @Select("SELECT inttraCompanyId FROM Network.NetworkParticipant np WHERE np.globalParentId = (SELECT globalParentId FROM Network.NetworkParticipant WHERE id = #{networkParticipantId})" +
+            " UNION ALL " +
+            " SELECT inttraCompanyId FROM Network.NetworkParticipant np1 WHERE np.Id = (SELECT globalParentId FROM Network.NetworkParticipant WHERE id = #{networkParticipantId})")
+    List<Integer> getAllRelatedINTTRACompanyIds(@Param("networkParticipantId") int networkParticipantId);
 }
