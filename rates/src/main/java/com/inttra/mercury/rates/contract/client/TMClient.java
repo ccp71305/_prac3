@@ -14,10 +14,10 @@ import com.inttra.mercury.rates.contract.model.tm.BatchRequestFreightCalculation
 import com.inttra.mercury.rates.contract.model.tm.RequestFreightCalculation;
 import com.inttra.mercury.rates.contract.model.tm.TMContainerDetail;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
-import com.inttra.mercury.subscription.model.ActionParameter;
-import com.inttra.mercury.subscription.model.ActionParameterType;
-import com.inttra.mercury.subscription.model.RatesParameters;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.rates.networkservices.subscription.ActionParameter;
+import com.inttra.mercury.rates.networkservices.subscription.ActionParameterType;
+import com.inttra.mercury.rates.networkservices.subscription.RatesParameters;
+import com.inttra.mercury.rates.networkservices.subscription.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.ProcessingException;

@@ -7,7 +7,6 @@ import com.google.inject.name.Named;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
-import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.core.GenericType;

@@ -3,7 +3,6 @@ package com.inttra.mercury.rates.networkservices.subscription;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
-import com.inttra.mercury.subscription.model.Subscription;
 import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;

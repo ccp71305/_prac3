@@ -37,7 +37,6 @@ import java.util.concurrent.ExecutionException;
 
 import static jakarta.ws.rs.core.HttpHeaders.AUTHORIZATION;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyObject;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -117,7 +116,7 @@ public class HapagLloydRoutingClientTest {
     @Test
     public void testSuccessResponse() {
         when(client.makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
+                any(MultivaluedHashMap.class), any())).thenReturn(response);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
         Assert.assertFalse(rtResponse.isEmpty());
@@ -141,7 +140,7 @@ public class HapagLloydRoutingClientTest {
         WebApplicationException exception = new WebApplicationException(response);
 
         when(client.makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenThrow(exception);
+                any(MultivaluedHashMap.class), any())).thenThrow(exception);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
         Assert.assertFalse(rtResponse.isEmpty());
@@ -159,11 +158,11 @@ public class HapagLloydRoutingClientTest {
         WebApplicationException exception = new WebApplicationException(response);
 
         when(client.makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenThrow(exception);
+                any(MultivaluedHashMap.class), any())).thenThrow(exception);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
         verify(client, times(1)).makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject());
+                any(MultivaluedHashMap.class), any());
         Assert.assertFalse(rtResponse.isEmpty());
         Assert.assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
                 rtResponse.get().getError().getStatusCode());
