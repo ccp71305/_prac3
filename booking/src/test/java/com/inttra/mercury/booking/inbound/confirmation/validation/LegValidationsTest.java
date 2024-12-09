@@ -17,7 +17,8 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import java.util.Arrays;
 import java.util.List;
-import org.junit.Assert;
+
+import org.junit.jupiter.api.Assertions;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -52,8 +53,8 @@ public class LegValidationsTest {
 
       List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
-      Assert.assertNotNull(errorList);
-      Assert.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_215047)).count() > 0);
+      Assertions.assertNotNull(errorList);
+      Assertions.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_215047)).count() > 0);
   }
 
     @Test
@@ -72,8 +73,8 @@ public class LegValidationsTest {
 
         List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
-        Assert.assertNotNull(errorList);
-        Assert.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_224091)).count() > 0);
+        Assertions.assertNotNull(errorList);
+        Assertions.assertTrue(errorList.stream().filter(x -> x.getKey().equals(LegValidations.ERROR_224091)).count() > 0);
     }
 
     @Test
@@ -94,9 +95,9 @@ public class LegValidationsTest {
 
         List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(2, errorList.size());
-        Assert.assertEquals(LegValidations.ERROR_215050, errorList.get(1).getKey());
+        Assertions.assertNotNull(errorList);
+        Assertions.assertEquals(2, errorList.size());
+        Assertions.assertEquals(LegValidations.ERROR_215050, errorList.get(1).getKey());
     }
 
     @Test
@@ -115,8 +116,8 @@ public class LegValidationsTest {
 
         List<ValidationError> errorList = legValidations.checkTransportLeg(confirmPendingMessage, context);
 
-        Assert.assertNotNull(errorList);
-        Assert.assertEquals(0, errorList.size());
+        Assertions.assertNotNull(errorList);
+        Assertions.assertEquals(0, errorList.size());
     }
 
     @Test
@@ -247,8 +248,8 @@ public class LegValidationsTest {
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
-        Assert.assertNotNull(validationErrorList);
-        Assert.assertFalse(validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals("215042")));
+        Assertions.assertNotNull(validationErrorList);
+        Assertions.assertFalse(validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals("215042")));
   }
 
     @Test
@@ -259,8 +260,8 @@ public class LegValidationsTest {
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
-        Assert.assertNotNull(validationErrorList);
-        Assert.assertTrue(validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals("215042")));
+        Assertions.assertNotNull(validationErrorList);
+        Assertions.assertTrue(validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals("215042")));
     }
 
     private void TestForDate(LocationDateType locationDateType, LocationType locationType, String errorKey, boolean shouldhaveError) {
@@ -277,13 +278,13 @@ public class LegValidationsTest {
         confirmPendingMessage.getTransportLegs().clear();
         confirmPendingMessage.getTransportLegs().add(leg);
         List<ValidationError> validationErrorList = legValidations.checkTransportLeg(confirmPendingMessage,context);
-        Assert.assertNotNull(validationErrorList);
+        Assertions.assertNotNull(validationErrorList);
         boolean condition = validationErrorList.stream().anyMatch(validationError -> validationError.getKey().equals(errorKey));
         if(shouldhaveError) {
-            Assert.assertTrue(condition);
+            Assertions.assertTrue(condition);
         }
         else {
-            Assert.assertFalse(condition);
+            Assertions.assertFalse(condition);
         }
 
 

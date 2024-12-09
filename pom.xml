@@ -626,7 +626,6 @@
                                 </goals>
                                 <configuration>
                                     <destFile>${project.build.directory}/jacoco-it.exec</destFile>
-                                    <propertyName>surefireArgLine</propertyName>
                                 </configuration>
                             </execution>
                             <execution>

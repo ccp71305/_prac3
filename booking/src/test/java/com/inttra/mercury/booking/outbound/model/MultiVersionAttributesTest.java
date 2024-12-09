@@ -6,8 +6,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
-import org.junit.After;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -639,7 +639,7 @@ public class MultiVersionAttributesTest {
     }
     
     
-    @After
+    @AfterEach
     public void cleanup(){
         
     }

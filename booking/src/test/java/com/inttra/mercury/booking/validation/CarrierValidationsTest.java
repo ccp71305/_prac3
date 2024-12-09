@@ -27,8 +27,8 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.testng.Assert;
 
@@ -49,7 +49,7 @@ public class CarrierValidationsTest {
 	private CarrierValidations carrierValidations;
 	private ValidationContext validationContext;
 
-	@Before
+	@BeforeEach
 	public void setUp(){
 		optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
 		carrierId = TestSupport.genRandomString("CARRIER_");

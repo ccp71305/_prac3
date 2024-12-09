@@ -29,9 +29,9 @@ import com.inttra.mercury.booking.validation.ValidationRule;
 import com.inttra.mercury.booking.validation.ValidationSupport;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -56,7 +56,7 @@ public class CargoValidationsTest {
     private ReferenceDataService referenceDataService;
     private DGSApiValidations dgsApiValidations;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         DateValidations dateValidations = new DateValidations();
         ValidationHelper validationHelper = new ValidationHelper(dateValidations);
@@ -75,8 +75,8 @@ public class CargoValidationsTest {
         bookingRequestContract.setPackageDetails(Collections.singletonList(packageDetails));
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
-        Assert.assertNotNull(validationContext);
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     @Test
@@ -86,8 +86,8 @@ public class CargoValidationsTest {
         bookingRequestContract.setPackageDetails(Collections.singletonList(packageDetails));
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
-        Assert.assertNotNull(validationContext);
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     @Test
@@ -126,11 +126,11 @@ public class CargoValidationsTest {
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
         String errorText = String.format("Gross / Net Weight '%s' is invalid. It may only be a positive number with maximum precision of 3 decimal places, a single decimal and no commas. Cargo Line Number: 1; Package Level: OUTER", weightValue);
-        Assert.assertNotNull(validationContext);
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(validationContext.getValidationErrors().size(), 1);
-        Assert.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
-        Assert.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "215094");
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertEquals(validationContext.getValidationErrors().size(), 1);
+        Assertions.assertEquals(errorText, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertEquals(validationContext.getValidationErrors().get(0).getKey(), "215094");
 
     }
 
@@ -441,8 +441,8 @@ public class CargoValidationsTest {
         dangerous0.setCode("1"); // don't trigger
         dangerous0.setShippingName("shippingName");
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "666660");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "666660");
     }
 
     @Test
@@ -453,10 +453,10 @@ public class CargoValidationsTest {
         dangerous0.setUndgNumber("23455a");
         dangerous0.setShippingName("shippingName");
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996002);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), DangerousGoods.ERROR_996002);
         errors0.get(0).calcMessage(dangerous0, context);
-        Assert.assertEquals(errors0.get(0).getMessage(), "UN Number must be a 4-digit positive whole number.");
+        Assertions.assertEquals(errors0.get(0).getMessage(), "UN Number must be a 4-digit positive whole number.");
     }
 
     @Test
@@ -556,8 +556,8 @@ public class CargoValidationsTest {
         request.setPackageDetails(CollectionSupport.list(packageDetails0));
 
         List<ValidationError> errors0 = cargoValidations.executeCargoValidations(request, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996006);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996006);
     }
 
     @Test
@@ -568,8 +568,8 @@ public class CargoValidationsTest {
         dangerous0.setUndgNumber("2345");
         dangerous0.setShippingName(TestSupport.genRandomString("X", 1024));
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "999990");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "999990");
     }
 
     @Test
@@ -581,8 +581,8 @@ public class CargoValidationsTest {
         dangerous0.setShippingName("shippingName");
         dangerous0.setTechnicalName(TestSupport.genRandomString("X", 1024));
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "999990");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "999990");
     }
 
     @Test
@@ -594,8 +594,8 @@ public class CargoValidationsTest {
         dangerous0.setShippingName("shippingName");
         dangerous0.setNetNetWeight(Weight.builder().weightValue(TestSupport.genRandomString("X", 18)).build());
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "999990");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "999990");
     }
 
     @Test
@@ -607,8 +607,8 @@ public class CargoValidationsTest {
         dangerous0.setNetNetWeight(Weight.builder().weightValue("123.4242").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996007);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996007);
     }
 
     @Test
@@ -620,8 +620,8 @@ public class CargoValidationsTest {
         dangerous0.setNetNetWeight(Weight.builder().weightValue("123,4").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996008);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996008);
     }
 
     @Test
@@ -633,8 +633,8 @@ public class CargoValidationsTest {
         dangerous0.setNetNetWeight(Weight.builder().weightValue("tree fitty").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996007);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996007);
     }
 
     @Test
@@ -646,8 +646,8 @@ public class CargoValidationsTest {
         dangerous0.setShippingName("shippingName");
         dangerous0.setNetVolume(Volume.builder().volumeValue(TestSupport.genRandomString("X", 18)).build());
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "999990");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "999990");
     }
 
     @Test
@@ -659,8 +659,8 @@ public class CargoValidationsTest {
         dangerous0.setNetVolume(Volume.builder().volumeValue("123.42425").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996009);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996009);
     }
 
     @Test
@@ -672,8 +672,8 @@ public class CargoValidationsTest {
         dangerous0.setNetVolume(Volume.builder().volumeValue("123,4").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996010);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996010);
     }
 
     @Test
@@ -685,8 +685,8 @@ public class CargoValidationsTest {
         dangerous0.setNetVolume(Volume.builder().volumeValue("tree fitty").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996009);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996009);
     }
 
     @Test
@@ -698,8 +698,8 @@ public class CargoValidationsTest {
         dangerous0.setContacts(CollectionSupport.list(Contact.builder().name("name").build()));
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996011);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996011);
     }
 
     @Test
@@ -708,7 +708,7 @@ public class CargoValidationsTest {
         JsonSupport.fromJson(s1, RadioactivityMeasure.class);
         String s2 = "{\"type\":\"MBQ\",\"value\":123.4}";
         RadioactivityMeasure r2 = JsonSupport.fromJson(s2, RadioactivityMeasure.class);
-        Assert.assertEquals(r2.getValue(), "123.4");
+        Assertions.assertEquals(r2.getValue(), "123.4");
     }
 
     @Test
@@ -720,8 +720,8 @@ public class CargoValidationsTest {
         dangerous0.setShippingName("shippingName");
         dangerous0.setRadioactivity(RadioactivityMeasure.builder().value(TestSupport.genRandomString("X", 18)).build());
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "999990");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "999990");
     }
 
     @Test
@@ -733,8 +733,8 @@ public class CargoValidationsTest {
         dangerous0.setRadioactivity(RadioactivityMeasure.builder().value("123.4242").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996013);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996013);
     }
 
     @Test
@@ -746,8 +746,8 @@ public class CargoValidationsTest {
         dangerous0.setRadioactivity(RadioactivityMeasure.builder().value("123,4").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996012);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996012);
     }
 
     @Test
@@ -759,8 +759,8 @@ public class CargoValidationsTest {
         dangerous0.setRadioactivity(RadioactivityMeasure.builder().value("tree fitty").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996013);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996013);
     }
 
     @Test
@@ -772,8 +772,8 @@ public class CargoValidationsTest {
         dangerous0.setShippingName("shippingName");
         dangerous0.setAcidConcentration(AcidConcentration.builder().value(TestSupport.genRandomString("X", 18)).build());
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), "999990");
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), "999990");
     }
 
     @Test
@@ -785,8 +785,8 @@ public class CargoValidationsTest {
         dangerous0.setAcidConcentration(AcidConcentration.builder().value("123.4242").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
     }
 
     @Test
@@ -798,8 +798,8 @@ public class CargoValidationsTest {
         dangerous0.setAcidConcentration(AcidConcentration.builder().value("123,4").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996014);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996014);
     }
 
     @Test
@@ -811,8 +811,8 @@ public class CargoValidationsTest {
         dangerous0.setAcidConcentration(AcidConcentration.builder().value("tree fitty").build());
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 1);
-        Assert.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
+        Assertions.assertEquals(errors0.size(), 1);
+        Assertions.assertEquals(errors0.get(0).getCode(), CargoValidations.ERROR_996015);
     }
 
     @Test
@@ -824,8 +824,8 @@ public class CargoValidationsTest {
         dangerous0.setShipmentFlashpoint("99");
         List<ValidationError> errors0 = new ArrayList<>();
         cargoValidations.dgsValidations(CollectionSupport.list(dangerous0), errors0, 0);
-        Assert.assertEquals(errors0.size(), 0);
-        Assert.assertEquals(dangerous0.getShipmentFlashpoint(), "99.0");
+        Assertions.assertEquals(errors0.size(), 0);
+        Assertions.assertEquals(dangerous0.getShipmentFlashpoint(), "99.0");
     }
 
     @Test
@@ -1184,8 +1184,8 @@ public class CargoValidationsTest {
             cargoValidations.checkPackageTypeCode(packageDetail,errors0,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 1,errors0.size());
-        Assert.assertEquals("997015",errors0.get(0).getCode() );
+        Assertions.assertEquals( 1,errors0.size());
+        Assertions.assertEquals("997015",errors0.get(0).getCode() );
     }
 
 
@@ -1216,9 +1216,9 @@ public class CargoValidationsTest {
             cargoValidations.checkPackageTypeCode(packageDetail,errors0,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 2,errors0.size());
-        Assert.assertEquals("997015",errors0.get(0).getCode() );
-        Assert.assertEquals("997015",errors0.get(1).getCode() );
+        Assertions.assertEquals( 2,errors0.size());
+        Assertions.assertEquals("997015",errors0.get(0).getCode() );
+        Assertions.assertEquals("997015",errors0.get(1).getCode() );
     }
 
 
@@ -1249,10 +1249,10 @@ public class CargoValidationsTest {
             cargoValidations.checkPackageTypeCode(packageDetail,errors0,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 3,errors0.size());
-        Assert.assertEquals("997015",errors0.get(0).getCode() );
-        Assert.assertEquals("997015",errors0.get(1).getCode() );
-        Assert.assertEquals("997015",errors0.get(2).getCode() );
+        Assertions.assertEquals( 3,errors0.size());
+        Assertions.assertEquals("997015",errors0.get(0).getCode() );
+        Assertions.assertEquals("997015",errors0.get(1).getCode() );
+        Assertions.assertEquals("997015",errors0.get(2).getCode() );
     }
 
     @Test
@@ -1313,8 +1313,8 @@ public class CargoValidationsTest {
             cargoValidations.checkDuplicateLineItemNumber(packageDetail,errors0,lineNumbers,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 1,errors0.size());
-        Assert.assertEquals("997016",errors0.get(0).getCode() );
+        Assertions.assertEquals( 1,errors0.size());
+        Assertions.assertEquals("997016",errors0.get(0).getCode() );
     }
 
 
@@ -1375,9 +1375,9 @@ public class CargoValidationsTest {
             cargoValidations.checkDuplicateLineItemNumber(packageDetail,errors0,lineNumbers,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 2,errors0.size());
-        Assert.assertEquals("997016",errors0.get(0).getCode() );
-        Assert.assertEquals("997016",errors0.get(1).getCode() );
+        Assertions.assertEquals( 2,errors0.size());
+        Assertions.assertEquals("997016",errors0.get(0).getCode() );
+        Assertions.assertEquals("997016",errors0.get(1).getCode() );
 
     }
 
@@ -1409,8 +1409,8 @@ public class CargoValidationsTest {
             cargoValidations.checkDuplicateLineItemNumber(packageDetail,errors0,lineNumbers,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 1,errors0.size());
-        Assert.assertEquals("997016",errors0.get(0).getCode() );
+        Assertions.assertEquals( 1,errors0.size());
+        Assertions.assertEquals("997016",errors0.get(0).getCode() );
 
     }
 
@@ -1442,8 +1442,8 @@ public class CargoValidationsTest {
         }
         cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 1,errors0.size());
-        Assert.assertEquals(CargoValidations.ERROR_997017,errors0.get(0).getCode() );
+        Assertions.assertEquals( 1,errors0.size());
+        Assertions.assertEquals(CargoValidations.ERROR_997017,errors0.get(0).getCode() );
 
     }
 
@@ -1475,8 +1475,8 @@ public class CargoValidationsTest {
         }
         cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 1,errors0.size());
-        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(0).getCode() );
+        Assertions.assertEquals( 1,errors0.size());
+        Assertions.assertEquals(CargoValidations.ERROR_997018,errors0.get(0).getCode() );
 
     }
 
@@ -1539,10 +1539,10 @@ public class CargoValidationsTest {
         }
         cargoValidations.checkPackageTypeHierarchy(errors0, packageLineItem);
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals( 3,errors0.size());
-        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(0).getCode() );
-        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(1).getCode() );
-        Assert.assertEquals(CargoValidations.ERROR_997018,errors0.get(2).getCode() );
+        Assertions.assertEquals( 3,errors0.size());
+        Assertions.assertEquals(CargoValidations.ERROR_997018,errors0.get(0).getCode() );
+        Assertions.assertEquals(CargoValidations.ERROR_997018,errors0.get(1).getCode() );
+        Assertions.assertEquals(CargoValidations.ERROR_997018,errors0.get(2).getCode() );
 
     }
 
@@ -1583,8 +1583,8 @@ public class CargoValidationsTest {
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
-        Assert.assertNotNull(validationContext);
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     @Test
@@ -1623,10 +1623,10 @@ public class CargoValidationsTest {
         rules.add(cargoValidations::executeCargoValidations);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
-        Assert.assertNotNull(validationContext);
-        Assert.assertFalse(validationContext.hasValidationError());
-        Assert.assertTrue(validationContext.getValidationErrors().size()==0);
-       // Assert.assertTrue(validationContext.getValidationErrors().get(0).getMessage().equals("Invalid Package Type ABCD is provided at the INNER Pack level in Cargo Line 2."));
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().size()==0);
+       // Assertions.assertTrue(validationContext.getValidationErrors().get(0).getMessage().equals("Invalid Package Type ABCD is provided at the INNER Pack level in Cargo Line 2."));
     }
 
 
@@ -1659,8 +1659,8 @@ public class CargoValidationsTest {
             cargoValidations.validatePackageDetails(packageDetail,errors0,index+1);
         }
         assertThat(errors0).isNotEmpty();
-        Assert.assertEquals(2,errors0.size() );
-        Assert.assertTrue(errors0.stream().anyMatch(error->error.getCode().equals(CargoValidations.ERROR_997021)));
+        Assertions.assertEquals(2,errors0.size() );
+        Assertions.assertTrue(errors0.stream().anyMatch(error->error.getCode().equals(CargoValidations.ERROR_997021)));
 
     }
 

@@ -7,8 +7,8 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -31,11 +31,11 @@ public class SubscriptionPreferenceProcessorTest {
 
         SubscriptionPreferenceProcessor.processVASPreference(contract, subscription);
 
-        Assert.assertNotNull(contract.getValueAddedServiceOffers());
-        Assert.assertNotNull(contract.getReferences());
-        Assert.assertEquals( 2, contract.getReferences().size());
-        Assert.assertEquals(BRReferenceType.InternalDataProcessNumber, contract.getReferences().get(1).getReferenceType());
-        Assert.assertEquals("TestID123", contract.getReferences().get(1).getReferenceValue());
+        Assertions.assertNotNull(contract.getValueAddedServiceOffers());
+        Assertions.assertNotNull(contract.getReferences());
+        Assertions.assertEquals( 2, contract.getReferences().size());
+        Assertions.assertEquals(BRReferenceType.InternalDataProcessNumber, contract.getReferences().get(1).getReferenceType());
+        Assertions.assertEquals("TestID123", contract.getReferences().get(1).getReferenceValue());
     }
 
     @Test
@@ -53,7 +53,7 @@ public class SubscriptionPreferenceProcessorTest {
 
         SubscriptionPreferenceProcessor.processVASPreference(contract, subscription);
 
-        Assert.assertNull(contract.getValueAddedServiceOffers());
+        Assertions.assertNull(contract.getValueAddedServiceOffers());
     }
 
     @Test
@@ -71,8 +71,8 @@ public class SubscriptionPreferenceProcessorTest {
 
         SubscriptionPreferenceProcessor.processVASPreference(contract, subscription);
 
-        Assert.assertNotNull(contract.getValueAddedServiceOffers());
-        Assert.assertNotNull(contract.getReferences());
-        Assert.assertEquals(1, contract.getReferences().size());
+        Assertions.assertNotNull(contract.getValueAddedServiceOffers());
+        Assertions.assertNotNull(contract.getReferences());
+        Assertions.assertEquals(1, contract.getReferences().size());
     }
 }

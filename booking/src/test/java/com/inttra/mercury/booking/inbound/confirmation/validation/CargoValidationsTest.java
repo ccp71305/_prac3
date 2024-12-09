@@ -11,9 +11,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ public class CargoValidationsTest {
     private ReferenceDataService referenceDataService;
 
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         confirmPendingMessage = new ConfirmPendingMessage();
         referenceDataService = Mockito.mock(ReferenceDataService.class);
@@ -96,8 +96,8 @@ public class CargoValidationsTest {
         cargoValidations.checkGrossWeight(packageDetails, 1, errors);
 
 
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 3);
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(errors.size(), 3);
     }
 
     @Test
@@ -108,16 +108,16 @@ public class CargoValidationsTest {
         errors =  new ArrayList<>();
         packageDetails = PackageDetails.builder().count(10).build();
         cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(1, errors.size());
-        Assert.assertEquals(errors.get(0).getKey(), "221111");
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals(errors.get(0).getKey(), "221111");
 
         errors =  new ArrayList<>();
         packageDetails = PackageDetails.builder().typeValue(TestSupport.genRandomString("CODEVAL_"))
             .typeDescription(TestSupport.genRandomString("DESC_")).count(10).build();
         cargoValidations.checkForCargoPackageCount(packageDetails, 1, errors);
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(0, errors.size());
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(0, errors.size());
     }
 
     @Test
@@ -132,8 +132,8 @@ public class CargoValidationsTest {
         List<PackageDetails> packageDetailsList = Collections.singletonList(packageDetails);
         confirmPendingMessage.setPackageDetails(packageDetailsList);
         List<ValidationError> errors = cargoValidations.executeCargoValidations(confirmPendingMessage, validationContext);
-        Assert.assertEquals(errors.size(), 1);
-        Assert.assertEquals(errors.get(0).getCode(), com.inttra.mercury.booking.model.request.validation.CargoValidations.ERROR_996011);
+        Assertions.assertEquals(errors.size(), 1);
+        Assertions.assertEquals(errors.get(0).getCode(), com.inttra.mercury.booking.model.request.validation.CargoValidations.ERROR_996011);
     }
 
 
@@ -154,8 +154,8 @@ public class CargoValidationsTest {
         List<PackageDetails> packageDetailsList = Collections.singletonList(packageDetails);
         confirmPendingMessage.setPackageDetails(packageDetailsList);
         List<ValidationError> errors = cargoValidations.executeCargoValidations(confirmPendingMessage, validationContext);
-        Assert.assertEquals(errors.size(), 0);
-        Assert.assertEquals(dangerousGoods.getShipmentFlashpoint(), "01.0");
+        Assertions.assertEquals(errors.size(), 0);
+        Assertions.assertEquals(dangerousGoods.getShipmentFlashpoint(), "01.0");
     }
 
 }

@@ -26,7 +26,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationSupport;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -75,8 +75,8 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215171")).collect(Collectors.toList());
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -110,8 +110,8 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("200801")).collect(Collectors.toList());
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -123,8 +123,8 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("200800")).collect(Collectors.toList());
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -136,7 +136,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("200800")).collect(Collectors.toList());
 
-        Assert.assertEquals(0, errors.size());
+        Assertions.assertEquals(0, errors.size());
     }
 
     @Test
@@ -164,7 +164,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("200663")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -191,7 +191,7 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215295")).collect(Collectors.toList());
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -216,7 +216,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("200669")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -239,7 +239,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("221092")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -258,7 +258,7 @@ public class EquipmentValidationsTest {
 
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215285")).collect(Collectors.toList());
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -280,7 +280,7 @@ public class EquipmentValidationsTest {
         Mockito.when(referenceDataService.getContainerGroupType(Mockito.anyString())).thenReturn(Optional.of(containerType));
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215332")).collect(Collectors.toList());
-        Assert.assertEquals(0, errors.size());
+        Assertions.assertEquals(0, errors.size());
 
     }
     
@@ -308,7 +308,7 @@ public class EquipmentValidationsTest {
     
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("215294")).collect(Collectors.toList());
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -363,7 +363,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(0, errors.size());
+        Assertions.assertEquals(0, errors.size());
     }
 
     @Test
@@ -384,7 +384,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -417,7 +417,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
 
@@ -479,11 +479,11 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         List<ValidationError> errors1 = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors1.size());
+        Assertions.assertEquals(1, errors1.size());
 
         List<ValidationError> errors2 = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors2.size());
+        Assertions.assertEquals(1, errors2.size());
     }
 
     @Test
@@ -494,7 +494,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(0, errors.size());
+        Assertions.assertEquals(0, errors.size());
     }
 
     @Test
@@ -506,7 +506,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997019")).collect(Collectors.toList());
 
-        Assert.assertEquals(0, errors.size());
+        Assertions.assertEquals(0, errors.size());
     }
 
     @Test
@@ -528,7 +528,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test
@@ -563,7 +563,7 @@ public class EquipmentValidationsTest {
         List<ValidationError> errors = equipmentValidations.executeEquipmentValidations(bookingRequestContract, validationContext);
         errors = errors.stream().filter(e -> e.getCode().equals("997020")).collect(Collectors.toList());
 
-        Assert.assertEquals(1, errors.size());
+        Assertions.assertEquals(1, errors.size());
     }
 
     @Test    

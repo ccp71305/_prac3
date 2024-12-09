@@ -2,24 +2,22 @@ package com.inttra.mercury.booking.model.Common.Artifacts;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Set;
-
-import static org.junit.Assert.*;
 
 public class ContactTest {
 
   private Validator validator;
 
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory();
     validator = validatorFactory.getValidator();
@@ -31,7 +29,7 @@ public class ContactTest {
       contact.setName(TestSupport.genRandomString("",36));
       contact.setContactType(ContactType.InformationContact);
       Set<ConstraintViolation<Contact>> constraintViolations = validator.validate(contact);
-      Assert.assertEquals(1,constraintViolations.size());
-      Assert.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("name"));
+      Assertions.assertEquals(1,constraintViolations.size());
+      Assertions.assertTrue(constraintViolations.iterator().next().getPropertyPath().toString().contains("name"));
   }
 }

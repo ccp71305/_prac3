@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.dgs.validation;
 import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.dgs.service.DGSServiceCacheImpl;
 import com.inttra.mercury.booking.model.DGSDetails;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
@@ -15,7 +15,7 @@ public class AbstractDGSValidationTest {
     protected DGSRulesFactory factory;
     private DGSService dgsService;
     
-    @Before
+    @BeforeEach
     public void setup(){
         dgsService = mock(DGSServiceCacheImpl.class);
         factory = new DGSRulesFactory(dgsService);

@@ -3,11 +3,11 @@ package com.inttra.mercury.booking.resources;
 import com.inttra.mercury.booking.dgs.resource.DangerousGoodsResource;
 import com.inttra.mercury.booking.dgs.service.DGSService;
 import com.inttra.mercury.booking.model.DGSDetails;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -18,7 +18,7 @@ public class DangerousGoodsResourceTest {
     private static DGSService dgsService;
     private static DangerousGoodsResource resource;
 
-    @BeforeClass
+    @BeforeAll
     public static void setUp() {
         dgsService = mock(DGSService.class);
         resource = new DangerousGoodsResource(dgsService);
@@ -44,22 +44,22 @@ public class DangerousGoodsResourceTest {
         try {
             resource.getDGSDetails("1120", "a");
         } catch (WebApplicationException e) {
-            Assert.assertNotNull(e);
-            Assert.assertEquals("HTTP 404 Not Found", e.getMessage());
+            Assertions.assertNotNull(e);
+            Assertions.assertEquals("HTTP 404 Not Found", e.getMessage());
         }
 
         try {
             resource.getDGSDetails("0", "a");
         } catch (WebApplicationException e) {
-            Assert.assertNotNull(e);
-            Assert.assertEquals("HTTP 400 Bad Request", e.getMessage());
+            Assertions.assertNotNull(e);
+            Assertions.assertEquals("HTTP 400 Bad Request", e.getMessage());
         }
 
         try {
             resource.getDGSDetails(null, null);
         } catch (WebApplicationException e) {
-            Assert.assertNotNull(e);
-            Assert.assertEquals("HTTP 400 Bad Request", e.getMessage());
+            Assertions.assertNotNull(e);
+            Assertions.assertEquals("HTTP 400 Bad Request", e.getMessage());
         }
     }
 }

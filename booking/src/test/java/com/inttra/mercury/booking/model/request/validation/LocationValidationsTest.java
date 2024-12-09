@@ -20,7 +20,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.junit.Assert;
+
+import org.junit.jupiter.api.Assertions;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -51,8 +52,8 @@ public class LocationValidationsTest {
       rules.add(requestAmendLocationValidations::checkForLocationDates);
       new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
-      Assert.assertNotNull(validationContext.getValidationErrors());
-      Assert.assertFalse(validationContext.hasValidationError());
+      Assertions.assertNotNull(validationContext.getValidationErrors());
+      Assertions.assertFalse(validationContext.hasValidationError());
   }
 
     @Test
@@ -65,8 +66,8 @@ public class LocationValidationsTest {
         rules.add(requestAmendLocationValidations::checkForLocationDates);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     @Test
@@ -80,8 +81,8 @@ public class LocationValidationsTest {
         rules.add(requestAmendLocationValidations::checkForLocationDates);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     @Test
@@ -91,10 +92,10 @@ public class LocationValidationsTest {
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
 
         String errorMessage = "One of Earliest Departure Date at Place of Receipt or Latest Delivery Date at Place of Delivery or Main Carriage Vessel and Voyage must be provided.";
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertEquals(1, validationContext.getValidationErrors().size());
-        Assert.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertEquals(1, validationContext.getValidationErrors().size());
+        Assertions.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
     }
 
     @Test
@@ -229,10 +230,10 @@ public class LocationValidationsTest {
         bookingRequestContract.setTransactionLocations(locationList);
         rules.add(requestAmendLocationValidations::checkForHeaderLocationDateRangeAndFormat);
         new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertTrue(validationContext.hasValidationError());
         ValidationError error = validationContext.getValidationErrors().stream().filter(x -> x.getCode().equals(errorCode)).findFirst().orElse(null);
-        Assert.assertNotNull(error);
-        Assert.assertEquals(errorText, error.getMessage());
+        Assertions.assertNotNull(error);
+        Assertions.assertEquals(errorText, error.getMessage());
     }
 }
