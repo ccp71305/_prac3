@@ -502,6 +502,18 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>3.2.5</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-junit-platform</artifactId>
+                        <version>3.5.2</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-testng</artifactId>
+                        <version>3.5.2</version>
+                    </dependency>
+                </dependencies>
                 <configuration>
                     <groups>integration</groups>
                     <includes>
@@ -516,8 +528,7 @@
                         <bookingConfig>${project.basedir}/conf/pullRequest/config.yaml</bookingConfig>
                         <buildDirectory>${project.build.directory}</buildDirectory>
                     </systemPropertyVariables>
-                    <argLine>${failsafeArgLine} -Dcontivo.runtime.classpath=maps/lib</argLine>
-
+                    <argLine>-Dcontivo.runtime.classpath=maps/lib</argLine>
                 </configuration>
                 <executions>
                     <execution>
