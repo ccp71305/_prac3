@@ -24,5 +24,5 @@ public interface ConnectionRulesReadService {
 
     ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(int networkParticipantId);
 
-    List<DataField> getParticipantMasterDataFields(InttraPrincipal inttraPrincipal, int networkParticipantId);
+    List<DataField> getParticipantMasterDataFields(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> additionalAllowedRoles);
 }

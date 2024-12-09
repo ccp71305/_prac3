@@ -25,6 +25,7 @@ import org.mybatis.guice.transactional.Transactional;
 import jakarta.ws.rs.NotFoundException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -85,7 +86,7 @@ public class ConnectionRulesMigrationService {
                 .networkParticipantId(carrierNetworkParticipant.getId())
                 .customFields(CustomFields.builder().build())
                 .build();
-        connectionRulesService.refreshParticipantCustomFields(inttraPrincipal, participantCustomFieldsToClear);
+        connectionRulesService.refreshParticipantCustomFields(inttraPrincipal, participantCustomFieldsToClear, Collections.emptyList());
     }
 
     private void migrateParticipantConnectionRuleStatus(InttraPrincipal inttraPrincipal, NetworkParticipant carrierNetworkParticipant, boolean override) {
@@ -104,11 +105,11 @@ public class ConnectionRulesMigrationService {
              *  current status is undefined.
              */
             if(override) {
-                connectionRulesService.setParticipantConnectionRulesStatus(inttraPrincipal, newParticipantConnectionRuleStatus);
+                connectionRulesService.setParticipantConnectionRulesStatus(inttraPrincipal, newParticipantConnectionRuleStatus, Collections.emptyList());
             }
             else {
                 if(!connectionRulesStatusFromDB.isStatusDefined()) {
-                    connectionRulesService.setParticipantConnectionRulesStatus(inttraPrincipal, newParticipantConnectionRuleStatus);
+                    connectionRulesService.setParticipantConnectionRulesStatus(inttraPrincipal, newParticipantConnectionRuleStatus, Collections.emptyList());
                 }
             }
         }
@@ -118,7 +119,7 @@ public class ConnectionRulesMigrationService {
     }
 
     private void migrateParticipantExcludedCountries(InttraPrincipal inttraPrincipal, NetworkParticipant carrierNetworkParticipant, boolean override) {
-        ParticipantExcludedCountries participantExcludedCountries = connectionRulesService.getParticipantExcludedCountries(inttraPrincipal, carrierNetworkParticipant.getId());
+        ParticipantExcludedCountries participantExcludedCountries = connectionRulesService.getParticipantExcludedCountries(inttraPrincipal, carrierNetworkParticipant.getId(), Collections.emptyList());
 
         if(participantExcludedCountries != null && participantExcludedCountries.getExcludedCountries() != null
                 && !participantExcludedCountries.getExcludedCountries().isEmpty() && !override) {
@@ -142,7 +143,7 @@ public class ConnectionRulesMigrationService {
                 .networkParticipantId(carrierNetworkParticipant.getId())
                 .excludedCountries(excludedCountryIdList)
                 .build();
-        connectionRulesService.refreshParticipantExcludedCountries(inttraPrincipal, newParticipantExcludedCountries);
+        connectionRulesService.refreshParticipantExcludedCountries(inttraPrincipal, newParticipantExcludedCountries, Collections.emptyList());
     }
 
     private void migrateParticipantConnectionRules(InttraPrincipal inttraPrincipal, NetworkParticipant carrierNetworkParticipant, boolean override) {
@@ -153,10 +154,10 @@ public class ConnectionRulesMigrationService {
         }
 
         // delete all existing rule
-        connectionRuleList.forEach(connectionRule -> connectionRulesService.deleteConnectionRule(inttraPrincipal, carrierNetworkParticipant.getId(), connectionRule.getRuleId()));
+        connectionRuleList.forEach(connectionRule -> connectionRulesService.deleteConnectionRule(inttraPrincipal, carrierNetworkParticipant.getId(), connectionRule.getRuleId(), Collections.emptyList()));
 
         List<ConnectionRule> newConnectionRulesToMigrate = getInttraConnectionRules(carrierNetworkParticipant);
-        newConnectionRulesToMigrate.forEach(newConnectionRule -> connectionRulesService.upsertConnectionRule(inttraPrincipal, carrierNetworkParticipant.getId(), newConnectionRule));
+        newConnectionRulesToMigrate.forEach(newConnectionRule -> connectionRulesService.upsertConnectionRule(inttraPrincipal, carrierNetworkParticipant.getId(), newConnectionRule, Collections.emptyList()));
     }
 
     private List<ConnectionRule> getInttraConnectionRules(NetworkParticipant carrierNetworkParticipant) {
