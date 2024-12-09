@@ -21,7 +21,7 @@ import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentif
 import com.inttra.mercury.booking.networkservices.geography.model.CountryIdentifierType;
 import com.inttra.mercury.booking.networkservices.geography.model.Geography;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
@@ -150,12 +150,12 @@ public class LocationEnrichmentTest {
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
       locationEnrichment.enrichTransactionLocations(contract,enrichedAttributes,ownerId, true);
 
-      Assert.assertNotNull(contract.getTransactionLocations());
-      Assert.assertEquals(contract.getTransactionLocations().size(),2);
+      Assertions.assertNotNull(contract.getTransactionLocations());
+      Assertions.assertEquals(contract.getTransactionLocations().size(),2);
 
       // test for LocationResolvedAlias
-      Assert.assertNotNull(contract.getTransactionLocations().get(0).getLocationResolvedAlias());
-      Assert.assertNotNull(contract.getTransactionLocations().get(1).getLocationResolvedAlias());
+      Assertions.assertNotNull(contract.getTransactionLocations().get(0).getLocationResolvedAlias());
+      Assertions.assertNotNull(contract.getTransactionLocations().get(1).getLocationResolvedAlias());
 
       // Test for Literal Supplementation for header parties.
       Location locationWithNoSupplementation = contract.getTransactionLocations()
@@ -172,9 +172,9 @@ public class LocationEnrichmentTest {
           .findFirst()
           .get();
 
-      Assert.assertNull(locationWithNoSupplementation.getSubdivision());
-      Assert.assertNull(locationWithNoSupplementation.getCountry());
-      Assert.assertNotNull(locationWithSupplementation.getCountry());
+      Assertions.assertNull(locationWithNoSupplementation.getSubdivision());
+      Assertions.assertNull(locationWithNoSupplementation.getCountry());
+      Assertions.assertNotNull(locationWithSupplementation.getCountry());
   }
 
   @Test
@@ -232,13 +232,13 @@ public class LocationEnrichmentTest {
       locationEnrichment.enrichTransportLegLocations(contract, enrichedAttributes, ownerId, true);
 
       // test for LocationResolvedAlias
-      Assert.assertNotNull(contract.getTransportLegs());
-      Assert.assertNotNull(contract.getTransportLegs().get(0));
-      Assert.assertNotNull(contract.getTransportLegs().get(0).getStartLocation());
-      Assert.assertNotNull(
+      Assertions.assertNotNull(contract.getTransportLegs());
+      Assertions.assertNotNull(contract.getTransportLegs().get(0));
+      Assertions.assertNotNull(contract.getTransportLegs().get(0).getStartLocation());
+      Assertions.assertNotNull(
           contract.getTransportLegs().get(0).getStartLocation().getLocationResolvedAlias());
-      Assert.assertNotNull(contract.getTransportLegs().get(0).getEndLocation());
-      Assert.assertNotNull(
+      Assertions.assertNotNull(contract.getTransportLegs().get(0).getEndLocation());
+      Assertions.assertNotNull(
           contract.getTransportLegs().get(0).getEndLocation().getLocationResolvedAlias());
   }
 
@@ -305,12 +305,12 @@ public class LocationEnrichmentTest {
       LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
       locationEnrichment.enrichChargeLocations(contract, enrichedAttributes, ownerId, true);
 
-      Assert.assertNotNull(contract.getTransactionParties());
-      Assert.assertNotNull(contract.getTransactionParties().get(0));
-      Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges());
-      Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
-      Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
-      Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
+      Assertions.assertNotNull(contract.getTransactionParties());
+      Assertions.assertNotNull(contract.getTransactionParties().get(0));
+      Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges());
+      Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
+      Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
+      Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
   }
 
     @Test
@@ -327,13 +327,13 @@ public class LocationEnrichmentTest {
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
         locationEnrichment.enrichChargeLocations(contract, enrichedAttributes, ownerId, true);
 
-        Assert.assertNotNull(contract.getTransactionParties());
-        Assert.assertNotNull(contract.getTransactionParties().get(0));
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges());
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
-        Assert.assertEquals("Location 1",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+        Assertions.assertNotNull(contract.getTransactionParties());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0));
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
+        Assertions.assertEquals("Location 1",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 
     @Test
@@ -350,13 +350,13 @@ public class LocationEnrichmentTest {
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
         locationEnrichment.enrichChargeLocations(contract, enrichedAttributes, ownerId, true);
 
-        Assert.assertNotNull(contract.getTransactionParties());
-        Assert.assertNotNull(contract.getTransactionParties().get(0));
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges());
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
-        Assert.assertNotNull(null,contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+        Assertions.assertNotNull(contract.getTransactionParties());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0));
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 
     @Test
@@ -373,13 +373,13 @@ public class LocationEnrichmentTest {
         LocationEnrichment locationEnrichment = new LocationEnrichment(geographyService);
         locationEnrichment.enrichChargeLocations(contract, enrichedAttributes, ownerId, true);
 
-        Assert.assertNotNull(contract.getTransactionParties());
-        Assert.assertNotNull(contract.getTransactionParties().get(0));
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges());
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
-        Assert.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
-        Assert.assertNotNull("",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
+        Assertions.assertNotNull(contract.getTransactionParties());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0));
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0));
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation());
+        Assertions.assertNotNull(contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getLocationResolvedAlias());
+        Assertions.assertNotNull("",contract.getTransactionParties().get(0).getCharges().get(0).getChargeLocation().getCity());
     }
 
     

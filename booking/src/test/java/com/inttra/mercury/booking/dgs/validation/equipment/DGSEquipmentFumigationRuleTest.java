@@ -6,9 +6,10 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.util.CollectionSupport;
-import org.junit.Ignore;
-import org.junit.Test;
 import jakarta.validation.constraints.NotNull;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+
 import java.time.LocalDateTime;
 import java.util.Collections;
 
@@ -16,7 +17,7 @@ import static com.inttra.mercury.booking.dgs.validation.equipment.DGSEquipmentFu
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithSpecificUNDG;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Ignore
+@Disabled
 public class DGSEquipmentFumigationRuleTest extends AbstractDGSValidationTest {
     public static final String TARGET_UNDG_NUMBER = "3359";
     public static final String OTHER_UNDG_NUMBER = "1234";

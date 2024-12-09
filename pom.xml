@@ -596,7 +596,6 @@
                 <sonar.host.url>https://sonar.dev.e2open.com/</sonar.host.url>
                 <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
                 <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
-                <sonar.jacoco.excludes>*model*</sonar.jacoco.excludes>
             </properties>
             <build>
                 <plugins>
@@ -634,7 +633,7 @@
                                 </goals>
                                 <configuration>
                                     <destFile>${project.build.directory}/jacoco-it.exec</destFile>
-                                    <propertyName>failSafeArgLine</propertyName>
+                                    <propertyName>surefireArgLine</propertyName>
                                 </configuration>
                             </execution>
                             <execution>

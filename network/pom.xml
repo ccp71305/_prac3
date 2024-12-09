@@ -28,9 +28,9 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.01.011</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.011</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.011</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <junit5.version>5.9.1</junit5.version>

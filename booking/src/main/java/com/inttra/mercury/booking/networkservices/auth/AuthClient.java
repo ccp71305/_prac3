@@ -1,18 +1,13 @@
 package com.inttra.mercury.booking.networkservices.auth;
 
-import com.inttra.mercury.booking.networkservices.NetworkServiceConfig;
 import com.inttra.mercury.booking.externalwrapper.guice.annotation.ExternalCall;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.config.ServiceDefinition;
-import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jetty.util.annotation.Name;
-
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.client.WebTarget;
-import java.lang.reflect.Parameter;
+import lombok.extern.slf4j.Slf4j;
 
 @Singleton
 @Slf4j

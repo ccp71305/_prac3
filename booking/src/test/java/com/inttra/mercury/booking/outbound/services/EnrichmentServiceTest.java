@@ -27,7 +27,7 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
@@ -142,20 +142,20 @@ public class EnrichmentServiceTest {
               true);
 
       PackageDetails enrichedPackageDetails = contract.calcPackageDetails().get(0);
-      Assert.assertNotNull(contract);
-      Assert.assertNotNull(contract.getTransactionLocations());
-      Assert.assertNotNull(contract.getTransactionParties());
-      Assert.assertEquals(contract.getTransactionLocations().size(),1);
-      Assert.assertEquals(contract.getTransactionParties().size(),2);
-      Assert.assertNotNull(contract.getTransactionLocations().get(0).getLocationResolvedAlias());
-      Assert.assertNotNull(contract.getTransactionParties().get(0).getPartyResolvedAlias());
-      Assert.assertNotNull(contract.getTransactionParties().get(1).getPartyResolvedAlias());
-      Assert.assertNotNull(enrichedPackageDetails);
-      Assert.assertNotNull(enrichedPackageDetails.getTypeCode());
-      Assert.assertNotNull(enrichedPackageDetails.getTypeValue());
-      Assert.assertEquals(enrichedPackageDetails.getTypeCode(),PackageTypeCodeType.EDI.toString());
-      Assert.assertEquals(enrichedPackageDetails.getTypeValue(),packageCodeTypeValueEDI);
-      Assert.assertEquals(1,contract.getEquipments().size());
-      Assert.assertEquals(contract.getEquipments().get(0).getEquipmentSizeCode().getSizeCodeValue(),equipmentGroupCodeValue);
+      Assertions.assertNotNull(contract);
+      Assertions.assertNotNull(contract.getTransactionLocations());
+      Assertions.assertNotNull(contract.getTransactionParties());
+      Assertions.assertEquals(contract.getTransactionLocations().size(),1);
+      Assertions.assertEquals(contract.getTransactionParties().size(),2);
+      Assertions.assertNotNull(contract.getTransactionLocations().get(0).getLocationResolvedAlias());
+      Assertions.assertNotNull(contract.getTransactionParties().get(0).getPartyResolvedAlias());
+      Assertions.assertNotNull(contract.getTransactionParties().get(1).getPartyResolvedAlias());
+      Assertions.assertNotNull(enrichedPackageDetails);
+      Assertions.assertNotNull(enrichedPackageDetails.getTypeCode());
+      Assertions.assertNotNull(enrichedPackageDetails.getTypeValue());
+      Assertions.assertEquals(enrichedPackageDetails.getTypeCode(),PackageTypeCodeType.EDI.toString());
+      Assertions.assertEquals(enrichedPackageDetails.getTypeValue(),packageCodeTypeValueEDI);
+      Assertions.assertEquals(1,contract.getEquipments().size());
+      Assertions.assertEquals(contract.getEquipments().get(0).getEquipmentSizeCode().getSizeCodeValue(),equipmentGroupCodeValue);
   }
 }

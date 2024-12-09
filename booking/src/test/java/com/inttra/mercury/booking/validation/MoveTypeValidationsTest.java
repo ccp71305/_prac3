@@ -3,8 +3,8 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MoveType;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ public class MoveTypeValidationsTest {
     private BookingRequestContract bookingRequestContract;
     private MoveTypeValidations moveTypeValidations;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         bookingRequestContract = new BookingRequestContract();
         moveTypeValidations = new MoveTypeValidations();

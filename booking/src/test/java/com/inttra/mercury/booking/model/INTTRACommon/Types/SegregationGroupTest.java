@@ -4,7 +4,8 @@ import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.util.JsonSupport;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 
@@ -12,11 +13,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class SegregationGroupTest {
 
-    @Test(expected = ValueInstantiationException.class)
+    @Test
     public void testInvalidSegregationGroup() throws IOException {
         String contractString = TestSupport.getResourceAsString("request_with_dgs_additional_fields.json");
         contractString = contractString.replace("\"groupCode\": \"SGG5\"", "\"groupCode\": \"SGG5!@#\"");
-        JsonSupport.OBJECT_MAPPER.readValue(contractString, BookingRequestContract.class);
+
+        String finalContractString = contractString;
+        Assertions.assertThrows(ValueInstantiationException.class, () -> {
+            JsonSupport.OBJECT_MAPPER.readValue(finalContractString, BookingRequestContract.class);
+        });
     }
 
     @Test
