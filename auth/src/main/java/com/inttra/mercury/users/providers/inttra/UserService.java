@@ -210,8 +210,27 @@ public class UserService {
         CompletableFuture.runAsync(() -> addUserCompanies(newUser, userCompanies, legacyRoles));
     }
 
-    public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
+    public List<UserCompany> addUserCompanies(InttraPrincipal loggedInUser, Integer requestingUserId, List<UserCompany> userCompanies) {
         User requestingUser = getUserById(requestingUserId);
+
+        // validate if the loggedIn user has access to update made the request for requested user
+        validateLoggedInUserForUserMgmt(loggedInUser, requestingUser);
+
+        // validate primary company
+        UserCompany primaryUserCompany = userCompanies.stream().filter(UserCompany::getPreferred).findFirst().orElse(null);
+        if(primaryUserCompany != null && !requestingUser.getCompanyId().equals(primaryUserCompany.getInttraCompanyId())) {
+            throw new BadRequestException("Primary company Updates are not supported");
+        }
+
+        // validate request
+        List<Integer> allowedUserCompanies = getAllRelatedINTTRACompanyIds(requestingUser.getNetworkParticipantId());
+        userCompanies.forEach(userCompany -> {
+            if (!allowedUserCompanies.stream().filter(Objects::nonNull).anyMatch(allowedUserCompany -> allowedUserCompany.equals(userCompany.getInttraCompanyId()))) {
+                throw new ForbiddenException("User does not have access to link company: " + userCompany.getInttraCompanyId());
+            }
+        });
+
+
         List<UserRole> legacyRoles = getLegacyRoleObjects(requestingUser);
         Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
         return addUserCompanies(requestingUser, userCompanies, legacyRoleSet);
@@ -948,6 +967,10 @@ public class UserService {
 
     public List<UserCompany> getUserCompanies(int userId) {
         return userDao.getUserCompanies(userId);
+    }
+
+    public List<Integer> getAllRelatedINTTRACompanyIds(int networkWorkParticipantId) {
+        return userDao.getAllRelatedINTTRACompanyIds(networkWorkParticipantId);
     }
 
     public void addUserCompany(Integer userId, Integer companyId) {

@@ -2,6 +2,7 @@ package com.inttra.mercury.users.providers.inttra;
 
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.OfacCheckType;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -20,6 +21,7 @@ import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.CookieConsentAttributeType;
 import com.inttra.mercury.users.model.GLVParticipantModule;
 import com.inttra.mercury.users.model.UserCompany;
+import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -30,17 +32,25 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 
+import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
+import static com.inttra.mercury.util.CommonConstants.COMPANY_USER_ADMIN_ROLE;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -70,6 +80,9 @@ public class UserServiceTest {
     private final int migratedCompany = 834286;
     private final int nonMigratedCompany = 834288;
     static DomainWhiteListService domainWhiteListService;
+
+    @Rule
+    public ExpectedException exceptionRule = ExpectedException.none();
 
     @Before
     public void setUp() throws Exception {
@@ -270,5 +283,49 @@ public class UserServiceTest {
         user.setIdpProvider("GOOGLE");
         userService.activateSSOUser(user);
         verify(userDao, times(1)).activateUser(999);
+    }
+
+
+    @Test
+    public void testAddUserCompaniesForbiddenException() {
+        InttraPrincipal loggedInUser = getTestUser();
+        int requestedUserId = Integer.parseInt(loggedInUser.getId());
+        when(userDao.getUserRoles(requestedUserId)).thenReturn(Collections.singletonList(UserRole.builder().role(COMPANY_USER_ADMIN_ROLE).build()));
+        when(userDao.getUserById(requestedUserId)).thenReturn((User) loggedInUser);
+        when(userDao.getUserCompanies(requestedUserId)).thenReturn(Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802442).preferred(false).networkParticipantId(124).build()));
+        List<UserCompany> requestedUserCompanies = Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802443).networkParticipantId(125).build());
+        exceptionRule.expect(ForbiddenException.class);
+        exceptionRule.expectMessage("User does not have access to link company: 802443");
+        userService.addUserCompanies(loggedInUser, requestedUserId, requestedUserCompanies);
+    }
+
+    @Test
+    public void testAddUserCompaniesRoleAccessException() {
+        InttraPrincipal loggedInUser = getTestUser();
+        int requestedUserId = Integer.parseInt(loggedInUser.getId());
+        when(userDao.getUserRoles(requestedUserId)).thenReturn(Collections.singletonList(UserRole.builder().role(CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE).build()));
+        when(userDao.getUserById(requestedUserId)).thenReturn((User) loggedInUser);
+        when(userDao.getUserCompanies(requestedUserId)).thenReturn(Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802442).preferred(false).networkParticipantId(124).build()));
+        List<UserCompany> requestedUserCompanies = Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802443).networkParticipantId(125).build());
+        exceptionRule.expect(ForbiddenException.class);
+        exceptionRule.expectMessage("Logged user is not allowed to perform this action.");
+        userService.addUserCompanies(loggedInUser, requestedUserId, requestedUserCompanies);
+    }
+
+    @Test
+    public void testAddUserCompaniesBadRequestException() {
+        InttraPrincipal loggedInUser = getTestUser();
+        int requestedUserId = Integer.parseInt(loggedInUser.getId());
+        when(userDao.getUserRoles(requestedUserId)).thenReturn(Collections.singletonList(UserRole.builder().role(COMPANY_USER_ADMIN_ROLE).build()));
+        when(userDao.getUserById(requestedUserId)).thenReturn((User) loggedInUser);
+        when(userDao.getUserCompanies(requestedUserId)).thenReturn(Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802442).preferred(false).networkParticipantId(124).build()));
+        List<UserCompany> requestedUserCompanies = Arrays.asList(UserCompany.builder().inttraCompanyId(802442).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802441).preferred(false).networkParticipantId(125).build());
+        exceptionRule.expect(BadRequestException.class);
+        exceptionRule.expectMessage("Primary company Updates are not supported");
+        userService.addUserCompanies(loggedInUser, requestedUserId, requestedUserCompanies);
+    }
+
+    private InttraPrincipal getTestUser() {
+        return (InttraPrincipal) User.builder().userId(new Random().nextInt(100)).companyId(802441).firstName("Test").roles(Collections.singleton(COMPANY_USER_ADMIN_ROLE)).surName("user").build();
     }
 }
