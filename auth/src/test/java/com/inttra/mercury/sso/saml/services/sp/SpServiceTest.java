@@ -169,6 +169,7 @@ public class SpServiceTest {
     public void processResponseMessage() throws IOException, SecurityException, MessageDecodingException, MetadataProviderException, ValidationException {
         SAMLObject testResponseMessage = SamlTestHelper.getTestResponseMessage("test@test.com");
         HttpServletRequest request = mock(HttpServletRequest.class);
+        Mockito.when(request.getRequestURL()).thenReturn(new StringBuffer("https://api-alpha.inttra.com/auth/saml/sp/post/assertionconsumerservice"));
         HttpServletResponse response = mock(HttpServletResponse.class);
         ServletOutputStream testServletStream = new TestServletOutputStream();
         String relayState = "http://ship.inttra.com";
