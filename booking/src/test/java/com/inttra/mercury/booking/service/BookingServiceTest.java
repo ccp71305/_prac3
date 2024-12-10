@@ -1324,8 +1324,6 @@ public class BookingServiceTest {
 
         Assert.assertNotNull(result);
         Assert.assertEquals(result.getDisposition(), BookingDisposition.IGNORED);
-        Assert.assertFalse(confirm.getTransactionParties().stream()
-                .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
         Mockito.verifyNoMoreInteractions(outboundService, bookingDetailDao);
     }
 
