@@ -14,8 +14,8 @@
     <packaging>jar</packaging>
 
     <properties>
-        <mercury.commons.version>1.R.01.001</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -30,24 +30,12 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>io.searchbox</groupId>
-                    <artifactId>jest</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-testing</artifactId>
             <version>${dropwizard.testing.version}</version>
             <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.glassfish.jersey.containers</groupId>
-                    <artifactId>jersey-container-servlet-core</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.elasticsearch</groupId>
