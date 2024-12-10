@@ -26,7 +26,7 @@ public class DummyOutboundService implements OutboundService {
 	private static final Logger logger = LoggerFactory.getLogger(DummyOutboundService.class);
 
     @Override
-    public void processOutbound(Booking booking, MetaData metaData, List<ValidationError> errors) {
+    public void processOutbound(Booking booking, MetaData metaData, List<ValidationError> errors,String fromState) {
         logger.error("OutboundService disabled, not handling processOutbound()");
     }
 
