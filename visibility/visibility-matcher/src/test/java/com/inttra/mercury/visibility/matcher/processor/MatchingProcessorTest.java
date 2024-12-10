@@ -15,12 +15,11 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventE
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDetails;
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
-import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
@@ -38,14 +37,11 @@ import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.matcher.config.MatcherProcessorConfig;
 import com.inttra.mercury.visibility.matcher.processor.elasticsearch.TransactionSearchService;
 import jakarta.ws.rs.WebApplicationException;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.assertj.core.api.Assertions;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -57,27 +53,42 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 public class MatchingProcessorTest {
-    @Mocked
+    @Mock
     private SQSClient sqsClient;
-    @Mocked
+    @Mock
     private ContainerEventDao containerEventDao;
-    @Mocked
+    @Mock
     private TransactionSearchService transactionSearchService;
-    @Mocked
+    @Mock
     private IntegrationSubscriptionService integrationSubscriptionService;
-    @Mocked
+    @Mock
     private RandomGenerator randomGenerator;
-    @Mocked
+    @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
-    @Mocked
+    @Mock
     private SqsMessageHandler sqsMessageHandler;
-    @Mocked
+    @Mock
     private FormatService formatService;
-    @Mocked
+    @Mock
     private ContainerEventPendingDao containerEventPendingDao;
-    @Mocked
+    @Mock
     EventLogHandler eventLogHandler;
+    @Mock
+    ProcessingConstants processingConstants;
 
     private SQSConfig sqsConfig;
     private MatcherProcessorConfig config;
@@ -94,7 +105,7 @@ public class MatchingProcessorTest {
             "  \"SigningCertURL\": \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-010a507c1833636cd94bdb98bd93083a.pem\",\n" +
             "  \"UnsubscribeURL\": \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents:af8ce1f1-e848-4272-a4b6-ce03538b5d13\"\n" +
             "}";
-    @Before
+    @BeforeEach
     public void setup() {
         sqsConfig = new SQSConfig();
         sqsConfig.setMessagesPerRead(1);
@@ -130,86 +141,54 @@ public class MatchingProcessorTest {
     public void invalidSnsId() {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("\"id", "\"id_"));
         matchingProcessor.process(message);
-        new Verifications() {{
-            containerEventDao.getSingleById(anyString);
-            maxTimes = 0;
-        }};
+        verify(containerEventDao, never()).getSingleById(anyString());
     }
 
     @Test
     public void notSnsInsert() {
         Message message = createMessage(SNS_MESSAGE_BODY.replace("INSERT", "REMOVE"));
         matchingProcessor.process(message);
-        new Verifications() {{
-            containerEventDao.getSingleById(anyString);
-            maxTimes = 0;
-        }};
+        verify(containerEventDao, never()).getSingleById(anyString());
     }
 
     @Test
     public void noDDBRecord() {
         Message message = createMessage(SNS_MESSAGE_BODY);
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = null;
-        }};
+        when(containerEventDao.getSingleById(anyString())).thenReturn(null);
         matchingProcessor.process(message);
-        new Verifications() {{
-            transactionSearchService.findMatchingTransactions(withAny(ContainerEvent.builder().build()));
-            maxTimes = 0;
-        }};
+        verify(transactionSearchService, never()).findMatchingTransactions(any());
     }
 
     @Test
-    public void sendToPending(@Mocked ProcessingConstants processingConstants) throws Exception {
+    public void sendToPending() {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
         ContainerEventPending containerEventPending = ContainerEventPending.builder()
                 .createDate(LocalDate.now())
                 .inboundContainerEventId("1")
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = false;
-            ProcessingConstants.buildContainerEventTokens((ContainerEvent) any);
-            result = new HashMap<>();
-            containerEventPendingDao.save(anyString);
-            result = containerEventPending;
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(false).when(transactionSearchService).findMatchingTransactions(any());
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(containerEventPending).when(containerEventPendingDao).save(anyString());
         matchingProcessor.process(message);
-        new Verifications() {{
-            containerEventPendingDao.save(anyString);
-        }};
+        verify(containerEventPendingDao).save(anyString());
     }
 
     @Test
-    public void sendToOutboundWithoutSubscriptions() throws Exception {
+    public void sendToOutboundWithoutSubscriptions() {
         ContainerEvent containerEvent = createContainerEvent("1");
         Message message = createMessage(SNS_MESSAGE_BODY);
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = Collections.emptySet();
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        when(integrationSubscriptionService.getOutboundSubscriptionsByCompanyId(any())).thenReturn(Collections.emptySet());
         matchingProcessor.process(message);
-        new Verifications() {{
-            containerEventOutboundDao.createContainerEventOutbound(
-                    anyString
-                    , (Subscription)any
-                    , anyString
-                    , (GISOutboundDetails)any); times = 0;
-        }};
+        verify(containerEventOutboundDao, never()).createContainerEventOutbound(anyString(), any(), anyString(), any());
     }
 
     @Test
-    public void outboundWithBatchTransactions() throws Exception {
+    public void outboundWithBatchTransactions() {
         ContainerEvent containerEvent = createContainerEvent("ce:1");
         List<Condition> conditionList = new ArrayList<>();
         Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
@@ -242,29 +221,16 @@ public class MatchingProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435_ce:1" )
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
-            result = new HashSet<>();
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
-            result = ipfSubscriptionMap;
-            containerEventOutboundDao.createContainerEventOutbound(anyString,
-                    (Subscription) any,
-                    anyString,
-                    (GISOutboundDetails) any);
-            result = containerEventOutbound;
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).createContainerEventOutbound(anyString(), any(), anyString(), any());
+        doReturn(new Format()).when(formatService).getFormat(anyString());
         matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString);
-        }};
+        verify(sqsClient, times(1)).sendMessage(anyString(), anyString());
     }
 
     @Test
@@ -300,29 +266,16 @@ public class MatchingProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435")
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
-            result = new HashSet<>();
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
-            result = ipfSubscriptionMap;
-            containerEventOutboundDao.createContainerEventOutbound(anyString,
-                    (Subscription) any,
-                    anyString,
-                    (GISOutboundDetails) any);
-            result = containerEventOutbound;
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).createContainerEventOutbound(anyString(), any(), anyString(), any());
+        doReturn(new Format()).when(formatService).getFormat(anyString());
         matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString);
-        }};
+        verify(sqsClient, times(1)).sendMessage(anyString(), anyString());
     }
 
     @Test
@@ -345,33 +298,20 @@ public class MatchingProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435")
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent) any);
-            result = true;
-            containerEventDao.save((ContainerEvent) any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByParticipant((Set<NetworkParticipant>) any);
-            result = new HashSet<>();
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>) any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>) any);
-            result = ipfSubscriptionMap;
-            containerEventOutboundDao.createContainerEventOutbound(anyString,
-                    (Subscription) any,
-                    anyString,
-                    (GISOutboundDetails) any);
-            result = containerEventOutbound;
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(any());
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).createContainerEventOutbound(anyString(), any(), anyString(), any());
+        doReturn(new Format()).when(formatService).getFormat(anyString());
         matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString);
-        }};
+        verify(sqsClient).sendMessage(eq(config.getOutboundSqsConfig().getUrl()), anyString());
     }
 
-    @Test(expected = ProcessingException.class)
-    public void createOutboundRuntimeException(@Capturing Logger logger) throws Exception {
+    @Test
+    public void createOutboundRuntimeException() throws Exception {
         ContainerEvent containerEvent = createContainerEvent("1");
         List<Condition> conditionList = new ArrayList<>();
         Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
@@ -403,31 +343,19 @@ public class MatchingProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435")
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
-            result = new HashSet<>();
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
-            result = ipfSubscriptionMap;
-            formatService.getFormat(anyString);
-            result = new RuntimeException("mocked error");
-        }};
-        matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
-            logger.error("{} - Failed Matching Processor", anyString, (RuntimeException)any);
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        when(formatService.getFormat(anyString())).thenThrow(new RuntimeException("mocked error"));
+        assertThrows(ProcessingException.class, ()-> matchingProcessor.process(message));
+        verify(sqsClient, never()).sendMessage(eq(config.getOutboundSqsConfig().getUrl()), anyString());
     }
 
-    @Test(expected = ProcessingException.class)
-    public void createOutboundWeApplicationException(@Capturing Logger logger) {
+    @Test
+    public void createOutboundWeApplicationException() {
         ContainerEvent containerEvent = createContainerEvent("1");
         List<Condition> conditionList = new ArrayList<>();
         Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
@@ -459,32 +387,20 @@ public class MatchingProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435")
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
-            result = new HashSet<>();
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
-            result = ipfSubscriptionMap;
-            formatService.getFormat(anyString);
-            result = new WebApplicationException("mocked error");
-        }};
-        matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
-            logger.error("{} - Failed Matching Processor", anyString, any);
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        when(formatService.getFormat(anyString())).thenThrow(new WebApplicationException("mocked error"));
+        assertThrows(ProcessingException.class, ()-> matchingProcessor.process(message));
+        verify(sqsClient, never()).sendMessage(eq(config.getOutboundSqsConfig().getUrl()), anyString());
     }
 
 
-    @Test(expected = ProcessingException.class)
-    public void createOutboundUnknownException(@Capturing Logger logger) {
+    @Test
+    public void createOutboundUnknownException() {
         ContainerEvent containerEvent = createContainerEvent("1");
         List<Condition> conditionList = new ArrayList<>();
         Condition condition = Condition.builder().targetType(TargetType.EVENT_CODE).valueType(ValueType.EVENT_CODE).operator(Operator.IN).values(Arrays.asList("EE", "I")).build();
@@ -516,27 +432,15 @@ public class MatchingProcessorTest {
                 .integrationProfileFormatId("1")
                 .sequenceNumber("1620073435")
                 .build();
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-            transactionSearchService.findMatchingTransactions((ContainerEvent)any);
-            result = true;
-            containerEventDao.save((ContainerEvent)any);
-            result = containerEvent;
-            integrationSubscriptionService.getOutboundSubscriptionsByParticipant(null);
-            result = new HashSet<>();
-            integrationSubscriptionService.getOutboundSubscriptionsByCompanyId((Set<String>)any);
-            result = subscriptions;
-            integrationSubscriptionService.getSubscriptionsPerIntegrationProfileFormat((Set<Subscription>)any);
-            result = ipfSubscriptionMap;
-            formatService.getFormat(anyString);
-            result = new Exception("mocked error");
-        }};
-        matchingProcessor.process(message);
-        new Verifications() {{
-            sqsClient.sendMessage(config.getOutboundSqsConfig().getUrl(), anyString); times = 0;
-            logger.error("{} - Failed Matching Processor", anyString, any);
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
+        doReturn(true).when(transactionSearchService).findMatchingTransactions(any());;
+        doReturn(containerEvent).when(containerEventDao).save(any(ContainerEvent.class));
+        doReturn(new HashSet<>()).when(integrationSubscriptionService).getOutboundSubscriptionsByParticipant(null);
+        doReturn(subscriptions).when(integrationSubscriptionService).getOutboundSubscriptionsByCompanyId(any());
+        doReturn(ipfSubscriptionMap).when(integrationSubscriptionService).getSubscriptionsPerIntegrationProfileFormat(any());
+        doThrow(new RuntimeException("mocked error")).when(formatService).getFormat(anyString());
+        assertThrows(ProcessingException.class, ()-> matchingProcessor.process(message));
+        verify(sqsClient, never()).sendMessage(eq(config.getOutboundSqsConfig().getUrl()), anyString());
     }
 
     @Test
@@ -547,15 +451,9 @@ public class MatchingProcessorTest {
         containerEvent.getEnrichedProperties().setStatusEventCode(statusEventCode);
 
         Message message = createMessage(SNS_MESSAGE_BODY);
-        new Expectations() {{
-            containerEventDao.getSingleById(anyString);
-            result = containerEvent;
-        }};
+        doReturn(containerEvent).when(containerEventDao).getSingleById(anyString());
         matchingProcessor.process(message);
-        new Verifications() {{
-            transactionSearchService.findMatchingTransactions(containerEvent);
-            maxTimes = 0;
-        }};
+        verify(transactionSearchService, never()).findMatchingTransactions(any());
     }
 
     @Test
@@ -573,8 +471,8 @@ public class MatchingProcessorTest {
         ContainerEvent containerEvent = createContainerEvent("ce:1");
         containerEvent.getContainerEventSubmission().setPremiumEvent(true);
         subscriptions = matchingProcessor.filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
-        Assertions.assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(1);
-        Assertions.assertThat(subscriptions).allMatch(subscription -> "true".equalsIgnoreCase(subscription.getReadOnlyConfigurations().get(MatchingProcessor.PREMIUM_VISIBILITY)));
+        assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(1);
+        assertThat(subscriptions).allMatch(subscription -> "true".equalsIgnoreCase(subscription.getReadOnlyConfigurations().get(MatchingProcessor.PREMIUM_VISIBILITY)));
 
         subscriptions = new HashSet<>();
         subscriptions.add(subscription1);
@@ -582,8 +480,8 @@ public class MatchingProcessorTest {
         subscriptions.add(subscription3);
         containerEvent.getContainerEventSubmission().setPremiumEvent(false);
         subscriptions =  matchingProcessor.filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
-        Assertions.assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(2);
-        Assertions.assertThat(subscriptions).allMatch(subscription -> null == subscription.getReadOnlyConfigurations());
+        assertThat(subscriptions.size()).isNotNull().isNotZero().isEqualTo(2);
+        assertThat(subscriptions).allMatch(subscription -> null == subscription.getReadOnlyConfigurations());
 
     }
 

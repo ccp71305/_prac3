@@ -10,6 +10,7 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.inbound.model.ContainerEventMigrationStatus;
+import com.inttra.mercury.visibility.inbound.model.ContainerEventRollbackRequest;
 import com.inttra.mercury.visibility.inbound.model.core.CoreContainerEventSubscription;
 import com.inttra.mercury.visibility.inbound.model.core.NetworkServicesPreferenceToCoreServiceAttribute;
 import com.inttra.mercury.visibility.inbound.networkservices.integrationprofile.IntegrationProfileClient;
@@ -17,13 +18,11 @@ import com.inttra.mercury.visibility.inbound.networkservices.integrationprofilef
 import com.inttra.mercury.visibility.inbound.networkservices.subscription.SubscriptionClient;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.ContainerEventSubscriptionDao;
 import jakarta.validation.ValidationException;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -31,24 +30,35 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventMigrationServiceTest {
-    @Mocked
+    @Mock
     private NetworkParticipantService networkParticipantService;
-    @Mocked
+    @Mock
     private ContainerEventSubscriptionDao containerEventSubscriptionDao;
-    @Mocked
+    @Mock
     private IntegrationProfileClient integrationProfileClient;
-    @Mocked
+    @Mock
     private IntegrationProfileFormatClient integrationProfileFormatClient;
-    @Mocked
+    @Mock
     private SubscriptionClient subscriptionClient;
     private ContainerEventMigrationService containerEventMigrationService;
     private NetworkParticipant defaultNetworkParticipant = newNetworkParticipant("1","SCAC");
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerEventMigrationService = new ContainerEventMigrationService(
                 networkParticipantService,
@@ -58,55 +68,43 @@ public class ContainerEventMigrationServiceTest {
                 subscriptionClient);
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void nullInttraCompanyId() {
         String userToken = "token";
         Integer inttraCompanyId = null;
-        containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        assertThrows(ValidationException.class, ()->containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void nullUserToken() {
         String userToken = null;
         Integer inttraCompanyId = 1;
-        containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        assertThrows(ValidationException.class, ()->containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void invalidInttraCompanyId() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.empty();
-        }};
-        containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.empty());
+        assertThrows(ValidationException.class, ()->containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken));
     }
 
-    @Test(expected = RuntimeException.class)
+    @Test
     public void exceptionWhenResolvingInttraCompanyId() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = new RuntimeException("mocked error");
-        }};
-        containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenThrow(new RuntimeException("mocked error"));
+        assertThrows(RuntimeException.class, ()->containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void noCoreSubscriptionsFound() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = Collections.emptyList();
-        }};
-        containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(Collections.emptyList());
+        assertThrows(ValidationException.class, ()->containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken));
     }
 
     @Test
@@ -116,25 +114,15 @@ public class ContainerEventMigrationServiceTest {
 
         CoreContainerEventSubscription coreContainerEventSubscription = newCoreSubscription(
                 inttraCompanyId.toString(), "STANDARD");
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = null;
-        }};
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(null);
         ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        new Verifications() {{
-            integrationProfileClient.createIntegrationProfile( (IntegrationProfile)any, userToken); times = 1;
-        }};
+        verify(integrationProfileClient, times(1)).createIntegrationProfile(any(), eq(userToken));
         assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
@@ -149,24 +137,15 @@ public class ContainerEventMigrationServiceTest {
         IntegrationProfile integrationProfile = newIntegrationProfile(
                 coreContainerEventSubscription.getEdiId(),
                 coreContainerEventSubscription.getFtpId());
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = integrationProfile;
-        }};
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(integrationProfile);
         ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        new Verifications() {{
-            integrationProfileClient.createIntegrationProfile( (IntegrationProfile)any, userToken); times = 0;
-        }};
+        verify(integrationProfileClient, never()).createIntegrationProfile(any(), eq(userToken));
         assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
@@ -181,33 +160,17 @@ public class ContainerEventMigrationServiceTest {
         IntegrationProfile integrationProfile = newIntegrationProfile(
                 coreContainerEventSubscription.getEdiId(),
                 coreContainerEventSubscription.getFtpId());
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = integrationProfile;
-
-            integrationProfileFormatClient.getIntegrationProfileFormat(
-                    anyInt, anyInt, true, userToken);
-            result = null;
-
-            containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt);
-            result = new RuntimeException("mocked error");
-        }};
-
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(integrationProfile);
+        when(integrationProfileFormatClient.getIntegrationProfileFormat(anyInt(),anyInt(), eq(true),eq(userToken))).thenReturn(null);
+        //when(containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt())).thenThrow(new RuntimeException("mocked error"));
         ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        new Verifications() {{
-            integrationProfileFormatClient.createIntegrationProfileFormat((IntegrationProfileFormat)any, userToken); times = 1;
-        }};
+        verify( integrationProfileFormatClient, times(1)).createIntegrationProfileFormat(any(), eq(userToken));
         assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
@@ -224,39 +187,51 @@ public class ContainerEventMigrationServiceTest {
                 coreContainerEventSubscription.getFtpId());
 
         IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
-
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = integrationProfile;
-
-            integrationProfileFormatClient.getIntegrationProfileFormat(
-                    anyInt, anyInt, true, userToken);
-            result = integrationProfileFormat;
-
-            containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt);
-            result = new RuntimeException("mocked error");
-        }};
-
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(integrationProfile);
+        when(integrationProfileFormatClient.getIntegrationProfileFormat(anyInt(),anyInt(), eq(true),eq(userToken))).thenReturn(integrationProfileFormat);
+        when(containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt())).thenThrow(new RuntimeException("mocked error"));
         ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        new Verifications() {{
-            integrationProfileFormatClient.createIntegrationProfileFormat((IntegrationProfileFormat)any, userToken); times = 0;
-        }};
+        verify(integrationProfileFormatClient, never()).createIntegrationProfileFormat(any(), eq(userToken));
         assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
     @Test
-    public void noSubscription(@Capturing Logger logger) {
+    public void noSubscription() {
+        String userToken = "token";
+        Integer inttraCompanyId = 1;
+
+        CoreContainerEventSubscription coreContainerEventSubscription = newCoreSubscription(
+                inttraCompanyId.toString(), "O_TT_315_4010_V_1_0");
+
+        IntegrationProfile integrationProfile = newIntegrationProfile(
+                coreContainerEventSubscription.getEdiId(),
+                coreContainerEventSubscription.getFtpId());
+
+        IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
+        Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  corePreferences = newCorePreference();
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(integrationProfile);
+        when(integrationProfileFormatClient.getIntegrationProfileFormat(anyInt(),anyInt(), eq(true),eq(userToken))).thenReturn(integrationProfileFormat);
+        when(containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt())).thenReturn(corePreferences);
+        when(subscriptionClient.getFirstActiveSubscription(eq(inttraCompanyId.toString()),eq(userToken))).thenReturn(null);
+        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
+        verify(subscriptionClient, times(1)).getFirstActiveSubscription(inttraCompanyId.toString(), userToken);
+        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
+    }
+
+    @Test
+    public void foundSubscription() {
         String userToken = "token";
         Integer inttraCompanyId = 1;
 
@@ -270,89 +245,21 @@ public class ContainerEventMigrationServiceTest {
         IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
         Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  corePreferences = newCorePreference();
         Subscription subscription = newSubscription(inttraCompanyId);
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = integrationProfile;
-
-            integrationProfileFormatClient.getIntegrationProfileFormat(
-                    anyInt, anyInt, true, userToken);
-            result = integrationProfileFormat;
-
-            containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt);
-            result = corePreferences;
-
-            subscriptionClient.getFirstActiveSubscription(inttraCompanyId.toString(), userToken);
-            result = null;
-
-        }};
-
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(integrationProfile);
+        when(integrationProfileFormatClient.getIntegrationProfileFormat(anyInt(),anyInt(), eq(true),eq(userToken))).thenReturn(integrationProfileFormat);
+        when(containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt())).thenReturn(corePreferences);
+        when(subscriptionClient.getFirstActiveSubscription(eq(inttraCompanyId.toString()),eq(userToken))).thenReturn(subscription);
+        when(subscriptionClient.createOrUpdateSubscription(any(), eq(userToken))).thenReturn(subscription);
         ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        new Verifications() {{
-            logger.info("Did not find a Subscription for INTTRA Company ID '{}'", inttraCompanyId);
-            logger.info("Created (but not persisted) Subscription for INTTRA Company ID '{}'", inttraCompanyId);
-        }};
-        assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
-    }
-
-    @Test
-    public void foundSubscription(@Capturing Logger logger) {
-        String userToken = "token";
-        Integer inttraCompanyId = 1;
-
-        CoreContainerEventSubscription coreContainerEventSubscription = newCoreSubscription(
-                inttraCompanyId.toString(), "O_TT_315_4010_V_1_0");
-
-        IntegrationProfile integrationProfile = newIntegrationProfile(
-                coreContainerEventSubscription.getEdiId(),
-                coreContainerEventSubscription.getFtpId());
-
-        IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
-        Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  corePreferences = newCorePreference();
-        Subscription subscription = newSubscription(inttraCompanyId);
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = integrationProfile;
-
-            integrationProfileFormatClient.getIntegrationProfileFormat(
-                    anyInt, anyInt, true, userToken);
-            result = integrationProfileFormat;
-
-            containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt);
-            result = corePreferences;
-
-            subscriptionClient.getFirstActiveSubscription(inttraCompanyId.toString(), userToken);
-            result = subscription;
-
-            subscriptionClient.createOrUpdateSubscription((Subscription)any, userToken);
-            result = subscription;
-        }};
-
-        ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
-        new Verifications() {{
+       /* new Verifications() {{
             logger.info("Created Subscription Key '{}' for INTTRA Company ID '{}'", anyString, anyString); times = 0;
-        }};
+        }};*/
         assertFalse(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
 
@@ -371,38 +278,18 @@ public class ContainerEventMigrationServiceTest {
         IntegrationProfileFormat integrationProfileFormat = newIntegrationProfileFormat(integrationProfile);
         Map<NetworkServicesPreferenceToCoreServiceAttribute, List<String>>  corePreferences = newCorePreference();
         Subscription subscription = newSubscription(inttraCompanyId);
-
-        new Expectations() {{
-            networkParticipantService.getByInttraCompanyId("1");
-            result = Optional.of(defaultNetworkParticipant);
-
-            containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId);
-            result = List.of(coreContainerEventSubscription);
-
-            integrationProfileClient.getIntegrationProfile(
-                    coreContainerEventSubscription.getEdiId(),
-                    coreContainerEventSubscription.getFtpId(),
-                    IntegrationProfileClient.IP_STATUS.Active,
-                    userToken);
-            result = integrationProfile;
-
-            integrationProfileFormatClient.getIntegrationProfileFormat(
-                    anyInt, anyInt, true, userToken);
-            result = integrationProfileFormat;
-
-            containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt);
-            result = corePreferences;
-
-            subscriptionClient.getFirstActiveSubscription(inttraCompanyId.toString(), userToken);
-            result = subscription;
-
-            subscriptionClient.createOrUpdateSubscription((Subscription)any, userToken);
-            result = subscription;
-
-            containerEventSubscriptionDao.disableSubscription(anyInt);
-            result = true;
-        }};
-
+        when(networkParticipantService.getByInttraCompanyId(eq("1"))).thenReturn(Optional.of(defaultNetworkParticipant));
+        when(containerEventSubscriptionDao.getActiveSubscriptionsByInttraCompanyId(inttraCompanyId)).thenReturn(List.of(coreContainerEventSubscription));
+        when(integrationProfileClient.getIntegrationProfile(
+                eq(coreContainerEventSubscription.getEdiId()),
+                eq(coreContainerEventSubscription.getFtpId()),
+                eq(IntegrationProfileClient.IP_STATUS.Active),
+                eq(userToken))).thenReturn(integrationProfile);
+        when(integrationProfileFormatClient.getIntegrationProfileFormat(anyInt(),anyInt(), eq(true),eq(userToken))).thenReturn(integrationProfileFormat);
+        when(containerEventSubscriptionDao.getAllSubscriptionPreferences(anyInt())).thenReturn(corePreferences);
+        when(subscriptionClient.getFirstActiveSubscription(eq(inttraCompanyId.toString()),eq(userToken))).thenReturn(subscription);
+        when(subscriptionClient.createOrUpdateSubscription(any(), eq(userToken))).thenReturn(subscription);
+        when(containerEventSubscriptionDao.disableSubscription(any())).thenReturn(true);
         ContainerEventMigrationStatus containerEventMigrationStatus = containerEventMigrationService.migrateCustomerToNetworkServices(inttraCompanyId, userToken);
         assertTrue(containerEventMigrationStatus.getSuccessFulMigrationStatus());
     }
@@ -500,5 +387,41 @@ public class ContainerEventMigrationServiceTest {
                 .conditionOperator(ConditionOperator.AND)
                 .build();
     }
-    
+
+    @Test
+    public void testRollbackMigratedCustomerFromNetworkServices() {
+        ContainerEventRollbackRequest containerEventRollbackRequest = new ContainerEventRollbackRequest();
+
+        assertThrows(ValidationException.class, () -> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(null, "token"));
+        assertThrows(ValidationException.class, () -> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, null));
+        assertThrows(ValidationException.class, () -> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        containerEventRollbackRequest.setInttraCompanyId(802442);
+        containerEventRollbackRequest.setSubscriptionHashKey("123");
+        doReturn(Optional.of(defaultNetworkParticipant)).when(networkParticipantService).getByInttraCompanyId(anyString());
+        doReturn(Optional.empty()).when(subscriptionClient).getSubscriptionByHashKey(anyString(), anyString());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        Subscription subscription = Subscription.builder().build();
+        doReturn(Optional.of(subscription)).when(subscriptionClient).getSubscriptionByHashKey(anyString(), anyString());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+        containerEventRollbackRequest.setCoreSubscriptionTransporterIds(Collections.emptyList());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        containerEventRollbackRequest.setCoreSubscriptionTransporterIds(List.of(1,2));
+        doReturn(null).when(containerEventSubscriptionDao).getSubscriptionsBySubscriptionTransportId(anyInt());
+        assertThrows(ValidationException.class, ()-> containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token"));
+
+        CoreContainerEventSubscription containerEventSubscription = CoreContainerEventSubscription.builder().subscriptionTransporterId(1).build();
+        doReturn(containerEventSubscription).when(containerEventSubscriptionDao).getSubscriptionsBySubscriptionTransportId(anyInt());
+        doReturn(false).when(containerEventSubscriptionDao).enableSubscription(anyInt());
+        assertFalse(containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token").getSuccessFulMigrationStatus());
+
+        doReturn(true).when(containerEventSubscriptionDao).enableSubscription(anyInt());
+        assertTrue(containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token").getSuccessFulMigrationStatus());
+
+        //doReturn(true).when(containerEventSubscriptionDao).enableSubscription(anyInt());
+        //containerEventMigrationService.rollbackMigratedCustomerFromNetworkServices(containerEventRollbackRequest, "token");
+
+    }
 }

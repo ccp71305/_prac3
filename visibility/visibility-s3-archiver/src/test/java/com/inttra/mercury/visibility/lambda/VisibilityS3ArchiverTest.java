@@ -16,11 +16,13 @@ import com.amazonaws.util.IOUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,26 +30,34 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 public class VisibilityS3ArchiverTest {
     private final ObjectMapper mapper = new ObjectMapper();
     private final String containerEventId = "ce:ca07f5c9-6651-43a9-9ba7-c84144ae8a77";
 
-    @Mocked
+    @Mock
     private AmazonS3 s3Client;
 
-    @Mocked
+    @Mock
     DynamoDB dynamoDB;
 
-    @Mocked
+    @Mock
     Table table;
 
-    @Mocked
+    @Mock
     Item containerEventItem;
     private VisibilityS3Archiver visibilityS3Archiver;
 
-    @Before
+    @BeforeEach
     public void setup() {
         String s3ArchiveBucket = "bucket";
         String containerEventTableName = "table";
@@ -57,76 +67,45 @@ public class VisibilityS3ArchiverTest {
     @Test
     public void successfulArchiveTest() {
         Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
-        new Expectations() {{
-            dynamoDB.getTable(anyString);
-            result = table;
-
-            table.getItem(withAny(new GetItemSpec()));
-            result = containerEventItem;
-
-            containerEventItem.asMap();
-            result = containerEventMap;
-        }};
+        doReturn(table).when(dynamoDB).getTable(anyString());
+        doReturn(containerEventItem).when(table).getItem(any(GetItemSpec.class));
+        doReturn(containerEventMap).when(containerEventItem).asMap();
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 1;
-        }};
+        verify(s3Client, times(1)).putObject(anyString(), anyString(), anyString());
     }
 
     @Test
     public void insertItemTest() {
         Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.INSERT, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 0;
-        }};
+        verify(s3Client, never()).putObject(anyString(), anyString(), anyString());
     }
 
     @Test
     public void modifiedItemTest() {
         Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
-        new Expectations() {{
-            dynamoDB.getTable(anyString);
-            result = table;
-
-            table.getItem(withAny(new GetItemSpec()));
-            result = containerEventItem;
-
-            containerEventItem.asMap();
-            result = containerEventMap;
-        }};
+        doReturn(table).when(dynamoDB).getTable(anyString());
+        doReturn(containerEventItem).when(table).getItem(any(GetItemSpec.class));
+        doReturn(containerEventMap).when(containerEventItem).asMap();
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 1;
-        }};
+        verify(s3Client, times(1)).putObject(anyString(), anyString(), anyString());
     }
 
     @Test
     public void removedItemTest() {
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.REMOVE, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 0;
-        }};
+        verify(s3Client, never()).putObject(anyString(), anyString(), anyString());
     }
 
     @Test
     public void notCorrectContainerEventModel() {
         Map<String, Object> containerEventMap = creatContainerEventMap("ce.json");
         containerEventMap.remove("containerEventSubmission");
-        new Expectations() {{
-            dynamoDB.getTable(anyString);
-            result = table;
-
-            table.getItem(withAny(new GetItemSpec()));
-            result = containerEventItem;
-
-            containerEventItem.asMap();
-            result = containerEventMap;
-        }};
+        doReturn(table).when(dynamoDB).getTable(anyString());
+        doReturn(containerEventItem).when(table).getItem(any(GetItemSpec.class));
+        doReturn(containerEventMap).when(containerEventItem).asMap();
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 0;
-        }};
+        verify(s3Client, never()).putObject(anyString(), anyString(), anyString());
     }
 
     @Test
@@ -135,30 +114,38 @@ public class VisibilityS3ArchiverTest {
         String enrichedPropertiesJson = (String)containerEventMap.get("enrichedProperties");
         String newEnrichedPropertiesJson = enrichedPropertiesJson.replace("\"statusEventCode\":{\"eventCode\":\"A\"", "\"statusEventCode\":{\"eventCode\":\"" + ProcessingConstants.GPS_EVENT_CODE + "\"");
         containerEventMap.put("enrichedProperties", newEnrichedPropertiesJson);
-
+        doReturn(table).when(dynamoDB).getTable(anyString());
+        doReturn(containerEventItem).when(table).getItem(any(GetItemSpec.class));
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, containerEventId), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 0;
-        }};
+        verify(s3Client, never()).putObject(anyString(), anyString(), anyString());
     }
 
     @Test
     public void noTransportationPlan() {
         Map<String, Object> containerEventMap = creatContainerEventMap("no_transportation.json");
-        new Expectations() {{
-            dynamoDB.getTable(anyString);
-            result = table;
-
-            table.getItem(withAny(new GetItemSpec()));
-            result = containerEventItem;
-
-            containerEventItem.asMap();
-            result = containerEventMap;
-        }};
+        doReturn(table).when(dynamoDB).getTable(anyString());
+        doReturn(containerEventItem).when(table).getItem(any(GetItemSpec.class));
+        doReturn(containerEventMap).when(containerEventItem).asMap();
         assertTrue(visibilityS3Archiver.handleRequest(newSQSEvent(OperationType.MODIFY, "ce:d83c70be-b46a-4b64-8087-950d4307bdf2"), null));
-        new Verifications() {{
-            s3Client.putObject(anyString, anyString, anyString); times = 1;
-        }};
+        verify(s3Client, times(1)).putObject(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    public void testConstructors(){
+        DynamoDB dynamoDB = Mockito.mock(DynamoDB.class);
+        AmazonS3 s3Client = Mockito.mock(AmazonS3.class);
+        try(MockedStatic<HandlerSupport> handlerSupportMockedStatic = Mockito.mockStatic(HandlerSupport.class)) {
+            handlerSupportMockedStatic.when(HandlerSupport::getS3ArchiveBucket).thenReturn("bucketName");
+            handlerSupportMockedStatic.when(HandlerSupport::getDynamodbEnvironment).thenReturn("bucketName");
+            handlerSupportMockedStatic.when(HandlerSupport::getDynamoDB).thenReturn(dynamoDB);
+            handlerSupportMockedStatic.when(HandlerSupport::newS3Client).thenReturn(s3Client);
+            assertNotNull(new VisibilityS3Archiver());
+            handlerSupportMockedStatic.verify(HandlerSupport::getS3ArchiveBucket);
+            handlerSupportMockedStatic.verify(HandlerSupport::getDynamodbEnvironment);
+            handlerSupportMockedStatic.verify(HandlerSupport::getDynamoDB);
+            handlerSupportMockedStatic.verify(HandlerSupport::newS3Client);
+
+        }
     }
 
     private SQSEvent newSQSEvent(OperationType operationType, String containerEventId) {

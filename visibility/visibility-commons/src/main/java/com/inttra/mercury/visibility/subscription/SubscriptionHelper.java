@@ -38,16 +38,6 @@ public class SubscriptionHelper {
         if (!bookerCompanyIds.isEmpty()) {
             valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.BOOKER.name(), ValueType.INTTRA_COMPANY_ID.name()), bookerCompanyIds);
         }
-       /*
-        List<String> transParties = getAllTransactionPartyId(containerEvent);
-         if (!transParties.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_INTTRACOMPANYID, transParties);
-        }
-
-        List<String> partiesWO4F = getAllTransactionPartyIdWO4F(containerEvent);
-        if (!partiesWO4F.isEmpty()) {
-            valuesMap.put(ConditionEvaluator.CONDITION_TRANSACTIONPARTY_WO4F_INTTRACOMPANYID, partiesWO4F);
-        }*/
 
         return allSubscriptions.stream().filter(subscription ->
                 ConditionEvaluator.evaluateConditions(subscription.getConditions(),
@@ -69,24 +59,5 @@ public class SubscriptionHelper {
                     collect(Collectors.toList());
         }
         return bookerCompanyIds;
-    }
-
-    private static List<String> getAllTransactionPartyId(ContainerEvent containerEvent) {
-        ContainerEventEnrichedProperties enrichedAttributes = containerEvent.getEnrichedProperties();
-        List<String> transactionParties = new ArrayList<>();
-        if (enrichedAttributes != null && enrichedAttributes.getRecipientCompanyIds() != null && enrichedAttributes.getRequestedRecipients() != null) {
-            transactionParties.addAll(enrichedAttributes.getRecipientCompanyIds());
-            transactionParties.addAll(enrichedAttributes.getRequestedRecipients().stream().map(NetworkParticipant::getInttraCompanyId).collect(Collectors.toSet()));
-            return transactionParties;
-        }
-        return Collections.emptyList();
-    }
-
-    private static List<String> getAllTransactionPartyIdWO4F(ContainerEvent containerEvent) {
-        ContainerEventEnrichedProperties enrichedAttributes = containerEvent.getEnrichedProperties();
-        if (enrichedAttributes != null && enrichedAttributes.getRecipientCompanyIds() != null) {
-            return new ArrayList<>(enrichedAttributes.getRecipientCompanyIds());
-        }
-        return Collections.emptyList();
     }
 }

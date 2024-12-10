@@ -29,11 +29,11 @@ import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISTransaction;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -46,25 +46,32 @@ import java.util.Map;
 
 import static com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile;
 import static com.inttra.mercury.visibility.outbound.TestUtil.scac;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 public class OutboundSingleTransactionTest {
-    @Mocked
+    @Mock
     private SQSClient sqsClient;
-    @Mocked
+    @Mock
     private SqsMessageHandler sqsMessageHandler;
-    @Mocked
+    @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
-    @Mocked
+    @Mock
     private ContainerEventDao containerEventDao;
-    @Mocked
+    @Mock
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-    @Mocked
+    @Mock
     private IntegrationProfileFormatService integrationProfileFormatService;
-    @Mocked
+    @Mock
     private EventLogHandler eventLogHandler;
-    @Mocked
+    @Mock
     private GISTransaction gisTransaction;
-    @Mocked
+    @Mock
     private S3WorkspaceService s3WorkspaceService;
 
     private GISOutboundGenerator gisOutboundGenerator;
@@ -73,7 +80,7 @@ public class OutboundSingleTransactionTest {
     private OutboundProcessorConfig config;
     private OutboundSingleTransactionProcessor outboundSingleTransactionProcessor;
 
-    @Before
+    @BeforeEach
     public void setup() {
         SQSConfig sqsConfig = new SQSConfig();
         sqsConfig.setMessagesPerRead(1);
@@ -160,29 +167,17 @@ public class OutboundSingleTransactionTest {
                         .build()));
 
         Message sqsMessage = createMessage(containerEventOutbound);
-        new Expectations() {{
-            containerEventOutboundDao.save(
-                    containerEventOutbound.getIntegrationProfileFormatId(),
-                    containerEventOutbound.getSubscription(),
-                    containerEventOutbound.getInboundContainerEventId(),
-                    containerEventOutbound.getGisOutboundDetails());
-            result = containerEventOutbound;
-            integrationProfileFormatService.getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
-            result = integrationProfileFormat;
-            containerEventDao.findById(containerEventOutbound.getInboundContainerEventId());
-            result = containerEvent;
-        }};
-
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).save(
+                containerEventOutbound.getIntegrationProfileFormatId(),
+                containerEventOutbound.getSubscription(),
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getGisOutboundDetails());
+        doReturn(integrationProfileFormat).when(integrationProfileFormatService).getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
+        doReturn(List.of(containerEvent)).when(containerEventDao).findById(containerEventOutbound.getInboundContainerEventId());
         outboundSingleTransactionProcessor.process(sqsMessage);
-
-        new Verifications() {{
-            s3WorkspaceService.putObject(anyString,anyString,anyString);
-            times = 0;
-            containerEventOutboundThresholdDao.incrementTransactionCount(anyInt, anyInt, anyInt);
-            times = 0;
-            gisTransaction.build(withInstanceOf(ContainerEventOutbound.class), withInstanceOf(ContainerEvent.class));
-            times = 0;
-        }};
+        verify(s3WorkspaceService, never()).putObject(anyString(), anyString(), anyString());
+        verify(containerEventOutboundThresholdDao, never()).incrementTransactionCount(anyInt(), anyInt(), anyInt());
+        verify(gisTransaction, never()).build(any(), any());
     }
 
     @Test
@@ -197,30 +192,18 @@ public class OutboundSingleTransactionTest {
                         .code(transactionsPerFile.name())
                         .value("1")
                         .build()));
-        new Expectations() {{
-            containerEventOutboundDao.save(
-                    containerEventOutbound.getIntegrationProfileFormatId(),
-                    containerEventOutbound.getSubscription(),
-                    containerEventOutbound.getInboundContainerEventId(),
-                    containerEventOutbound.getGisOutboundDetails());
-            result = containerEventOutbound;
-            integrationProfileFormatService.getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
-            result = integrationProfileFormat;
-            containerEventDao.findById(containerEventOutbound.getInboundContainerEventId());
-            result = containerEvent;
-        }};
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).save(
+                containerEventOutbound.getIntegrationProfileFormatId(),
+                containerEventOutbound.getSubscription(),
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getGisOutboundDetails());
+        doReturn(integrationProfileFormat).when(integrationProfileFormatService).getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
+        doReturn(List.of(containerEvent)).when(containerEventDao).findById(containerEventOutbound.getInboundContainerEventId());
         Message sqsMessage = createMessage(containerEventOutbound);
-
         outboundSingleTransactionProcessor.process(sqsMessage);
-
-        new Verifications() {{
-            s3WorkspaceService.putObject(anyString,anyString,anyString);
-            times = 0;
-            containerEventOutboundThresholdDao.incrementTransactionCount(anyInt, anyInt, anyInt);
-            times = 0;
-            gisTransaction.build(withInstanceOf(ContainerEventOutbound.class), withInstanceOf(ContainerEvent.class));
-            times = 0;
-        }};
+        verify(s3WorkspaceService, never()).putObject(anyString(), anyString(), anyString());
+        verify(containerEventOutboundThresholdDao, never()).incrementTransactionCount(anyInt(), anyInt(), anyInt());
+        verify(gisTransaction, never()).build(any(), any());
     }
 
     @Test
@@ -236,28 +219,17 @@ public class OutboundSingleTransactionTest {
                         .code(transactionsPerFile.name())
                         .value("1")
                         .build()));
-        new Expectations() {{
-            containerEventOutboundDao.save(
-                    containerEventOutbound.getIntegrationProfileFormatId(),
-                    containerEventOutbound.getSubscription(),
-                    containerEventOutbound.getInboundContainerEventId(),
-                    containerEventOutbound.getGisOutboundDetails());
-            result = containerEventOutbound;
-            integrationProfileFormatService.getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
-            result = integrationProfileFormat;
-            containerEventDao.findById(containerEventOutbound.getInboundContainerEventId());
-            result = containerEvent;
-        }};
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).save(
+                containerEventOutbound.getIntegrationProfileFormatId(),
+                containerEventOutbound.getSubscription(),
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getGisOutboundDetails());
+        doReturn(integrationProfileFormat).when(integrationProfileFormatService).getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
+        doReturn(List.of(containerEvent)).when(containerEventDao).findById(containerEventOutbound.getInboundContainerEventId());
         Message sqsMessage = createMessage(containerEventOutbound);
         outboundSingleTransactionProcessor.process(sqsMessage);
-        new Verifications() {{
-            s3WorkspaceService.putObject(anyString,anyString,anyString);
-            times = 0;
-            containerEventOutboundThresholdDao.incrementTransactionCount(anyInt, anyInt, anyInt);
-            times = 0;
-            gisTransaction.build(withInstanceOf(ContainerEventOutbound.class), withInstanceOf(ContainerEvent.class));
-            times = 0;
-        }};
+        verify(s3WorkspaceService, never()).putObject(anyString(), anyString(), anyString());
+        verify(containerEventOutboundThresholdDao, never()).incrementTransactionCount(anyInt(), anyInt(), anyInt());
+        verify(gisTransaction, never()).build(any(), any());
     }
-
 }

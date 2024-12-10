@@ -2,16 +2,29 @@ package com.inttra.mercury.visibility.lambda;
 
 import com.amazonaws.services.lambda.runtime.events.ScheduledEvent;
 import com.amazonaws.services.sqs.AmazonSQS;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
 public class VisibilityOutboundPollerTest  {
     private final String SQS_URL = "sqsUrl";
     private final String DB_URL = "dbUrl";
@@ -19,70 +32,68 @@ public class VisibilityOutboundPollerTest  {
     private final String DB_PWD_PATH = "pathToDbPwd";
     private final String LOG_LEVEL = "DEBUG";
 
-    @Mocked
+    @Mock
     private AmazonSQS amazonSQS;
 
-    @Mocked
+    @Mock
     private DriverManager driverManager;
 
-    @Mocked
+    @Mock
     private Connection connection;
 
-    @Mocked
+    @Mock
     Statement stmt;
 
-    @Mocked
+    @Mock
     ResultSet rs;
 
     @Test
     public void validRun() throws Exception {
-        VisibilityOutboundPoller poller = new VisibilityOutboundPoller(
-                amazonSQS,
-                SQS_URL,
-                DB_URL,
-                DB_USER_PATH,
-                DB_PWD_PATH,
-                LOG_LEVEL
-        );
-        new Expectations() {{
-            DriverManager.getConnection(anyString, anyString, anyString);
-            result = connection;
-
-            connection.createStatement();
-            result = stmt;
-
-            stmt.executeQuery(anyString);
-            result = rs;
-
-            rs.next();
-            returns(true, false);
-
-            rs.getInt("integrationProfileFormatId");
-            result = 1;
-
-            rs.getInt("transactionCount");
-            result = 1;
-
-            rs.getLong("lastExecutionDatetime");
-            result = 0;
-
-            rs.getLong("lastTransactionCreationDatetime");
-            result = 1;
-
-            rs.getInt("transactionsPerFile");
-            result = 1;
-
-            rs.getInt("timeLimitInMinutes");
-            result = 1;
-
-        }};
-
-        poller.handleRequest(new ScheduledEvent());
-
-        new Verifications() {{
-            amazonSQS.sendMessage(anyString, anyString); times = 1;
-        }};
-
+            try(MockedStatic<DriverManager> driverManager = mockStatic(DriverManager.class);
+                MockedStatic<HandlerSupport> handlerSupport = mockStatic(HandlerSupport.class)){
+                driverManager.when(()-> DriverManager.getConnection(anyString(), anyString(), anyString())).thenReturn(connection);
+                handlerSupport.when(()->  HandlerSupport.resolveSsmPath(anyString())).thenReturn("path");
+                doReturn(stmt).when(connection).createStatement();
+                doReturn(rs).when(stmt).executeQuery(anyString());
+                doReturn(true, false).when(rs).next();
+                doReturn(1).when(rs).getInt(eq("integrationProfileFormatId"));
+                doReturn(1).when(rs).getInt(eq("transactionCount"));
+                doReturn(0L).when(rs).getLong(eq("lastExecutionDatetime"));
+                doReturn(1L).when(rs).getLong(eq("lastTransactionCreationDatetime"));
+                doReturn(1).when(rs).getInt(eq("transactionsPerFile"));
+                doReturn(1).when(rs).getInt(eq("timeLimitInMinutes"));
+                doReturn(1).when(rs).getInt(eq("locked"));
+                VisibilityOutboundPoller poller = new VisibilityOutboundPoller(
+                        amazonSQS,
+                        SQS_URL,
+                        DB_URL,
+                        DB_USER_PATH,
+                        DB_PWD_PATH,
+                        LOG_LEVEL
+                );
+                poller.handleRequest(new ScheduledEvent());
+                verify(amazonSQS, times(1)).sendMessage(anyString(), anyString());
+            }
     }
 
+    @Test
+    public void testInvalidRun() throws Exception {
+        try(MockedStatic<DriverManager> driverManager = mockStatic(DriverManager.class);
+            MockedStatic<HandlerSupport> handlerSupport = mockStatic(HandlerSupport.class)){
+            driverManager.when(()-> DriverManager.getConnection(anyString(), anyString(), anyString())).thenReturn(connection);
+            handlerSupport.when(()->  HandlerSupport.resolveSsmPath(anyString())).thenReturn("path");
+            doReturn(stmt).when(connection).createStatement();
+            doThrow(new SQLException("test", "08S02", new Throwable())).when(stmt).executeQuery(anyString());
+            VisibilityOutboundPoller poller = new VisibilityOutboundPoller(
+                    amazonSQS,
+                    SQS_URL,
+                    DB_URL,
+                    DB_USER_PATH,
+                    DB_PWD_PATH,
+                    LOG_LEVEL
+            );
+            poller.handleRequest(new ScheduledEvent());
+            verify(amazonSQS, never()).sendMessage(anyString(), anyString());
+        }
+    }
 }

@@ -4,16 +4,12 @@ import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.EventClassifierCode;
 import com.inttra.mercury.visibility.common.model.FullEmptyIndicatorCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import static org.junit.Assert.*;
 
 public class ContainerTrackingEventMessageTest {
 

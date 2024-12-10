@@ -25,25 +25,30 @@ import com.inttra.mercury.visibility.common.networkservices.referencedata.Status
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.apache.http.HttpStatus;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-
 import jakarta.ws.rs.WebApplicationException;
+import org.apache.http.HttpStatus;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.assertj.core.api.Fail.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventValidatorTest {
     private static final NetworkParticipant NETWORK_PARTICIPANT = new NetworkParticipant();
     private static final Geography GEOGRAPHY = new Geography();
@@ -56,18 +61,18 @@ public class ContainerEventValidatorTest {
     private static final String BK_REF = "BkRefNum";
     private static final String CONTAINER_NUMBER = "ABCD123456";
 
-    @Mocked
+    @Mock
     private GeographyResolutionService geographyResolutionService;
-    @Mocked
+    @Mock
     private ParticipantService participantService;
-    @Mocked
+    @Mock
     private ContainerTypeService containerTypeService;
-    @Mocked
+    @Mock
     private StatusEventCodeService statusEventCodeService;
 
     private ContainerEventValidator containerEventValidator;
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerEventValidator = new ContainerEventValidator(geographyResolutionService, participantService, containerTypeService, statusEventCodeService);
     }
@@ -472,15 +477,8 @@ public class ContainerEventValidatorTest {
         containerEventSubmission.getEventLocation().setIdentifierType(LocationIdentifierType.Alias);
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setId(1);
-
-        new Expectations() {{
-            participantService.resolveInttraOwnedAlias(anyString);
-            result = Optional.of(networkParticipant);
-
-            geographyResolutionService.getGeographyByAliasAndOwner(anyString, anyInt);
-            result = Optional.empty();
-        }};
-
+        when(participantService.resolveInttraOwnedAlias(anyString())).thenReturn(Optional.of(networkParticipant));
+        when(geographyResolutionService.getGeographyByAliasAndOwner(anyString(), anyInt())).thenReturn(Optional.empty());
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -496,18 +494,9 @@ public class ContainerEventValidatorTest {
         containerEventSubmission.getEventLocation().setIdentifierType(LocationIdentifierType.UnlocOrAlias);
         NetworkParticipant networkParticipant = new NetworkParticipant();
         networkParticipant.setId(1);
-
-        new Expectations() {{
-            participantService.resolveInttraOwnedAlias(anyString);
-            result = Optional.of(networkParticipant);
-
-            geographyResolutionService.getGeographyByAliasAndOwner(anyString, anyInt);
-            result = Optional.empty();
-
-            geographyResolutionService.getGeographyByUnlocCode(anyString);
-            result = Optional.empty();
-        }};
-
+        when(participantService.resolveInttraOwnedAlias(anyString())).thenReturn(Optional.of(networkParticipant));
+        when(geographyResolutionService.getGeographyByAliasAndOwner(anyString(), anyInt())).thenReturn(Optional.empty());
+        when(geographyResolutionService.getGeographyByUnlocCode(anyString())).thenReturn(Optional.empty());
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -562,7 +551,7 @@ public class ContainerEventValidatorTest {
         }
     }
 
-    @Ignore
+    @Disabled
     @Test
     public void tooManyReferences() {
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
@@ -764,11 +753,7 @@ public class ContainerEventValidatorTest {
     public void networkServiceRuntimeError() {
         String mockedError = "Mocked runtime error";
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        new Expectations() {{
-            participantService.resolveInttraOwnedAlias(anyString);
-            result = new NetworkServicesException(mockedError);
-        }};
-
+        when(participantService.resolveInttraOwnedAlias(anyString())).thenThrow(new NetworkServicesException(mockedError));
         try {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
@@ -781,10 +766,7 @@ public class ContainerEventValidatorTest {
     public void networkServiceWebApplicationException() {
         String mockedError = "Mocked web-application error";
         ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
-        new Expectations() {{
-            participantService.resolveInttraOwnedAlias(anyString);
-            result = new WebApplicationException(mockedError);
-        }};
+        when(participantService.resolveInttraOwnedAlias(anyString())).thenThrow(new WebApplicationException(mockedError));
 
         try {
             containerEventValidator.validate(containerEventSubmission);
@@ -832,27 +814,21 @@ public class ContainerEventValidatorTest {
     }
 
     private void createExpectations(Boolean validScac, Boolean validLocation, Boolean validContainerType, Boolean validEventType) {
-        new Expectations() {{
-            if (validScac != null) {
-                participantService.resolveInttraOwnedAlias(anyString);
-                result = (validScac) ? Optional.of(NETWORK_PARTICIPANT) : Optional.empty();
-            }
+        if (validScac != null)
+        {
+            when(participantService.resolveInttraOwnedAlias(anyString())).thenReturn((validScac) ? Optional.of(NETWORK_PARTICIPANT) : Optional.empty());
+        }
 
-            if (validLocation != null) {
-                geographyResolutionService.getGeographyByUnlocCode(anyString);
-                result = (validLocation) ? Optional.of(GEOGRAPHY) : Optional.empty();
-            }
+        if (validLocation != null) {
+            when(geographyResolutionService.getGeographyByUnlocCode(anyString())).thenReturn((validLocation) ? Optional.of(GEOGRAPHY) : Optional.empty());
+        }
 
-            if (validContainerType != null) {
-                containerTypeService.getContainerGroupType(anyString);
-                result = (validContainerType) ? Optional.of(CONTAINER_TYPE) : Optional.empty();
-            }
+        if (validContainerType != null) {
+            when(containerTypeService.getContainerGroupType(anyString())).thenReturn((validContainerType) ? Optional.of(CONTAINER_TYPE) : Optional.empty());
+        }
 
-            if (validEventType != null) {
-                statusEventCodeService.getStatusEventCode(anyString);
-                result = (validEventType) ? Optional.of(STATUS_EVENT_CODE) : Optional.empty();
-            }
-        }};
-        
+        if (validEventType != null) {
+            when(statusEventCodeService.getStatusEventCode(anyString())).thenReturn((validEventType) ? Optional.of(STATUS_EVENT_CODE) : Optional.empty());
+        }
     }
 }

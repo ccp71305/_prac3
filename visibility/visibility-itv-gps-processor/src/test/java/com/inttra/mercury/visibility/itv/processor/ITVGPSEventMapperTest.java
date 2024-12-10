@@ -18,15 +18,17 @@ import com.inttra.mercury.visibility.itv.processor.model.ShipmentUnit;
 import com.inttra.mercury.visibility.itv.processor.model.StartLocation;
 import com.inttra.mercury.visibility.itv.processor.model.TransportLeg;
 import com.inttra.mercury.visibility.itv.processor.model.Upsert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 
 public class ITVGPSEventMapperTest {
     private static final String SCAC = "scac";
@@ -168,7 +170,29 @@ public class ITVGPSEventMapperTest {
                 containerEventSubmission.getTransportationDetails().getVesselDetails().getVesselName());
     }
 
-    private Upsert createUpsert() {
+    @Test
+    public void testMapAll() {
+        assertNull(itvgpsEventMapper.createContainerEventSubmission(null));
+        Upsert upsert = createUpsert();
+        ContainerEventSubmission containerEventSubmission = itvgpsEventMapper.createContainerEventSubmission(upsert);
+        assertNotNull(containerEventSubmission);
+        assertNotNull(containerEventSubmission.getCarrierScac());
+        assertNotNull(containerEventSubmission.getEventTypeCode());
+        assertNotNull(containerEventSubmission.getEventDateTime());
+        assertNotNull(containerEventSubmission.getEventLocation());
+        assertNotNull(containerEventSubmission.getEquipmentDetails());
+        assertNotNull(containerEventSubmission.getReferences());
+        assertNotNull(containerEventSubmission.getTransportationDetails());
+    }
+
+    @Test
+    public void testCreateContainerEVentSubmission() {
+        Upsert upsert = createUpsert();
+        ContainerEventSubmission containerEventSubmission = itvgpsEventMapper.createContainerEventSubmission(upsert);
+       assertNotNull(containerEventSubmission);
+    }
+
+    public static Upsert createUpsert() {
         Upsert upsert = new Upsert();
         upsert.setPrimaryKey("sample");
         upsert.setVersion("version");
@@ -225,7 +249,7 @@ public class ITVGPSEventMapperTest {
         return upsert;
     }
 
-    private <T> List<T> newList(T object) {
+    private static <T> List<T> newList(T object) {
         List<T> list = new ArrayList<>();
         list.add(object);
         return list;

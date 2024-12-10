@@ -1,10 +1,10 @@
 package com.inttra.mercury.visibility.matcher.processor;
 
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.OperationType;
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.lambda.runtime.events.DynamodbEvent;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
+import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.model.MetaData;
@@ -174,7 +174,7 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
         return COMPONENT;
     };
 
-    private String getContainerEventIdFromSqsMessage(Message sqsMessage) throws IOException {
+    private String getContainerEventIdFromSqsMessage(Message sqsMessage) {
         SNSEvent.SNS sns = SNSMapper.fromJsonString(sqsMessage.getBody(), SNSEvent.SNS.class);
         DynamodbEvent.DynamodbStreamRecord dynamodbStreamRecord = SNSMapper.fromJsonString(sns.getMessage(), DynamodbEvent.DynamodbStreamRecord.class);
         Map<String, AttributeValue> keys = dynamodbStreamRecord.getDynamodb().getKeys();

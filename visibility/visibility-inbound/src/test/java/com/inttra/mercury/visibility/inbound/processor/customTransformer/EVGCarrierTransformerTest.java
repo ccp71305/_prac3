@@ -6,11 +6,11 @@ import com.inttra.mercury.visibility.inbound.processor.model.Identifier;
 import com.inttra.mercury.visibility.inbound.processor.model.InboundProcessConstants;
 import com.inttra.mercury.visibility.inbound.processor.model.Participant;
 import com.inttra.mercury.visibility.inbound.processor.model.Reference;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class EVGCarrierTransformerTest {
 

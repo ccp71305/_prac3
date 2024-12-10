@@ -11,41 +11,46 @@ import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.outbound.TestUtil;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 public class GISOutboundGeneratorTest {
-    @Mocked
+    @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
-    @Mocked
+    @Mock
     private ContainerEventDao containerEventDao;
-    @Mocked
+    @Mock
     private GISTransaction gisTransaction;
-    @Mocked
+    @Mock
     private S3WorkspaceService s3WorkspaceService;
-    @Mocked
+    @Mock
     private IntegrationProfileFormatService integrationProfileFormatService;
-    @Mocked
+    @Mock
     private EventLogHandler eventLogger;
-    @Mocked
+    @Mock
     private RandomGenerator randomGenerator;
 
     private OutboundProcessorConfig config;
     private GISOutboundGenerator gisOutboundGenerator;
 
-    @Before
+    @BeforeEach
     public void setup() {
         config = new OutboundProcessorConfig();
         config.setOutboundS3path("path");
@@ -62,7 +67,7 @@ public class GISOutboundGeneratorTest {
     }
 
     @Test
-    public void validOutput(@Capturing Logger logger) {
+    public void validOutput() {
         Integer ipfId = 1;
         Integer batchSize = 2;
         Date lastTransactionCreateDate = Date.from(LocalDate.of(2021, 1, 1).atStartOfDay().toInstant(ZoneOffset.UTC));
@@ -77,18 +82,11 @@ public class GISOutboundGeneratorTest {
                 TestUtil.createContainerEvent()
         );
         String gisTransactionResult = "GIS TRANSACTION";
-        new Expectations() {{
-            containerEventOutboundDao.getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
-            result = containerEventOutboundList;
-            containerEventDao.findById(anyString);
-            result = containerEvents;
-            gisTransaction.build((ContainerEventOutbound) any, (ContainerEvent) any);
-            result = gisTransactionResult;
-        }};
+        doReturn(containerEventOutboundList).when(containerEventOutboundDao).getUnprocessedTransactions(ipfId, lastTransactionCreateDate);
+        doReturn(containerEvents).when(containerEventDao).findById(anyString());
+        doReturn(gisTransactionResult).when(gisTransaction).build(any(), any());
         OutboundTransactionResults result = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, batchSize, lastTransactionCreateDate);
-        new Verifications() {{
-            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), anyString, anyString); times = 3;
-        }};
+        verify(s3WorkspaceService, times(3)).putObject(eq(config.getOutboundS3Bucket()), anyString(), anyString());
         assertEquals(5, result.getProcessedTransactionCount());
     }
 }
