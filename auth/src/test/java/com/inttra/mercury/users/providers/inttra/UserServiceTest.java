@@ -257,6 +257,16 @@ public class UserServiceTest {
 
     }
 
+    @Test(expected = ForbiddenException.class)
+    public void updateUserWithSameEmailAddress() {
+        User user = User.builder().userId(999).emailAddress("testOne@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
+                .userStatus("Active")
+                .primaryPhone("1234567").mobilePhone("1233421312").build();
+
+        when(userDao.getUserById(999)).thenReturn(user);
+        userService.updateUser(user, user);
+    }
+
     @Test(expected = WebApplicationException.class)
     public void userOfacCheckRPS_WithHit() throws MalformedURLException, RemoteException {
         User user = User.builder().userId(999).emailAddress("testUser@email.com").firstName("testf").middleName("testm").surName("tests").loginName("testUser@email.com")
