@@ -24,9 +24,9 @@
         <!-- May need to downgrade DW if connection failures occur
         <local.dropwizard.version>2.0.21</local.dropwizard.version>
         -->
-        <mercury.commons.version>1.R.01.001</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.001</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
         <junit4.version>4.13.2</junit4.version>
 
@@ -49,6 +49,11 @@
             <artifactId>mockito-core</artifactId>
             <version>5.12.0</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+            <version>3.1.0</version>
         </dependency>
         <dependency>
             <groupId>junit</groupId>
