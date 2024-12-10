@@ -20,10 +20,6 @@ public class UserSqlBuilder {
                     SET("login=#{loginName}");
                 }
 
-                if (!Strings.isNullOrEmpty(user.getEmailAddress())) {
-                    SET("emailAddress=#{emailAddress}");
-                }
-
                 WHERE("userId=#{userId}");
             }
         }.toString();

@@ -675,6 +675,12 @@ public class UserService {
             }
         }
 
+        // Email address update is not supported for cloud users.
+        if(!userFromDB.isLegacyUser() &&
+                Strings.nullToEmpty(user.getEmailAddress()).equalsIgnoreCase(Strings.nullToEmpty(userFromDB.getEmailAddress()))) {
+            throw new ForbiddenException("User Email Address update is not supported");
+        }
+
 
         // Validate Email address for whitelisted domain
         if (StringUtils.isNotBlank(user.getEmailAddress())) {
