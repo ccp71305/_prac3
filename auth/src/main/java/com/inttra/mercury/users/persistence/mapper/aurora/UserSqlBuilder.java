@@ -16,10 +16,6 @@ public class UserSqlBuilder {
                         "primaryPhone=#{primaryPhone}, mobilePhone=#{mobilePhone}, fax=#{fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
                         "lastModifiedBy=#{lastModifiedBy}, preferredLanguage = #{preferredLanguage} ");
 
-                if (!Strings.isNullOrEmpty(user.getLoginName())) {
-                    SET("login=#{loginName}");
-                }
-
                 WHERE("userId=#{userId}");
             }
         }.toString();
