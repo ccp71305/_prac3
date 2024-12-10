@@ -293,6 +293,7 @@ public class UserServiceTest {
         when(userDao.getUserRoles(requestedUserId)).thenReturn(Collections.singletonList(UserRole.builder().role(COMPANY_USER_ADMIN_ROLE).build()));
         when(userDao.getUserById(requestedUserId)).thenReturn((User) loggedInUser);
         when(userDao.getUserCompanies(requestedUserId)).thenReturn(Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802442).preferred(false).networkParticipantId(124).build()));
+        when(userDao.getAllRelatedINTTRACompanyIds(anyInt())).thenReturn(Arrays.asList(802441, 802442));
         List<UserCompany> requestedUserCompanies = Arrays.asList(UserCompany.builder().inttraCompanyId(802441).preferred(true).networkParticipantId(123).build(), UserCompany.builder().inttraCompanyId(802443).networkParticipantId(125).build());
         exceptionRule.expect(ForbiddenException.class);
         exceptionRule.expectMessage("User does not have access to link company: 802443");
@@ -326,6 +327,6 @@ public class UserServiceTest {
     }
 
     private InttraPrincipal getTestUser() {
-        return (InttraPrincipal) User.builder().userId(new Random().nextInt(100)).companyId(802441).firstName("Test").roles(Collections.singleton(COMPANY_USER_ADMIN_ROLE)).surName("user").build();
+        return (InttraPrincipal) User.builder().userId(new Random().nextInt(100)).networkParticipantId(101).companyId(802441).firstName("Test").roles(Collections.singleton(COMPANY_USER_ADMIN_ROLE)).surName("user").build();
     }
 }
