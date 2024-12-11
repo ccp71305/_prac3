@@ -26,6 +26,8 @@ import org.apache.commons.lang3.StringUtils;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
+
 @Singleton
 @Path("/participant/domainwhitelist")
 @Produces(MediaType.APPLICATION_JSON)
@@ -45,10 +47,12 @@ public class DomainWhitelistResource {
 
     @POST
     @Timed
-    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN","REGISTRATION_ADMIN"})
+    @RolesAllowed({"USER_MGMT_ADMIN","REGISTRATION_ADMIN"})
     public CompanyDomainWhitelist addDomainWhitelist(@Context SecurityContext context, @Valid CompanyDomainWhitelist domainWhitelist) {
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+
         try {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            validateLoggedInUserCompany(inttraPrincipal);
             validateRequest(domainWhitelist);
             return domainWhiteListService.addDomainWhitelist(domainWhitelist, inttraPrincipal);
         } catch (Exception e) {
@@ -69,9 +73,9 @@ public class DomainWhitelistResource {
     @GET
     @Timed
     @Path("/{inttraCompanyId}")
-    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
-    public List<CompanyDomainWhitelist> getDomainsByInttraCompanyId(@PathParam("inttraCompanyId") int inttraCompanyId) {
-
+    public List<CompanyDomainWhitelist> getDomainsByInttraCompanyId(@Context SecurityContext securityContext,@PathParam("inttraCompanyId") int inttraCompanyId) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        validateLoggedInUserCompany(loggedInUser);
         return domainWhiteListService.getDomainsByInttraCompanyId(inttraCompanyId);
 
     }
@@ -79,9 +83,9 @@ public class DomainWhitelistResource {
     @GET
     @Timed
     @Path("/id/{id}")
-    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
-    public CompanyDomainWhitelist getDomainsById(@PathParam("id") int id) {
-
+    public CompanyDomainWhitelist getDomainsById(@Context SecurityContext securityContext,@PathParam("id") int id) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        validateLoggedInUserCompany(loggedInUser);
         return domainWhiteListService.getDomainsById(id);
 
     }
@@ -89,8 +93,9 @@ public class DomainWhitelistResource {
     @GET
     @Timed
     @Path("/domain/{domain}")
-    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
-    public List<CompanyDomainWhitelist> getDomainsByDomainName(@PathParam("domain") String domain) {
+    public List<CompanyDomainWhitelist> getDomainsByDomainName(@Context SecurityContext securityContext,@PathParam("domain") String domain) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        validateLoggedInUserCompany(loggedInUser);
         if(StringUtils.isBlank(domain)){
             throw new WebApplicationException("Invalid Domain in the request", Response.Status.BAD_REQUEST);
         }
@@ -101,9 +106,10 @@ public class DomainWhitelistResource {
     @DELETE
     @Timed
     @Path("/{id}")
-    @RolesAllowed({"SUPER_ADMIN","USER_MGMT_ADMIN"})
+    @RolesAllowed({"USER_MGMT_ADMIN"})
     public void deleteDomainById(@Context SecurityContext context, @PathParam("id") int id) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        validateLoggedInUserCompany(inttraPrincipal);
         domainWhiteListService.deleteDomainById(id, inttraPrincipal);
 
     }
@@ -130,6 +136,12 @@ public class DomainWhitelistResource {
             throw new WebApplicationException("Domain too long", Response.Status.BAD_REQUEST);
         }
 
+    }
+
+    private void validateLoggedInUserCompany(InttraPrincipal loggedInUser) {
+        if (!INTTRA_COMPANY_ID.equals(loggedInUser.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
     }
 
 }
