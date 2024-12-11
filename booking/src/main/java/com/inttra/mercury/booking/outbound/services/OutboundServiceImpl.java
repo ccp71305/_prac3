@@ -4,7 +4,6 @@ import com.amazonaws.util.CollectionUtils;
 import com.codahale.metrics.annotation.Timed;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.common.event.Event;
 import com.inttra.mercury.booking.common.event.EventGenerator;
@@ -46,6 +45,9 @@ import com.inttra.mercury.booking.networkservices.integrationprofileformat.Integ
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionService;
+import com.inttra.mercury.booking.networkservices.subscription.model.Action;
+import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
 import com.inttra.mercury.booking.outbound.diffGenerator.DiffGenerator;
@@ -63,19 +65,17 @@ import com.inttra.mercury.booking.validation.ValidationError;
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.booking.networkservices.subscription.model.Action;
-import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.util.CollectionSupport;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import jakarta.inject.Singleton;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.joda.time.DateTime;
 import org.joda.time.LocalDate;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Named;
-import jakarta.inject.Singleton;
-import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -96,12 +96,12 @@ import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
+import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
-import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS;
+import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
 import static java.util.stream.Collectors.groupingBy;
 
 @Singleton
@@ -794,7 +794,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
             List<String> includeEnhancements =
-                    subscription.getPreferenceMultiSelectValues(BK_INCLUDE_CARRIER_BOOKINGENHANCEMENTS);
+                    subscription.getPreferenceMultiSelectValues(BK_INCLUDE_BOOKINGENHANCEMENTS);
             serviceHelper.processPreference(includeEnhancements, copyOfContract);
 
             if (subscription.isPreferenceEnabled(REMOVEACCENTCHARACTERS)) {

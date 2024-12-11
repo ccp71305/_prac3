@@ -114,7 +114,14 @@ public class ServiceHelper {
     public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole) {
         if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
-            log.info("Removing "+partyRole.toString()+" from the message");
+            log.info("Removing {} from the Request message", partyRole.toString());
+            if(contract.getParties() != null && !contract.getParties().isEmpty()){
+                contract.getParties().
+                        removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
+            }
+        }else if (copyOfContract instanceof BookingRequestContract) {
+            ConfirmPendingMessage contract = (ConfirmPendingMessage) copyOfContract;
+            log.info("Removing {} from the Confirm message", partyRole.toString());
             if(contract.getParties() != null && !contract.getParties().isEmpty()){
                 contract.getParties().
                         removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
