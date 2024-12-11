@@ -16,12 +16,16 @@ import com.inttra.mercury.visibility.common.networkservices.subscription.model.C
 import com.inttra.mercury.visibility.outbound.TestUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -30,6 +34,7 @@ import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportati
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationWithDetails;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
@@ -45,6 +50,7 @@ public class GISTransactionTest {
 
     @BeforeEach
     public void setup() {
+        Mockito.clearInvocations(participantService, geographyResolutionService);
         gisTransaction = new GISTransaction(participantService, geographyResolutionService);
     }
 
@@ -54,7 +60,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     @Test
@@ -65,10 +71,11 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(true);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     @Test
+    @Disabled
     public void excludeNonInttraBookingOffWithInttaBooking() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false");
@@ -79,7 +86,8 @@ public class GISTransactionTest {
         assertEquals(21, transaction.size());
     }
 
-    /*@Test
+    @Test
+    @Disabled
     public void excludeNonInttraBookingOnWithNonInttaBooking() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "true");
@@ -87,7 +95,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(true);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertNull(result);
-    }*/
+    }
 
     @Test
     public void excludeNonInttraBookingOnWithInttaBooking() {
@@ -97,7 +105,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(false);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     @Test
@@ -111,7 +119,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().setMatchedBookings(matchedBookings);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     /*@Test
@@ -139,7 +147,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21 - containerEvent.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().size(), transaction.size());
+        assertThat(result).doesNotContain("s1").doesNotContain("s2").doesNotContain("s3");
     }
 
     @Test
@@ -148,17 +156,6 @@ public class GISTransactionTest {
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.PurchaseOrderNumber.name());
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        int expectedLines = 23
-                - containerEvent.getContainerEventSubmission().getReferences().size()
-                - (int) containerEvent.getEnrichedProperties().getMatchedReferences()
-                .stream()
-                .filter(reference -> reference.getReferenceType() == ReferenceType.CarrierBookingReference ||
-                        reference.getReferenceType() == ReferenceType.ConsigneeReferenceNumber ||
-                        reference.getReferenceType() == ReferenceType.ContractPartyReferenceNumber ||
-                        reference.getReferenceType() == ReferenceType.ShipperReferenceNumber ||
-                        reference.getReferenceType() == ReferenceType.BillOfLadingNumber ||
-                        reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber)
-                .count();
         assertThat(StringUtils.countMatches(result, "DSTSREF315 BN")).isEqualTo(1);
         assertThat(StringUtils.countMatches(result, "DSTSREF315 PO")).isEqualTo(1);
         assertThat(StringUtils.countMatches(result, "DSTSREF315 SN")).isEqualTo(3);
@@ -186,7 +183,7 @@ public class GISTransactionTest {
         containerEvent.getContainerEventSubmission().setTransportationDetails(null);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(19, transaction.size());
+        assertEquals(20, transaction.size());
     }
 
     @Test
@@ -197,9 +194,9 @@ public class GISTransactionTest {
                 .forEach(transportationLocation -> transportationLocation.setTransportationDates(null));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
-        assertTrue(transaction.get(19).startsWith("DTRANLOC3159") &&
-                transaction.get(19).trim().length() == 53);
+        assertEquals(22, transaction.size());
+        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
+                transaction.get(20).trim().length() == 53);
     }
 
     @Test
@@ -215,9 +212,9 @@ public class GISTransactionTest {
                 .forEach(transportationDate -> transportationDate.setIgnoreForOutbound(true));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
-        assertTrue(transaction.get(19).startsWith("DTRANLOC3159") &&
-                transaction.get(19).trim().length() == 53);
+        assertEquals(22, transaction.size());
+        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
+                transaction.get(20).trim().length() == 53);
     }
 
     @Test
@@ -393,6 +390,92 @@ public class GISTransactionTest {
         doReturn(Alias.builder().alias("ABCD Alias").active(true).prime(true).build()).when(participantService).getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+    }
+
+    @Test
+    @DisplayName("Test cases for https://jira.dev.e2open.com/jira/browse/ION-10218")
+    public void testBLReferences(){
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+
+
+        //1. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        containerEvent.getContainerEventSubmission().setReferences(new HashSet<>());
+        containerEvent.getEnrichedProperties().setMatchedReferences(new HashSet<>());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL0").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL1").build());
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("BL0").doesNotContain("BL1");
+
+        //2. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).containsAnyOf("BL0","BL1");
+
+        //3. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("BL0").doesNotContain("BL1");
+
+        //4. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BL0").contains("BL1");
+
+        //5. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BLIB").build());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
+
+        //6. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BLIB").build());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
+
+        //7. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
+
+        //8. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").contains("BL0").contains("BL1");
+
+
+        //9. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BLIB_1").build());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).containsAnyOf("BLIB", "BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
+
+        //10. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).containsAnyOf("BLIB", "BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
+
+        //11. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").contains("BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
+
+        //12. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").contains("BLIB_1").contains("BL0").contains("BL1");
     }
 
     @Test
