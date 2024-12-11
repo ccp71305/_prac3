@@ -439,7 +439,7 @@ public class GISTransactionTest {
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
 
-        //7. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        //7. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - false
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
@@ -459,13 +459,13 @@ public class GISTransactionTest {
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertThat(result).containsAnyOf("BLIB", "BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
 
-        //10. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        //10. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - true
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertThat(result).containsAnyOf("BLIB", "BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
 
-        //11. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        //11. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - false
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
