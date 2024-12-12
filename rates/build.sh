@@ -6,7 +6,7 @@ echo -e "RELEASE_NAME=${RELEASE_NAME}; RELEASE=${RELEASE}\napp_dir=$app_dir; app
 
 . git-version.sh ./git.properties
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package sonar:sonar -P mercury-commons, sonar -Dsonar.projectName=Ocean-Logistics-Rates -Dsonar.projectKey=mercury-services.rates -Dsonar.dependencyCheck.htmlReportPath=rates/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make -P dw-rates
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-Rates -Dsonar.projectKey=mercury-services.rates -Dsonar.dependencyCheck.htmlReportPath=rates/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make -P dw-rates
 bld_dir=./build_tmp
 mkdir ${bld_dir}
 
