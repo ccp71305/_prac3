@@ -18,7 +18,6 @@
     <properties>
         <swagger.version>1.5.24</swagger.version>
         <swagger.plugin.version>3.1.7</swagger.plugin.version>
-        <jmockit.version>1.48</jmockit.version>
         <mercury.commons.version>1.R.01.013</mercury.commons.version>
         <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
@@ -54,12 +53,6 @@
             <version>${mercury.dynamodbclient.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.jmockit</groupId>
-            <artifactId>jmockit</artifactId>
-            <version>${jmockit.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>${junit4.version}</version>
@@ -88,10 +81,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
-                    <argLine>
-                        -javaagent:"${settings.localRepository}"/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar
-
-                    </argLine>
+                    <argLine>${surefireArgLine}</argLine>
                 </configuration>
             </plugin>
             <plugin>

@@ -13,10 +13,11 @@ import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
 import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
@@ -333,13 +334,14 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
     private final static String URL = "url";
     private final static String LOCALE = "locale";
 
-    @Mocked
+    @Mock
     ContainerTypeClient containerTypeClient;
 
     CmaAssetClient cmaAssetClient;
 
     @Before
     public void setup() {
+        MockitoAnnotations.initMocks(this);
         ExternalServiceDefinition cmaAssetDef = new ExternalServiceDefinition();
         cmaAssetDef.setUri(URL);
         cmaAssetClient = new CmaAssetClient(cmaAssetDef);
@@ -350,10 +352,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE, CmaValueAddedServiceResponse.class);
         String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         ContainerType containerType = createContainerType(containerCode);
-        new Expectations() {{
-            containerTypeClient.getContainerType(anyString);
-            result = containerType;
-        }};
+        Mockito.when(
+            containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(containerType);
         PricedVas cmaBlPricedVas = cmaResponse.getBlPricedVasList().get(0);
         CargoPricedVas cmatContainerPricedVas = cmaResponse.getCargoPricedVasList().get(0);
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
@@ -428,10 +428,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
     public void mapResponseInvalidContainerType() throws IOException {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE, CmaValueAddedServiceResponse.class);
         String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
-        new Expectations() {{
-            containerTypeClient.getContainerType(anyString);
-            result = null;
-        }};
+      Mockito.when(
+            containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(null);
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
         ValueAddedServiceProduct inttraProduct = inttraResponse.getValueAddedServiceProducts().get(0);
@@ -457,10 +455,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_RESPONSE_WITH_TWO_PRODUCTS, CmaValueAddedServiceResponse.class);
         String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         ContainerType containerType = createContainerType(containerCode);
-        new Expectations() {{
-            containerTypeClient.getContainerType(anyString);
-            result = containerType;
-        }};
+    Mockito.when(
+            containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(containerType);
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
         assertEquals(2, inttraResponse.getValueAddedServiceProducts().size());
@@ -471,10 +467,8 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
         CmaValueAddedServiceResponse cmaResponse = OBJECT_MAPPER.readValue(CMA_SORT_RESPONSE, CmaValueAddedServiceResponse.class);
         String containerCode = cmaResponse.getCargoPricedVasList().get(0).getEquipmentSizeType();
         ContainerType containerType = createContainerType(containerCode);
-        new Expectations() {{
-            containerTypeClient.getContainerType(anyString);
-            result = containerType;
-        }};
+        Mockito.when(
+                containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(containerType);
         CmaToInttraValuesAddedServiceResponseMapper cmaToInttraMapper = new CmaToInttraValuesAddedServiceResponseMapper(containerTypeClient, cmaAssetClient);
         ValueAddedServiceResponse inttraResponse = cmaToInttraMapper.mapResponse("scac", "locale", cmaResponse);
 

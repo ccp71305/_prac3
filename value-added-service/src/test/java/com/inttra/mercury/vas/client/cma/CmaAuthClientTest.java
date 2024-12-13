@@ -56,14 +56,14 @@ public class CmaAuthClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
-      //  new Expectations() {{
-            when(externalClient.makeApiCall(any(),
-                    any(),
-                    anyInt(),
-                    any(),
-                    any(),
-                    any())).thenReturn(authResponse);
-            //result = authResponse;
+        //  new Expectations() {{
+        when(externalClient.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenReturn(authResponse);
+        //result = authResponse;
         //}};
 
         CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
@@ -83,8 +83,8 @@ public class CmaAuthClientTest {
                 any(),
                 any(),
                 any())).thenThrow(new WebApplicationException(error));
-           // result = new WebApplicationException(error);
-       // }};
+        // result = new WebApplicationException(error);
+        // }};
 
         try {
             CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
@@ -107,7 +107,7 @@ public class CmaAuthClientTest {
                 any(),
                 any(),
                 any())).thenReturn(null);
-            //result = null;
+        //result = null;
         //}};
 
         try {
@@ -126,14 +126,14 @@ public class CmaAuthClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
-      //  new Expectations() {{
+        //  new Expectations() {{
         when(externalClient.makeApiCall(any(),
                 any(),
                 anyInt(),
                 any(),
                 any(),
                 any())).thenReturn(authResponse);
-            //result = authResponse;
+        //result = authResponse;
         //}};
 
         try {
