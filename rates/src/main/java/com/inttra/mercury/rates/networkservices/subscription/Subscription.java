@@ -1,7 +1,6 @@
 package com.inttra.mercury.rates.networkservices.subscription;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.condition.Condition;
 import com.inttra.mercury.condition.ConditionOperator;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
