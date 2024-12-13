@@ -736,7 +736,7 @@
         <td colspan="2">
             <strong>ADDITIONAL BOOKING DETAILS</strong>
             <br/><br/>
-            {{~#xif 'or' Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator}}
+            {{~#xif 'or' Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator Contract.cargoBreakBulkIndicator Contract.cargoRoRoIndicator}}
             <strong>NATURE OF CARGO</strong><br/>
             {{~#if Contract.cargoHazardousIndicator }}
                 <span class="data_nopad">
@@ -756,6 +756,16 @@
             {{~#if Contract.cargoOutofGaugeIndicator }}
                 <span class="data_nopad">
                    Out of Gauge Cargo
+                </span><br/>
+            {{~/if ~}}
+            {{~#if Contract.cargoRoRoIndicator }}
+                <span class="data_nopad">
+                   Booking contains Roll-On Roll-Off Cargo
+                </span><br/>
+            {{~/if ~}}
+            {{~#if Contract.cargoBreakBulkIndicator }}
+                <span class="data_nopad">
+                   Booking contains Break bulk Cargo
                 </span><br/>
             {{~/if ~}}<br/>
             {{~/xif }}
@@ -1185,6 +1195,8 @@
                 Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                 {{~else equals 'UniqueConsignmentNumber' @key }}
                 Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
+                {{~else equals 'ShipmentIdentifyingNumber' @key }}
+                Shipment Identifying Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}<br/>
                 {{~/equals ~}}
              {{~/each }}
             </span>

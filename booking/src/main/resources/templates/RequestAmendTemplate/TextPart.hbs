@@ -606,6 +606,8 @@ INNER INNER PACK DETAILS (OUTER PACK {{ lineNumber }}):
    Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~else equals 'UniqueConsignmentNumber' @key }}
    Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'ShipmentIdentifyingNumber' @key }}
+   Shipment Identifying Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~/equals ~}}
 {{~/each ~}}
 
