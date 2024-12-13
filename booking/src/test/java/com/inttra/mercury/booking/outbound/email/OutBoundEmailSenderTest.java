@@ -49,16 +49,16 @@ import com.inttra.mercury.email.service.RawEmailSender;
 import com.inttra.mercury.email.service.SimpleEmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.util.CollectionSupport;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.testng.Assert;
 
-import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.time.Clock;
@@ -114,7 +114,7 @@ public class OutBoundEmailSenderTest {
     private ErrorEmailSubjectGenerator errorEmailSubjectGenerator;
 
     private OutboundEmailSender outboundEmailSender;
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         amazonSimpleEmailService = mock(AmazonSimpleEmailService.class);
         emailSenderConfig = mock(EmailSenderConfig.class);
@@ -454,7 +454,7 @@ public class OutBoundEmailSenderTest {
     }
     
     @Test
-    @Ignore
+    @Disabled
     public void testSplitConfirmEmail() throws Exception {
         // expected
         Channel channel = Channel.WEB;

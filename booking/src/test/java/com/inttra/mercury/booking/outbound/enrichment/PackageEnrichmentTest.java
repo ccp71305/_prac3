@@ -10,7 +10,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.PackageTyp
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
@@ -69,43 +69,43 @@ public class PackageEnrichmentTest {
         PackageEnrichment packageEnrichment = new PackageEnrichment();
         packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
 
-        Assert.assertNotNull(contract);
-        Assert.assertNotNull(contract.calcPackageDetails());
+        Assertions.assertNotNull(contract);
+        Assertions.assertNotNull(contract.calcPackageDetails());
 
         PackageDetails enrichedPackageDetails = contract.calcPackageDetails().get(0);
-        Assert.assertNotNull(enrichedPackageDetails);
-        Assert.assertNotNull(enrichedPackageDetails.getTypeCode());
-        Assert.assertNotNull(enrichedPackageDetails.getTypeValue());
-        Assert.assertNotNull(enrichedPackageDetails.getTypeDescription());
-        Assert.assertNotNull(enrichedPackageDetails.getTypeDescription().length() <= 35);
-        Assert.assertEquals(enrichedPackageDetails.getTypeCode(), PackageTypeCodeType.EDI.toString());
-        Assert.assertEquals(enrichedPackageDetails.getTypeValue(), packageCodeTypeValueEDI);
+        Assertions.assertNotNull(enrichedPackageDetails);
+        Assertions.assertNotNull(enrichedPackageDetails.getTypeCode());
+        Assertions.assertNotNull(enrichedPackageDetails.getTypeValue());
+        Assertions.assertNotNull(enrichedPackageDetails.getTypeDescription());
+        Assertions.assertNotNull(enrichedPackageDetails.getTypeDescription().length() <= 35);
+        Assertions.assertEquals(enrichedPackageDetails.getTypeCode(), PackageTypeCodeType.EDI.toString());
+        Assertions.assertEquals(enrichedPackageDetails.getTypeValue(), packageCodeTypeValueEDI);
 
         PackageDetails enrichedInnerPackageDetails = contract.calcPackageDetails().get(1);
-        Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeCode());
-        Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeValue());
-        Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeDescription());
-        Assert.assertNotNull(enrichedInnerPackageDetails.getInTypeDescription().length() <= 35);
-        Assert.assertEquals(PackageTypeCodeType.EDI.toString(), enrichedInnerPackageDetails.getInTypeCode());
-        Assert.assertEquals(enrichedInnerPackageDetails.getInTypeValue(), packageCodeTypeValueEDI);
+        Assertions.assertNotNull(enrichedInnerPackageDetails.getInTypeCode());
+        Assertions.assertNotNull(enrichedInnerPackageDetails.getInTypeValue());
+        Assertions.assertNotNull(enrichedInnerPackageDetails.getInTypeDescription());
+        Assertions.assertNotNull(enrichedInnerPackageDetails.getInTypeDescription().length() <= 35);
+        Assertions.assertEquals(PackageTypeCodeType.EDI.toString(), enrichedInnerPackageDetails.getInTypeCode());
+        Assertions.assertEquals(enrichedInnerPackageDetails.getInTypeValue(), packageCodeTypeValueEDI);
 
         PackageDetails enrichedInnerInnerPackageDetails = contract.calcPackageDetails().get(2);
-        Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeCode());
-        Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeValue());
-        Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeDescription());
-        Assert.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeDescription().length() <= 35);
-        Assert.assertEquals(enrichedInnerInnerPackageDetails.getInInTypeCode(), PackageTypeCodeType.EDI.toString());
-        Assert.assertEquals(enrichedInnerInnerPackageDetails.getInInTypeValue(), packageCodeTypeValueEDI);
+        Assertions.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeCode());
+        Assertions.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeValue());
+        Assertions.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeDescription());
+        Assertions.assertNotNull(enrichedInnerInnerPackageDetails.getInInTypeDescription().length() <= 35);
+        Assertions.assertEquals(enrichedInnerInnerPackageDetails.getInInTypeCode(), PackageTypeCodeType.EDI.toString());
+        Assertions.assertEquals(enrichedInnerInnerPackageDetails.getInInTypeValue(), packageCodeTypeValueEDI);
 
         subscription =
                 Subscription.builder().actions(Arrays.asList(new Action[]{Action.builder().actionType(ActionType.EMAIL).build()})).build();
         packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
         enrichedPackageDetails = contract.calcPackageDetails().get(0);
-        Assert.assertNotNull(enrichedPackageDetails.getTypeDescription().length() > 35);
+        Assertions.assertNotNull(enrichedPackageDetails.getTypeDescription().length() > 35);
 
         subscription = null;
         packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
         enrichedPackageDetails = contract.calcPackageDetails().get(0);
-        Assert.assertNotNull(enrichedPackageDetails.getTypeDescription().length() > 35);
+        Assertions.assertNotNull(enrichedPackageDetails.getTypeDescription().length() > 35);
     }
 }

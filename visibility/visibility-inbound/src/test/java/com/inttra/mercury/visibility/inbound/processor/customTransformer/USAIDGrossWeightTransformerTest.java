@@ -6,10 +6,10 @@ import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
 import com.inttra.mercury.visibility.inbound.processor.model.Identifier;
 import com.inttra.mercury.visibility.inbound.processor.model.InboundProcessConstants;
 import com.inttra.mercury.visibility.inbound.processor.model.Reference;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class USAIDGrossWeightTransformerTest {
 

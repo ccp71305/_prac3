@@ -45,11 +45,14 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.ServiceCache;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.core.setup.Environment;
+import jakarta.ws.rs.core.GenericType;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -66,6 +69,8 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -1610,5 +1615,30 @@ public class OptionalValidationsTest {
 		assertThat(ruleNames).isNotNull();
 		assertThat(ruleNames).isEmpty();
 		verify(ovServiceImpl, times(1)).getOptionalValidations(CARRIER_COMPANY_ID);
+	}
+
+
+	@Test
+	public void testGetOVList(){
+
+		Environment environment = Mockito.mock(Environment.class);
+		when(environment.metrics()).thenReturn(Mockito.mock(MetricRegistry.class));
+		List<OptionalValidation> ovList = new ArrayList<>();
+		OptionalValidation ov1 = OptionalValidation.builder().moduleType(ModuleType.Booking).inttraCompanyId(Integer.parseInt(CARRIER_COMPANY_ID)).ruleName("testOVCache-getList-1").build();
+		OptionalValidation ov2 = OptionalValidation.builder().moduleType(ModuleType.Booking).inttraCompanyId(Integer.parseInt(CARRIER_COMPANY_ID)).ruleName("testOVCache-getList-2").build();
+		ovList.add(ov1);
+		ovList.add(ov2);
+
+		NetworkServiceClient client = mock(NetworkServiceClient.class);
+		ServiceDefinition serviceDefinition = mock(ServiceDefinition.class);
+		when(serviceDefinition.getUri()).thenReturn("testUri");
+		when(client.get(any(),any(),any(GenericType.class))).thenReturn(Optional.ofNullable(ovList));
+
+		OptionalValidationsServiceImpl ovServiceImpl = new OptionalValidationsServiceImpl(serviceDefinition,client);
+		Set<String> ruleNames = ovServiceImpl.listOptionalValidations(CARRIER_COMPANY_ID);
+		assertThat(ruleNames).isNotNull();
+		assertThat(ruleNames).isNotEmpty();
+		assertThat(ruleNames.size()).isEqualTo(2);
+		verify(client, times(1)).get(any(),any(),any(GenericType.class));
 	}
 }

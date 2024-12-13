@@ -28,10 +28,10 @@ public class ParticipantHierarchy extends ComparableObject<ParticipantHierarchy>
     @JsonIgnore
     Integer parentNetworkParticipantId;
 
-    @CompareField(displayName = "Parent InttraCompany Id")
+    @CompareField(displayName = "Parent INTTRACompany Id")
     Integer parentInttraCompanyId;
 
-    @CompareField(displayName = "Child InttraCompany ID")
+    @CompareField(displayName = "Child INTTRACompany Id")
     Integer childInttraCompanyId;
 
     @JsonIgnore
@@ -42,7 +42,7 @@ public class ParticipantHierarchy extends ComparableObject<ParticipantHierarchy>
 
     @Override
     public String toString() {
-        return String.format("Parent Inttra CompanyId: %s, Child Inttra CompanyId: %s, Company Level: %s", this.parentInttraCompanyId, this.childInttraCompanyId, this.companyLevel.toString());
+        return String.format("Parent INTTRA CompanyId: %s, Child INTTRA CompanyId: %s, Company Level: %s", this.parentInttraCompanyId, this.childInttraCompanyId, this.companyLevel.toString());
 
     }
 
@@ -68,9 +68,9 @@ public class ParticipantHierarchy extends ComparableObject<ParticipantHierarchy>
         if (!diffList.isEmpty()) {
             return Collections.singletonList(AuditTrail.builder()
                     .type(ParticipantHierarchy.class)
-                    .displayName("Participant Hierarchy")
+                    .displayName("Company Hierarchy")
                     .entityId(entityId)
-                    .attributeName("Participant Hierarchy")
+                    .attributeName("Company Hierarchy")
                     .previousValue(previousObject == null ? "" : previousObject.toString())
                     .newValue(newObject == null ? "" : newObject.toString())
                     .createdById(String.valueOf(inttraPrincipal.getId()))

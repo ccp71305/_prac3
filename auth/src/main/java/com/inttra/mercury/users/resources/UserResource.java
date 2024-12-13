@@ -587,7 +587,7 @@ public class UserResource {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
 
-        return userService.addUserCompanies(userId, userCompanies);
+        return userService.addUserCompanies(loggedInUser, userId, userCompanies);
     }
 
     @GET

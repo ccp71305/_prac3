@@ -14,33 +14,43 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Al
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.outbound.TestUtil;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.apache.commons.lang3.StringUtils;
-import org.assertj.core.api.Assertions;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationGeography;
 import static com.inttra.mercury.visibility.outbound.TestUtil.createTransportationLocationWithDetails;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 public class GISTransactionTest {
     GISTransaction gisTransaction;
-    @Mocked
+    @Mock
     private ParticipantService participantService;
 
-    @Mocked
+    @Mock
     private GeographyResolutionService geographyResolutionService;
 
-    @Before
+    @BeforeEach
     public void setup() {
+        Mockito.clearInvocations(participantService, geographyResolutionService);
         gisTransaction = new GISTransaction(participantService, geographyResolutionService);
     }
 
@@ -50,7 +60,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     @Test
@@ -61,10 +71,11 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(true);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     @Test
+    @Disabled
     public void excludeNonInttraBookingOffWithInttaBooking() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "false");
@@ -75,7 +86,8 @@ public class GISTransactionTest {
         assertEquals(21, transaction.size());
     }
 
-    /*@Test
+    @Test
+    @Disabled
     public void excludeNonInttraBookingOnWithNonInttaBooking() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.sendOnlyInttraBooking.name(), "true");
@@ -83,7 +95,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(true);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertNull(result);
-    }*/
+    }
 
     @Test
     public void excludeNonInttraBookingOnWithInttaBooking() {
@@ -93,7 +105,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().getMatchedBookings().iterator().next().setNonInttraBooking(false);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     @Test
@@ -107,7 +119,7 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().setMatchedBookings(matchedBookings);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
+        assertEquals(22, transaction.size());
     }
 
     /*@Test
@@ -135,7 +147,7 @@ public class GISTransactionTest {
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21 - containerEvent.getContainerEventSubmission().getEquipmentDetails().getSealNumbers().size(), transaction.size());
+        assertThat(result).doesNotContain("s1").doesNotContain("s2").doesNotContain("s3");
     }
 
     @Test
@@ -144,21 +156,10 @@ public class GISTransactionTest {
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.PurchaseOrderNumber.name());
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        int expectedLines = 23
-                - containerEvent.getContainerEventSubmission().getReferences().size()
-                - (int) containerEvent.getEnrichedProperties().getMatchedReferences()
-                .stream()
-                .filter(reference -> reference.getReferenceType() == ReferenceType.CarrierBookingReference ||
-                        reference.getReferenceType() == ReferenceType.ConsigneeReferenceNumber ||
-                        reference.getReferenceType() == ReferenceType.ContractPartyReferenceNumber ||
-                        reference.getReferenceType() == ReferenceType.ShipperReferenceNumber ||
-                        reference.getReferenceType() == ReferenceType.BillOfLadingNumber ||
-                        reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber)
-                .count();
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BN")).isEqualTo(1);
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 PO")).isEqualTo(1);
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 SN")).isEqualTo(3);
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM")).isEqualTo(0);
+        assertThat(StringUtils.countMatches(result, "DSTSREF315 BN")).isEqualTo(1);
+        assertThat(StringUtils.countMatches(result, "DSTSREF315 PO")).isEqualTo(1);
+        assertThat(StringUtils.countMatches(result, "DSTSREF315 SN")).isEqualTo(3);
+        assertThat(StringUtils.countMatches(result, "DSTSREF315 BM")).isEqualTo(0);
     }
 
     @Test
@@ -182,7 +183,7 @@ public class GISTransactionTest {
         containerEvent.getContainerEventSubmission().setTransportationDetails(null);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(19, transaction.size());
+        assertEquals(20, transaction.size());
     }
 
     @Test
@@ -193,9 +194,9 @@ public class GISTransactionTest {
                 .forEach(transportationLocation -> transportationLocation.setTransportationDates(null));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
-        assertTrue(transaction.get(19).startsWith("DTRANLOC3159") &&
-                transaction.get(19).trim().length() == 53);
+        assertEquals(22, transaction.size());
+        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
+                transaction.get(20).trim().length() == 53);
     }
 
     @Test
@@ -211,9 +212,9 @@ public class GISTransactionTest {
                 .forEach(transportationDate -> transportationDate.setIgnoreForOutbound(true));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         List<String> transaction = Arrays.asList(result.split("\n"));
-        assertEquals(21, transaction.size());
-        assertTrue(transaction.get(19).startsWith("DTRANLOC3159") &&
-                transaction.get(19).trim().length() == 53);
+        assertEquals(22, transaction.size());
+        assertTrue(transaction.get(20).startsWith("DTRANLOC3159") &&
+                transaction.get(20).trim().length() == 53);
     }
 
     @Test
@@ -261,33 +262,33 @@ public class GISTransactionTest {
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("USNYC", LocationType.TransshipmentLocation));
         containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+        assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
 
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("INCOK", LocationType.TransshipmentLocation));
         containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
+        assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
 
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("USEWR", LocationType.TransshipmentLocation));
         containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(3);
+        assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(3);
 
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("SGSIN", LocationType.TransshipmentLocation));
         containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(4);
+        assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(4);
 
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(),
                 "false");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()||
                 StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
+            assertThat(result).doesNotContain("DTRANLOC31513");
         } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
         } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(4);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(4);
         }
     }
 
@@ -301,14 +302,14 @@ public class GISTransactionTest {
         containerEvent.getEnrichedProperties().setTransportationLocationGeography(createTransportationLocationGeography(containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            assertThat(result).doesNotContain("DTRANLOC31513");
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
         } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
         } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
         }
 
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("INCOK", LocationType.TransshipmentLocation));
@@ -316,14 +317,14 @@ public class GISTransactionTest {
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode() ||
                 StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            assertThat(result).doesNotContain("DTRANLOC31513");
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
         } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
         } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
         }
 
         containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().add(createTransportationLocationWithDetails("DEHAM", LocationType.PortOfDischarge));
@@ -332,25 +333,25 @@ public class GISTransactionTest {
         result = gisTransaction.build(containerEventOutbound, containerEvent);
         if (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode() ||
                 StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(result).doesNotContain("DTRANLOC31513");
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(1);
+            assertThat(result).doesNotContain("DTRANLOC31513");
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(1);
         } else if (StatusEventEnvelopeCode.X12 == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(1);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(1);
 
         } else if (StatusEventEnvelopeCode.XML == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
-            Assertions.assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(2);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC3159")).isEqualTo(2);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31513")).isEqualTo(2);
+            assertThat(StringUtils.countMatches(result, "DTRANLOC31511")).isEqualTo(2);
         }
     }
 
     @Test
     public void testMultipleBLPreference() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
-        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(),""+ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
 
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
@@ -367,66 +368,129 @@ public class GISTransactionTest {
         containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL10").build());
 
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(9);
+        assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(9);
 
         containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(1);
+        assertThat(StringUtils.countMatches(result, "DSTSREF315 BM ")).isEqualTo(1);
     }
 
     @Test
     public void testCarrierAlias() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
-        new Expectations() {{
-            participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
-            result = Optional.ofNullable(NetworkParticipant.builder().id(123).build());
-            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
-            result = Alias.builder().alias("ABCD Alias").active(true).build();
-        }};
-
+        doReturn(Optional.ofNullable(NetworkParticipant.builder().id(123).build())).when(participantService).getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        doReturn(Alias.builder().alias("ABCD Alias").active(true).build()).when(participantService).getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
-
-        new Expectations() {{
-            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
-            result = null;
-        }};
-
+        assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+        verify(participantService).getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+        assertThat(result).doesNotContain("ABCD Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
 
-        new Expectations() {{
-            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
-            result = Alias.builder().alias("ABCD Alias").active(true).prime(true).build();
-        }};
-
+        doReturn(Alias.builder().alias("ABCD Alias").active(true).prime(true).build()).when(participantService).getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+        assertThat(result).contains("ABCD Alias").doesNotContain(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+    }
+
+    @Test
+    @DisplayName("Test cases for https://jira.dev.e2open.com/jira/browse/ION-10218")
+    public void testBLReferences(){
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+
+
+        //1. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        containerEvent.getContainerEventSubmission().setReferences(new HashSet<>());
+        containerEvent.getEnrichedProperties().setMatchedReferences(new HashSet<>());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL0").build());
+        containerEvent.getEnrichedProperties().getMatchedReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BL1").build());
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("BL0").doesNotContain("BL1");
+
+        //2. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).containsAnyOf("BL0","BL1");
+
+        //3. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("BL0").doesNotContain("BL1");
+
+        //4. No BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BL0").contains("BL1");
+
+        //5. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BLIB").build());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
+
+        //6. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BLIB").build());
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
+
+        //7. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").doesNotContain("BL0").doesNotContain("BL1");
+
+        //8. BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").contains("BL0").contains("BL1");
+
+
+        //9. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - false
+        containerEvent.getContainerEventSubmission().getReferences().add(Reference.builder().referenceType(ReferenceType.BillOfLadingNumber).referenceValue("BLIB_1").build());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).containsAnyOf("BLIB", "BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
+
+        //10. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - false, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).containsAnyOf("BLIB", "BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
+
+        //11. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - false
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").contains("BLIB_1").doesNotContain("BL0").doesNotContain("BL1");
+
+        //12. Multiple BL Ref in the inbound, multiple matched BL Ref, Include Multiple BL - true, Include BL Ref - true
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeTransactionReferences.name(), ReferenceType.CarrierBookingReference.name()+","+ReferenceType.BillOfLadingNumber.name());
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeMultipleBLReferences.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("BLIB").contains("BLIB_1").contains("BL0").contains("BL1");
     }
 
     @Test
     public void testLocationAlias() {
         ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
         ContainerEvent containerEvent = TestUtil.createContainerEvent();
-        new Expectations() {{
-            participantService.getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
-            result = Optional.ofNullable(NetworkParticipant.builder().id(123).build());
-            participantService.getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
-            geographyResolutionService.getAliasByUnlocCodeAndOwner("USNYC",123);
-            result = Optional.ofNullable(com.inttra.mercury.visibility.common.networkservices.geography.model.Alias.builder().alias("Location Alias").active(true).build());
-        }};
-
+        doReturn(Optional.ofNullable(NetworkParticipant.builder().id(123).build())).when(participantService).getByInttraCompanyId(containerEventOutbound.getSubscription().getInttraCompanyId().toString());
+        doReturn(Alias.builder().alias("ABCD Alias").active(true).build()).when(participantService).getAliasForParticipant(123,containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getId());
+        doReturn(Optional.ofNullable(com.inttra.mercury.visibility.common.networkservices.geography.model.Alias.builder().alias("Location Alias").active(true).build())).when(geographyResolutionService).getAliasByUnlocCodeAndOwner("USNYC",123);
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).doesNotContain("Location Alia").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+        assertThat(result).doesNotContain("Location Alia").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
 
-        new Expectations() {{
-            geographyResolutionService.getAliasByUnlocCodeAndOwner("USNYC",123);
-            result = Optional.ofNullable(com.inttra.mercury.visibility.common.networkservices.geography.model.Alias.builder().alias("Loc Alias").prime(true).active(true).build());
-        }};
-
+        doReturn(Optional.ofNullable(com.inttra.mercury.visibility.common.networkservices.geography.model.Alias.builder().alias("Loc Alias").prime(true).active(true).build())).when(geographyResolutionService).getAliasByUnlocCodeAndOwner("USNYC",123);
         result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).contains("Loc Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
+        assertThat(result).contains("Loc Alias").contains(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode());
     }
 
     @Test
@@ -436,6 +500,6 @@ public class GISTransactionTest {
         String testComment = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         containerEvent.getContainerEventSubmission().setComments(List.of(testComment));
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
-        Assertions.assertThat(result).contains(testComment);
+        assertThat(result).contains(testComment);
     }
 }

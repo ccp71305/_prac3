@@ -6,48 +6,56 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
-
 import jakarta.ws.rs.WebApplicationException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventServiceTest {
-    @Mocked
+    @Mock
     private ContainerEventValidator containerEventValidator;
 
-    @Mocked
+    @Mock
     private ContainerEventDao containerEventDao;
 
-    @Mocked
+    @Mock
     private EventLogHandler eventLogHandler;
 
     private ContainerEventService containerEventService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerEventService = new ContainerEventService(containerEventValidator, containerEventDao, eventLogHandler);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void failedValidation() {
         MetaData metaData = getDefaultMetaData();
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
-        new Expectations() {{
-            containerEventValidator.validate(containerEventSubmission);
-            result = new WebApplicationException("mocked error");
-        }};
-        containerEventService.validateAndPersist(containerEventSubmission, metaData);
-        fail("expected exception");
+        when( containerEventValidator.validate(containerEventSubmission)).thenThrow(new WebApplicationException("mocked error"));
+        assertThrows(WebApplicationException.class, ()->containerEventService.validateAndPersist(containerEventSubmission, metaData));
     }
 
     @Test
@@ -57,12 +65,8 @@ public class ContainerEventServiceTest {
         ContainerEvent containerEvent = ContainerEvent.builder()
                 .containerEventSubmission(containerEventSubmission)
                 .build();
-        new Expectations() {{
-            containerEventValidator.validate(containerEventSubmission);
-            result = containerEvent;
-            containerEventDao.save(containerEvent);
-            result = containerEvent;
-        }};
+        when(containerEventValidator.validate(containerEventSubmission)).thenReturn(containerEvent);
+        when(containerEventDao.save(containerEvent)).thenReturn(containerEvent);
         assertEquals(containerEvent, containerEventService.validateAndPersist(containerEventSubmission, metaData));
     }
 
@@ -76,10 +80,7 @@ public class ContainerEventServiceTest {
     public void getByIdNotFound() {
         String id = "id";
         List<ContainerEvent> containerEvents = Collections.emptyList();
-        new Expectations() {{
-            containerEventDao.findById(id);
-            result = containerEvents;
-        }};
+        when(containerEventDao.findById(id)).thenReturn(containerEvents);
         assertEquals(containerEvents, containerEventService.getById(id));
     }
 
@@ -87,11 +88,24 @@ public class ContainerEventServiceTest {
     public void getByIdFound() {
         String id = "id";
         List<ContainerEvent> containerEvents = List.of(new ContainerEvent());
-        new Expectations() {{
-            containerEventDao.findById(id);
-            result = containerEvents;
-        }};
+        when(containerEventDao.findById(id)).thenReturn(containerEvents);
         assertEquals(containerEvents, containerEventService.getById(id));
+    }
+
+    @Test
+    public void testCreateContainerEvent() {
+        ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
+        doThrow(new WebApplicationException()).when(containerEventValidator).validate(any(ContainerEventSubmission.class));
+        assertThrows(WebApplicationException.class, ()->containerEventService.createContainerEvent(containerEventSubmission));
+
+        doThrow(new RuntimeException()).when(containerEventValidator).validate(any(ContainerEventSubmission.class));
+        assertThrows(Exception.class, ()->containerEventService.createContainerEvent(containerEventSubmission));
+
+        doReturn(new ContainerEvent()).when(containerEventValidator).validate(containerEventSubmission);
+        doReturn(getDefaultMetaData()).when(containerEventDao).removeUnwantedAttributes(any(MetaData.class));
+        doReturn(new ContainerEvent()).when(containerEventDao).save(any(ContainerEvent.class));
+        doNothing().when(eventLogHandler).logEvent(any(MetaData.class), anyString(), anyString(), anyBoolean(), anyMap(), eq(null));
+        assertNotNull(containerEventService.createContainerEvent(containerEventSubmission));
     }
 
     private MetaData getDefaultMetaData() {

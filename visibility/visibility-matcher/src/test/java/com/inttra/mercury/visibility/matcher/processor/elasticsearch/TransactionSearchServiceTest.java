@@ -3,94 +3,91 @@ package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 import com.inttra.mercury.visibility.common.booking.BookingService;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.matcher.processor.TestUtil;
-import io.searchbox.action.Action;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
 import io.searchbox.core.Search;
-import mockit.Capturing;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
-import org.slf4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
-
+@ExtendWith(MockitoExtension.class)
 public class TransactionSearchServiceTest {
 
-    @Mocked
+    @Mock
     private JestClient jestClient;
 
-    @Mocked
+    @Mock
     private Search search;
+
+    @Mock
+    JestResult jestResult;
 
     private TransactionQueryUtil transactionQueryUtil = new TransactionQueryUtil();
     private TransactionSearchService transactionSearchService;
-    @Mocked
+    @Mock
     private BookingService bookingService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         transactionSearchService = new TransactionSearchService(jestClient, transactionQueryUtil,bookingService);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void nullContainerEvent() throws IOException {
-        transactionSearchService.findMatchingTransactions(null);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void nullContainerEventSubmission(@Capturing final Logger logger) throws IOException {
-        ContainerEvent containerEvent = TestUtil.newContainerEvent();
-        containerEvent.setContainerEventSubmission(null);
-        transactionSearchService.findMatchingTransactions(containerEvent);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void nullReferences(@Capturing final Logger logger) throws IOException {
-        ContainerEvent containerEvent = TestUtil.newContainerEvent();
-        containerEvent.getContainerEventSubmission().setReferences(null);
-        transactionSearchService.findMatchingTransactions(containerEvent);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void emptyReferences(@Capturing final Logger logger) throws IOException {
-        ContainerEvent containerEvent = TestUtil.newContainerEvent();
-        containerEvent.getContainerEventSubmission().setReferences(Collections.emptySet());
-        transactionSearchService.findMatchingTransactions(containerEvent);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
-    public void nullContainerEnrichment(@Capturing final Logger logger) throws IOException {
-        ContainerEvent containerEvent = TestUtil.newContainerEvent();
-        containerEvent.setEnrichedProperties(null);
-        transactionSearchService.findMatchingTransactions(containerEvent);
+    @Test
+    public void nullContainerEvent() {
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.findMatchingTransactions(null));
     }
 
     @Test
-    public void noSingleResult(@Capturing final Logger logger, @Mocked JestResult jestResult) throws Exception {
+    public void nullContainerEventSubmission() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        containerEvent.setContainerEventSubmission(null);
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.findMatchingTransactions(containerEvent));
+    }
+
+    @Test
+    public void nullReferences() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        containerEvent.getContainerEventSubmission().setReferences(null);
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.findMatchingTransactions(containerEvent));
+    }
+
+    @Test
+    public void emptyReferences() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        containerEvent.getContainerEventSubmission().setReferences(Collections.emptySet());
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.findMatchingTransactions(containerEvent));
+    }
+
+    @Test
+    public void nullContainerEnrichment() {
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        containerEvent.setEnrichedProperties(null);
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.findMatchingTransactions(containerEvent));
+    }
+
+    @Test
+    public void noSingleResult() throws Exception {
         String jsonPayload = TestUtil.loadResource("elasticsearchResults/noResults.json");
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
-        new Expectations() {{
-            jestClient.execute((Action<?>) any);
-            result = jestResult;
-
-            jestResult.getJsonString();
-            result = jsonPayload;
-
-            jestResult.getResponseCode();
-            result = 200;
-        }};
+        doReturn(jestResult).when(jestClient).execute(any());
+        doReturn(jsonPayload).when(jestResult).getJsonString();
+        when(jestResult.getResponseCode()).thenReturn(200);
         assertFalse(transactionSearchService.findMatchingTransactions(containerEvent));
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedReferences().size());
         assertEquals(0, containerEvent.getEnrichedProperties().getMatchedBookings().size());
@@ -100,20 +97,13 @@ public class TransactionSearchServiceTest {
     }
 
     @Test
-    public void hasSingleResult(@Capturing final Logger logger, @Mocked JestResult jestResult) throws Exception {
+    public void hasSingleResult() throws Exception {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         String jsonPayload = TestUtil.loadResource("elasticsearchResults/validResult.json");
         int response = 200;
-        new Expectations() {{
-            jestClient.execute((Action<?>) any);
-            result = jestResult;
-
-            jestResult.getJsonString();
-            result = jsonPayload;
-
-            jestResult.getResponseCode();
-            result = response;
-        }};
+        doReturn(jestResult).when(jestClient).execute(any());
+        doReturn(jsonPayload).when(jestResult).getJsonString();
+        doReturn(response).when(jestResult).getResponseCode();
         assertTrue(transactionSearchService.findMatchingTransactions(containerEvent));
         assertEquals(9, containerEvent.getEnrichedProperties().getMatchedReferences().size());
         assertEquals(2, containerEvent.getEnrichedProperties().getMatchedBookings().size());
@@ -123,32 +113,31 @@ public class TransactionSearchServiceTest {
         assertNotNull(containerEvent.getBkInttraReferenceNumber());
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void nullListBulkMatch(@Capturing final Logger logger) throws IOException {
-        transactionSearchService.bulkMatchTransactions(null);
+    @Test
+    public void nullListBulkMatch() {
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.bulkMatchTransactions(null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void emptyListBulkMatch(@Capturing final Logger logger) throws IOException {
-        transactionSearchService.bulkMatchTransactions(Collections.emptyList());
+    @Test
+    public void emptyListBulkMatch() {
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.bulkMatchTransactions(Collections.emptyList()));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void invalidCeBulkMatch(@Capturing final Logger logger) throws IOException {
+    @Test
+    public void invalidCeBulkMatch() {
         List<ContainerEvent> containerEvents = new ArrayList<>();
         containerEvents.add(null);
         containerEvents.add(TestUtil.newContainerEvent());
-        transactionSearchService.bulkMatchTransactions(containerEvents);
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.bulkMatchTransactions(containerEvents));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void missingEnrichmentBulkMatch(@Capturing final Logger logger) throws IOException {
+    @Test
+    public void missingEnrichmentBulkMatch() {
         List<ContainerEvent> containerEvents = new ArrayList<>();
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         containerEvent.setEnrichedProperties(null);
         containerEvents.add(TestUtil.newContainerEvent());
         containerEvents.add(containerEvent);
-        transactionSearchService.bulkMatchTransactions(containerEvents);
+        assertThrows(IllegalArgumentException.class, ()->transactionSearchService.bulkMatchTransactions(containerEvents));
     }
-
 }

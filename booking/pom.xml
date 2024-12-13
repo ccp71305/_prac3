@@ -33,7 +33,9 @@
         <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <junit4.version>4.13.2</junit4.version>
+        <junit5.version>5.11.3</junit5.version>
+        <sonar.coverage.exclusions>**/model/**,**/externalwrapper/**,**/booking/dgs/validation/**,**/artifacts/**,
+            **/carrierrule/model/**,**/carrierspotrates/**</sonar.coverage.exclusions>
     </properties>
 
     <distributionManagement>
@@ -117,12 +119,14 @@
             <version>5.12.0</version>
             <scope>test</scope>
         </dependency>
+        <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter -->
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>${junit4.version}</version>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit5.version}</version>
             <scope>test</scope>
         </dependency>
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -499,6 +503,18 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>3.2.5</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-junit-platform</artifactId>
+                        <version>3.5.2</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-testng</artifactId>
+                        <version>3.5.2</version>
+                    </dependency>
+                </dependencies>
                 <configuration>
                     <groups>integration</groups>
                     <includes>
@@ -588,6 +604,18 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-junit-platform</artifactId>
+                        <version>3.5.2</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.apache.maven.surefire</groupId>
+                        <artifactId>surefire-testng</artifactId>
+                        <version>3.5.2</version>
+                    </dependency>
+                </dependencies>
                 <executions>
                     <execution>
                         <phase>test</phase>

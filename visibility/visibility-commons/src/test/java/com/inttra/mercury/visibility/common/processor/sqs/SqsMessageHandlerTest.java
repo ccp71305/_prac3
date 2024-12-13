@@ -6,15 +6,17 @@ import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.config.ThreadPoolConfig;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-
 import jakarta.ws.rs.WebApplicationException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,17 +25,24 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class SqsMessageHandlerTest {
 
-    @Mocked
+    @Mock
     private  SQSClient sqsClient;
-
     private SQSConfig sqsConfig;
     private ThreadPoolConfig threadPoolConfig;
-
 
     List<Message> messages = Arrays.asList(
             newSqsMessage("test-1"),
@@ -47,7 +56,7 @@ public class SqsMessageHandlerTest {
             newSqsMessage("test-9"),
             newSqsMessage("test-10"));
 
-    @Before
+    @BeforeEach
     public void setup() {
         sqsConfig = new SQSConfig();
         sqsConfig.setUrl("url");
@@ -58,15 +67,12 @@ public class SqsMessageHandlerTest {
         threadPoolConfig = new ThreadPoolConfig();
         threadPoolConfig.setThreads(1);
         threadPoolConfig.setMaximumTasks(3);
-
+        Mockito.clearInvocations(sqsClient);
     }
 
     @Test
-    public void testValidRead() throws Exception {
-        new Expectations() {{
-            sqsClient.receiveMessage(anyString, anyInt, anyInt);
-            result = messages;
-        }};
+    public void testValidRead() {
+        when(sqsClient.receiveMessage(anyString(), anyInt(), anyInt())).thenReturn(messages);
 
         AtomicInteger counter = new AtomicInteger(0);
         Consumer<Message> task = (msg) -> {
@@ -93,25 +99,18 @@ public class SqsMessageHandlerTest {
 
         // Only 3 messages were processed
         assertEquals(3, counter.get());
-
-        new Verifications() {{
-            // Only one call was made to SQS
-            sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
-        }};
+        verify(sqsClient, times(1)).receiveMessage(anyString(), anyInt(), anyInt());
     }
 
     @Test
-    public void testBlocking() throws Exception {
+    public void testBlocking() {
         // Only process one message at a time
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
         localThreadPoolConfig.setMaximumTasks(1);
 
         AtomicInteger sqsCounter = new AtomicInteger(0);
-        new Expectations() {{
-            sqsClient.receiveMessage(anyString, anyInt, anyInt);
-            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
-        }};
+        when(sqsClient.receiveMessage(anyString(), anyInt(), anyInt())).thenReturn(Collections.singletonList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet()))));
 
         AtomicInteger counter = new AtomicInteger(0);
         Consumer<Message> task = (msg) -> {
@@ -141,30 +140,20 @@ public class SqsMessageHandlerTest {
         // before the stop command is taken into affect. This could be a brittle test
         assertTrue(counter.get()<=2);
         assertEquals(1, sqsCounter.get());
-
-        new Verifications() {{
-            // One read
-            sqsClient.receiveMessage(anyString, anyInt, anyInt); times=1;
-
-        }};
+        verify(sqsClient, times(1)).receiveMessage(anyString(), anyInt(), anyInt());
     }
 
 
     @Test
-    public void testFailure() throws Exception {
+    public void testFailure() {
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
         localThreadPoolConfig.setMaximumTasks(2);
 
         AtomicInteger sqsCounter = new AtomicInteger(0);
-        new Expectations() {{
-            sqsClient.receiveMessage(anyString, anyInt, anyInt);
-            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
-
-            sqsClient.sendMessage(anyString, anyString);
-
-        }};
+        when(sqsClient.receiveMessage(anyString(), anyInt(), anyInt())).thenReturn(Collections.singletonList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet()))));
+        doNothing().when(sqsClient).sendMessage(anyString(), anyString());
 
         AtomicInteger counter = new AtomicInteger(0);
         Consumer<Message> task = (msg) -> {
@@ -195,17 +184,14 @@ public class SqsMessageHandlerTest {
     }
 
     @Test
-    public void testProvisionedThroughputExceededException() throws Exception {
+    public void testProvisionedThroughputExceededException() {
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
         localThreadPoolConfig.setThreads(1);
         localThreadPoolConfig.setMaximumTasks(2);
 
         AtomicInteger sqsCounter = new AtomicInteger(0);
-        new Expectations() {{
-            sqsClient.receiveMessage(anyString, anyInt, anyInt);
-            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
-        }};
+        when(sqsClient.receiveMessage(anyString(), anyInt(), anyInt())).thenReturn(Collections.singletonList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet()))));
 
         Consumer<Message> task = (msg) -> {
             try {
@@ -240,15 +226,12 @@ public class SqsMessageHandlerTest {
         if (t.isAlive()) {
             t.interrupt();
         }
-        new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString); times = 0;
-            sqsClient.deleteMessage(anyString, anyString); times = 0;
-        }};
-
+        verify(sqsClient, times(0)).sendMessage(anyString(), anyString());
+        verify(sqsClient, times(0)).deleteMessage(anyString(), anyString());
     }
 
     @Test
-    public void testWebApplicationError() throws Exception {
+    public void testWebApplicationError() {
         System.out.println("testWebApplicationError start");
         // Read one message, second in queue
         ThreadPoolConfig localThreadPoolConfig = new ThreadPoolConfig();
@@ -256,11 +239,7 @@ public class SqsMessageHandlerTest {
         localThreadPoolConfig.setMaximumTasks(2);
 
         AtomicInteger sqsCounter = new AtomicInteger(0);
-        new Expectations() {{
-            sqsClient.receiveMessage(anyString, anyInt, anyInt);
-            result = Arrays.asList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet())));
-        }};
-
+        when(sqsClient.receiveMessage(anyString(), anyInt(), anyInt())).thenReturn(Collections.singletonList(newSqsMessage(String.valueOf(sqsCounter.incrementAndGet()))));
 
         Consumer<Message> task = (msg) -> {
             try {
@@ -300,11 +279,34 @@ public class SqsMessageHandlerTest {
             t.interrupt();
         }
         System.out.println("Verifications - " + LocalDateTime.now());
-        new Verifications() {{
-            sqsClient.sendMessage(anyString, anyString); times = 0;
-            sqsClient.deleteMessage(anyString, anyString);
-        }};
+        verify(sqsClient, times(0)).sendMessage(anyString(), anyString());
+        verify(sqsClient, atLeastOnce()).deleteMessage(anyString(), anyString());
+    }
 
+    @Test
+    void testDoNotDelete(){
+        Message sqsMessage = newSqsMessage("test");
+        assertFalse(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NOT_DELETE_KEY));
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                null);
+        sqsMessageHandler.setDoNotDelete(sqsMessage);
+        assertTrue(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NOT_DELETE_KEY));
+    }
+
+    @Test
+    void testDoNotDeleteForDLQ(){
+        Message sqsMessage = newSqsMessage("test");
+        assertFalse(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY));
+        SqsMessageHandler sqsMessageHandler = new SqsMessageHandler(
+                sqsClient,
+                sqsConfig,
+                threadPoolConfig,
+                null);
+        sqsMessageHandler.setDoNoSendToDlqKey(sqsMessage);
+        assertTrue(sqsMessage.getAttributes().containsKey(SqsMessageHandler.DO_NO_SEND_TO_DLQ_KEY));
     }
 
     private Message newSqsMessage(String body) {
@@ -316,14 +318,11 @@ public class SqsMessageHandlerTest {
     }
 
     private Thread createHandlerThread(SqsMessageHandler sqsMessageHandler) {
-        return new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    sqsMessageHandler.start();
-                } catch (Exception e) {
-                    // do nothing
-                }
+        return new Thread(() -> {
+            try {
+                sqsMessageHandler.start();
+            } catch (Exception e) {
+                // do nothing
             }
         });
     }

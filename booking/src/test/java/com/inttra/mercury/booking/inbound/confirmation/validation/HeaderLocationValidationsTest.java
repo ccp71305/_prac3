@@ -10,9 +10,9 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.service.BookingServiceTest;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ public class HeaderLocationValidationsTest {
     private ValidationContext validationContext;
     private BookingServiceTest bookingServiceTest;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         validations = new HeaderLocationValidations();
         confirmPendingMessage = new ConfirmPendingMessage();
@@ -47,9 +47,9 @@ public class HeaderLocationValidationsTest {
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,null,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(errors);
+        Assertions.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215020)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 1);
+        Assertions.assertEquals(errors.size(), 1);
     }
 
     @Test
@@ -67,9 +67,9 @@ public class HeaderLocationValidationsTest {
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,802441,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(errors);
+        Assertions.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215020)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 0);
+        Assertions.assertEquals(errors.size(), 0);
     }
 
     @Test
@@ -87,9 +87,9 @@ public class HeaderLocationValidationsTest {
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,null,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(errors);
+        Assertions.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_224075)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 1);
+        Assertions.assertEquals(errors.size(), 1);
     }
 
     @Test
@@ -107,9 +107,9 @@ public class HeaderLocationValidationsTest {
         validationContext = bookingServiceTest.getContext(BookingState.PENDING,LocationType.FirstForeignPortOfAcceptance,802441,locationIdentifier,null,null);
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(errors);
+        Assertions.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_224075)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 0);
+        Assertions.assertEquals(errors.size(), 0);
     }
 
     @Test
@@ -130,8 +130,8 @@ public class HeaderLocationValidationsTest {
         List<ValidationError> errors =
                 validations.executeHeaderLocationRules(confirmPendingMessage,validationContext)
                         .stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 1);
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(errors.size(), 1);
     }
 
     @Test
@@ -152,7 +152,7 @@ public class HeaderLocationValidationsTest {
                 802441,locationIdentifier,18,"ADO");
         List<ValidationError> errors = validations.executeHeaderLocationRules(confirmPendingMessage,validationContext)
                 .stream().filter(p -> p.getCode().equals(HeaderLocationValidations.ERROR_215023)).collect(Collectors.toList());
-        Assert.assertNotNull(errors);
-        Assert.assertEquals(errors.size(), 0);
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(errors.size(), 0);
     }
 }

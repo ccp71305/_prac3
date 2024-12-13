@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -38,7 +38,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
     
     private static EnumMap<BookingAttribute, String> map = new EnumMap<>(BookingAttribute.class);
     
-    @After
+    @AfterEach
     public void cleanup(){
         map.clear();
     }

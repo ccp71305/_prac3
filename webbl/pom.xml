@@ -15,11 +15,11 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.01.002</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.002</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.002</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <swagger.version>2.2.20</swagger.version>
         <swagger.plugin.version>2.1.5</swagger.plugin.version>
         <elasticsearch.version>6.6.2</elasticsearch.version>
@@ -48,6 +48,12 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>subscriptionhelper</artifactId>
             <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -74,6 +80,10 @@
                 <exclusion>
                     <groupId>com.fasterxml.jackson.dataformat</groupId>
                     <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
                 </exclusion>
             </exclusions>
         </dependency>

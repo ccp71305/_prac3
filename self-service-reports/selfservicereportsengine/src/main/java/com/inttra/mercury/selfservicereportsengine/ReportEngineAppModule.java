@@ -6,6 +6,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailTemplatesLoader;
+import com.inttra.mercury.excel.temp.InttraTempFileCreationStrategy;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.common.SelfServiceReportConfig;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
@@ -88,7 +89,7 @@ public class ReportEngineAppModule extends AbstractModule {
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift
 
         // Apache POI SXSSFWorkbook - Temp file settings.
-        TempFile.setTempFileCreationStrategy(new DefaultTempFileCreationStrategy(new File(config.getTempFileStorageLocation(), POIFILES)));
+        TempFile.setTempFileCreationStrategy(new InttraTempFileCreationStrategy(new File(config.getTempFileStorageLocation(), POIFILES)));
 
         bind(EmailSenderConfig.class).toInstance(config.getEmailSenderConfig());
         bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));

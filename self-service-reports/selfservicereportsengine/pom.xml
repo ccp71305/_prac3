@@ -9,11 +9,10 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <properties>
-        <mercury.commons.version>1.R.01.001</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.001</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
     </properties>
@@ -38,12 +37,12 @@
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
-            <version>5.2.0</version>
+            <version>5.3.0</version>
         </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
-            <version>5.2.0</version>
+            <version>5.3.0</version>
         </dependency>
         <dependency>
             <groupId>com.amazon.redshift</groupId>
@@ -59,7 +58,7 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.11.0</version>
+            <version>5.14.2</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

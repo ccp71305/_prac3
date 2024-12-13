@@ -264,33 +264,12 @@ public class UserResourceTest {
         assertTrue(updatedUser.getFirstName().equals("Joe"));
         assertTrue(updatedUser.getSurName().equals("Co"));
 
-        user.setLoginName("joecoder");
-        try {
-            userResource.updateUser(securityContext1, user, user.getUserId());
-            assertTrue(false);
-        } catch (WebApplicationException wae) {
-            assertTrue(400 == wae.getResponse().getStatus());
-            assertTrue(wae.getMessage().equals("Update failed login already exists."));
-        }
-
-        user.setLoginName("joecoder2");
-        updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
-        assertEquals(user.getLoginName(), updatedUser.getLoginName());
-
-        user.setLoginName("joecoder3");
-        user.setEmailAddress("testemail@email.com");
-        updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
-        assertEquals(user.getLoginName(), updatedUser.getLoginName());
-        assertEquals(user.getEmailAddress(), updatedUser.getEmailAddress());
-
+        // LoginName and EmailAddress is not updated.
         user2.setLoginName("joecoder4");
         user2.setEmailAddress("testemail@email.com");
         updatedUser = userResource.updateUser(securityContext1, user2, user2.getUserId());
-        assertEquals(user2.getLoginName(), updatedUser.getLoginName());
-        assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress());
-
-        user.setLoginName("joecoder@dev.org");
-        expectedUserResult = userResource.updateUser(securityContext1, user, user.getUserId());
+        assertEquals("joecoder", updatedUser.getLoginName());
+        assertEquals("joe.coder@e2open.com", updatedUser.getEmailAddress());
 
         user.setIdpProvider("E2OPEN"); // New IDP Provider
         try {

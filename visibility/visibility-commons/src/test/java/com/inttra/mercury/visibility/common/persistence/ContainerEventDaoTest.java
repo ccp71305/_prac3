@@ -2,7 +2,9 @@ package com.inttra.mercury.visibility.common.persistence;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
+import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventEnrichedProperties;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
@@ -12,36 +14,51 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNotSame;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 
+@ExtendWith(MockitoExtension.class)
 public class ContainerEventDaoTest {
-    @Mocked
-    private DynamoDBCrudRepository dynamoDBCrudRepository;
+    @Spy
+    static ContainerEventDaoTest.ContainerEventDaoWrapper dao;
 
-    @Mocked
+    @Mock
     private DynamoDBMapper dynamoDBMapper;
 
-    @Mocked
+    @Mock
     private DynamoDBMapperConfig dynamoDBMapperConfig;
 
     private ContainerEventDao containerEventDao;
 
-    @Before
+    @BeforeEach
     public void setup() {
         containerEventDao = new ContainerEventDao(dynamoDBMapper, dynamoDBMapperConfig);
     }
@@ -174,6 +191,87 @@ public class ContainerEventDaoTest {
         assertTrue(hashKey.contains(scac));
         assertTrue(hashKey.contains(bkNum));
         assertTrue(hashKey.contains(containerNumber));
+    }
 
+    private static class ContainerEventDaoWrapper extends ContainerEventDao {
+
+        @Mock
+        static DynamoDBMapper dynamoDBMapper;
+
+        public ContainerEventDaoWrapper() {
+            super(dynamoDBMapper, DynamoDBMapperConfig.builder().build());
+        }
+
+        public ContainerEventDaoWrapper(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
+            super(dynamoDBMapper, dynamoDBMapperConfig);
+        }
+
+        @Override
+        protected List<ContainerEvent> query(String hashKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
+            return Collections.emptyList();
+        }
+    }
+    @Test
+    public void testFindById(){
+        List<ContainerEvent> events = new ArrayList<>();
+        events.add(ContainerEvent.builder().hashKey("key").build());
+        doReturn(events).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertThat(dao.findById("123")).isNotNull().isNotEmpty().contains(ContainerEvent.builder().hashKey("key").build());
+
+        doThrow(new ProvisionedThroughputExceededException("test message")).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertThrows(ProvisionedThroughputExceededException.class, ()->dao.findById("123"));
+
+        doThrow(new ProvisionedThroughputExceededException("test message")).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertThrows(ProvisionedThroughputExceededException.class, ()->dao.findById("123"));
+    }
+
+    @Test
+    public void testGetSingleById() {
+        assertNull(dao.getSingleById(null));
+        doReturn(null).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertNull(dao.getSingleById("123"));
+
+        List<ContainerEvent> events = new ArrayList<>();
+        doReturn(events).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertNull(dao.getSingleById("123"));
+
+        events.clear();
+        events.add(null);
+        doReturn(events).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertNull(dao.getSingleById("123"));
+
+        events.clear();
+        events.add(ContainerEvent.builder().hashKey("key").build());
+        doReturn(events).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertNull(dao.getSingleById("123"));
+
+        events.clear();
+        ContainerEvent event = ContainerEvent.builder().hashKey("key").containerEventSubmission(ContainerEventSubmission.builder().build()).build();
+        events.add(event);
+        doReturn(events).when(dao).query(anyString(), eq("id = :hashKeyValue"), any(DYNAMO_READ_BEHAVIOUR.class));
+        assertThat(dao.getSingleById("123")).isNotNull().isSameAs(event);
+    }
+
+    @Test
+    public void testRemoveUnwantedAttributes() {
+        MetaData metaData = dao.removeUnwantedAttributes(getDefaultMetaData());
+        assertThat(metaData).isNotNull();
+        Map<String, String> projections = metaData.getProjections();
+        assertThat(projections).isNotNull().containsKey(MetaData.Projection.XLOG_ID);
+    }
+
+    private MetaData getDefaultMetaData() {
+        LocalDateTime localDateTime = LocalDateTime.of(2021, 1, 1, 0, 0, 0, 0);
+        MetaData metaData = new MetaData.Builder(
+                "workflowId",
+                "parentWorkflowId",
+                "rootWorkflowId",
+                "bucket",
+                "fileName",
+                "component",
+                localDateTime).build();
+        metaData.getProjections().put(ProcessingConstants.EDI_ID, "104");
+        metaData.getProjections().put(ProcessingConstants.INTEGRATION_PROFILE_FORMAT_ID, "104");
+        return metaData;
     }
 }

@@ -6,8 +6,9 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class DimensionValidationsTest {
     private DimensionValidations dimensionValidations;
     private final String ERROR_KEY = "102030";
     
-    @Before
+    @BeforeEach
     public void setUp() {
         bookingRequestContract = new BookingRequestContract();
         dimensionValidations = new DimensionValidations();

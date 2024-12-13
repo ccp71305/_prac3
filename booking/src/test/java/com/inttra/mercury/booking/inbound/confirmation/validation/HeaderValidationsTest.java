@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.junit.Assert;
+import org.junit.jupiter.api.Assertions;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -50,18 +50,18 @@ public class HeaderValidationsTest {
         confirmPendingMessage.setCreationDate(null);
         List<ValidationError> errors =
                 headerValidations.mustExistCreationDate(confirmPendingMessage, null);
-        Assert.assertNotNull(errors);
+        Assertions.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 1);
+        Assertions.assertEquals(errors.size(), 1);
     }
 
     @Test
     public void testCheckCreationDateNotProvided() {
         List<ValidationError> errors =
                 headerValidations.mustExistCreationDate(confirmPendingMessage, null);
-        Assert.assertNotNull(errors);
+        Assertions.assertNotNull(errors);
         errors = errors.stream().filter(p -> p.getCode().equals(HeaderValidations.ERROR_206009)).collect(Collectors.toList());
-        Assert.assertEquals(errors.size(), 1);
+        Assertions.assertEquals(errors.size(), 1);
     }
 
     @Test
@@ -191,21 +191,21 @@ public class HeaderValidationsTest {
 
     private void verifyDate() {
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertFalse(validationContext.hasValidationError());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertFalse(validationContext.hasValidationError());
     }
 
     private void verifyOutOfRangeDate(String errorKey, String errorMessage) {
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
-        Assert.assertNotNull(validationContext.getValidationErrors());
-        Assert.assertTrue(validationContext.hasValidationError());
-        Assert.assertTrue(validationContext.getValidationErrors().size() == 1);
-        Assert.assertEquals(errorKey, validationContext.getValidationErrors().get(0).getKey());
-        Assert.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
+        Assertions.assertNotNull(validationContext.getValidationErrors());
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().size() == 1);
+        Assertions.assertEquals(errorKey, validationContext.getValidationErrors().get(0).getKey());
+        Assertions.assertEquals(errorMessage, validationContext.getValidationErrors().get(0).getMessage());
     }
 
     private void verifyContact() {
         new ValidationPlan(rules).execute(confirmPendingMessage, validationContext);
-        Assert.assertTrue(validationContext.getValidationErrors().isEmpty());
+        Assertions.assertTrue(validationContext.getValidationErrors().isEmpty());
     }
 }

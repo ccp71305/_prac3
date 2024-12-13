@@ -2,12 +2,13 @@ package com.inttra.mercury.visibility.inbound.processor.mapper;
 
 import com.inttra.mercury.visibility.inbound.processor.model.DataSourceType;
 import com.inttra.mercury.visibility.inbound.processor.model.EdiContainerEvent;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class InboundMapperFactoryTest {
     private IFTSTAMapper edifactMapper = new IFTSTAMapper();
@@ -17,15 +18,15 @@ public class InboundMapperFactoryTest {
 
     private InboundMapperFactory inboundMapperFactory;
 
-    @Before
+    @BeforeEach
     public void setup() {
         inboundMapperFactory = new  InboundMapperFactory(mappers);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test //(expected = IllegalArgumentException.class)
     public void testNullEdiMessage() {
         EdiContainerEvent ediContainerEvent = new EdiContainerEvent();
-        inboundMapperFactory.getMapper(ediContainerEvent.getDataSourceType());
+        assertThrows(IllegalArgumentException.class, ()-> inboundMapperFactory.getMapper(ediContainerEvent.getDataSourceType()));
     }
 
     @Test

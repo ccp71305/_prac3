@@ -30,7 +30,6 @@ import java.util.concurrent.ExecutionException;
 
 import static jakarta.ws.rs.core.HttpHeaders.AUTHORIZATION;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyObject;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
@@ -110,7 +109,7 @@ public class HapagLloydContractClientTest {
     @Test
     public void testValidResponse() {
         when(client.makeApiCall(eq("GET"), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
+                any(MultivaluedHashMap.class), any())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
         Assert.assertEquals(contractPartyIdentificator.getName(),
@@ -129,7 +128,7 @@ public class HapagLloydContractClientTest {
         when(response.getStatusInfo()).thenReturn(Response.Status.BAD_REQUEST);
         WebApplicationException exception = new WebApplicationException(response);
         when(client.makeApiCall(eq("GET"), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenThrow(exception);
+                any(MultivaluedHashMap.class), any())).thenThrow(exception);
 
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
@@ -146,7 +145,7 @@ public class HapagLloydContractClientTest {
         when(response.getStatusInfo()).thenReturn(Response.Status.INTERNAL_SERVER_ERROR);
         when(response.getStatus()).thenReturn(500);
         when(client.makeApiCall(eq("GET"), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
+                any(MultivaluedHashMap.class), any())).thenReturn(response);
 
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
@@ -159,7 +158,7 @@ public class HapagLloydContractClientTest {
         when(response.getStatusInfo()).thenReturn(Response.Status.INTERNAL_SERVER_ERROR);
         when(response.getStatus()).thenReturn(500);
         when(client.makeApiCall(eq("GET"), any(String.class), eq(2), any(MultivaluedHashMap.class),
-                any(MultivaluedHashMap.class), anyObject())).thenReturn(response);
+                any(MultivaluedHashMap.class), any())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
         Assert.assertFalse(response.isEmpty());
         Assert.assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
