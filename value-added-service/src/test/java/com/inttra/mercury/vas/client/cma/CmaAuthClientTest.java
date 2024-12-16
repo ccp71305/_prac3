@@ -4,20 +4,29 @@ import com.inttra.mercury.vas.client.ExternalClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.auth.AuthRequest;
 import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
-import mockit.Expectations;
-import mockit.Mocked;
+import jakarta.ws.rs.WebApplicationException;
+import org.junit.Before;
 import org.junit.Test;
 
-import jakarta.ws.rs.WebApplicationException;
 import java.util.Map;
-import java.util.function.Function;
 
 import static com.inttra.mercury.vas.TestUtil.createExternalVasDefinition;
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class CmaAuthClientTest {
-    @Mocked
     private ExternalClient externalClient;
+
+    private AuthRequest authRequest;
+
+    @Before
+    public void setUp() {
+        authRequest = mock(AuthRequest.class);
+        externalClient = mock(ExternalClient.class);
+    }
 
     @Test
     public void createCmaAuthClientWithoutAuthDetails() {
@@ -42,40 +51,40 @@ public class CmaAuthClientTest {
     }
 
     @Test
-    public void sendRequestWithValidServiceDefinition(@Mocked AuthRequest authRequest) {
+    public void sendRequestWithValidServiceDefinition() {
         AuthResponse authResponse = createAuthResponse();
         ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
-        new Expectations() {{
-            externalClient.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    null,
-                    null,
-                    (Function) any);
-            result = authResponse;
-        }};
+        //  new Expectations() {{
+        when(externalClient.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenReturn(authResponse);
+        //result = authResponse;
+        //}};
 
         CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
         assertEquals(authResponse.getAccess_token(), cmaAuthClient.getToken());
     }
 
-    @Test
+    @Test()
     public void sendRequestFailure() {
         String error = "mocked error";
         ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
-        new Expectations() {{
-            externalClient.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    null,
-                    null,
-                    (Function) any);
-            result = new WebApplicationException(error);
-        }};
+        //new Expectations() {{
+        when(externalClient.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenThrow(new WebApplicationException(error));
+        // result = new WebApplicationException(error);
+        // }};
 
         try {
             CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
@@ -91,15 +100,15 @@ public class CmaAuthClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
-        new Expectations() {{
-            externalClient.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    null,
-                    null,
-                    (Function) any);
-            result = null;
-        }};
+        //new Expectations() {{
+        when(externalClient.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenReturn(null);
+        //result = null;
+        //}};
 
         try {
             CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);
@@ -117,15 +126,15 @@ public class CmaAuthClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         Map<String, String> queryParams = Map.of("grant_type", "v1");
         definition.setQueryParams(queryParams);
-        new Expectations() {{
-            externalClient.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    null,
-                    null,
-                    (Function) any);
-            result = authResponse;
-        }};
+        //  new Expectations() {{
+        when(externalClient.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenReturn(authResponse);
+        //result = authResponse;
+        //}};
 
         try {
             CmaAuthClient cmaAuthClient = new CmaAuthClient(definition, externalClient);

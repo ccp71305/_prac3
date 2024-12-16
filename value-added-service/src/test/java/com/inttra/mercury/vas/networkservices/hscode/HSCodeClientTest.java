@@ -3,14 +3,16 @@ package com.inttra.mercury.vas.networkservices.hscode;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.vas.networkservices.NetworkClient;
 import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import java.util.Arrays;
 
 import static com.inttra.mercury.vas.TestUtil.createHSCode;
@@ -18,13 +20,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class HSCodeClientTest {
-    @Mocked
+    @Mock
     private NetworkClient networkClient;
 
     private HSCodeClient hsCodeClient;
 
     @Before
     public void setUp() throws Exception {
+        MockitoAnnotations.initMocks(this);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("some uri");
         serviceDefinition.setName("name");
@@ -35,10 +38,9 @@ public class HSCodeClientTest {
     public void getHSCode() {
         String hs = "hs";
         HSCode hsCode = createHSCode(hs);
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = Arrays.asList(hsCode);
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(Arrays.asList(hsCode));
         HSCode actualHsCode = hsCodeClient.getHSCode(hs);
         assertEquals(hsCode, actualHsCode);
     }
@@ -46,10 +48,9 @@ public class HSCodeClientTest {
     @Test
     public void getHSCodeNotFound() {
         String hs = "hs";
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = null;
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(null);
         HSCode actualHsCode = hsCodeClient.getHSCode(hs);
         assertNull(actualHsCode);
     }
@@ -70,10 +71,9 @@ public class HSCodeClientTest {
     public void getHSCodeWithNetworkFail() {
         String hs = "hs";
         HSCode hsCode = createHSCode(hs);
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = new WebApplicationException("mock error");
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenThrow(new WebApplicationException("mock error"));
         HSCode actualHsCode = hsCodeClient.getHSCode(hs);
     }
 }

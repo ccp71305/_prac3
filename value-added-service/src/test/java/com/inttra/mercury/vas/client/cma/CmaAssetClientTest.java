@@ -2,25 +2,29 @@ package com.inttra.mercury.vas.client.cma;
 
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.constants.Locale;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class CmaAssetClientTest {
     private static final String ASSERT_URL = "http://www.cma.com/assets";
-    private ExternalServiceDefinition serviceDefinition;
-    private CmaAssetClient cmaAssetClient;
+    private static ExternalServiceDefinition serviceDefinition;
+    private static CmaAssetClient cmaAssetClient;
 
-    @Before
-    public void setup() {
+
+   // static MockedStatic<URLEncoder> urlEncoder;
+
+    @BeforeClass
+    public static void setup() {
+       // urlEncoder = Mockito.mockStatic(URLEncoder.class);
         serviceDefinition = new ExternalServiceDefinition();
         serviceDefinition.setUri(ASSERT_URL);
         cmaAssetClient = new CmaAssetClient(serviceDefinition);
@@ -55,15 +59,20 @@ public class CmaAssetClientTest {
     }
 
     @Test
-    public void testFailedEncoding(@Mocked URLEncoder urlEncoder) throws Exception {
-        new Expectations() {{
-            URLEncoder.encode(anyString, StandardCharsets.UTF_8.toString());
-            result = new UnsupportedEncodingException("Mocked error");
-        }};
-        String asset = "value~";
-        String expectedResult = getExpected(ASSERT_URL, Locale.fr_FR.name(), asset);
-        String actualResult = cmaAssetClient.transformToUrl(Locale.fr_FR.name(), asset);
-        assertEquals(expectedResult, actualResult);
+    public void testFailedEncoding() throws Exception {
+      /*  Mockito.when(URLEncoder.encode(Mockito.anyString(), Mockito.anyString()))
+                .thenThrow(new UnsupportedEncodingException("Mocked error"));*/
+        try (MockedStatic<URLEncoder> dummyStatic = Mockito.mockStatic(URLEncoder.class)) {
+            dummyStatic.when(() -> URLEncoder.encode(Mockito.anyString(), Mockito.anyString()))
+                    .thenThrow(new UnsupportedEncodingException("Mocked error"));
+
+            String asset = "value~";
+            String expectedResult = getExpected(ASSERT_URL, Locale.fr_FR.name(), asset);
+            String actualResult = cmaAssetClient.transformToUrl(Locale.fr_FR.name(), asset);
+            assertEquals(expectedResult, actualResult);
+
+        }
+
     }
 
     @Test

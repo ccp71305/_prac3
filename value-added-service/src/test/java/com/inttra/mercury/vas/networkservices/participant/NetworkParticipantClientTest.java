@@ -3,13 +3,15 @@ package com.inttra.mercury.vas.networkservices.participant;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.vas.networkservices.NetworkClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import java.util.Arrays;
 
 import static com.inttra.mercury.vas.TestUtil.createNetworkParticipant;
@@ -18,13 +20,14 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class NetworkParticipantClientTest {
-    @Mocked
+    @Mock
     private NetworkClient networkClient;
 
     private NetworkParticipantClient networkParticipantClient;
 
     @Before
     public void setup() {
+        MockitoAnnotations.initMocks(this);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("some uri");
         serviceDefinition.setName("name");
@@ -34,20 +37,18 @@ public class NetworkParticipantClientTest {
     @Test
     public void getByScacCode() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = Arrays.asList(networkParticipant);
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(Arrays.asList(networkParticipant));
         NetworkParticipant actualParticipant = networkParticipantClient.getByScacCode("SCAC");
         assertEquals(networkParticipant, actualParticipant);
     }
 
     @Test
     public void getByScacCodeNotFound() {
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = null;
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(null);
         NetworkParticipant actualParticipant = networkParticipantClient.getByScacCode("SCAC");
         assertNull(actualParticipant);
     }
@@ -67,10 +68,9 @@ public class NetworkParticipantClientTest {
     @Test
     public void isScacCodeValid() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = Arrays.asList(networkParticipant);
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(Arrays.asList(networkParticipant));
         networkParticipantClient.getByScacCode("SCAC");
         assertTrue(networkParticipantClient.isScacCodeValid("SCAC"));
     }

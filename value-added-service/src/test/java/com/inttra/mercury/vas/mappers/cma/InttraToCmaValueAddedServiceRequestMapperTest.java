@@ -14,11 +14,14 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
-import mockit.Expectations;
-import mockit.Mocked;
+import org.junit.Before;
 import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import java.util.List;
 
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
@@ -29,17 +32,21 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     private final String SCAC = "ANNU";
     private final String ANNU_ID = "0015";
 
-    @Mocked
+    @Mock
     private NetworkParticipantClient networkParticipantClient;
+
+    @Before
+    public void setUp() {
+        MockitoAnnotations.initMocks(this);
+    }
 
     @Test
     public void mapValidRequest() {
+
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
         NetworkParticipant networkParticipant = createNetworkParticipant();
-        new Expectations() {{
-            networkParticipantClient.getByScacCode(SCAC);
-            result = networkParticipant;
-        }};
+        Mockito.when(
+            networkParticipantClient.getByScacCode(Mockito.anyString())).thenReturn(networkParticipant);
 
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest, new User());
@@ -81,10 +88,8 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Test(expected = WebApplicationException.class)
     public void mapInvalidScac() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
-        new Expectations() {{
-            networkParticipantClient.getByScacCode(anyString);
-            result = null;
-        }};
+        Mockito.when(
+                networkParticipantClient.getByScacCode(Mockito.anyString())).thenReturn(null);
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("BAD");
         mapper.mapRequest(inttraValueAddedServiceRequest, new User());
     }
@@ -93,10 +98,8 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     public void mapNullMovementType() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
         NetworkParticipant networkParticipant = createNetworkParticipant();
-        new Expectations() {{
-            networkParticipantClient.getByScacCode(anyString);
-            result = networkParticipant;
-        }};
+        Mockito.when(
+                networkParticipantClient.getByScacCode(Mockito.anyString())).thenReturn(networkParticipant);
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         inttraValueAddedServiceRequest.setMovementType(null);
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest, new User());
@@ -108,10 +111,8 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     public void mapInvalidLocale() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
         NetworkParticipant networkParticipant = createNetworkParticipant();
-        new Expectations() {{
-            networkParticipantClient.getByScacCode(anyString);
-            result = networkParticipant;
-        }};
+        Mockito.when(
+                networkParticipantClient.getByScacCode(Mockito.anyString())).thenReturn(networkParticipant);
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest(SCAC);
         inttraValueAddedServiceRequest.setLocale(null);
         CmaValueAddedServiceRequest cmaRequest = mapper.mapRequest(inttraValueAddedServiceRequest, new User());

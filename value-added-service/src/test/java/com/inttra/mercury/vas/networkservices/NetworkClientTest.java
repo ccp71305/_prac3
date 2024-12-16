@@ -1,8 +1,8 @@
 package com.inttra.mercury.vas.networkservices;
 
+import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.vas.networkservices.auth.AuthClient;
-import mockit.Expectations;
-import mockit.Mocked;
+import jakarta.ws.rs.client.WebTarget;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -13,23 +13,47 @@ import jakarta.ws.rs.client.Invocation;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.List;
 
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
 public class NetworkClientTest {
-    @Mocked
+    @Mock
     private Client client;
 
-    @Mocked
+    @Mock
     private AuthClient authClient;
+
+    @Mock
+    Invocation.Builder builder;
+
+    @Mock
+    WebTarget target;
 
     private NetworkClient networkClient;
 
     @Before
-    public void setup() {
+    public void setup() throws URISyntaxException {
+        MockitoAnnotations.initMocks(this);
+        when(client.target(Mockito.anyString())).thenReturn(target);
+        when(target.getUri()).thenReturn(new URI("test"));
+        when(target.request()).thenReturn(builder);
+        when(builder.accept(eq(APPLICATION_JSON))).thenReturn(builder);
+        when(builder.header(anyString(),any())).thenReturn(builder);
+        when(authClient.getToken()).thenReturn(new Token());
         networkClient = new NetworkClient(client, authClient);
     }
 
@@ -51,83 +75,71 @@ public class NetworkClientTest {
     }
 
     @Test
-    public void getWithNoErrors(@Mocked Invocation.Builder builder) {
+    public void getWithNoErrors() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = new GenericType<>() {
         };
         String expectedResult = "some result";
-        new Expectations() {{
-            builder.get(responseType);
-            result = expectedResult;
-        }};
+        Mockito.when(
+            builder.get(Mockito.any(GenericType.class))).thenReturn(expectedResult);
 
         String actualResult = networkClient.get(url, params, responseType);
         assertEquals(expectedResult, actualResult);
     }
 
     @Test
-    public void getWithWebApplicationException(@Mocked Invocation.Builder builder) {
+    public void getWithWebApplicationException() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = new GenericType<>() {
         };
-        new Expectations() {{
-            builder.get(responseType);
-            result = new WebApplicationException("Mocked Error");
-        }};
+        Mockito.when(
+                builder.get(Mockito.any(GenericType.class))).thenThrow(new WebApplicationException("Mocked Error"));
 
         String actualResult = networkClient.get(url, params, responseType);
         assertNull(actualResult);
     }
 
     @Test(expected = NullPointerException.class)
-    public void getWithAnyException(@Mocked Invocation.Builder builder) {
+    public void getWithAnyException() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = new GenericType<>() {
         };
-        new Expectations() {{
-            builder.get(responseType);
-            result = new NullPointerException("Mocked Error");
-        }};
+        Mockito.when(
+                builder.get(responseType)).thenThrow(new NullPointerException("Mocked Error"));
 
         networkClient.get(url, params, responseType);
     }
 
     @Test
-    public void getWithRetryException(@Mocked Invocation.Builder builder) {
+    public void getWithRetryException() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = new GenericType<>() {
         };
         String expectedResult = "some result";
-        new Expectations() {{
-            builder.get(responseType);
-            result = new NotFoundException();
-            builder.get(responseType);
-            result = expectedResult;
-        }};
+        Mockito.when(
+                builder.get(Mockito.any(GenericType.class))).thenThrow(new NotFoundException()).thenReturn(expectedResult);
 
         String actualResult = networkClient.get(url, params, responseType);
         assertEquals(expectedResult, actualResult);
     }
 
     @Test(expected = WebApplicationException.class)
-    public void getWithExceedRetryException(@Mocked Invocation.Builder builder) {
+    public void getWithExceedRetryException() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = new GenericType<>() {
         };
-        new Expectations() {{
-            builder.get(responseType);
-            result = new NotFoundException();
-        }};
+        Mockito.when(
+                builder.get(Mockito.any(GenericType.class))).thenThrow(new NotFoundException());
         networkClient.get(url, params, responseType);
     }
 
     @Test
-    public void getWithNullParameters(@Mocked Invocation.Builder builder) {
+    public void getWithNullParameters() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         List<String> values = Arrays.asList("a", null, "b");
@@ -135,10 +147,9 @@ public class NetworkClientTest {
         final GenericType<String> responseType = new GenericType<>() {
         };
         String expectedResult = "some result";
-        new Expectations() {{
-            builder.get(responseType);
-            result = expectedResult;
-        }};
+        Mockito.when(
+                builder.get(Mockito.any(GenericType.class))).thenReturn(expectedResult );
+        when(target.queryParam(Mockito.anyString(),Mockito.any())).thenReturn(target);
         String actualResult = networkClient.get(url, params, responseType);
         assertEquals(expectedResult, actualResult);
     }

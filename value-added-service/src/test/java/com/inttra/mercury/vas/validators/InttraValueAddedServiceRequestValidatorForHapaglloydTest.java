@@ -3,11 +3,14 @@ package com.inttra.mercury.vas.validators;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
+import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
-import mockit.Mocked;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,10 +21,10 @@ import static com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestVa
 
 public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
 
-    @Mocked
+    @Mock
     private GeographyClient geographyClient;
 
-    @Mocked
+    @Mock
     private ContainerTypeClient containerTypeClient;
 
     private ContainerValidator containerValidator;
@@ -32,7 +35,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
 
     @Before
     public void setUp() throws Exception {
-
+        MockitoAnnotations.initMocks(this);
         containerValidator = new ContainerValidator(containerTypeClient);
         locationValidator = new LocationValidator(geographyClient);
 
@@ -108,6 +111,7 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
 
         errorMessages.clear();
         container.setIsoCode("22G0");
+        Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
         inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
         Assert.assertEquals(errorMessages.size(), 0);
     }
@@ -122,9 +126,10 @@ public class InttraValueAddedServiceRequestValidatorForHapaglloydTest {
         container.setIsoCode("22G0");
         containers.add(container);
         request.setContainers(containers);
+        Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
         inttraVasRequestValidatorForHL.validateContainers(request, errorMessages);
-        Assert.assertEquals(errorMessages.size(), 1);
-        Assert.assertEquals(errorMessages.get(0), CONTAINER_QUANTITY_IS_REQUIRED);
+        Assert.assertEquals( 1,errorMessages.size());
+        Assert.assertEquals( CONTAINER_QUANTITY_IS_REQUIRED,errorMessages.get(0));
 
 
         errorMessages.clear();

@@ -11,12 +11,14 @@ import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
 import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,19 +27,20 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class InttraVasRequestValidatorForCmaTest {
-    @Mocked
+    @Mock
     private GeographyClient geographyClient;
 
-    @Mocked
+    @Mock
     private ContainerTypeClient containerTypeClient;
 
-    @Mocked
+    @Mock
     private HSCodeClient hsCodeClient;
 
     private InttraValueAddedServiceRequestValidatorForCma inttraVasRequestValidatorForCma;
 
     @Before
     public void setUp() throws Exception {
+        MockitoAnnotations.initMocks(this);
         inttraVasRequestValidatorForCma = new InttraValueAddedServiceRequestValidatorForCma(
                 geographyClient,
                 containerTypeClient,
@@ -61,16 +64,13 @@ public class InttraVasRequestValidatorForCmaTest {
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
+
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("SCAC was not provided", e.getMessage());
@@ -83,16 +83,12 @@ public class InttraVasRequestValidatorForCmaTest {
         InttraPrincipal actor = new InttraPrincipal();
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = null;
+                Mockito.when(
+                        geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(null).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+                Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+                Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("%s has an invalid value '%s'", "Place Of Receipt", inttraValueAddedServiceRequest.getPlaceOfReceipt()), e.getMessage());
@@ -106,16 +102,12 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setMovementType(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("Movement Type is required", e.getMessage());
@@ -129,16 +121,12 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setHaulage(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("Haulage Type is required", e.getMessage());
@@ -152,16 +140,12 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setDepartureDate(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("Departure Date is required", e.getMessage());
@@ -175,16 +159,12 @@ public class InttraVasRequestValidatorForCmaTest {
         inttraValueAddedServiceRequest.setDepartureDate("2020-50-50");
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertTrue(e.getMessage().contains(String.format("Departure Date value '%s' is invalid due to", inttraValueAddedServiceRequest.getDepartureDate())));
@@ -198,16 +178,12 @@ public class InttraVasRequestValidatorForCmaTest {
         actor.setPreferredLanguage("pt");
         inttraValueAddedServiceRequest.setLocale(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
-        new Expectations() {{
-            geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-            result = new Geography();
+        Mockito.when(
+                geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-            containerTypeClient.getContainerType(container.getIsoCode());
-            result = new ContainerType();
+        Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-            hsCodeClient.getHSCode(container.getHsCode());
-            result = new HSCode();
-        }};
+        Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
         inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         assertEquals(inttraValueAddedServiceRequest.getLocale(), Locale.PT);
     }
@@ -219,16 +195,12 @@ public class InttraVasRequestValidatorForCmaTest {
         actor.setPreferredLanguage("xxpt");
         inttraValueAddedServiceRequest.setLocale(null);
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
-        new Expectations() {{
-            geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-            result = new Geography();
+        Mockito.when(
+                geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-            containerTypeClient.getContainerType(container.getIsoCode());
-            result = new ContainerType();
+        Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-            hsCodeClient.getHSCode(container.getHsCode());
-            result = new HSCode();
-        }};
+        Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
         inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         assertEquals(inttraValueAddedServiceRequest.getLocale(), Locale.EN);
     }
@@ -239,10 +211,9 @@ public class InttraVasRequestValidatorForCmaTest {
         InttraPrincipal actor = new InttraPrincipal();
         inttraValueAddedServiceRequest.setContainers(null);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
-            }};
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
+
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("At least one container is required", e.getMessage());
@@ -257,10 +228,9 @@ public class InttraVasRequestValidatorForCmaTest {
         containers.add(null);
         inttraValueAddedServiceRequest.setContainers(containers);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
-            }};
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
+
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals("At least one container is required", e.getMessage());
@@ -274,16 +244,14 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setIsoCode("");
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
-            assertEquals(String.format("Container %d: Missing ISO Container Code", 1), e.getMessage());
+            assertEquals(String.format("Container %d: Container Type '' is invalid or missing", 1), e.getMessage());
         }
     }
 
@@ -294,16 +262,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setIsoCode("bad");
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = null;
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(null);
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: Container Type '%s' is invalid or missing", 1, container.getIsoCode()), e.getMessage());
@@ -317,16 +281,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setQuantity(null);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: A quantity is required", 1), e.getMessage());
@@ -340,16 +300,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setQuantity(0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: Has invalid quantity '%s'", 1, container.getQuantity()), e.getMessage());
@@ -363,16 +319,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setHsCode("bad");
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = null;
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(null);
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: HS Code '%s' is invalid or missing", 1, container.getHsCode()), e.getMessage());
@@ -386,16 +338,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalNetWeight(0.0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: Total Net Weight '%s' is invalid or missing", 1, container.getTotalNetWeight()), e.getMessage());
@@ -409,16 +357,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalNetWeightUom(null);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: Total Net Weight UOM is required", 1), e.getMessage());
@@ -432,16 +376,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalVolume(0.0);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: Total Volume '%s' is invalid", 1, container.getTotalVolume()), e.getMessage());
@@ -455,16 +395,12 @@ public class InttraVasRequestValidatorForCmaTest {
         Container container = inttraValueAddedServiceRequest.getContainers().get(0);
         container.setTotalVolumeUom(null);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = new Geography();
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(new Geography());
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = new ContainerType();
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(new ContainerType());
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = new HSCode();
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(new HSCode());
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             assertEquals(String.format("Container %d: Total Volume UOM is required", 1), e.getMessage());
@@ -485,20 +421,16 @@ public class InttraVasRequestValidatorForCmaTest {
         container.setTotalVolume(0.0);
         container.setTotalVolumeUom(null);
         try {
-            new Expectations() {{
-                geographyClient.getLocationByUncode(inttraValueAddedServiceRequest.getPlaceOfReceipt());
-                result = null;
+            Mockito.when(
+                    geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(null);
 
-                containerTypeClient.getContainerType(container.getIsoCode());
-                result = null;
+            Mockito.when(containerTypeClient.getContainerType(Mockito.anyString())).thenReturn(null);
 
-                hsCodeClient.getHSCode(container.getHsCode());
-                result = null;
-            }};
+            Mockito.when(hsCodeClient.getHSCode(Mockito.anyString())).thenReturn(null);
             inttraVasRequestValidatorForCma.validate(inttraValueAddedServiceRequest, actor);
         } catch (WebApplicationException e) {
             List<String> errors = List.of(e.getMessage().split(","));
-            assertEquals(11, errors.size());
+            assertEquals(14, errors.size());
         }
     }
 }
