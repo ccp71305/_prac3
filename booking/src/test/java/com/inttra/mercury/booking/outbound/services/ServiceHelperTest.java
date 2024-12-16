@@ -136,7 +136,7 @@ public class ServiceHelperTest {
         List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
         Assert.assertTrue(enhancements!=null);
         Assert.assertTrue(enhancements.size()==2);
-        serviceHelper.processPreference(enhancements, contract);
+        serviceHelper.processPreference(enhancements, contract, null);
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getTransactionParties());
         Assert.assertTrue(contract.getTransactionParties().stream()
@@ -158,7 +158,7 @@ public class ServiceHelperTest {
         Assert.assertTrue(enhancements!=null);
         Assert.assertTrue(enhancements.size()==2);
 
-        serviceHelper.processPreference(enhancements, contract);
+        serviceHelper.processPreference(enhancements, contract, null);
 
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getTransactionParties());
@@ -179,7 +179,7 @@ public class ServiceHelperTest {
         Assert.assertTrue(enhancements!=null);
         Assert.assertTrue(enhancements.size()==0);
 
-        serviceHelper.processPreference(enhancements, contract);
+        serviceHelper.processPreference(enhancements, contract, null);
 
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getTransactionParties());

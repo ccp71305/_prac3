@@ -619,7 +619,7 @@ public class OutboundServiceImpl implements OutboundService {
                     try {
                         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
                         
-                        Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract);
+                        Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract,Booking.getWorkflowId(metaData));
                         if(vars != null && !vars.isEmpty()){
                             String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
                             if(StringUtils.isNotEmpty(payload)){
@@ -776,7 +776,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
 
-    private Map<String, Object> checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract) {
+    private Map<String, Object> checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract, String workflowId) {
         Map<String, Object> vars = Collections.EMPTY_MAP;
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
             if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
@@ -795,7 +795,8 @@ public class OutboundServiceImpl implements OutboundService {
 
             List<String> includeEnhancements =
                     subscription.getPreferenceMultiSelectValues(BK_INCLUDE_BOOKINGENHANCEMENTS);
-            serviceHelper.processPreference(includeEnhancements, copyOfContract);
+            log.info("includeEnhancements preference for workflowId {} is {}",workflowId,includeEnhancements);
+            serviceHelper.processPreference(includeEnhancements, copyOfContract,workflowId);
 
             if (subscription.isPreferenceEnabled(REMOVEACCENTCHARACTERS)) {
                vars = serviceHelper.processSubscriptionPreference(REMOVEACCENTCHARACTERS, copyOfContract);
