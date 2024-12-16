@@ -111,17 +111,17 @@ public class ServiceHelper {
         return vars;
     }
 
-    public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole) {
+    public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole, String workflowId) {
         if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
-            log.info("Removing {} from the Request message", partyRole.toString());
+            log.info("Removing {} from the Request message for workflowId {}", partyRole.toString(),workflowId);
             if(contract.getParties() != null && !contract.getParties().isEmpty()){
                 contract.getParties().
                         removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
             }
-        }else if (copyOfContract instanceof BookingRequestContract) {
+        }else if (copyOfContract instanceof ConfirmPendingMessage) {
             ConfirmPendingMessage contract = (ConfirmPendingMessage) copyOfContract;
-            log.info("Removing {} from the Confirm message", partyRole.toString());
+            log.info("Removing {} from the Confirm message for workflowId {}", partyRole.toString(),workflowId);
             if(contract.getParties() != null && !contract.getParties().isEmpty()){
                 contract.getParties().
                         removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
@@ -335,9 +335,9 @@ public class ServiceHelper {
         return vars;
     }
 
-    public void processPreference(List<String> includeEnhancements, Contract copyOfContract) {
+    public void processPreference(List<String> includeEnhancements, Contract copyOfContract, String workflowId) {
         if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.CUSTOMS_BROKER.getCode())){
-            excludePartiesByRole(copyOfContract,PartyRole.CustomsBroker);
+            excludePartiesByRole(copyOfContract,PartyRole.CustomsBroker,workflowId);
         }
     }
 }
