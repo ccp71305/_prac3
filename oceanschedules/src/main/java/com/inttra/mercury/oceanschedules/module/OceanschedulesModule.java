@@ -17,6 +17,7 @@ import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
 import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.HapagLloydClient;
+import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
 import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
@@ -85,6 +86,8 @@ public class OceanschedulesModule  extends AbstractModule {
                         externalClientBinder.addBinding().to(SeaLeadClient.class);
                     }else if (SharedConstants.HAPAGLLOYD_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(HapagLloydClient.class);
+                    }else if (SharedConstants.HMM_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(HmmClient.class);
                     }
                 });
 

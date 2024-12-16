@@ -78,4 +78,5 @@ public class SharedConstants {
     public static final String HAPAGLLOYD_DEF_KEY = "hapagLloyd";
     public static final String LOCKED = "locked";
     public static final String UNLOCKED = "unlocked";
+    public static final String HMM_DEF_KEY = "hmm";
 }

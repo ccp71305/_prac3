@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.oceanschedules.client.ExternalCommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
+import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
 import com.inttra.mercury.oceanschedules.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
@@ -385,6 +386,8 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
     private <P> Object getCarrierPayload(MultivaluedMap<String, P> payload) {
         if (payload.get(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD) != null) {
             return payload.getFirst(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD);
+        } else if (payload.get(HmmClient.HMM_SCAC+HmmClient.PAYLOAD) != null) {
+            return payload.getFirst(HmmClient.HMM_SCAC+HmmClient.PAYLOAD);
         } // Other future POST Carrier requests with custom payload comes here.
         return payload;
     }
