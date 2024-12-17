@@ -116,6 +116,7 @@ public class GISTransaction {
         addLine(buildDTRANSMV315(containerEventOutbound, containerEventInbound), sb);
         addLine(buildDTRANLOC315(containerEventOutbound, containerEventInbound), sb);
         addLine(buildDEQUIPM315(containerEventOutbound, containerEventInbound), sb);
+        addLine(buildDEQUIP2315(containerEventOutbound, containerEventInbound), sb);
         return sb.toString();
     }
 
@@ -664,13 +665,31 @@ public class GISTransaction {
         return String.format(GISFileSegmentFormat.DEQUIPM315.getStringFormat()
                 , GISFileSegmentFormat.DEQUIPM315.name()
                 , "CN"
-                , equipmentDetail.getEquipmentReference()
+                , equipmentDetail.getEquipmentReference().length() > 17 ? equipmentDetail.getEquipmentReference().substring(0,17) : equipmentDetail.getEquipmentReference()
                 , isoCode
                 , ""
                 , (equipmentDetail.getEmptyIndicatorCode() == null)
                         ? ""
                         : (EmptyIndicatorCode.Empty == equipmentDetail.getEmptyIndicatorCode()) ? "E" : "L"
         );
+    }
+
+    private String buildDEQUIP2315(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+        EquipmentDetail equipmentDetail = containerEventInbound.getContainerEventSubmission().getEquipmentDetails();
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
+        boolean shouldIncludeEquipmentReferenceUpto35Characters =
+                (Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeBrkBlkRoRo.name(), "false") : "false"))
+                        && equipmentDetail.getEquipmentReference().length() > 17;
+
+        if (shouldIncludeEquipmentReferenceUpto35Characters) {
+            return String.format(GISFileSegmentFormat.DEQUIP2315.getStringFormat()
+                    , GISFileSegmentFormat.DEQUIP2315.name()
+                    , "CN"
+                    , equipmentDetail.getEquipmentReference()
+            );
+        } else {
+            return "";
+        }
     }
 
     private String getScacCode(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {

@@ -502,4 +502,37 @@ public class GISTransactionTest {
         String result = gisTransaction.build(containerEventOutbound, containerEvent);
         assertThat(result).contains(testComment);
     }
+
+    @Test
+    public void testExtendedEquipmentReference() {
+        ContainerEventOutbound containerEventOutbound = TestUtil.createContainerEventOutbound();
+        ContainerEvent containerEvent = TestUtil.createContainerEvent();
+
+        // No Preference, ref upto 17
+        String result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("DEQUIP2315");
+
+        // No Preference, ref more than 17
+        containerEvent.getContainerEventSubmission().getEquipmentDetails().setEquipmentReference("12345678901234567890");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("DEQUIP2315");
+
+        // Preference existing but set to false, ref more than 17
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeBrkBlkRoRo.name(),"false");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("DEQUIP2315");
+        assertThat(result).contains("DEQUIPM315 CN 12345678901234567isoType");
+
+        // Preference set to true, ref more than 17
+        containerEventOutbound.getSubscription().getPreferences().put(ContainerEventPreferences.includeBrkBlkRoRo.name(),"true");
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).contains("DEQUIPM315 CN 12345678901234567isoType");
+        assertThat(result).contains("DEQUIP2315 CN 12345678901234567890");
+
+        // Null preferences, ref more than 17
+        containerEventOutbound.getSubscription().setPreferences(null);
+        result = gisTransaction.build(containerEventOutbound, containerEvent);
+        assertThat(result).doesNotContain("DEQUIP2315");
+        assertThat(result).contains("DEQUIPM315 CN 12345678901234567isoType");
+    }
 }
