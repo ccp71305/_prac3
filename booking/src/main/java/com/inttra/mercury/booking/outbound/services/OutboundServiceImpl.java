@@ -620,6 +620,11 @@ public class OutboundServiceImpl implements OutboundService {
                         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
                         
                         Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract,Booking.getWorkflowId(metaData));
+                        /**
+                         * the checkSubscriptionPreferences processes all the preferences that are part of the subscription.
+                         * All preferences except REMOVEACCENTCHARACTERS adds into the vars map with "CONTRACT" as key. REMOVEACCENTCHARACTERS
+                         * adds the value with key as "PAYLOAD".
+                         */
                         if(vars != null && !vars.isEmpty()){
                             String payload = (String) vars.get(ServiceHelper.CONTRACT_PAYLOAD);
                             if(StringUtils.isNotEmpty(payload)){

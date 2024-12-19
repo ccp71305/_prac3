@@ -1,0 +1,572 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": "CU2100",
+  "payloadID": "Doc_ID_ANAN0088",
+  "channel": "WEB",
+  "messageDate": {
+    "dateValue": "202409101110",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "202408180930",
+    "dateFormat": "CCYYMMDD"
+  },
+  "inttraReference": "2009035032",
+  "carrierReferenceNumber": "EDIF1000067296ALL",
+  "shipmentId": null,
+  "transactionContact": {
+    "name": "MeesageSenderName",
+    "contactType": "InformationContact",
+    "phones": [],
+    "faxes": [],
+    "emails": [
+      "ananya.antony@e2open.com"
+    ]
+  },
+  "contractVersion": null,
+  "totalEquipmentCount": null,
+  "totalPackageCount": null,
+  "totalGrossWeight": null,
+  "totalGrossVolume": null,
+  "cargoHazardousIndicator": true,
+  "cargoControlledEnvironmentIndicator": true,
+  "cargoEnvironmentalPollutantIndicator": true,
+  "cargoOutofGaugeIndicator": true,
+  "cargoRoRoIndicator": false,
+  "cargoBreakBulkIndicator": false,
+  "moveType": "PortToPort",
+  "serviceType": null,
+  "complianceDetails": null,
+  "generalComments": [],
+  "customerChangeSummary": [],
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "USNYC",
+      "city": null,
+      "subdivision": null,
+      "country": null,
+      "locationSystemLiteral": null,
+      "locationDates": [
+        {
+          "dateValue": "20241218",
+          "dateFormat": "CCYYMMDD",
+          "type": "EarliestDepartureDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "INBLR",
+      "city": null,
+      "subdivision": null,
+      "country": null,
+      "locationSystemLiteral": null,
+      "locationDates": null,
+      "locationResolvedAlias": null
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "ContractNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "112233"
+    },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "113344"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "998877"
+    },
+    {
+      "referenceType": "BookingNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "EDIF1000067296ALL"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "802435",
+      "partyAlias": null,
+      "partyName": "",
+      "partyName1": null,
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "Lagos sea side",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": null,
+        "state": "chicago",
+        "postalCode": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "NG",
+          "countryName": "Nigeria"
+        }
+      },
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": null,
+      "partyResolvedAlias": null
+    },
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "802442",
+      "partyAlias": null,
+      "partyName": "TESTQAFORWARDER EDIF 2",
+      "partyName1": "TESTQAFORWARDER EDIF 2",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "14 B Sylvan Way",
+        "unstructuredAddress02": "address 2",
+        "unstructuredAddress03": "address 3",
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "Parsippany",
+        "state": "New Jersey",
+        "postalCode": "07054",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [
+        {
+          "name": "Test User QAForwarder EDIF-2",
+          "contactType": "InformationContact",
+          "phones": [
+            "232-322-3332"
+          ],
+          "faxes": null,
+          "emails": null
+        }
+      ],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null
+    },
+    {
+      "partyRole": "Forwarder",
+      "partyINTTRACompanyId": "909093",
+      "partyAlias": null,
+      "partyName": "",
+      "partyName1": null,
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null
+    }
+  ],
+  "transportLegs": [],
+  "globalId": null,
+  "spotRateId": null,
+  "numberOfSeaWayBills": null,
+  "packageDetails": [
+    {
+      "packageType": "OUTER",
+      "lineNumber": 1,
+      "count": 34,
+      "typeCode": "IMO",
+      "typeValue": "6PG2",
+      "typeDescription": null,
+      "inCount": null,
+      "inTypeCode": null,
+      "inTypeValue": null,
+      "inTypeDescription": null,
+      "inInCount": null,
+      "inInTypeCode": null,
+      "inInTypeValue": null,
+      "inInTypeDescription": null,
+      "goodsDescription": "This is the first outer package description",
+      "goodsClassificationType": null,
+      "goodsClassificationValue": null,
+      "goodsClassificationSchedBValue": null,
+      "goodsGrossWeight": null,
+      "goodsNetWeight": null,
+      "goodsGrossVolume": null,
+      "goodsReferences": [],
+      "marks": [],
+      "marksAndNumbers": [],
+      "outOfGaugeDetails": null,
+      "splitGoodsDetailsList": [],
+      "dangerousGoods": [
+        {
+          "code": "1.1",
+          "substanceNumber": "77",
+          "versionNumber": "88",
+          "undgNumber": "2421",
+          "undgNumberVariant": "101",
+          "shipmentFlashpoint": "31.4",
+          "shipmentFlashPointType": "CEL",
+          "emergencyTemperature": {
+            "type": "CEL",
+            "value": "15"
+          },
+          "controlTemperature": {
+            "type": "CEL",
+            "value": "16"
+          },
+          "sadp": {
+            "type": "CEL",
+            "value": "13"
+          },
+          "sadt": null,
+          "endOfHoldingTime": {
+            "dateValue": "20221209",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroup": null,
+          "segregationGroups": [
+            {
+              "group": 1,
+              "groupCode": "SGG1a",
+              "description": "Strong Acids"
+            },
+            {
+              "group": 2,
+              "groupCode": "SGG2",
+              "description": "Ammonium Compounds"
+            },
+            {
+              "group": 3,
+              "groupCode": "SGG3",
+              "description": "Bromates"
+            },
+            {
+              "group": 16,
+              "groupCode": "SGG16",
+              "description": "Peroxides"
+            }
+          ],
+          "naNumberApplicable": true,
+          "reportableQuantity": true,
+          "emergencyResponseGuideNumber": "129P",
+          "emergencySupportContractReference": "283949494",
+          "exceptedQuantity": null,
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "99",
+          "termCardNumber": "10",
+          "imoCode1": "1.2",
+          "imoCode2": "1.3",
+          "additionalInformation": null,
+          "radioActiveAdditionalInformation": "General Comments",
+          "hazardInformation": "General Comments",
+          "regulatoryInformation": "Regulatory Information",
+          "packagingInformation": "1A2",
+          "emptyUncleanedReceptacle": true,
+          "substanceType": "Solid",
+          "inhalantHazard": "A",
+          "marinePollutant": "MarinePollutant",
+          "shippingName": "MATIERE DANGEREUSE DU POINT DE VUE",
+          "waste": true,
+          "hot": true,
+          "limitedQuantities": true,
+          "technicalName": "Technical Name",
+          "technicalNameRequired": false,
+          "contacts": [
+            {
+              "name": "Contact Name",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "123-345-5678"
+              ],
+              "faxes": [],
+              "emails": []
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "LBR",
+            "weightValue": "3.14"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "3.14"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "3.14"
+          },
+          "splitGoodsDetails": null
+        },
+        {
+          "code": "1.1",
+          "substanceNumber": "77",
+          "versionNumber": "88",
+          "undgNumber": "2424",
+          "undgNumberVariant": "101",
+          "shipmentFlashpoint": "31.4",
+          "shipmentFlashPointType": "FAH",
+          "emergencyTemperature": {
+            "type": "FAH",
+            "value": "15"
+          },
+          "controlTemperature": {
+            "type": "FAH",
+            "value": "16"
+          },
+          "sadp": null,
+          "sadt": {
+            "type": "FAH",
+            "value": "13"
+          },
+          "endOfHoldingTime": {
+            "dateValue": "20221209",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroup": null,
+          "segregationGroups": [
+            {
+              "group": 1,
+              "groupCode": "SGG1a",
+              "description": "Strong Acids"
+            },
+            {
+              "group": 2,
+              "groupCode": "SGG2",
+              "description": "Ammonium Compounds"
+            },
+            {
+              "group": 3,
+              "groupCode": "SGG3",
+              "description": "Bromates"
+            },
+            {
+              "group": 16,
+              "groupCode": "SGG16",
+              "description": "Peroxides"
+            }
+          ],
+          "naNumberApplicable": true,
+          "reportableQuantity": true,
+          "emergencyResponseGuideNumber": "129P",
+          "emergencySupportContractReference": "283949494",
+          "exceptedQuantity": null,
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "99",
+          "termCardNumber": "10",
+          "imoCode1": "1.2",
+          "imoCode2": "1.3",
+          "additionalInformation": null,
+          "radioActiveAdditionalInformation": "General Comments",
+          "hazardInformation": "General Comments",
+          "regulatoryInformation": "Regulatory Information",
+          "packagingInformation": "1A2",
+          "emptyUncleanedReceptacle": true,
+          "substanceType": "Solid",
+          "inhalantHazard": "A",
+          "marinePollutant": "NotMarinePollutant",
+          "shippingName": "MATIERE DANGEREUSE DU POINT DE VUE",
+          "waste": true,
+          "hot": true,
+          "limitedQuantities": true,
+          "technicalName": "Technical Name",
+          "technicalNameRequired": false,
+          "contacts": [
+            {
+              "name": "Contact Name",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "123-345-5678"
+              ],
+              "faxes": [],
+              "emails": []
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "LBR",
+            "weightValue": "3.14"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "3.14"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "3.14"
+          },
+          "splitGoodsDetails": null
+        },
+        {
+          "code": "1.1",
+          "substanceNumber": "77",
+          "versionNumber": "88",
+          "undgNumber": "2424",
+          "undgNumberVariant": "101",
+          "shipmentFlashpoint": "31.4",
+          "shipmentFlashPointType": "FAH",
+          "emergencyTemperature": {
+            "type": "FAH",
+            "value": "15"
+          },
+          "controlTemperature": {
+            "type": "FAH",
+            "value": "16"
+          },
+          "sadp": null,
+          "sadt": {
+            "type": "FAH",
+            "value": "13"
+          },
+          "endOfHoldingTime": {
+            "dateValue": "20221209",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroup": null,
+          "segregationGroups": [
+            {
+              "group": 1,
+              "groupCode": "SGG1a",
+              "description": "Strong Acids"
+            },
+            {
+              "group": 2,
+              "groupCode": "SGG2",
+              "description": "Ammonium Compounds"
+            },
+            {
+              "group": 3,
+              "groupCode": "SGG3",
+              "description": "Bromates"
+            },
+            {
+              "group": 16,
+              "groupCode": "SGG16",
+              "description": "Peroxides"
+            }
+          ],
+          "naNumberApplicable": true,
+          "reportableQuantity": true,
+          "emergencyResponseGuideNumber": "129P",
+          "emergencySupportContractReference": "283949494",
+          "exceptedQuantity": null,
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "99",
+          "termCardNumber": "10",
+          "imoCode1": "1.2",
+          "imoCode2": "1.3",
+          "additionalInformation": null,
+          "radioActiveAdditionalInformation": "General Comments",
+          "hazardInformation": "General Comments",
+          "regulatoryInformation": "Regulatory Information",
+          "packagingInformation": "1A2",
+          "emptyUncleanedReceptacle": true,
+          "substanceType": "Solid",
+          "inhalantHazard": "C",
+          "marinePollutant": "SevereMarinePollutant",
+          "shippingName": "MATIERE DANGEREUSE DU POINT DE VUE",
+          "waste": true,
+          "hot": true,
+          "limitedQuantities": true,
+          "technicalName": "Technical Name",
+          "technicalNameRequired": false,
+          "contacts": [
+            {
+              "name": "Contact Name",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "123-345-5678"
+              ],
+              "faxes": [],
+              "emails": []
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "LBR",
+            "weightValue": "3.14"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "3.14"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "3.14"
+          },
+          "splitGoodsDetails": null
+        }
+      ]
+    }
+  ],
+  "equipments": [
+    {
+      "count": 1,
+      "identifierIsActual": false,
+      "identifierValue": "876",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22GP",
+        "sizeCodeDescription": null
+      },
+      "supplierType": null,
+      "serviceType": null,
+      "fullIndicator": null,
+      "netWeight": null,
+      "netVolume": null,
+      "airFlow": null,
+      "atmosphere": null,
+      "nonActiveReefer": false,
+      "temperature": null,
+      "reeferHandling": null,
+      "references": [],
+      "comments": [],
+      "specialServices": null,
+      "equipmentOutOfGaugeDetails": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": []
+      },
+      "fumigationDateAndTime": {
+        "dateValue": "202412090931",
+        "dateFormat": "CCYYMMDDHHMM"
+      },
+      "fumigationTypeAndAmount": "Fumigation Type 7777"
+    }
+  ],
+  "valueAddedServiceOffers": [],
+  "perContainerReleaseFlag": false,
+  "notifyMe": false,
+  "routingInstructions": [],
+  "source": null,
+  "viaExternalLink": false
+}
