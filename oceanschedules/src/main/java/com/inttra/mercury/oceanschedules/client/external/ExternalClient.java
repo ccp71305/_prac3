@@ -152,7 +152,12 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
             MDC.setContextMap(contextMap);
             String id = mdcTagIdValue + " - " + counter.incrementAndGet();
             MDC.put(MDC_TAG_ID, id);
-            RealTimeCache cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
+            RealTimeCache cache = null;
+            try {
+                cache = realTimeCacheDao.findCacheByCacheKey(cacheKey);
+            } catch (Exception e) {
+                log.error("Exception fetching cache {}", e.getMessage());
+            }
             if (cache != null && cache.getInttraSchedules() != null && StringUtils.isNotBlank(cache.getInttraSchedules())) {
                 try {
                     log.info("Cache Hit for key  {} . Cache value {} ", cacheKey, cache.getInttraSchedules());
@@ -166,8 +171,12 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                 }
             }
             List<InttraSchedule> schedules = null;
-            if (cache != null && SharedConstants.LOCKED.equals(cache.getLocked())) {
-                log.info("Request locked for params {}", cacheKey);
+            if (cache != null && (SharedConstants.LOCKED.equals(cache.getLocked()) || cache.isReadWriteError())) {
+                if (cache.isReadWriteError()){
+                    log.info("Error reading cache for cacheKey {}", cacheKey);
+                }else {
+                    log.info("Request locked for params {}", cacheKey);
+                }
                 schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
             } else {
                 boolean lockAcquired = acquireLock(cacheKey);
@@ -190,18 +199,21 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
             MDC.setContextMap(contextMap);
             MDC.put(MDC_TAG_ID, mdcTagIdValue);
             return schedules;
-
-
         }).flatMap(Collection::stream).collect(Collectors.toList());
     }
     private boolean acquireLock(String cacheKey) {
-        long writeTime = System.currentTimeMillis();
-        RealTimeCache cache = new RealTimeCache();
-        cache.setWriteDateTime(new Date(writeTime));
-        cache.setHashKey(cacheKey);
-        cache.setLocked(SharedConstants.LOCKED);
-        cache.setExpiresOn(new Date(writeTime + TimeUnit.SECONDS.toMillis(180)));
-        return realTimeCacheDao.acquireLock(cache);
+        try {
+            long writeTime = System.currentTimeMillis();
+            RealTimeCache cache = new RealTimeCache();
+            cache.setWriteDateTime(new Date(writeTime));
+            cache.setHashKey(cacheKey);
+            cache.setLocked(SharedConstants.LOCKED);
+            cache.setExpiresOn(new Date(writeTime + TimeUnit.SECONDS.toMillis(180)));
+            return realTimeCacheDao.acquireLock(cache);
+        }catch (Exception e) {
+            log.error("Error acquiring an lock to the request with exception {}", e.getMessage());
+            return false;
+        }
     }
 
     private String buildCacheKey(Map<String, Object> request) {
@@ -259,11 +271,15 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         }
     }
     private void removeLock(String cacheKey) {
-        RealTimeCache cache = new RealTimeCache();
-        cache.setHashKey(cacheKey);
-        cache.setExpiresOn(new Date(System.currentTimeMillis()));
-        cache.setLocked(SharedConstants.UNLOCKED);
-        realTimeCacheDao.addCache(cache);
+        try{
+            RealTimeCache cache = new RealTimeCache();
+            cache.setHashKey(cacheKey);
+            cache.setExpiresOn(new Date(System.currentTimeMillis()));
+            cache.setLocked(SharedConstants.UNLOCKED);
+            realTimeCacheDao.addCache(cache);
+        }catch (Exception e){
+            log.error("Exception removing lock for key {} ", cacheKey);
+        }
     }
     protected T getCarrierResponse(Map<String, Object> requestQueryParams, GenericType<T> responseType, Map<String, Object> carrierResponseHeaders) {
         MultivaluedMap<String, Object> carrierQueryParams = mapInputQueryParamsToCarrierRequestQueryParams(requestQueryParams);
