@@ -124,6 +124,7 @@ public class PTUIUserMgmtService {
             user.setLoginName(user.getLoginName() + "_" + random.nextInt(10000));
             return createUser(user);
         } else {
+            log.error("PTUI USer creation failed {} ",ptuiResponse);
             throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
