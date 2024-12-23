@@ -185,11 +185,11 @@ public class UserResource {
                 boolean isValid = user.getLinkedCompanies().stream().allMatch(linkedCompany -> childCompanies.contains(linkedCompany));
                 if (!isValid) {
                     log.error("Linked companies {} is not part of User company {} hierarchy ",user.getLinkedCompanies(),user.getCompanyId());
-                    throw new WebApplicationException("Linked companies is part of the user company hierarchy", Response.Status.BAD_REQUEST);
+                    throw new WebApplicationException("Linked companies should be part of the user company hierarchy.", Response.Status.BAD_REQUEST);
                 }
             }else {
                 log.error("Linked companies {} is provided in the request but no child companies for user company {}s",user.getLinkedCompanies(),user.getCompanyId());
-                throw new WebApplicationException("Linked companies is part of the user company hierarchy", Response.Status.BAD_REQUEST);
+                throw new WebApplicationException("Linked companies should be part of the user company hierarchy.", Response.Status.BAD_REQUEST);
             }
 
         }
