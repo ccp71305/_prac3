@@ -108,6 +108,9 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
                   **/
                 return null;
             }
+        } else if (retryAfterCache != null && retryAfterCache.isReadWriteError()) {
+            log.info("Error reading cache for cacheKey {}", RETRY_AFTER + externalServiceDefinition.getName());
+            return null;
         }
         carrierResponseHeaders.put(SKIP_CACHING, "true");
         return null;
