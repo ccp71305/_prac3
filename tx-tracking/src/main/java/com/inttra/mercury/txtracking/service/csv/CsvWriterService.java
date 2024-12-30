@@ -172,12 +172,16 @@ public class CsvWriterService {
         if (results != null && results.getWorkflows() != null ) {
             for (Map<String, Object> workflow : (List<Map<String, Object>>)results.getWorkflows()) {
                 // find Visibility Inbound Status
-                String inboundStatus = workflow.keySet()
-                        .stream()
-                        .filter(workflowKey -> workflowKey.startsWith("visibility-inbound"))
-                        .findFirst()
-                        .map(actualKey ->  Strings.nullToEmpty((String)workflow.get(actualKey)))
-                        .orElse("");
+                String inboundStatus = "";
+                String ceTransformerStatus = "";
+                if (workflow.get("visibility-inbound") != null) {
+                    Map<String, String> componentDetails = (Map<String, String>) workflow.get("visibility-inbound");
+                    inboundStatus = componentDetails.get("status");
+                }
+                if (workflow.get("ce-transformer") != null) {
+                    Map<String, String> componentDetails = (Map<String, String>) workflow.get("ce-transformer");
+                    ceTransformerStatus = componentDetails.get("status");
+                }
 
                 List<String> output = List.of(
                         Strings.nullToEmpty((String)workflow.get("workflowId")),
@@ -203,7 +207,7 @@ public class CsvWriterService {
                         Strings.nullToEmpty((String)workflow.get("matchedBK")),
                         Strings.nullToEmpty((String)workflow.get( "foundMatchingTransactions")),
                         Strings.nullToEmpty((String)workflow.get( "ce-splitter")),
-                        Strings.nullToEmpty((String)workflow.get( "ce-transformer")),
+                        ceTransformerStatus,
                         inboundStatus,
                         Strings.nullToEmpty((String)workflow.get("visibility-matcher"))
                 );
