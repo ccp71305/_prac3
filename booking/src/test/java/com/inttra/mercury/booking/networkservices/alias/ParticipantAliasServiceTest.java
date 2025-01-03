@@ -27,4 +27,5 @@ public class ParticipantAliasServiceTest extends AbstractIntegrationTest {
 
         Assert.assertTrue(alias.isPresent());
     }
+
 }
