@@ -17,8 +17,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
-        <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <junit4.version>4.13.2</junit4.version>
@@ -112,11 +111,6 @@
                     <artifactId>joda-time</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
         </dependency>
         <dependency>
             <groupId>xml-apis</groupId>

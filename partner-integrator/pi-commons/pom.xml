@@ -20,10 +20,10 @@
         <ibm.mq.version>8.0.0.4</ibm.mq.version>
         <oracle.ojdbc10.version>19.14.0.0</oracle.ojdbc10.version>
         <aws.java.sdk.version>1.12.715</aws.java.sdk.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <mercury.commons.version>1.R.01.005</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
     </properties>
 
     <dependencies>
