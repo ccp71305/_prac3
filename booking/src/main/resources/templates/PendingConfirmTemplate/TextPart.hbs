@@ -291,6 +291,12 @@ NATURE OF CARGO
 {{~#if Contract.cargoOutofGaugeIndicator }}
    Out of Gauge Cargo
 {{~/if ~}}
+{{~#if Contract.cargoRoRoIndicator }}
+    Booking contains Roll-On Roll-Off Cargo
+{{~/if ~}}
+{{~#if Contract.cargoBreakBulkIndicator }}
+    Booking contains Break bulk Cargo
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
@@ -656,6 +662,8 @@ OUTER PACK {{ @index_1 }} DETAILS:
    Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~else equals 'UniqueConsignmentNumber' @key }}
    Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'ShipmentIdentifyingNumber' @key }}
+   Shipment Identifying Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~/equals ~}}
 {{~/each ~}}
 
