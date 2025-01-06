@@ -1,0 +1,621 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": null,
+  "payloadID": null,
+  "channel": "WEB",
+  "messageDate": {
+    "dateValue": "202412190803",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "202412190803",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "inttraReference": "2009035046",
+  "carrierReferenceNumber": "EDIF1000067321ALL",
+  "shipmentId": null,
+  "transactionContact": {
+    "name": "Test User QAForwarder EDIF-2",
+    "contactType": "InformationContact",
+    "phones": [
+      "232-322-3332"
+    ],
+    "faxes": [],
+    "emails": [
+      "venkat.ganga@e2open.com"
+    ]
+  },
+  "contractVersion": null,
+  "totalEquipmentCount": null,
+  "totalPackageCount": null,
+  "totalGrossWeight": null,
+  "totalGrossVolume": null,
+  "cargoHazardousIndicator": false,
+  "cargoControlledEnvironmentIndicator": null,
+  "cargoEnvironmentalPollutantIndicator": false,
+  "cargoOutofGaugeIndicator": false,
+  "cargoRoRoIndicator": false,
+  "cargoBreakBulkIndicator": false,
+  "moveType": "PortToPort",
+  "serviceType": null,
+  "complianceDetails": null,
+  "generalComments": [],
+  "customerChangeSummary": [],
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "identifierType": "UNLOC",
+      "identifierValue": "ITRFC",
+      "city": "Refrontolo",
+      "subdivision": null,
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "IT",
+        "countryName": "ITALY"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": [
+        {
+          "dateValue": "20241220",
+          "dateFormat": "CCYYMMDD",
+          "type": "EarliestDepartureDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "AUWFD",
+      "city": "Wedgefield",
+      "subdivision": "Western Australia",
+      "country": {
+        "countryCodeType": "ISO",
+        "countryCodeValue": "AU",
+        "countryName": "AUSTRALIA"
+      },
+      "locationSystemLiteral": null,
+      "locationDates": [
+        {
+          "dateValue": "20241226",
+          "dateFormat": "CCYYMMDD",
+          "type": "LatestDeliveryDate"
+        }
+      ],
+      "locationResolvedAlias": null
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "FreightTariffNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "222"
+    },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "123"
+    },
+    {
+      "referenceType": "PurchaseOrderNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "123"
+    },
+    {
+      "referenceType": "FreightForwarderRefNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "123"
+    },
+    {
+      "referenceType": "BookingNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "EDIF1000067321ALL"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "802442",
+      "partyAlias": null,
+      "partyName": "TESTQAFORWARDER EDIF 2",
+      "partyName1": "TESTQAFORWARDER EDIF 2",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "14 B Sylvan Way",
+        "unstructuredAddress02": "address 2",
+        "unstructuredAddress03": "address 3",
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "Parsippany",
+        "state": "New Jersey",
+        "postalCode": "07054",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "UNITED STATES"
+        }
+      },
+      "contacts": [
+        {
+          "name": "Test User QAForwarder EDIF-2",
+          "contactType": "InformationContact",
+          "phones": [
+            "232-322-3332"
+          ],
+          "faxes": [],
+          "emails": [
+            "venkat.ganga@e2open.com"
+          ]
+        }
+      ],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null
+    },
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "802435",
+      "partyAlias": "CA20",
+      "partyName": "TESTqaCARRIER EDIF",
+      "partyName1": "TESTqaCARRIER EDIF",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": null,
+      "contacts": [],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "802442",
+      "partyAlias": null,
+      "partyName": "TESTQAFORWARDER EDIF 2",
+      "partyName1": "TESTQAFORWARDER EDIF 2",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "14 B Sylvan Way address 2 address 3",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "Parsippany",
+        "state": null,
+        "postalCode": "07054",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "US"
+        }
+      },
+      "contacts": [
+        {
+          "name": "TestqaEDIF's Forwarder's",
+          "contactType": "InformationContact",
+          "phones": [
+            "232-322-3332"
+          ],
+          "faxes": [],
+          "emails": [
+            "technologyqateam@inttra.com"
+          ]
+        }
+      ],
+      "requestedDocuments": [],
+      "charges": [],
+      "partyResolvedAlias": null
+    },
+    {
+      "partyRole": "Forwarder",
+      "partyINTTRACompanyId": "802442",
+      "partyAlias": null,
+      "partyName": "TESTQAFORWARDER EDIF 2",
+      "partyName1": "TESTQAFORWARDER EDIF 2",
+      "partyName2": null,
+      "dunsNumber": null,
+      "passThroughCode": null,
+      "address": {
+        "unstructuredAddress01": "14 B Sylvan Way address 2 address 3",
+        "unstructuredAddress02": null,
+        "unstructuredAddress03": null,
+        "unstructuredAddress04": null,
+        "street01": null,
+        "street02": null,
+        "city": "Parsippany",
+        "state": null,
+        "postalCode": "07054",
+        "country": {
+          "countryCodeType": null,
+          "countryCodeValue": null,
+          "countryName": "US"
+        }
+      },
+      "contacts": [
+        {
+          "name": "TestqaEDIF's Forwarder's",
+          "contactType": "InformationContact",
+          "phones": [
+            "232-322-3332"
+          ],
+          "faxes": [],
+          "emails": [
+            "technologyqateam@inttra.com"
+          ]
+        }
+      ],
+      "requestedDocuments": [],
+      "charges": [
+        {
+          "chargeType": "OceanFreight",
+          "paymentTerm": "Prepaid",
+          "chargeLocation": {
+            "locationType": "PlaceOfPayment",
+            "identifierType": "UNLOC",
+            "identifierValue": "ITRFC",
+            "city": "Refrontolo",
+            "subdivision": null,
+            "country": {
+              "countryCodeType": "ISO",
+              "countryCodeValue": "IT",
+              "countryName": "ITALY"
+            },
+            "locationSystemLiteral": null,
+            "locationDates": null,
+            "locationResolvedAlias": null
+          }
+        }
+      ],
+      "partyResolvedAlias": null
+    }
+  ],
+  "transportLegs": [
+    {
+      "sequenceNumber": null,
+      "stage": "PreCarriage",
+      "carrierScac": null,
+      "mode": "RailTransport",
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "ITRFC",
+        "city": "Refrontolo",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "IT",
+          "countryName": "ITALY"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20241220",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "CARGD",
+        "city": "Rigaud",
+        "subdivision": "Quebec",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "CA",
+          "countryName": "CANADA"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20241221",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    },
+    {
+      "sequenceNumber": null,
+      "stage": "MainCarriage",
+      "carrierScac": null,
+      "mode": "MaritimeTransport",
+      "means": null,
+      "vesselName": "MSC CATERINA",
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": "MC446A",
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "CARGD",
+        "city": "Rigaud",
+        "subdivision": "Quebec",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "CA",
+          "countryName": "CANADA"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20241222",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "PLWZO",
+        "city": "Wegorzyno",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "PL",
+          "countryName": "POLAND"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20241223",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    },
+    {
+      "sequenceNumber": null,
+      "stage": "OnCarriage",
+      "carrierScac": null,
+      "mode": "RoadTransport",
+      "means": null,
+      "vesselName": null,
+      "lloydsCode": null,
+      "vesselFlagCountry": null,
+      "serviceName": null,
+      "conveyanceNumber": null,
+      "startLocation": {
+        "locationType": "PlaceOfLoad",
+        "identifierType": "UNLOC",
+        "identifierValue": "PLWZO",
+        "city": "Wegorzyno",
+        "subdivision": null,
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "PL",
+          "countryName": "POLAND"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20241224",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedDepartureDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "endLocation": {
+        "locationType": "PlaceOfDischarge",
+        "identifierType": "UNLOC",
+        "identifierValue": "AUWFD",
+        "city": "Wedgefield",
+        "subdivision": "Western Australia",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "AU",
+          "countryName": "AUSTRALIA"
+        },
+        "locationSystemLiteral": null,
+        "locationDates": [
+          {
+            "dateValue": "20241231",
+            "dateFormat": "CCYYMMDD",
+            "type": "EstimatedArrivalDate"
+          }
+        ],
+        "locationResolvedAlias": null
+      },
+      "meansDescription": null
+    }
+  ],
+  "globalId": null,
+  "spotRateId": null,
+  "numberOfSeaWayBills": null,
+  "packageDetails": [
+    {
+      "packageType": "OUTER",
+      "lineNumber": 1,
+      "count": null,
+      "typeCode": null,
+      "typeValue": null,
+      "typeDescription": null,
+      "inCount": null,
+      "inTypeCode": null,
+      "inTypeValue": null,
+      "inTypeDescription": null,
+      "inInCount": null,
+      "inInTypeCode": null,
+      "inInTypeValue": null,
+      "inInTypeDescription": null,
+      "goodsDescription": "Commodities not specified according to kind",
+      "goodsClassificationType": "WCO",
+      "goodsClassificationValue": "999999",
+      "goodsClassificationSchedBValue": null,
+      "goodsGrossWeight": {
+        "weightType": "KGM",
+        "weightValue": "999"
+      },
+      "goodsNetWeight": {
+        "weightType": "KGM",
+        "weightValue": "23"
+      },
+      "goodsGrossVolume": null,
+      "goodsReferences": [],
+      "marks": [],
+      "marksAndNumbers": [],
+      "outOfGaugeDetails": null,
+      "splitGoodsDetailsList": [],
+      "dangerousGoods": null
+    }
+  ],
+  "equipments": [
+    {
+      "count": 1,
+      "identifierIsActual": false,
+      "identifierValue": null,
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22R1",
+        "sizeCodeDescription": "20 Reefer (22R1)"
+      },
+      "supplierType": "ShipperSupplied",
+      "serviceType": "FCLFCL",
+      "fullIndicator": null,
+      "netWeight": null,
+      "netVolume": null,
+      "airFlow": {
+        "type": "CFT",
+        "value": 11.0
+      },
+      "atmosphere": [
+        {
+          "gasType": "HUMIDITY",
+          "atmosphereSettingType": "PercentOfMoistureInAir",
+          "settingValue": "11"
+        },
+        {
+          "gasType": "OXYGEN",
+          "atmosphereSettingType": "Percent",
+          "settingValue": "65"
+        },
+        {
+          "gasType": "CARBON_DIOXIDE",
+          "atmosphereSettingType": "Percent",
+          "settingValue": "009"
+        },
+        {
+          "gasType": "NITROGEN",
+          "atmosphereSettingType": "Percent",
+          "settingValue": "221"
+        }
+      ],
+      "nonActiveReefer": false,
+      "temperature": {
+        "type": "CEL",
+        "value": "444"
+      },
+      "reeferHandling": {
+        "comments": "fcr gfds dsa",
+        "equipmentControlledAtmosphere": true,
+        "superFreezerService": false,
+        "genSetRequired": false,
+        "humidity": true,
+        "numberOfUSDProbesForIctService": null,
+        "inTransitColdSterilization": false,
+        "numberOfTemperatureProbesRequested": null,
+        "temperatureVariance": null,
+        "ventClosed": false,
+        "ventOpened": true
+      },
+      "references": [],
+      "comments": [],
+      "specialServices": null,
+      "equipmentOutOfGaugeDetails": null,
+      "haulage": {
+        "arrangement": "MerchantMerchant",
+        "points": [
+          {
+            "haulageParty": {
+              "partyRole": "EmptyPickUp",
+              "partyINTTRACompanyId": null,
+              "partyAlias": null,
+              "partyName": "trewqfdsa",
+              "partyName1": "trewq",
+              "partyName2": "fdsa",
+              "dunsNumber": null,
+              "passThroughCode": null,
+              "address": {
+                "unstructuredAddress01": "gfdsa",
+                "unstructuredAddress02": "rewq",
+                "unstructuredAddress03": "fdsa",
+                "unstructuredAddress04": "fdsa",
+                "street01": null,
+                "street02": null,
+                "city": null,
+                "state": null,
+                "postalCode": null,
+                "country": null
+              },
+              "contacts": [
+                {
+                  "name": "4r3we2q",
+                  "contactType": "InformationContact",
+                  "phones": [
+                    "7654321"
+                  ],
+                  "faxes": [],
+                  "emails": []
+                }
+              ],
+              "requestedDocuments": [],
+              "charges": [],
+              "partyResolvedAlias": null
+            },
+            "dates": [
+              {
+                "dateValue": "202412201111",
+                "dateFormat": "CCYYMMDDHHMM",
+                "haulageDateType": "RequestedEmptyPickUpDate"
+              }
+            ]
+          }
+        ]
+      },
+      "fumigationDateAndTime": {
+        "dateValue": "202412181326",
+        "dateFormat": "CCYYMMDDHHMM"
+      },
+      "fumigationTypeAndAmount": "432-55"
+    }
+  ],
+  "valueAddedServiceOffers": [],
+  "perContainerReleaseFlag": false,
+  "notifyMe": true,
+  "routingInstructions": [],
+  "source": null,
+  "viaExternalLink": false
+}
