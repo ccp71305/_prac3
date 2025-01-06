@@ -94,6 +94,8 @@ message BookingTransaction {
   string to_e2net_duns = 100001;
   map<string, string> additional_e2net_ds_properties = 100002;
   BookingAdditionalMetadata booking_additional_metadata =44;
+  bool cargo_roro_indicator = 45;
+  bool cargo_breakbulk_indicator = 46;
 
   message Party {
     PartyType party_type = 1;
