@@ -54,8 +54,6 @@ public class RealTimeCache<T> implements TimeToLive,DynamoHashKey<String> {
     @DynamoDBAttribute
     private String locked;
 
-    private boolean readWriteError;
-
 
     @Override
     @JsonIgnore
