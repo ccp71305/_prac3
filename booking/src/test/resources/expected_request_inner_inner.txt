@@ -62,6 +62,12 @@ CUSTOMER PREFERENCES
 
 Requested Number of Sea Waybills: 
 
+NATURE OF CARGO
+   Booking Contains Hazardous Cargo
+   Controlled Environment (Reefer)
+   Booking contains Environment Pollutant
+   Out of Gauge Cargo
+
 CUSTOMER COMMENTS
    _2VpgLla
    _0ep3PAte0
