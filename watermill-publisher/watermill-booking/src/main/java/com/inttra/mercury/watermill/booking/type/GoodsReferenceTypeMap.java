@@ -9,6 +9,7 @@ public enum GoodsReferenceTypeMap {
     EXPORT_LICENSE_NUMBER(GoodsReferenceType.ExportLicenseNumber, com.e2open.watermill.proto.logistics.GoodsReferenceType.GOODS_REFERENCE_TYPE_EXPORT_LICENSE_NUMBER),
     CANADIAN_CARGO_CONTROL_NUMBER(GoodsReferenceType.CanadianCargoControlNumber, com.e2open.watermill.proto.logistics.GoodsReferenceType.GOODS_REFERENCE_TYPE_CANADIAN_CARGO_CONTROL_NUMBER),
     UNIQUE_CONSIGNMENT_NUMBER(GoodsReferenceType.UniqueConsignmentNumber, com.e2open.watermill.proto.logistics.GoodsReferenceType.GOODS_REFERENCE_TYPE_UNIQUE_CONSIGNMENT_NUMBER),
+    SHIPMENT_IDENTIFYING_NUMBER(GoodsReferenceType.ShipmentIdentifyingNumber, com.e2open.watermill.proto.logistics.GoodsReferenceType.GOODS_REFERENCE_TYPE_SHIPMENT_IDENTIFYING_NUMBER),
     DEFAULT(null, com.e2open.watermill.proto.logistics.GoodsReferenceType.GOODS_REFERENCE_TYPE_UNSPECIFIED);
 
     private final GoodsReferenceType value;

@@ -221,7 +221,10 @@ public class BKConfirmProtobufTransformer {
             });
             metadataBuilder.setMultiVersionParties(multiVersionPartiesBuilder.build());
             confirmBuilder.setBookingAdditionalMetadata(metadataBuilder.build());
+
         }
+        confirmBuilder.setCargoRoroIndicator(confirm.isCargoRoRoIndicator());
+        confirmBuilder.setCargoBreakbulkIndicator(confirm.isCargoBreakBulkIndicator());
         return confirmBuilder.build();
     }
 

@@ -206,6 +206,9 @@ public class BKProtobufTransformer {
 
         transformExternalIdentifiers(bookingTransactionBuilder, externalIdentifiers);
 
+        bookingTransactionBuilder.setCargoBreakbulkIndicator(bookingRequest.isCargoBreakBulkIndicator());
+        bookingTransactionBuilder.setCargoRoroIndicator(bookingRequest.isCargoRoRoIndicator());
+
     }
 
     private static BookingAdditionalMetadata transformMultiVersionParties(EnrichedAttributes enrichedAttributes) {
@@ -387,6 +390,9 @@ public class BKProtobufTransformer {
         bookingTransactionBuilder.setBookingAdditionalMetadata(bookingAdditionalMetadata);
 
         transformExternalIdentifiers(bookingTransactionBuilder, externalIdentifiers);
+
+        bookingTransactionBuilder.setCargoRoroIndicator(confirm.isCargoRoRoIndicator());
+        bookingTransactionBuilder.setCargoBreakbulkIndicator(confirm.isCargoBreakBulkIndicator());
     }
 
     private void transformExternalIdentifiers(BookingTransaction.Builder bookingTransactionBuilder, Map<String, Set<String>> externalIdentifiers) {
