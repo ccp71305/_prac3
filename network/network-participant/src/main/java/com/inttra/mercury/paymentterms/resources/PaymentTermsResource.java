@@ -1,0 +1,155 @@
+package com.inttra.mercury.paymentterms.resources;
+
+import com.codahale.metrics.annotation.Timed;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+import com.inttra.mercury.paymentterms.model.CompanyPaymentTerms;
+import com.inttra.mercury.paymentterms.model.PaymentTermsPopup;
+import com.inttra.mercury.paymentterms.model.UserPaymentTerms;
+import com.inttra.mercury.paymentterms.service.PaymentTermsService;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateUtils;
+
+import java.util.Date;
+
+import static com.inttra.mercury.user.utils.Constants.INTTRA_COMPANY_ID;
+
+@Singleton
+@Path("/participant/paymentterms")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class PaymentTermsResource {
+
+    private PaymentTermsService paymentTermsService;
+    private MercuryCompanyService mercuryCompanyService;
+
+    @Inject
+    public PaymentTermsResource(PaymentTermsService paymentTermsService, MercuryCompanyService mercuryCompanyService) {
+        this.mercuryCompanyService = mercuryCompanyService;
+        this.paymentTermsService = paymentTermsService;
+
+    }
+
+    @POST
+    @Timed
+    @Path("/enroll")
+    public CompanyPaymentTerms enrollCompany(@Context SecurityContext securityContext, CompanyPaymentTerms companyPaymentTerms) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+
+        }
+        validatePaymentTerms(companyPaymentTerms);
+        paymentTermsService.enrollCompany(companyPaymentTerms, inttraPrincipal);
+        return companyPaymentTerms;
+    }
+
+    @GET
+    public PaymentTermsPopup getPaymentTerms(@Context SecurityContext securityContext) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        User loggedInUser = (User) inttraPrincipal;
+        int userId = loggedInUser.isLegacyUser() ? loggedInUser.getLegacyUserId() : loggedInUser.getUserId();
+        return paymentTermsService.getPaymentTerms(userId, loggedInUser.getCompanyId(), loggedInUser.isLegacyUser());
+    }
+
+    @POST
+    @Path("/accept")
+    public PaymentTermsPopup acceptPaymentTerms(@Context SecurityContext securityContext) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        User loggedInUser = (User) inttraPrincipal;
+        int userId = loggedInUser.isLegacyUser() ? loggedInUser.getLegacyUserId() : loggedInUser.getUserId();
+        return paymentTermsService.acceptPaymentTerms(userId, loggedInUser.getCompanyId(), loggedInUser.isLegacyUser(), inttraPrincipal, loggedInUser);
+    }
+
+
+    @PUT
+    @Path("/user/unaccept/{userId}")
+    public UserPaymentTerms unacceptUserPaymentTerms(@Context SecurityContext securityContext, @PathParam("userId") int userId) {
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+
+        }
+        return paymentTermsService.unacceptUserPaymentTerms(inttraPrincipal, userId);
+    }
+
+    @PUT
+    @Path("/company/unenroll/{inttraCompanyId}")
+    public CompanyPaymentTerms unEnrollCompanyPaymentTerms(@Context SecurityContext securityContext, @PathParam("inttraCompanyId") String inttraCompanyId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (StringUtils.isBlank(inttraCompanyId)) {
+            throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
+        }
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
+        if (networkParticipant == null) {
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
+
+        }
+        CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTerms(networkParticipant.getId());
+        if (existingPaymentTerms == null) {
+            throw new WebApplicationException("No enrollment info found for company.", Response.Status.BAD_REQUEST);
+        }
+        paymentTermsService.unEnrollCompanyPaymentTerms(existingPaymentTerms, inttraPrincipal, existingPaymentTerms.getEnrollmentStatus());
+        return existingPaymentTerms;
+    }
+    @GET
+    @Path("/company/summary/{networkParticipantId}")
+    public CompanyPaymentTerms getPaymentTermsSummary(@Context SecurityContext securityContext,@PathParam("networkParticipantId") int networkParticipantId){
+        CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTermDetails(networkParticipantId);
+        return existingPaymentTerms;
+    }
+
+    @GET
+    @Path("/company/details/{networkParticipantId}")
+    public CompanyPaymentTerms getPaymentTermsDetails(@Context SecurityContext securityContext,@PathParam("networkParticipantId") int networkParticipantId){
+        CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTermDetails(networkParticipantId);
+        return existingPaymentTerms;
+    }
+
+    private void validatePaymentTerms(CompanyPaymentTerms companyPaymentTerms) {
+        if (StringUtils.isBlank(companyPaymentTerms.getInttraCompanyId())) {
+            throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
+        }
+
+        validateDate(companyPaymentTerms.getEnrolledDate(), "Enrollment Date");
+        validateDate(companyPaymentTerms.getDeadlineDate(), "Deadline Date");
+
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(companyPaymentTerms.getInttraCompanyId());
+        if (networkParticipant == null) {
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
+
+        }
+        companyPaymentTerms.setNetworkParticipantId(networkParticipant.getId());
+
+    }
+
+    private void validateDate(Date date, String dateType) {
+        Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
+        if (date == null) {
+            throw new WebApplicationException(dateType + " must be provided.", Response.Status.BAD_REQUEST);
+        }
+
+        if (date.before(currentDate)) {
+            throw new WebApplicationException("Invalid " + dateType, Response.Status.BAD_REQUEST);
+        }
+    }
+}
