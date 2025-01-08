@@ -234,6 +234,28 @@ CUSTOMER PREFERENCES
 {{!-- Clean line break --}}
 Requested Number of Sea Waybills: {{NumberOfSeaWayBills}}
 {{!-- Clean line break --}}
+{{~#xif 'or' Contract.cargoHazardousIndicator Contract.cargoControlledEnvironmentIndicator Contract.cargoEnvironmentalPollutantIndicator Contract.cargoOutofGaugeIndicator Contract.cargoBreakBulkIndicator Contract.cargoRoRoIndicator}}
+NATURE OF CARGO
+{{~#if Contract.cargoHazardousIndicator }}
+   Booking Contains Hazardous Cargo
+{{~/if ~}}
+{{~#if Contract.cargoControlledEnvironmentIndicator }}
+   Controlled Environment (Reefer)
+{{~/if ~}}
+{{~#if Contract.cargoEnvironmentalPollutantIndicator }}
+   Booking contains Environment Pollutant
+{{~/if ~}}
+{{~#if Contract.cargoOutofGaugeIndicator }}
+   Out of Gauge Cargo
+{{~/if ~}}
+{{~#if Contract.cargoRoRoIndicator }}
+   Booking contains Roll-On Roll-Off Cargo
+{{~/if ~}}
+{{~#if Contract.cargoBreakBulkIndicator }}
+   Booking contains Break bulk Cargo
+{{~/if ~}}
+{{~/xif }}
+
 CUSTOMER COMMENTS
 {{#each Contract.generalComments }}   {{ this }}
 {{else }}Not Provided

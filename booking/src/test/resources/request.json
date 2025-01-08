@@ -32,6 +32,8 @@
   "cargoControlledEnvironmentIndicator": true,
   "cargoEnvironmentalPollutantIndicator": true,
   "cargoOutofGaugeIndicator": true,
+  "cargoRoRoIndicator": true,
+  "cargoBreakBulkIndicator": true,
   "moveType": "DoorToPort",
   "serviceType": "FCLLCL",
   "complianceDetails": {
