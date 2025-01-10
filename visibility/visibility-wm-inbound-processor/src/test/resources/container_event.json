@@ -1,0 +1,43 @@
+{
+  "transactionCreateDate": {
+    "dateValue": "202501071928",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "carrierScac": "CMDU",
+  "eventTypeCode": "CN",
+  "eventDateTime": {
+    "dateValue": "202501111200",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "eventLocation": {
+    "identifierType": "UNLOC",
+    "identifierValue": "DEHAM",
+    "name": "Hamburg"
+  },
+  "equipmentDetails": {
+    "equipmentReference": "CMAU9810157",
+    "equipmentSizeTypeCode": "UNKWN",
+    "emptyIndicatorCode": "Laden"
+  },
+  "references": [
+    {
+      "referenceType": "CarrierBookingReference",
+      "referenceValue": "NGP1825508",
+      "ignoreForOutbound": false
+    },
+    {
+      "referenceType": "BillOfLadingNumber",
+      "referenceValue": "NGP1825508",
+      "ignoreForOutbound": false
+    }
+  ],
+  "recipients": [
+    "AGENCY_ID"
+  ],
+  "comments": [
+    "https://view.shippeo.com/orderPublic/Z5R23WMJ6L8R268X33"
+  ],
+  "channel": "WATERMILL",
+  "provider": "SHIPPEO",
+  "premiumEvent": true
+}

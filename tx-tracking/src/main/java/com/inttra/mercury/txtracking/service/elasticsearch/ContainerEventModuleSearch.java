@@ -3,7 +3,6 @@ package com.inttra.mercury.txtracking.service.elasticsearch;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.JSONPObject;
 import com.inttra.mercury.txtracking.config.TxTrackingConfig;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.networkServices.ContainerEventService;
@@ -33,7 +32,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -105,7 +103,8 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         foundMatchingTransactions("tokens.foundMatchingTransactions", true, false, false),
         inboundS3FileName("eventContent.projections.inboundS3FileName", false, false, false),
         inboundS3Bucket("eventContent.bucket", true, false, false),
-        pickUpMessage("messages.pickUpMessage", false, false, false)
+        pickUpMessage("messages.pickUpMessage", false, false, false),
+        protoFileName("tokens.protoFileName", false, false, false)
         ;
         private final static HashSet<String> names = new HashSet<>();
         static {
@@ -165,13 +164,13 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
         // Get distinct set of workflowIds
         Map<String, Map<String, Object>> workflowMap = getDistinctWorkflowsFromSearchParameters(queryParams);
-        if (workflowMap.size() > 0) {
+        if (!workflowMap.isEmpty()) {
             // Total workflows based on search request
-            totalWorkflowCount = workflowMap.keySet().size();
+            totalWorkflowCount = workflowMap.size();
 
             // Pagination details (limit workflow list to desired page details)
             Map<String, Map<String, Object>> pagedWorkflow = paginateWorkflows(queryParams, workflowMap);
-            if (pagedWorkflow.size() > 0) {
+            if (!pagedWorkflow.isEmpty()) {
                 workflowResults = getPagedWorkflowResults(pagedWorkflow);
             }
         }
@@ -350,16 +349,25 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                             componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
                             componentDetails.put(ES_FIELDS.status.getField(), status);
                             containerEventResponse.put(component, componentDetails);
-                        } else if ((VISIBILITY_INBOUND_API.equalsIgnoreCase(component) || VISIBILITY_INBOUND_CONSUMER.equalsIgnoreCase(component)) && Strings.isNotBlank(messageId)) {
+                        } else if (VISIBILITY_INBOUND_API.equalsIgnoreCase(component) && Strings.isNotBlank(messageId)) {
                             Map<String, String> componentDetails = new LinkedHashMap<>();
-                            String workspaceURL = "";
                             String pickUpMessage = getValueFromElasticsearchSource(source, ES_FIELDS.pickUpMessage);
                             if (StringUtils.isNotEmpty(pickUpMessage)) {
                                 String s3folderName = getValueFromElasticsearchSource(source, ES_FIELDS.workflowId);
                                 String s3ObjectName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventId);
                                 String fileName = s3folderName + "/" + s3ObjectName + ".txt";
                                 s3SignatureService.writeToS3(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, pickUpMessage);
-                                workspaceURL = s3SignatureService.getPresignedUrl(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, null);
+                                String workspaceURL = s3SignatureService.getPresignedUrl(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, null);
+                                componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
+                                componentDetails.put(ES_FIELDS.status.getField(), status);
+                                containerEventResponse.put(component, componentDetails);
+                            }
+                        } else if (VISIBILITY_INBOUND_CONSUMER.equalsIgnoreCase(component) && Strings.isNotBlank(messageId)) {
+                            Map<String, String> componentDetails = new LinkedHashMap<>();
+                            String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.protoFileName);
+                            if (StringUtils.isNotEmpty(fileName)) {
+                                String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.inboundS3Bucket);
+                                String workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, null);
                                 componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
                                 componentDetails.put(ES_FIELDS.status.getField(), status);
                                 containerEventResponse.put(component, componentDetails);
@@ -488,7 +496,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)transactionFlowDetails.get(OUTBOUND_COMPONENT_KEY);
         if (outboundTransactionMap != null) {
             Collection<Map<String, String>> outboundTransactions = outboundTransactionMap.values();
-            if (outboundTransactions.size() > 0) {
+            if (!outboundTransactions.isEmpty()) {
                 transactionFlowDetails.put(OUTBOUND_COMPONENT_KEY, outboundTransactions);
             }
         }
