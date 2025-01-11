@@ -365,4 +365,8 @@ public class UserDao {
     public List<Integer> getAllRelatedINTTRACompanyIds(int networkParticipantId) {
         return mapperReadOnly.getAllRelatedINTTRACompanyIds(networkParticipantId);
     }
+
+    public int getNetworkParticipantIdForCompany(Integer inttraCompanyId) {
+        return mapperReadOnly.getNetworkParticipantIdForCompany(inttraCompanyId);
+    }
 }

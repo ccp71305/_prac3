@@ -15,6 +15,7 @@ import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MigrateUserRequest;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -31,6 +32,7 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
@@ -174,6 +176,10 @@ public class UserResourceTest {
         when(entitlementsService.getEntitlements("800000")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("800002")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("879888")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("834286")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("806707")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("809056")).thenReturn(entitlements);
+
         when(entitlementsService.isCompanyEBillOfLadingProvider(879888)).thenReturn(true);
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
@@ -214,6 +220,40 @@ public class UserResourceTest {
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getLegacyRoles().size() == 1);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
+    }
+
+    @Test
+    public void createUserWithLinkedCompanies() throws InterruptedException {
+        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev1.org")
+                .emailAddress("joe.coder@dev1.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
+                .linkedCompanies(Set.of(834286, 806707)).build();
+
+        user.setRoles(userRoles);
+        user.setLegacyRoles(Collections.singleton("3000"));
+        expectedUserResult = userResource.addUser(securityContext, user);
+        user.setLoginName(expectedUserResult.getLoginName());
+        userIds = Arrays.asList(expectedUserResult.getUserId());
+
+        assertTrue(expectedUserResult.getRoles().size() == 2);
+        assertTrue(expectedUserResult.getLegacyRoles().size() == 1);
+        assertTrue(expectedUserResult.getNetworkParticipantId() == 191);
+        Thread.sleep(5000);
+        List<UserCompany> userCompanies =  userResource.getUserCompanies(expectedUserResult.getUserId());
+        assertEquals(2, userCompanies.size());
+        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 834286));
+        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 806707));
+    }
+
+
+    @Test(expected = ForbiddenException.class)
+    public void createUserWithLinkedCompaniesEx() throws InterruptedException {
+        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev2.org")
+                .emailAddress("joe.coder@dev2.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
+                .linkedCompanies(Set.of(925596)).build();
+
+        user.setRoles(userRoles);
+        user.setLegacyRoles(Collections.singleton("3000"));
+        expectedUserResult = userResource.addUser(securityContext, user);
     }
 
     private static User createUser(int companyId, String email, String loginName, String idp) {
