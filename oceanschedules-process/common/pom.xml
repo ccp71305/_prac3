@@ -20,7 +20,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jmockit.version>1.49</jmockit.version>
         <os.aws.java.sdk.version>1.12.558</os.aws.java.sdk.version>
-        <mercury.commons.version>1.R.01.008</mercury.commons.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <junit4.version>4.12</junit4.version>
         <maven.compiler.release>17</maven.compiler.release>
