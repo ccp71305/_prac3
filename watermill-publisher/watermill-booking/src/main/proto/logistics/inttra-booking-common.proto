@@ -805,6 +805,7 @@ enum WeightType {
   WEIGHT_TYPE_UNSPECIFIED = 0;
   WEIGHT_TYPE_KGM = 1;
   WEIGHT_TYPE_LBR = 2;
+  WEIGHT_TYPE_TNE = 3;
 }
 
 enum ChargeType {
