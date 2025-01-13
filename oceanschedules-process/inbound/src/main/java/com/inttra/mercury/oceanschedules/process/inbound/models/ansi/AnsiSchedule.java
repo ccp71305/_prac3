@@ -26,5 +26,7 @@ public class AnsiSchedule implements Serializable {
     private String alternateVoyageNumber;
     private String serviceName;
     private List<AnsiPort> ports;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
 }

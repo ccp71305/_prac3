@@ -84,6 +84,8 @@ public class EdifactMapper extends InboundToCanonicalMapper {
             mapActionType(edifactSchedule.getActionType(), canonicalSchedule, edifactActionTypeMap);
             mapConveyanceReferenceNumber(edifactSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
             mapCarrier(edifactSchedule.getScacCode(), canonicalSchedule);
+            canonicalSchedule.setAllowsRORO(edifactSchedule.getAllowsRORO());
+            canonicalSchedule.setAllowsBreakbulk(edifactSchedule.getAllowsBreakbulk());
 
             if (!CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
                 mapEdifactDocumentTimestamp(edifactSchedule.getDocumentDate(), canonicalSchedule);

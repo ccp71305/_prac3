@@ -34,6 +34,8 @@ public class CanonicalSchedule implements Serializable {
     private Boolean validLloydsNumber;
     private List<CanonicalPort> ports;
     private List<String> errors = new ArrayList<>();
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
     public void addError(String error) {
         errors.add(error);

@@ -61,6 +61,8 @@ public class PortPairSchedule implements Serializable {
     private LocalDateTime destinationPortArrivalDate;
     private Boolean destinationPortActualArrivalIndicator;
     private Boolean validLloydsNumber;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
     /**
      * @return String with a shortened list of fields identifying this por-pair
