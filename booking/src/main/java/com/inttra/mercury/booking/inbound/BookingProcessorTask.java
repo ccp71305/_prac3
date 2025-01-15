@@ -195,21 +195,21 @@ public class BookingProcessorTask {
     		log.debug("ContextCode: " + contextCode);
 		    String inboundS3FileName = metaData.getProjections().get(MetaData.Projection.INBOUND_S3_FILENAME);
 		    String canonicalJsonFile = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
-		    log.info("InboundS3FileName = {}", inboundS3FileName);
-		    log.info("CanonicalJsonFile = {}", canonicalJsonFile);
+		    log.info("InboundS3FileName for workflowId {} = {}", Booking.getWorkflowId(metaData),inboundS3FileName);
+		    log.info("CanonicalJsonFile for workflowId {} = {}", Booking.getWorkflowId(metaData),canonicalJsonFile);
 
     		Boolean isStructuralError = metaData.getExitStatus() != null && metaData.getExitStatus().equals(MetaData.EXIT_STATUS_FAILURE);
 
     		if (isStructuralError) {
     			annotations = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
-    			log.info("Annotations" + annotations);
+    			log.info("Annotations for workflowId {} : {}", Booking.getWorkflowId(metaData), annotations);
 
     			String canonicalKey = metaData.getProjections().get(MetaData.Projection.CANONICAL_JSON);
 				if (canonicalKey == null) {
 					throw new TransformationException("Contivo Map failed with no output JSON", annotations);
 				}
     			responseString = s3WorkspaceService.getContent(bucketName, canonicalKey, CHARSET_UTF8);
-    			log.info("ResponseString" + responseString);
+    			log.info("ResponseString for workflowId {} : {}", Booking.getWorkflowId(metaData),responseString);
     		} else {
     			responseString = s3WorkspaceService.getContent(bucketName, fileName, CHARSET_UTF8);
     			log.info("S3WorkspaceService.getContent() for bucketName = {}, filenName = {} is = {}", bucketName, fileName, responseString);
@@ -350,10 +350,10 @@ public class BookingProcessorTask {
 				final String parsedMessage = ex.getMessage();
 				final Throwable lastException = ((InternalException) ex).getException();
 
-				log.error("InternalException message = {}", parsedMessage);
+				log.error("InternalException message for workflowId {} = {}",Booking.getWorkflowId(metadata), parsedMessage);
 
 				if (lastException != null) {
-					log.error("Nested exception message for InternalException = {}", lastException.getMessage()); // this is usually "HTTP 502 Bad Gateway"
+					log.error("Nested exception message for workflowId {} for InternalException = {}",Booking.getWorkflowId(metadata), lastException.getMessage()); // this is usually "HTTP 502 Bad Gateway"
 				}
 				//search string is "Could not connect / retrieve"
 				if (exceptionPredicate(parsedMessage, x -> x.contains(NETWORK_RETRY_FAILURE_SEARCH_STRING))) {
@@ -368,11 +368,11 @@ public class BookingProcessorTask {
 				final String parsedMessage = ex.getMessage();
 				final Throwable lastException = ex.getCause();
 
-				log.error("UncheckedExecutionException message = {}", parsedMessage);
+				log.error("UncheckedExecutionException message for workflowId {} = {}", Booking.getWorkflowId(metadata),parsedMessage);
 
 				if (lastException != null) {
 					// Could not connect / retrieve " + path  + " from network after " +maxRetries + " retries.
-					log.error("Nested exception message for UncheckedExecutionException = {}", lastException.getMessage());
+					log.error("Nested exception message for UncheckedExecutionException for workflowId {} = {}",Booking.getWorkflowId(metadata), lastException.getMessage());
 					if (exceptionPredicate(lastException.getMessage(), x -> x.contains(NETWORK_RETRY_FAILURE_SEARCH_STRING))) {
 						retVal = true;
 					}
