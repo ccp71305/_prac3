@@ -80,8 +80,6 @@ message BookingConfirmationTransaction {
   ManifestFiler compliance_details = 30;
   Channel channel = 31;
   BookingAdditionalMetadata booking_additional_metadata =33;
-  bool cargo_roro_indicator = 34;
-  bool cargo_breakbulk_indicator = 35;
 
   message Party {
     PartyType party_type = 1;
