@@ -385,7 +385,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         // Create Search Builder, defaulting FROM and SIZE
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.from(0);
-        searchSourceBuilder.size(10000);
+        searchSourceBuilder.size(1000);
         searchSourceBuilder.query(workflowQuery);
         searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
         return searchSourceBuilder;
@@ -422,11 +422,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 src = (Map<String, Object>)src.getOrDefault(keys[i], Collections.emptyMap());
             }
             if (src != null && src.containsKey(keys[lastIndex])) {
-                value = src.get(keys[lastIndex]).toString();
+                value = src.get(keys[lastIndex]) != null ? src.get(keys[lastIndex]).toString() : null;
             }
         } else {
             if (source != null && source.containsKey(key.getField())) {
-                value = source.get(key.getField()).toString();
+                value = source.get(key.getField()) != null ? source.get(key.getField()).toString() : null;
             }
         }
         return value;
