@@ -11,11 +11,17 @@ import com.inttra.mercury.users.providers.ptui.utils.MD5Util;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.regex.Pattern;
 
+import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetMandate;
 import static com.inttra.mercury.auth.model.PasswordValidationType.CharsetUnsupported;
+import static com.inttra.mercury.auth.model.PasswordValidationType.CommonPasswords;
+import static com.inttra.mercury.auth.model.PasswordValidationType.CommonWords;
+import static com.inttra.mercury.auth.model.PasswordValidationType.KeyboardSequences;
 import static com.inttra.mercury.auth.model.PasswordValidationType.PasswordLength;
 
 /**
@@ -27,6 +33,8 @@ public class PasswordValidationService {
     private final UserDao userDao;
     private final CryptoLib cryptoLib;
 
+    private final List<PasswordValidationType> FIRST_PASSWORD_VALIDATION_TYPES = List.of(PasswordLength, CharsetMandate, CharsetUnsupported, CommonWords, CommonPasswords, KeyboardSequences);
+
 
     @Inject
     public PasswordValidationService(UserDao userDao, PasswordSimilarityService passwordSimilarityService, CryptoLib cryptoLib) throws IOException {
@@ -37,22 +45,27 @@ public class PasswordValidationService {
 
     /**
      * Validate password for all the defined validation type
+     * if recipient User is null, This is a new user and only first set of validations are applied.
      * @param password
      * @param recipientUser
      * @return
      */
     public List<PasswordValidation> validatePassword(String password, User recipientUser) {
+        return validate(password, recipientUser, (recipientUser == null ? FIRST_PASSWORD_VALIDATION_TYPES : Arrays.asList(PasswordValidationType.values())));
+    }
+
+    private List<PasswordValidation> validate(String password, User recipientUser, Collection<PasswordValidationType> passwordValidationTypes) {
         List<PasswordValidation> passwordValidationResults = new ArrayList<>();
-       for (PasswordValidationType passwordValidationType : PasswordValidationType.values()) {
-           BiPredicate<String, User> predicate = getPredicates(passwordValidationType);
-           boolean validationStatus = predicate.test(password, recipientUser);
-           passwordValidationResults.add(PasswordValidation.builder()
-                           .validationType(passwordValidationType.name())
-                           .validationStatus(validationStatus)
-                           .validationMessage(passwordValidationType.getErrorMessage())
-                   .build());
-       }
-       return passwordValidationResults;
+        for (PasswordValidationType passwordValidationType : passwordValidationTypes) {
+            BiPredicate<String, User> predicate = getPredicates(passwordValidationType);
+            boolean validationStatus = predicate.test(password, recipientUser);
+            passwordValidationResults.add(PasswordValidation.builder()
+                    .validationType(passwordValidationType.name())
+                    .validationStatus(validationStatus)
+                    .validationMessage(passwordValidationType.getErrorMessage())
+                    .build());
+        }
+        return passwordValidationResults;
     }
 
     /**
@@ -77,7 +90,7 @@ public class PasswordValidationService {
 
             case CharsetMandate:
                 return (password, user) -> (!Strings.isNullOrEmpty(password) &&
-                            Pattern.compile(PasswordValidationType.CharsetMandate.getRegex()).matcher(password).matches());
+                            Pattern.compile(CharsetMandate.getRegex()).matcher(password).matches());
 
             case CharsetUnsupported:
                 return (password, user) -> (!Strings.isNullOrEmpty(password)

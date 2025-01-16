@@ -1189,4 +1189,14 @@ public class UserService {
 
         return legacyRoles;
     }
+
+    public boolean isLoggedInUserSameAsUserToManage(InttraPrincipal inttraPrincipal, @NotNull User userToManage) {
+        if(inttraPrincipal instanceof User) {
+            User loggedInUser = (User) inttraPrincipal;
+            return loggedInUser.getNetworkParticipantId().equals(userToManage.getNetworkParticipantId())
+                    && loggedInUser.getLoginName().equalsIgnoreCase(userToManage.getLoginName());
+        }
+        return false;
+
+    }
 }

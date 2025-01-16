@@ -20,6 +20,7 @@ import com.inttra.mercury.utils.misc.AuthHelper;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.CookieParam;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -57,13 +58,12 @@ public class UserPasswordResource {
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
     private final PTUIUserService ptuiUserService;
-    private final PasswordValidationService passwordValidator;
     private final String shipLandingPage;
 
     @Inject
     public UserPasswordResource(ApplicationConfiguration applicationConfiguration, UserService userService,
                                 TokenService tokenService, EmailSender emailSender,
-                                PTUIUserService ptuiUserService, PasswordValidationService passwordValidator) {
+                                PTUIUserService ptuiUserService) {
         this.userService = userService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -73,7 +73,6 @@ public class UserPasswordResource {
         this.shipLandingPage = applicationConfiguration.getSecurityResources().getLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.ptuiUserService = ptuiUserService;
-        this.passwordValidator = passwordValidator;
     }
 
     @POST
@@ -186,6 +185,11 @@ public class UserPasswordResource {
         }
     }
 
+    /***
+     * Validate password, this endpoint is reserved for first time password validation only.
+     * @param authRequest
+     * @return
+     */
     @POST
     @Timed
     @Path("/validate")
@@ -193,14 +197,27 @@ public class UserPasswordResource {
         if (authRequest == null) {
             throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        User user = null;
-        try {
-            user = !Strings.isNullOrEmpty(authRequest.getUsername()) ? userService.getUserByLogin(authRequest.getUsername()) : null;
+        return userService.validatePassword(authRequest.getPassword(),  null);
+    }
+
+    /***
+     * Validate password reset, this endpoint is reserved for validating password during reset.
+     * @param authRequest
+     * @return
+     */
+    @POST
+    @Timed
+    @Path("/validate-reset")
+    public List<PasswordValidation> validatePasswordReset(@Context SecurityContext context, AuthRequest authRequest) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+        if (authRequest == null || Strings.isNullOrEmpty(authRequest.getUsername()) || !(inttraPrincipal instanceof User)) {
+            throw new WebApplicationException(Response.Status.BAD_REQUEST);
         }
-        catch (Exception ex) {
-            log.info("Error while fetching user by loginName: ", ex);
+        User user = userService.getUserByLogin(authRequest.getUsername());
+        if(!userService.isLoggedInUserSameAsUserToManage(inttraPrincipal, user)) {
+            throw new ForbiddenException("Logged In User is not allowed to change the password for this user.");
         }
-        return passwordValidator.validatePassword(authRequest.getPassword(),  user);
+        return userService.validatePassword(authRequest.getPassword(),  user);
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {
