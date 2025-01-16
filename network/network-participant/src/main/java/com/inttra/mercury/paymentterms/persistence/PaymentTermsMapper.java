@@ -109,4 +109,8 @@ public interface PaymentTermsMapper {
             "  inner join Network.NetworkParticipant NP on (NP.inttraCompanyId" +
             " = LU.COMPANY_ID and NP.Id = #{networkParticipantId})"})
     List<UserPaymentTerms> getUserPaymentTermsForCompany(int networkParticipantId);
+    @Update({"UPDATE Network.CompanyPaymentTerms " +
+            "SET paymentTermsAccepted=#{paymentTermsAccepted}, acceptedDate=#{acceptedDate},lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} " +
+            "WHERE networkParticipantId=#{networkParticipantId}"})
+    void unAcceptCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms);
 }
