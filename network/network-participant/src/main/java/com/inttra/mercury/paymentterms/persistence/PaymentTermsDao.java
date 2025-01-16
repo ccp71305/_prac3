@@ -75,4 +75,9 @@ public class PaymentTermsDao {
         List<UserPaymentTerms> userPaymentTermsList = paymentTermsMapper.getUserPaymentTermsForCompany(networkParticipantId);
         return userPaymentTermsList;
     }
+
+    public CompanyPaymentTerms unAcceptCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms) {
+        paymentTermsMapper.unAcceptCompanyPaymentTerms(companyPaymentTerms);
+        return companyPaymentTerms;
+    }
 }

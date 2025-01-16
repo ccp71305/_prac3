@@ -96,6 +96,10 @@ public class PaymentTermsResource {
     @Path("/company/unenroll/{inttraCompanyId}")
     public CompanyPaymentTerms unEnrollCompanyPaymentTerms(@Context SecurityContext securityContext, @PathParam("inttraCompanyId") String inttraCompanyId) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+
+        }
         if (StringUtils.isBlank(inttraCompanyId)) {
             throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
         }
@@ -109,6 +113,31 @@ public class PaymentTermsResource {
             throw new WebApplicationException("No enrollment info found for company.", Response.Status.BAD_REQUEST);
         }
         paymentTermsService.unEnrollCompanyPaymentTerms(existingPaymentTerms, inttraPrincipal, existingPaymentTerms.getEnrollmentStatus());
+        return existingPaymentTerms;
+    }
+    @PUT
+    @Path("/company/unaccept/{inttraCompanyId}")
+    public CompanyPaymentTerms unacceptCompanyPaymentTerms(@Context SecurityContext securityContext, @PathParam("inttraCompanyId") String inttraCompanyId){
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (!INTTRA_COMPANY_ID.equalsIgnoreCase(inttraPrincipal.getCompanyId().toString())) {
+            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+        }
+        if (StringUtils.isBlank(inttraCompanyId)) {
+            throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
+        }
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
+        if (networkParticipant == null) {
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
+
+        }
+        CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTerms(networkParticipant.getId());
+        if (existingPaymentTerms == null) {
+            throw new WebApplicationException("No enrollment info found for company.", Response.Status.BAD_REQUEST);
+        }
+        if(existingPaymentTerms.getAcceptedDate() ==null || !existingPaymentTerms.isPaymentTermsAccepted()){
+            throw new WebApplicationException("Company Payment Terms not accepted yet.", Response.Status.BAD_REQUEST);
+        }
+        paymentTermsService.unacceptCompanyPaymentTerms(existingPaymentTerms, inttraPrincipal, existingPaymentTerms.getAcceptedDate());
         return existingPaymentTerms;
     }
     @GET
@@ -136,6 +165,11 @@ public class PaymentTermsResource {
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(companyPaymentTerms.getInttraCompanyId());
         if (networkParticipant == null) {
             throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
+
+        }
+        CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTermDetails(networkParticipant.getId());
+        if (existingPaymentTerms != null) {
+            throw new WebApplicationException("Company already enrolled for Payment Terms.", Response.Status.BAD_REQUEST);
 
         }
         companyPaymentTerms.setNetworkParticipantId(networkParticipant.getId());
