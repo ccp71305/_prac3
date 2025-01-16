@@ -46,6 +46,8 @@ public class InttraSchedule implements Serializable {
     private String reeferCutoff;
     private String totalDuration; //in days
     private String scheduleType;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
     /*InttraLegs are removed since Loader dosent populate legs*/
 
