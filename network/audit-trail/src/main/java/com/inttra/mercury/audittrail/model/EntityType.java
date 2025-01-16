@@ -13,7 +13,8 @@ public enum EntityType {
     Alias("Alias"),
     LocationAlias("LocationAlias"),
     ParticipantHierarchy("ParticipantHierarchy"),
-    CompanyDomainWhitelist("CompanyDomainWhitelist");
+    CompanyDomainWhitelist("CompanyDomainWhitelist"),
+    PaymentTerms("PaymentTerms");
 
     @Getter
     private String typeCode;

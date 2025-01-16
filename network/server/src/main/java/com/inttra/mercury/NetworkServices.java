@@ -124,6 +124,8 @@ import com.inttra.mercury.partnerships.persistence.mapper.PartnershipMapper;
 import com.inttra.mercury.partnerships.resource.PartnershipResource;
 import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
+import com.inttra.mercury.paymentterms.persistence.PaymentTermsMapper;
+import com.inttra.mercury.paymentterms.resources.PaymentTermsResource;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -234,7 +236,8 @@ public class NetworkServices {
                 GeographyFileDetailsMapper.class,
                 GeographyStagingAuditMapper.class,
                 AuditTrailMapper.class,
-                DomainWhitelistMapper.class);
+                DomainWhitelistMapper.class,
+                PaymentTermsMapper.class);
 
         // Add mapper classes to XlogDB
         List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -303,7 +306,8 @@ public class NetworkServices {
                 ProviderResource.class,
                 WaveBLResource.class,
                 AuditTrailResource.class,
-                DomainWhitelistResource.class));
+                DomainWhitelistResource.class,
+                PaymentTermsResource.class));
 
         List<Task> taskList = new ArrayList<>(Arrays.asList(
                 new CountryMasterDataUpload(),
