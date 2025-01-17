@@ -39,7 +39,9 @@ import jakarta.ws.rs.core.SecurityContext;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
+import org.junit.FixMethodOrder;
 import org.junit.Test;
+import org.junit.runners.MethodSorters;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -220,40 +222,6 @@ public class UserResourceTest {
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getLegacyRoles().size() == 1);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 119);
-    }
-
-    @Test
-    public void createUserWithLinkedCompanies() throws InterruptedException {
-        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev1.org")
-                .emailAddress("joe.coder@dev1.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
-                .linkedCompanies(Set.of(834286, 806707)).build();
-
-        user.setRoles(userRoles);
-        user.setLegacyRoles(Collections.singleton("3000"));
-        expectedUserResult = userResource.addUser(securityContext, user);
-        user.setLoginName(expectedUserResult.getLoginName());
-        userIds = Arrays.asList(expectedUserResult.getUserId());
-
-        assertTrue(expectedUserResult.getRoles().size() == 2);
-        assertTrue(expectedUserResult.getLegacyRoles().size() == 1);
-        assertTrue(expectedUserResult.getNetworkParticipantId() == 191);
-        Thread.sleep(5000);
-        List<UserCompany> userCompanies =  userResource.getUserCompanies(expectedUserResult.getUserId());
-        assertEquals(2, userCompanies.size());
-        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 834286));
-        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 806707));
-    }
-
-
-    @Test(expected = ForbiddenException.class)
-    public void createUserWithLinkedCompaniesEx() throws InterruptedException {
-        user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev2.org")
-                .emailAddress("joe.coder@dev2.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
-                .linkedCompanies(Set.of(925596)).build();
-
-        user.setRoles(userRoles);
-        user.setLegacyRoles(Collections.singleton("3000"));
-        expectedUserResult = userResource.addUser(securityContext, user);
     }
 
     private static User createUser(int companyId, String email, String loginName, String idp) {
@@ -598,5 +566,37 @@ public class UserResourceTest {
     @Test(expected = WebApplicationException.class)
     public void negativeOffset() {
         userResource.listUsersForACompany(securityContext, 834286, false,50828,null, null, null, null, null, null,null,null,-2);
+    }
+
+    @Test
+    public void newCreateUserWithLinkedCompanies() throws InterruptedException {
+        User reqUser = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev1.org")
+                .emailAddress("joe.coder@dev1.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
+                .linkedCompanies(Set.of(834286, 806707)).build();
+
+        reqUser.setRoles(userRoles);
+        reqUser.setLegacyRoles(Collections.singleton("3000"));
+        User newUser = userResource.addUser(securityContext, reqUser);
+
+        assertTrue(newUser.getRoles().size() == 2);
+        assertTrue(newUser.getLegacyRoles().size() == 1);
+        assertTrue(newUser.getNetworkParticipantId() == 191);
+        Thread.sleep(5000);
+        List<UserCompany> userCompanies =  userResource.getUserCompanies(newUser.getUserId());
+        assertEquals(2, userCompanies.size());
+        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 834286));
+        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 806707));
+    }
+
+
+    @Test(expected = ForbiddenException.class)
+    public void newCreateUserWithLinkedCompaniesEx() throws InterruptedException {
+        User reqUser = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev2.org")
+                .emailAddress("joe.coder@dev2.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
+                .linkedCompanies(Set.of(925596)).build();
+
+        reqUser.setRoles(userRoles);
+        reqUser.setLegacyRoles(Collections.singleton("3000"));
+        userResource.addUser(securityContext, reqUser);
     }
 }
