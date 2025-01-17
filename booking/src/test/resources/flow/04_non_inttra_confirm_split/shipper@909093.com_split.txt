@@ -169,7 +169,7 @@ OUTER PACK 1 DETAILS:
    --------------------------------------------------
    Cargo Weight (Excluding Tare):  15000 Kilograms
 
-   LCL CARGO DIMENSIONS
+   CARGO DIMENSIONS
    Not Provided
 
 
