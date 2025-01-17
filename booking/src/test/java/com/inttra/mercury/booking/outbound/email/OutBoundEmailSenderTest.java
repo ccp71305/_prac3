@@ -198,7 +198,7 @@ public class OutBoundEmailSenderTest {
     public void testHandleBarsTemplateEmailSender_sendFails() {
         Channel channel = Channel.WEB;
         Map<String,Object> vars = new HashMap<String,Object>();
-        BookingRequestContract requestAmend = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract requestAmend = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         vars = requestAmendEmailVariablesConverter.convert(requestAmend,channel,3,Collections.emptyList());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put("IsIncludeHTMLAttachment",false);
@@ -232,7 +232,7 @@ public class OutBoundEmailSenderTest {
         Map<String,Object> vars = new HashMap<String,Object>();
 
         // Send email
-        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
@@ -258,7 +258,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         
-        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         MessageSupport messages = new MessageSupport("MessageSupportTest");
         messages.newELContext("input", requestContract);
 
@@ -318,7 +318,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testPushNotificationRequestEmail() throws Exception {
         String expectedSubject = "Booking Request, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
-        BookingRequestContract requestContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
 
         testPushNotificationEmail("expected_request_email.txt"
             , "expected_request_email.html",  expectedSubject
@@ -424,7 +424,7 @@ public class OutBoundEmailSenderTest {
     public void testEmailForRequestedNumberOfSeaWayBill() {
         ArgumentCaptor<EmailContent> emailContent = ArgumentCaptor.forClass(EmailContent.class);
         Channel channel = Channel.EDI;
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract request = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         request.setNumberOfSeaWayBills("9223372036854775807"); 
         
         outboundEmailSender.sendSuccessEmail(request, null, null, Collections.singletonList("testuser@e2open.com"),
@@ -540,7 +540,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         String inttraRef = "inttraRef";
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract request = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
         request.setInttraReference(inttraRef);
         decline.setInttraReference(inttraRef);
@@ -576,7 +576,7 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         String inttraRef = "inttraRef";
-        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract request = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         DeclineReplaceMessage decline = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
         request.setInttraReference(inttraRef);
         decline.setInttraReference(inttraRef);
@@ -609,7 +609,7 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_cancel_email.html");
 
         // Send email
-        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null,
                 Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
@@ -627,7 +627,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testPushNotificationCancelEmail() throws Exception {
         String expectedSubject = "Booking Cancelled, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
-        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         CancelMessage cancelContract = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
         testPushNotificationEmail("expected_cancel_email.txt"
             , "expected_cancel_email.html",  expectedSubject, cancelContract, latestCustomerContract, 2);
@@ -1135,7 +1135,7 @@ public class OutBoundEmailSenderTest {
     @Test
     public void testRequestWithNullTransportLegsThrowsNoNPE() {
         Channel channel = Channel.API;
-        BookingRequestContract requestAmend = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        BookingRequestContract requestAmend = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         Map<String,Object> vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel,1,Collections.emptyList());
         
         assertThat(vars).isNotNull();
