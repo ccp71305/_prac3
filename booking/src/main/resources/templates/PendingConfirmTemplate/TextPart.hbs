@@ -295,7 +295,7 @@ NATURE OF CARGO
     Booking contains Roll-On Roll-Off Cargo
 {{~/if ~}}
 {{~#if Contract.cargoBreakBulkIndicator }}
-    Booking contains Break bulk Cargo
+    Booking contains Break Bulk Cargo
 {{~/if ~}}
 
 {{!-- Clean line break --}}
@@ -669,7 +669,7 @@ OUTER PACK {{ @index_1 }} DETAILS:
 
 {{!-- Clean line break --}}
 
-   LCL CARGO DIMENSIONS
+   CARGO DIMENSIONS
 {{~#if outOfGaugeDetails }}
       Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}
       Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}

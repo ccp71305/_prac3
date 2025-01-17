@@ -68,7 +68,7 @@ NATURE OF CARGO
    Booking contains Environment Pollutant
    Out of Gauge Cargo
    Booking contains Roll-On Roll-Off Cargo
-   Booking contains Break bulk Cargo
+   Booking contains Break Bulk Cargo
 
 CUSTOMER COMMENTS
    _2VpgLla
@@ -166,7 +166,7 @@ OUTER PACK 687 DETAILS:
       Expiry Date:  2019-10-14
    SKU Number:  VALUE_KBwOD9uFR
 
-   LCL CARGO DIMENSIONS
+   CARGO DIMENSIONS
       Cargo Length:  863.61046897852 Feet
       Cargo Width:  545.76940348122 Feet
       Cargo Height:  348.72886982739 Feet
@@ -205,7 +205,7 @@ OUTER PACK 3159 DETAILS:
       Issue Date:  2019-05-04
       Expiry Date:  2019-10-14
 
-   LCL CARGO DIMENSIONS
+   CARGO DIMENSIONS
       Cargo Length:  232.31989892135 Meter
       Cargo Width:  251.21209229183 Feet
       Cargo Height:  334.12309783238 Meter
