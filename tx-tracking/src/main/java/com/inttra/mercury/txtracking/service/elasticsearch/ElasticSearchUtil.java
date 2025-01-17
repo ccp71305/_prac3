@@ -91,7 +91,7 @@ public class ElasticSearchUtil {
     public static SearchSourceBuilder createSearchSourceBuilder(QueryBuilder  query, String sortField, SortOrder sortOrder) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.from(0);
-        searchSourceBuilder.size(10000);
+        searchSourceBuilder.size(1000);
         searchSourceBuilder.query(query);
         if (Strings.isNotBlank(sortField) && sortOrder != null) {
             searchSourceBuilder.sort(sortField, sortOrder);
