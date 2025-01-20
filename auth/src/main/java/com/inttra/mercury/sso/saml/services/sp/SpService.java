@@ -54,6 +54,8 @@ import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 import org.springframework.security.saml.util.VelocityFactory;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.xml.namespace.QName;
 import java.io.IOException;
@@ -266,8 +268,9 @@ public class SpService extends SamlService {
             // redirect to destination page.
             if(redirectUrl.contains("/sso?appName") && uiConfigurationService.getDomainSwitchFlag()) {
                 log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change", redirectUrl);
-                String appName = redirectUrl.substring((redirectUrl.lastIndexOf("=") + 1)).trim();
-                String params = "{\"appName\":\"" + appName + "\"}";
+                MultiValueMap queryParams =
+                        UriComponentsBuilder.fromUriString(redirectUrl).build().getQueryParams();
+                String params = "{\"appName\" : \""+queryParams.getFirst("appName")+"\", \"func\":\""+queryParams.getFirst("func")+"\"}";
                 String base64EncodedParams = Base64.getEncoder().encodeToString(params.getBytes(StandardCharsets.UTF_8));
                 redirectUrl = urlMappingService.getMappedUrl(base64EncodedParams);
                 log.info("redirectWithCookie: mapped redirectUrl {} ", redirectUrl);
