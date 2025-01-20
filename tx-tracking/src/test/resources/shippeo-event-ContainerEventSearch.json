@@ -50,7 +50,8 @@
           "statusEventLocation" : "DEHAM",
           "scac" : "COSU",
           "billOfLadingReferences" : "6400845310",
-          "carrierBookingReference" : "COSU6400846030"
+          "carrierBookingReference" : "COSU6400846030",
+          "protoFileName": "dcddb973-ffce-49bb-b848-19ec34e98052/7493980d-6484-46dc-9629-cf9902483531_proto"
         }
       },
       "sort" : [ 1734527484410 ]
