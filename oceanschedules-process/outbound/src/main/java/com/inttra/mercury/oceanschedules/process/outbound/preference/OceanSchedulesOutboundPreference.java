@@ -20,7 +20,8 @@ public enum OceanSchedulesOutboundPreference {
     OSOB_ACCEPT_ESTIMATED_DATE("OS_Outbound_Accept_Estimated_Date"),
     OSOB_CUSTOM_ADAPTER("OS_Outbound_Custom_Adapter"),
     OSOB_LOAD_PORT_TYPE("OS_Outbound_Load_Port_Type"),
-    OSOB_DESTINATION_PORT_TYPE("OS_Outbound_Destination_Port_Type");
+    OSOB_DESTINATION_PORT_TYPE("OS_Outbound_Destination_Port_Type"),
+    OSOB_ALLOW_BB_RR("OS_Outbound_ALLOW_BB_RR");
 
     private final String name;
 

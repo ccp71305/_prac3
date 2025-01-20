@@ -212,9 +212,14 @@ public class ExportService implements Serializable {
             String aliasOrScac = resolveAliasOrDefaultToScac(scheduleExportSummary);
             scheduleExportSummary.getLogContext().setAliasOrScac(aliasOrScac);
             Broadcast<String> aliasOrScacBroadcast = jsc.broadcast(aliasOrScac);
+
+            Boolean allowsRoroBb = scheduleExportSummary.getScheduleExportRequest().getIncludeRoroBb() != null ? scheduleExportSummary.getScheduleExportRequest().getIncludeRoroBb() : Boolean.FALSE;
+            scheduleExportSummary.getLogContext().setAllowsRoroBb(allowsRoroBb);
+            Broadcast<Boolean> allowRoroBbBroadcast = jsc.broadcast(allowsRoroBb);
+
             Broadcast<List<Predicate<DeltaPortPairSchedule>>> predicateBroadcast = jsc.broadcast(preferenceValidator);
             Function createSparkPortPairSchedule = (Function<Row, DeltaPortPairSchedule> & Serializable) row -> {
-                DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row, aliasOrScacBroadcast.value());
+                DeltaPortPairSchedule portPair = setSparkPortPairSchedule(row, aliasOrScacBroadcast.value(), allowRoroBbBroadcast.value());
                 Predicate<DeltaPortPairSchedule> finalPredicate = predicateBroadcast.value()
                         .stream().reduce(Predicate::and).orElse(t -> false);
                 boolean withinPreferences = finalPredicate.test(portPair);
@@ -317,7 +322,7 @@ public class ExportService implements Serializable {
         return subscriptions;
     }
 
-    private static DeltaPortPairSchedule setSparkPortPairSchedule(Row row, String aliasOrScac) {
+    private static DeltaPortPairSchedule setSparkPortPairSchedule(Row row, String aliasOrScac, Boolean allowsRoroBb) {
         DeltaPortPairSchedule sparkPortPairSchedule = new DeltaPortPairSchedule();
         sparkPortPairSchedule.setShortenedScheduleId(row.getAs("shortenedScheduleId"));
         sparkPortPairSchedule.setHashString(row.getAs("hashString"));
@@ -354,6 +359,8 @@ public class ExportService implements Serializable {
         Boolean validLloydsNumber = row.getAs("validLloydsNumber");
         sparkPortPairSchedule.setValidLloydsNumber(Objects.requireNonNullElseGet(validLloydsNumber, () -> checkLloydsCodeValid(sparkPortPairSchedule.getLloydsNumber())));
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
+        sparkPortPairSchedule.setAllowsRORO(allowsRoroBb?row.getAs("allowsRORO"):null);
+        sparkPortPairSchedule.setAllowsBreakbulk(allowsRoroBb?row.getAs("allowsBreakbulk"):null);
         return sparkPortPairSchedule;
     }
 

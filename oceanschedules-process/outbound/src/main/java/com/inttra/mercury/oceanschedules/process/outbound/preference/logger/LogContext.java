@@ -12,6 +12,7 @@ public class LogContext implements Serializable {
     private String scac;
     private String inttraCompanyId;
     private String aliasOrScac;
+    private Boolean allowsRoroBb;
 
 
     public String getRootWorkflowId() {
@@ -45,7 +46,9 @@ public class LogContext implements Serializable {
     public void setAliasOrScac(String aliasOrScac) {
         this.aliasOrScac = aliasOrScac;
     }
-
+    public void setAllowsRoroBb(Boolean allowsRoroBb) {
+        this.allowsRoroBb = allowsRoroBb;
+    }
     @Override
     public String toString() {
         return "LogContext{" + "rootWorkflowId=" + rootWorkflowId + ", inttraCompanyId=" + inttraCompanyId + '}';
