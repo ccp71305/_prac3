@@ -33,6 +33,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -258,11 +259,10 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
          * 4. everytime at the end of each iteration we are setting the relatedCompanyIds list to original otherwise we may indexoutofbound exception.
          * 5. Searching based on ediId or ftpId we can directly get the result because no involvement of relatedCompanyIds concept.
          * */
+        Set<Subscription> subscriptionHashKeys = getSubscriptionExportHashValues(searchAttribute);
+        List<Subscription> subscriptionHashKeyValues = new ArrayList<>(subscriptionHashKeys);
+        Subscriptions results = getSubscriptionDetailsForExport(subscriptionHashKeyValues, searchAttribute);
 
-        Subscriptions results = new Subscriptions();
-        addBatchSubscriptions(results, searchAttribute);
-
-        // Add submodule entitlement as readonly configuration only if search by company id
         return isSubmoduleRequired ? addSubmoduleEntitlementConfiguration(results, searchAttribute.getModule()) : results;
     }
 
@@ -288,24 +288,41 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     /**
      * To Add submodule entitlement as readonly configuration.
      *
-     * @param Subscriptions
+     * @param subscriptions
      * @param module
      * @return List of Subscription
      * */
-    private Subscriptions addSubmoduleEntitlementConfiguration(Subscriptions Subscriptions, ModuleType module) {
-        Subscriptions.getResults().forEach(subscription -> {
-            Optional<NetworkParticipant> networkParticipant = networkParticipantService.getNetworkParticipantByINTTRACompanyId(subscription.getInttraCompanyId());
-            if(networkParticipant.isPresent()) {
-                List<ModuleType> modules = (module == null) ? ModuleType.getModulesWithSubscriptions() : new ArrayList<>(Collections.singleton(module));
-                modules.forEach(moduleType -> {
-                    Map<String, String> subModuleEntitlements = networkParticipantService.getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
-                    if (subscription.getModuleType().equals(moduleType)) {
-                        subscription.setReadOnlyConfigurations(subModuleEntitlements);
-                    }
-                });
+
+    private Subscriptions addSubmoduleEntitlementConfiguration(Subscriptions subscriptions, ModuleType module) {
+
+        Map<Integer, Optional<NetworkParticipant>> networkParticipants = new HashMap<>();
+
+        subscriptions.getResults().forEach(subscription -> {
+            // Check and fetch network participant if needed
+            if (subscription.getInttraCompanyId() != null) {
+                networkParticipants.computeIfAbsent(subscription.getInttraCompanyId(), id ->
+                        networkParticipantService.getNetworkParticipantByINTTRACompanyId(id));
             }
         });
-        return Subscriptions;
+
+        subscriptions.getResults().forEach(subscription -> {
+            Optional<NetworkParticipant> networkParticipant = networkParticipants.get(subscription.getInttraCompanyId());
+
+            if(networkParticipant.isPresent()) {
+                // Get modules, defaulting to all modules if none provided
+                List<ModuleType> modules = (module == null) ? ModuleType.getModulesWithSubscriptions() : Collections.singletonList(module);
+
+                // Process only relevant modules for this subscription
+                modules.stream()
+                        .filter(moduleType -> subscription.getModuleType().equals(moduleType))
+                        .forEach(moduleType -> {
+                            Map<String, String> subModuleEntitlements = networkParticipantService
+                                    .getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.valueOf(moduleType.name()), networkParticipant.get().getId());
+                            subscription.setReadOnlyConfigurations(subModuleEntitlements);
+                        });
+            }
+        });
+        return subscriptions;
     }
 
     private Subscriptions addBatchSubscriptions(Subscriptions subscriptions, SubscriptionSearchAttributes searchAttribute) {
@@ -413,6 +430,6 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
             return result;
         }
         return Collections.emptyList();
-        
+
     }
 }
