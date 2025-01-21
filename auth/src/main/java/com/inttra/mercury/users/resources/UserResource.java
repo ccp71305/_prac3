@@ -153,7 +153,6 @@ public class UserResource {
     public User addUser(@Context SecurityContext securityContext, User user) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         verifyUserCompany(loggedInUser, user);
-        verifyLinkedCompanies(loggedInUser,user);
         if (user.getCompanyId().equals(INTTRA_COMPANY_ID)){
             if(user.getRoles().contains(COMPANY_USER_ADMIN)){
                 throw new IllegalArgumentException("User is not allowed to add the company user admin role");
@@ -176,23 +175,6 @@ public class UserResource {
             userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
         }
         return newUser;
-    }
-
-    private void verifyLinkedCompanies(InttraPrincipal loggedInUser, User user) {
-        if (user.getLinkedCompanies() != null && !user.getLinkedCompanies().isEmpty()) {
-            List<Integer> childCompanies = userService.getChildrenInttraCompanyIds(user.getCompanyId());
-            if (childCompanies != null && !childCompanies.isEmpty()) {
-                boolean isValid = user.getLinkedCompanies().stream().allMatch(linkedCompany -> childCompanies.contains(linkedCompany));
-                if (!isValid) {
-                    log.error("Linked companies {} is not part of User company {} hierarchy ",user.getLinkedCompanies(),user.getCompanyId());
-                    throw new WebApplicationException("Linked companies should be part of the user company hierarchy.", Response.Status.BAD_REQUEST);
-                }
-            }else {
-                log.error("Linked companies {} is provided in the request but no child companies for user company {}s",user.getLinkedCompanies(),user.getCompanyId());
-                throw new WebApplicationException("Linked companies should be part of the user company hierarchy.", Response.Status.BAD_REQUEST);
-            }
-
-        }
     }
 
     /**

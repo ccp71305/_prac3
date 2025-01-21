@@ -223,13 +223,7 @@ public class UserService {
         }
 
         // validate request
-        List<Integer> allowedUserCompanies = getAllRelatedINTTRACompanyIds(requestingUser.getNetworkParticipantId());
-        userCompanies.forEach(userCompany -> {
-            if (!allowedUserCompanies.stream().filter(Objects::nonNull).anyMatch(allowedUserCompany -> allowedUserCompany.equals(userCompany.getInttraCompanyId()))) {
-                throw new ForbiddenException("User does not have access to link company: " + userCompany.getInttraCompanyId());
-            }
-        });
-
+        validateLinkedCompanies(requestingUser.getNetworkParticipantId(), userCompanies.stream().map(UserCompany::getInttraCompanyId).collect(Collectors.toSet()));
 
         List<UserRole> legacyRoles = getLegacyRoleObjects(requestingUser);
         Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
@@ -645,6 +639,22 @@ public class UserService {
             throwUserCreationError(user, "Email Domain is not whitelisted");
         }
 
+        if (user.getLinkedCompanies() != null && !user.getLinkedCompanies().isEmpty()) {
+            int primaryCompanyNetworkParticipantId = userDao.getNetworkParticipantIdForCompany(user.getCompanyId());
+            validateLinkedCompanies(primaryCompanyNetworkParticipantId, user.getLinkedCompanies());
+        }
+
+    }
+
+    private void validateLinkedCompanies(int primaryNetworkParticipantId, Set<Integer> linkedCompanies) {
+        if(linkedCompanies != null || !linkedCompanies.isEmpty()) {
+            List<Integer> allowedUserCompanies = getAllRelatedINTTRACompanyIds(primaryNetworkParticipantId);
+            linkedCompanies.forEach(linkedCompany -> {
+                if (!allowedUserCompanies.stream().filter(Objects::nonNull).anyMatch(allowedUserCompany -> allowedUserCompany.equals(linkedCompany))) {
+                    throw new ForbiddenException("User does not have access to link company: " + linkedCompany);
+                }
+            });
+        }
     }
 
 
