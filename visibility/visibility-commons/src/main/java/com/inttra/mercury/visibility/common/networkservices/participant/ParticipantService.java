@@ -105,7 +105,7 @@ public class ParticipantService {
             npAliases.addAll(participantAliasService.getByAliasName(aliasValue, ownerId)
                     .stream()
                     .filter(Alias::isActive)
-                    .collect(Collectors.toList()));
+                    .toList());
         } catch (WebApplicationException wae) {
             log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
         }
@@ -117,8 +117,24 @@ public class ParticipantService {
                 .filter(Alias::isDefaultCompany)
                 .findFirst()
                 .or(() -> {
-                    return Optional.ofNullable(npAliases.size() > 0 ? npAliases.get(0) : null);
+                    return Optional.ofNullable(!npAliases.isEmpty() ? npAliases.get(0) : null);
                 });
+        return optionalAlias.flatMap(alias -> getById(alias.getRefId()));
+    }
+
+    @WithLocalCache(cacheName = "RESOLVE_COMPANY_IB_ALIAS_BY_ID_CACHE", maximumSize = 150000, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    public Optional<NetworkParticipant> resolveInboundAliasByOwnerId(int ownerId, String aliasValue) {
+        Optional<Alias> optionalAlias = Optional.empty();
+        try {
+            optionalAlias =  participantAliasService.getByAliasName(aliasValue, ownerId)
+                    .stream()
+                    .filter(Alias::isActive)
+                    .filter(Alias::isDefaultCompany)
+                    .findFirst();
+        } catch (WebApplicationException wae) {
+            log.warn("Network Participant API Error: {}", wae.getMessage(), wae);
+        }
+
         return optionalAlias.flatMap(alias -> getById(alias.getRefId()));
     }
 

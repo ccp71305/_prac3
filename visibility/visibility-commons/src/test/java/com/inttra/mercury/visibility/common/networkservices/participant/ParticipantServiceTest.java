@@ -361,4 +361,29 @@ public class ParticipantServiceTest {
         doThrow(new WebApplicationException()).when(networkParticipantService).getById(eq(1000));
         assertThat(participantService.getById(1000)).isNotNull().isEmpty();
     }
+
+    @Test
+    public void testResolveInboundAliasByOwnerId() {
+        NetworkParticipant p1 = NetworkParticipant.builder().id(3).build();
+        Alias a1 = Alias.builder().alias("a1").ownerId(1).refId(2).defaultCompany(false).active(true).build();
+        Alias a2 = Alias.builder().alias("a2").ownerId(1).refId(3).defaultCompany(true).active(true).build();
+        Alias a3 = Alias.builder().alias("a3").ownerId(1).refId(4).defaultCompany(false).active(true).build();
+
+        doReturn(Collections.emptyList()).when(participantAliasService).getByAliasName(eq("a1"), eq(1));
+        doReturn(List.of(a1, a2, a3)).when(participantAliasService).getByAliasName(eq("a2"), eq(1));
+        doThrow(new WebApplicationException()).when(participantAliasService).getByAliasName(eq("a3"), eq(1));
+        doReturn(Optional.of(p1)).when(networkParticipantService).getById(eq(3));
+
+        Optional<NetworkParticipant> optionalNetworkParticipant = participantService.resolveInboundAliasByOwnerId(1, "a1");
+        assertThat(optionalNetworkParticipant).isNotNull().isEmpty();
+
+        optionalNetworkParticipant = participantService.resolveInboundAliasByOwnerId(1, "a1");
+        assertThat(optionalNetworkParticipant).isNotNull().isEmpty();
+
+        optionalNetworkParticipant = participantService.resolveInboundAliasByOwnerId(1, "a2");
+        assertThat(optionalNetworkParticipant).isNotNull().isNotEmpty().contains(p1);
+
+        optionalNetworkParticipant = participantService.resolveInboundAliasByOwnerId(1, "a3");
+        assertThat(optionalNetworkParticipant).isNotNull().isEmpty();
+    }
 }
