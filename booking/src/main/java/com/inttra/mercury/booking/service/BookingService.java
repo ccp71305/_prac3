@@ -329,13 +329,13 @@ public class BookingService {
                 ++noOfRetries;
                 if (noOfRetries > config.getDynamoExceptionMaxRetryCount()) {
                     log.error("Retries exhausted for workflowId {}", Booking.getWorkflowId(metaData));
+                    try {
                     log.error("Error occurred for workflowId {} and data {} "
                             , Booking.getWorkflowId(metaData), Json.toJsonString(detail));
                     //save failed txns to s3
-                    try {
                         s3WorkspaceService.putObject(appianWayConfig.getS3WorkSpaceLocation(), "dynamo_error/" + Booking.getWorkflowId(metaData), Json.toJsonString(detail));
                     } catch (Exception ex) {
-                        log.error("Exception while calling S3 putObject for workflowId " + Booking.getWorkflowId(metaData), ex);
+                        log.error("Exception while calling S3 putObject / serialization for workflowId {} " , Booking.getWorkflowId(metaData), ex);
                     }
                     throw awsException; //will throw only when retries are exhausted
                 }
