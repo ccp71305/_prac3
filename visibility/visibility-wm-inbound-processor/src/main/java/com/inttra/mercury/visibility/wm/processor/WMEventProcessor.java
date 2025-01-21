@@ -98,7 +98,7 @@ public class WMEventProcessor implements StatusEventProcessor<Message> {
                 Optional<String> agencyId = containerEventSubmission.getRecipients().stream().findFirst();
                 Optional<PremiumEventProvider> premiumEventProvider = visibilityWMEventApplicationConfig.getPremiumEventProviders().stream().filter(provider -> SHIPPEO.equals(provider.getName())).findFirst();
                 if (premiumEventProvider.isPresent()) {
-                    Optional<NetworkParticipant> participant = participantService.resolveAliasByOwnerId(Integer.parseInt(premiumEventProvider.get().getOwnerNetworkParticipateId()), agencyId.orElse(""));
+                    Optional<NetworkParticipant> participant = participantService.resolveInboundAliasByOwnerId(Integer.parseInt(premiumEventProvider.get().getOwnerNetworkParticipateId()), agencyId.orElse(""));
                     participant.ifPresent(value -> containerEventSubmission.setRecipients(Collections.singleton(value.getInttraCompanyId())));
                 }
             }
