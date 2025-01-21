@@ -92,14 +92,14 @@ class WMEventProcessorTest {
         String payload = loadResource("container_event.json");
         ContainerEventSubmission containerEventSubmission = JsonSupport.fromJson(payload, ContainerEventSubmission.class);
         NetworkParticipant participant = NetworkParticipant.builder().scacCode("CA20").id(1).inttraCompanyId("802441").build();
-        doReturn(Optional.of(participant)).when(participantService).resolveAliasByOwnerId(anyInt(), anyString());
+        doReturn(Optional.of(participant)).when(participantService).resolveInboundAliasByOwnerId(anyInt(), anyString());
         doReturn(payload).when(s3WorkspaceService).getContent(anyString(), anyString(), eq(StandardCharsets.UTF_8));
         doReturn(containerEventSubmission).when(objectMapper).readValue(anyString(), eq(ContainerEventSubmission.class));
         doThrow(new WebApplicationException()).when(containerEventValidator).validate(any(ContainerEventSubmission.class));
         doNothing().when(eventLogHandler).logEvent(any(MetaData.class), anyString(), anyString(), eq(false), anyMap(), any());
 
         eventProcessor.process(message);
-        verify(participantService).resolveAliasByOwnerId(anyInt(), anyString());
+        verify(participantService).resolveInboundAliasByOwnerId(anyInt(), anyString());
         verify(eventLogHandler).logEvent(any(MetaData.class), anyString(), anyString(), eq(false), anyMap(), any());
 
         ContainerEvent containerEvent = new ContainerEvent();
