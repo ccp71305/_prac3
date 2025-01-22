@@ -20,7 +20,6 @@
         <swagger.version>1.5.24</swagger.version>
         <swagger.plugin.version>3.1.7</swagger.plugin.version>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
-        <jmockit.version>1.49</jmockit.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
         <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
@@ -127,14 +126,7 @@
             <artifactId>aws-java-sdk-dynamodb</artifactId>
             <version>1.12.655</version>
         </dependency>
-        
-        <dependency>
-            <groupId>org.jmockit</groupId>
-            <artifactId>jmockit</artifactId>
-            <version>${jmockit.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
+             <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
             <version>${org.mapstruct.version}</version>
@@ -197,9 +189,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
-                    <argLine>
-                        -javaagent:${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar
-                    </argLine>
+                    <argLine>${surefireArgLine}</argLine>
                 </configuration>
             </plugin>
             <plugin>
