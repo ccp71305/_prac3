@@ -127,7 +127,7 @@ public class PaymentTermsService {
                     }
                 }
             }
-            if (StringUtils.isBlank(companyPaymentTerms.getStatus())) {
+            if (StringUtils.isBlank(companyPaymentTerms.getStatus()) || PaymentTermStatusType.UNENROLLED.getStatus().equals(companyPaymentTerms.getEnrollmentStatus())) {
                 companyPaymentTerms.setStatus(companyPaymentTerms.getEnrollmentStatus());
             }
         }
