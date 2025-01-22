@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class PortPairSchedule implements Serializable {
     private Long shortenedScheduleId;
     private String hashString;

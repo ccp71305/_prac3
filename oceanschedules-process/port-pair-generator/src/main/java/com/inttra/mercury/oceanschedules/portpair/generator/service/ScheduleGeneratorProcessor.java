@@ -120,6 +120,9 @@ public class ScheduleGeneratorProcessor {
         portPairSchedule.setDocumentTimestamp(utcDateTime);
         portPairSchedule.setScacCode(inttraSchedule.getScac());
 
+        portPairSchedule.setAllowsRORO(inttraSchedule.getAllowsRORO());
+        portPairSchedule.setAllowsBreakbulk(inttraSchedule.getAllowsBreakbulk());
+
         portPairSchedule.setScacCode(inttraSchedule.getScac());
         portPairSchedule.setNetworkParticipantId(inttraSchedule.getNetworkParticipantId());
         portPairSchedule.setCarrierId(inttraSchedule.getCarrierId());
