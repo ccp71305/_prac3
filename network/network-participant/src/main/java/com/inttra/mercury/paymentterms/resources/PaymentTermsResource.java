@@ -173,7 +173,9 @@ public class PaymentTermsResource {
 
         validateDate(companyPaymentTerms.getEnrolledDate(), "Enrollment Date");
         validateDate(companyPaymentTerms.getDeadlineDate(), "Deadline Date");
-
+        if(companyPaymentTerms.getDeadlineDate().before(companyPaymentTerms.getEnrolledDate())){
+            throw new WebApplicationException("Deadline date should not be earlier than Enrollment date.", Response.Status.BAD_REQUEST);
+        }
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(companyPaymentTerms.getInttraCompanyId());
         if (networkParticipant == null) {
             throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
