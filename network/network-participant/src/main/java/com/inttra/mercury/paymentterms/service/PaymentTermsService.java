@@ -88,12 +88,12 @@ public class PaymentTermsService {
             paymentTermsPopup.setDisplayPaymentTerms(false);
             paymentTermsPopup.setDeadlineElapsed(false);
         } else {
+            log.info("PaymentTerms for User {} Company {} isLegacyUser {} is {}  ",userId,companyId,isLegacyUser,paymentTerms);
             if (paymentTerms.isUserTermsAccepted() || paymentTerms.isCompanyTermsAccepted()) {
                 paymentTermsPopup.setDisplayPaymentTerms(false);
                 paymentTermsPopup.setDeadlineElapsed(false);
             } else {
                 Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
-
                 if (paymentTerms.getEnrollmentStatus().equals(PaymentTermStatusType.ENROLLED.getStatus()) && (paymentTerms.getEnrolledDate().before(currentDate) || DateUtils.isSameDay(paymentTerms.getEnrolledDate(), currentDate))) {
                     paymentTermsPopup.setDisplayPaymentTerms(true);
                     if (paymentTerms.getDeadlineDate().before(currentDate)) {
@@ -103,6 +103,7 @@ public class PaymentTermsService {
 
             }
         }
+        log.info("PaymentTermsPopup for User {} Company {} isLegacyUser {} is {}  ",userId,companyId,isLegacyUser,paymentTermsPopup);
         return paymentTermsPopup;
     }
 
@@ -115,14 +116,14 @@ public class PaymentTermsService {
         if (companyPaymentTerms != null) {
             List<UserPaymentTerms> userPaymentTermsList = paymentTermsDao.getUserPaymentTermsForCompany(networkParticipantId);
             if (companyPaymentTerms.isPaymentTermsAccepted()) {
-                companyPaymentTerms.setStatus("Company Terms Accepted");
+                companyPaymentTerms.setStatus(PaymentTermStatusType.ACCEPTED.getStatus());
             }
             if (userPaymentTermsList != null) {
                 companyPaymentTerms.setUserPaymentTermsList(userPaymentTermsList);
                 if (StringUtils.isBlank(companyPaymentTerms.getStatus())) {
                     boolean userTermsAccepted = userPaymentTermsList.stream().anyMatch(userPaymentTerms -> userPaymentTerms.isPaymentTermsAccepted());
                     if (userTermsAccepted) {
-                        companyPaymentTerms.setStatus("User Terms Accepted");
+                        companyPaymentTerms.setStatus(PaymentTermStatusType.ACCEPTED.getStatus());
                     }
                 }
             }
