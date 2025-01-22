@@ -17,10 +17,11 @@ import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.Booking
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailDao;
 import com.inttra.mercury.selfservicereportsengine.reports.bookingdetail.persistance.BookingDetailRSDao;
 import com.inttra.mercury.selfservicereportsengine.reports.detentionanddemurrage.DetentionAndDemurrageReport;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailReportDao;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailIWHDao;
 import io.dropwizard.core.setup.Environment;
 import io.dropwizard.util.Duration;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.util.DefaultTempFileCreationStrategy;
 import org.apache.poi.util.TempFile;
 
 import java.io.File;
@@ -88,6 +89,7 @@ public class ReportEngineAppModule extends AbstractModule {
         bind(Integer.class).annotatedWith(Names.named(REVISION_BATCH_SIZE)).toInstance(config.getProcessorConfiguration().getNumberOfRecordsPerBatch());
         bind(BookingDetailDao.class).to(BookingDetailRSDao.class); // Set data source to RedShift
 
+        bind(SiDetailReportDao.class).to(SiDetailIWHDao.class);//setting data source to IWH
         // Apache POI SXSSFWorkbook - Temp file settings.
         TempFile.setTempFileCreationStrategy(new InttraTempFileCreationStrategy(new File(config.getTempFileStorageLocation(), POIFILES)));
 

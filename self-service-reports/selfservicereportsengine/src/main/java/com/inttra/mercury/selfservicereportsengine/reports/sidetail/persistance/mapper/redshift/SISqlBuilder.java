@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper;
+package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.redshift;
 
 import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
@@ -18,8 +18,8 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 
 @Slf4j
 public class SISqlBuilder{
-    private static final String SI_DETAIL_SQL = "templates/sql/si_detail/getsidetail.sql";
-    private static final String SI_SUMMARY_SQL = "templates/sql/si_detail/getsisummary.sql";
+    private static final String SI_DETAIL_SQL = "templates/sql/si_detail/redshift/getsidetail.sql";
+    private static final String SI_SUMMARY_SQL = "templates/sql/si_detail/redshift/getsisummary.sql";
 
 
     //    BUILD DETAILS

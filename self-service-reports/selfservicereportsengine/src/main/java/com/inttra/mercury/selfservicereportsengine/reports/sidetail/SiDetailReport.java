@@ -16,20 +16,20 @@ import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
-import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailDao;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailReportDao;
 import lombok.extern.slf4j.Slf4j;
 
 
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
 @Slf4j
 public class SiDetailReport extends Report {
-    private final SiDetailDao siDetailDao;
+//    private final SiDetailDao siDetailDao;
+    private final SiDetailReportDao sidDetailCombinedDao;
     private final ExcelWriter excelWriter;
     private List<SIDetail> siDetailList = new ArrayList<>();
     private List<SISummary> siSummaryList = new ArrayList<>();
@@ -44,27 +44,29 @@ public class SiDetailReport extends Report {
 
     @Inject
     public SiDetailReport(ReportRequestService reportRequestService,
-                          SiDetailDao siDetailDao,
+                          SiDetailReportDao sidDetailCombinedDao,
                           @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
                           ExcelWriter excelWriter,
                           EmailSender emailSender,
                           BlacklistEmailService blacklistEmailService) {
         super(reportRequestService,revisionBatchSize,emailSender,blacklistEmailService);
-        this.siDetailDao = siDetailDao;
+//        this.siDetailDao = siDetailDao;
+        this.sidDetailCombinedDao = sidDetailCombinedDao;
         this.excelWriter = excelWriter;
     }
 
     @Override
     protected Report getNewInstance() {
         return new SiDetailReport(this.reportRequestService,
-                this.siDetailDao,this.revisionBatchSize,
+                this.sidDetailCombinedDao,this.revisionBatchSize,
                 this.excelWriter,this.emailSender,this.blacklistEmailService);
     }
 
     @Override
     protected void validateReportDependencies() {
-        if(this.siDetailDao == null){
-            throw new IllegalArgumentException(SiDetailDao.class.getName() +"Object is not loaded");
+        if(this.sidDetailCombinedDao == null){
+//            throw new IllegalArgumentException(SiDetailDao.class.getName() +"Object is not loaded");
+            throw new IllegalArgumentException(SiDetailReportDao.class.getName() +"Object is not loaded");
         }
     }
     @Override
@@ -74,13 +76,14 @@ public class SiDetailReport extends Report {
     @Override
     protected void execute() {
         try{
-            List<String> filteredSiIdList = siDetailDao.getSiFilteredIdList(requestParameters);
+            List<String> filteredSiIdList = sidDetailCombinedDao.getSiFilteredIdList(requestParameters);
             for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )){
-                siDetailList.addAll(siDetailDao.getSiDetails(batchedFilterIdList));
-                siSummaryList.addAll(siDetailDao.getSiSummary(batchedFilterIdList));
+                siDetailList.addAll(sidDetailCombinedDao.getSiDetails(batchedFilterIdList));
+                siSummaryList.addAll(sidDetailCombinedDao.getSiSummary(batchedFilterIdList));
             }
 
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
+                log.info(String.format("requestParameters.getReportShortName() = %s ", requestParameters.getReportShortName()));
                 emailTypeFromParametesList.add(EMAIL_TYPE_CUSTOMER);
             } else if (requestParameters.getReportShortName().equals("CAR_SI_MGMT_WITH_CONTAINER")) {
                 emailTypeFromParametesList.add(EMAIL_TYPE_CARRIERS);

@@ -4,16 +4,16 @@ import com.google.inject.Inject;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
-import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.SIMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.redshift.SIMapper;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 @Slf4j
-public class SiDetailDao {
+public class SiDetailRSDao implements SiDetailReportDao {
     private SIMapper siMapper;
 
 @Inject
-public SiDetailDao(SIMapper siMapper){
+public SiDetailRSDao(SIMapper siMapper){
     this.siMapper = siMapper;
 
 }
@@ -22,7 +22,7 @@ public SiDetailDao(SIMapper siMapper){
      * @return
      */
 
-
+    @Override
     public List<SIDetail> getSiDetails(List<String> batchedFilterIdList){
         List<SIDetail> siDetailsList = siMapper.getSiDetails(batchedFilterIdList);
         return siDetailsList;
@@ -31,6 +31,7 @@ public SiDetailDao(SIMapper siMapper){
      * @param requestParameters
      * @return
      */
+    @Override
     public  List<String> getSiFilteredIdList(RequestParameters requestParameters){
     return siMapper.getSiFilteredIdList(requestParameters);
     }
@@ -38,6 +39,7 @@ public SiDetailDao(SIMapper siMapper){
      * @param batchedFilterIdList
      * @return
      */
+    @Override
     public List<SISummary> getSiSummary(List<String> batchedFilterIdList){
         return siMapper.getSiSummary(batchedFilterIdList);
     }
