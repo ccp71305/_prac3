@@ -58,6 +58,7 @@ public class PaymentTermsResource {
 
         }
         validatePaymentTerms(companyPaymentTerms);
+        log.info("PaymentTerms:enroll for request {} ",companyPaymentTerms);
         paymentTermsService.enrollCompany(companyPaymentTerms, inttraPrincipal);
         return companyPaymentTerms;
     }
@@ -76,6 +77,7 @@ public class PaymentTermsResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         User loggedInUser = (User) inttraPrincipal;
         int userId = loggedInUser.isLegacyUser() ? loggedInUser.getLegacyUserId() : loggedInUser.getUserId();
+        log.info("Payment Terms accepted by UserId {} isLegacyUser {}  ",userId,loggedInUser.isLegacyUser());
         return paymentTermsService.acceptPaymentTerms(userId, loggedInUser.getCompanyId(), loggedInUser.isLegacyUser(), inttraPrincipal, loggedInUser);
     }
 
@@ -89,6 +91,12 @@ public class PaymentTermsResource {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
 
         }
+        if (userId == 0) {
+            throw new WebApplicationException("UserId should not be empty.", Response.Status.BAD_REQUEST);
+
+        }
+
+        log.info("UserPaymentTerms Un-Accepted request by Admin UserId {} for Company User Id {} ",inttraPrincipal.getId(),userId);
         return paymentTermsService.unacceptUserPaymentTerms(inttraPrincipal, userId);
     }
 
@@ -112,6 +120,8 @@ public class PaymentTermsResource {
         if (existingPaymentTerms == null) {
             throw new WebApplicationException("No enrollment info found for company.", Response.Status.BAD_REQUEST);
         }
+        log.info("Company {}  Un-Enrolled  by Admin UserId {} ",inttraCompanyId,inttraPrincipal.getId());
+
         paymentTermsService.unEnrollCompanyPaymentTerms(existingPaymentTerms, inttraPrincipal, existingPaymentTerms.getEnrollmentStatus());
         return existingPaymentTerms;
     }
@@ -137,6 +147,8 @@ public class PaymentTermsResource {
         if(existingPaymentTerms.getAcceptedDate() ==null || !existingPaymentTerms.isPaymentTermsAccepted()){
             throw new WebApplicationException("Company Payment Terms not accepted yet.", Response.Status.BAD_REQUEST);
         }
+        log.info("CompanyPaymentTerms Un-Accepted by Admin UserId {} for Company Id {} ",inttraPrincipal.getId(),inttraCompanyId);
+
         paymentTermsService.unacceptCompanyPaymentTerms(existingPaymentTerms, inttraPrincipal, existingPaymentTerms.getAcceptedDate());
         return existingPaymentTerms;
     }
