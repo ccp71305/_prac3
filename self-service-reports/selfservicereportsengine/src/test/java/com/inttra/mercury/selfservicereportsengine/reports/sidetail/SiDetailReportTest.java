@@ -13,8 +13,9 @@ import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWrit
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
-import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailDao;
-import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.SIMapper;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailReportDao;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailRSDao;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.redshift.SIMapper;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
 import junit.framework.TestCase;
@@ -32,7 +33,7 @@ public class SiDetailReportTest extends TestCase {
     private ReportRequestService reportRequestService;
     private SiDetailReport siDetailReport;
     private SIMapper mapper;
-    private SiDetailDao siDetailDao;
+    private SiDetailReportDao siDetailReportDao;
     private ExcelWriter excelWriter;
 
     private EmailSender emailSender;
@@ -44,12 +45,12 @@ public class SiDetailReportTest extends TestCase {
     public void setUp() throws Exception {
          reportRequestService = mock(ReportRequestService.class);
          mapper = spy(SIMapper.class);
-         siDetailDao = new SiDetailDao(mapper);
+        siDetailReportDao = new SiDetailRSDao(mapper);
         this.excelWriter = mock(ExcelWriter.class);
         this.templateEmailSender = mock(TemplateEmailSender.class);
         this.emailSender = new EmailSender(templateEmailSender, mock(EmailSenderConfig.class));
         this.blacklistEmailService = mock(BlacklistEmailService.class);
-        siDetailReport = new SiDetailReport(reportRequestService, siDetailDao,100,excelWriter,emailSender,blacklistEmailService);
+        siDetailReport = new SiDetailReport(reportRequestService, siDetailReportDao,100,excelWriter,emailSender,blacklistEmailService);
 
     }
 

@@ -21,6 +21,7 @@ public class Constants {
     public static final String ORACLE_DB_DATETIME_FORMAT = "DD-MON-YYYY HH24:MI:SS";
     public static final String DEFAULT_PARAM_DATETIME_FORMAT = "dd-MMM-yyyy HH:mm:ss";
     public static final String REDSHIFT_DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    public static final String IWH_DATETIME_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
 
     public static final String DEFAULT_PARAM_DATE_ONLY_FORMAT = "dd-MMM-yyyy";
     public static final String PARAM_DATE_TIME_FORMAT = "dd-MMM-yyyy HH:mm";

@@ -53,6 +53,18 @@ public class SqlUtils {
                 getDateStr(endDate, dateFormat));
 
     }
+    public static String buildDateClauseIWH(String columnName, DateRange dateRange, String dateFormat) {
+        DateTime endDate = new DateTime(dateRange.getEndDate());
+        if(endDate.millisOfDay().get() == 0) {
+            endDate = endDate.plusHours(23).plusMinutes(59).plusSeconds(59);
+        }
+
+        return String.format("%s BETWEEN TO_TIMESTAMP(%s, 'YYYY-MM-DD HH24:MI:SS.FF3') AND TO_TIMESTAMP(%S, 'YYYY-MM-DD HH24:MI:SS.FF3')", columnName,
+                getDateStr(dateRange.getStartDate(), dateFormat),
+                getDateStr(endDate, dateFormat));
+
+    }
+
 
     private static String getDateStr(DateTime date, String dateFormat) {
         return String.format("'%s'", DateTimeFormat.forPattern(dateFormat).print(date));

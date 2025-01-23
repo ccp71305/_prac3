@@ -1,4 +1,4 @@
-package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper;
+package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.redshift;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
