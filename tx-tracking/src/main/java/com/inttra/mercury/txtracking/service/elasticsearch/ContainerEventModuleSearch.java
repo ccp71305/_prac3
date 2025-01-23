@@ -21,6 +21,7 @@ import org.elasticsearch.search.sort.SortOrder;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MultivaluedMap;
+
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -182,7 +183,6 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         // Find workFlowIds matching search parameters
         SearchSourceBuilder searchSourceBuilder = buildQuerySearchRequest(queryParams);
         SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder);
-
         // Get distinct set of workflowIds
         return getContainerEventWorkflowsFromSearchResults(searchResult);
     }
@@ -393,7 +393,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         // Create Search Builder, defaulting FROM and SIZE
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.from(0);
-        searchSourceBuilder.size(1000);
+        searchSourceBuilder.size(10000);
         searchSourceBuilder.query(workflowQuery);
         searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
         return searchSourceBuilder;
