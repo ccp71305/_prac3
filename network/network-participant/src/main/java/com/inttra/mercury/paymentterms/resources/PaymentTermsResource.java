@@ -111,6 +111,9 @@ public class PaymentTermsResource {
         if (StringUtils.isBlank(inttraCompanyId)) {
             throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
         }
+        if(!StringUtils.isNumeric(inttraCompanyId)){
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
+        }
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
         if (networkParticipant == null) {
             throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
@@ -134,6 +137,9 @@ public class PaymentTermsResource {
         }
         if (StringUtils.isBlank(inttraCompanyId)) {
             throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
+        }
+        if(!StringUtils.isNumeric(inttraCompanyId)){
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
         }
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(inttraCompanyId);
         if (networkParticipant == null) {
@@ -175,6 +181,9 @@ public class PaymentTermsResource {
         validateDate(companyPaymentTerms.getDeadlineDate(), "Deadline Date");
         if(companyPaymentTerms.getDeadlineDate().before(companyPaymentTerms.getEnrolledDate())){
             throw new WebApplicationException("Deadline date should not be earlier than Enrollment date.", Response.Status.BAD_REQUEST);
+        }
+        if(!StringUtils.isNumeric(companyPaymentTerms.getInttraCompanyId())){
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
         }
         NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(companyPaymentTerms.getInttraCompanyId());
         if (networkParticipant == null) {
