@@ -2,6 +2,7 @@ package com.inttra.mercury.paymentterms.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.OptBoolean;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,9 +22,9 @@ public class CompanyPaymentTerms {
     private int networkParticipantId;
     private boolean paymentTermsAccepted;
     private String status;
-    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "UTC",lenient = OptBoolean.FALSE)
     private Date enrolledDate;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC",lenient = OptBoolean.FALSE)
     private Date acceptedDate;
     private String enrollmentStatus;
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "UTC")
