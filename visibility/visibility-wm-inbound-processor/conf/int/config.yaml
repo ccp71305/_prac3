@@ -102,5 +102,5 @@ eventLoggingConfig:
 
 premiumEventProviders:
   - name: SHIPPEO
-    ownerNetworkParticipateId: 1000
+    ownerNetworkParticipateId: 119
 
