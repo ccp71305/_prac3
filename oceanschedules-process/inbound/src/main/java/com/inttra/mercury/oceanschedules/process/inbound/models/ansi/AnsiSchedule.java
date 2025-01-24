@@ -1,5 +1,6 @@
 package com.inttra.mercury.oceanschedules.process.inbound.models.ansi;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,6 +14,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AnsiSchedule implements Serializable {
     private String interchangeTimestamp;
     private String actionType;
@@ -26,5 +28,7 @@ public class AnsiSchedule implements Serializable {
     private String alternateVoyageNumber;
     private String serviceName;
     private List<AnsiPort> ports;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
 }

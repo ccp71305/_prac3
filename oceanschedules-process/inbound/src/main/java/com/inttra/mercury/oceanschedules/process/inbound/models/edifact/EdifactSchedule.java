@@ -36,5 +36,7 @@ public class EdifactSchedule implements Serializable {
     private String nadIdentificationCode;
     private String nadResponsibleAgencyCode;
     private String lloydsResponsibleAgencyCode;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
 }

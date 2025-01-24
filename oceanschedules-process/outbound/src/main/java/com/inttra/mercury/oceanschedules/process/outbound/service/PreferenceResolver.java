@@ -43,6 +43,7 @@ import static com.inttra.mercury.oceanschedules.process.outbound.preference.Ocea
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_LOAD_PORT_TYPE;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_RECEIVE_DELTA_SCHEDULES;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_TRANSACTIONS_PER_FILE;
+import static com.inttra.mercury.oceanschedules.process.outbound.preference.OceanSchedulesOutboundPreference.OSOB_ALLOW_BB_RR;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.daily;
 import static com.inttra.mercury.oceanschedules.process.outbound.preference.model.ExportTimeTable.weekly;
 
@@ -122,6 +123,7 @@ public class PreferenceResolver implements Serializable {
         scheduleExportRequest.setCustomAdapter(preferencesMap.get(OSOB_CUSTOM_ADAPTER.getName()));
         scheduleExportRequest.setIncludedLoadPortTypes(DataFormatter.stringToSet(preferencesMap, OSOB_LOAD_PORT_TYPE.getName()));
         scheduleExportRequest.setIncludedDestinationPortTypes(DataFormatter.stringToSet(preferencesMap, OSOB_DESTINATION_PORT_TYPE.getName()));
+        scheduleExportRequest.setIncludeRoroBb(DataFormatter.extractBooleanValue(preferencesMap, OSOB_ALLOW_BB_RR.getName()));
         return scheduleExportRequest;
     }
 
