@@ -89,6 +89,14 @@
         },
         "pr"
       ]
+    },
+    "CVTEnv": {
+      "Fn::Equals": [
+        {
+          "Ref": "Environment"
+        },
+        "cv"
+      ]
     }
   },
   "Resources": {
@@ -224,8 +232,20 @@
             "dynamoDbEnv": {
               "Fn::If": [
                 "ProdEnv",
-                {"Fn::Sub": "${Account}_prod"},
-                {"Fn::Sub": "${Account}_${Environment}"}
+                {
+                  "Fn::Sub": "${Account}_prod"
+                },
+                {
+                  "Fn::If": [
+                    "CVTEnv",
+                    {
+                      "Fn::Sub": "${Account}_test"
+                    },
+                    {
+                      "Fn::Sub": "${Account}_${Environment}"
+                    }
+                  ]
+                }
               ]
             }
           }
