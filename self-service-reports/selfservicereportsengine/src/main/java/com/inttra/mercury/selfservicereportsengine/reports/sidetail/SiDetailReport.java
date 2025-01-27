@@ -29,7 +29,7 @@ import static com.inttra.mercury.selfservicereportsengine.engine.common.Constant
 @Slf4j
 public class SiDetailReport extends Report {
 //    private final SiDetailDao siDetailDao;
-    private final SiDetailReportDao sidDetailCombinedDao;
+    private final SiDetailReportDao siDetailReportDao;
     private final ExcelWriter excelWriter;
     private List<SIDetail> siDetailList = new ArrayList<>();
     private List<SISummary> siSummaryList = new ArrayList<>();
@@ -44,27 +44,27 @@ public class SiDetailReport extends Report {
 
     @Inject
     public SiDetailReport(ReportRequestService reportRequestService,
-                          SiDetailReportDao sidDetailCombinedDao,
+                          SiDetailReportDao siDetailReportDao,
                           @Named(REVISION_BATCH_SIZE) Integer revisionBatchSize,
                           ExcelWriter excelWriter,
                           EmailSender emailSender,
                           BlacklistEmailService blacklistEmailService) {
         super(reportRequestService,revisionBatchSize,emailSender,blacklistEmailService);
 //        this.siDetailDao = siDetailDao;
-        this.sidDetailCombinedDao = sidDetailCombinedDao;
+        this.siDetailReportDao = siDetailReportDao;
         this.excelWriter = excelWriter;
     }
 
     @Override
     protected Report getNewInstance() {
         return new SiDetailReport(this.reportRequestService,
-                this.sidDetailCombinedDao,this.revisionBatchSize,
+                this.siDetailReportDao,this.revisionBatchSize,
                 this.excelWriter,this.emailSender,this.blacklistEmailService);
     }
 
     @Override
     protected void validateReportDependencies() {
-        if(this.sidDetailCombinedDao == null){
+        if(this.siDetailReportDao == null){
 //            throw new IllegalArgumentException(SiDetailDao.class.getName() +"Object is not loaded");
             throw new IllegalArgumentException(SiDetailReportDao.class.getName() +"Object is not loaded");
         }
@@ -76,10 +76,10 @@ public class SiDetailReport extends Report {
     @Override
     protected void execute() {
         try{
-            List<String> filteredSiIdList = sidDetailCombinedDao.getSiFilteredIdList(requestParameters);
+            List<String> filteredSiIdList = siDetailReportDao.getSiFilteredIdList(requestParameters);
             for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )){
-                siDetailList.addAll(sidDetailCombinedDao.getSiDetails(batchedFilterIdList));
-                siSummaryList.addAll(sidDetailCombinedDao.getSiSummary(batchedFilterIdList));
+                siDetailList.addAll(siDetailReportDao.getSiDetails(batchedFilterIdList));
+                siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
             }
 
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
