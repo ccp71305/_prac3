@@ -24,10 +24,10 @@ public class CompanyPaymentTerms {
     private String status;
     @JsonFormat(pattern = "yyyy-MM-dd", timezone = "UTC",lenient = OptBoolean.FALSE)
     private Date enrolledDate;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC",lenient = OptBoolean.FALSE)
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date acceptedDate;
     private String enrollmentStatus;
-    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "UTC")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "UTC",lenient = OptBoolean.FALSE)
     private Date deadlineDate;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
     private Date createdDate;
