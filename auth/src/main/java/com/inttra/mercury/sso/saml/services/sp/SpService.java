@@ -61,6 +61,7 @@ import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
@@ -275,10 +276,11 @@ public class SpService extends SamlService {
                 redirectUrl = urlMappingService.getMappedUrl(base64EncodedParams);
                 log.info("redirectWithCookie: mapped redirectUrl {} ", redirectUrl);
                 if (!requestUrl.contains(Constants.COOKIE_DOMAIN_E2OPEN)) {
-                    String baseAuthUrl = requestUrl.substring(0,requestUrl.indexOf("/saml")).replace(Constants.COOKIE_DOMAIN, Constants.COOKIE_DOMAIN_E2OPEN);
-                    String domainSyncRedirectURL = String.format(baseAuthUrl + "/login" + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(), Strings.nullToEmpty(redirectUrl));
+                    String baseAuthUrl = requestUrl.substring(0, requestUrl.indexOf("/saml")).replace(Constants.COOKIE_DOMAIN, Constants.COOKIE_DOMAIN_E2OPEN);
+                    String domainSyncRedirectURL = String.format(baseAuthUrl + "/login" + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(),
+                            Strings.nullToEmpty(URLEncoder.encode(Base64.getEncoder().encodeToString(redirectUrl.getBytes(StandardCharsets.UTF_8)))));
                     log.info("redirectWithCookie: domainSyncRedirectURL  {} ", domainSyncRedirectURL);
-                    redirectUrl =domainSyncRedirectURL;
+                    redirectUrl = domainSyncRedirectURL;
                 }
             }
 
