@@ -88,7 +88,7 @@ public class PaymentTermsService {
             paymentTermsPopup.setDisplayPaymentTerms(false);
             paymentTermsPopup.setDeadlineElapsed(false);
         } else {
-            log.info("PaymentTerms for User {} Company {} isLegacyUser {} is {}  ",userId,companyId,isLegacyUser,paymentTerms);
+            log.info("PaymentTerms for User {} Company {} isLegacyUser {} is {}  ", userId, companyId, isLegacyUser, paymentTerms);
             if (paymentTerms.isUserTermsAccepted() || paymentTerms.isCompanyTermsAccepted()) {
                 paymentTermsPopup.setDisplayPaymentTerms(false);
                 paymentTermsPopup.setDeadlineElapsed(false);
@@ -103,7 +103,7 @@ public class PaymentTermsService {
 
             }
         }
-        log.info("PaymentTermsPopup for User {} Company {} isLegacyUser {} is {}  ",userId,companyId,isLegacyUser,paymentTermsPopup);
+        log.info("PaymentTermsPopup for User {} Company {} isLegacyUser {} is {}  ", userId, companyId, isLegacyUser, paymentTermsPopup);
         return paymentTermsPopup;
     }
 
@@ -178,13 +178,13 @@ public class PaymentTermsService {
         auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
         if (loggedInUser.getRoles() != null && !loggedInUser.getRoles().isEmpty() && loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
             log.info("COMPANY_USER_ADMIN {} accepted Payment Terms for company id {} . Legacy User {}  ", userId, companyId, isLegacyUser);
-            CompanyPaymentTerms companyPaymentTerms = new CompanyPaymentTerms();
+            CompanyPaymentTerms companyPaymentTerms =paymentTermsDao.getCompanyPaymentTerms(loggedInUser.getNetworkParticipantId());
             companyPaymentTerms.setAcceptedDate(modifiedDate);
             companyPaymentTerms.setPaymentTermsAccepted(true);
             companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
             companyPaymentTerms.setLastModifiedDate(modifiedDate);
             companyPaymentTerms.setNetworkParticipantId(loggedInUser.getNetworkParticipantId());
-            paymentTermsDao.updateCompanyPaymentTerms(companyPaymentTerms);
+            paymentTermsDao.toggleCompanyPaymentTermsAcceptance(companyPaymentTerms);
             AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
                     .type(PaymentTerms.class)
                     .displayName("PaymentTerms")
@@ -249,11 +249,45 @@ public class PaymentTermsService {
 
     @Transactional
     public CompanyPaymentTerms unEnrollCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms, InttraPrincipal inttraPrincipal, String oldEnrollmentStatus) {
+        Date modifiedDate = new Date();
+        CompanyPaymentTerms existingCompanyPaymentTerms = paymentTermsDao.getCompanyPaymentTerms(companyPaymentTerms.getNetworkParticipantId());
+        List<UserPaymentTerms> userPaymentTermsList = paymentTermsDao.getUserPaymentTermsForCompany(existingCompanyPaymentTerms.getNetworkParticipantId());
+        if (userPaymentTermsList != null && !userPaymentTermsList.isEmpty()) {
+            log.info("Updating All accepted users of count {} for company id {} ", userPaymentTermsList.size(), companyPaymentTerms.getInttraCompanyId());
+            for (UserPaymentTerms userPaymentTerms : userPaymentTermsList) {
+                PaymentTerms paymentTerms = new PaymentTerms();
+                paymentTerms.setCompanyPaymentTermsId(companyPaymentTerms.getId());
+                paymentTerms.setUserPaymentTermsId(userPaymentTerms.getId());
+                paymentTerms.setUserTermsAccepted(userPaymentTerms.isPaymentTermsAccepted());
+                String previousValue = userPaymentTerms.isPaymentTermsAccepted()?"User Accepted Terms":"User Un-Accepted Terms";
+                Date acceptedDate= userPaymentTerms.getAcceptedDate();
+                String acceptedBy= userPaymentTerms.getLastModifiedBy();
+                userPaymentTerms.setPaymentTermsAccepted(false);
+                userPaymentTerms.setAcceptedDate(null);
+                userPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
+                userPaymentTerms.setLastModifiedDate(modifiedDate);
+                paymentTermsDao.updateUserPaymentTerms(userPaymentTerms);
+                AuditTrail userPaymentTermsAuditTrail = AuditTrail.builder()
+                        .type(PaymentTerms.class)
+                        .displayName("PaymentTerms")
+                        .entityId(String.valueOf(existingCompanyPaymentTerms.getNetworkParticipantId()))
+                        .attributeName("PaymentTerms")
+                        .newValue("User Un-Accepted Terms").previousValue(previousValue)
+                        .createdById(inttraPrincipal.getId())
+                        .createdByName(inttraPrincipal.getName())
+                        .createdDate(new Date())
+                        .previousEntity(paymentTerms)
+                        .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(acceptedDate, timeStampFormat), "acceptedBy", acceptedBy))
+                        .build();
+
+                auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
+
+            }
+        }
         companyPaymentTerms.setEnrollmentStatus(PaymentTermStatusType.UNENROLLED.getStatus());
         companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
         companyPaymentTerms.setLastModifiedDate(new Date());
         paymentTermsDao.unEnrollCompanyPaymentTerms(companyPaymentTerms);
-
 
         PaymentTerms paymentTerms = new PaymentTerms();
         paymentTerms.setCompanyPaymentTermsId(companyPaymentTerms.getId());
@@ -261,7 +295,6 @@ public class PaymentTermsService {
         paymentTerms.setEnrollmentStatus(oldEnrollmentStatus);
         paymentTerms.setDeadlineDate(companyPaymentTerms.getDeadlineDate());
         paymentTerms.setCompanyTermsAccepted(companyPaymentTerms.isPaymentTermsAccepted());
-
 
         AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
                 .type(PaymentTerms.class)
@@ -277,6 +310,8 @@ public class PaymentTermsService {
                 .additionalInfo(Map.of("deadlineDate", DateFormatUtils.format(companyPaymentTerms.getDeadlineDate(), dateFormat), "enrolledDate", DateFormatUtils.format(companyPaymentTerms.getEnrolledDate(), dateFormat)))
                 .build();
         auditTrailService.addAuditTrail(companyPaymentTermsAuditTrail);
+
+
         return companyPaymentTerms;
 
 
@@ -310,6 +345,43 @@ public class PaymentTermsService {
                 .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(acceptedDate, timeStampFormat), "acceptedBy", companyTermsAcceptedBy))
                 .build();
         auditTrailService.addAuditTrail(companyPaymentTermsAuditTrail);
+
+    }
+
+    @Transactional
+    public CompanyPaymentTerms updateCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms, CompanyPaymentTerms exitingCompanyPaymentTerms, InttraPrincipal inttraPrincipal) {
+        Date modifiedDate = new Date();
+        companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
+        companyPaymentTerms.setLastModifiedDate(modifiedDate);
+        companyPaymentTerms.setEnrollmentStatus(PaymentTermStatusType.ENROLLED.getStatus());
+        companyPaymentTerms.setAcceptedDate(null);
+        companyPaymentTerms.setPaymentTermsAccepted(false);
+        companyPaymentTerms.setId(exitingCompanyPaymentTerms.getId());
+        paymentTermsDao.updateCompanyPaymentTermsById(companyPaymentTerms);
+
+
+        PaymentTerms paymentTerms = new PaymentTerms();
+        paymentTerms.setCompanyPaymentTermsId(exitingCompanyPaymentTerms.getId());
+        paymentTerms.setEnrolledDate(exitingCompanyPaymentTerms.getEnrolledDate());
+        paymentTerms.setEnrollmentStatus(exitingCompanyPaymentTerms.getEnrollmentStatus());
+        paymentTerms.setDeadlineDate(exitingCompanyPaymentTerms.getDeadlineDate());
+        paymentTerms.setCompanyTermsAccepted(exitingCompanyPaymentTerms.isPaymentTermsAccepted());
+
+        AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
+                .type(PaymentTerms.class)
+                .displayName("PaymentTerms")
+                .entityId(String.valueOf(companyPaymentTerms.getNetworkParticipantId()))
+                .attributeName("PaymentTerms")
+                .newValue(PaymentTermStatusType.ENROLLED.getStatus())
+                .previousValue(exitingCompanyPaymentTerms.getEnrollmentStatus())
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new Date())
+                .previousEntity(paymentTerms)
+                .additionalInfo(Map.of("enrolledDate", DateFormatUtils.format(companyPaymentTerms.getEnrolledDate(), dateFormat), "deadlineDate", DateFormatUtils.format(companyPaymentTerms.getDeadlineDate(), dateFormat)))
+                .build();
+        auditTrailService.addAuditTrail(companyPaymentTermsAuditTrail);
+        return companyPaymentTerms;
 
     }
 }

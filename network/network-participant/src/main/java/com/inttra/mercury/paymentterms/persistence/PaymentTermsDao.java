@@ -44,8 +44,8 @@ public class PaymentTermsDao {
         int rowCount = paymentTermsMapper.insertUserPaymentTerms(userPaymentTerms);
     }
 
-    public int updateCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms) {
-        int rowCount = paymentTermsMapper.updateCompanyPaymentTerms(companyPaymentTerms);
+    public int toggleCompanyPaymentTermsAcceptance(CompanyPaymentTerms companyPaymentTerms) {
+        int rowCount = paymentTermsMapper.toggleCompanyPaymentTermsAcceptance(companyPaymentTerms);
         return rowCount;
     }
 
@@ -80,4 +80,11 @@ public class PaymentTermsDao {
         paymentTermsMapper.unAcceptCompanyPaymentTerms(companyPaymentTerms);
         return companyPaymentTerms;
     }
+
+    public int updateCompanyPaymentTermsById(CompanyPaymentTerms companyPaymentTerms) {
+        int rowCount = paymentTermsMapper.updateCompanyPaymentTermsById(companyPaymentTerms);
+        return rowCount;
+    }
+
+
 }
