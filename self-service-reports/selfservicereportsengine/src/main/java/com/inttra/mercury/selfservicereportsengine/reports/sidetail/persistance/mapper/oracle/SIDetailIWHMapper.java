@@ -19,14 +19,14 @@ public interface SIDetailIWHMapper {
     @Results(id = "siDetailsIWH",value = {
             @Result(property = "siId", column = "ORIGINAL_SI_ID"),
             @Result(property = "firstRevesionDate", column = "FIRST_REVISION_DATE"),
-            @Result(property = "revisionDate", column = "REVISION_DATE"),//doubt OUTBOUND_DATE,ETL_CREATION_DATE
+            @Result(property = "revisionDate", column = "REVISION_DATE"),
             @Result(property = "documentStatus", column = "STATUS"),
             @Result(property = "ackStatus", column = "ACKNOWLEDGEMENT_STATUS"),
             @Result(property = "ackDate", column = "ACKNOWLEDGEMENT_DATE"),
             @Result(property = "shipmentId", column = "SHIPMENT_ID"),
             @Result(property = "carrierBookingNumber", column = "carrier_booking_reference"),
             @Result(property = "billOfLadingNumber", column = "bill_of_lading_reference"),
-            @Result(property = "shipperReference", column = "shipper_reference"), // need to ask what should be the column name
+            @Result(property = "shipperReference", column = "shipper_reference"),
             @Result(property = "forwarderReference", column = "forwarder_reference"),
             @Result(property = "contractReference", column = "contract_reference"),
             @Result(property = "exportReference", column = "export_reference"),
@@ -50,15 +50,15 @@ public interface SIDetailIWHMapper {
             @Result(property = "additionalNotifyPartyId", column = "NOTIFY1_COMPANY_ID"),
             @Result(property = "additionalNotifyParty2", column = "NOTIFY2_COMPANY_NAME"),
             @Result(property = "additionalNotifyParty2Id", column = "NOTIFY2_COMPANY_ID"),
-            @Result(property = "contractParty", column = "contract_party"),//not got
-            @Result(property = "contractPartyId", column = "contract_party_id"),//not got
-            @Result(property = "freightPayer", column = "freight_payer"),//not got
-            @Result(property = "freightPayerId", column = "freight_payer_id"),//not got
+            @Result(property = "contractParty", column = "contract_party"),
+            @Result(property = "contractPartyId", column = "contract_party_id"),
+            @Result(property = "freightPayer", column = "freight_payer"),
+            @Result(property = "freightPayerId", column = "freight_payer_id"),
             @Result(property = "moveType", column = "MOVE_TYPE"),
             @Result(property = "shipmentType", column = "SERVICE_TYPE"),
             @Result(property = "mainVessel", column = "MAIN_TRANSPORT_NAME"),
             @Result(property = "mainVoyage", column = "MAIN_CONVEYANCE_NUMBER"),
-            @Result(property = "mainIMO", column = "TRANSPORT_CODE"),//imo
+            @Result(property = "mainIMO", column = "TRANSPORT_CODE"),
             @Result(property = "PlaceOfCarrierReceiptPLOR", column = "MAIN_PLOR_GEO"),
             @Result(property = "mainPortOfLoad", column = "MAIN_POL_GEO"),
             @Result(property = "mainPortOfDischarge", column = "MAIN_POD_GEO"),
@@ -76,58 +76,58 @@ public interface SIDetailIWHMapper {
             @Result(property = "scheduleBCode", column = "SCHEDULE_B_CODE"),
             @Result(property = "dangerousGoodsNumber", column = "UN_NUMBER"),
             @Result(property = "refferComments", column = "REEFER_COMMENTS_CLOB_ID"),
-            @Result(property = "temperature",column = "transport_temp"), //not got
+            @Result(property = "temperature",column = "transport_temp"),
             @Result(property = "weight", column = "WEIGHT"),
             @Result(property = "siName", column = "SI_NAME"),
             @Result(property = "channel", column = "CHANNEL"),
-            @Result(property = "timeSentOutToCarrier",column = "out_gentran_date_time") //not got
+            @Result(property = "timeSentOutToCarrier",column = "OUTBOUND_DATE")
     })
     List<SIDetail> getIWHSIDetails(@Param("originalSiIdList") List<String> revisionIdList);
 
     @SelectProvider(type = SIDetailIIWHSQLBuilder.class,method = "buildQueryToGetIWHSiSummary")
     @Results(id = "siSummaryIWH",value = {
-            @Result(property = "originalSiId", column = "ORIGINAL_SI_ID"),
-            @Result(property = "firstRevisionId", column = "FIRST_REVISION_ID"),
+            @Result(property = "siId", column = "ORIGINAL_SI_ID"),
+            @Result(property = "firstRevesionDate", column = "FIRST_REVISION_DATE"),
             @Result(property = "revisionDate", column = "REVISION_DATE"),
-            @Result(property = "status", column = "STATUS"),
-            @Result(property = "acknowledgementStatus", column = "ACKNOWLEDGEMENT_STATUS"),
-            @Result(property = "acknowledgementDate", column = "ACKNOWLEDGEMENT_DATE"),
+            @Result(property = "documentStatus", column = "STATUS"),
+            @Result(property = "ackStatus", column = "ACKNOWLEDGEMENT_STATUS"),
+            @Result(property = "ackDate", column = "ACKNOWLEDGEMENT_DATE"),
             @Result(property = "shipmentId", column = "SHIPMENT_ID"),
-            @Result(property = "carrierBookingReference", column = "carrier_booking_reference"),
-            @Result(property = "billOfLadingReference", column = "bill_of_lading_reference"),
-            @Result(property = "carrierCompanyName", column = "CARRIER_COMPANY_NAME"),
-            @Result(property = "carrierCompanyId", column = "CARRIER_COMPANY_ID"),
-            @Result(property = "requestorCompanyName", column = "REQUESTOR_COMPANY_NAME"),
-            @Result(property = "requestorCompanyId", column = "REQUESTOR_COMPANY_ID"),
-            @Result(property = "shipperCompanyName", column = "SHIPPER_COMPANY_NAME"),
-            @Result(property = "shipperCompanyId", column = "SHIPPER_COMPANY_ID"),
-            @Result(property = "forwarderCompanyName", column = "FORWARDER_COMPANY_NAME"),
-            @Result(property = "forwarderCompanyId", column = "FORWARDER_COMPANY_ID"),
-            @Result(property = "consigneeCompanyName", column = "CONSIGNEE_COMPANY_NAME"),
-            @Result(property = "consigneeCompanyId", column = "CONSIGNEE_COMPANY_ID"),
-            @Result(property = "notifyCompanyName", column = "NOTIFY_COMPANY_NAME"),
-            @Result(property = "notifyCompanyId", column = "NOTIFY_COMPANY_ID"),
-            @Result(property = "notify1CompanyName", column = "NOTIFY1_COMPANY_NAME"),
-            @Result(property = "notify1CompanyId", column = "NOTIFY1_COMPANY_ID"),
-            @Result(property = "notify2CompanyName", column = "NOTIFY2_COMPANY_NAME"),
-            @Result(property = "notify2CompanyId", column = "NOTIFY2_COMPANY_ID"),
-            @Result(property = "contractParty", column = "contract_party"),//not got
-            @Result(property = "contractPartyId", column = "contract_party_id"),//not got
-            @Result(property = "freightPayer", column = "freight_payer"),//not got
-            @Result(property = "freightPayerId", column = "freight_payer_id"),//not got
+            @Result(property = "carrierBookingNumber", column = "carrier_booking_reference"),
+            @Result(property = "billOfLadingNumber", column = "bill_of_lading_reference"),
+            @Result(property = "carrierName", column = "CARRIER_COMPANY_NAME"),
+            @Result(property = "carrierId", column = "CARRIER_COMPANY_ID"),
+            @Result(property = "requester", column = "REQUESTOR_COMPANY_NAME"),
+            @Result(property = "requesterId", column = "REQUESTOR_COMPANY_ID"),
+            @Result(property = "shipper", column = "SHIPPER_COMPANY_NAME"),
+            @Result(property = "shipperId", column = "SHIPPER_COMPANY_ID"),
+            @Result(property = "forwarder", column = "FORWARDER_COMPANY_NAME"),
+            @Result(property = "forwarderId", column = "FORWARDER_COMPANY_ID"),
+            @Result(property = "consignee", column = "CONSIGNEE_COMPANY_NAME"),
+            @Result(property = "consigneeId", column = "CONSIGNEE_COMPANY_ID"),
+            @Result(property = "notifyParty", column = "NOTIFY_COMPANY_NAME"),
+            @Result(property = "notifyPartyId", column = "NOTIFY_COMPANY_ID"),
+            @Result(property = "additionalNotifyParty", column = "NOTIFY1_COMPANY_NAME"),
+            @Result(property = "additionalNotifyPartyId", column = "NOTIFY1_COMPANY_ID"),
+            @Result(property = "additionalNotifyParty2", column = "NOTIFY2_COMPANY_NAME"),
+            @Result(property = "additionalNotifyParty2Id", column = "NOTIFY2_COMPANY_ID"),
+            @Result(property = "contractParty", column = "contract_party"),
+            @Result(property = "contractPartyId", column = "contract_party_id"),
+            @Result(property = "freightPayer", column = "freight_payer"),
+            @Result(property = "freightPayerId", column = "freight_payer_id"),
             @Result(property = "moveType", column = "MOVE_TYPE"),
             @Result(property = "shipmentType", column = "SERVICE_TYPE"),
-            @Result(property = "mainTransportName", column = "MAIN_TRANSPORT_NAME"),
-            @Result(property = "mainConveyanceNumber", column = "MAIN_CONVEYANCE_NUMBER"),
-            @Result(property = "transportCode", column = "TRANSPORT_CODE"),//imo
-            @Result(property = "mainPlorGeo", column = "MAIN_PLOR_GEO"),
-            @Result(property = "mainPolGeo", column = "MAIN_POL_GEO"),
-            @Result(property = "mainPodGeo", column = "MAIN_POD_GEO"),
-            @Result(property = "mainPlodGeo", column = "MAIN_PLOD_GEO"),
-            @Result(property = "container_count", column = "SUMMARY_CONTAINER_COUNT"), //doubt
+            @Result(property = "mainVessel", column = "MAIN_TRANSPORT_NAME"),
+            @Result(property = "mainVoyage", column = "MAIN_CONVEYANCE_NUMBER"),
+            @Result(property = "mainIMO", column = "TRANSPORT_CODE"),
+            @Result(property = "PlaceOfCarrierReceiptPLOR", column = "MAIN_PLOR_GEO"),
+            @Result(property = "mainPortOfLoad", column = "MAIN_POL_GEO"),
+            @Result(property = "mainPortOfDischarge", column = "MAIN_POD_GEO"),
+            @Result(property = "placeOfCarrierDeliveryPLOD", column = "MAIN_PLOD_GEO"),
+            @Result(property = "totalContainerCount", column = "SUMMARY_CONTAINER_COUNT"),
             @Result(property = "siName", column = "SI_NAME"),
             @Result(property = "channel", column = "CHANNEL"),
-            @Result(property = "timeSentOutToCarrier",column = "out_gentran_date_time") //not got
+            @Result(property = "timeSentOutToCarrier",column = "OUTBOUND_DATE")
     })
 
     List<SISummary> getIWHSISummary(@Param("originalSiIdList") List<String> revisionIdList);
