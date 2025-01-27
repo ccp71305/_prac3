@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-aws cloudformation deploy --template-file ./PartnerIntegrationStack.json --stack-name BookingPartnerLambdaStack-qa \
+aws cloudformation deploy --template-file ./PartnerIntegrationStack.json --stack-name BookingPartnerLambdaStack \
 --parameter-overrides Account=inttra2 Environment=qa \
 Application=partner-integration \
 AccountId=642960533737 \
