@@ -18,13 +18,15 @@ import com.inttra.mercury.rates.networkservices.subscription.ActionParameterType
 import com.inttra.mercury.rates.networkservices.subscription.ActionType;
 import com.inttra.mercury.rates.networkservices.subscription.RatesParameters;
 import com.inttra.mercury.rates.networkservices.subscription.Subscription;
-import mockit.Expectations;
-import mockit.Mocked;
+import org.junit.Before;
 import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedMap;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.time.LocalDate;
@@ -35,6 +37,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class TMClientTest {
     private final String xmlResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
@@ -442,6 +447,13 @@ public class TMClientTest {
             "</RequestFreightCalculation>\n" +
             "</RequestFreightCalculationFailed>\n" +
             "</BatchFreightCalculationList>";
+
+    private ExternalClient externalClient;
+
+    @Before
+    public void setUp() {
+        externalClient = mock(ExternalClient.class);
+    }
     @Test
     public void convertValidResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
@@ -531,10 +543,9 @@ public class TMClientTest {
     }
 
     @Test
-    public void validResponse(@Mocked ExternalClient externalClient) {
-        new Expectations() {{
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
-        }};
+    public void validResponse() {
+       when(externalClient.post(Mockito.anyString(),Mockito.any(),Mockito.any(),
+               Mockito.anyInt(),Mockito.any(GenericType.class))).thenReturn(xmlResponse);
         Subscription subscription = createSubscription();
         String commodity = "commodity";
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
@@ -565,10 +576,9 @@ public class TMClientTest {
     }
 
     @Test
-    public void nullCommodity(@Mocked ExternalClient externalClient) {
-        new Expectations() {{
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = xmlResponse;
-        }};
+    public void nullCommodity() {
+        when(externalClient.post(Mockito.anyString(),Mockito.any(),Mockito.any(),
+                Mockito.anyInt(),Mockito.any(GenericType.class))).thenReturn(xmlResponse);
         Subscription subscription = createSubscription();
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
         Geography origin = createGeography();
@@ -598,10 +608,9 @@ public class TMClientTest {
     }
 
     @Test
-    public void testBadRequestResponse(@Mocked ExternalClient externalClient) {
-        new Expectations() {{
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = badRequestResponse;
-        }};
+    public void testBadRequestResponse() {
+        when(externalClient.post(Mockito.anyString(),Mockito.any(),Mockito.any(),
+                Mockito.anyInt(),Mockito.any(GenericType.class))).thenReturn(badRequestResponse);
         Subscription subscription = createSubscription();
         String commodity = "commodity";
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
@@ -617,10 +626,9 @@ public class TMClientTest {
     }
 
     @Test
-    public void testBadSchemaResponse(@Mocked ExternalClient externalClient) {
-        new Expectations() {{
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = badSchemaResponse;
-        }};
+    public void testBadSchemaResponse() {
+        when(externalClient.post(Mockito.anyString(),Mockito.any(),Mockito.any(),
+                Mockito.anyInt(),Mockito.any(GenericType.class))).thenReturn(badSchemaResponse);
         Subscription subscription = createSubscription();
         String commodity = "commodity";
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
@@ -636,10 +644,9 @@ public class TMClientTest {
     }
 
     @Test
-    public void testFailedConnection(@Mocked ExternalClient externalClient) {
-        new Expectations() {{
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = new SocketTimeoutException("Mocked Error");
-        }};
+    public void testFailedConnection() {
+        when(externalClient.post(Mockito.anyString(),Mockito.any(),Mockito.any(),
+                Mockito.anyInt(),Mockito.any(GenericType.class))).thenThrow(new WebApplicationException("Mocked Error"));
         Subscription subscription = createSubscription();
         String commodity = "commodity";
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");
@@ -655,10 +662,9 @@ public class TMClientTest {
     }
 
     @Test
-    public void testNoResultsResponse(@Mocked ExternalClient externalClient) {
-        new Expectations() {{
-            externalClient.post(anyString, (MultivaluedMap)any, (MultivaluedMap)any, anyInt, (GenericType) any); result = noDataResponse;
-        }};
+    public void testNoResultsResponse() {
+        when(externalClient.post(Mockito.anyString(),Mockito.any(),Mockito.any(),
+                Mockito.anyInt(),Mockito.any(GenericType.class))).thenReturn(noDataResponse);
         Subscription subscription = createSubscription();
         String commodity = "commodity";
         TMContainerDetail tmContainerDetail = new TMContainerDetail(1,"PC", "20", "4310");

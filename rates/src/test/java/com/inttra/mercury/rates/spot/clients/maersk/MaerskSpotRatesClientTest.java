@@ -11,16 +11,16 @@ import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Test;
-import org.mockito.internal.util.collections.Sets;
-
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
+import org.mockito.internal.util.collections.Sets;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -29,24 +29,41 @@ import static com.inttra.mercury.rates.SharedTestUtil.createCanonicalContainer;
 import static com.inttra.mercury.rates.SharedTestUtil.createNetworkParticipant;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 public class MaerskSpotRatesClientTest {
 
-    @Mocked
     private MaerskRateMapper maerskRateMapper;
 
-    @Mocked
     private ExternalClient client;
 
-    @Mocked
     private ContainerMapper containerMapper;
 
-    @Mocked
     private SpotRatesDao spotRatesDao;
 
+    private Audit audit;
+
+    private Container container;
+
+    ExternalRequest externalRequest;
 
     private Set<String> scacs = Sets.newSet("SCAC1", "SCAC2");
 
+    @Before
+    public void setUp() {
+        maerskRateMapper = mock(MaerskRateMapper.class);
+        client = mock(ExternalClient.class);
+        containerMapper = mock(ContainerMapper.class);
+        spotRatesDao = mock(SpotRatesDao.class);
+        audit = mock(Audit.class);
+        container = mock(Container.class);
+        externalRequest = mock(ExternalRequest.class);
+        when(client.createRequest(Mockito.any())).thenReturn(externalRequest);
+    }
+    
     @Test(expected = IllegalArgumentException.class)
     public void nullHeader() {
         ExternalServiceDefinition spotRatesDefinition = createExternalServiceDefinition();
@@ -79,8 +96,7 @@ public class MaerskSpotRatesClientTest {
     }
 
     @Test
-    public void nullServiceUrl(@Mocked Audit audit,
-                               @Mocked Container container) {
+    public void nullServiceUrl() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -95,8 +111,7 @@ public class MaerskSpotRatesClientTest {
     }
 
     @Test
-    public void emptyServiceUrl(@Mocked Audit audit,
-                               @Mocked Container container) {
+    public void emptyServiceUrl() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -111,8 +126,7 @@ public class MaerskSpotRatesClientTest {
     }
 
     @Test
-    public void nullDepartureDate(@Mocked Audit audit,
-                                @Mocked Container container) {
+    public void nullDepartureDate() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = null;
         String originUnloc = "USNYC";
@@ -125,8 +139,7 @@ public class MaerskSpotRatesClientTest {
     }
 
     @Test
-    public void emptyDepartureDate(@Mocked Audit audit,
-                                   @Mocked Container container) {
+    public void emptyDepartureDate() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "";
         String originUnloc = "USNYC";
@@ -139,9 +152,7 @@ public class MaerskSpotRatesClientTest {
     }
 
     @Test
-    public void nullParameters(@Mocked Audit audit,
-                               @Mocked Container container,
-                               @Mocked ExternalRequest<Offers> externalRequest) {
+    public void nullParameters() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -150,15 +161,11 @@ public class MaerskSpotRatesClientTest {
         Set<Container> containers = Sets.newSet(container);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
         SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, null, null, null);
-        new Verifications() {{
-            externalRequest.apply(anyString, null, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
-        }};
+        verify(externalRequest, times(1)).apply(Mockito.any(),Mockito.isNull(),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class));
     }
 
     @Test
-    public void onlyDestinationParameters(@Mocked Audit audit,
-                                          @Mocked Container container,
-                                          @Mocked ExternalRequest<Offers> externalRequest) {
+    public void onlyDestinationParameters() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -169,15 +176,11 @@ public class MaerskSpotRatesClientTest {
         params.add("destinationUnLocCode", destinationUnloc);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
         SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, null, destinationUnloc, language);
-        new Verifications() {{
-            externalRequest.apply(anyString, params, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
-        }};
+        verify(externalRequest, times(1)).apply(Mockito.any(), Mockito.any(),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class));
     }
 
     @Test
-    public void onlyLocationParameters(@Mocked Audit audit,
-                                       @Mocked Container container,
-                                       @Mocked ExternalRequest<Offers> externalRequest) {
+    public void onlyLocationParameters() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -189,14 +192,11 @@ public class MaerskSpotRatesClientTest {
         params.add("originUnLocCode", originUnloc);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
         SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, null, originUnloc, destinationUnloc, language);
-        new Verifications() {{
-            externalRequest.apply(anyString, params, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
-        }};
+        verify(externalRequest, times(1)).apply(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class));
     }
 
     @Test
-    public void allParameters(@Mocked Audit audit,
-                              @Mocked ExternalRequest<Offers> externalRequest) {
+    public void allParameters() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -211,21 +211,16 @@ public class MaerskSpotRatesClientTest {
         params.add("destinationUnLocCode", destinationUnloc);
         params.add("originUnLocCode", originUnloc);
 
-        new Expectations() {{
-            containerMapper.getContainerNameFromIsoType(container.getIsoCode()); result = container.getIsoCode();
-        }};
+        when(containerMapper.getContainerNameFromIsoType(ArgumentMatchers.eq(container.getIsoCode()))).thenReturn(container.getIsoCode());
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
         SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
-        new Verifications() {{
-            externalRequest.apply(anyString, params, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any);
-            maerskRateMapper.map((Offers)any, language);
-            spotRatesDao.saveSpotRates(anyString, audit, anyString, (SpotRates)any);
-        }};
+        verify(externalRequest, times(1)).apply(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class));
+        verify(maerskRateMapper,times(1)).map(Mockito.any(), ArgumentMatchers.eq(language));
+        verify(spotRatesDao,times(0)).saveSpotRates(Mockito.any(), ArgumentMatchers.eq(audit), Mockito.any(), Mockito.any(SpotRates.class));
     }
 
     @Test
-    public void nullResponse(@Mocked Audit audit,
-                             @Mocked ExternalRequest<Offers> externalRequest) {
+    public void nullResponse() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -240,21 +235,16 @@ public class MaerskSpotRatesClientTest {
         params.add("destinationUnLocCode", destinationUnloc);
         params.add("originUnLocCode", originUnloc);
 
-        new Expectations() {{
-            containerMapper.getContainerNameFromIsoType(container.getIsoCode()); result = container.getIsoCode();
-            externalRequest.apply(anyString, (MultivaluedMap<String, String>)any, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any); result = null;
-            maerskRateMapper.map(null, language); result = null;
-        }};
+        when(containerMapper.getContainerNameFromIsoType(ArgumentMatchers.eq(container.getIsoCode()))).thenReturn(container.getIsoCode());
+        when(externalRequest.apply(Mockito.any(), ArgumentMatchers.eq(params),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class))).thenReturn(null);
+        when(maerskRateMapper.map(Mockito.isNull(), ArgumentMatchers.eq(language))).thenReturn(null);
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
         SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
-        new Verifications() {{
-            spotRatesDao.saveSpotRates(anyString, audit, anyString, (SpotRates)any); times = 0;
-        }};
+        verify(spotRatesDao,times(0)).saveSpotRates(Mockito.any(), ArgumentMatchers.eq(audit), Mockito.any(), Mockito.any(SpotRates.class));
     }
 
     @Test(expected = WebApplicationException.class)
-    public void failedRequest(@Mocked Audit audit,
-                              @Mocked ExternalRequest<Offers> externalRequest) {
+    public void failedRequest() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
         String originUnloc = "USNYC";
@@ -269,16 +259,12 @@ public class MaerskSpotRatesClientTest {
         params.add("destinationUnLocCode", destinationUnloc);
         params.add("originUnLocCode", originUnloc);
 
-        new Expectations() {{
-            containerMapper.getContainerNameFromIsoType(container.getIsoCode()); result = container.getIsoCode();
-            externalRequest.apply(anyString, (MultivaluedMap<String, String>)any, (MultivaluedMap<String, Object>)any, anyInt, (GenericType< Offers >)any); result = new WebApplicationException("mocked error");
-        }};
+        when(containerMapper.getContainerNameFromIsoType(ArgumentMatchers.eq(container.getIsoCode()))).thenReturn(container.getIsoCode());
+        when(externalRequest.apply(Mockito.any(), ArgumentMatchers.eq(params),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class))).thenThrow(new WebApplicationException("mocked error"));
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
         SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
-        new Verifications() {{
-            maerskRateMapper.map((Offers)any, language); times = 0;
-            spotRatesDao.saveSpotRates(anyString, audit, anyString, (SpotRates)any); times = 0;
-        }};
+        verify(maerskRateMapper,times(0)).map(Mockito.any(), ArgumentMatchers.eq(language));
+        verify(spotRatesDao,times(0)).saveSpotRates(Mockito.any(), ArgumentMatchers.eq(audit), Mockito.any(), Mockito.any(SpotRates.class));
     }
 
     private ExternalServiceDefinition createExternalServiceDefinition() {

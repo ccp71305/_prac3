@@ -3,93 +3,93 @@ package com.inttra.mercury.rates.networkservices.subscription;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
-import mockit.Expectations;
-import mockit.Mocked;
+import jakarta.ws.rs.core.GenericType;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class SubscriptionClientTest {
     private SubscriptionClient subscriptionClient;
 
-    @Mocked
     private ServiceDefinition serviceDefinition;
 
-    @Mocked
     private NetworkClient networkClient;
+    
+    ServiceCache<String,List<Subscription>> cachedSubscriptions;
 
     @Before
     public void setUp() throws Exception {
+        serviceDefinition = mock(ServiceDefinition.class);
+        networkClient = mock(NetworkClient.class);
+        cachedSubscriptions = mock(ServiceCache.class);
         subscriptionClient = new SubscriptionClient(serviceDefinition, networkClient);
     }
 
 
     @Test
-    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithActiveSubscriptionAndTrueActiveFlag(@Mocked ServiceCache<String, List<Subscription>> cachedSubscriptions) {
+    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithActiveSubscriptionAndTrueActiveFlag() {
         Subscription subscription = new Subscription();
         subscription.setActiveFlag(true);
         subscription.setInttraCompanyId(1);
         List<Subscription> subscriptions = Arrays.asList(subscription);
-        new Expectations() {{
-            cachedSubscriptions.getValue(anyString); result = subscriptions;
-        }};
+        when(networkClient.get(Mockito.any(),Mockito.any(),Mockito.any(GenericType.class))).thenReturn(subscriptions);
+        when(cachedSubscriptions.getValue(Mockito.any())).thenReturn(subscriptions);
         Subscription foundSubscription  = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(1,true);
         assertEquals(subscription, foundSubscription);
     }
 
     @Test
-    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithActiveSubscriptionAndFalseActiveFlag(@Mocked ServiceCache<String, List<Subscription>> cachedSubscriptions) {
+    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithActiveSubscriptionAndFalseActiveFlag() {
         Subscription subscription = new Subscription();
         subscription.setActiveFlag(true);
         subscription.setInttraCompanyId(1);
         List<Subscription> subscriptions = Arrays.asList(subscription);
-        new Expectations() {{
-            cachedSubscriptions.getValue(anyString); result = subscriptions;
-        }};
+        when(networkClient.get(Mockito.any(),Mockito.any(),Mockito.any(GenericType.class))).thenReturn(subscriptions);
+        when(cachedSubscriptions.getValue(Mockito.anyString())).thenReturn( subscriptions);
         Subscription foundSubscription  = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(1,false);
         assertNull(foundSubscription);
     }
 
     @Test
-    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithInactiveSubscriptionAndTrueActiveFlag(@Mocked ServiceCache<String, List<Subscription>> cachedSubscriptions) {
+    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithInactiveSubscriptionAndTrueActiveFlag() {
         Subscription subscription = new Subscription();
         subscription.setActiveFlag(false);
         subscription.setInttraCompanyId(1);
         List<Subscription> subscriptions = Arrays.asList(subscription);
-        new Expectations() {{
-            cachedSubscriptions.getValue(anyString); result = subscriptions;
-        }};
+        when(networkClient.get(Mockito.any(),Mockito.any(),Mockito.any(GenericType.class))).thenReturn(subscriptions);
+        when(cachedSubscriptions.getValue(Mockito.anyString())).thenReturn( subscriptions);
         Subscription foundSubscription  = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(1,true);
         assertNull(foundSubscription);
     }
 
     @Test
-    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithInactiveSubscriptionAndFalseActiveFlag(@Mocked ServiceCache<String, List<Subscription>> cachedSubscriptions) {
+    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithInactiveSubscriptionAndFalseActiveFlag() {
         Subscription subscription = new Subscription();
         subscription.setActiveFlag(false);
         subscription.setInttraCompanyId(1);
         List<Subscription> subscriptions = Arrays.asList(subscription);
-        new Expectations() {{
-            cachedSubscriptions.getValue(anyString); result = subscriptions;
-        }};
+        when(networkClient.get(Mockito.any(),Mockito.any(),Mockito.any(GenericType.class))).thenReturn(subscriptions);
+        when(cachedSubscriptions.getValue(Mockito.anyString())).thenReturn( subscriptions);
         Subscription foundSubscription  = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(1,false);
         assertEquals(subscription, foundSubscription);
     }
 
     @Test
-    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithInactiveSubscriptionAndFalseActiveFlagAndNullInttraCompanyId(@Mocked ServiceCache<String, List<Subscription>> cachedSubscriptions) {
+    public void testGetSubscriptionByInttraCompanyIdAndActiveStatusWithInactiveSubscriptionAndFalseActiveFlagAndNullInttraCompanyId() {
         Subscription subscription = new Subscription();
         subscription.setActiveFlag(false);
         subscription.setInttraCompanyId(1);
         List<Subscription> subscriptions = Arrays.asList(subscription);
-        new Expectations() {{
-            cachedSubscriptions.getValue(anyString); result = subscriptions;
-        }};
+        when(networkClient.get(Mockito.any(),Mockito.any(),Mockito.any(GenericType.class))).thenReturn(subscriptions);
+        when(cachedSubscriptions.getValue(Mockito.anyString())).thenReturn( subscriptions);
         Subscription foundSubscription  = subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(null,false);
         assertNull(foundSubscription);
     }
