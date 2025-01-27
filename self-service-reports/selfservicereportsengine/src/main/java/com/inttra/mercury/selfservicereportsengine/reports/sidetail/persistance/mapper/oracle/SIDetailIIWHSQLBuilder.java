@@ -99,7 +99,7 @@ public class SIDetailIIWHSQLBuilder {
                     List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                     if (requestorIdList != null && !requestorIdList.isEmpty()) {
                         WHERE(SqlUtils.buildClause("si.REQUESTOR_COMPANY_ID", requestorIdList));
-                        log.info("Requestparameters requester Id " + requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
+//                        log.info("Requestparameters requester Id %s ", requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
 
                     }
                 } else {
@@ -139,7 +139,7 @@ public class SIDetailIIWHSQLBuilder {
 
             }
         };
-        log.info(String.format("sql output = %s ",sql.toString()));
+        log.info(String.format("sql output = %s ",sql));
         return sql.toString();
     }
 

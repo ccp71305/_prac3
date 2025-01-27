@@ -1,21 +1,25 @@
 SELECT
     si.ORIGINAL_SI_ID,
-    (SELECT FIRST_REVISION_DATE FROM (SELECT si.REVISION_DATE FROM SI ORDER BY si.REVISION_DATE) WHERE ROWNUM = 1) AS FirstrivisionDate,
+    (SELECT REVISION_DATE
+     FROM (SELECT si.REVISION_DATE
+           FROM SI
+           ORDER BY si.REVISION_DATE ASC)
+     WHERE ROWNUM = 1
+    ) AS FIRST_REVISION_DATE,
     si.REVISION_DATE,
     si.STATUS,
     si.ACKNOWLEDGEMENT_STATUS,
     si.ACKNOWLEDGEMENT_DATE,
     sic.SHIPMENT_ID,
-    4 AS carrier_booking_reference,
-    8 AS bill_of_lading_reference,
-    2 AS shipper_reference,
-    3 AS forwarder_reference,
-    12 AS contract_reference,
-    14 AS export_reference,
-    1 AS purchase_order_reference,
-    11 AS consignee_order_reference,
-    13 AS itn_reference,
-    6 AS fmc_reference,
+    (SELECT sr.VALUE
+     FROM SI_REFERENCE sr
+     WHERE sr.REFERENCE_TYPE = 'Carrier Booking Reference'
+       AND sr.REVISION_ID = si.REVISION_ID) AS carrier_booking_reference,
+    (SELECT sr.VALUE
+     FROM SI_REFERENCE sr
+     WHERE sr.REFERENCE_TYPE = 'Bill Of Lading Reference'
+       AND sr.REVISION_ID = si.REVISION_ID) AS bill_of_lading_reference,
+
     si.CARRIER_COMPANY_NAME,
     si.CARRIER_COMPANY_ID,
     si.REQUESTOR_COMPANY_NAME,
@@ -32,46 +36,35 @@ SELECT
     si.NOTIFY1_COMPANY_ID,
     si.NOTIFY2_COMPANY_NAME,
     si.NOTIFY2_COMPANY_ID,
-    si.NOTIFY2_COMPANY_ID,
-    si.NOTIFY2_COMPANY_ID,
-    si.NOTIFY2_COMPANY_ID,
-    si.NOTIFY2_COMPANY_ID,
+    (SELECT sicom.company_name
+     FROM SI_COMPANY sicom WHERE sicom.COMPANY_TYPE = 'Contract Party'
+                             AND sicom.REVISION_ID = si.REVISION_ID) AS contract_party,
+    (SELECT sicom.company_id
+     FROM SI_COMPANY sicom WHERE sicom.COMPANY_TYPE = 'Contract Party'
+                             AND sicom.REVISION_ID = si.REVISION_ID) AS contract_party_id,
+
+    (SELECT sicom.company_name
+     FROM SI_COMPANY sicom WHERE sicom.COMPANY_TYPE = 'Notify Party'
+                             AND sicom.REVISION_ID = si.REVISION_ID) AS freight_payer,
+
+    (SELECT sicom.company_id
+     FROM SI_COMPANY sicom WHERE sicom.COMPANY_TYPE = 'Notify Party'
+                             AND sicom.REVISION_ID = si.REVISION_ID) AS freight_payer_id,
     si.MOVE_TYPE,
     si.SERVICE_TYPE,
     si.MAIN_TRANSPORT_NAME,
     si.MAIN_CONVEYANCE_NUMBER,
-    sit.TRANSPORT_CODE,--imo
+    (SELECT st.TRANSPORT_CODE  FROM SI_TRANSPORTATION st WHERE st.REVISION_ID = si.REVISION_ID ) AS TRANSPORT_CODE,
     si.MAIN_PLOR_GEO,
     si.MAIN_POL_GEO,
     si.MAIN_POD_GEO,
     si.MAIN_PLOD_GEO,
-    sico.CONTAINER_NUMBER,
-    sico.CONTAINER_PROFILE_CODE,
-    sico.CONTAINER_TYPE,
-    sili.PACKAGE_LEVEL,
-    sili.MARKS_AND_NUMBERS_CLOB_ID,
-    sili.PACKAGE_COUNT,
-    sili.PACKAGE_TYPE,
-    sili.CARGO_DESCRIPTION_INIT,
-    sili.HARMONIZED_SYSTEM_CODE,
-    sili.NCM_CODE_LIST,
-    sili.SCHEDULE_B_CODE,
-    sih.UN_NUMBER,
-    sico.REEFER_COMMENTS_CLOB_ID,
-    sico.WEIGHT,
-    sico.WEIGHT,
+
+    si.SUMMARY_CONTAINER_COUNT,
     SI.SI_NAME,
     SI.CHANNEL,
-    SI.CHANNEL
+    SI.OUTBOUND_DATE
 FROM si
-         JOIN
+         LEFT OUTER JOIN
      si_current sic ON si.REVISION_SI_ID = sic.REVISION_SI_ID
-         JOIN
-     SI_LINE_ITEM sili ON si.REVISION_ID = sili.REVISION_ID
-        JOIN
-     SI_HAZMAT sih ON sih.LINE_ITEM_ID = sili.LINE_ITEM_ID
-         JOIN
-     SI_CONTAINER sico ON si.REVISION_ID = sico.REVISION_ID
-         JOIN
-     si_transportation sit ON si.REVISION_ID = sit.REVISION_ID
-WHERE si.ORIGINAL_SI_ID in($ORIGINAL_SI_ID_LIST)
+WHERE si.ORIGINAL_SI_ID in ($ORIGINAL_SI_ID_LIST)
