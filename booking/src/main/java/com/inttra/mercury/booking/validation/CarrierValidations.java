@@ -38,6 +38,8 @@ public class CarrierValidations {
 
     public static final String BREAKBULK_ALLOWED = "breakbulkAllowed";
 
+    public static final String OOG_WITHIN_CONSTRAINTS = "outOfGaugeWithinContraints";
+
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
@@ -186,6 +188,22 @@ public class CarrierValidations {
             }
         }
         return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
+    }
+
+    public List<ValidationError> outOfGaugeWithinContraints(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+        Optional<OptionalValidation> oogDimensionsRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
+
+        if (oogDimensionsRule.isPresent() && ((oogDimensionsRule.get().getConditions()==null || oogDimensionsRule.get().getConditions().isEmpty())
+                || context.isActivated(oogDimensionsRule.get().getConditions(),oogDimensionsRule.get().getConditionOperator())) ) {
+
+           
+        }
+        return errors;
     }
 
 }
