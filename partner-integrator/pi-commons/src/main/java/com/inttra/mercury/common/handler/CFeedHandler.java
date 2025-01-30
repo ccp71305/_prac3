@@ -79,7 +79,8 @@ public abstract class CFeedHandler implements IFeedHandler {
             end = System.currentTimeMillis();
         } catch (JAXBException e) {
             // TODO Auto-generated catch block
-            throw new ERuntime.EInvalidMessageException("Error in unmarshalling xml");
+            log.error("Error in unmarshalling xml", e);
+            throw new ERuntime.EInvalidMessageException("Error in unmarshalling xml", e);
 
         }// JAXBContext.newInstance("com.inttra.mercury.common.schema.bkws.validate.v1");
 
