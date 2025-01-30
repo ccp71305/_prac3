@@ -103,7 +103,7 @@ public class PaymentTermsResource {
 
 
     @PUT
-    @Path("/user/unaccept/{userId}")
+    @Path("/unaccept/{userId}")
     public UserPaymentTerms unacceptUserPaymentTerms(@Context SecurityContext securityContext, @PathParam("userId") int userId) {
 
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -116,7 +116,7 @@ public class PaymentTermsResource {
 
         }
 
-        log.info("UserPaymentTerms Un-Accepted request by Admin UserId {} for Company User Id {} ",inttraPrincipal.getId(),userId);
+        log.info("UserPaymentTerms Un-Accepted request by Admin UserId {} for Company User Id {} ", inttraPrincipal.getId(), userId);
         return paymentTermsService.unacceptUserPaymentTerms(inttraPrincipal, userId);
     }
 
@@ -143,7 +143,7 @@ public class PaymentTermsResource {
         if (existingPaymentTerms == null) {
             throw new WebApplicationException("No enrollment info found for company.", Response.Status.BAD_REQUEST);
         }
-        log.info("Company {}  Un-Enrolled  by Admin UserId {} ",inttraCompanyId,inttraPrincipal.getId());
+        log.info("Company {}  Un-Enroll Request  by Admin UserId {} ",inttraCompanyId,inttraPrincipal.getId());
 
         paymentTermsService.unEnrollCompanyPaymentTerms(existingPaymentTerms, inttraPrincipal, existingPaymentTerms.getEnrollmentStatus());
         return existingPaymentTerms;

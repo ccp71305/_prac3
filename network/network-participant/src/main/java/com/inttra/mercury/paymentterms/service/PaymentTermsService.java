@@ -137,6 +137,10 @@ public class PaymentTermsService {
     @Transactional
     public PaymentTermsPopup acceptPaymentTerms(int userId, Integer companyId, boolean isLegacyUser, InttraPrincipal inttraPrincipal, User loggedInUser) {
         PaymentTerms paymentTerms = paymentTermsDao.getPaymentTerms(userId, companyId, isLegacyUser);
+        CompanyPaymentTerms companyPaymentTerms =paymentTermsDao.getCompanyPaymentTerms(loggedInUser.getNetworkParticipantId());
+        if (companyPaymentTerms == null || companyPaymentTerms.getEnrollmentStatus().equals(PaymentTermStatusType.UNENROLLED)) {
+            throw new WebApplicationException("Company not enrolled or in Un-Enrolled state.", Response.Status.BAD_REQUEST);
+        }
 
         PaymentTermsPopup paymentTermsPopup = new PaymentTermsPopup();
         Date modifiedDate = new Date();
@@ -151,59 +155,70 @@ public class PaymentTermsService {
         userPaymentTerms.setLegacyUser(isLegacyUser);
 
         UserPaymentTerms userPaymentTermsFromDB = paymentTermsDao.getUserPaymentTerms(userId, isLegacyUser);
+        boolean userTermsUpdated =false;
         if (userPaymentTermsFromDB == null) {
             paymentTermsDao.insertUserPaymentTerms(userPaymentTerms);
             paymentTerms.setUserPaymentTermsId(userPaymentTerms.getId());
-        } else {
+            userTermsUpdated=true;
+        } else if (!userPaymentTermsFromDB.isPaymentTermsAccepted() || userPaymentTermsFromDB.getAcceptedDate() == null) {
+            userTermsUpdated=true;
             paymentTerms.setUserPaymentTermsId(userPaymentTermsFromDB.getId());
             userPaymentTermsFromDB.setPaymentTermsAccepted(true);
             userPaymentTermsFromDB.setAcceptedDate(modifiedDate);
             userPaymentTermsFromDB.setLastModifiedDate(modifiedDate);
             userPaymentTermsFromDB.setLastModifiedBy(inttraPrincipal.calcFullName());
             paymentTermsDao.updateUserPaymentTerms(userPaymentTermsFromDB);
+        }else{
+            log.warn("Attempt made to accept already accepted UserPaymentTerms by User {} of Company {} " ,userId,companyId);
         }
-
-        AuditTrail userPaymentTermsAuditTrail = AuditTrail.builder()
-                .type(PaymentTerms.class)
-                .displayName("PaymentTerms")
-                .entityId(String.valueOf(loggedInUser.getNetworkParticipantId()))
-                .attributeName("PaymentTerms")
-                .newValue("User Accepted Terms")
-                .createdById(inttraPrincipal.getId())
-                .createdByName(inttraPrincipal.getName())
-                .createdDate(new Date())
-                .previousEntity(paymentTerms)
-                .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(userPaymentTerms.getAcceptedDate(), timeStampFormat), "acceptedBy", userPaymentTerms.getLastModifiedBy()))
-                .build();
-        auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
-        if (loggedInUser.getRoles() != null && !loggedInUser.getRoles().isEmpty() && loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
-            log.info("COMPANY_USER_ADMIN {} accepted Payment Terms for company id {} . Legacy User {}  ", userId, companyId, isLegacyUser);
-            CompanyPaymentTerms companyPaymentTerms =paymentTermsDao.getCompanyPaymentTerms(loggedInUser.getNetworkParticipantId());
-            companyPaymentTerms.setAcceptedDate(modifiedDate);
-            companyPaymentTerms.setPaymentTermsAccepted(true);
-            companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
-            companyPaymentTerms.setLastModifiedDate(modifiedDate);
-            companyPaymentTerms.setNetworkParticipantId(loggedInUser.getNetworkParticipantId());
-            paymentTermsDao.toggleCompanyPaymentTermsAcceptance(companyPaymentTerms);
-            AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
+        if(userTermsUpdated) {
+            AuditTrail userPaymentTermsAuditTrail = AuditTrail.builder()
                     .type(PaymentTerms.class)
                     .displayName("PaymentTerms")
                     .entityId(String.valueOf(loggedInUser.getNetworkParticipantId()))
                     .attributeName("PaymentTerms")
-                    .newValue("Company Accepted Terms")
+                    .newValue("User Accepted Terms")
                     .createdById(inttraPrincipal.getId())
                     .createdByName(inttraPrincipal.getName())
                     .createdDate(new Date())
                     .previousEntity(paymentTerms)
-                    .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(companyPaymentTerms.getAcceptedDate(), timeStampFormat), "acceptedBy", inttraPrincipal.calcFullName()))
+                    .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(userPaymentTerms.getAcceptedDate(), timeStampFormat), "acceptedBy", userPaymentTerms.getLastModifiedBy()))
                     .build();
-            auditTrailService.addAuditTrail(companyPaymentTermsAuditTrail);
+            auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
+        }
+
+        if (loggedInUser.getRoles() != null && !loggedInUser.getRoles().isEmpty() && loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
+            if(!companyPaymentTerms.isPaymentTermsAccepted()) {
+                log.info("COMPANY_USER_ADMIN {} accepted Payment Terms for company id {} . Legacy User {}  ", userId, companyId, isLegacyUser);
+                companyPaymentTerms.setAcceptedDate(modifiedDate);
+                companyPaymentTerms.setPaymentTermsAccepted(true);
+                companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
+                companyPaymentTerms.setLastModifiedDate(modifiedDate);
+                companyPaymentTerms.setNetworkParticipantId(loggedInUser.getNetworkParticipantId());
+                paymentTermsDao.toggleCompanyPaymentTermsAcceptance(companyPaymentTerms);
+                AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
+                        .type(PaymentTerms.class)
+                        .displayName("PaymentTerms")
+                        .entityId(String.valueOf(loggedInUser.getNetworkParticipantId()))
+                        .attributeName("PaymentTerms")
+                        .newValue("Company Accepted Terms")
+                        .createdById(inttraPrincipal.getId())
+                        .createdByName(inttraPrincipal.getName())
+                        .createdDate(new Date())
+                        .previousEntity(paymentTerms)
+                        .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(companyPaymentTerms.getAcceptedDate(), timeStampFormat), "acceptedBy", inttraPrincipal.calcFullName()))
+                        .build();
+                auditTrailService.addAuditTrail(companyPaymentTermsAuditTrail);
+            }else{
+                log.warn("Attempt made to accept already accepted CompanyPaymentTerms by User {} of Company {} " ,userId,companyId);
+            }
         }
 
 
         return paymentTermsPopup;
     }
 
+    @Transactional
     public UserPaymentTerms unacceptUserPaymentTerms(InttraPrincipal inttraPrincipal, int userId) {
         User user = null;
         try {
@@ -215,86 +230,105 @@ public class PaymentTermsService {
         if (user == null) {
             throw new WebApplicationException("Invalid userId.", Response.Status.BAD_REQUEST);
         }
+        PaymentTerms paymentTerms = paymentTermsDao.getPaymentTerms(userId, user.getCompanyId(), user.isLegacyUser());
+        boolean isCompanyAdmin =false;
+        if (user.getRoles() != null && !user.getRoles().isEmpty() && user.getRoles().contains(COMPANY_USER_ADMIN)) {
+            isCompanyAdmin = true;
+            CompanyPaymentTerms companyPaymentTerms = paymentTermsDao.getCompanyPaymentTerms(user.getNetworkParticipantId());
+            if (companyPaymentTerms == null) {
+                throw new WebApplicationException("No Enrollment found for User Company.", Response.Status.BAD_REQUEST);
+            } else if (companyPaymentTerms.getEnrollmentStatus().equals(PaymentTermStatusType.UNENROLLED.getStatus())) {
+                throw new WebApplicationException("User Company is in Un-Enrolled state.", Response.Status.BAD_REQUEST);
+            }
+
+            if (companyPaymentTerms.isPaymentTermsAccepted() || companyPaymentTerms.getAcceptedDate() != null) {
+                Date acceptedDate = companyPaymentTerms.getAcceptedDate();
+                String companyTermsAcceptedBy = companyPaymentTerms.getLastModifiedBy();
+
+                companyPaymentTerms.setPaymentTermsAccepted(false);
+                companyPaymentTerms.setAcceptedDate(null);
+                companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
+                companyPaymentTerms.setLastModifiedDate(new Date());
+                paymentTermsDao.unAcceptCompanyPaymentTerms(companyPaymentTerms);
+
+                AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
+                        .type(PaymentTerms.class)
+                        .displayName("PaymentTerms")
+                        .entityId(String.valueOf(companyPaymentTerms.getNetworkParticipantId()))
+                        .attributeName("PaymentTerms")
+                        .newValue("Company Un-Accepted Terms")
+                        .previousValue("Company Accepted Terms")
+                        .createdById(inttraPrincipal.getId())
+                        .createdByName(inttraPrincipal.getName())
+                        .createdDate(new Date())
+                        .previousEntity(paymentTerms)
+                        .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(acceptedDate, timeStampFormat), "acceptedBy", companyTermsAcceptedBy, "un-acceptedOnBehalfOf", userId + " - " + user.getLoginName()))
+                        .build();
+                auditTrailService.addAuditTrail(companyPaymentTermsAuditTrail);
+            } else {
+                log.warn("User un-accept terms invoked for company admin user {} and company terms not in accepted state", user.getUserId());
+            }
+
+        }
 
         UserPaymentTerms userPaymentTerms = paymentTermsDao.getUserPaymentTerms(userId, user.isLegacyUser());
 
-        if (userPaymentTerms == null || !userPaymentTerms.isPaymentTermsAccepted()) {
+        if ((userPaymentTerms == null || !userPaymentTerms.isPaymentTermsAccepted()) && !isCompanyAdmin) {
             throw new WebApplicationException("UserPaymentTerms not accepted yet.", Response.Status.BAD_REQUEST);
         }
-
-        Date userAcceptedDateTime = userPaymentTerms.getAcceptedDate();
-        String termsAcceptedBy = userPaymentTerms.getLastModifiedBy();
-        PaymentTerms paymentTerms = paymentTermsDao.getPaymentTerms(userId, user.getCompanyId(), user.isLegacyUser());
-        userPaymentTerms.setPaymentTermsAccepted(false);
-        userPaymentTerms.setLastModifiedDate(new Date());
-        userPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
-        userPaymentTerms.setAcceptedDate(null);
-        paymentTermsDao.updateUserPaymentTerms(userPaymentTerms);
-        AuditTrail userPaymentTermsAuditTrail = AuditTrail.builder()
-                .type(PaymentTerms.class)
-                .displayName("PaymentTerms")
-                .entityId(String.valueOf(user.getNetworkParticipantId()))
-                .attributeName("PaymentTerms")
-                .newValue("User Un-Accepted Terms")
-                .previousValue("User Accepted Terms")
-                .createdById(inttraPrincipal.getId())
-                .createdByName(inttraPrincipal.getName())
-                .createdDate(new Date())
-                .previousEntity(paymentTerms)
-                .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(userAcceptedDateTime, timeStampFormat), "acceptedBy", termsAcceptedBy))
-                .build();
-        auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
+        if(userPaymentTerms!=null && userPaymentTerms.isPaymentTermsAccepted()) {
+            Date userAcceptedDateTime = userPaymentTerms.getAcceptedDate();
+            String termsAcceptedBy = userPaymentTerms.getLastModifiedBy();
+            userPaymentTerms.setPaymentTermsAccepted(false);
+            userPaymentTerms.setLastModifiedDate(new Date());
+            userPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
+            userPaymentTerms.setAcceptedDate(null);
+            paymentTermsDao.updateUserPaymentTerms(userPaymentTerms);
+            AuditTrail userPaymentTermsAuditTrail = AuditTrail.builder()
+                    .type(PaymentTerms.class)
+                    .displayName("PaymentTerms")
+                    .entityId(String.valueOf(user.getNetworkParticipantId()))
+                    .attributeName("PaymentTerms")
+                    .newValue("User Un-Accepted Terms")
+                    .previousValue("User Accepted Terms")
+                    .createdById(inttraPrincipal.getId())
+                    .createdByName(inttraPrincipal.getName())
+                    .createdDate(new Date())
+                    .previousEntity(paymentTerms)
+                    .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(userAcceptedDateTime, timeStampFormat), "acceptedBy", termsAcceptedBy))
+                    .build();
+            auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
+        }
         return userPaymentTerms;
     }
 
     @Transactional
     public CompanyPaymentTerms unEnrollCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms, InttraPrincipal inttraPrincipal, String oldEnrollmentStatus) {
-        Date modifiedDate = new Date();
         CompanyPaymentTerms existingCompanyPaymentTerms = paymentTermsDao.getCompanyPaymentTerms(companyPaymentTerms.getNetworkParticipantId());
+        if (existingCompanyPaymentTerms.isPaymentTermsAccepted() || existingCompanyPaymentTerms.getAcceptedDate() != null) {
+            throw new WebApplicationException("CompanyPaymentTerms in Accepted State. Cannot Un-Enroll.", Response.Status.BAD_REQUEST);
+        }
+
         List<UserPaymentTerms> userPaymentTermsList = paymentTermsDao.getUserPaymentTermsForCompany(existingCompanyPaymentTerms.getNetworkParticipantId());
         if (userPaymentTermsList != null && !userPaymentTermsList.isEmpty()) {
-            log.info("Updating All accepted users of count {} for company id {} ", userPaymentTermsList.size(), companyPaymentTerms.getInttraCompanyId());
-            for (UserPaymentTerms userPaymentTerms : userPaymentTermsList) {
-                PaymentTerms paymentTerms = new PaymentTerms();
-                paymentTerms.setCompanyPaymentTermsId(companyPaymentTerms.getId());
-                paymentTerms.setUserPaymentTermsId(userPaymentTerms.getId());
-                paymentTerms.setUserTermsAccepted(userPaymentTerms.isPaymentTermsAccepted());
-                String previousValue = userPaymentTerms.isPaymentTermsAccepted()?"User Accepted Terms":"User Un-Accepted Terms";
-                Date acceptedDate= userPaymentTerms.getAcceptedDate();
-                String acceptedBy= userPaymentTerms.getLastModifiedBy();
-                userPaymentTerms.setPaymentTermsAccepted(false);
-                userPaymentTerms.setAcceptedDate(null);
-                userPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
-                userPaymentTerms.setLastModifiedDate(modifiedDate);
-                paymentTermsDao.updateUserPaymentTerms(userPaymentTerms);
-                AuditTrail userPaymentTermsAuditTrail = AuditTrail.builder()
-                        .type(PaymentTerms.class)
-                        .displayName("PaymentTerms")
-                        .entityId(String.valueOf(existingCompanyPaymentTerms.getNetworkParticipantId()))
-                        .attributeName("PaymentTerms")
-                        .newValue("User Un-Accepted Terms").previousValue(previousValue)
-                        .createdById(inttraPrincipal.getId())
-                        .createdByName(inttraPrincipal.getName())
-                        .createdDate(new Date())
-                        .previousEntity(paymentTerms)
-                        .additionalInfo(Map.of("acceptedDate", DateFormatUtils.format(acceptedDate, timeStampFormat), "acceptedBy", acceptedBy))
-                        .build();
-
-                auditTrailService.addAuditTrail(userPaymentTermsAuditTrail);
-
+            boolean userTermsAccepted = userPaymentTermsList.stream().anyMatch(userPaymentTerms -> userPaymentTerms.isPaymentTermsAccepted());
+            if (userTermsAccepted) {
+                throw new WebApplicationException("UserPaymentTerms in Accepted state. Cannot Un-Enroll.", Response.Status.BAD_REQUEST);
             }
-        }
-        companyPaymentTerms.setEnrollmentStatus(PaymentTermStatusType.UNENROLLED.getStatus());
-        companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
-        companyPaymentTerms.setLastModifiedDate(new Date());
-        paymentTermsDao.unEnrollCompanyPaymentTerms(companyPaymentTerms);
 
+        }
         PaymentTerms paymentTerms = new PaymentTerms();
         paymentTerms.setCompanyPaymentTermsId(companyPaymentTerms.getId());
         paymentTerms.setEnrolledDate(companyPaymentTerms.getEnrolledDate());
         paymentTerms.setEnrollmentStatus(oldEnrollmentStatus);
         paymentTerms.setDeadlineDate(companyPaymentTerms.getDeadlineDate());
         paymentTerms.setCompanyTermsAccepted(companyPaymentTerms.isPaymentTermsAccepted());
+
+
+        companyPaymentTerms.setEnrollmentStatus(PaymentTermStatusType.UNENROLLED.getStatus());
+        companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
+        companyPaymentTerms.setLastModifiedDate(new Date());
+        paymentTermsDao.unEnrollCompanyPaymentTerms(companyPaymentTerms);
 
         AuditTrail companyPaymentTermsAuditTrail = AuditTrail.builder()
                 .type(PaymentTerms.class)
