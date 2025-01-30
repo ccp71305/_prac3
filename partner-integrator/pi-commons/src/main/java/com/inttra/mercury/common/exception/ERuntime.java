@@ -44,6 +44,11 @@ public class ERuntime extends RuntimeException {
             this.message = message;
         }
 
+        public EInvalidMessageException(String message, Throwable t) {
+            super(message, t);
+            this.message = message;
+        }
+
         public String getMessage() {
             return message;
         }
