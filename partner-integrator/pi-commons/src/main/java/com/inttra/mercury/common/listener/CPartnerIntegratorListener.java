@@ -15,7 +15,7 @@ public abstract class CPartnerIntegratorListener {
 
     public final void processMessage(String message, HashMap<String, Object> jmsParamMap) throws EException {
         log.debug("[Method Entry][processMessage]");
-        log.debug("[MESSAGE] " + message);
+        log.info("[MESSAGE] {}", message);
 
         CMessageContext messageContext = null;
         try {
@@ -56,7 +56,7 @@ public abstract class CPartnerIntegratorListener {
     private CMessageContext transformMessage(String message, CMessageContext messageContext) throws EException {
         log.debug("[Method Entry][transformMessage]");
         messageContext = process(message, messageContext);
-        log.info("Message with LogId : {} : Transformed", messageContext.getLogId());
+        log.info("Message with LogId : {} : Transformed", messageContext.getLogId() != null ? messageContext.getLogId() : 0);
         log.debug("[Method Exit][transformMessage]");
         return messageContext;
     }
