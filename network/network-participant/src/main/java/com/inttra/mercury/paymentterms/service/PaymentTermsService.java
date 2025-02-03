@@ -80,6 +80,15 @@ public class PaymentTermsService {
         return companyPaymentTerms;
     }
 
+    public boolean contextSwitchAllowed(Integer switchCompanyId,Integer switchUserId) {
+
+        User user = mercuryUserService.getUserById(switchUserId);
+        PaymentTermsPopup paymentTermsPopup = getPaymentTerms(switchUserId, switchCompanyId, user.isLegacyUser());
+        if (paymentTermsPopup.isDisplayPaymentTerms() && paymentTermsPopup.isDeadlineElapsed()) {
+            return false;
+        }
+        return true;
+    }
 
     public PaymentTermsPopup getPaymentTerms(int userId, Integer companyId, boolean isLegacyUser) {
         PaymentTermsPopup paymentTermsPopup = new PaymentTermsPopup();

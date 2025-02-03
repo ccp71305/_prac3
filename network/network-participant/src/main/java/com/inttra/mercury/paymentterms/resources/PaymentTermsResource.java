@@ -91,6 +91,20 @@ public class PaymentTermsResource {
         return paymentTermsService.getPaymentTerms(userId, loggedInUser.getCompanyId(), loggedInUser.isLegacyUser());
     }
 
+    @GET
+    @Path("/contextswitch/{switchCompanyId}/{switchUserId}")
+    public Boolean isContextSwitchAllowed(@Context SecurityContext securityContext,@PathParam("switchCompanyId") Integer switchCompanyId,@PathParam("switchUserId") Integer switchUserId) {
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        if (switchCompanyId == null || switchUserId == null) {
+            throw new WebApplicationException("Company Id or User Id missing.", Response.Status.BAD_REQUEST);
+        }
+        if (paymentTermsService.contextSwitchAllowed(switchCompanyId, switchUserId)) {
+            return true;
+        } else {
+            throw new WebApplicationException("PaymentTerms not accepted. Cannot perform the Switch.", Response.Status.FORBIDDEN);
+        }
+    }
+
     @POST
     @Path("/accept")
     public PaymentTermsPopup acceptPaymentTerms(@Context SecurityContext securityContext) {
