@@ -57,7 +57,7 @@ public class SIFeedHandler extends CFeedHandler {
     public void processMessage(CMessageContext messageContext) throws EException {
         try {
             log.info("Processing SI inbound message with transaction id : " + messageContext.getTransactionId());
-            log.info("Processing message: {}", Strings.nullToEmpty(messageContext.getPayload()));
+            log.debug("Processing message: {}", Strings.nullToEmpty(messageContext.getPayload()));
             Long startTime = new Date().getTime();
             ValidateSI validateSI = getValidateSI(messageContext);
             CSIBuilderVO csiBuilderVO = getCSIBuilderVO(messageContext);
