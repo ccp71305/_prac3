@@ -3,6 +3,7 @@
  */
 package com.inttra.mercury.common.handler;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.common.exception.EException;
 import com.inttra.mercury.common.exception.ERuntime;
 import com.inttra.mercury.common.schema.shared.v4.LabelValueType;
@@ -80,6 +81,7 @@ public abstract class CFeedHandler implements IFeedHandler {
         } catch (JAXBException e) {
             // TODO Auto-generated catch block
             log.error("Error in unmarshalling xml", e);
+            log.error("This is the request xml : {}", Strings.nullToEmpty(xml));
             throw new ERuntime.EInvalidMessageException("Error in unmarshalling xml", e);
 
         }// JAXBContext.newInstance("com.inttra.mercury.common.schema.bkws.validate.v1");

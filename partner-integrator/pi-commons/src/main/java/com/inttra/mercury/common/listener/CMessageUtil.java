@@ -35,13 +35,13 @@ public class CMessageUtil {
             doc = builder.build(new StringReader(message));
 
         } catch (JDOMException exception) {
-            log.error("JDOM Exception while building Document in parsing wrapper" + exception);
+            log.error("JDOM Exception while building Document in parsing wrapper: ",  exception);
             EInvalidMessageException invalidMessageException = new EInvalidMessageException("JDOM Exception while building Document in parsing wrapper");
             invalidMessageException.setStackTrace(exception.getStackTrace());
 
             throw invalidMessageException;
         } catch (IOException exception) {
-            log.error("Exception while building Document" + exception);
+            log.error("Exception while building Document: " , exception);
             EInvalidMessageException invalidMessageException = new EInvalidMessageException(message);
             invalidMessageException.setStackTrace(exception.getStackTrace());
             throw invalidMessageException;
