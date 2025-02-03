@@ -15,7 +15,7 @@ public abstract class CPartnerIntegratorListener {
 
     public final void processMessage(String message, HashMap<String, Object> jmsParamMap) throws EException {
         log.debug("[Method Entry][processMessage]");
-        log.info("[MESSAGE] {}", message);
+        log.debug("[MESSAGE] {}", message);
 
         CMessageContext messageContext = null;
         try {
