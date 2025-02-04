@@ -271,7 +271,7 @@ public class SpService extends SamlService {
                 log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change", redirectUrl);
                 MultiValueMap queryParams =
                         UriComponentsBuilder.fromUriString(redirectUrl).build().getQueryParams();
-                String params = "{\"appName\" : \""+queryParams.getFirst("appName")+"\", \"func\":\""+queryParams.getFirst("func")+"\"}";
+                String params = "{\"appName\" : \"" + queryParams.getFirst("appName") + "\", \"func\":\"" + queryParams.getFirst("func") + "\",\"pathParam\" : \"" + queryParams.getFirst("pathParam") + "\",\"hashParam\" : \"" + queryParams.getFirst("hashParam") + "\"}";
                 String base64EncodedParams = Base64.getEncoder().encodeToString(params.getBytes(StandardCharsets.UTF_8));
                 redirectUrl = urlMappingService.getMappedUrl(base64EncodedParams);
                 log.info("redirectWithCookie: mapped redirectUrl {} ", redirectUrl);
