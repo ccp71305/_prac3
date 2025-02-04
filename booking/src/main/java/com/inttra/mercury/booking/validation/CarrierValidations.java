@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.validation;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -38,6 +39,9 @@ public class CarrierValidations {
 
     public static final String BREAKBULK_ALLOWED = "breakbulkAllowed";
 
+    public static final String REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED = "requestToAmendStateTransitionNotAllowed";
+    public static final String AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED = "amendToAmendStateTransitionNotAllowed";
+
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
@@ -51,6 +55,8 @@ public class CarrierValidations {
     static final String ERROR_300002 = "300002";
     static final String ERROR_300003 = "300003";
     static final String ERROR_300004 = "300004";
+    static final String ERROR_300005 = "300005";
+    static final String ERROR_300006 = "300006";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -187,5 +193,46 @@ public class CarrierValidations {
         }
         return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
     }
+
+    public List<ValidationError> requestToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+        BookingState fromState = context.getBooking().calcState();
+        BookingState toState = contract.getBookingState();
+        if(fromState != null && toState != null 
+                && BookingState.REQUEST.equals(fromState)
+                &&  BookingState.AMEND.equals(toState)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+
+            if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator()))) {
+                            errors.add(ValidationError.builder(messages, ERROR_300005).name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return errors;
+    }
+
+    public List<ValidationError> amendToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+        BookingState fromState = context.getBooking().calcState();
+        BookingState toState = contract.getBookingState();
+        if(fromState != null && toState != null
+                && BookingState.AMEND.equals(fromState)
+                &&  BookingState.AMEND.equals(toState)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+
+            if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator()))) {
+                errors.add(ValidationError.builder(messages, ERROR_300006).name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return errors;
+    }
+
 
 }
