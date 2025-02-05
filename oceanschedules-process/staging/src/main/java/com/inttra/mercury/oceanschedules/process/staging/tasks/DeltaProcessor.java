@@ -73,6 +73,8 @@ public class DeltaProcessor {
             "   destinationPortArrivalDate, " +
             "   destinationPortActualArrivalIndicator, " +
             "   validLloydsNumber, " +
+            "   allowsRORO, " +
+            "   allowsBreakbulk, " +
             "   case when curkey = prvkey then 'U' " +
             "          when curkey > prvkey then 'I' " +
             "          when prvkey > curkey then 'D' " +
