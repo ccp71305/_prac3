@@ -1,6 +1,11 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.carrierrule.model.Condition;
+import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
+import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
+import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -19,6 +24,7 @@ import jakarta.validation.constraints.NotNull;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -53,6 +59,7 @@ public class CarrierValidations {
     static final String ERROR_300002 = "300002";
     static final String ERROR_300003 = "300003";
     static final String ERROR_300004 = "300004";
+    static final String ERROR_300005 = "300005";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -109,7 +116,7 @@ public class CarrierValidations {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
                 List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMBN_RULENAME)).collect(Collectors.toList());
-                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator()))) {
+                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator(),null))) {
                     return Collections.emptyList();
                 }
             }
@@ -130,7 +137,7 @@ public class CarrierValidations {
             }
 
             Optional<OptionalValidation> smartContainerRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMART_CONTAINER_ALLOWED)).findFirst();
-            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator())) {
+            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator(),null)) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_300001).build());
 
             }
@@ -147,7 +154,7 @@ public class CarrierValidations {
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
         if (dgsNetWeightRequiredRule.isPresent() && ((dgsNetWeightRequiredRule.get().getConditions()==null || dgsNetWeightRequiredRule.get().getConditions().isEmpty())
-        || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
+        || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator(),null)) ) {
 
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
@@ -183,7 +190,7 @@ public class CarrierValidations {
         if (!rules.isEmpty()) {
             Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(roroBreakBulkOV)).findFirst();
             if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
-                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
+                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator(),null)) ) {
                 return Collections.emptyList();
             }
         }
@@ -192,17 +199,37 @@ public class CarrierValidations {
 
     public List<ValidationError> outOfGaugeWithinContraints(BookingRequestContract contract, ValidationContext context) {
 
-        List<ValidationError> errors = new ArrayList<>();
 
         List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
-
+        
         Optional<OptionalValidation> oogDimensionsRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
-
-        if (oogDimensionsRule.isPresent() && ((oogDimensionsRule.get().getConditions()==null || oogDimensionsRule.get().getConditions().isEmpty())
-                || context.isActivated(oogDimensionsRule.get().getConditions(),oogDimensionsRule.get().getConditionOperator())) ) {
-
-           
+    if(oogDimensionsRule.isPresent()){
+        if ((oogDimensionsRule.get().getConditions() == null || oogDimensionsRule.get().getConditions().isEmpty()
+                || context.isActivated(oogDimensionsRule.get().getConditions(), oogDimensionsRule.get().getConditionOperator(), contract))) {
+            return Collections.emptyList();
+        } else {
+            return resolveOOGErrorMessage(oogDimensionsRule);
         }
+    }
+    return Collections.emptyList();
+    }
+
+    private static  List<ValidationError> resolveOOGErrorMessage(Optional<OptionalValidation> oogDimensionsRule) {
+        List<ValidationError> errors = new ArrayList<>();
+        StringBuilder builder = new StringBuilder();
+        for(Condition condition : oogDimensionsRule.get().getConditions()){
+            if(condition.getTargetType() == TargetType.OOG_LENGTH){
+                builder.append(" Length : ").append(condition.getValues().get(0)).append(condition.getValueType());
+            }
+            else if(condition.getTargetType() == TargetType.OOG_WIDTH){
+                builder.append(" Width : ").append(condition.getValues().get(0)).append(condition.getValueType());
+            }
+            else if(condition.getTargetType() == TargetType.OOG_HEIGHT){
+                builder.append(" Height : ").append(condition.getValues().get(0)).append(condition.getValueType());
+            }
+        }
+        errors.add(ValidationError.builder(messages,ERROR_300005)
+                .requiredValues(builder.toString()).build());
         return errors;
     }
 

@@ -8,13 +8,19 @@ import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -164,27 +170,27 @@ public class ValidationContext {
 		return !this.validationErrors.isEmpty() && validationErrors.stream().filter(o -> o != null && o.getValidationType() != null).anyMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
 	}
 
-	private boolean isActivated(List<Condition> conditions) {
+	/*private boolean isActivated(List<Condition> conditions) {
 		return conditions == null
 				? true
 						: conditions.stream().map(this::isActivated).reduce(true, (a, b) -> a && b);
-	}
+	}*/
 
-	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator) {
+	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator,Contract contract) {
 		// base case - no special conditions
 		if (conditions == null) {
 			return true;
 		} else {
 			if (ConditionOperator.AND.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (!isActivated(condition)) {
+					if (!isActivated(condition,contract)) {
 						return false;
 					}
 				}
 				return true;
 			} else if (ConditionOperator.OR.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (isActivated(condition)) {
+					if (isActivated(condition,contract)) {
 						return true;
 					}
 				}
@@ -196,7 +202,7 @@ public class ValidationContext {
 		}
 	}
 
-	private boolean isActivated(Condition condition) {
+	private boolean isActivated(Condition condition,Contract contract) {
 		TargetType targetType = condition.getTargetType();
 		ValueType valueType = condition.getValueType();
 		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
@@ -289,10 +295,75 @@ public class ValidationContext {
 					}
 				}
 			case BOOKERS_LOCATION:
-			case SUBMITTER_LOCATION: return true; // TODO - to be implemented in case if any conditions ar to be defined on these two targetTypes. for now defaulting to true.
+			case SUBMITTER_LOCATION: 
+				return true; // TODO - to be implemented in case if any conditions ar to be defined on these two targetTypes. for now defaulting to true.
+			case OOG_HEIGHT:
+			case OOG_WIDTH:
+			case OOG_LENGTH:
+				List<Equipment> equipments = getEquipment(contract);
+				if(equipments != null && !equipments.isEmpty()) {
+					return evaluateDimensionCondition(condition, equipments, valueType, targetType);
+				}else{
+					return false;
+				}
 			default:
 				throw new IllegalArgumentException(String.format("Unknown target %s", targetType));
 		}
+	}
+
+	private static List<Equipment> getEquipment(Contract contract) {
+		List<Equipment> equipments = null;
+		BookingRequestContract bookingRequestContract = null;
+		ConfirmPendingMessage confirmPendingMessage = null;
+		if(contract instanceof BookingRequestContract){
+			bookingRequestContract = (BookingRequestContract) contract;
+			equipments = bookingRequestContract.getEquipments();
+		}else if(contract instanceof ConfirmPendingMessage){
+			confirmPendingMessage = (ConfirmPendingMessage) contract;
+			equipments = confirmPendingMessage.getEquipments();
+		}
+		return equipments;
+	}
+
+	private boolean evaluateDimensionCondition(Condition condition, List<Equipment> equipments, ValueType valueType,TargetType dimType) {
+		List<OutOfGaugeDetails> outOfGaugeDetailsList =
+				equipments.stream().map(Equipment::getEquipmentOutOfGaugeDetails)
+						.filter(Objects::nonNull)
+						.collect(Collectors.toList());
+
+		boolean result = false;
+		if (condition.getValues() == null || condition.getValues().isEmpty()) {
+			result = true;
+		}else{
+		if (outOfGaugeDetailsList != null && !outOfGaugeDetailsList.isEmpty()) {
+			for (OutOfGaugeDetails outOfGaugeDetails : outOfGaugeDetailsList) {
+				Dimension dimension = null;
+				if (outOfGaugeDetails != null) {
+					if (dimType == TargetType.OOG_LENGTH) {
+						dimension = outOfGaugeDetails.getLength();
+					} else if (dimType == TargetType.OOG_WIDTH) {
+						dimension = outOfGaugeDetails.getWidth();
+					} else if (dimType == TargetType.OOG_HEIGHT) {
+						dimension = outOfGaugeDetails.getHeight();
+					}
+					if (dimension != null && dimension.getType() != null
+							&& dimension.getValue() != null) {
+						Double convertedIput = dimension.getValue();
+						if (valueType.equals(ValueType.FEET)) {
+							convertedIput = convertToFeet(dimension.getType(), dimension.getValue());
+						} else if (valueType.equals(ValueType.METRE)) {
+							convertedIput = convertToMetre(dimension.getType(), dimension.getValue());
+						}
+
+						result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
+					}
+				}
+			}
+
+		}
+	}
+		
+		return result;
 	}
 
 	static final boolean test(Operator op, Set<?> actual, List<?> configuredRuleList) {
@@ -304,9 +375,62 @@ public class ValidationContext {
 			result = false;
 		} else if (op == Operator.IN) {
 			result = !Collections.disjoint(actual, configured);
-		} else {
+		} else if(op == Operator.LESS_THAN_OR_EQUAL){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input <= expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+		} else if(op == Operator.GREATER_THAN_OR_EQUAL){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input >= expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+
+		}else if(op == Operator.LESS_THAN){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input < expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+
+		}else if(op == Operator.GREATER_THAN){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input > expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+
+		}else if (op == Operator.EQ){
+			result = actual.equals(configured);
+		}else {
 			result = Collections.disjoint(actual, configured);
-		}
+		} 
 		return result;
 	}
 
@@ -332,4 +456,45 @@ public class ValidationContext {
 			return Locale.getDefault();
 		}
 	}
+	
+	private Double convertToFeet(DimensionType type,Double value){
+		Double feet = value;
+		switch (type) {
+			case Inch: // Inches to feet
+				feet = value / 12;
+				break;
+			case Centimeter: // Centimeters to feet
+				feet = value / 30.48;
+				break;
+			case Meter: // Meters to feet
+				feet = value * 3.28084;
+				break;
+			default:
+				break;
+		}
+		// Round off to the nearest whole number
+		return (double)Math.round(feet);
+		//return feet;
+	}
+
+	private Double convertToMetre(DimensionType type,Double value){
+		Double metre = value;
+		switch (type) {
+			case Feet: // feet to metre
+				metre = value * 0.3048;
+				break;
+			case Centimeter: // Centimeters to metre
+				metre = value / 100.0;
+				break;
+			case Inch: // inch to metre
+				metre = value * 0.0254;
+				break;
+			default:
+				break;
+		}
+		// Round off to the nearest whole number
+		return (double) Math.round(metre);
+		//return metre;
+	}
+	
 }
