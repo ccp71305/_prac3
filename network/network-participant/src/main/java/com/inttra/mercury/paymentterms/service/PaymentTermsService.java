@@ -80,13 +80,21 @@ public class PaymentTermsService {
         return companyPaymentTerms;
     }
 
-    public boolean contextSwitchAllowed(Integer switchCompanyId,Integer switchUserId) {
+    public boolean contextSwitchAllowed(Integer switchCompanyId, Integer switchUserId, int networkParticipantId) {
 
-        User user = mercuryUserService.getUserById(switchUserId);
-        PaymentTermsPopup paymentTermsPopup = getPaymentTerms(switchUserId, switchCompanyId, user.isLegacyUser());
-        if (paymentTermsPopup.isDisplayPaymentTerms() && paymentTermsPopup.isDeadlineElapsed()) {
-            return false;
+        if (switchUserId != null && switchUserId != 0) {
+            User user = mercuryUserService.getUserById(switchUserId);
+            PaymentTermsPopup paymentTermsPopup = getPaymentTerms(switchUserId, switchCompanyId, user.isLegacyUser());
+            if (paymentTermsPopup.isDisplayPaymentTerms() && paymentTermsPopup.isDeadlineElapsed()) {
+                return false;
+            }
+        } else {
+            CompanyPaymentTerms companyPaymentTerms = getCompanyPaymentTermDetails(networkParticipantId);
+            if (companyPaymentTerms != null && !PaymentTermStatusType.ACCEPTED.getStatus().equals(companyPaymentTerms.getStatus())) {
+                return false;
+            }
         }
+
         return true;
     }
 

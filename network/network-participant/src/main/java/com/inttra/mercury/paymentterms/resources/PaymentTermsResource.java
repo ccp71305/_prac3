@@ -19,6 +19,7 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
@@ -92,13 +93,19 @@ public class PaymentTermsResource {
     }
 
     @GET
-    @Path("/contextswitch/{switchCompanyId}/{switchUserId}")
-    public Boolean isContextSwitchAllowed(@Context SecurityContext securityContext,@PathParam("switchCompanyId") Integer switchCompanyId,@PathParam("switchUserId") Integer switchUserId) {
+    @Path("/contextswitch")
+    public Boolean isContextSwitchAllowed(@Context SecurityContext securityContext, @QueryParam("switchCompanyId") Integer switchCompanyId, @QueryParam("switchUserId") Integer switchUserId) {
+       log.info("PaymentTerms : isContextSwitchAllowed switchCompanyId {} switchUserId {} ",switchCompanyId,switchUserId);
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        if (switchCompanyId == null || switchUserId == null) {
+        if (switchCompanyId == null) {
             throw new WebApplicationException("Company Id or User Id missing.", Response.Status.BAD_REQUEST);
         }
-        if (paymentTermsService.contextSwitchAllowed(switchCompanyId, switchUserId)) {
+        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(String.valueOf(switchCompanyId));
+        if (networkParticipant == null) {
+            throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
+
+        }
+        if (paymentTermsService.contextSwitchAllowed(switchCompanyId, switchUserId,networkParticipant.getId())) {
             return true;
         } else {
             throw new WebApplicationException("PaymentTerms not accepted. Cannot perform the Switch.", Response.Status.FORBIDDEN);
