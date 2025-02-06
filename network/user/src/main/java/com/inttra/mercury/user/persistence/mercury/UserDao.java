@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.user.model.CompanyDomainWhitelist;
+import com.inttra.mercury.user.model.UserSearchRequest;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
@@ -242,4 +243,30 @@ public class UserDao {
 
         return userReadOnlyMapper.getDomainWhitelist(domain, companyId);
     }
+
+    public List<User> searchUsers(UserSearchRequest userSearchRequest) {
+        List<User> users = userReadOnlyMapper.searchUsers(userSearchRequest);
+        users.forEach(user -> {
+            if (user != null && user.getNetworkParticipantId() != null) {
+                Address address = userReadOnlyMapper.getAddress(user.getNetworkParticipantId());
+                user.setAddress(address);
+            }
+        });
+        return users;
+    }
+
+    public void updateUserProfile(User user) {
+        userMapper.updateUser(user);
+    }
+
+    public void updateUserRoles(int userId, List<UserRole> userRoles) {
+        userMapper.deleteRoles(userId);
+        userRoles.forEach(userRole -> userMapper.addUserRoles(userRoles));
+    }
+
+    public void updateUserLinkedCompanies(int userId, List<UserCompany> linkedCompanies) {
+        userMapper.deleteUserLinkedCompanies(userId);
+        linkedCompanies.forEach(linkedCompany -> userMapper.addUserCompany(linkedCompany));
+    }
+
 }

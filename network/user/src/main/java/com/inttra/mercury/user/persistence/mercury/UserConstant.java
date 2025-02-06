@@ -2,6 +2,8 @@ package com.inttra.mercury.user.persistence.mercury;
 
 public class UserConstant {
 
+    public static final String INTTRA_IDPPROVIDER = "INTTRA";
+
     public static final String SELECT_USER = "SELECT u.userId, LU.USER_ID as legacyUserId, u.login as loginName, u.password, " +
             "u.networkParticipantId, np.inttraCompanyId as companyId, np.name as companyName, " +
             "u.firstName, u.middleName, u.surName, " +

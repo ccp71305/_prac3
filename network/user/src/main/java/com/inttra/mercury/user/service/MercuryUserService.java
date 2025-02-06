@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.security.CryptoLib;
 import com.inttra.mercury.user.model.CompanyDomainWhitelist;
+import com.inttra.mercury.user.model.AccountUser;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.LegacyUserDao;
 import com.inttra.mercury.user.persistence.mercury.UserDao;
@@ -22,6 +23,7 @@ import org.mybatis.guice.transactional.Transactional;
 
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
+import java.util.Date;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.util.ArrayList;
@@ -86,6 +88,55 @@ public class MercuryUserService {
         return userDao.prepUserForUpsert(newUser);
     }
 
+    @Transactional
+    public User updateMecuryUser(InttraPrincipal inttraPrincipal, User user) {
+        User userFromDB = getUserById(user.getUserId());
+        if(userFromDB == null) {
+            throw new NotFoundException("No user found with id: " + user.getUserId());
+        }
+
+        AccountUser comparableRequestUser = AccountUser.getComparableUser(user);
+        if(comparableRequestUser.hasProfileChanged(userFromDB)) {
+            user.setLastModifiedBy(inttraPrincipal.getId());
+            userDao.updateUserProfile(user);
+        }
+
+        if(comparableRequestUser.hasCloudRolesChanges(userFromDB)) {
+            List<UserRole> rolesToUpdate = Optional.ofNullable(user.getRoles()).orElse(Collections.emptySet())
+                    .stream().map(role -> UserRole.builder()
+                            .userId(user.getUserId())
+                            .inttraCompanyId(user.getCompanyId())
+                            .role(role)
+                            .lastModifiedBy(inttraPrincipal.getId())
+                            .build()).collect(Collectors.toList());
+            userDao.updateUserRoles(user.getUserId(), rolesToUpdate);
+        }
+
+        if(comparableRequestUser.hasLinkedCompaniesChanges(userFromDB)) {
+            List<UserCompany> linkedCompanies = user.getLinkedCompanies().stream()
+                    .map(linkedCompany -> UserCompany.builder()
+                            .userId(user.getUserId())
+                            .inttraCompanyId(linkedCompany)
+                            .preferred(false)
+                            .lastModifiedBy(inttraPrincipal.getId())
+                            .build()).collect(Collectors.toList());
+            userDao.updateUserLinkedCompanies(user.getUserId(), linkedCompanies);
+        }
+        return getUserById(user.getUserId(), true);
+    }
+
+    public void updateLegacyUser(InttraPrincipal inttraPrincipal, User user) {
+        user.setLastModifiedBy(inttraPrincipal.getId());
+        user.setLastModifiedDateUtc(new Date());
+        if (user.getLegacyUserId() != null && user.getLegacyUserId() != 0) {
+            legacyUserDao.updateLegacyUser(user);
+        }
+    }
+
+
+    public List<LegacyUserDetails> getUserDetailsByMercuryUserId(int userId) {
+        return legacyUserDao.getUserDetailsByNewUserId(userId);
+    }
 
     @Transactional
     private User createMercuryUser(InttraPrincipal inttraPrincipal, User user) {
