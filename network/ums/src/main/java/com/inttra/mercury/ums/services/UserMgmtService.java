@@ -17,10 +17,13 @@ import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.model.user.UserSelection;
 import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
+import com.inttra.mercury.ums.model.user.ProvisioningModificationRequest;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.client.UserClient;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.service.UserService;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ForbiddenException;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.inject.Inject;
@@ -33,6 +36,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Collection;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -289,6 +293,31 @@ public class UserMgmtService {
                 .build();
     }
 
+
+    public void modifySelection(String token, String currentUser, String adminSelections, Boolean useOptName, String userId,InttraPrincipal loggedInUser, ProvisioningModificationRequest provisioningModificationRequest) {
+
+        //logging
+        log.info(String.format("Add new ProvisioningModificationRequest using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
+                        "useOptionsName: '%s', userId: '%s', ModificationRequest: '%s',", currentUser,
+                adminSelections, useOptName, userId, getJsonString(provisioningModificationRequest)));
+
+        //getting current user from db
+        User currentUserObjFromDb = validateAndGetUser(token, currentUser);
+
+        //getting new user
+        User newUser = getInttraUser(token, provisioningModificationRequest.getNewSelection(), userId, currentUserObjFromDb);
+
+        //checking for the
+        if (!newUser.getCompanyId().equals(currentUserObjFromDb.getCompanyId())) {
+            throw new ForbiddenException("Primary Company updates are not allowed.");
+        }
+        else {
+            mercuryUserService.updateUser(loggedInUser,newUser.getUserId(),newUser);
+        }
+
+    }
+
+
     private List<User> getUsersForPrimaryCompany(String primaryCompanyId, String token) {
         List<User> companyUsers = new ArrayList<>();
         if (primaryCompanyId == null || primaryCompanyId.equalsIgnoreCase(ALL_ENTITIES)) {
@@ -332,6 +361,54 @@ public class UserMgmtService {
                 .filter(role -> roleList.contains(role.getRole()))
                 .collect(Collectors.toSet());
     }
+
+    //getting primary company id from user selection
+    private Integer getPrimaryCompanyIdFromUserSelection(UserSelection userSelection) {
+        // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId
+        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany((Collection<Selection>) userSelection);
+        if (primaryCompanies == null && primaryCompanies.isEmpty() && !tryIntParse(primaryCompanies.get(0))) {
+            throw new BadRequestException("Primary companies in required for user creation.");
+        }
+        return Integer.parseInt(primaryCompanies.get(0));
+    }
+
+    //getting linked companies from the selection
+    private Set<Integer> getLinkedCompaniesFromUserSelection(String token, String primaryCompanyId, UserSelection userSelection) {
+        List<String> secondaryCompanies = getOptionValues(token, primaryCompanyId, AttributeIdValues.SecondaryCompany, userSelection);
+        if (secondaryCompanies.stream().filter(Objects::nonNull).anyMatch(companyId -> !tryIntParse(companyId))) {
+            throw new BadRequestException("Invalid format for secondary company id");
+        }
+        return secondaryCompanies.stream()
+                .filter(Objects::nonNull)
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet());
+    }
+
+    //getting optionValues
+    private List<String> getOptionValues(String token, String primaryCompanyId, AttributeIdValues attributeIdValues, UserSelection userSelection) {
+        List<String> optionValuesFromRequest = parseSelectionsForAttributeId((Collection<Selection>) userSelection, attributeIdValues);
+        if (optionValuesFromRequest != null && optionValuesFromRequest.contains(CONST_ALL_ENTITIES)) {
+            Set<Option> optionsFromService = optionsService.getAllOptionsForAttributeId(token, ImmutableList.of(primaryCompanyId), attributeIdValues.getIdValue());
+            optionValuesFromRequest = optionsFromService.stream()
+                    .filter(Objects::nonNull)
+                    .map(Option::getId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return optionValuesFromRequest != null ? optionValuesFromRequest : Collections.emptyList();
+    }
+
+    //getting roles form db for the selection
+    private Set<String> getUserRolesFromUserSelection(String token, String primaryCompanyId, UserSelection userSelection) {
+        List<String> userRolesFromRequest = getOptionValues(token, primaryCompanyId, AttributeIdValues.Role, userSelection);
+        if (userRolesFromRequest == null || userRolesFromRequest.isEmpty()) {
+            userRolesFromRequest = new ArrayList<>();
+        }
+        // Add Default Roles
+        userRolesFromRequest.addAll(Arrays.asList(DEFAULT_USER_ROLE_NETWORK_USER, DEFAULT_USER_ROLE_OS_USER));
+        return userRolesFromRequest.stream().collect(Collectors.toSet());
+    }
+
 
     /**
      * Validate User.
@@ -408,6 +485,50 @@ public class UserMgmtService {
                 .idpProvider(IDP_PROVIDER_E2OPEN)
                 .build();
     }
+
+    //getting inttra user with current user
+    private User getInttraUser(String token, UserSelection userselection, String userId, User currentUser) {
+        if (userselection == null) {
+            throw new BadRequestException("User Selection cannot be null");
+        }
+        // Get primary Company
+        Integer primaryCompanyId = getPrimaryCompanyIdFromUserSelection(userselection);
+
+        // Get Secondary company
+        Set<Integer> linkedCompanies = getLinkedCompaniesFromUserSelection(token, primaryCompanyId.toString(), userselection);
+
+        // Get Roles
+        Set<String> userRolesFromRequest = getUserRolesFromUserSelection(token, primaryCompanyId.toString(), userselection);
+        List<UserRole> userRoleList = userClient.getUserRolesForCompany(token, primaryCompanyId.toString());
+        Set<String> networkRoles = userRoleList.stream()
+                .filter(Objects::nonNull)
+                .filter(userRole -> NETWORK_ROLE_TYPE.equalsIgnoreCase(userRole.getType()))
+                .filter(userRole -> userRolesFromRequest.contains(userRole.getRole()))
+                .map(UserRole::getRole)
+                .collect(Collectors.toSet());
+
+        Set<String> legacyRoles = userRoleList.stream()
+                .filter(Objects::nonNull)
+                .filter(userRole -> LEGACY_ROLE_TYPE.equalsIgnoreCase(userRole.getType()))
+                .filter(userRole -> userRolesFromRequest.contains(userRole.getRole()))
+                .map(UserRole::getRole)
+                .collect(Collectors.toSet());
+
+
+        return User.builder()
+                .firstName(currentUser.getFirstName())
+                .surName(currentUser.getSurName())
+                .emailAddress(currentUser.getEmailAddress())
+                .loginName(userId)
+                .companyId(primaryCompanyId)
+                .linkedCompanies(linkedCompanies)
+                .roles(networkRoles)
+                .legacyRoles(legacyRoles)
+                .preferredLanguage(currentUser.getPreferredLanguage())
+                .idpProvider(IDP_PROVIDER_E2OPEN)
+                .build();
+    }
+
 
     private Integer getPrimaryCompanyIdFromUserProvisioningRequest(UserProvisioningRequest userProvisioningRequest) {
         // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId

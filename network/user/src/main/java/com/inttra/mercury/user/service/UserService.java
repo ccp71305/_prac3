@@ -8,6 +8,8 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
+import com.inttra.mercury.user.persistence.inttra.model.ESUserContact;
+import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
@@ -17,6 +19,7 @@ import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
 import com.inttra.mercury.user.utils.Utils;
+import jakarta.validation.constraints.Positive;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -29,6 +32,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -247,6 +251,45 @@ public class UserService implements UserReadOnlyService {
         return emailValidator.validate(emailAddress);
     }
 
+
+    public User updateUser(InttraPrincipal loggedInUser, @Positive int userId, User updatedUser) {
+        updatedUser.setUserId(userId);
+        ESUserContact esUserContact = InttraUserService.buildESUserContact(updatedUser);
+        List<Long> legacyRoles = Optional.ofNullable(updatedUser.getLegacyRoles()).orElse(Collections.emptySet())
+                .stream().map(role -> Long.parseLong(role)).collect(Collectors.toList());
+        if(updatedUser.isLegacyUser()) {
+            updateLegacyUser(loggedInUser, updatedUser, esUserContact, legacyRoles);
+        }
+        else {
+            updateCloudUser(loggedInUser, updatedUser, esUserContact, legacyRoles);
+        }
+        return mercuryUserService.getUserById(userId, true);
+    }
+
+    private void updateLegacyUser(InttraPrincipal loggedInUser, User updatedUser, ESUserContact esUserContact, List<Long> legacyRoles) {
+//        if(updatedUser.isLegacyUser()) {
+        inttraUserService.updateUser(updatedUser.getLegacyUserId(), updatedUser.getCompanyId().toString(), esUserContact, legacyRoles);
+        mercuryUserService.updateLegacyUser(loggedInUser, updatedUser);
+//        }
+    }
+
+    public void updateCloudUser(InttraPrincipal loggedInUser, User updatedUser, ESUserContact esUserContact, List<Long> legacyRoles) {
+        if(!updatedUser.isLegacyUser()) {
+            inttraUserService.updateUser(updatedUser.getLegacyUserId(), updatedUser.getCompanyId().toString(), esUserContact, legacyRoles);
+            mercuryUserService.updateMecuryUser(loggedInUser, updatedUser);
+            mercuryUserService.updateLegacyUser(loggedInUser, updatedUser);
+
+            // Update user in legacy
+            CompletableFuture.runAsync(() -> {
+                List<LegacyUserDetails> legacyUserDetailsList = mercuryUserService.getUserDetailsByMercuryUserId(updatedUser.getUserId());
+                if(legacyUserDetailsList != null && !legacyUserDetailsList.isEmpty()) {
+                    legacyUserDetailsList.forEach(legacyUserDetails -> {
+                        inttraUserService.updateUser(legacyUserDetails.getUserId(), legacyUserDetails.getInttraCompanyId(), esUserContact, legacyRoles);
+                    });
+                }
+            });
+        }
+    }
 
     /**
      *

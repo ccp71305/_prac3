@@ -125,4 +125,14 @@ public interface UserMapper {
 
     @Delete("Delete from UserCompany where userId = #{userId}")
     void deleteUserCompanies(int userId);
+
+    @Delete("Delete from UserCompany where userId = #{userId} and preferred = 0")
+    void deleteUserLinkedCompanies(int userId);
+
+    @Update("UPDATE Network.`User` SET firstName=#{user.firstName}, middleName=#{user.middleName}, surName=#{user.surName}, " +
+            " secondaryEmailAddress=#{user.secondaryEmailAddress}, primaryPhone=#{user.primaryPhone}, " +
+            " mobilePhone=#{user.mobilePhone}, fax=#{user.fax}, lastModifiedDate=CURRENT_TIMESTAMP, " +
+            " lastModifiedBy=#{user.lastModifiedBy}, preferredLanguage=#{user.preferredLanguage} " +
+            " WHERE userId=#{user.userId};")
+    void updateUser(@Param("user") User user);
 }
