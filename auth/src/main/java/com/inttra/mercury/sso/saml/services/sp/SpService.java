@@ -27,6 +27,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.core.Context;
 import lombok.extern.slf4j.Slf4j;
+import net.minidev.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
@@ -271,8 +272,19 @@ public class SpService extends SamlService {
                 log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change", redirectUrl);
                 MultiValueMap queryParams =
                         UriComponentsBuilder.fromUriString(redirectUrl).build().getQueryParams();
-                String params = "{\"appName\" : \"" + queryParams.getFirst("appName") + "\", \"func\":\"" + queryParams.getFirst("func") + "\",\"pathParam\" : \"" + queryParams.getFirst("pathParam") + "\",\"hashParam\" : \"" + queryParams.getFirst("hashParam") + "\"}";
-                String base64EncodedParams = Base64.getEncoder().encodeToString(params.getBytes(StandardCharsets.UTF_8));
+                JSONObject params = new JSONObject();
+                params.put("appName",queryParams.getFirst("appName"));
+                if(queryParams.getFirst("func") !=null && StringUtils.isNotEmpty(queryParams.getFirst("func").toString())){
+                    params.put("func",queryParams.getFirst("func"));
+                }
+                if(queryParams.getFirst("pathParam") !=null && StringUtils.isNotEmpty(queryParams.getFirst("pathParam").toString())){
+                    params.put("pathParam",queryParams.getFirst("pathParam"));
+                }
+                if(queryParams.getFirst("hashParam") !=null && StringUtils.isNotEmpty(queryParams.getFirst("hashParam").toString())){
+                    params.put("hashParam",queryParams.getFirst("hashParam"));
+                }
+                String paramsStrings = params.toJSONString();
+                String base64EncodedParams = Base64.getEncoder().encodeToString(paramsStrings.getBytes(StandardCharsets.UTF_8));
                 redirectUrl = urlMappingService.getMappedUrl(base64EncodedParams);
                 log.info("redirectWithCookie: mapped redirectUrl {} ", redirectUrl);
                 if (!requestUrl.contains(Constants.COOKIE_DOMAIN_E2OPEN)) {
