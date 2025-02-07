@@ -76,7 +76,7 @@ public interface SIDetailIWHMapper {
             @Result(property = "scheduleBCode", column = "SCHEDULE_B_CODE"),
             @Result(property = "dangerousGoodsNumber", column = "UN_NUMBER"),
             @Result(property = "refferComments", column = "REEFER_COMMENTS_CLOB_ID"),
-            @Result(property = "temperature",column = "transport_temp"),
+            @Result(property = "temperature",column = "REEFER_TEMP"),
             @Result(property = "weight", column = "WEIGHT"),
             @Result(property = "siName", column = "SI_NAME"),
             @Result(property = "channel", column = "CHANNEL"),

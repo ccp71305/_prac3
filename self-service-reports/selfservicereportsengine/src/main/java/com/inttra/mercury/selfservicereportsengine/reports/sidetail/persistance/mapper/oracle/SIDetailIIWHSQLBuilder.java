@@ -5,6 +5,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.model.DateRange;
 import com.inttra.mercury.selfservicereportsengine.engine.model.DateRangeName;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameter;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.OracleSqlUtils;
 import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import com.inttra.mercury.util.ResourceHelper;
 import jakarta.validation.constraints.NotNull;
@@ -16,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.IWH_DATETIME_FORMAT;
-//import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.ORACLE_IWH_DATE_FORMATE;
+
+
 
 @Slf4j
 public class SIDetailIIWHSQLBuilder {
@@ -38,6 +39,7 @@ public class SIDetailIIWHSQLBuilder {
             String siDetailSql = ResourceHelper.getResourceAsString(siDetailSql2);
             String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
             log.info(String.format("si detail parameter = %s ",parameterStr));
+
             if(!siDetailSql.isEmpty())
                 return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
             else
@@ -73,11 +75,11 @@ public class SIDetailIIWHSQLBuilder {
                 }
                 if (siDateTypeParam.equals("REQUESTED_DATE")) {
 
-                    WHERE(SqlUtils.buildDateClauseIWH("si.REVISION_DATE", startToEndRange, IWH_DATETIME_FORMAT));
+                    WHERE(OracleSqlUtils.buildDateClause("si.REVISION_DATE", startToEndRange));
 
                 } else if (siDateTypeParam.equals("ACK_DATE")) {
 
-                    WHERE(SqlUtils.buildDateClauseIWH("si.ACKNOWLEDGEMENT_DATE", startToEndRange, IWH_DATETIME_FORMAT));
+                    WHERE(OracleSqlUtils.buildDateClause("si.ACKNOWLEDGEMENT_DATE", startToEndRange));
 
                 } else {
 
