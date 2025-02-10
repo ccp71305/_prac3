@@ -192,7 +192,7 @@ public class ValidationPlanFactory {
 		rules.add(carrierValidations::dgsNetWeightRequired);
 		rules.add(carrierValidations::isRoRoAllowed);
 		rules.add(carrierValidations::isBreakbulkAllowed);
-		rules.add(carrierValidations::outOfGaugeWithinContraints);
+		rules.add(carrierValidations::outOfGaugeWithinConstraints);
 
 		if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
 			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);

@@ -1,11 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
 import com.inttra.mercury.booking.carrierrule.model.Condition;
-import com.inttra.mercury.booking.carrierrule.model.ConditionOperator;
-import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
-import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
@@ -17,14 +14,12 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
-
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.validation.constraints.NotNull;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -64,7 +59,7 @@ public class CarrierValidations {
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
     public List<ValidationError> bookingMustExist(
-        Contract contract, ValidationContext validationContext) {
+            Contract contract, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() == null) {
             if (contract.getCarrierReferenceNumber() != null) {
@@ -77,7 +72,7 @@ public class CarrierValidations {
     }
 
     public List<ValidationError> bookingMustNotExist(
-        Contract contract, ValidationContext validationContext) {
+            Contract contract, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() != null) {
             errors.add(ValidationError.builder(messages, "CV-2").build());
@@ -154,7 +149,7 @@ public class CarrierValidations {
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
         if (dgsNetWeightRequiredRule.isPresent() && ((dgsNetWeightRequiredRule.get().getConditions()==null || dgsNetWeightRequiredRule.get().getConditions().isEmpty())
-        || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator(),null)) ) {
+                || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator(),null)) ) {
 
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
@@ -170,14 +165,14 @@ public class CarrierValidations {
         return errors;
     }
 
-    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {        
+    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {
         if (contract.isCargoRoRoIndicator()) {
             return getValidationErrors(context, RORO_ALLOWED, ERROR_300003);
         }
         return Collections.emptyList();
     }
 
-    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {        
+    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {
         if (contract.isCargoBreakBulkIndicator()) {
             return getValidationErrors(context, BREAKBULK_ALLOWED, ERROR_300004);
         }
@@ -197,40 +192,28 @@ public class CarrierValidations {
         return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
     }
 
-    public List<ValidationError> outOfGaugeWithinContraints(BookingRequestContract contract, ValidationContext context) {
-
-
+    public List<ValidationError> outOfGaugeWithinConstraints(BookingRequestContract contract, ValidationContext context) {
         List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
-        
-        Optional<OptionalValidation> oogDimensionsRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
-    if(oogDimensionsRule.isPresent()){
-        if ((oogDimensionsRule.get().getConditions() == null || oogDimensionsRule.get().getConditions().isEmpty()
-                || context.isActivated(oogDimensionsRule.get().getConditions(), oogDimensionsRule.get().getConditionOperator(), contract))) {
-            return Collections.emptyList();
-        } else {
-            return resolveOOGErrorMessage(oogDimensionsRule);
-        }
-    }
-    return Collections.emptyList();
-    }
 
-    private static  List<ValidationError> resolveOOGErrorMessage(Optional<OptionalValidation> oogDimensionsRule) {
-        List<ValidationError> errors = new ArrayList<>();
-        StringBuilder builder = new StringBuilder();
-        for(Condition condition : oogDimensionsRule.get().getConditions()){
-            if(condition.getTargetType() == TargetType.OOG_LENGTH){
-                builder.append(" Length : ").append(condition.getValues().get(0)).append(condition.getValueType());
-            }
-            else if(condition.getTargetType() == TargetType.OOG_WIDTH){
-                builder.append(" Width : ").append(condition.getValues().get(0)).append(condition.getValueType());
-            }
-            else if(condition.getTargetType() == TargetType.OOG_HEIGHT){
-                builder.append(" Height : ").append(condition.getValues().get(0)).append(condition.getValueType());
+        Optional<OptionalValidation> oogDimensionsRule = rules.stream()
+                .filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
+        if(oogDimensionsRule.isPresent()){
+            if (oogDimensionsRule.get().getConditions() == null 
+                    || oogDimensionsRule.get().getConditions().isEmpty()){
+                return Collections.emptyList();
+            } else{
+                List<Condition> conditions = new ArrayList<>(oogDimensionsRule.get().getConditions());
+                Condition channelCondition = context.getCondition(conditions,TargetType.CHANNEL);
+                if(context.isConditionActivated(channelCondition,contract)){
+                    conditions.remove(channelCondition);
+                    if(context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),contract)){
+                        return Collections.singletonList(ValidationError.builder(messages,ERROR_300005)
+                                .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule)).build());
+                    }
+                }
             }
         }
-        errors.add(ValidationError.builder(messages,ERROR_300005)
-                .requiredValues(builder.toString()).build());
-        return errors;
+        return Collections.emptyList();
     }
 
 }

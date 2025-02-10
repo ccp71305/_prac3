@@ -1,7 +1,11 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.booking.carrierrule.model.Condition;
+import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Getter;
@@ -10,6 +14,7 @@ import lombok.NoArgsConstructor;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @NoArgsConstructor
 public class ValidationHelper {
@@ -81,5 +86,67 @@ public class ValidationHelper {
     public boolean checkForDecimalPointWithZeroDigit(String numberValue) {
         // Note: Check for null or empty value in the source.
         return numberValue.matches(REGEX_0_DIGIT_WITH_DEC_POINT);
+    }
+
+    public static String resolveOOGErrorMessage(Optional<OptionalValidation> oogDimensionsRule) {
+        StringBuilder builder = new StringBuilder();
+        boolean first = true;
+        for(Condition condition : oogDimensionsRule.get().getConditions()){
+            if(first){
+                first = false;
+            }else{
+                builder.append(", ");
+            }
+            if(condition.getTargetType() == TargetType.OOG_LENGTH){
+                builder.append("Length: ").append(condition.getValues().get(0)).append(condition.getValueType());
+            }
+            else if(condition.getTargetType() == TargetType.OOG_WIDTH){
+                builder.append("Width: ").append(condition.getValues().get(0)).append(condition.getValueType());
+            }
+            else if(condition.getTargetType() == TargetType.OOG_HEIGHT){
+                builder.append("Height: ").append(condition.getValues().get(0)).append(condition.getValueType());
+            }
+        }
+        return builder.toString();
+    }
+
+    public static Double convertToFeet(DimensionType type, Double value){
+        Double feet = value;
+        switch (type) {
+            case Inch: // Inches to feet
+                feet = value / 12;
+                break;
+            case Centimeter: // Centimeters to feet
+                feet = value / 30.48;
+                break;
+            case Meter: // Meters to feet
+                feet = value * 3.28084;
+                break;
+            default:
+                break;
+        }
+        // Round off to the nearest whole number
+        return (double)Math.round(feet);
+        //return feet;
+    }
+
+    public static Double convertToMetre(DimensionType type,Double value){
+        Double metre = value;
+        switch (type) {
+            case Feet: // feet to metre
+                metre = value * 0.3048;
+                break;
+            case Centimeter: // Centimeters to metre
+                metre = value / 100.0;
+                break;
+            case Inch: // inch to metre
+                metre = value * 0.0254;
+                break;
+            default:
+                break;
+        }
+        // Round off to the nearest whole number
+        return (double) Math.round(metre);
+        //return metre;
     }
 }

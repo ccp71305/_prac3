@@ -62,7 +62,7 @@ public class ValidationContext {
 
 	@Getter
 	private Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
-	
+
 	@Getter
 	private Map<PartyRole, TransactionParty> nonCodedParties = new HashMap<>();
 
@@ -79,16 +79,16 @@ public class ValidationContext {
 	private Channel channel;
 
 	@Getter
-    @Setter
-    private Set<ContainerType> containerTypeSet = new HashSet<>();
+	@Setter
+	private Set<ContainerType> containerTypeSet = new HashSet<>();
 
 	@Getter
-    @Setter
+	@Setter
 	private Set<PackageType> packageTypeSet = new HashSet<>();
 
 	private NetworkParticipantService networkParticipantService;
-	
-	
+
+
 	public ValidationContext(final InttraPrincipal actor, final Booking booking,
 							 final Set<TransactionParty> resolvedParties,
 							 final Set<TransactionParty> nonCodedParties,
@@ -97,9 +97,9 @@ public class ValidationContext {
 		this.actor = actor;
 		this.booking = booking;
 		this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
-			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+				.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.nonCodedParties = Optional.ofNullable(nonCodedParties).orElse(Collections.emptySet())
-			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+				.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
 		this.channel = channel;
 		this.packageTypeSet = packageTypeSet;
@@ -107,18 +107,18 @@ public class ValidationContext {
 		this.networkParticipantService = networkParticipantService;
 	}
 
-    public Party getCarrier() {
+	public Party getCarrier() {
 
-        if (booking != null && booking.calcState() == BookingState.REQUEST) {
-            // The the first carrier response or shipper cancel will return current resolved parties
-            return resolvedParties.getOrDefault(PartyRole.Carrier, null);
-        } else {
-            // Otherwise, return calcCarrier which returns first carrier's or first request's resolved party
-            return Optional.ofNullable(booking)
-                .map(b -> b.calcCarrier())
-                .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
-        }
-    }
+		if (booking != null && booking.calcState() == BookingState.REQUEST) {
+			// The the first carrier response or shipper cancel will return current resolved parties
+			return resolvedParties.getOrDefault(PartyRole.Carrier, null);
+		} else {
+			// Otherwise, return calcCarrier which returns first carrier's or first request's resolved party
+			return Optional.ofNullable(booking)
+					.map(b -> b.calcCarrier())
+					.orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
+		}
+	}
 
 	public Party getBooker() {
 		return resolvedParties.getOrDefault(PartyRole.Booker, null);
@@ -131,7 +131,7 @@ public class ValidationContext {
 	public Party getForwarder(Contract contract) {
 		return getResolvedPartyOrFallback(PartyRole.Forwarder, contract);
 	}
-	
+
 	/**
 	 * Return a resolved party of the supplied role, or attempt to find one from
 	 * the contract.
@@ -295,7 +295,7 @@ public class ValidationContext {
 					}
 				}
 			case BOOKERS_LOCATION:
-			case SUBMITTER_LOCATION: 
+			case SUBMITTER_LOCATION:
 				return true; // TODO - to be implemented in case if any conditions ar to be defined on these two targetTypes. for now defaulting to true.
 			case OOG_HEIGHT:
 			case OOG_WIDTH:
@@ -335,34 +335,32 @@ public class ValidationContext {
 		if (condition.getValues() == null || condition.getValues().isEmpty()) {
 			result = true;
 		}else{
-		if (outOfGaugeDetailsList != null && !outOfGaugeDetailsList.isEmpty()) {
-			for (OutOfGaugeDetails outOfGaugeDetails : outOfGaugeDetailsList) {
-				Dimension dimension = null;
-				if (outOfGaugeDetails != null) {
-					if (dimType == TargetType.OOG_LENGTH) {
-						dimension = outOfGaugeDetails.getLength();
-					} else if (dimType == TargetType.OOG_WIDTH) {
-						dimension = outOfGaugeDetails.getWidth();
-					} else if (dimType == TargetType.OOG_HEIGHT) {
-						dimension = outOfGaugeDetails.getHeight();
-					}
-					if (dimension != null && dimension.getType() != null
-							&& dimension.getValue() != null) {
-						Double convertedIput = dimension.getValue();
-						if (valueType.equals(ValueType.FEET)) {
-							convertedIput = convertToFeet(dimension.getType(), dimension.getValue());
-						} else if (valueType.equals(ValueType.METRE)) {
-							convertedIput = convertToMetre(dimension.getType(), dimension.getValue());
+			if (outOfGaugeDetailsList != null && !outOfGaugeDetailsList.isEmpty()) {
+				for (OutOfGaugeDetails outOfGaugeDetails : outOfGaugeDetailsList) {
+					Dimension dimension = null;
+					if (outOfGaugeDetails != null) {
+						if (dimType == TargetType.OOG_LENGTH) {
+							dimension = outOfGaugeDetails.getLength();
+						} else if (dimType == TargetType.OOG_WIDTH) {
+							dimension = outOfGaugeDetails.getWidth();
+						} else if (dimType == TargetType.OOG_HEIGHT) {
+							dimension = outOfGaugeDetails.getHeight();
 						}
+						if (dimension != null && dimension.getType() != null
+								&& dimension.getValue() != null) {
+							Double convertedIput = dimension.getValue();
+							if (valueType.equals(ValueType.FEET)) {
+								convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
+							} else if (valueType.equals(ValueType.METRE)) {
+								convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
+							}
 
-						result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
+							result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
+						}
 					}
 				}
 			}
-
 		}
-	}
-		
 		return result;
 	}
 
@@ -430,7 +428,7 @@ public class ValidationContext {
 			result = actual.equals(configured);
 		}else {
 			result = Collections.disjoint(actual, configured);
-		} 
+		}
 		return result;
 	}
 
@@ -456,45 +454,18 @@ public class ValidationContext {
 			return Locale.getDefault();
 		}
 	}
-	
-	private Double convertToFeet(DimensionType type,Double value){
-		Double feet = value;
-		switch (type) {
-			case Inch: // Inches to feet
-				feet = value / 12;
-				break;
-			case Centimeter: // Centimeters to feet
-				feet = value / 30.48;
-				break;
-			case Meter: // Meters to feet
-				feet = value * 3.28084;
-				break;
-			default:
-				break;
+
+	public boolean isConditionActivated(Condition condition,Contract contract) {
+		if(condition != null){
+			return isActivated(condition,contract);
+		}else{
+			return false;
 		}
-		// Round off to the nearest whole number
-		return (double)Math.round(feet);
-		//return feet;
 	}
 
-	private Double convertToMetre(DimensionType type,Double value){
-		Double metre = value;
-		switch (type) {
-			case Feet: // feet to metre
-				metre = value * 0.3048;
-				break;
-			case Centimeter: // Centimeters to metre
-				metre = value / 100.0;
-				break;
-			case Inch: // inch to metre
-				metre = value * 0.0254;
-				break;
-			default:
-				break;
-		}
-		// Round off to the nearest whole number
-		return (double) Math.round(metre);
-		//return metre;
+	public Condition getCondition(List<Condition> conditions,TargetType targetType) {
+		return conditions.stream().filter(cond -> cond !=null
+				&& cond.getTargetType() != null && cond.getTargetType() == targetType).findFirst().orElse(null);
 	}
-	
+
 }
