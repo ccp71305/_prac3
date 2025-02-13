@@ -39,7 +39,7 @@ public class CarrierValidations {
 
     public static final String BREAKBULK_ALLOWED = "breakbulkAllowed";
 
-    public static final String OOG_WITHIN_CONSTRAINTS = "outOfGaugeWithinContraints";
+    public static final String OOG_WITHIN_CONSTRAINTS = "outOfGaugeWithinConstraints";
 
     private OptionalValidationsService optionalValidationsService;
 
