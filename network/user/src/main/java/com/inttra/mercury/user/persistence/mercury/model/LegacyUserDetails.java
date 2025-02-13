@@ -4,12 +4,15 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.auth.model.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+
+import static com.inttra.mercury.user.persistence.mercury.UserConstant.INTTRA_IDPPROVIDER;
 
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 @JsonInclude(JsonInclude.Include.NON_DEFAULT)
@@ -84,4 +87,40 @@ public class LegacyUserDetails {
     private boolean admin;
 
     private boolean forceMigration;
+
+
+    private Integer globalId;
+
+    public User buildInttraUser() {
+        return User.builder()
+                .userId(getUserId())
+                .legacyUserId(getUserId())
+                .companyId(Integer.parseInt(getInttraCompanyId()))
+                .loginName(getLoginName())
+                .networkParticipantId(getNetworkParticipantId())
+                .companyName(getCompanyName())
+                .primaryPhone(getPrimaryPhone())
+                .mobilePhone(getMobilePhone())
+                .fax(getFax())
+                .emailAddress(getEmailAddress())
+                .firstName(getFirstName())
+                .middleName(getMiddleName())
+                .surName(getSurname())
+                .position(getPosition())
+                .department(getDepartment())
+                .preferredLanguage(getPreferredLanguage())
+                .lastLegalAgreementId(getLastLegalAgreementId())
+                .lastLegalAgreementDate(getLastLegalAgreementDate())
+                .lastLogin(getLastAccess())
+                .userStatus(LegacyUserAccountStatusType.fromStatus(getUserAccountStatus()) != null ? LegacyUserAccountStatusType.fromStatus(getUserAccountStatus()).getCloudStatus() : null)
+                .address(getAddress())
+                .migrated(getMigrated())
+                .userOfacStatus(getUserOfacStatus())
+                .legacyAdmin(isAdmin())
+                .forceSecurityUpgrade(isForceMigration())
+                .globalId(getGlobalId())
+                .idpProvider(INTTRA_IDPPROVIDER)
+                .legacyUser(true)
+                .build();
+    }
 }

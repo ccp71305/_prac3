@@ -54,7 +54,7 @@ public abstract class ComparableObject<T> {
         return valueOneStr.equals(valueTwoStr);
     }
 
-    private String getStrValue(Object value) {
+    protected String getStrValue(Object value) {
         if (value == null) {
             return NULL_STR;
         }

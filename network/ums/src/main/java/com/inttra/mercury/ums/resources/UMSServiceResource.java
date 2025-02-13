@@ -10,6 +10,7 @@ import com.inttra.mercury.ums.model.user.DeprovisioningResponse;
 import com.inttra.mercury.ums.model.user.ProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserSelections;
+import com.inttra.mercury.ums.model.user.ProvisioningModificationRequest;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.validation.ValidationRequest;
 import com.inttra.mercury.ums.model.validation.ValidationResponse;
@@ -27,6 +28,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -210,6 +212,32 @@ public class UMSServiceResource {
             log.error("Error while adding selections to user.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                     .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningRequest)).build())
+                    .build();
+            throw new WebApplicationException(errorResponse);
+        }
+    }
+
+    @PATCH
+    @Path("/users/{userId}/selections")
+    @Timed
+    @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN", "USER_MGMT_ADMIN"})
+    public Response modifySelection(@Context HttpServletRequest request,
+                                    @Context SecurityContext securityContext,
+                                    @QueryParam("adminSelections") String adminSelections,
+                                    @QueryParam("useOptionName") Boolean useOptionName ,
+                                    @PathParam("userId") String userId ,
+                                    ProvisioningModificationRequest provisioningModificationRequest ){
+        //modify or replace one or more existing provisioning selections .
+        try {
+            boolean useOptName = useOptionName == null ? false : useOptionName;
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            userMgmtService.modifySelection(Utils.getToken(request), Utils.getCurrentUser(request),
+                    adminSelections, useOptName, userId, loggedInUser, provisioningModificationRequest);
+            return Response.ok().build();
+        } catch (Exception ex) {
+            log.error("Error while Modifying user.", ex);
+            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                    .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningModificationRequest)).build())
                     .build();
             throw new WebApplicationException(errorResponse);
         }

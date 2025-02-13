@@ -5,6 +5,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
+import com.inttra.mercury.user.persistence.inttra.model.ESUserContact;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
@@ -28,6 +29,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.user.service.UserService.EMAIL_SHOULD_BE_A_VALID_EMAIL_ADDRESS_ERROR_MESSAGE;
@@ -45,6 +48,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.anyList;
 
 public class UserServiceTest {
 
@@ -78,6 +83,59 @@ public class UserServiceTest {
             .legacyUserId(10001)
             .build());
     token = UUID.randomUUID().toString();
+  }
+
+  @Test
+  public void testUpdateCloudUser_whenUserIsNotLegacy() {
+    // Arrange
+    InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+    User updatedUser = mock(User.class);
+    ESUserContact esUserContact = mock(ESUserContact.class);
+    List<Long> legacyRoles = Arrays.asList(1L, 2L, 3L);
+
+    when(updatedUser.isLegacyUser()).thenReturn(false);
+    when(updatedUser.getLegacyUserId()).thenReturn(123456);
+    when(updatedUser.getCompanyId()).thenReturn(222222);
+    when(updatedUser.getUserId()).thenReturn(223342);
+
+    LegacyUserDetails legacyDetails = mock(LegacyUserDetails.class);
+    when(legacyDetails.getUserId()).thenReturn(123456);
+    when(legacyDetails.getInttraCompanyId()).thenReturn("123");
+
+    when(mercuryUserService.getUserDetailsByMercuryUserId(223342))
+            .thenReturn(Arrays.asList(legacyDetails));
+
+    // Act
+    userService.updateCloudUser(loggedInUser, updatedUser, esUserContact, legacyRoles);
+
+    // Assert
+    verify(inttraUserService).updateUser(123456, "123", esUserContact, legacyRoles);
+    verify(mercuryUserService).updateMecuryUser(loggedInUser, updatedUser);
+    verify(mercuryUserService).updateLegacyUser(loggedInUser, updatedUser);
+
+    // Wait for asynchronous execution
+    CompletableFuture.runAsync(() -> {
+      verify(inttraUserService).updateUser(123456, "123", esUserContact, legacyRoles);
+    }).join();
+  }
+
+  @Test
+  public void testUpdateCloudUser_whenUserIsLegacy() {
+    // Arrange
+    InttraPrincipal loggedInUser = mock(InttraPrincipal.class);
+    User updatedUser = mock(User.class);
+    ESUserContact esUserContact = mock(ESUserContact.class);
+    List<Long> legacyRoles = Arrays.asList(1L, 2L, 3L);
+
+    when(updatedUser.isLegacyUser()).thenReturn(true);
+
+    // Act
+    userService.updateCloudUser(loggedInUser, updatedUser, esUserContact, legacyRoles);
+
+    // Assert
+    verify(inttraUserService, never()).updateUser(anyInt(), anyString(), any(ESUserContact.class), anyList());
+    verify(mercuryUserService, never()).updateMecuryUser(any(InttraPrincipal.class), any(User.class));
+    verify(mercuryUserService, never()).updateLegacyUser(any(InttraPrincipal.class), any(User.class));
   }
 
   @Test
