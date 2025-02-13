@@ -115,7 +115,7 @@ public interface PaymentTermsMapper {
     void unAcceptCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms);
 
     @Update({"UPDATE Network.CompanyPaymentTerms " +
-            "SET enrollmentStatus=#{enrollmentStatus}, enrolledDate= #{enrolledDate}, deadlineDate = #{deadlineDate}, paymentTermsAccepted=#{paymentTermsAccepted}, acceptedDate=#{acceptedDate}, lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} " +
+            "SET enrollmentStatus=#{enrollmentStatus}, enrolledDate= #{enrolledDate}, deadlineDate = #{deadlineDate}, lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} " +
             "WHERE id=#{id}"})
     int updateCompanyPaymentTermsById(CompanyPaymentTerms companyPaymentTerms);
 
