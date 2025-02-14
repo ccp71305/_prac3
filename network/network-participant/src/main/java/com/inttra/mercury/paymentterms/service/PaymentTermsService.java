@@ -414,6 +414,10 @@ public class PaymentTermsService {
         if(StringUtils.isBlank(companyPaymentTerms.getEnrollmentStatus())){
             companyPaymentTerms.setEnrollmentStatus(exitingCompanyPaymentTerms.getEnrollmentStatus());
         }
+
+        if (companyPaymentTerms.getDeadlineDate().before(companyPaymentTerms.getEnrolledDate())) {
+            throw new WebApplicationException("Deadline date should not be earlier than Enrollment date.", Response.Status.BAD_REQUEST);
+        }
         paymentTermsDao.updateCompanyPaymentTermsById(companyPaymentTerms);
 
 

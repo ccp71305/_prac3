@@ -244,7 +244,7 @@ public class PaymentTermsResource {
         }
         CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTermDetails(networkParticipant.getId());
         if (existingPaymentTerms != null && isCreate) {
-            throw new WebApplicationException("Company already enrolled for Payment Terms.", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.CONFLICT);
         }else if(existingPaymentTerms==null && !isCreate){
             throw new WebApplicationException("No Enrollment found for Company.", Response.Status.BAD_REQUEST);
         }
