@@ -90,7 +90,7 @@ public class PaymentTermsService {
             }
         } else {
             CompanyPaymentTerms companyPaymentTerms = getCompanyPaymentTermDetails(networkParticipantId);
-            if (companyPaymentTerms != null && !PaymentTermStatusType.ACCEPTED.getStatus().equals(companyPaymentTerms.getStatus())) {
+            if (companyPaymentTerms != null && !companyPaymentTerms.getStatus().contains(PaymentTermStatusType.ACCEPTED.getStatus())) {
                 return false;
             }
         }
