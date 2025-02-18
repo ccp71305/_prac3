@@ -229,8 +229,8 @@ externalServiceDefinitions:
     queryParams:
     method: GET
     headers:
-      X-IBM-Client-Id: ${awsps:/inttra/int/oceanschedules/hapagLloyd/clientId}
-      X-IBM-Client-Secret: ${awsps:/inttra/int/oceanschedules/hapagLloyd/clientSecret}
+      X-IBM-Client-Id: ${awsps:/inttra/int/oceanschedules/hapagLloyd/xIbmClientId}
+      X-IBM-Client-Secret: ${awsps:/inttra/int/oceanschedules/hapagLloyd/xIbmClientSecret}
     retry: 2
     scacs:
       - HLCU
