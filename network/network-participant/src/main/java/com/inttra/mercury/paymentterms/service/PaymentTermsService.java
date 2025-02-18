@@ -81,7 +81,7 @@ public class PaymentTermsService {
     }
 
     public boolean contextSwitchAllowed(Integer switchCompanyId, Integer switchUserId, int networkParticipantId) {
-
+        Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
         if (switchUserId != null && switchUserId != 0) {
             User user = mercuryUserService.getUserById(switchUserId);
             PaymentTermsPopup paymentTermsPopup = getPaymentTerms(switchUserId, switchCompanyId, user.isLegacyUser());
@@ -90,7 +90,7 @@ public class PaymentTermsService {
             }
         } else {
             CompanyPaymentTerms companyPaymentTerms = getCompanyPaymentTermDetails(networkParticipantId);
-            if (companyPaymentTerms != null && !companyPaymentTerms.getStatus().contains(PaymentTermStatusType.ACCEPTED.getStatus())) {
+            if (companyPaymentTerms != null && !companyPaymentTerms.getStatus().contains(PaymentTermStatusType.ACCEPTED.getStatus()) && companyPaymentTerms.getDeadlineDate().before(currentDate)) {
                 return false;
             }
         }
