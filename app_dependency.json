@@ -182,9 +182,7 @@
     "oceanschedules-process/inbound", 
     "oceanschedules-process/outbound", 
     "oceanschedules-process/loader", 
-    "oceanschedules-process/staging", 
-    "oceanschedules-process/reporter",
-    "oceanschedules-process/port-pair-reader",
+    "oceanschedules-process/staging",
     "oceanschedules-process/collector",
     "oceanschedules-process/port-pair-generator"
   ],
