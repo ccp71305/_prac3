@@ -2,6 +2,7 @@ package com.inttra.mercury.shippinginstruction.persistence;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
+import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -28,5 +29,9 @@ public class SIInttraRepository {
             return packageType;
         }
         return PackageType.builder().build();
+    }
+
+    public SIDetailForBillOfLading findSIDetailForBillOfLading(Integer carrierCompanyId, String blNumber) {
+        return inttraMapper.findSIDetailForBillOfLading(carrierCompanyId, blNumber);
     }
 }
