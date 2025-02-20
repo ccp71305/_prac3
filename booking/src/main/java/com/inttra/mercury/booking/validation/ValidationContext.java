@@ -8,13 +8,19 @@ import com.inttra.mercury.booking.carrierrule.model.Operator;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValidationType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
@@ -56,7 +62,7 @@ public class ValidationContext {
 
 	@Getter
 	private Map<PartyRole, TransactionParty> resolvedParties = new HashMap<>();
-	
+
 	@Getter
 	private Map<PartyRole, TransactionParty> nonCodedParties = new HashMap<>();
 
@@ -73,16 +79,16 @@ public class ValidationContext {
 	private Channel channel;
 
 	@Getter
-    @Setter
-    private Set<ContainerType> containerTypeSet = new HashSet<>();
+	@Setter
+	private Set<ContainerType> containerTypeSet = new HashSet<>();
 
 	@Getter
-    @Setter
+	@Setter
 	private Set<PackageType> packageTypeSet = new HashSet<>();
 
 	private NetworkParticipantService networkParticipantService;
-	
-	
+
+
 	public ValidationContext(final InttraPrincipal actor, final Booking booking,
 							 final Set<TransactionParty> resolvedParties,
 							 final Set<TransactionParty> nonCodedParties,
@@ -91,9 +97,9 @@ public class ValidationContext {
 		this.actor = actor;
 		this.booking = booking;
 		this.resolvedParties = Optional.ofNullable(resolvedParties).orElse(Collections.emptySet())
-			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+				.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.nonCodedParties = Optional.ofNullable(nonCodedParties).orElse(Collections.emptySet())
-			.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
+				.stream().collect(Collectors.toMap(Party::calcPartyRole, p -> p, (p1, p2) -> p1));
 		this.transactionLocationAddInfoList = transactionLocationAddInfoList;
 		this.channel = channel;
 		this.packageTypeSet = packageTypeSet;
@@ -101,18 +107,18 @@ public class ValidationContext {
 		this.networkParticipantService = networkParticipantService;
 	}
 
-    public Party getCarrier() {
+	public Party getCarrier() {
 
-        if (booking != null && booking.calcState() == BookingState.REQUEST) {
-            // The the first carrier response or shipper cancel will return current resolved parties
-            return resolvedParties.getOrDefault(PartyRole.Carrier, null);
-        } else {
-            // Otherwise, return calcCarrier which returns first carrier's or first request's resolved party
-            return Optional.ofNullable(booking)
-                .map(b -> b.calcCarrier())
-                .orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
-        }
-    }
+		if (booking != null && booking.calcState() == BookingState.REQUEST) {
+			// The the first carrier response or shipper cancel will return current resolved parties
+			return resolvedParties.getOrDefault(PartyRole.Carrier, null);
+		} else {
+			// Otherwise, return calcCarrier which returns first carrier's or first request's resolved party
+			return Optional.ofNullable(booking)
+					.map(b -> b.calcCarrier())
+					.orElse(resolvedParties.getOrDefault(PartyRole.Carrier, null));
+		}
+	}
 
 	public Party getBooker() {
 		return resolvedParties.getOrDefault(PartyRole.Booker, null);
@@ -125,7 +131,7 @@ public class ValidationContext {
 	public Party getForwarder(Contract contract) {
 		return getResolvedPartyOrFallback(PartyRole.Forwarder, contract);
 	}
-	
+
 	/**
 	 * Return a resolved party of the supplied role, or attempt to find one from
 	 * the contract.
@@ -164,27 +170,27 @@ public class ValidationContext {
 		return !this.validationErrors.isEmpty() && validationErrors.stream().filter(o -> o != null && o.getValidationType() != null).anyMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
 	}
 
-	private boolean isActivated(List<Condition> conditions) {
+	/*private boolean isActivated(List<Condition> conditions) {
 		return conditions == null
 				? true
 						: conditions.stream().map(this::isActivated).reduce(true, (a, b) -> a && b);
-	}
+	}*/
 
-	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator) {
+	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator,Contract contract) {
 		// base case - no special conditions
 		if (conditions == null) {
 			return true;
 		} else {
 			if (ConditionOperator.AND.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (!isActivated(condition)) {
+					if (!isActivated(condition,contract)) {
 						return false;
 					}
 				}
 				return true;
 			} else if (ConditionOperator.OR.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (isActivated(condition)) {
+					if (isActivated(condition,contract)) {
 						return true;
 					}
 				}
@@ -196,7 +202,7 @@ public class ValidationContext {
 		}
 	}
 
-	private boolean isActivated(Condition condition) {
+	private boolean isActivated(Condition condition,Contract contract) {
 		TargetType targetType = condition.getTargetType();
 		ValueType valueType = condition.getValueType();
 		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
@@ -289,10 +295,76 @@ public class ValidationContext {
 					}
 				}
 			case BOOKERS_LOCATION:
-			case SUBMITTER_LOCATION: return true; // TODO - to be implemented in case if any conditions ar to be defined on these two targetTypes. for now defaulting to true.
+			case SUBMITTER_LOCATION:
+				return true; // TODO - to be implemented in case if any conditions ar to be defined on these two targetTypes. for now defaulting to true.
+			case OOG_HEIGHT:
+			case OOG_WIDTH:
+			case OOG_LENGTH:
+				List<Equipment> equipments = getEquipment(contract);
+				if(equipments != null && !equipments.isEmpty()) {
+					return evaluateDimensionCondition(condition, equipments, valueType, targetType);
+				}else{
+					return false;
+				}
 			default:
 				throw new IllegalArgumentException(String.format("Unknown target %s", targetType));
 		}
+	}
+
+	private static List<Equipment> getEquipment(Contract contract) {
+		List<Equipment> equipments = null;
+		BookingRequestContract bookingRequestContract = null;
+		ConfirmPendingMessage confirmPendingMessage = null;
+		if(contract instanceof BookingRequestContract){
+			bookingRequestContract = (BookingRequestContract) contract;
+			equipments = bookingRequestContract.getEquipments();
+		}else if(contract instanceof ConfirmPendingMessage){
+			confirmPendingMessage = (ConfirmPendingMessage) contract;
+			equipments = confirmPendingMessage.getEquipments();
+		}
+		return equipments;
+	}
+
+	private boolean evaluateDimensionCondition(Condition condition, List<Equipment> equipments, ValueType valueType,TargetType dimType) {
+		List<OutOfGaugeDetails> outOfGaugeDetailsList =
+				equipments.stream().map(Equipment::getEquipmentOutOfGaugeDetails)
+						.filter(Objects::nonNull)
+						.collect(Collectors.toList());
+
+		boolean result = false;
+		if (condition.getValues() == null || condition.getValues().isEmpty()) {
+			result = true;
+		}else{
+			if (outOfGaugeDetailsList != null && !outOfGaugeDetailsList.isEmpty()) {
+				for (OutOfGaugeDetails outOfGaugeDetails : outOfGaugeDetailsList) {
+					Dimension dimension = null;
+					if (outOfGaugeDetails != null) {
+						if (dimType == TargetType.OOG_LENGTH) {
+							dimension = outOfGaugeDetails.getLength();
+						} else if (dimType == TargetType.OOG_WIDTH) {
+							dimension = outOfGaugeDetails.getWidth();
+						} else if (dimType == TargetType.OOG_HEIGHT) {
+							dimension = outOfGaugeDetails.getHeight();
+						}
+						if (dimension != null && dimension.getType() != null
+								&& dimension.getValue() != null) {
+							Double convertedIput = dimension.getValue();
+							if (valueType.equals(ValueType.FEET)) {
+								convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
+							} else if (valueType.equals(ValueType.METER)) {
+								convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
+							}
+
+							result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
+							if(result){
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+		return result;
 	}
 
 	static final boolean test(Operator op, Set<?> actual, List<?> configuredRuleList) {
@@ -304,7 +376,60 @@ public class ValidationContext {
 			result = false;
 		} else if (op == Operator.IN) {
 			result = !Collections.disjoint(actual, configured);
-		} else {
+		} else if(op == Operator.LESS_THAN_OR_EQUAL){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input <= expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+		} else if(op == Operator.GREATER_THAN_OR_EQUAL){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input >= expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+
+		}else if(op == Operator.LESS_THAN){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input < expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+
+		}else if(op == Operator.GREATER_THAN){
+			try {
+				Double input = Double.parseDouble(actual.iterator().next().toString());
+				Double expected = Double.parseDouble(configured.iterator().next().toString());
+				if(input > expected){
+					result = true;
+				}else{
+					result = false;
+				}
+			}catch (Exception e){
+				result = false;
+			}
+
+		}else if (op == Operator.EQ){
+			result = actual.equals(configured);
+		}else {
 			result = Collections.disjoint(actual, configured);
 		}
 		return result;
@@ -332,4 +457,18 @@ public class ValidationContext {
 			return Locale.getDefault();
 		}
 	}
+
+	public boolean isConditionActivated(Condition condition,Contract contract) {
+		if(condition != null){
+			return isActivated(condition,contract);
+		}else{
+			return false;
+		}
+	}
+
+	public Condition getCondition(List<Condition> conditions,TargetType targetType) {
+		return conditions.stream().filter(cond -> cond !=null
+				&& cond.getTargetType() != null && cond.getTargetType() == targetType).findFirst().orElse(null);
+	}
+
 }

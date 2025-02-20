@@ -29,7 +29,11 @@ public enum TargetType {
     EVENT_CODE("EVENT CODE", ValueType.EVENT_CODE),
 
     BOOKING_OFFICE("Booking Office", ValueType.UNLOC, ValueType.COUNTRY_CODE),
-    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);
+    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
+    OOG_HEIGHT("Out of Gauge Height", ValueType.FEET, ValueType.METER),
+    OOG_LENGTH("Out of Gauge Length", ValueType.FEET, ValueType.METER),
+    OOG_WIDTH("Out of Gauge Width", ValueType.FEET, ValueType.METER);
+    
 
     @Getter
     private String description;
