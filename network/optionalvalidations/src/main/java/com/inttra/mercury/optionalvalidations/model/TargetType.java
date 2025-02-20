@@ -14,6 +14,9 @@ public enum TargetType {
     CHANNEL("Channel name", ValueType.CHANNEL),
     PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE),
     BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);
+    OOG_HEIGHT("OOG Height", ValueType.FEET, ValueType.METER);
+    OOG_LENGTH("OOG Length", ValueType.FEET, ValueType.METER);
+    OOG_WIDTH("OOG Width", ValueType.FEET, ValueType.METER);
 
 
     @Getter
