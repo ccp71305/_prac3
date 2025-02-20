@@ -10,8 +10,8 @@ public enum ValueType {
     CHANNEL("Channel name"),
     PARTY_ROLE("PartyRole"),
     BOOKING_STATE("Booking State"),
-    GLOBAL_PARENT_ID("Global Parent Id");
-    FEET("FEET");
+    GLOBAL_PARENT_ID("Global Parent Id"),
+    FEET("FEET"),
     METER("METER");
 
 

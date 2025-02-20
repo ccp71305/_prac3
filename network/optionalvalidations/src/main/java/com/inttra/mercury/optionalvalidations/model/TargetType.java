@@ -13,9 +13,9 @@ public enum TargetType {
     BOOKER("Booker Company", ValueType.INTTRA_COMPANY_ID, ValueType.GLOBAL_PARENT_ID),
     CHANNEL("Channel name", ValueType.CHANNEL),
     PARTY_ROLE("PartyRole", ValueType.PARTY_ROLE),
-    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE);
-    OOG_HEIGHT("OOG Height", ValueType.FEET, ValueType.METER);
-    OOG_LENGTH("OOG Length", ValueType.FEET, ValueType.METER);
+    BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
+    OOG_HEIGHT("OOG Height", ValueType.FEET, ValueType.METER),
+    OOG_LENGTH("OOG Length", ValueType.FEET, ValueType.METER),
     OOG_WIDTH("OOG Width", ValueType.FEET, ValueType.METER);
 
 
