@@ -17,7 +17,7 @@ public enum ValueType {
     BOOLEAN("BOOLEAN"),
     BOOKING_SOURCE("BOOKING_SOURCE"),
     FEET("Dimension in Feet"),
-    METRE("Dimension in Metre");
+    METER("Dimension in Metre");
 
 
     @Getter

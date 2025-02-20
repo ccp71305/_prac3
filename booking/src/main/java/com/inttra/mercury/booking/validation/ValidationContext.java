@@ -351,11 +351,14 @@ public class ValidationContext {
 							Double convertedIput = dimension.getValue();
 							if (valueType.equals(ValueType.FEET)) {
 								convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
-							} else if (valueType.equals(ValueType.METRE)) {
+							} else if (valueType.equals(ValueType.METER)) {
 								convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
 							}
 
 							result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
+							if(result){
+								break;
+							}
 						}
 					}
 				}

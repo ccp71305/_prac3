@@ -98,13 +98,13 @@ public class ValidationHelper {
                 builder.append(", ");
             }
             if(condition.getTargetType() == TargetType.OOG_LENGTH){
-                builder.append("Length: ").append(condition.getValues().get(0)).append(condition.getValueType());
+                builder.append("Length: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType());
             }
             else if(condition.getTargetType() == TargetType.OOG_WIDTH){
-                builder.append("Width: ").append(condition.getValues().get(0)).append(condition.getValueType());
+                builder.append("Width: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType());
             }
             else if(condition.getTargetType() == TargetType.OOG_HEIGHT){
-                builder.append("Height: ").append(condition.getValues().get(0)).append(condition.getValueType());
+                builder.append("Height: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType());
             }
         }
         return builder.toString();
@@ -127,7 +127,7 @@ public class ValidationHelper {
         }
         // Round off to the nearest whole number
         return (double)Math.round(feet);
-        //return feet;
+       // return feet;
     }
 
     public static Double convertToMetre(DimensionType type,Double value){
@@ -146,7 +146,7 @@ public class ValidationHelper {
                 break;
         }
         // Round off to the nearest whole number
-        return (double) Math.round(metre);
-        //return metre;
+        //return (double) Math.round(metre);
+        return metre;
     }
 }
