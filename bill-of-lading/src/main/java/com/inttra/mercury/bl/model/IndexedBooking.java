@@ -49,4 +49,6 @@ public class IndexedBooking {
 	private Location portOfLoad;
 
 	private Location portOfDischarge;
+
+	private boolean coreBooking;
 }

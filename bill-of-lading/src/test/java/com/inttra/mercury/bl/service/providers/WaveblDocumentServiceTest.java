@@ -7,12 +7,18 @@ import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.bl.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.model.ProviderInvocation;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.persistence.S3BucketManager;
+import com.inttra.mercury.bl.resources.dto.wavebl.IdentifyingCodeDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.shippinginstruction.ShippingInstructionService;
+import com.inttra.mercury.bl.service.shippinginstruction.model.Reference;
+import com.inttra.mercury.bl.service.shippinginstruction.model.ReferenceType;
+import com.inttra.mercury.bl.service.shippinginstruction.model.SIDetailForBillOfLading;
 import com.inttra.mercury.config.ServiceDefinition;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
@@ -20,10 +26,16 @@ import org.junit.Test;
 
 import jakarta.ws.rs.NotFoundException;
 import java.security.interfaces.RSAPrivateKey;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -61,7 +73,7 @@ public class WaveblDocumentServiceTest {
         Searcher searcher = mock(Searcher.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher, mock(ShippingInstructionService.class));
         WaveblDocumentService spyWaveblDocumentService = spy(waveblDocumentService);
         when(spyWaveblDocumentService.getCurrentMilliTimestamp()).thenReturn("123");
         String url1 = spyWaveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -106,7 +118,7 @@ public class WaveblDocumentServiceTest {
         Searcher searcher = mock(Searcher.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher, mock(ShippingInstructionService.class));
         boolean thrown = false;
         try {
             String url = waveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -128,6 +140,7 @@ public class WaveblDocumentServiceTest {
         titleDocumentSummaryADto.setThirdPartyId(123);
         titleDocumentSummaryADto.setTimestamp(111L);
         titleDocumentSummaryADto.setDocument(new byte[]{1, 2});
+        titleDocumentSummaryADto.setIdentifyingCodes(Stream.of(IdentifyingCodeDto.builder().DCSAResponsibleAgencyCode("SCAC").partyCode("CA20").build()).toArray(IdentifyingCodeDto[]::new));
         Audit audit = new Audit();
         when(eblProviderDocumentDaoMock.save(any(EblDocument.class))).thenReturn(EblDocument.builder()
                 .documentOwnerCompanyId(123)
@@ -163,6 +176,7 @@ public class WaveblDocumentServiceTest {
                         .dynamicAttributes(dynamicAttributes)
                         .build()));
         NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+        when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(NetworkParticipant.builder().id(123).inttraCompanyId("802435").build()));
         Searcher searcher = mock(Searcher.class);
         SearchResult searchResult = mock(SearchResult.class);
         when(searcher.findBooking(any(), any())).thenReturn(searchResult);
@@ -170,7 +184,9 @@ public class WaveblDocumentServiceTest {
         when(searchResult.getSourceAsString()).thenReturn(ELASTIC_SEARCH_RESULT);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher);
+        ShippingInstructionService shippingInstructionService = mock(ShippingInstructionService.class);
+        when(shippingInstructionService.getSIInfoByBL(123, "eblNumber")).thenReturn(null);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher, shippingInstructionService);
         EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
         log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
 
@@ -182,6 +198,85 @@ public class WaveblDocumentServiceTest {
                             .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
                             .build());
         verify(s3BucketManagerMock, times(1)).saveEblDocument(any());
+    }
+
+    @Test
+    public void testSaveOutgoingWithShippingInstructions() {
+        EblProviderDocumentDao eblProviderDocumentDaoMock = mock(EblProviderDocumentDao.class);
+        Searcher searcher = mock(Searcher.class);
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
+        serviceDefinition.setUri("/provideruri?token=");
+        S3BucketManager s3BucketManagerMock = mock(S3BucketManager.class);
+        TitleDocumentSummaryADto titleDocumentSummaryADto = new TitleDocumentSummaryADto();
+        titleDocumentSummaryADto.setThirdPartyId(123);
+        titleDocumentSummaryADto.setTimestamp(111L);
+        titleDocumentSummaryADto.setDocument(new byte[]{1, 2});
+        titleDocumentSummaryADto.setEblNumber("eblNumber");
+        titleDocumentSummaryADto.setIdentifyingCodes(Stream.of(IdentifyingCodeDto.builder().DCSAResponsibleAgencyCode("SCAC").partyCode("CA20").build()).toArray(IdentifyingCodeDto[]::new));
+        Audit audit = new Audit();
+        when(eblProviderDocumentDaoMock.save(any(EblDocument.class))).thenReturn(EblDocument.builder()
+                .documentOwnerCompanyId(123)
+                .accessToken("token")
+                .actionUserId("123@inttra.com")
+                .thirdPartyDocumentId("documentId")
+                .eblNumber("eblNumber")
+                .hashKey("hashkey").build());
+        when(eblProviderDocumentDaoMock.findUnderPossessionByEblNumberAndInttraCompanyId("eblNumber", 123))
+                .thenReturn(List.of(
+                        EblDocument.builder()
+                                .documentOwnerCompanyId(123)
+                                .accessToken("token")
+                                .actionUserId("123@inttra.com")
+                                .thirdPartyDocumentId("documentId")
+                                .eblNumber("eblNumber")
+                                .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
+                                .hashKey("hashkey1").build(),
+                        EblDocument.builder()
+                                .documentOwnerCompanyId(123)
+                                .accessToken("token")
+                                .actionUserId("123@inttra.com")
+                                .thirdPartyDocumentId("documentId")
+                                .eblNumber("eblNumber")
+                                .currentStatus(DocumentStatus.UNDER_POSSESSION)
+                                .hashKey("hashkey2").build()));
+        ProvidersServiceImpl providersService = mock(ProvidersServiceImpl.class);
+        Map<String, String> dynamicAttributes = new HashMap<>();
+        dynamicAttributes.put("organizationDomain", "waveblDomain");
+        when(providersService.getProviderInvocations(123))
+                .thenReturn(List.of(ProviderInvocation.builder()
+                        .status("CONNECTED")
+                        .dynamicAttributes(dynamicAttributes)
+                        .build()));
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+        when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(NetworkParticipant.builder().id(123).inttraCompanyId("802435").build()));
+
+
+        // execute
+        ShippingInstructionService shippingInstructionService = mock(ShippingInstructionService.class);
+        when(shippingInstructionService.getSIInfoByBL(802435, "eblNumber"))
+                .thenReturn(SIDetailForBillOfLading.builder()
+                        .originalSiId(123)
+                        .siId(123)
+                        .shipmentId(UUID.randomUUID().toString())
+                        .references(Arrays.asList(
+                                Reference.builder().referenceType(ReferenceType.ShipperReferenceNumber.name()).referenceValue("SRNumber").build(),
+                                Reference.builder().referenceType(ReferenceType.BookingNumber.name()).referenceValue("BKNumber").build()
+                        ))
+                        .build());
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher, shippingInstructionService);
+        EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
+        log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
+
+        // assert - only hashkey2 being updated
+        verify(eblProviderDocumentDaoMock, times(1)).findUnderPossessionByEblNumberAndInttraCompanyId("eblNumber", 123);
+        verify(eblProviderDocumentDaoMock, times(1))
+                .update(EblDocument.builder()
+                        .hashKey("hashkey2")
+                        .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
+                        .build());
+        verify(s3BucketManagerMock, times(1)).saveEblDocument(any());
+        verify(shippingInstructionService, times(1)).getSIInfoByBL(802435, "eblNumber");
+        verifyNoInteractions(searcher);
     }
 
 

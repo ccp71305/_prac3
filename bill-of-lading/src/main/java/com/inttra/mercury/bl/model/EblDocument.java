@@ -193,6 +193,12 @@ public class EblDocument implements DynamoHashKey<String> {
     @DynamoDBTypeConverted(converter = TitleSignatureDynamodbConverter.class)
     private List<TitleSignature> titleSignatures;
 
+    @DynamoDBAttribute
+    private String transactionType;
+
+    @DynamoDBAttribute
+    private boolean legacyTransaction;
+
     @DynamoDBIgnore
     @JsonIgnore
     public static Map<String, Projection> getGSIProjections() {
