@@ -70,3 +70,5 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/provider
   - name: network-participants
     uri: https://api-beta.inttra.com/network/reference/participants
+  - name: si4bl
+    uri: https://api-beta.inttra.com/si/siforbl
