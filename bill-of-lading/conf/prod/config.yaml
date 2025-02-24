@@ -70,3 +70,5 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/provider
   - name: network-participants
     uri: https://api.inttra.com/network/reference/participants
+  - name: si4bl
+    uri: https://api.inttra.com/si/siforbl
