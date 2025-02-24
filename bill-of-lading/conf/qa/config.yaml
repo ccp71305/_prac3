@@ -29,7 +29,7 @@ eblJsonS3ArchiveBucket: inttra2-qa-s3-ebldocuments
 eblEtlS3ArchiveBucket: inttra2-qa-s3-ebldetail-s3archive
 
 logging:
-  level: ERROR
+  level: INFO
   loggers:
     "com.inttra.mercury.bl":
       level: INFO

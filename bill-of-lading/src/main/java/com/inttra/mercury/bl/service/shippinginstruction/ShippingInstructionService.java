@@ -26,11 +26,8 @@ public class ShippingInstructionService {
 
     public SIDetailForBillOfLading getSIInfoByBL(Integer carrierCompanyId, String blNumber) {
         try {
-            MultivaluedMap<String, List<String>> params = new MultivaluedHashMap<>();
-            params.add("carrierId", List.of(String.valueOf(carrierCompanyId)));
-            params.add("blNumber", List.of(blNumber));
             log.info("Calling Shipping Instruction Service to get SI information for CarrierID# {} and BL# {}", carrierCompanyId,  blNumber);
-            return client.get(serviceDefinition.getUri() , null, SIDetailForBillOfLading.class)
+            return client.get( String.format("%s?carrierId=%s&blNumber=%s", serviceDefinition.getUri(), carrierCompanyId, blNumber) , null, SIDetailForBillOfLading.class)
                     .orElse(null);
         }
         catch (Exception e) {
