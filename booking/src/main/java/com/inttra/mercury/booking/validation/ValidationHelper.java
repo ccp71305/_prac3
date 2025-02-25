@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -90,24 +91,20 @@ public class ValidationHelper {
 
     public static String resolveOOGErrorMessage(Optional<OptionalValidation> oogDimensionsRule) {
         StringBuilder builder = new StringBuilder();
-        boolean first = true;
         for(Condition condition : oogDimensionsRule.get().getConditions()){
-            if(first){
-                first = false;
-            }else{
-                builder.append(", ");
-            }
+           
             if(condition.getTargetType() == TargetType.OOG_LENGTH){
-                builder.append("Length: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType());
+                builder.append("Length: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType()).append(", ");
             }
             else if(condition.getTargetType() == TargetType.OOG_WIDTH){
-                builder.append("Width: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType());
+                builder.append("Width: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType()).append(", ");
             }
             else if(condition.getTargetType() == TargetType.OOG_HEIGHT){
-                builder.append("Height: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType());
+                builder.append("Height: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType()).append(", ");
             }
         }
-        return builder.toString();
+        String msg = builder.toString();
+        return StringUtils.removeEnd(msg.trim(),",");
     }
 
     public static Double convertToFeet(DimensionType type, Double value){

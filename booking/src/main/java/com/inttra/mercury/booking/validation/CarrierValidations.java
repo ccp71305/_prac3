@@ -204,8 +204,10 @@ public class CarrierValidations {
             } else{
                 List<Condition> conditions = new ArrayList<>(oogDimensionsRule.get().getConditions());
                 Condition channelCondition = context.getCondition(conditions,TargetType.CHANNEL);
-                if(context.isConditionActivated(channelCondition,contract)){
-                    conditions.remove(channelCondition);
+                if(channelCondition == null || context.isConditionActivated(channelCondition,contract)){
+                    if(channelCondition != null) {
+                        conditions.remove(channelCondition);
+                    }
                     if(context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),contract)){
                         return Collections.singletonList(ValidationError.builder(messages,ERROR_300005)
                                 .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule)).build());
