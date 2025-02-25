@@ -83,11 +83,9 @@ SELECT
     si.ACKNOWLEDGEMENT_DATE,
     sic.SHIPMENT_ID,
     LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Carrier Booking Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-        WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS carrier_booking_reference,
+                                                         WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS carrier_booking_reference,
     LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Bill Of Lading Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
         WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS bill_of_lading_reference,
-
-
     si.CARRIER_COMPANY_NAME,
     si.CARRIER_COMPANY_ID,
     si.REQUESTOR_COMPANY_NAME,
@@ -105,9 +103,9 @@ SELECT
     si.NOTIFY2_COMPANY_NAME,
     si.NOTIFY2_COMPANY_ID,
     sco_contract_party.company_name AS contract_party,
-    sco_contract_party.company_id AS contract_party_id,
+    sco_contract_party.ES_COMPANY_ID AS contract_party_id,
     sco_notify_party.company_name AS freight_payer,
-    sco_notify_party.company_id AS freight_payer_id,
+    sco_notify_party.ES_COMPANY_ID AS freight_payer_id,
     si.MOVE_TYPE,
     si.SERVICE_TYPE,
     si.MAIN_TRANSPORT_NAME,
@@ -117,12 +115,11 @@ SELECT
     si.MAIN_POL_GEO.CITY_NAME AS MAIN_POL_GEO,
     si.MAIN_POD_GEO.CITY_NAME AS MAIN_POD_GEO,
     si.MAIN_PLOD_GEO.CITY_NAME AS MAIN_PLOD_GEO,
-
-    si.SUMMARY_CONTAINER_COUNT,
+    si.TOTAL_CONTAINER_COUNT,
     si.SI_NAME,
     si.CHANNEL,
     si.OUTBOUND_DATE
-FROM IWH.si
+FROM IWH.si si
     LEFT OUTER JOIN IWH.si_current sic ON si.REVISION_SI_ID = sic.REVISION_SI_ID
     LEFT OUTER JOIN IWH.SI_REFERENCE sr_carrier_booking_reference
     ON sr_carrier_booking_reference.REVISION_ID = si.REVISION_ID
@@ -134,6 +131,9 @@ FROM IWH.si
     AND sco_notify_party.COMPANY_TYPE = 'Notify Party'
     LEFT OUTER JOIN IWH.SI_TRANSPORTATION st ON si.REVISION_ID = st.REVISION_ID
 WHERE si.ORIGINAL_SI_ID in ($ORIGINAL_SI_ID_LIST)
+  AND si.REVISION_DATE = (SELECT MAX(si_sub.REVISION_DATE)
+    FROM IWH.si si_sub
+    WHERE si_sub.ORIGINAL_SI_ID = si.ORIGINAL_SI_ID)
 GROUP BY
     si.ORIGINAL_SI_ID,
     si.REVISION_DATE,
@@ -158,9 +158,9 @@ GROUP BY
     si.NOTIFY2_COMPANY_NAME,
     si.NOTIFY2_COMPANY_ID,
     sco_contract_party.company_name,
-    sco_contract_party.company_id,
+    sco_contract_party.ES_COMPANY_ID,
     sco_notify_party.company_name,
-    sco_notify_party.company_id,
+    sco_notify_party.ES_COMPANY_ID,
     si.MOVE_TYPE,
     si.SERVICE_TYPE,
     si.MAIN_TRANSPORT_NAME,
@@ -170,7 +170,7 @@ GROUP BY
     si.MAIN_POL_GEO.CITY_NAME,
     si.MAIN_POD_GEO.CITY_NAME,
     si.MAIN_PLOD_GEO.CITY_NAME,
-    si.SUMMARY_CONTAINER_COUNT,
+    si.TOTAL_CONTAINER_COUNT,
     si.SI_NAME,
     si.CHANNEL,
     si.OUTBOUND_DATE
