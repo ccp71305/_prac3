@@ -89,8 +89,8 @@ public class UserService implements UserReadOnlyService {
 
     public User createUser(InttraPrincipal inttraPrincipal, User user, String token) {
         //get the e2ProxyEnabled status from database
-        boolean E2proxyEnabled = getE2ProxyEnabledStatus();
-        if (!E2proxyEnabled) {
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
             //If e2ProxyEnabled status is False
             verifyUserCompany(inttraPrincipal, user);
 
@@ -446,8 +446,8 @@ public class UserService implements UserReadOnlyService {
 
     public LinkedUser addLinkedUser(InttraPrincipal loggedInUser, int userId, int linkedUserId) {
         //get the e2ProxyEnabled status from database
-        boolean E2proxyEnabled = getE2ProxyEnabledStatus();
-        if (!E2proxyEnabled) {
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
             //If e2ProxyEnabled status is False
             return mercuryUserService.addLinkedUser(loggedInUser,userId, linkedUserId);
         }else {
@@ -458,8 +458,8 @@ public class UserService implements UserReadOnlyService {
 
     public LinkedUser updateLinkedUser(InttraPrincipal loggedInUser, LinkedUser linkedUser) {
         //get the e2ProxyEnabled status from database
-        boolean E2proxyEnabled = getE2ProxyEnabledStatus();
-        if (!E2proxyEnabled) {
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
             //If e2ProxyEnabled status is False
         return mercuryUserService.updateLinkedUser(loggedInUser, linkedUser);
         }else {
@@ -470,8 +470,8 @@ public class UserService implements UserReadOnlyService {
 
     public void deleteLinkedUser(int id) {
         //get the e2ProxyEnabled status from database
-        boolean E2proxyEnabled = getE2ProxyEnabledStatus();
-        if (!E2proxyEnabled) {
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
             //If e2ProxyEnabled status is False
         mercuryUserService.deleteLinkedUser(id);
         }else {
@@ -538,8 +538,8 @@ public class UserService implements UserReadOnlyService {
         return mercuryUserService.getUserCompanies(userId);
     }
     public boolean getE2ProxyEnabledStatus() {
-        Map<String,String> E2proxyEnabled = configurationReadOnlyService.getNamedConfiguration(E2_PROXY_ENABLED);
-        String proxyEnabledValue = E2proxyEnabled.get("e2ProxyEnabled");
+        Map<String,String> e2proxyEnabled = configurationReadOnlyService.getNamedConfiguration(E2_PROXY_ENABLED);
+        String proxyEnabledValue = e2proxyEnabled.get("e2ProxyEnabled");
         return Boolean.parseBoolean(proxyEnabledValue);
     }
 
