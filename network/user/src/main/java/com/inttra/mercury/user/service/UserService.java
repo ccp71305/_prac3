@@ -26,7 +26,6 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.lang3.NotImplementedException;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.Arrays;
@@ -110,8 +109,8 @@ public class UserService implements UserReadOnlyService {
             return newUser;
         }
         else {
-            //If e2ProxyEnabled status is True we will through a NotImplementedException
-            throw new NotImplementedException(E2_PROXY_ENABLED_MESSAGE);
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
 
     }
@@ -452,8 +451,8 @@ public class UserService implements UserReadOnlyService {
             //If e2ProxyEnabled status is False
             return mercuryUserService.addLinkedUser(loggedInUser,userId, linkedUserId);
         }else {
-            //If e2ProxyEnabled status is True we will through a NotImplementedException
-            throw new NotImplementedException(E2_PROXY_ENABLED_MESSAGE);
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
     }
 
@@ -464,8 +463,8 @@ public class UserService implements UserReadOnlyService {
             //If e2ProxyEnabled status is False
         return mercuryUserService.updateLinkedUser(loggedInUser, linkedUser);
         }else {
-            //If e2ProxyEnabled status is True we will through a NotImplementedException
-            throw new NotImplementedException(E2_PROXY_ENABLED_MESSAGE);
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
     }
 
@@ -476,8 +475,8 @@ public class UserService implements UserReadOnlyService {
             //If e2ProxyEnabled status is False
         mercuryUserService.deleteLinkedUser(id);
         }else {
-            //If e2ProxyEnabled status is True we will through a NotImplementedException
-            throw new NotImplementedException(E2_PROXY_ENABLED_MESSAGE);
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
     }
 

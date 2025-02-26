@@ -14,7 +14,7 @@ import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
 import com.inttra.mercury.util.ResourceHelper;
-import org.apache.commons.lang3.NotImplementedException;
+import jakarta.ws.rs.ForbiddenException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -209,7 +209,7 @@ public class UserServiceTest {
       Assert.assertEquals(1001, (int) newUser.getLegacyUserId());
       Assert.assertEquals(1002, (int) newUser.getUserId());
     } else {
-      throw new NotImplementedException();
+      throw new ForbiddenException();
     }
 
 
@@ -228,12 +228,12 @@ public class UserServiceTest {
 
 
 
-  @Test(expected = NotImplementedException.class)
+  @Test(expected = ForbiddenException.class)
   public void createUserWhenE2proxyEnabledIsTrue() {
     // Setting up the test
     boolean E2proxyEnabled = true;
     if (E2proxyEnabled) {
-      throw new NotImplementedException();
+      throw new ForbiddenException();
     } else {
       User user = ResourceHelper.getJsonResource("newuser.json", User.class);
       when(mercuryUserService.isWhitelistedDomain(any(String.class), any(Integer.class))).thenReturn(true);
