@@ -295,7 +295,7 @@ public class ValidationPlanFactory {
 			List<OptionalValidation> optionalValidations = optionalValidationsService.getOptionalValidations(carrier.getPartyId());
 			if (optionalValidations != null) {
 				for (OptionalValidation optionalValidation : optionalValidations) {
-					if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator(),null)) {
+					if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
 						activatedRules.add(optionalValidation);
 					}
 				}
@@ -310,7 +310,7 @@ public class ValidationPlanFactory {
 		List<OptionalValidation> optionalValidationsForInttra = optionalValidationsService.getOptionalValidations(INTTRA_COMPANY_ID);
 		if (optionalValidationsForInttra != null) {
 			for (OptionalValidation optionalValidation : optionalValidationsForInttra) {
-				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator(),null)) {
+				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
 					activatedRules.add(optionalValidation);
 				}
 			}

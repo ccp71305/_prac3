@@ -16,8 +16,8 @@ public enum ValueType {
     EVENT_CODE("EVENT_CODE"),
     BOOLEAN("BOOLEAN"),
     BOOKING_SOURCE("BOOKING_SOURCE"),
-    FEET("Dimension in Feet"),
-    METER("Dimension in Meter");
+    FEET("Feet"),
+    METER("Meter");
 
 
     @Getter
