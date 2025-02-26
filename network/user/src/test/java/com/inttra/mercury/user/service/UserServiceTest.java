@@ -182,8 +182,8 @@ public class UserServiceTest {
 
   @Test
   public void createUser() {
-    boolean E2proxyEnabled = false;
-    if (!E2proxyEnabled) {
+    boolean e2proxyEnabled = false;
+    if (!e2proxyEnabled) {
       User user = ResourceHelper.getJsonResource("newuser.json", User.class);
       when(mercuryUserService.isWhitelistedDomain(any(String.class), any(Integer.class))).thenReturn(true);
 
@@ -231,8 +231,8 @@ public class UserServiceTest {
   @Test(expected = ForbiddenException.class)
   public void createUserWhenE2proxyEnabledIsTrue() {
     // Setting up the test
-    boolean E2proxyEnabled = true;
-    if (E2proxyEnabled) {
+    boolean e2proxyEnabled = true;
+    if (e2proxyEnabled) {
       throw new ForbiddenException();
     } else {
       User user = ResourceHelper.getJsonResource("newuser.json", User.class);
