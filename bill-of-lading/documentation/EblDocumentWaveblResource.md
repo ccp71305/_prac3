@@ -107,7 +107,8 @@ private void validateDocument(TitleDocumentSummaryADto titleDocumentSummaryADto)
 ## Diagram
 
 ```plantuml
-@startuml
+@startuml 
+title " incomingTitleDocument/outgoingTitleDocument Endpoint"
 start
 
 group "Create New EblDocument"
