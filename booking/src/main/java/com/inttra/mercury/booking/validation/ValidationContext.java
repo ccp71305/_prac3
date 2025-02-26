@@ -169,27 +169,27 @@ public class ValidationContext {
 		return !this.validationErrors.isEmpty() && validationErrors.stream().filter(o -> o != null && o.getValidationType() != null).anyMatch(o -> o.getValidationType().equalsIgnoreCase(ValidationType.ERROR.getValidationType()));
 	}
 
-	private boolean isActivated(List<Condition> conditions) {
+	/*private boolean isActivated(List<Condition> conditions) {
 		return conditions == null
 				? true
 						: conditions.stream().map(this::isActivated).reduce(true, (a, b) -> a && b);
-	}
+	}*/
 
-	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator) {
+	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator,Equipment equipment) {
 		// base case - no special conditions
 		if (conditions == null) {
 			return true;
 		} else {
 			if (ConditionOperator.AND.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (!isActivated(condition)) {
+					if (!isActivated(condition,equipment)) {
 						return false;
 					}
 				}
 				return true;
 			} else if (ConditionOperator.OR.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (isActivated(condition)) {
+					if (isActivated(condition,equipment)) {
 						return true;
 					}
 				}
@@ -201,7 +201,7 @@ public class ValidationContext {
 		}
 	}
 
-	private boolean isActivated(Condition condition) {
+	private boolean isActivated(Condition condition,Equipment equipment) {
 		TargetType targetType = condition.getTargetType();
 		ValueType valueType = condition.getValueType();
 		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
@@ -299,14 +299,14 @@ public class ValidationContext {
 			case OOG_HEIGHT:
 			case OOG_WIDTH:
 			case OOG_LENGTH:
-				return true;
+				return evaluateOOGConditions(condition,equipment);
 			default:
 				throw new IllegalArgumentException(String.format("Unknown target %s", targetType));
 		}
 	}
 
 
-	private static List<Equipment> getEquipment(Contract contract) {
+	public static List<Equipment> getEquipment(Contract contract) {
 		List<Equipment> equipments = null;
 		BookingRequestContract bookingRequestContract = null;
 		ConfirmPendingMessage confirmPendingMessage = null;
@@ -320,37 +320,32 @@ public class ValidationContext {
 		return equipments;
 	}
 
-	private boolean isOOGActivated(Condition condition, OutOfGaugeDetails outOfGaugeDetails) {
-		TargetType dimType = condition.getTargetType();
-		ValueType valueType = condition.getValueType();
+	private boolean evaluateOOGConditions(Condition condition, Equipment equipment) {
 		boolean result = false;
-		switch (dimType) {
-			case OOG_HEIGHT:
-			case OOG_WIDTH:
-			case OOG_LENGTH:
-				Dimension dimension = null;
-				if (dimType == TargetType.OOG_LENGTH) {
-					dimension = outOfGaugeDetails.getLength();
-				} else if (dimType == TargetType.OOG_WIDTH) {
-					dimension = outOfGaugeDetails.getWidth();
-				} else if (dimType == TargetType.OOG_HEIGHT) {
-					dimension = outOfGaugeDetails.getHeight();
+		if(equipment != null && equipment.getEquipmentOutOfGaugeDetails() != null) {
+			OutOfGaugeDetails outOfGaugeDetails = equipment.getEquipmentOutOfGaugeDetails();
+			TargetType dimType = condition.getTargetType();
+			ValueType valueType = condition.getValueType();
+			
+			Dimension dimension = null;
+			if (dimType == TargetType.OOG_LENGTH) {
+				dimension = outOfGaugeDetails.getLength();
+			} else if (dimType == TargetType.OOG_WIDTH) {
+				dimension = outOfGaugeDetails.getWidth();
+			} else if (dimType == TargetType.OOG_HEIGHT) {
+				dimension = outOfGaugeDetails.getHeight();
+			}
+			if (dimension != null && dimension.getType() != null
+					&& dimension.getValue() != null) {
+				Double convertedIput = dimension.getValue();
+				if (valueType.equals(ValueType.FEET)) {
+					convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
+				} else if (valueType.equals(ValueType.METER)) {
+					convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
 				}
-				if (dimension != null && dimension.getType() != null
-						&& dimension.getValue() != null) {
-					Double convertedIput = dimension.getValue();
-					if (valueType.equals(ValueType.FEET)) {
-						convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
-					} else if (valueType.equals(ValueType.METER)) {
-						convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
-					}
 
-					result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
-				}
-				break;
-			default:
-				result = true;
-
+				result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
+			}
 		}
 		return result;
 	}
@@ -448,7 +443,7 @@ public class ValidationContext {
 
 	public boolean isConditionActivated(Condition condition) {
 		if(condition != null){
-			return isActivated(condition);
+			return isActivated(condition,null);
 		}else{
 			return false;
 		}
@@ -457,43 +452,6 @@ public class ValidationContext {
 	public Condition getCondition(List<Condition> conditions,TargetType targetType) {
 		return conditions.stream().filter(cond -> cond !=null
 				&& cond.getTargetType() != null && cond.getTargetType() == targetType).findFirst().orElse(null);
-	}
-
-	//requires custom handling
-	public Map<String,OutOfGaugeDetails> evaluateOOGConditions(List<Condition> conditions, ConditionOperator conditionOperator,Contract contract) {
-		Map<String,OutOfGaugeDetails> result = new HashMap<>();
-		if (conditions == null) {
-			result = null;
-		} else {
-			List<Equipment> equipments = getEquipment(contract);
-			Integer equipmentLineNumber = 0;
-			for (Equipment equipment : equipments) {
-				++equipmentLineNumber;
-				if (equipment != null && equipment.getEquipmentOutOfGaugeDetails() != null) {
-					OutOfGaugeDetails outOfGaugeDetails = equipment.getEquipmentOutOfGaugeDetails();
-					if (ConditionOperator.AND.equals(conditionOperator)) {
-						for (Condition condition : conditions) {
-							if (!isOOGActivated(condition, outOfGaugeDetails)) {
-								return null;
-							}
-						}
-						result.put(equipmentLineNumber.toString(),outOfGaugeDetails);
-						return result;
-					} else if (ConditionOperator.OR.equals(conditionOperator)) {
-						for (Condition condition : conditions) {
-							if (isOOGActivated(condition, outOfGaugeDetails)) {
-								result.put(equipmentLineNumber.toString(),outOfGaugeDetails);
-								return result;
-							}
-						}
-					} else {
-						// if Operator is null or not configured properly- ignore rule conditions
-						result = null;
-					}
-				}
-			}
-		}
-		return result;
 	}
 
 }

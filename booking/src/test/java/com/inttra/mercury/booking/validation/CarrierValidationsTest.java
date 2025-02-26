@@ -142,8 +142,8 @@ public class CarrierValidationsTest {
 		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
 		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 		Mockito.when(validationContext.getBooker()).thenReturn(booker);
-		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(true);
-		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND,null)).thenReturn(true);
+		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND,null)).thenReturn(false);
 
 		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
 		Assert.assertNotNull(errors);
@@ -184,8 +184,8 @@ public class CarrierValidationsTest {
 		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
 		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 		Mockito.when(validationContext.getBooker()).thenReturn(booker);
-		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(false);
-		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND,null)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND,null)).thenReturn(false);
 
 		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
 		Assert.assertNotNull(errors);

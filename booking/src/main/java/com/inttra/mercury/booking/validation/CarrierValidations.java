@@ -113,7 +113,7 @@ public class CarrierValidations {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
                 List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMBN_RULENAME)).collect(Collectors.toList());
-                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator()))) {
+                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator(),null))) {
                     return Collections.emptyList();
                 }
             }
@@ -134,7 +134,7 @@ public class CarrierValidations {
             }
 
             Optional<OptionalValidation> smartContainerRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMART_CONTAINER_ALLOWED)).findFirst();
-            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator())) {
+            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator(),null)) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_300001).build());
 
             }
@@ -151,7 +151,7 @@ public class CarrierValidations {
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
         if (dgsNetWeightRequiredRule.isPresent() && ((dgsNetWeightRequiredRule.get().getConditions()==null || dgsNetWeightRequiredRule.get().getConditions().isEmpty())
-                || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
+                || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator(),null)) ) {
 
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
@@ -187,7 +187,7 @@ public class CarrierValidations {
         if (!rules.isEmpty()) {
             Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(roroBreakBulkOV)).findFirst();
             if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
-                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
+                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator(),null)) ) {
                 return Collections.emptyList();
             }
         }
@@ -200,7 +200,7 @@ public class CarrierValidations {
         Optional<OptionalValidation> oogDimensionsRule = rules.stream()
                 .filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
         if(oogDimensionsRule.isPresent()){
-            if (oogDimensionsRule.get().getConditions() == null 
+            if (oogDimensionsRule.get().getConditions() == null
                     || oogDimensionsRule.get().getConditions().isEmpty()){
                 return Collections.emptyList();
             } else{
@@ -210,18 +210,20 @@ public class CarrierValidations {
                     if(channelCondition != null) {
                         conditions.remove(channelCondition);
                     }
-                    if(context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator())) {
-                        Map<String, OutOfGaugeDetails> result = context.evaluateOOGConditions(conditions,
-                                oogDimensionsRule.get().getConditionOperator(), contract);
-                        if (result != null && !result.isEmpty()) {
-                            String key = result.keySet().stream().findFirst().get();
-                            return Collections.singletonList(ValidationError.builder(messages, ERROR_300005).name(context.getCarrier().getPartyName()).equipmentLineNumber(Integer.parseInt(key))
-                                    .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule,result.get(key))).build());
+                    List<Equipment> equipmentList = context.getEquipment(contract);
+                    int equipmentLineItemNumber = 0;
+                    for(Equipment equipment : equipmentList){
+                        ++equipmentLineItemNumber;
+                        if(conditions != null && context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),equipment)){
+                            return Collections.singletonList(ValidationError.builder(messages, ERROR_300005)
+                                    .name(context.getCarrier().getPartyName()).equipmentLineNumber(equipmentLineItemNumber)
+                                    .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule,equipment.getEquipmentOutOfGaugeDetails())).build());
                         }
                     }
                 }
             }
         }
+
         return Collections.emptyList();
     }
 
