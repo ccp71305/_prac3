@@ -90,7 +90,9 @@ public class PaymentTermsService {
             }
         } else {
             CompanyPaymentTerms companyPaymentTerms = getCompanyPaymentTermDetails(networkParticipantId);
-            if (companyPaymentTerms != null && !companyPaymentTerms.getStatus().contains(PaymentTermStatusType.ACCEPTED.getStatus()) && companyPaymentTerms.getDeadlineDate().before(currentDate)) {
+            if (companyPaymentTerms != null && !companyPaymentTerms.getStatus().equals(PaymentTermStatusType.UNENROLLED.getStatus())
+                    && !companyPaymentTerms.getStatus().contains(PaymentTermStatusType.ACCEPTED.getStatus())
+                    && companyPaymentTerms.getDeadlineDate().before(currentDate)) {
                 return false;
             }
         }
