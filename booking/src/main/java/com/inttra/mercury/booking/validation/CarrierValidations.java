@@ -217,7 +217,7 @@ public class CarrierValidations {
                         if(conditions != null && context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),equipment)){
                             return Collections.singletonList(ValidationError.builder(messages, ERROR_300005)
                                     .name(context.getCarrier().getPartyName()).equipmentLineNumber(equipmentLineItemNumber)
-                                    .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule,equipment.getEquipmentOutOfGaugeDetails())).build());
+                                    .requiredValues(ValidationMessageHelper.resolveOOGErrorMessage(oogDimensionsRule,equipment.getEquipmentOutOfGaugeDetails())).build());
                         }
                     }
                 }
