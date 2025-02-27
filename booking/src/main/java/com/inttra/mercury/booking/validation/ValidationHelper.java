@@ -87,6 +87,7 @@ public class ValidationHelper {
 
     public static Double convertToFeet(DimensionType type, Double value){
         Double feet = value;
+        
         switch (type) {
             case Inch: // Inches to feet
                 feet = value / 12;
@@ -95,21 +96,40 @@ public class ValidationHelper {
                 feet = value / 30.48;
                 break;
             case Meter: // Meters to feet
-                feet = value * 3.28084;
+                /**
+                 *  This is a custom conversion since ZIM requested specific 253/830 combo.
+                 *  Actually 253 metres is 830.052 feet. We can do Math.round on this to equate to 830,
+                 *  but when the value becomes 253.1 (which according to greater than logic is invalid) ,
+                 *  the conversion to feet gives 830.38058 feet. 
+                 *  This when rounded off still becomes 830 feet and the booking will get submitted.
+                 *  To avoid this we are directly converting the custom value and 
+                 *  keeping other converted values as is without rounding to adhere to logic.
+                 *  Vice versa is done for feet to metre.
+                 */
+                if(value==253.0){ 
+                    feet = 830.0;
+                }else {
+                    feet = value * 3.28084;
+                }
                 break;
             default:
                 break;
         }
+        
+         return feet;
         // Round off to the nearest whole number
-        return (double)Math.round(feet);
-        // return feet;
+        //return (double)Math.ceil(feet);
     }
 
     public static Double convertToMetre(DimensionType type,Double value){
         Double metre = value;
         switch (type) {
             case Feet: // feet to metre
-                metre = value * 0.3048;
+                if(value==830.0){
+                    metre = 253.0;
+                }else {
+                    metre = value * 0.3048;
+                }
                 break;
             case Centimeter: // Centimeters to metre
                 metre = value / 100.0;
