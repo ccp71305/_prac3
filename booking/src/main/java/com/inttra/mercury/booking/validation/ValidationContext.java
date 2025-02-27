@@ -17,7 +17,6 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
-import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
@@ -176,21 +175,21 @@ public class ValidationContext {
 						: conditions.stream().map(this::isActivated).reduce(true, (a, b) -> a && b);
 	}*/
 
-	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator,Contract contract) {
+	public boolean isActivated(List<Condition> conditions, ConditionOperator conditionOperator,Equipment equipment) {
 		// base case - no special conditions
 		if (conditions == null) {
 			return true;
 		} else {
 			if (ConditionOperator.AND.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (!isActivated(condition,contract)) {
+					if (!isActivated(condition,equipment)) {
 						return false;
 					}
 				}
 				return true;
 			} else if (ConditionOperator.OR.equals(conditionOperator)) {
 				for (Condition condition : conditions) {
-					if (isActivated(condition,contract)) {
+					if (isActivated(condition,equipment)) {
 						return true;
 					}
 				}
@@ -202,7 +201,7 @@ public class ValidationContext {
 		}
 	}
 
-	private boolean isActivated(Condition condition,Contract contract) {
+	private boolean isActivated(Condition condition,Equipment equipment) {
 		TargetType targetType = condition.getTargetType();
 		ValueType valueType = condition.getValueType();
 		Set<LocationAdditionalInfo> addInfo = getTransactionLocationAddInfoList();
@@ -300,18 +299,14 @@ public class ValidationContext {
 			case OOG_HEIGHT:
 			case OOG_WIDTH:
 			case OOG_LENGTH:
-				List<Equipment> equipments = getEquipment(contract);
-				if(equipments != null && !equipments.isEmpty()) {
-					return evaluateDimensionCondition(condition, equipments, valueType, targetType);
-				}else{
-					return false;
-				}
+				return evaluateOOGConditions(condition,equipment);
 			default:
 				throw new IllegalArgumentException(String.format("Unknown target %s", targetType));
 		}
 	}
 
-	private static List<Equipment> getEquipment(Contract contract) {
+
+	public static List<Equipment> getEquipment(Contract contract) {
 		List<Equipment> equipments = null;
 		BookingRequestContract bookingRequestContract = null;
 		ConfirmPendingMessage confirmPendingMessage = null;
@@ -325,43 +320,31 @@ public class ValidationContext {
 		return equipments;
 	}
 
-	private boolean evaluateDimensionCondition(Condition condition, List<Equipment> equipments, ValueType valueType,TargetType dimType) {
-		List<OutOfGaugeDetails> outOfGaugeDetailsList =
-				equipments.stream().map(Equipment::getEquipmentOutOfGaugeDetails)
-						.filter(Objects::nonNull)
-						.collect(Collectors.toList());
-
+	private boolean evaluateOOGConditions(Condition condition, Equipment equipment) {
 		boolean result = false;
-		if (condition.getValues() == null || condition.getValues().isEmpty()) {
-			result = true;
-		}else{
-			if (outOfGaugeDetailsList != null && !outOfGaugeDetailsList.isEmpty()) {
-				for (OutOfGaugeDetails outOfGaugeDetails : outOfGaugeDetailsList) {
-					Dimension dimension = null;
-					if (outOfGaugeDetails != null) {
-						if (dimType == TargetType.OOG_LENGTH) {
-							dimension = outOfGaugeDetails.getLength();
-						} else if (dimType == TargetType.OOG_WIDTH) {
-							dimension = outOfGaugeDetails.getWidth();
-						} else if (dimType == TargetType.OOG_HEIGHT) {
-							dimension = outOfGaugeDetails.getHeight();
-						}
-						if (dimension != null && dimension.getType() != null
-								&& dimension.getValue() != null) {
-							Double convertedIput = dimension.getValue();
-							if (valueType.equals(ValueType.FEET)) {
-								convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
-							} else if (valueType.equals(ValueType.METER)) {
-								convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
-							}
-
-							result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
-							if(result){
-								break;
-							}
-						}
-					}
+		if(equipment != null && equipment.getEquipmentOutOfGaugeDetails() != null) {
+			OutOfGaugeDetails outOfGaugeDetails = equipment.getEquipmentOutOfGaugeDetails();
+			TargetType dimType = condition.getTargetType();
+			ValueType valueType = condition.getValueType();
+			
+			Dimension dimension = null;
+			if (dimType == TargetType.OOG_LENGTH) {
+				dimension = outOfGaugeDetails.getLength();
+			} else if (dimType == TargetType.OOG_WIDTH) {
+				dimension = outOfGaugeDetails.getWidth();
+			} else if (dimType == TargetType.OOG_HEIGHT) {
+				dimension = outOfGaugeDetails.getHeight();
+			}
+			if (dimension != null && dimension.getType() != null
+					&& dimension.getValue() != null) {
+				Double convertedIput = dimension.getValue();
+				if (valueType.equals(ValueType.FEET)) {
+					convertedIput = ValidationHelper.convertToFeet(dimension.getType(), dimension.getValue());
+				} else if (valueType.equals(ValueType.METER)) {
+					convertedIput = ValidationHelper.convertToMetre(dimension.getType(), dimension.getValue());
 				}
+
+				result = test(condition.getOperator(), CollectionSupport.set(convertedIput), condition.getValues());
 			}
 		}
 		return result;
@@ -458,9 +441,9 @@ public class ValidationContext {
 		}
 	}
 
-	public boolean isConditionActivated(Condition condition,Contract contract) {
+	public boolean isConditionActivated(Condition condition) {
 		if(condition != null){
-			return isActivated(condition,contract);
+			return isActivated(condition,null);
 		}else{
 			return false;
 		}

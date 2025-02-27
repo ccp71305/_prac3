@@ -9,6 +9,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -22,6 +23,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -198,23 +200,30 @@ public class CarrierValidations {
         Optional<OptionalValidation> oogDimensionsRule = rules.stream()
                 .filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
         if(oogDimensionsRule.isPresent()){
-            if (oogDimensionsRule.get().getConditions() == null 
+            if (oogDimensionsRule.get().getConditions() == null
                     || oogDimensionsRule.get().getConditions().isEmpty()){
                 return Collections.emptyList();
             } else{
                 List<Condition> conditions = new ArrayList<>(oogDimensionsRule.get().getConditions());
                 Condition channelCondition = context.getCondition(conditions,TargetType.CHANNEL);
-                if(channelCondition == null || context.isConditionActivated(channelCondition,contract)){
+                if(channelCondition == null || context.isConditionActivated(channelCondition)){
                     if(channelCondition != null) {
                         conditions.remove(channelCondition);
                     }
-                    if(context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),contract)){
-                        return Collections.singletonList(ValidationError.builder(messages,ERROR_300005)
-                                .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule)).build());
+                    List<Equipment> equipmentList = context.getEquipment(contract);
+                    int equipmentLineItemNumber = 0;
+                    for(Equipment equipment : equipmentList){
+                        ++equipmentLineItemNumber;
+                        if(conditions != null && context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),equipment)){
+                            return Collections.singletonList(ValidationError.builder(messages, ERROR_300005)
+                                    .name(context.getCarrier().getPartyName()).equipmentLineNumber(equipmentLineItemNumber)
+                                    .requiredValues(ValidationHelper.resolveOOGErrorMessage(oogDimensionsRule,equipment.getEquipmentOutOfGaugeDetails())).build());
+                        }
                     }
                 }
             }
         }
+
         return Collections.emptyList();
     }
 

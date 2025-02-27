@@ -7,6 +7,7 @@ import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,7 +37,7 @@ public class ValidationHelper {
 
     // REGEX -> One or more numerical values only. EG:XXXXXXX
     static final String REGEX_POS_NUMBER = "^\\d+$";
-    
+
     // REGEX -> non-zero positive whole numbers
     static final String REGEX_POS_NUMBER_EXCLUDING_ZERO = "^[1-9]\\d*$";
 
@@ -49,7 +50,7 @@ public class ValidationHelper {
     public List<ValidationError> checkForDateRange(Date date , MessageSupport messageSupport, String errorCode) {
         if(date != null && dateValidations.isValidDateValue(date) && !dateValidations.isDateWithinRange(date)) {
             return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
-                .systemdate(dateValidations.getSystemDate()).build());
+                    .systemdate(dateValidations.getSystemDate()).build());
         }
         return Collections.emptyList();
     }
@@ -57,7 +58,7 @@ public class ValidationHelper {
     public List<ValidationError> checkForDateRange(LocationDate date , MessageSupport messageSupport, String errorCode) {
         if(date != null && dateValidations.isValidDateValue(date) && !dateValidations.isDateWithinRange(date)) {
             return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
-                .systemdate(dateValidations.getSystemDate()).build());
+                    .systemdate(dateValidations.getSystemDate()).build());
         }
         return Collections.emptyList();
     }
@@ -66,8 +67,8 @@ public class ValidationHelper {
         // Note: Check for null or empty value in the source.
         return numberValue.matches(REGEX_POS_NUMBER);
     }
-    
-    public boolean checkForPositiveWholeNumberExcludingZero(String numberValue) {        
+
+    public boolean checkForPositiveWholeNumberExcludingZero(String numberValue) {
         return numberValue.matches(REGEX_POS_NUMBER_EXCLUDING_ZERO);
     }
 
@@ -89,22 +90,84 @@ public class ValidationHelper {
         return numberValue.matches(REGEX_0_DIGIT_WITH_DEC_POINT);
     }
 
-    public static String resolveOOGErrorMessage(Optional<OptionalValidation> oogDimensionsRule) {
+    public static String resolveOOGErrorMessage(Optional<OptionalValidation> oogDimensionsRule,OutOfGaugeDetails outOfGaugeDetails) {
         StringBuilder builder = new StringBuilder();
-        for(Condition condition : oogDimensionsRule.get().getConditions()){
-           
-            if(condition.getTargetType() == TargetType.OOG_LENGTH){
-                builder.append("Length: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType()).append(", ");
+        for(Condition condition : oogDimensionsRule.get().getConditions()) {
+            String displayVal = condition.getValues().get(0);
+            if(condition.getTargetType() == TargetType.OOG_LENGTH) {
+                DimensionType dim = outOfGaugeDetails.getLength().getType();
+                if (StringUtils.isNumeric(displayVal)) {
+                    displayVal = convertToInputUOM(condition, dim, Double.parseDouble(displayVal)).toString();
+                }
+                builder.append("Length: ").append(displayVal).append(" ").append(dim).append(", ");
             }
             else if(condition.getTargetType() == TargetType.OOG_WIDTH){
-                builder.append("Width: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType()).append(", ");
+                DimensionType dim = outOfGaugeDetails.getWidth().getType();
+                if (StringUtils.isNumeric(displayVal)) {
+                    displayVal = convertToInputUOM(condition, dim, Double.parseDouble(displayVal)).toString();
+                }
+                builder.append("Width: ").append(displayVal).append(" ").append(dim).append(", ");
             }
             else if(condition.getTargetType() == TargetType.OOG_HEIGHT){
-                builder.append("Height: ").append(condition.getValues().get(0)).append(" ").append(condition.getValueType()).append(", ");
+                DimensionType dim = outOfGaugeDetails.getHeight().getType();
+                if (StringUtils.isNumeric(displayVal)) {
+                    displayVal = convertToInputUOM(condition, dim, Double.parseDouble(displayVal)).toString();
+                }
+                builder.append("Height: ").append(displayVal).append(" ").append(dim).append(", ");
             }
         }
         String msg = builder.toString();
         return StringUtils.removeEnd(msg.trim(),",");
+    }
+
+    private static Double convertToInputUOM(Condition condition, DimensionType dim, Double displayVal) {
+        if(dim != null && !dim.toString().equalsIgnoreCase(condition.getValueType().toString())){
+            switch(condition.getValueType()){
+                case METER :
+                    displayVal = convertFromMetre(dim,displayVal);
+                case FEET :
+                    displayVal = convertFromFeet(dim,displayVal);
+                default:
+                    break;
+            }
+        }
+        return displayVal;
+    }
+
+    private static Double convertFromFeet(DimensionType dim, Double feet) {
+        Double convertedVal = feet;
+        switch (dim) {
+            case Inch: 
+                convertedVal = feet * 12;
+                break;
+            case Centimeter: 
+                convertedVal = feet * 30.48;
+                break;
+            case Meter: // Meters to feet
+                convertedVal = feet * 0.3048;
+                break;
+            default:
+                break;
+        }
+        return (double)Math.round(convertedVal);
+    }
+
+    private static Double convertFromMetre(DimensionType dim, Double metres) {
+        Double convertedVal = metres;
+        switch (dim) {
+            case Inch: 
+                convertedVal = metres * 39.3701;
+                break;
+            case Centimeter: 
+                convertedVal = metres * 100;
+                break;
+            case Feet: 
+                convertedVal = metres * 3.28084;
+                break;
+            default:
+                break;
+        }
+        return (double)Math.round(convertedVal);
     }
 
     public static Double convertToFeet(DimensionType type, Double value){
@@ -124,7 +187,7 @@ public class ValidationHelper {
         }
         // Round off to the nearest whole number
         return (double)Math.round(feet);
-       // return feet;
+        // return feet;
     }
 
     public static Double convertToMetre(DimensionType type,Double value){
