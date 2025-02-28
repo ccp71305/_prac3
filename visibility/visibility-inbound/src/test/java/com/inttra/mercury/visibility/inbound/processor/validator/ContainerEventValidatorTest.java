@@ -1,4 +1,4 @@
-package com.inttra.mercury.visibility.inbound.service;
+package com.inttra.mercury.visibility.inbound.processor.validator;
 
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.DateFormat;
@@ -44,8 +44,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -74,7 +76,7 @@ public class ContainerEventValidatorTest {
 
     @BeforeEach
     public void setup() {
-        containerEventValidator = new ContainerEventValidator(geographyResolutionService, participantService, containerTypeService, statusEventCodeService);
+        containerEventValidator = new ContainerEventValidator(geographyResolutionService,participantService,containerTypeService, statusEventCodeService);
     }
 
     @Test
@@ -83,7 +85,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(null);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Container Event Request must be provided", e.getMessage());
         }
     }
@@ -121,7 +123,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("comments One or more comments exceed max size", e.getMessage());
         }
     }
@@ -133,7 +135,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Carrier must be provided.", e.getMessage());
         }
     }
@@ -146,7 +148,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
+            assertEquals(HttpStatus.SC_NOT_FOUND, e.getResponse().getStatus());
             assertEquals(String.format("Carrier Identifier '%s' not found. Provide a valid carrier identifier.", CARRIER_SCAC), e.getMessage());
         }
     }
@@ -160,7 +162,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Location must be provided.", e.getMessage());
         }
     }
@@ -174,7 +176,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Location must be provided.", e.getMessage());
         }
     }
@@ -188,7 +190,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Location must be provided.", e.getMessage());
         }
     }
@@ -202,7 +204,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Location must be provided.", e.getMessage());
         }
     }
@@ -216,7 +218,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("INTTRA no longer supports Schedule D and K or CI codes. Only valid UN location codes or valid aliases registered in INTTRA must be provided.", e.getMessage());
         }
     }
@@ -229,9 +231,40 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
+            assertEquals(HttpStatus.SC_NOT_FOUND, e.getResponse().getStatus());
             assertEquals(String.format("Event Location - identifier %s with identifier type %s cannot be found", UNLOC_CODE, LocationIdentifierType.UNLOC), e.getMessage());
         }
+    }
+
+    @Test
+    public void validCustomEventLocation() {
+        Geography customLocation = new Geography();
+        customLocation.setLocationId(89);
+        customLocation.setUnLocode("XYZ");
+        customLocation.setLocationName("CustomTest1");
+        customLocation.setCountryName("BRITISH INDIAN OCEAN TERRITORY");
+        customLocation.setSubdivisionName(null);
+        doReturn(Optional.empty()).when(geographyResolutionService).getGeographyByUnlocCode(eq("PQR"));
+        doReturn(Optional.of(customLocation)).when(geographyResolutionService).getCustomGeographyLocation(any(NetworkParticipant.class), anyString());
+        ContainerEventSubmission containerEventSubmission = createValidContainerEventSubmission();
+        containerEventSubmission.getEventLocation().setIdentifierValue("PQR");
+        createExpectations(true, null, null, true);
+        ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals("XYZ",containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+        verify(geographyResolutionService, times(2)).getCustomGeographyLocation(any(NetworkParticipant.class),anyString());
+        containerEventSubmission.getEventLocation().setIdentifierType(LocationIdentifierType.UnlocOrAlias);
+        containerEvent = containerEventValidator.validate(containerEventSubmission);
+        assertEquals("XYZ",containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
+        verify(geographyResolutionService, times(4)).getCustomGeographyLocation(any(NetworkParticipant.class),anyString());
+        doReturn(Optional.empty()).when(geographyResolutionService).getCustomGeographyLocation(any(NetworkParticipant.class), anyString());
+        try {
+            containerEvent = containerEventValidator.validate(containerEventSubmission);
+        }
+        catch (WebApplicationException e) {
+            assertEquals(HttpStatus.SC_NOT_FOUND, e.getResponse().getStatus());
+            assertEquals(String.format("Event Location - identifier %s with identifier type %s cannot be found", "PQR", LocationIdentifierType.UnlocOrAlias), e.getMessage());
+        }
+        assertEquals("XYZ",containerEvent.getEnrichedProperties().getEventLocationGeography().getUnLocode());
     }
 
     @Test
@@ -257,7 +290,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Container Number must be provided.", e.getMessage());
         }
     }
@@ -271,7 +304,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Container Type must be provided.", e.getMessage());
         }
     }
@@ -285,7 +318,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Container Full/Empty Indicator must be provided.", e.getMessage());
         }
     }
@@ -422,7 +455,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Date must have a valid date value and date format.", e.getMessage());
         }
     }
@@ -438,7 +471,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals(String.format("Invalid Event Date with date value %s found. Provide a valid date.", date.getDateValue()), e.getMessage());
         }
     }
@@ -453,7 +486,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Type Code must be provided.", e.getMessage());
         }
     }
@@ -465,7 +498,7 @@ public class ContainerEventValidatorTest {
 
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
         assertEquals(containerEvent.getContainerEventSubmission(), containerEventSubmission);
-        assertEquals(containerEvent.getEnrichedProperties().getCarrierNetworkParticipant(), NETWORK_PARTICIPANT);
+        assertEquals(NETWORK_PARTICIPANT, containerEvent.getEnrichedProperties().getCarrierNetworkParticipant());
         assertEquals(containerEvent.getEquipmentIdentifier(), containerEventSubmission.getEquipmentDetails().getEquipmentReference());
         assertEquals(BK_REF.toUpperCase(), containerEvent.getBookingNumber());
         assertNull(containerEvent.getBillOfLading());
@@ -483,7 +516,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
+            assertEquals(HttpStatus.SC_NOT_FOUND, e.getResponse().getStatus());
             assertEquals(String.format("Event Location - identifier %s with identifier type %s cannot be found", UNLOC_CODE, LocationIdentifierType.Alias), e.getMessage());
         }
     }
@@ -501,7 +534,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_NOT_FOUND);
+            assertEquals(HttpStatus.SC_NOT_FOUND, e.getResponse().getStatus());
             assertEquals(String.format("Event Location - identifier %s with identifier type %s cannot be found", UNLOC_CODE, LocationIdentifierType.UnlocOrAlias), e.getMessage());
         }
     }
@@ -516,7 +549,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Either Carrier Booking Number or Bill of Lading Number must be provided. ", e.getMessage());
         }
     }
@@ -531,7 +564,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Either Carrier Booking Number or Bill of Lading Number must be provided. ", e.getMessage());
         }
     }
@@ -546,7 +579,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Either Carrier Booking Number or Bill of Lading Number must be provided. ", e.getMessage());
         }
     }
@@ -576,7 +609,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals(String.format("A total of 9 References, Seal Numbers, and Recipients can be provided. Found %s.", (refCnt + sealCnt)), e.getMessage());
         }
     }
@@ -590,7 +623,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Carrier must be provided.", e.getMessage());
         }
     }
@@ -604,7 +637,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Location must be provided.", e.getMessage());
         }
     }
@@ -618,7 +651,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Container Number must be provided.", e.getMessage());
         }
     }
@@ -632,7 +665,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Container Type must be provided.", e.getMessage());
         }
     }
@@ -673,7 +706,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("transportationDetails.voyageNumber size must be between 0 and 17", e.getMessage());
         }
     }
@@ -687,7 +720,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("recipients One or more recipients exceed max size", e.getMessage());
         }
     }
@@ -704,7 +737,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("recipients One or more recipients exceed max size", e.getMessage());
         }
     }
@@ -717,7 +750,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Event Type Code 'AB' is not valid.", e.getMessage());
         }
     }
@@ -733,7 +766,7 @@ public class ContainerEventValidatorTest {
             containerEventValidator.validate(containerEventSubmission);
             fail("Exception should be thrown");
         } catch (WebApplicationException e) {
-            assertEquals(e.getResponse().getStatus(), HttpStatus.SC_BAD_REQUEST);
+            assertEquals(HttpStatus.SC_BAD_REQUEST, e.getResponse().getStatus());
             assertEquals("Invalid Event Date with date value 20200101120100.123 with format CCYYMMDD found. Provide a valid date and format.", e.getMessage());
         }
     }
