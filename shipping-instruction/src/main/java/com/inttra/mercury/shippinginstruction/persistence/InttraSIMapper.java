@@ -29,7 +29,7 @@ public interface InttraSIMapper {
     @Select("SELECT SI.SEARCH_ID , SI.ORIGINAL_SI_ID, SI.SI_ID, SI.SHIPMENT_ID  FROM SI2.SI_SEARCH SI " +
             " INNER JOIN SI2.SI_SEARCH_REFERENCE SR ON SI.SEARCH_ID = SR.SEARCH_ID " +
             " WHERE SI.CARRIER_COMPANY_ID = #{carrierId, jdbcType=NUMERIC} AND SR.REFERENCE_TYPE_ID = 8 AND " +
-            " SR.VALUE = #{blNumber, jdbcType=VARCHAR} AND ROWNUM = 1")
+            " SR.VALUE = #{blNumber, jdbcType=VARCHAR} ORDER BY SI.CREATION_DATE DESC FETCH FIRST 1 ROW ONLY ")
     @Results(id = "sidetailResultsForBL", value = {
             @Result(column = "SEARCH_ID", property = "searchId",  id = true),
             @Result(column = "ORIGINAL_SI_ID", property = "originalSiId"),
