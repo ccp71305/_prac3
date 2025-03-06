@@ -135,8 +135,7 @@ public class SISqlBuilder{
                     }
 
             }};
-
-        log.info(sql.toString());
+        log.info("SI detail report SQL Query - Resdshift  = " + sql.toString());
         return sql.toString();
     }
 

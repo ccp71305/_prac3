@@ -1,45 +1,14 @@
-WITH ContainerData AS (
-    SELECT
-        REVISION_ID,
-        CONTAINER_NUMBER AS CONTAINER_NUMBERS,
-        CONTAINER_PROFILE_CODE,
-        CONTAINER_TYPE,
-        REEFER_TEMP || ' ' || REEFER_TEMP_UOM AS REEFER_TEMPS,
-        WEIGHT,
-        REEFER_COMMENTS_CLOB_ID
-    FROM IWH.SI_CONTAINER
-)
 SELECT
     si.ORIGINAL_SI_ID,
     si.REVISION_ID,
-    (SELECT MIN(si_sub.REVISION_DATE)
-     FROM SI si_sub
-     WHERE si_sub.ORIGINAL_SI_ID = si.ORIGINAL_SI_ID) AS FIRST_REVISION_DATE,
     si.REVISION_DATE,
     si.STATUS,
     si.ACKNOWLEDGEMENT_STATUS,
     si.ACKNOWLEDGEMENT_DATE,
-    sic.SHIPMENT_ID,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Carrier Booking Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-                                                         WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS carrier_booking_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Bill Of Lading Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-        WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS bill_of_lading_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Shipper Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS shipper_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Forwarder Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS forwarder_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Contract Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS contract_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Export Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS export_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Purchase Order' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS purchase_order_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Consignee Order Reference' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS consignee_order_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Transaction Reference (ITN)' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS itn_reference,
-    LISTAGG(CASE WHEN sr_carrier_booking_reference.REFERENCE_TYPE = 'Federal Maritime Commission (FMC) Forwarders' THEN sr_carrier_booking_reference.VALUE END, ', ')
-    WITHIN GROUP (ORDER BY sr_carrier_booking_reference.VALUE) AS fmc_reference,
+    si.MOVE_TYPE,
+    si.SERVICE_TYPE,
+    si.MAIN_TRANSPORT_NAME,
+    si.MAIN_CONVEYANCE_NUMBER,
     si.CARRIER_COMPANY_NAME,
     si.CARRIER_COMPANY_ID,
     si.REQUESTOR_COMPANY_NAME,
@@ -56,52 +25,73 @@ SELECT
     si.NOTIFY1_COMPANY_ID,
     si.NOTIFY2_COMPANY_NAME,
     si.NOTIFY2_COMPANY_ID,
-    sco_contract_party.company_name AS contract_party,
-    sco_contract_party.ES_COMPANY_ID AS contract_party_id,
-    sco_notify_party.company_name AS freight_payer,
-    sco_notify_party.ES_COMPANY_ID AS freight_payer_id,
-    si.MOVE_TYPE,
-    si.SERVICE_TYPE,
-    si.MAIN_TRANSPORT_NAME,
-    si.MAIN_CONVEYANCE_NUMBER,
-    st.TRANSPORT_CODE,
     si.MAIN_PLOR_GEO.CITY_NAME AS MAIN_PLOR_GEO,
     si.MAIN_POL_GEO.CITY_NAME AS MAIN_POL_GEO,
     si.MAIN_POD_GEO.CITY_NAME AS MAIN_POD_GEO,
     si.MAIN_PLOD_GEO.CITY_NAME AS MAIN_PLOD_GEO,
-    cd.CONTAINER_NUMBERS,
-    sli.line_item_id,
-    cd.CONTAINER_PROFILE_CODE,
-    cd.CONTAINER_TYPE,
+    si.SI_NAME,
+    si.CHANNEL,
+    si.OUTBOUND_DATE,
+    sc.CONTAINER_NUMBER AS CONTAINER_NUMBERS,
+    sc.CONTAINER_PROFILE_CODE,
+    sc.CONTAINER_TYPE,
+    sc.REEFER_COMMENTS_CLOB_ID,
+    sc.REEFER_TEMP || ' ' || sc.REEFER_TEMP_UOM AS REEFER_TEMPS,
+    sc.WEIGHT || ' ' || sc.WEIGHT_UOM AS WEIGHT,
+    (SELECT MIN(si_sub.REVISION_DATE)
+     FROM SI si_sub
+     WHERE si_sub.ORIGINAL_SI_ID = si.ORIGINAL_SI_ID) AS FIRST_REVISION_DATE,
+    sic.SHIPMENT_ID,
+    sli.LINE_ITEM_ID,
     sli.PACKAGE_LEVEL,
-    DBMS_LOB.SUBSTR(sci.value, 4000, 1) AS MARKS_AND_NUMBERS,
     sli.PACKAGE_COUNT,
     sli.PACKAGE_TYPE,
     sli.CARGO_DESCRIPTION_INIT,
     sli.HARMONIZED_SYSTEM_CODE,
     sli.SCHEDULE_B_CODE,
+    DBMS_LOB.SUBSTR(sli.NCM_CODE_LIST, 4000, 1) AS NCM_CODE_LIST,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Carrier Booking Reference' THEN sr.VALUE END, ', ')
+        WITHIN GROUP (ORDER BY sr.VALUE) AS CARRIER_BOOKING_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Bill Of Lading Reference' THEN sr.VALUE END, ', ')
+        WITHIN GROUP (ORDER BY sr.VALUE) AS BILL_OF_LADING_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Shipper Reference' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS SHIPPER_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Forwarder Reference' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS FORWARDER_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Contract Reference' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS CONTRACT_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Export Reference' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS EXPORT_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Purchase Order' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS PURCHASE_ORDER_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Consignee Order Reference' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS CONSIGNEE_ORDER_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Transaction Reference (ITN)' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS ITN_REFERENCE,
+    LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Federal Maritime Commission (FMC) Forwarders' THEN sr.VALUE END, ', ')
+    WITHIN GROUP (ORDER BY sr.VALUE) AS FMC_REFERENCE,
+    (CASE WHEN sco_party.COMPANY_TYPE = 'Contract Party' THEN sco_party.company_name END) AS CONTRACT_PARTY,
+    (CASE WHEN sco_party.COMPANY_TYPE = 'Contract Party' THEN sco_party.ES_COMPANY_ID END) AS CONTRACT_PARTY_ID,
+    (CASE WHEN sco_party.COMPANY_TYPE = 'Notify Party' THEN sco_party.company_name END) AS FREIGHT_PAYER,
+    (CASE WHEN sco_party.COMPANY_TYPE = 'Notify Party' THEN sco_party.ES_COMPANY_ID END) AS FREIGHT_PAYER_ID,
     sh.UN_NUMBER,
-    cd.REEFER_COMMENTS_CLOB_ID,
-    cd.REEFER_TEMPS,
-    cd.WEIGHT,
-    si.SI_NAME,
-    si.CHANNEL,
-    si.OUTBOUND_DATE,
-    DBMS_LOB.SUBSTR(sli.NCM_CODE_LIST, 4000, 1) AS NCM_CODE_LIST
-FROM IWH.si
-    LEFT OUTER JOIN IWH.si_current sic ON si.REVISION_SI_ID = sic.REVISION_SI_ID
-    LEFT OUTER JOIN IWH.SI_REFERENCE sr_carrier_booking_reference
-    ON sr_carrier_booking_reference.REVISION_ID = si.REVISION_ID
-    AND sr_carrier_booking_reference.REFERENCE_TYPE IN ('Carrier Booking Reference', 'Bill Of Lading Reference', 'Shipper Reference', 'Forwarder Reference', 'Contract Reference', 'Export Reference', 'Purchase Order', 'Consignee Order Reference', 'Transaction Reference (ITN)', 'Federal Maritime Commission (FMC) Forwarders')
-    LEFT OUTER JOIN ContainerData cd ON si.REVISION_ID = cd.REVISION_ID
-    LEFT OUTER JOIN IWH.SI_COMPANY sco_contract_party ON si.REVISION_ID = sco_contract_party.REVISION_ID
-    AND sco_contract_party.COMPANY_TYPE = 'Contract Party'
-    LEFT OUTER JOIN IWH.SI_COMPANY sco_notify_party ON si.REVISION_ID = sco_notify_party.REVISION_ID
-    AND sco_notify_party.COMPANY_TYPE = 'Notify Party'
-    LEFT OUTER JOIN IWH.SI_LINE_ITEM sli ON si.REVISION_ID = sli.REVISION_ID
-    LEFT OUTER JOIN IWH.SI_TRANSPORTATION st ON si.REVISION_ID = st.REVISION_ID
-    LEFT OUTER JOIN IWH.SI_HAZMAT sh ON sli.LINE_ITEM_ID = sh.LINE_ITEM_ID
-    LEFT OUTER JOIN IWH.SI_CLOB sci ON sli.MARKS_AND_NUMBERS_CLOB_ID = sci.clob_id
+    st.TRANSPORT_CODE,
+    DBMS_LOB.SUBSTR(sclob.VALUE, 4000, 1) AS MARKS_AND_NUMBERS_CLOB_ID
+FROM si si
+    INNER JOIN SI_CURRENT sic ON si.REVISION_ID = sic.LAST_REVISION_ID
+    LEFT OUTER JOIN SI_CONTAINER sc ON sc.REVISION_ID = si.REVISION_ID
+    LEFT OUTER JOIN SI_CONTAINER_LINE_ITEM scli ON scli.CONTAINER_ID = sc.CONTAINER_ID
+    LEFT OUTER JOIN SI_LINE_ITEM sli ON sli.LINE_ITEM_ID = scli.LINE_ITEM_ID
+    LEFT OUTER JOIN SI_REFERENCE sr ON sr.REVISION_ID = si.REVISION_ID
+    AND sr.REFERENCE_TYPE IN ('Carrier Booking Reference', 'Bill Of Lading Reference',
+    'Shipper Reference', 'Forwarder Reference', 'Contract Reference',
+    'Export Reference', 'Purchase Order', 'Consignee Order Reference',
+    'Transaction Reference (ITN)', 'Federal Maritime Commission (FMC) Forwarders')
+    LEFT OUTER JOIN IWH.SI_COMPANY sco_party ON si.REVISION_ID = sco_party.REVISION_ID
+    AND sco_party.COMPANY_TYPE IN ('Notify Party','Contract Party')
+    LEFT OUTER JOIN IWH.SI_HAZMAT sh ON sh.LINE_ITEM_ID = sli.LINE_ITEM_ID
+    LEFT OUTER JOIN IWH.SI_TRANSPORTATION st ON st.REVISION_ID = si.REVISION_ID
+    LEFT OUTER JOIN IWH.SI_CLOB sclob ON sclob.CLOB_ID = sli.MARKS_AND_NUMBERS_CLOB_ID
 WHERE si.ORIGINAL_SI_ID IN ($ORIGINAL_SI_ID_LIST)
 GROUP BY
     si.ORIGINAL_SI_ID,
@@ -110,7 +100,10 @@ GROUP BY
     si.STATUS,
     si.ACKNOWLEDGEMENT_STATUS,
     si.ACKNOWLEDGEMENT_DATE,
-    sic.SHIPMENT_ID,
+    si.MOVE_TYPE,
+    si.SERVICE_TYPE,
+    si.MAIN_TRANSPORT_NAME,
+    si.MAIN_CONVEYANCE_NUMBER,
     si.CARRIER_COMPANY_NAME,
     si.CARRIER_COMPANY_ID,
     si.REQUESTOR_COMPANY_NAME,
@@ -127,35 +120,33 @@ GROUP BY
     si.NOTIFY1_COMPANY_ID,
     si.NOTIFY2_COMPANY_NAME,
     si.NOTIFY2_COMPANY_ID,
-    sco_contract_party.company_name,
-    sco_contract_party.ES_COMPANY_ID,
-    sco_notify_party.company_name,
-    sco_notify_party.ES_COMPANY_ID,
-    si.MOVE_TYPE,
-    si.SERVICE_TYPE,
-    si.MAIN_TRANSPORT_NAME,
-    si.MAIN_CONVEYANCE_NUMBER,
-    st.TRANSPORT_CODE,
     si.MAIN_PLOR_GEO.CITY_NAME,
     si.MAIN_POL_GEO.CITY_NAME,
     si.MAIN_POD_GEO.CITY_NAME,
     si.MAIN_PLOD_GEO.CITY_NAME,
-    cd.CONTAINER_NUMBERS,
-    sli.line_item_id,
-    cd.CONTAINER_PROFILE_CODE,
-    cd.CONTAINER_TYPE,
+    si.SI_NAME,
+    si.CHANNEL,
+    si.OUTBOUND_DATE,
+    sc.CONTAINER_NUMBER,
+    sc.CONTAINER_PROFILE_CODE,
+    sc.CONTAINER_TYPE,
+    sc.REEFER_COMMENTS_CLOB_ID,
+    sc.REEFER_TEMP,
+    sc.REEFER_TEMP_UOM,
+    sc.WEIGHT,
+    sc.WEIGHT_UOM,
+    sic.SHIPMENT_ID,
+    sli.LINE_ITEM_ID,
     sli.PACKAGE_LEVEL,
-    DBMS_LOB.SUBSTR(sci.value, 4000, 1),
     sli.PACKAGE_COUNT,
     sli.PACKAGE_TYPE,
     sli.CARGO_DESCRIPTION_INIT,
     sli.HARMONIZED_SYSTEM_CODE,
     sli.SCHEDULE_B_CODE,
+    sco_party.COMPANY_TYPE,
+    sco_party.company_name,
+    sco_party.ES_COMPANY_ID,
     sh.UN_NUMBER,
-    cd.REEFER_COMMENTS_CLOB_ID,
-    cd.REEFER_TEMPS,
-    cd.WEIGHT,
-    si.SI_NAME,
-    si.CHANNEL,
-    si.OUTBOUND_DATE,
-    DBMS_LOB.SUBSTR(sli.NCM_CODE_LIST, 4000, 1)
+    st.TRANSPORT_CODE,
+    DBMS_LOB.SUBSTR(sli.NCM_CODE_LIST, 4000, 1),
+    DBMS_LOB.SUBSTR(sclob.VALUE, 4000, 1)
