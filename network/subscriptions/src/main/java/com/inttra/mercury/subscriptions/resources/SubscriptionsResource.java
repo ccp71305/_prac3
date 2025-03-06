@@ -49,6 +49,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static com.inttra.mercury.subscriptions.model.Constant.MODULE_GROUPED_PREFERENCES;
+import static com.inttra.mercury.subscriptions.model.Constant.MODULE_PREFERENCES;
 
 @Slf4j
 @Singleton
@@ -356,5 +357,13 @@ public class SubscriptionsResource {
     public List<GroupedPreference> getPreferenceValuesForFieldInclusion(@PathParam("moduleType") @NotNull String module) {
         ModuleType moduleType = ModuleType.fromCode(module);
         return MODULE_GROUPED_PREFERENCES.getOrDefault(moduleType, Collections.emptyList());
+    }
+
+    @GET
+    @Timed
+    @Path("/{moduleType}/preferences")
+    public List<Preference> getPreferenceDefinitions(@PathParam("moduleType") @NotNull String module) {
+        ModuleType moduleType = ModuleType.fromCode(module);
+        return MODULE_PREFERENCES.getOrDefault(moduleType, Collections.emptyList());
     }
 }

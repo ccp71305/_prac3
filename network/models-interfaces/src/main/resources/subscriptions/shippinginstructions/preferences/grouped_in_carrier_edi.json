@@ -1,0 +1,122 @@
+[
+  {
+    "attName": "buyer",
+    "attDisplayName": "Buyer",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_BUYER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_BUYER"
+  },
+  {
+    "attName": "seller",
+    "attDisplayName": "Seller",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SELLER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SELLER"
+  },
+  {
+    "attName": "ics2_ens_filer",
+    "attDisplayName": "ICS2 ENS Filer",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_ICS2_ENS_FILER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_ICS2_ENS_FILER"
+  },
+  {
+    "attName": "house_bill_number",
+    "attDisplayName": "House Bill Number",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_HOUSE_BILL_NUMBER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_HOUSE_BILL_NUMBER"
+  },
+  {
+    "attName": "supplementary_declarant_eori",
+    "attDisplayName": "Supplementary Declarant EORI",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SUPP_DECLARANT_EORI",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SUPP_DECLARANT_EORI"
+  },
+  {
+    "attName": "house_bill_indicator",
+    "attDisplayName": "House Bill Indicator",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_HBL_INDICATOR",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_HBL_INDICATOR"
+  },
+  {
+    "attName": "goods_delivered_to_eu_indicator",
+    "attDisplayName": "Goods Delivered To EU Indicator",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_GOODS_DELIVERED_TO_EU_INDICATOR"
+  },
+  {
+    "attName": "structured_address_elements",
+    "attDisplayName": "Structured Address Elements",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_STRUCTURED_ADDRESS_ELEMENTS"
+  },
+  {
+    "attName": "warehouse_keeper",
+    "attDisplayName": "WareHouse Keeper",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_WAREHOUSE_KEEPER"
+  },
+  {
+    "attName": "actual_notify_party",
+    "attDisplayName": "Actual Notify Party",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_ACTUAL_NOTIFY_PARTY",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_ACTUAL_NOTIFY_PARTY"
+  },
+  {
+    "attName": "cargo_party_communications",
+    "attDisplayName": "Cargo Party Communications",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_CARGO_PARTY_COMMUNICATIONS",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_CARGO_PARTY_COMMUNICATIONS"
+  },
+  {
+    "attName": "method_of_payment",
+    "attDisplayName": "Method Of Payment",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_METHOD_OF_PAYMENT",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_METHOD_OF_PAYMENT"
+  },
+  {
+    "attName": "countries_of_routing",
+    "attDisplayName": "Countries of Routing",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_COUNTRIES_OF_ROUTING",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_COUNTRIES_OF_ROUTING"
+  },
+  {
+    "attName": "to_order_indicator",
+    "attDisplayName": "To Order Indicator",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_TO_ORDER_INDICATOR",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_TO_ORDER_INDICATOR"
+  },
+  {
+    "attName": "cus_code",
+    "attDisplayName": "CUS Code",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_CUS_CODE",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_CUS_CODE"
+  },
+  {
+    "attName": "ucr_number",
+    "attDisplayName": "UCR Number",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_UCR_NUMBER",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_UCR_NUMBER"
+  },
+  {
+    "attName": "origin_of_goods",
+    "attDisplayName": "Origin Of Goods",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_ORIGIN_OF_GOODS",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_ORIGIN_OF_GOODS"
+  },
+  {
+    "attName": "place_of_final_delivery",
+    "attDisplayName": "Place Of Final Delivery",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PLACE_OF_FINAL_DELIVERY",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PLACE_OF_FINAL_DELIVERY"
+  },
+  {
+    "attName": "customs_cargo_desc_marks_numbers",
+    "attDisplayName": "Customs Cargo Description AND Marks & Numbers",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_CUSTOMS_CARGO_DESC_MARKS_NUMBERS",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_CUSTOMS_CARGO_DESC_MARKS_NUMBERS"
+  },
+  {
+    "attName": "eori_identification_code",
+    "attDisplayName": "EORI Identification Code",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_EORI_IDENTIFICATION_CODE",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_EORI_IDENTIFICATION_CODE"
+  }
+]
