@@ -74,14 +74,20 @@ public class PaymentTermsResource {
             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
 
         }
+        if(companyPaymentTerms.getEnrolledDate()==null && companyPaymentTerms.getDeadlineDate() ==null && StringUtils.isBlank(companyPaymentTerms.getEnrollmentStatus())){
+            throw new WebApplicationException("Request missing all update fields", Response.Status.BAD_REQUEST);
+        }
         validatePaymentTerms(companyPaymentTerms,false);
+
         int networkParticipantId= companyPaymentTerms.getNetworkParticipantId();
-        CompanyPaymentTerms exitingCompanyPaymentTerms =paymentTermsService.getCompanyPaymentTerms(networkParticipantId);
-        if(!exitingCompanyPaymentTerms.getEnrollmentStatus().equals(PaymentTermStatusType.UNENROLLED.getStatus())){
-            throw new WebApplicationException("Cannot update an Active Enrollment.", Response.Status.BAD_REQUEST);
+        CompanyPaymentTerms existingCompanyPaymentTerms =paymentTermsService.getCompanyPaymentTerms(networkParticipantId);
+        if (StringUtils.isNotBlank(companyPaymentTerms.getEnrollmentStatus())) {
+            if (!(PaymentTermStatusType.ENROLLED.getStatus().equals(companyPaymentTerms.getEnrollmentStatus()) || PaymentTermStatusType.UNENROLLED.getStatus().equals(companyPaymentTerms.getEnrollmentStatus()))) {
+                throw new WebApplicationException("Invalid Enrollment Status . Allowed values are  " + PaymentTermStatusType.ENROLLED.getStatus() + " , " + PaymentTermStatusType.UNENROLLED.getStatus(), Response.Status.BAD_REQUEST);
+            }
         }
         log.info("PaymentTerms:enroll for request {} ",companyPaymentTerms);
-        paymentTermsService.updateCompanyPaymentTerms(companyPaymentTerms, exitingCompanyPaymentTerms,inttraPrincipal);
+        paymentTermsService.updateCompanyPaymentTerms(companyPaymentTerms, existingCompanyPaymentTerms,inttraPrincipal);
         return companyPaymentTerms;
     }
     @GET
@@ -108,7 +114,7 @@ public class PaymentTermsResource {
         if (paymentTermsService.contextSwitchAllowed(switchCompanyId, switchUserId,networkParticipant.getId())) {
             return true;
         } else {
-            throw new WebApplicationException("PaymentTerms not accepted. Cannot perform the Switch.", Response.Status.FORBIDDEN);
+            throw new WebApplicationException("Payment Terms not accepted. Cannot perform the Switch.", Response.Status.FORBIDDEN);
         }
     }
 
@@ -218,9 +224,10 @@ public class PaymentTermsResource {
             throw new WebApplicationException("InttraCompanyId should not be empty.", Response.Status.BAD_REQUEST);
         }
 
-        validateDate(companyPaymentTerms.getEnrolledDate(), "Enrollment Date");
-        validateDate(companyPaymentTerms.getDeadlineDate(), "Deadline Date");
-        if(companyPaymentTerms.getDeadlineDate().before(companyPaymentTerms.getEnrolledDate())){
+        validateDate(companyPaymentTerms.getEnrolledDate(), "Enrollment Date",isCreate);
+        validateDate(companyPaymentTerms.getDeadlineDate(), "Deadline Date",isCreate);
+        if (companyPaymentTerms.getDeadlineDate() != null && companyPaymentTerms.getEnrolledDate() != null
+                && companyPaymentTerms.getDeadlineDate().before(companyPaymentTerms.getEnrolledDate())) {
             throw new WebApplicationException("Deadline date should not be earlier than Enrollment date.", Response.Status.BAD_REQUEST);
         }
         if(!StringUtils.isNumeric(companyPaymentTerms.getInttraCompanyId())){
@@ -230,10 +237,14 @@ public class PaymentTermsResource {
         if (networkParticipant == null) {
             throw new WebApplicationException("Invalid InttraCompanyId.", Response.Status.BAD_REQUEST);
 
+        }else{
+            if(isCreate && "Inactive".equalsIgnoreCase(networkParticipant.getStatus())){
+                throw new WebApplicationException("Company is Inactive. Cannot Enroll.", Response.Status.BAD_REQUEST);
+            }
         }
         CompanyPaymentTerms existingPaymentTerms = paymentTermsService.getCompanyPaymentTermDetails(networkParticipant.getId());
         if (existingPaymentTerms != null && isCreate) {
-            throw new WebApplicationException("Company already enrolled for Payment Terms.", Response.Status.BAD_REQUEST);
+            throw new WebApplicationException(Response.Status.CONFLICT);
         }else if(existingPaymentTerms==null && !isCreate){
             throw new WebApplicationException("No Enrollment found for Company.", Response.Status.BAD_REQUEST);
         }
@@ -241,13 +252,15 @@ public class PaymentTermsResource {
 
     }
 
-    private void validateDate(Date date, String dateType) {
+    private void validateDate(Date date, String dateType, boolean isCreate) {
         Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
-        if (date == null) {
-            throw new WebApplicationException(dateType + " must be provided.", Response.Status.BAD_REQUEST);
+        if(isCreate) {
+            if (date == null) {
+                throw new WebApplicationException(dateType + " must be provided.", Response.Status.BAD_REQUEST);
+            }
         }
 
-        if (date.before(currentDate)) {
+        if (date!=null && date.before(currentDate)) {
             throw new WebApplicationException("Invalid " + dateType, Response.Status.BAD_REQUEST);
         }
     }

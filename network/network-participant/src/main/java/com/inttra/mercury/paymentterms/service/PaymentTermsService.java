@@ -81,7 +81,7 @@ public class PaymentTermsService {
     }
 
     public boolean contextSwitchAllowed(Integer switchCompanyId, Integer switchUserId, int networkParticipantId) {
-
+        Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
         if (switchUserId != null && switchUserId != 0) {
             User user = mercuryUserService.getUserById(switchUserId);
             PaymentTermsPopup paymentTermsPopup = getPaymentTerms(switchUserId, switchCompanyId, user.isLegacyUser());
@@ -90,7 +90,9 @@ public class PaymentTermsService {
             }
         } else {
             CompanyPaymentTerms companyPaymentTerms = getCompanyPaymentTermDetails(networkParticipantId);
-            if (companyPaymentTerms != null && !PaymentTermStatusType.ACCEPTED.getStatus().equals(companyPaymentTerms.getStatus())) {
+            if (companyPaymentTerms != null && !companyPaymentTerms.getStatus().equals(PaymentTermStatusType.UNENROLLED.getStatus())
+                    && !companyPaymentTerms.getStatus().contains(PaymentTermStatusType.ACCEPTED.getStatus())
+                    && companyPaymentTerms.getDeadlineDate().before(currentDate)) {
                 return false;
             }
         }
@@ -133,14 +135,14 @@ public class PaymentTermsService {
         if (companyPaymentTerms != null) {
             List<UserPaymentTerms> userPaymentTermsList = paymentTermsDao.getUserPaymentTermsForCompany(networkParticipantId);
             if (companyPaymentTerms.isPaymentTermsAccepted()) {
-                companyPaymentTerms.setStatus(PaymentTermStatusType.ACCEPTED.getStatus());
+                companyPaymentTerms.setStatus(PaymentTermStatusType.ACCEPTED.getStatus()+ " - All Users");
             }
             if (userPaymentTermsList != null) {
                 companyPaymentTerms.setUserPaymentTermsList(userPaymentTermsList);
                 if (StringUtils.isBlank(companyPaymentTerms.getStatus())) {
                     boolean userTermsAccepted = userPaymentTermsList.stream().anyMatch(userPaymentTerms -> userPaymentTerms.isPaymentTermsAccepted());
                     if (userTermsAccepted) {
-                        companyPaymentTerms.setStatus(PaymentTermStatusType.ACCEPTED.getStatus());
+                        companyPaymentTerms.setStatus(PaymentTermStatusType.ACCEPTED.getStatus()+" - Individual Users");
                     }
                 }
             }
@@ -404,10 +406,20 @@ public class PaymentTermsService {
         Date modifiedDate = new Date();
         companyPaymentTerms.setLastModifiedBy(inttraPrincipal.calcFullName());
         companyPaymentTerms.setLastModifiedDate(modifiedDate);
-        companyPaymentTerms.setEnrollmentStatus(PaymentTermStatusType.ENROLLED.getStatus());
-        companyPaymentTerms.setAcceptedDate(null);
-        companyPaymentTerms.setPaymentTermsAccepted(false);
         companyPaymentTerms.setId(exitingCompanyPaymentTerms.getId());
+        if(companyPaymentTerms.getEnrolledDate() == null){
+            companyPaymentTerms.setEnrolledDate(exitingCompanyPaymentTerms.getEnrolledDate());
+        }
+        if(companyPaymentTerms.getDeadlineDate() == null){
+            companyPaymentTerms.setDeadlineDate(exitingCompanyPaymentTerms.getDeadlineDate());
+        }
+        if(StringUtils.isBlank(companyPaymentTerms.getEnrollmentStatus())){
+            companyPaymentTerms.setEnrollmentStatus(exitingCompanyPaymentTerms.getEnrollmentStatus());
+        }
+
+        if (companyPaymentTerms.getDeadlineDate().before(companyPaymentTerms.getEnrolledDate())) {
+            throw new WebApplicationException("Deadline date should not be earlier than Enrollment date.", Response.Status.BAD_REQUEST);
+        }
         paymentTermsDao.updateCompanyPaymentTermsById(companyPaymentTerms);
 
 
@@ -423,7 +435,7 @@ public class PaymentTermsService {
                 .displayName("PaymentTerms")
                 .entityId(String.valueOf(companyPaymentTerms.getNetworkParticipantId()))
                 .attributeName("PaymentTerms")
-                .newValue(PaymentTermStatusType.ENROLLED.getStatus())
+                .newValue(companyPaymentTerms.getEnrollmentStatus())
                 .previousValue(exitingCompanyPaymentTerms.getEnrollmentStatus())
                 .createdById(inttraPrincipal.getId())
                 .createdByName(inttraPrincipal.getName())

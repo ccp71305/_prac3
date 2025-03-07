@@ -1,0 +1,8 @@
+[
+  {
+    "attName": "PartyGovernmentTaxId",
+    "attDisplayName": "Party Government Tax Id",
+    "preferenceName": "SI_PREFERENCE_EDI_SUPPRESS_TO_FTX_PARTY_GOVERNMENT_TAX_ID",
+    "preferenceDisplayName": "SI_PREFERENCE_EDI_SUPPRESS_TO_FTX_PARTY_GOVERNMENT_TAX_ID"
+  }
+]

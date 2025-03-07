@@ -10,6 +10,7 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.user.persistence.inttra.model.ESUserContact;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
@@ -55,6 +56,8 @@ public class UserService implements UserReadOnlyService {
     public static final String IDP_PROVIDER_INTTRA = "INTTRA";
     public static final String NEW_USER = "New";
     public static final String CLIENT_PRINCIPAL_TYPE = "Client";
+    public static final String E2_PROXY_ENABLED = "e2ProxyEnabled";
+    public static final String E2_PROXY_ENABLED_MESSAGE = "Request has been Blocked as E2Proxy Flag is Enabled";
 
     private EmailValidator emailValidator;
     private MercuryUserService mercuryUserService;
@@ -63,6 +66,7 @@ public class UserService implements UserReadOnlyService {
     private SecurityResources securityResources;
     private EmailSender emailSender;
     private UserComplianceService userComplianceService;
+    private ConfigurationReadOnlyService configurationReadOnlyService;
 
     @Inject
     public UserService(MercuryUserService mercuryUserService,
@@ -71,7 +75,8 @@ public class UserService implements UserReadOnlyService {
                        EmailSender emailSender,
                        AuthClient authClient,
                        ApplicationConfiguration applicationConfiguration,
-                       UserComplianceService userComplianceService) {
+                       UserComplianceService userComplianceService,
+                       ConfigurationReadOnlyService configurationReadOnlyService) {
         this.mercuryUserService = mercuryUserService;
         this.inttraUserService = inttraUserService;
         this.emailValidator = emailValidator;
@@ -79,24 +84,35 @@ public class UserService implements UserReadOnlyService {
         this.securityResources = applicationConfiguration.getSecurityResources();
         this.emailSender = emailSender;
         this.userComplianceService = userComplianceService;
+        this.configurationReadOnlyService = configurationReadOnlyService;
     }
 
     public User createUser(InttraPrincipal inttraPrincipal, User user, String token) {
-        verifyUserCompany(inttraPrincipal, user);
+        //get the e2ProxyEnabled status from database
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
+            //If e2ProxyEnabled status is False
+            verifyUserCompany(inttraPrincipal, user);
 
-        //prep user
-        if (Strings.isNullOrEmpty(user.getIdpProvider())) {
-            user.setIdpProvider(IDP_PROVIDER_INTTRA);
+            //prep user
+            if (Strings.isNullOrEmpty(user.getIdpProvider())) {
+                user.setIdpProvider(IDP_PROVIDER_INTTRA);
+            }
+            user.setUserType(NEW_USER);
+            user.setCreatedBy(inttraPrincipal.getId());
+            validateUserBeforeAdd(user);
+            User newUser = createUser(inttraPrincipal, user);
+            if (complianceCheckPassed(inttraPrincipal, newUser)) {
+                sendActivationEmail(user, token);
+            }
+            CompletableFuture.runAsync(() -> upsertUserCompanies(inttraPrincipal, user));
+            return newUser;
         }
-        user.setUserType(NEW_USER);
-        user.setCreatedBy(inttraPrincipal.getId());
-        validateUserBeforeAdd(user);
-        User newUser = createUser(inttraPrincipal, user);
-        if(complianceCheckPassed(inttraPrincipal, newUser)) {
-            sendActivationEmail(user, token);
+        else {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        CompletableFuture.runAsync(() -> upsertUserCompanies(inttraPrincipal, user));
-        return newUser;
+
     }
 
     public User createSSOUser(InttraPrincipal inttraPrincipal, User user, String token) {
@@ -429,15 +445,39 @@ public class UserService implements UserReadOnlyService {
     }
 
     public LinkedUser addLinkedUser(InttraPrincipal loggedInUser, int userId, int linkedUserId) {
-        return mercuryUserService.addLinkedUser(loggedInUser,userId, linkedUserId);
+        //get the e2ProxyEnabled status from database
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
+            //If e2ProxyEnabled status is False
+            return mercuryUserService.addLinkedUser(loggedInUser,userId, linkedUserId);
+        }else {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
     }
 
     public LinkedUser updateLinkedUser(InttraPrincipal loggedInUser, LinkedUser linkedUser) {
+        //get the e2ProxyEnabled status from database
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
+            //If e2ProxyEnabled status is False
         return mercuryUserService.updateLinkedUser(loggedInUser, linkedUser);
+        }else {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
     }
 
     public void deleteLinkedUser(int id) {
+        //get the e2ProxyEnabled status from database
+        boolean e2proxyEnabled = getE2ProxyEnabledStatus();
+        if (!e2proxyEnabled) {
+            //If e2ProxyEnabled status is False
         mercuryUserService.deleteLinkedUser(id);
+        }else {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
     }
 
     public LinkedUser getLinkedUserById(int id) {
@@ -497,4 +537,11 @@ public class UserService implements UserReadOnlyService {
     public List<UserCompany> getUserCompanies(int userId) {
         return mercuryUserService.getUserCompanies(userId);
     }
+    public boolean getE2ProxyEnabledStatus() {
+        Map<String,String> e2proxyEnabled = configurationReadOnlyService.getNamedConfiguration(E2_PROXY_ENABLED);
+        String proxyEnabledValue = e2proxyEnabled.get("e2ProxyEnabled");
+        return Boolean.parseBoolean(proxyEnabledValue);
+    }
+
+
 }

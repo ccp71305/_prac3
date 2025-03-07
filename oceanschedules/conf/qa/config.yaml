@@ -246,12 +246,12 @@ externalServiceDefinitions:
       - SJHH
     cacheExpiryMinutes: 240
   - name: hapagLloyd
-    uri: https://api.hlag.com/v0/point-to-point-routes
+    uri: https://api.hlag.com/external/v0/point-to-point-routes
     queryParams:
     method: GET
     headers:
-      x-ibm-client-id: ${awsps:/inttra2/qa/oceanschedules/hapagLloyd/clientId}
-      x-ibm-client-secret: ${awsps:/inttra2/qa/oceanschedules/hapagLloyd/clientSecret}
+      X-IBM-Client-Id: ${awsps:/inttra2/qa/oceanschedules/hapagLloyd/xIbmClientId}
+      X-IBM-Client-Secret: ${awsps:/inttra2/qa/oceanschedules/hapagLloyd/xIbmClientSecret}
     retry: 2
     scacs:
       - HLCU
@@ -287,13 +287,6 @@ zimAuthServiceDefinitions:
   client_secret: ${awsps:/inttra2/qa/oceanschedules/zim/clientSecret}
   OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra2/qa/oceanschedules/zim/ocpApimSubscriptionKey}
 
-hapagLloydAuthServiceDefinitions:
-  tokenUrl: https://api.hlag.com/v1/basis/authentication/authenticate
-  x-ibm-client-id: ${awsps:/inttra2/qa/oceanschedules/hapagLloyd/clientId}
-  x-ibm-client-secret: ${awsps:/inttra2/qa/oceanschedules/hapagLloyd/clientSecret}
-  userId: ${awsps:/inttra2/qa/oceanschedules/hapagLloydAuth/userId}
-  orgUnit: ${awsps:/inttra2/qa/oceanschedules/hapagLloydAuth/orgUnit}
-  password: ${awsps:/inttra2/qa/oceanschedules/hapagLloydAuth/password}
 
 timezoneServiceDefinitions:
   timezoneAuthuri: https://oidcp.e2open.com/auth/realms/master/protocol/openid-connect/token

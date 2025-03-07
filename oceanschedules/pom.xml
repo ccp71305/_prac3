@@ -16,7 +16,7 @@
     <properties>
         <mercury.commons.version>1.R.01.013</mercury.commons.version>
         <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
-        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <dropwizard.testing.version>4.0.10</dropwizard.testing.version>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jmockit.version>1.49</jmockit.version>
@@ -98,6 +98,10 @@
                 <exclusion>
                     <groupId>org.yaml</groupId>
                     <artifactId>snakeyaml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-annotations</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
                 </exclusion>
             </exclusions>
         </dependency>

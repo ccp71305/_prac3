@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
+import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.service.SIService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -28,6 +29,8 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 
 @Path("/")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -128,5 +131,17 @@ public class SIResource {
             return draft;
         }
         throw new WebApplicationException(Response.Status.BAD_REQUEST);
+    }
+
+    @GET
+    @Path("/siforbl")
+    public SIDetailForBillOfLading findSIForBillOfLading(@Context SecurityContext sc,
+                                            @NotNull @QueryParam("carrierId") Integer carrierId,
+                                            @NotNull @QueryParam("blNumber") String blNumber) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) sc.getUserPrincipal();
+        if(!loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+        return siService.findSIForBillOfLading(carrierId, blNumber);
     }
 }

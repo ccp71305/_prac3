@@ -192,6 +192,7 @@ public class ValidationPlanFactory {
 		rules.add(carrierValidations::dgsNetWeightRequired);
 		rules.add(carrierValidations::isRoRoAllowed);
 		rules.add(carrierValidations::isBreakbulkAllowed);
+		rules.add(carrierValidations::outOfGaugeWithinConstraints);
 
 		if (bookingRequestContract.getBookingStateValue() == BookingState.REQUEST) {
 			rules.add(bookerValidations::carrierReferenceNumberMustBeUnique);
@@ -294,7 +295,7 @@ public class ValidationPlanFactory {
 			List<OptionalValidation> optionalValidations = optionalValidationsService.getOptionalValidations(carrier.getPartyId());
 			if (optionalValidations != null) {
 				for (OptionalValidation optionalValidation : optionalValidations) {
-					if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
+					if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator(),null)) {
 						activatedRules.add(optionalValidation);
 					}
 				}
@@ -309,7 +310,7 @@ public class ValidationPlanFactory {
 		List<OptionalValidation> optionalValidationsForInttra = optionalValidationsService.getOptionalValidations(INTTRA_COMPANY_ID);
 		if (optionalValidationsForInttra != null) {
 			for (OptionalValidation optionalValidation : optionalValidationsForInttra) {
-				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator())) {
+				if (context.isActivated(optionalValidation.getConditions(), optionalValidation.getConditionOperator(),null)) {
 					activatedRules.add(optionalValidation);
 				}
 			}

@@ -4,11 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.auth.HapagLloydAuthClient;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.HapagLloydResponse;
 import com.inttra.mercury.oceanschedules.client.timezone.TimezoneServiceClient;
-import com.inttra.mercury.oceanschedules.client.timezone.auth.TimezoneAuthClient;
-import com.inttra.mercury.oceanschedules.client.timezone.model.Result;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
@@ -19,15 +16,11 @@ import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mockito;
-import org.mockito.Spy;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -35,7 +28,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.mockito.Mockito.*;
 
 public class HapagLloydClientTest {
 
@@ -168,7 +160,6 @@ public class HapagLloydClientTest {
 
     ExternalServiceDefinition externalServiceDefinition;
     HapagLloydClient hapagLloydClient;
-    HapagLloydAuthClient hapagLloydAuthClient;
     OceanSchedulesConfig osConfig;
     List<HapagLloydResponse> hapagLloydResponse;
     RealTimeCacheDao realTimeCacheDao;
@@ -183,8 +174,7 @@ public class HapagLloydClientTest {
         externalServiceDefinition.setScacs(Arrays.asList(HLCU));
         externalServiceDefinition.setUri(URI);
         osConfig = new OceanSchedulesConfig();
-        hapagLloydAuthClient = new HapagLloydAuthClient(client, osConfig);
-        hapagLloydClient = new HapagLloydClient(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao, hapagLloydAuthClient, timezoneServiceClient);
+        hapagLloydClient = new HapagLloydClient(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao, timezoneServiceClient);
         hapagLloydResponse = mapper.readValue(hlResponseString, new TypeReference<List<HapagLloydResponse>>(){});
     }
 
