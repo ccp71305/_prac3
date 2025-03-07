@@ -3,7 +3,7 @@ package com.inttra.mercury.subscription;
 public enum PreferenceBasedEnhancements {
 
     CUSTOMS_BROKER("CustomsBroker"),
-    BREAK_BULK("BreakBulk");
+    SHIPMENT_IDENTIFYING_NUMBER("ShipmentIdentifyingNumber");
 
     String code;
 

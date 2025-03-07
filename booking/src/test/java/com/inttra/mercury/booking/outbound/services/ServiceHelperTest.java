@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
 import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
@@ -186,4 +188,98 @@ public class ServiceHelperTest {
         Assert.assertFalse(contract.getTransactionParties().stream()
                 .filter(party->party.getPartyRole().equalsIgnoreCase(PartyRole.CustomsBroker.toString())).findAny().isPresent());
     }
+
+    @Test
+    public void testShipmentIdentifyingNumberPreferenceAdded(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+        GoodsReference goodsReference = new GoodsReference();
+        goodsReference.setType(GoodsReferenceType.ShipmentIdentifyingNumber);
+        goodsReference.setValue("SIN01");
+        contract.getPackageDetails().get(0).getGoodsReferences().add(goodsReference);
+
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,ShipmentIdentifyingNumber");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==2);
+        serviceHelper.processPreference(enhancements, contract, null);
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getPackageDetails().get(0).getGoodsReferences());
+        Assert.assertTrue(contract.getPackageDetails().get(0).getGoodsReferences().size()==3);
+        Assert.assertTrue(contract.getPackageDetails().get(0).getGoodsReferences().contains(goodsReference));
+
+    }
+
+
+
+    @Test
+    public void testShipmentIdentifyingNumberPreferenceNotAdded(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+        GoodsReference goodsReference = new GoodsReference();
+        goodsReference.setType(GoodsReferenceType.ShipmentIdentifyingNumber);
+        goodsReference.setValue("SIN01");        
+        contract.getPackageDetails().get(0).getGoodsReferences().add(goodsReference);
+        
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("BK_Include_BookingEnhancements","BreakBulk,SomeEnhancement");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==2);
+
+        serviceHelper.processPreference(enhancements, contract, null);
+
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getPackageDetails().get(0).getGoodsReferences());
+        Assert.assertTrue(contract.getPackageDetails().get(0).getGoodsReferences().size()==2);
+        Assert.assertFalse(contract.getPackageDetails().get(0).getGoodsReferences().contains(goodsReference));
+    }
+
+
+    @Test
+    public void testShipmentIdentifyingNumberNoPreference(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+        GoodsReference goodsReference = new GoodsReference();
+        goodsReference.setType(GoodsReferenceType.ShipmentIdentifyingNumber);
+        goodsReference.setValue("SIN01");
+        contract.getPackageDetails().get(0).getGoodsReferences().add(goodsReference);
+        
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("INCLUDE_LATEST_DGS_IN_EDI","true");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==0);
+
+        serviceHelper.processPreference(enhancements, contract, null);
+
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getPackageDetails().get(0).getGoodsReferences());
+        Assert.assertTrue(contract.getPackageDetails().get(0).getGoodsReferences().size()==2);
+        Assert.assertFalse(contract.getPackageDetails().get(0).getGoodsReferences().contains(goodsReference));
+       }
+
+
+    @Test
+    public void testNoShipmentIdentifyingNumberPreferenceAdded(){
+        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
+                "request_cb.json", BookingRequestContract.class);
+       
+        Map<String,String> preferences = new HashMap<>();
+        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,ShipmentIdentifyingNumber");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
+        Assert.assertTrue(enhancements!=null);
+        Assert.assertTrue(enhancements.size()==2);
+        serviceHelper.processPreference(enhancements, contract, null);
+        Assert.assertNotNull(contract);
+        Assert.assertNotNull(contract.getPackageDetails().get(0).getGoodsReferences());
+        Assert.assertTrue(contract.getPackageDetails().get(0).getGoodsReferences().size()==2);
+
+    }
+
 }
