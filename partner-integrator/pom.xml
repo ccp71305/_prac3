@@ -28,5 +28,6 @@
         <module>pi-si-in-processor</module>
         <module>pi-bl-in-processor</module>
         <module>pi-si-out-processor</module>
+        <module>pi-bl-es-lambda</module>
     </modules>
 </project>

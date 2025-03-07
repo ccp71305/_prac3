@@ -61,6 +61,7 @@
   "partner-integrator/pi-si-in-processor/": "partner-integrator/pi-si-in-processor", 
   "partner-integrator/pi-si-out-processor/": "partner-integrator/pi-si-out-processor", 
   "partner-integrator/pi-statusevents-out-processor/": "partner-integrator/pi-statusevents-out-processor",
+  "partner-integrator/pi-bl-es-lambda/": "partner-integrator/pi-bl-es-lambda",
   "rates/": "rates",
   "registration/": "registration",
   "shipping-instruction/": "shipping-instruction", 
