@@ -350,16 +350,20 @@ public class ServiceHelper {
             if (copyOfContract instanceof BookingRequestContract) {
                 BookingRequestContract request = (BookingRequestContract) copyOfContract;
                 log.info("Removing {} from the Request message for workflowId {}", goodsReferenceType.toString(),workflowId);
-                if(request.getParties() != null && !request.getParties().isEmpty()){
-                    request.getPackageDetails().forEach(packageDetail -> packageDetail.getGoodsReferences()
-                            .removeIf(reference -> goodsReferenceType.equals(reference.getType())));
+                if(request.getPackageDetails() != null && !request.getPackageDetails().isEmpty()){
+                    request.getPackageDetails().forEach(packageDetail -> { 
+                        if(packageDetail != null && packageDetail.getGoodsReferences() != null ) {
+                        packageDetail.getGoodsReferences() //goods references is initialized
+                            .removeIf(reference -> reference!=null && goodsReferenceType.equals(reference.getType()));}});
                 }
             }else if (copyOfContract instanceof ConfirmPendingMessage) {
                 ConfirmPendingMessage confirm = (ConfirmPendingMessage) copyOfContract;
                 log.info("Removing {} from the Confirm message for workflowId {}", goodsReferenceType.toString(),workflowId);
-                if(confirm.getParties() != null && !confirm.getParties().isEmpty()){
-                    confirm.getPackageDetails().forEach(packageDetail -> packageDetail.getGoodsReferences()
-                            .removeIf(reference -> goodsReferenceType.equals(reference.getType())));
+                if(confirm.getPackageDetails() != null && !confirm.getPackageDetails().isEmpty()){
+                    confirm.getPackageDetails().forEach(packageDetail -> {
+                        if(packageDetail != null && packageDetail.getGoodsReferences() != null ) {
+                            packageDetail.getGoodsReferences() //goods references is initialized
+                                    .removeIf(reference -> reference!=null && goodsReferenceType.equals(reference.getType()));}});
                 }
             }
         }
