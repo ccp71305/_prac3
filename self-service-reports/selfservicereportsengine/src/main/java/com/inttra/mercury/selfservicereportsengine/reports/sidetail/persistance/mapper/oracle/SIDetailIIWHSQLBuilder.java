@@ -25,6 +25,9 @@ public class SIDetailIIWHSQLBuilder {
     private static final String SI_IWH_DETAIL_SQL = "templates/sql/si_detail/oracle/getiwhsidetail.sql";
     private static final String SI_IWH_SUMMARY_SQL = "templates/sql/si_detail/oracle/getiwhsisummary.sql";
 
+    private static final String REQUESTOR_FILTER_CLAUSE = " exists (select 1 from IWH.si_company sco where sco.REVISION_ID = si.REVISION_ID and sco.ES_COMPANY_ID in (%s))";
+
+
     //    BUILD DETAILS
     public String buildQueryToGetIWHSiDetails(@Param("originalSiIdList") List<String> idList) {
         return getSIIWHDetails(idList, SI_IWH_DETAIL_SQL);
@@ -100,8 +103,8 @@ public class SIDetailIIWHSQLBuilder {
                     //add requestorID
                     List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
                     if (requestorIdList != null && !requestorIdList.isEmpty()) {
-                        WHERE(SqlUtils.buildClause("si.REQUESTOR_COMPANY_ID", requestorIdList));
-//                        log.info("Requestparameters requester Id %s ", requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
+                        WHERE(SqlUtils.buildClause(null, requestorIdList,REQUESTOR_FILTER_CLAUSE));
+                        log.info("Requestparameters requester Id " + requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
 
                     }
                 } else {
