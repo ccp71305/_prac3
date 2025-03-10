@@ -696,7 +696,7 @@
                                 </goals>
                                 <configuration>
                                     <publisher>
-                                        <contextUrl>https://artifactory.dev.e2open.com/artifactory</contextUrl>
+                                        <contextUrl>https://sv4.art.e2open.com/artifactory</contextUrl>
                                         <username>${jfrog_inttra_user}</username>
                                         <password>${jfrog_inttra_pass}</password>
                                         <repoKey>e2open-release-dev</repoKey>
