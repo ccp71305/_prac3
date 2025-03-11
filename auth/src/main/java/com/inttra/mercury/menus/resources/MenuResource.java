@@ -243,7 +243,7 @@ public class MenuResource {
                 .showSwitchCompanyLink(showSwitchCompanyLink)
                 .switchedContext(switchedContext)
                 .carrierConnectionsV2Enabled(uiConfigurationService.getCarrierConnectionsV2Config())
-                .uiConfigurationFlags(getUIConfigurationFlags(loggedInUser))
+                .showMyAccountLink(!uiConfigurationService.getE2ProxyEnabled())
                 .build();
 
         if (loggedInUser.getAddress() != null) {
