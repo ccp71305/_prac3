@@ -91,9 +91,11 @@
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId
         itemLabel: INTTRA ID ${(inttraCompanyId)!}
+      <#if (uiConfigurationFlags['e2ProxyEnabled'] == false)>
       - itemName: myAccount
         itemLabel: ${langBundle['header.label.myAccount']}
         itemLinkUrl: ${environmentConfig.myAccountPortalURL}
+      </#if>
       <#if showSwitchCompanyLink>
       - itemName: switchCompanyLink
         itemLabel: Switch Company
