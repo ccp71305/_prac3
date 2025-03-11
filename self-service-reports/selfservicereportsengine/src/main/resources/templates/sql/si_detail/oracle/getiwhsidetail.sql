@@ -70,10 +70,10 @@ SELECT
     WITHIN GROUP (ORDER BY sr.VALUE) AS ITN_REFERENCE,
     LISTAGG(CASE WHEN sr.REFERENCE_TYPE = 'Federal Maritime Commission (FMC) Forwarders' THEN sr.VALUE END, ', ')
     WITHIN GROUP (ORDER BY sr.VALUE) AS FMC_REFERENCE,
-    (CASE WHEN sco_party.COMPANY_TYPE = 'Contract Party' THEN sco_party.company_name END) AS CONTRACT_PARTY,
-    (CASE WHEN sco_party.COMPANY_TYPE = 'Contract Party' THEN sco_party.ES_COMPANY_ID END) AS CONTRACT_PARTY_ID,
-    (CASE WHEN sco_party.COMPANY_TYPE = 'Notify Party' THEN sco_party.company_name END) AS FREIGHT_PAYER,
-    (CASE WHEN sco_party.COMPANY_TYPE = 'Notify Party' THEN sco_party.ES_COMPANY_ID END) AS FREIGHT_PAYER_ID,
+    sco_freight_party.company_name AS FREIGHT_PAYER,
+    sco_freight_party.ES_COMPANY_ID AS FREIGHT_PAYER_ID,
+    sco_contract_party.company_name AS CONTRACT_PARTY,
+    sco_contract_party.ES_COMPANY_ID AS CONTRACT_PARTY_ID,
     sh.UN_NUMBER,
     st.TRANSPORT_CODE,
     DBMS_LOB.SUBSTR(sclob.VALUE, 4000, 1) AS MARKS_AND_NUMBERS_CLOB_ID
@@ -87,8 +87,10 @@ FROM si si
     'Shipper Reference', 'Forwarder Reference', 'Contract Reference',
     'Export Reference', 'Purchase Order', 'Consignee Order Reference',
     'Transaction Reference (ITN)', 'Federal Maritime Commission (FMC) Forwarders')
-    LEFT OUTER JOIN IWH.SI_COMPANY sco_party ON si.REVISION_ID = sco_party.REVISION_ID
-    AND sco_party.COMPANY_TYPE IN ('Notify Party','Contract Party')
+    LEFT OUTER JOIN IWH.SI_COMPANY sco_freight_party ON si.REVISION_ID = sco_freight_party.REVISION_ID
+    AND sco_freight_party.COMPANY_TYPE = 'Notify Party'
+    LEFT OUTER JOIN IWH.SI_COMPANY sco_contract_party ON si.REVISION_ID = sco_contract_party.REVISION_ID
+    AND sco_contract_party.COMPANY_TYPE = 'Contract Party'
     LEFT OUTER JOIN IWH.SI_HAZMAT sh ON sh.LINE_ITEM_ID = sli.LINE_ITEM_ID
     LEFT OUTER JOIN IWH.SI_TRANSPORTATION st ON st.REVISION_ID = si.REVISION_ID
     LEFT OUTER JOIN IWH.SI_CLOB sclob ON sclob.CLOB_ID = sli.MARKS_AND_NUMBERS_CLOB_ID
@@ -143,9 +145,10 @@ GROUP BY
     sli.CARGO_DESCRIPTION_INIT,
     sli.HARMONIZED_SYSTEM_CODE,
     sli.SCHEDULE_B_CODE,
-    sco_party.COMPANY_TYPE,
-    sco_party.company_name,
-    sco_party.ES_COMPANY_ID,
+    sco_freight_party.company_name,
+    sco_freight_party.ES_COMPANY_ID,
+    sco_contract_party.company_name,
+    sco_contract_party.ES_COMPANY_ID,
     sh.UN_NUMBER,
     st.TRANSPORT_CODE,
     DBMS_LOB.SUBSTR(sli.NCM_CODE_LIST, 4000, 1),
