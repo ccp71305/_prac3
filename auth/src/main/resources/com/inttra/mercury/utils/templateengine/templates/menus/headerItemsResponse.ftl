@@ -91,9 +91,11 @@
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId
         itemLabel: INTTRA ID ${(inttraCompanyId)!}
+      <#if showMyAccountLink>
       - itemName: myAccount
         itemLabel: ${langBundle['header.label.myAccount']}
         itemLinkUrl: ${environmentConfig.myAccountPortalURL}
+      </#if>
       <#if showSwitchCompanyLink>
       - itemName: switchCompanyLink
         itemLabel: Switch Company
