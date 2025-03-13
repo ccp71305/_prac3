@@ -172,6 +172,27 @@ public class OutboundProcessorTest {
     }
 
     @Test
+    public void testNonISOContainers() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).contains(" <Code Type=\"ISO\">42GP</Code>");
+
+        containerEvent.getEnrichedProperties().setIsoContainerType(null);
+        containerEvent.getContainerEventSubmission().getEquipmentDetails().setEquipmentSizeTypeCode("RORO");
+        outboundProcessor.process(message, "queuename");
+        xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).contains(" <Code Type=\"ISO\">RORO</Code>");
+    }
+
+    @Test
     public void testReprocessAll() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
         when(dao.load(anyString())).thenReturn(containerEvent);

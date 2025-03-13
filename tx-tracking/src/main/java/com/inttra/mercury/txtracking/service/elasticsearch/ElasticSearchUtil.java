@@ -92,7 +92,7 @@ public class ElasticSearchUtil {
     public static SearchSourceBuilder createSearchSourceBuilder(QueryBuilder  query, String sortField, SortOrder sortOrder) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.from(0);
-        searchSourceBuilder.size(10000);
+        searchSourceBuilder.size(5000);
         searchSourceBuilder.query(query);
         String[] includeFields = Arrays.stream(ContainerEventModuleSearch.ES_FIELDS.values())
                                         .map(ContainerEventModuleSearch.ES_FIELDS::getField)

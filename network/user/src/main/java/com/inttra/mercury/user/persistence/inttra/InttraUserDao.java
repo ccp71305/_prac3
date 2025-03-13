@@ -48,6 +48,9 @@ public class InttraUserDao {
         return inttraUserMapper.getNextSequenceNumber(SEQ_ES_CONTACT_ID);
     }
 
+    public Long getESContactId(long userId) {
+        return inttraUserMapper.getESContactId(userId);
+    }
 
     public Long getNextESUserId() {
         return inttraUserMapper.getNextSequenceNumber(SEQ_ES_USER_ID);
@@ -55,6 +58,22 @@ public class InttraUserDao {
 
     public void insertESUser(ESUser esUser){
         inttraUserMapper.insertESUser(esUser);
+    }
+
+    public void updateESContact(ESUserContact esUserContact) {
+        inttraUserMapper.updateESContact(esUserContact);
+    }
+
+    public void updateGroupUsers(long userId, long userGroupId) {
+        inttraUserMapper.updateGroupUsers(userId, userGroupId);
+    }
+
+    public void deleteESRoles(long userId) {
+        inttraUserMapper.deleteESRoles(userId);
+    }
+
+    public void updateESDataSecurityDetail(long companyId, long userGroupId, long userId) {
+        inttraUserMapper.updateESDataSecurityDetail(companyId, userGroupId, userId);
     }
 
     public void insertESRoles(long userId, long userGroupId, long companyId, List<Long> rolesIdList) {

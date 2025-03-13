@@ -53,6 +53,8 @@ public class InttraSchedule {
     private LocalDateTime reeferCutoff;
     private Integer totalDuration; //in days
     private String scheduleType;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
     private List<InttraLeg> legs;
 
 }

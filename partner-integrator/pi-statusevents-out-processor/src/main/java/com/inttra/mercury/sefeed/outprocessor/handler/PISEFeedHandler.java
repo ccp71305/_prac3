@@ -612,7 +612,9 @@ public class PISEFeedHandler {
             ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
             PIEquipmentCodeType equipCodeType = new PIEquipmentCodeType();
             equipCodeType.setType(PIEquipmentCodeTypeValues.ISO);
-            equipCodeType.setValue(enrichedProperties.getIsoContainerType().getTypeCode());
+            equipCodeType.setValue(enrichedProperties.getIsoContainerType() != null ?
+                    enrichedProperties.getIsoContainerType().getTypeCode() :
+                    containerEvent.getContainerEventSubmission().getEquipmentDetails().getEquipmentSizeTypeCode());
             equipmentType.setCode(equipCodeType);
             //equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
         }

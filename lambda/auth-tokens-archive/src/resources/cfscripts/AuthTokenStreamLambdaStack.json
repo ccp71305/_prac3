@@ -68,7 +68,7 @@
                 "FunctionName": {
                     "Fn::Sub": "${Account}-${Environment}-lambda-${Application}-StreamTriggerLambda"
                 },
-                "Runtime": "java8",
+                "Runtime": "java17",
                 "Handler": "com.inttra.mercury.auth.lambda.AuthTokenDynamoStreamProcessor::handleRequest",
                 "Role": {
                     "Fn::Sub": "arn:aws:iam::${accountId}:role/${StreamTriggerLambdaRole}"

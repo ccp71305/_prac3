@@ -1,0 +1,62 @@
+[
+  {
+    "preferenceName": "SI_PREFERENCE_DISABLE_ERROR_PUSH_NOTIFICATION",
+    "preferenceDisplayName": "Disable Error Push Notification"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_SEND_TO_EMAIL_ADDRESS_IN_SI",
+    "preferenceDisplayName": "Send To Email Address In SI"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_IFTMINC",
+    "preferenceDisplayName": "IFTMINC"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_ACTIVATE_SHARED_ALIAS",
+    "preferenceDisplayName": "Activate Shared Alias"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_DERIVE_LOCATION_DESCRIPTION",
+    "preferenceDisplayName": "Derive Location Description"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_DERIVE_PACKAGE_DESCRIPTION",
+    "preferenceDisplayName": "Derive Package Description"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_DERIVE_CONTAINER_DESCRIPTION",
+    "preferenceDisplayName": "Derive Container Description"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_DERIVE_CONTAINER_CODE",
+    "preferenceDisplayName": "Derive Container Code"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_OB_SEND_WOOD_DECLARATION",
+    "preferenceDisplayName": "O/B Send Wood Declaration"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_ACTIVATE_PRINT_ON_BL_LOGIC",
+    "preferenceDisplayName": "Activate Print On BL Logic"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_ADD_VESSEL_VOYAGE_EMAIL_SUBJECT",
+    "preferenceDisplayName": "Add Vessel Voyage Email Subject"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_HIDE_AMENDMENT_SUMMARY",
+    "preferenceDisplayName": "Hide Amendment Summary"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_SKIP_STATUS_VALIDATION",
+    "preferenceDisplayName": "Skip Status Validation"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_OB_REPLACE_ACCENT_CHARACTERS",
+    "preferenceDisplayName": "O/B Replace Accent Characters"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_EDI_CONVERT_STRUC_TO_UNSTRC_ADDR",
+    "preferenceDisplayName": "EDI Convert Structured Address to Unstructured Address"
+  }
+]

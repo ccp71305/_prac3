@@ -66,7 +66,7 @@ public interface PaymentTermsMapper {
     @Update({"UPDATE Network.CompanyPaymentTerms " +
             "SET paymentTermsAccepted=#{paymentTermsAccepted}, acceptedDate=#{acceptedDate}, lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} " +
             "WHERE networkParticipantId=#{networkParticipantId}"})
-    int updateCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms);
+    int toggleCompanyPaymentTermsAcceptance(CompanyPaymentTerms companyPaymentTerms);
 
     @Select({"Select id, userId, paymentTermsAccepted, legacyUser, acceptedDate,createdDate,createdBy,lastModifiedDate,lastModifiedBy from  Network.UserPaymentTerms ",
             "WHERE userId=#{userId}  and legacyUser =#{isLegacyUser} "})
@@ -113,4 +113,10 @@ public interface PaymentTermsMapper {
             "SET paymentTermsAccepted=#{paymentTermsAccepted}, acceptedDate=#{acceptedDate},lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} " +
             "WHERE networkParticipantId=#{networkParticipantId}"})
     void unAcceptCompanyPaymentTerms(CompanyPaymentTerms companyPaymentTerms);
+
+    @Update({"UPDATE Network.CompanyPaymentTerms " +
+            "SET enrollmentStatus=#{enrollmentStatus}, enrolledDate= #{enrolledDate}, deadlineDate = #{deadlineDate}, lastModifiedDate=#{lastModifiedDate}, lastModifiedBy=#{lastModifiedBy} " +
+            "WHERE id=#{id}"})
+    int updateCompanyPaymentTermsById(CompanyPaymentTerms companyPaymentTerms);
+
 }

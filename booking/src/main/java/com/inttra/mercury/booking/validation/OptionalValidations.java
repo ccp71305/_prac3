@@ -575,5 +575,16 @@ public class OptionalValidations {
         return errors;
     }
 
+	@ValidationRuleInfo(ruleName = "outOfGaugeWithinConstraints")
+	public List<ValidationError<BookingRequestContract>> outOfGaugeWithinConstraints(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
+		return Collections.emptyList();
+		// No validation required here. its a booking specific carrier setting.
+	}
+
+	@ValidationRuleInfo(ruleName = "disableBookingForLocations")
+	public List<ValidationError<BookingRequestContract>> disableBookingForLocations(RuleParameters params, Contract contract, ValidationContext context, String validationType) {
+		return Collections.emptyList();
+		// No validation required here. its a booking specific carrier setting.
+	}
 
 }

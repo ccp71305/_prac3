@@ -63,6 +63,7 @@ public class EnrichmentService {
             }
             enrichScheduleCutoffDate(schedule);
             enrichScheduleDuration(schedule);
+            defaultRoroBbflag(schedule);
             legsValid.set(enrichLegs(schedule.getLegs(), originPort, originPortAlternatives, destPort, destPortAlternatives).get());
             enrichVesselName(schedule);
         });
@@ -73,6 +74,12 @@ public class EnrichmentService {
                 || ( schedule.getVoyageNumber() == null || schedule.getVoyageNumber().isEmpty())
                 || ( schedule.getOriginUnloc() == null || schedule.getOriginUnloc().isEmpty())
                 || ( schedule.getDestinationUnloc() == null || schedule.getDestinationUnloc().isEmpty()) || !legsValid.get());
+    }
+
+    //Default allowsRORO and allowsBreakbulk fields to False in case null
+    private void defaultRoroBbflag(InttraSchedule schedule) {
+        schedule.setAllowsRORO(schedule.getAllowsRORO()!=null?schedule.getAllowsRORO():Boolean.FALSE);
+        schedule.setAllowsBreakbulk(schedule.getAllowsBreakbulk()!=null?schedule.getAllowsBreakbulk():Boolean.FALSE);
     }
 
     // Set carrier name for the given scac code

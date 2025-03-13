@@ -40,6 +40,7 @@ public class UrlMappingService {
     }
 
     public String getMappedUrl(String urlParamsBase64Encoded) {
+        log.info("getMappedUrl: urlParamsBase64Encoded {} ",urlParamsBase64Encoded);
         Map<String, String> urlParamMap = null;
         String mappedUrl = null;
         try{

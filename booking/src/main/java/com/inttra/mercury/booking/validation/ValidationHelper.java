@@ -2,6 +2,7 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Getter;
@@ -30,7 +31,7 @@ public class ValidationHelper {
 
     // REGEX -> One or more numerical values only. EG:XXXXXXX
     static final String REGEX_POS_NUMBER = "^\\d+$";
-    
+
     // REGEX -> non-zero positive whole numbers
     static final String REGEX_POS_NUMBER_EXCLUDING_ZERO = "^[1-9]\\d*$";
 
@@ -43,7 +44,7 @@ public class ValidationHelper {
     public List<ValidationError> checkForDateRange(Date date , MessageSupport messageSupport, String errorCode) {
         if(date != null && dateValidations.isValidDateValue(date) && !dateValidations.isDateWithinRange(date)) {
             return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
-                .systemdate(dateValidations.getSystemDate()).build());
+                    .systemdate(dateValidations.getSystemDate()).build());
         }
         return Collections.emptyList();
     }
@@ -51,7 +52,7 @@ public class ValidationHelper {
     public List<ValidationError> checkForDateRange(LocationDate date , MessageSupport messageSupport, String errorCode) {
         if(date != null && dateValidations.isValidDateValue(date) && !dateValidations.isDateWithinRange(date)) {
             return Arrays.asList(ValidationError.builder(messageSupport,errorCode).datevalue(date.getDateValue())
-                .systemdate(dateValidations.getSystemDate()).build());
+                    .systemdate(dateValidations.getSystemDate()).build());
         }
         return Collections.emptyList();
     }
@@ -60,8 +61,8 @@ public class ValidationHelper {
         // Note: Check for null or empty value in the source.
         return numberValue.matches(REGEX_POS_NUMBER);
     }
-    
-    public boolean checkForPositiveWholeNumberExcludingZero(String numberValue) {        
+
+    public boolean checkForPositiveWholeNumberExcludingZero(String numberValue) {
         return numberValue.matches(REGEX_POS_NUMBER_EXCLUDING_ZERO);
     }
 
@@ -81,5 +82,66 @@ public class ValidationHelper {
     public boolean checkForDecimalPointWithZeroDigit(String numberValue) {
         // Note: Check for null or empty value in the source.
         return numberValue.matches(REGEX_0_DIGIT_WITH_DEC_POINT);
+    }
+
+
+    public static Double convertToFeet(DimensionType type, Double value){
+        Double feet = value;
+        
+        switch (type) {
+            case Inch: // Inches to feet
+                feet = value / 12;
+                break;
+            case Centimeter: // Centimeters to feet
+                feet = value / 30.48;
+                break;
+            case Meter: // Meters to feet
+                /**
+                 *  This is a custom conversion since ZIM requested specific 253/830 combo.
+                 *  Actually 253 metres is 830.052 feet. We can do Math.round on this to equate to 830,
+                 *  but when the value becomes 253.1 (which according to greater than logic is invalid) ,
+                 *  the conversion to feet gives 830.38058 feet. 
+                 *  This when rounded off still becomes 830 feet and the booking will get submitted.
+                 *  To avoid this we are directly converting the custom value and 
+                 *  keeping other converted values as is without rounding to adhere to logic.
+                 *  Vice versa is done for feet to metre.
+                 */
+                if(value==253.0){ 
+                    feet = 830.0;
+                }else {
+                    feet = value * 3.28084;
+                }
+                break;
+            default:
+                break;
+        }
+        
+         return feet;
+        // Round off to the nearest whole number
+        //return (double)Math.ceil(feet);
+    }
+
+    public static Double convertToMetre(DimensionType type,Double value){
+        Double metre = value;
+        switch (type) {
+            case Feet: // feet to metre
+                if(value==830.0){
+                    metre = 253.0;
+                }else {
+                    metre = value * 0.3048;
+                }
+                break;
+            case Centimeter: // Centimeters to metre
+                metre = value / 100.0;
+                break;
+            case Inch: // inch to metre
+                metre = value * 0.0254;
+                break;
+            default:
+                break;
+        }
+        // Round off to the nearest whole number
+        //return (double) Math.round(metre);
+        return metre;
     }
 }

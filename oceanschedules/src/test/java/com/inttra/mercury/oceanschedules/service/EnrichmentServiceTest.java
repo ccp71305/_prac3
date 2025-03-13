@@ -125,6 +125,15 @@ public class EnrichmentServiceTest {
         assertEquals(1, schedules.size());
     }
 
+    @Test
+    public void testDefaultRoroBb(){
+        schedules.get(0).setAllowsBreakbulk(null);
+        schedules.get(0).setAllowsRORO(null);
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        assertEquals(false, schedules.get(0).getAllowsRORO());
+        assertEquals(false, schedules.get(0).getAllowsBreakbulk());
+    }
+
     private Map<String, Object> buildRequest(String scacs, String origin, String destination, String dateType,
                                              String searchDate, int weeksOut, String directOnly) {
         Map<String, Object> inputQueryParam = new HashMap<>();
@@ -187,6 +196,8 @@ public class EnrichmentServiceTest {
 
         List<InttraLeg> legs = new ArrayList<>();
         InttraLeg leg1 = new InttraLeg();
+        leg1.setDepartureUnloc("NLRTM");
+        leg1.setArrivalUnloc("JPTYO");
         leg1.setTransportID("9632179");
         leg1.setTransportName("SILK");
         leg1.setDepartureDate(LocalDateTime.of(2022, 5, 17, 1, 1, 1, 1));
@@ -194,6 +205,8 @@ public class EnrichmentServiceTest {
         leg1.setTransitDuration(19);
 
         InttraLeg leg2 = new InttraLeg();
+        leg2.setDepartureUnloc("JPTYO");
+        leg2.setArrivalUnloc("AUMEL");
         leg2.setTransportID("9439735");
         leg2.setTransportName("CAPRICORN SERVICE");
         leg2.setDepartureDate(LocalDateTime.of(2022, 6, 15, 12, 1, 1, 1));
