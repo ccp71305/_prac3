@@ -10,13 +10,11 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
-
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.validation.constraints.NotNull;
@@ -25,7 +23,6 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -62,8 +59,8 @@ public class CarrierValidations {
     static final String ERROR_300003 = "300003";
     static final String ERROR_300004 = "300004";
     static final String ERROR_300005 = "300005";
-    static final String ERROR_300006 = "300005";
-    static final String ERROR_300007 = "300006";
+    static final String ERROR_300006 = "300006";
+    static final String ERROR_300007 = "300007";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -194,7 +191,7 @@ public class CarrierValidations {
         if (!rules.isEmpty()) {
             Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(roroBreakBulkOV)).findFirst();
             if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
-                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
+                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator(),null)) ) {
                 return Collections.emptyList();
             }
         }
@@ -247,8 +244,8 @@ public class CarrierValidations {
             Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
 
             if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
-                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator()))) {
-                            errors.add(ValidationError.builder(messages, ERROR_300005).name(context.getCarrier().getPartyName()).build());
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
+                            errors.add(ValidationError.builder(messages, ERROR_300006).name(context.getCarrier().getPartyName()).build());
             }
         }
         return errors;
@@ -267,8 +264,8 @@ public class CarrierValidations {
             Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
 
             if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
-                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator()))) {
-                errors.add(ValidationError.builder(messages, ERROR_300006).name(context.getCarrier().getPartyName()).build());
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
+                errors.add(ValidationError.builder(messages, ERROR_300007).name(context.getCarrier().getPartyName()).build());
             }
         }
         return errors;
