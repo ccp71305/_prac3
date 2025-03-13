@@ -194,7 +194,7 @@ public class CarrierValidations {
         return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
     }
 
-    public List<ValidationError> requestToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+    public List<ValidationError> isRequestToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
 
         List<ValidationError> errors = new ArrayList<>();
         BookingState fromState = context.getBooking().calcState();
@@ -214,7 +214,7 @@ public class CarrierValidations {
         return errors;
     }
 
-    public List<ValidationError> amendToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+    public List<ValidationError> isAmendToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
 
         List<ValidationError> errors = new ArrayList<>();
         BookingState fromState = context.getBooking().calcState();
