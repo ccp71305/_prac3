@@ -206,6 +206,8 @@ public class ValidationPlanFactory {
 			rules.add(carrierValidations::matchCarrierOnRecord);
 			rules.add(bookerValidations::rejectIfNonInttra);
 			rules.add(bookerValidations::checkForBookerParty);
+			rules.add(carrierValidations::isRequestToAmendStateTransitionAllowed);//ION-9971
+			rules.add(carrierValidations::isAmendToAmendStateTransitionAllowed);//ION-9971
 		}
 		addOVRules(context, rules);
 		rules.add(requestAmendEquipmentValidations::executeEquipmentValidations);

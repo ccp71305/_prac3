@@ -69,6 +69,14 @@ public enum BookingState {
                 Optional.of(BookingState.AMEND), PartyRole.Carrier_CounterParty, BookingState.CANCEL),
             new Success(BookingState.CANCEL));
         transitions.put(
+                new Transition(
+                        Optional.of(BookingState.AMEND), PartyRole.Carrier_CounterParty, BookingState.AMEND),
+                new Success(BookingState.AMEND));//ION-9971
+        transitions.put(
+                new Transition(
+                        Optional.of(BookingState.REQUEST), PartyRole.Carrier_CounterParty, BookingState.AMEND),
+                new Success(BookingState.AMEND));//ION-9971
+        transitions.put(
             new Transition(
                 Optional.of(BookingState.CANCEL), PartyRole.Carrier_CounterParty, BookingState.CANCEL),
             new Success(BookingState.CANCEL));

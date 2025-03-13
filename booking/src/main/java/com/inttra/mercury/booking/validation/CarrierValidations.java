@@ -5,11 +5,11 @@ import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -23,7 +23,6 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -43,6 +42,9 @@ public class CarrierValidations {
 
     public static final String OOG_WITHIN_CONSTRAINTS = "outOfGaugeWithinConstraints";
 
+    public static final String REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED = "requestToAmendStateTransitionNotAllowed";
+    public static final String AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED = "amendToAmendStateTransitionNotAllowed";
+
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
@@ -57,6 +59,8 @@ public class CarrierValidations {
     static final String ERROR_300003 = "300003";
     static final String ERROR_300004 = "300004";
     static final String ERROR_300005 = "300005";
+    static final String ERROR_300006 = "300006";
+    static final String ERROR_300007 = "300007";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -226,5 +230,46 @@ public class CarrierValidations {
 
         return Collections.emptyList();
     }
+
+    public List<ValidationError> isRequestToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+        BookingState fromState = context.getBooking().calcState();
+        BookingState toState = contract.getBookingState();
+        if(fromState != null && toState != null 
+                && BookingState.REQUEST.equals(fromState)
+                &&  BookingState.AMEND.equals(toState)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+
+            if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
+                            errors.add(ValidationError.builder(messages, ERROR_300006).name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return errors;
+    }
+
+    public List<ValidationError> isAmendToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+        BookingState fromState = context.getBooking().calcState();
+        BookingState toState = contract.getBookingState();
+        if(fromState != null && toState != null
+                && BookingState.AMEND.equals(fromState)
+                &&  BookingState.AMEND.equals(toState)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+
+            if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
+                errors.add(ValidationError.builder(messages, ERROR_300007).name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return errors;
+    }
+
 
 }
