@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.OfacStatusType;
 import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -12,6 +13,7 @@ import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -38,16 +40,19 @@ public class UserOfacResource {
     private static final String USER_STATUS_SUSPENDED = "SUSPENDED" ;
     private static final String USER_STATUS_STAGED = "STAGED";
     public static final int INTTRA_COMPANY_ID = 1000;
+    public static final String E2_PROXY_ENABLED_MESSAGE = "Access Denied";
 
     private final UserDao persistenceLayer;
     private final UserService userService;
     private final PTUIUserService ptuiUserService;
+    private final UIConfigurationService uiConfigurationService;
 
     @Inject
-    public UserOfacResource(UserService userService, PTUIUserService ptuiUserService, UserDao persistenceLayer) {
+    public UserOfacResource(UserService userService, PTUIUserService ptuiUserService, UserDao persistenceLayer, UIConfigurationService uiConfigurationService) {
         this.persistenceLayer = persistenceLayer;
         this.userService = userService;
         this.ptuiUserService = ptuiUserService;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     @GET
@@ -64,28 +69,35 @@ public class UserOfacResource {
     public UserOfacStatus overrideOFAC(@Context SecurityContext securityContext,
                                        @PathParam("userId") Integer userId,
                                        UserOfacStatus userOfacStatus) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
-
-        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
-        User user = userService.getUserById(userId);
-
-        if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null || !user.getUserId().equals(userId)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            verifyIfInttraUser(loggedInUser);
 
-        ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
-        ofacStatus.setLastModifiedBy(loggedInUser.getId());
-        persistenceLayer.updateUserOfacStatus(ofacStatus);
+            UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+            User user = userService.getUserById(userId);
 
-        unsuspendUser(userService.getUserById(userId));
-        userService.activateSSOUser(user);
-        // Audit information
-        user.setLastModifiedDateUtc(new Date());
-        user.setLastModifiedBy(loggedInUser.getId());
-        userService.updateUser(user, user);
+            if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null || !user.getUserId().equals(userId)) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
 
-        return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+            ofacStatus.setOfacStatus(OfacStatusType.USER_APPROVED);
+            ofacStatus.setLastModifiedBy(loggedInUser.getId());
+            persistenceLayer.updateUserOfacStatus(ofacStatus);
+
+            unsuspendUser(userService.getUserById(userId));
+            userService.activateSSOUser(user);
+            // Audit information
+            user.setLastModifiedDateUtc(new Date());
+            user.setLastModifiedBy(loggedInUser.getId());
+            userService.updateUser(user, user);
+
+            return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+        }
     }
 
     @POST
@@ -95,22 +107,29 @@ public class UserOfacResource {
     public UserOfacStatus recheckOFAC(@Context SecurityContext securityContext,
                                       @PathParam("userId") Integer userId,
                                       UserOfacStatus userOfacStatus) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
-
-        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
-
-        if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            verifyIfInttraUser(loggedInUser);
 
-        User user = userService.getUserById(userId);
-        userService.checkOFACHit(user, loggedInUser.getId());
+            UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
 
-        unsuspendUser(user);
-        userService.activateSSOUser(user);
+            if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
 
-        return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+            User user = userService.getUserById(userId);
+            userService.checkOFACHit(user, loggedInUser.getId());
+
+            unsuspendUser(user);
+            userService.activateSSOUser(user);
+
+            return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+        }
     }
 
     @POST
@@ -120,31 +139,37 @@ public class UserOfacResource {
     public UserOfacStatus rejectUser(@Context SecurityContext securityContext,
                             @PathParam("userId") Integer userId,
                             UserOfacStatus userOfacStatus) {
-
-        if (userOfacStatus == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            if (userOfacStatus == null) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
 
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyIfInttraUser(loggedInUser);
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            verifyIfInttraUser(loggedInUser);
 
-        UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
-        User user = userService.getUserById(userId);
+            UserOfacStatus ofacStatus = persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
+            User user = userService.getUserById(userId);
 
-        if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null || !user.getUserId().equals(userId)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            if (!userOfacStatus.getUserId().equals(userId) || ofacStatus == null || !user.getUserId().equals(userId)) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+
+            userOfacStatus.setOfacStatus(OfacStatusType.USER_DENIED);
+            userOfacStatus.setLastModifiedBy(loggedInUser.getId());
+            persistenceLayer.updateUserOfacStatus(userOfacStatus);
+
+            // Audit information
+            user.setLastModifiedDateUtc(new Date());
+            user.setLastModifiedBy(loggedInUser.getId());
+            userService.updateUser(user, user);
+
+            return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
         }
-
-        userOfacStatus.setOfacStatus(OfacStatusType.USER_DENIED);
-        userOfacStatus.setLastModifiedBy(loggedInUser.getId());
-        persistenceLayer.updateUserOfacStatus(userOfacStatus);
-
-        // Audit information
-        user.setLastModifiedDateUtc(new Date());
-        user.setLastModifiedBy(loggedInUser.getId());
-        userService.updateUser(user, user);
-
-        return persistenceLayer.getUserOfacStatusById(userOfacStatus.getId());
     }
 
 
