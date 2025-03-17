@@ -15,6 +15,7 @@ import com.inttra.mercury.registration.networkservices.company.CompanyCompliance
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.Address;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.registration.networkservices.company.model.Contacts;
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceRequest;
@@ -63,6 +64,7 @@ public class RegistrationService {
     private UserService userService;
 
     private DomainWhitelistService domainWhitelistService;
+    private UIConfigurationService uiConfigurationService;
 
     private final List<EmailType> declinedEmailTypeList = Arrays.asList(EmailType.DNR, EmailType.DDA, EmailType.DUA);
 
@@ -86,7 +88,8 @@ public class RegistrationService {
                                RegistrationDetailService registrationDetailService,
                                EmailSender emailSender,
                                UserService userService,
-                               DomainWhitelistService domainWhitelistService) {
+                               DomainWhitelistService domainWhitelistService,
+                               UIConfigurationService uiConfigurationService) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
@@ -94,6 +97,7 @@ public class RegistrationService {
         this.emailSender = emailSender;
         this.userService = userService;
         this.domainWhitelistService = domainWhitelistService;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
 
@@ -149,7 +153,7 @@ public class RegistrationService {
     }
 
     public RegistrationDetail register(InttraPrincipal loggedInUser, RegistrationDetail registrationDetail) {
-        log.info("Registration Started for company: " + registrationDetail.getCompanyName());
+        log.info("Registration Started for company: {}", registrationDetail.getCompanyName());
         // Supplement registration message
         registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
         registrationDetail.setAudit(new Audit(loggedInUser));
@@ -172,6 +176,7 @@ public class RegistrationService {
     }
 
     public RegistrationDetail update(InttraPrincipal loggedInUser, RegistrationDetail registrationDetailToBeUpdated, boolean triggerOfacCheck) {
+        log.info("Registration Update Started for company: {}", registrationDetailToBeUpdated.getCompanyName());
         if(registrationDetailToBeUpdated == null) {
             throw new BadRequestException("Registration cannot be empty");
         }
@@ -198,6 +203,7 @@ public class RegistrationService {
                 .registrationId(assignUserRequest.getRegistrationId())
                 .logMessage(String.format(Constants.LOG_MESSAGE_ASSIGNED_FORMAT, assignUserRequest.getAssignToUserName(), assignUserRequest.getAssignToUserId()))
                 .build();
+        log.info("Assign User Details : {}", registrationDetailToUpdate.toString());
         RegistrationDetail savedRegistrationDetail = registrationDetailService.validateAndGet(assignUserRequest.getRegistrationId(), assignUserRequest.getVersionNumber());
         return registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, savedRegistrationDetail, loggedInUser);
     }
@@ -207,7 +213,7 @@ public class RegistrationService {
         if(!RegistrationStatus.OFAC_PASSED.equals(persistedRegistrationDetail.getRegistrationStatus())) {
             throw new IllegalStateException("Company can only be approved when compliance check status is passed for registrationId: " + registrationId);
         }
-
+        log.info("Approve process started for the registrationId: " + registrationId);
         RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                 .registrationId(persistedRegistrationDetail.getRegistrationId())
                 .version(persistedRegistrationDetail.getVersion())
@@ -245,18 +251,22 @@ public class RegistrationService {
             /**
              *  User Creation
              */
-            try {
-                User newUser = userService.createUser(buildUserRequest(registrationDetailToUpdate));
-                registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATED);
-                registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_COMPLETED + newUser.getUserId());
-            }
-            catch (Exception ex) {
-                log.error("User creation failed for registration :" + registrationId, ex);
-                registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATION_FAILED);
-                registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_FAILED + ex.getMessage());
-            }
-            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, registrationDetailToUpdate, loggedInUser);
+            boolean e2proxyFlagEnabled = uiConfigurationService.getE2ProxyFlagEnabled();
+            if(!e2proxyFlagEnabled) {
+                log.info("User Creation Started for the registration id: {} as E2proxy flag is False", registrationId);
+                try {
 
+                    User newUser = userService.createUser(buildUserRequest(registrationDetailToUpdate));
+                    registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATED);
+                    registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_COMPLETED + newUser.getUserId());
+                    log.info("User Created for the registration id: {} and with userid: {}", registrationId, newUser.getUserId());
+                } catch (Exception ex) {
+                    log.error("User creation failed for registration :" + registrationId, ex);
+                    registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.USER_CREATION_FAILED);
+                    registrationDetailToUpdate.setLogMessage(LOG_MESSAGE_USER_CREATION_FAILED + ex.getMessage());
+                }
+                registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, registrationDetailToUpdate, loggedInUser);
+            }
 
 
             /**

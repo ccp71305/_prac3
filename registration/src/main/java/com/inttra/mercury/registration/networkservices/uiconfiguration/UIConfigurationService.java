@@ -6,6 +6,7 @@ import com.inttra.mercury.client.ServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collections;
 import java.util.Map;
 
 @Slf4j
@@ -25,5 +26,11 @@ public class UIConfigurationService {
     public boolean getCarrierConnectionsV2Configuration() {
         Map<String, String> result = client.get(serviceDefinition.getUri() + CARRIER_CONNECTIONS_V2_CONFIG_END_POINT, null, Map.class).orElse(null);
         return result == null ? false : Boolean.parseBoolean(result.getOrDefault("carrierConnectionsV2Enabled", "false"));
+    }
+
+    public boolean getE2ProxyFlagEnabled() {
+        String uri = serviceDefinition.getUri() + "?name=e2ProxyEnabled";
+        Map<String, String> result = client.get(uri, null, Map.class).orElse(Collections.emptyMap());
+        return Boolean.parseBoolean(result.getOrDefault("e2ProxyEnabled", "false"));
     }
 }
