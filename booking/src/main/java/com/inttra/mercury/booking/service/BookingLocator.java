@@ -159,7 +159,7 @@ public class BookingLocator {
                             input, null);
                 }
             } else {
-                if (input.getBookingStateValue() == BookingState.REQUEST) {
+                if (input.getBookingStateValue() == BookingState.REQUEST || input.getBookingStateValue() == BookingState.AMEND) {
                     throw new ResolutionException("221001", messages.resolveMessage("221001",
                             MessageSupport.newELContext("bookerId", bookerId, "input", input)), input, null);
                 }
