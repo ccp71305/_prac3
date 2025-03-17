@@ -5,14 +5,19 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.cache.local.WithLocalCache;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.WebApplicationException;
+
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Slf4j
 @Singleton
 public class GeographyResolutionService {
+    private static final String DEFAULT_INTTRA_COMPANY_ID = "1000";
     private final GeographyAliasService geographyAliasService;
     private final GeographyService geographyService;
 
@@ -56,5 +61,18 @@ public class GeographyResolutionService {
             log.warn("Geography API Error: {}", wae.getMessage(), wae);
             return Optional.empty();
         }
+    }
+
+    public Optional<Geography> getCustomGeographyLocation(NetworkParticipant carrier, String unlocCode) {
+        Optional<Geography> geography;
+        List<String> partnerCompanyIdList = Stream.of(DEFAULT_INTTRA_COMPANY_ID, String.valueOf(carrier.getId()))
+                .toList();
+        for (String partnerId : partnerCompanyIdList) {
+            geography = geographyService.getPartnerCustomGeography(partnerId, unlocCode);
+            if (geography.isPresent()) {
+                return geography;
+            }
+        }
+        return Optional.empty();
     }
 }

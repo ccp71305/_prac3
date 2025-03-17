@@ -31,12 +31,7 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.ws.rs.WebApplicationException;
 import java.time.format.DateTimeParseException;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -126,7 +121,7 @@ public class ContainerEventValidator {
             return participantService.getByScacCode(carrierScac)
                     .orElseThrow(() -> new WebApplicationException(String.format("Carrier Identifier '%s' not found. Provide a valid carrier identifier.", carrierScac), HttpStatus.SC_NOT_FOUND));
         }
-        
+
         // Some Netowrk Participants only have an INTTRA Owned alias defined and not a scac code identifier.
         // In that case, the alias value will be used as the carrier's scac code.
         NetworkParticipant np = networkParticipant.get();
@@ -235,6 +230,9 @@ public class ContainerEventValidator {
         switch (locationIdentifierType) {
             case UNLOC:
                 geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
+                if (geography.isEmpty()) {
+                    geography = geographyResolutionService.getCustomGeographyLocation(carrier, locationIdentifierValue);
+                }
                 break;
             case Alias:
                 geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
@@ -243,6 +241,9 @@ public class ContainerEventValidator {
                 geography = geographyResolutionService.getGeographyByAliasAndOwner(locationIdentifierValue, carrier.getId());
                 if (geography.isEmpty()) {
                     geography = geographyResolutionService.getGeographyByUnlocCode(locationIdentifierValue);
+                    if (geography.isEmpty()) {
+                        geography = geographyResolutionService.getCustomGeographyLocation(carrier, locationIdentifierValue);
+                    }
                 }
                 break;
             default:
@@ -299,7 +300,7 @@ public class ContainerEventValidator {
                     .filter(reference -> {
                         return (!reference.isIgnoreForOutbound()) &&
                                 (ReferenceType.CarrierBookingReference == reference.getReferenceType() ||
-                                ReferenceType.BillOfLadingNumber == reference.getReferenceType());
+                                        ReferenceType.BillOfLadingNumber == reference.getReferenceType());
                     })
                     .findFirst()
                     .orElse(null);

@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.common.networkservices.geography;
 
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,9 +15,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
@@ -105,5 +104,20 @@ public class GeographyResolutionServiceTest {
         assertThat(geographyResolutionService.getGeographyByUnlocCode("UNLOC")).isNotNull().isNotEmpty();
         doThrow(new WebApplicationException()).when(geographyService).getByLocationCode(anyString());
         assertThat(geographyResolutionService.getGeographyByUnlocCode("UNLOC")).isNotNull().isEmpty();
+    }
+
+    @Test
+    public void testGetGeographyByCustomLocationCode() {
+        Geography geography = Geography.builder().locationId(1).build();
+        doReturn(Optional.of(geography)).when(geographyService).getPartnerCustomGeography(anyString(), anyString());
+        NetworkParticipant carrier = new NetworkParticipant();
+        carrier.setId(1000);
+        carrier.setName("Carrier");
+        assertThat(geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ")).isNotNull().isNotEmpty();
+        doReturn(Optional.empty()).when(geographyService).getPartnerCustomGeography(anyString(), anyString());
+        carrier = new NetworkParticipant();
+        carrier.setId(1000);
+        carrier.setName("Carrier");
+        assertThat(geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ")).isNotNull().isEmpty();
     }
 }

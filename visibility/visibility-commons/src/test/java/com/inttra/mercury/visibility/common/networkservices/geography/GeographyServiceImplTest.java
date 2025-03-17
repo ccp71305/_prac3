@@ -1,7 +1,9 @@
 package com.inttra.mercury.visibility.common.networkservices.geography;
 
+import com.inttra.mercury.booking.networkservices.geography.model.CustomLocation;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.visibility.common.networkservices.NetworkServiceClient;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import jakarta.ws.rs.core.GenericType;
 import org.apache.poi.ss.formula.functions.T;
@@ -17,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,7 +37,10 @@ public class GeographyServiceImplTest {
         ServiceDefinition geoServiceDef = new ServiceDefinition();
         geoServiceDef.setName("geography");
         geoServiceDef.setUri("some url");
-        geographyService = new  GeographyServiceImpl(geoServiceDef, client, geographyAliasService);
+        ServiceDefinition partnerLocationDef = new ServiceDefinition();
+        partnerLocationDef.setName("partner-location");
+        partnerLocationDef.setUri("some url");
+        geographyService = new  GeographyServiceImpl(geoServiceDef,partnerLocationDef, client, geographyAliasService);
     }
 
     @Test
@@ -50,4 +56,26 @@ public class GeographyServiceImplTest {
         Optional<Geography> result = geographyService.getById(1);
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    public void customLocNotfound() {
+
+        when(client.get(anyString(), any(), eq(CustomLocation.class))).thenReturn(Optional.empty());
+        Optional<Geography> result = geographyService.getPartnerCustomGeography("1000", "ZYZ");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void customLocfound() {
+        CustomLocation customLocation = new CustomLocation();
+        customLocation.setId(89);
+        customLocation.setUnlocCode("XYZ");
+        customLocation.setStandardName("CustomTest1");
+        customLocation.setCountryName("BRITISH INDIAN OCEAN TERRITORY");
+        customLocation.setSubdivisionName(null);
+        when(client.get(anyString(), any(), eq(CustomLocation.class))).thenReturn(Optional.of(customLocation));
+        Optional<Geography> result = geographyService.getPartnerCustomGeography("1000", "ZYZ");
+        assertTrue(result.isPresent());
+    }
+
 }

@@ -90,13 +90,14 @@ class VisibilityWMEventApplicationInjectorTest {
             ServiceDefinition geography_aliaS = new ServiceDefinition("geography-alias","uri");
             ServiceDefinition np = new ServiceDefinition("network-participants","uri");
             ServiceDefinition pa = new ServiceDefinition("participants-alias","uri");
+            ServiceDefinition gpl = new ServiceDefinition("geography-partnerlocation","uri");
             ServiceDefinition rdc = new ServiceDefinition("reference-data-containertype","uri");
             ServiceDefinition se = new ServiceDefinition("statusEventCode","uri");
             ServiceDefinition subscription = new ServiceDefinition("subscription","uri");
             ServiceDefinition format = new ServiceDefinition("format","uri");
             ServiceDefinition ipf = new ServiceDefinition("integrationProfileFormat","uri");
 
-            bindNetworkServices(List.of(auth, geography, geography_aliaS, np, pa, rdc, se, subscription, format, ipf));
+            bindNetworkServices(List.of(auth, geography, geography_aliaS, np,gpl, pa, rdc, se, subscription, format, ipf));
             ESConfiguration config = new ESConfiguration();
             config.setEndpointUrl("http://localhost:9200");
             bindS3();
