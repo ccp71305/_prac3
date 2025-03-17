@@ -241,7 +241,8 @@ public class CarrierValidations {
                 &&  BookingState.AMEND.equals(toState)) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
 
-            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName()
+                    .equalsIgnoreCase(REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
 
             if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
                     || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
@@ -261,7 +262,8 @@ public class CarrierValidations {
                 &&  BookingState.AMEND.equals(toState)) {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
 
-            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName()
+                    .equalsIgnoreCase(AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
 
             if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
                     || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
