@@ -19,6 +19,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.times;
 
 @ExtendWith(MockitoExtension.class)
 public class GeographyResolutionServiceTest {
@@ -108,16 +110,27 @@ public class GeographyResolutionServiceTest {
 
     @Test
     public void testGetGeographyByCustomLocationCode() {
-        Geography geography = Geography.builder().locationId(1).build();
-        doReturn(Optional.of(geography)).when(geographyService).getPartnerCustomGeography(anyString(), anyString());
-        NetworkParticipant carrier = new NetworkParticipant();
-        carrier.setId(1000);
-        carrier.setName("Carrier");
-        assertThat(geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ")).isNotNull().isNotEmpty();
-        doReturn(Optional.empty()).when(geographyService).getPartnerCustomGeography(anyString(), anyString());
-        carrier = new NetworkParticipant();
-        carrier.setId(1000);
-        carrier.setName("Carrier");
-        assertThat(geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ")).isNotNull().isEmpty();
+        Geography geography = Geography.builder().locationName("InttraLocation").locationId(1).build();
+        NetworkParticipant carrier = NetworkParticipant.builder().id(123).inttraCompanyId("123").name("Carrier").build();
+        //Case where geography is resolved for INTTRA
+        doReturn(Optional.of(geography)).when(geographyService).getPartnerCustomGeography(eq("1000"), eq("XYZ"));
+        Optional<Geography> resolvedGeography = geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ");
+        verify(geographyService).getPartnerCustomGeography(eq("1000"), eq("XYZ"));
+        assertThat(resolvedGeography).isNotNull().isNotEmpty().get().extracting("locationName").isEqualTo("InttraLocation");
+
+        //Case where geography is resolved for Carrier
+        Geography carrierGeoGraphy = Geography.builder().locationName("CarrierLocation").locationId(1).build();
+        doReturn(Optional.empty()).when(geographyService).getPartnerCustomGeography(eq("1000"), eq("XYZ"));
+        doReturn(Optional.of(carrierGeoGraphy)).when(geographyService).getPartnerCustomGeography(eq("123"), eq("XYZ"));
+        resolvedGeography = geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ");
+        verify(geographyService, times(2)).getPartnerCustomGeography(eq("1000"), eq("XYZ"));
+        verify(geographyService).getPartnerCustomGeography(eq("123"), eq("XYZ"));
+        assertThat(resolvedGeography).isNotNull().isNotEmpty().get().extracting("locationName").isEqualTo("CarrierLocation");
+        //Case when custom location is not resolved
+        doReturn(Optional.empty()).when(geographyService).getPartnerCustomGeography(eq("123"), eq("XYZ"));
+        resolvedGeography = geographyResolutionService.getCustomGeographyLocation(carrier, "XYZ");
+        verify(geographyService, times(3)).getPartnerCustomGeography(eq("1000"), eq("XYZ"));
+        verify(geographyService, times(2)).getPartnerCustomGeography(eq("123"), eq("XYZ"));
+        assertThat(resolvedGeography).isNotNull().isEmpty();
     }
 }
