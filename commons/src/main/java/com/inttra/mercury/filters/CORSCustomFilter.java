@@ -5,6 +5,7 @@ import com.inttra.mercury.resources.util.HttpHeaderEnum;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Priority;
+import javax.ws.rs.BadRequestException;
 import javax.ws.rs.container.ContainerRequestContext;
 import javax.ws.rs.container.ContainerResponseContext;
 import javax.ws.rs.container.ContainerResponseFilter;
@@ -40,7 +41,7 @@ public class CORSCustomFilter implements ContainerResponseFilter {
         log.debug("Header Parameters: " + headers);
 
         if ((!Strings.isNullOrEmpty(originHeader)) && originHeader.toLowerCase().matches(
-                "(.*).inttra.com|(.*).inttra.e2open.com")) {
+                "(.*)\\.inttra\\.com|(.*)\\.inttra\\.e2open\\.com")) {
             headers.add(ACCESS_CONTROL_ALLOW_ORIGIN, originHeader);
             headers.add(ACCESS_CONTROL_ALLOW_HEADERS,
                     "origin, content-type, accept, authorization, " +
@@ -53,6 +54,10 @@ public class CORSCustomFilter implements ContainerResponseFilter {
             headers.add(ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
             headers.add(ACCESS_CONTROL_ALLOW_METHODS, "GET, POST, PUT, DELETE, OPTIONS, HEAD");
             headers.add(ACCESS_CONTROL_MAX_AGE, ACCESS_CONTROL_MAX_AGE_IN_SECONDS);
+        }else {
+            // Throw a CORS error with a clear message
+            throw new BadRequestException("CORS error: The 'Origin' header value does not match allowed origins. " +
+                    "Only requests from domains matching 'inttra.com' or 'inttra.e2open.com' are permitted.");
         }
     }
 
