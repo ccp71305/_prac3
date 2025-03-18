@@ -11,6 +11,7 @@ import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
@@ -48,6 +49,7 @@ public class UserPasswordResource {
     public static final String ONE_TIME_USE = "OneTimeUse";
     public static final String CFAST_ENTITLEMENT = "ContainerAllocationManagement";
     public static final int INTTRA_COMPANY_ID = 1000;
+    public static final String E2_PROXY_ENABLED_MESSAGE = "Access Denied";
 
 
     private final UserService userService;
@@ -58,12 +60,13 @@ public class UserPasswordResource {
     private final String userMgmtCommEmailAddress;
     private final int resetTokenTTLSeconds;
     private final PTUIUserService ptuiUserService;
+    private final UIConfigurationService uiConfigurationService;
     private final String shipLandingPage;
 
     @Inject
     public UserPasswordResource(ApplicationConfiguration applicationConfiguration, UserService userService,
                                 TokenService tokenService, EmailSender emailSender,
-                                PTUIUserService ptuiUserService) {
+                                PTUIUserService ptuiUserService, UIConfigurationService uiConfigurationService) {
         this.userService = userService;
         this.tokenService = tokenService;
         this.emailSender = emailSender;
@@ -73,43 +76,50 @@ public class UserPasswordResource {
         this.shipLandingPage = applicationConfiguration.getSecurityResources().getLandingPage();
         this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
         this.ptuiUserService = ptuiUserService;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     @POST
     @Timed
     @Path("/reset")
     public void resetPassword(@CookieParam("DOMAIN_SWITCH") String domainSwitch, User userReq){
-
-        boolean domainSwitchFlag = (!Strings.isNullOrEmpty(domainSwitch) && Boolean.parseBoolean(domainSwitch)) ? true : false;
-
-        if(Strings.isNullOrEmpty(userReq.getLoginName())) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            boolean domainSwitchFlag = (!Strings.isNullOrEmpty(domainSwitch) && Boolean.parseBoolean(domainSwitch)) ? true : false;
 
-        User user = userService.getUserByLogin(userReq.getLoginName());
-
-        if (user.getUserStatus().equals(USER_STATUS_ACTIVE) || user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
-            try {
-                tokenService.invalidateActiveOTTForUser(user.getUserId());
-                Token token = tokenService.generateOneTimeToken(user, resetTokenTTLSeconds);
-                
-                String resetPwdLink = resetPasswordLink
-                        + "?token=" + token.getAccessToken()
-                        + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
-                        + "&preferredLanguage=" + user.getPreferredLanguage()
-                        + "&userName=" + Base64.encodeBase64URLSafeString(Strings.nullToEmpty(user.getLoginName()).getBytes());
-
-                // change reset password link based on domain switch flag
-                resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, domainSwitchFlag);
-
-                emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
-                        user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
-                        userMgmtCommEmailAddress, user.getPreferredLanguage());
-            } catch (Exception e) {
-                log.error("Reset Password Failure for user: " + user.getLoginName(), e);
+            if(Strings.isNullOrEmpty(userReq.getLoginName())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        } else {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
+
+            User user = userService.getUserByLogin(userReq.getLoginName());
+
+            if (user.getUserStatus().equals(USER_STATUS_ACTIVE) || user.getUserStatus().equals(USER_STATUS_LOCKED_OUT)) {
+                try {
+                    tokenService.invalidateActiveOTTForUser(user.getUserId());
+                    Token token = tokenService.generateOneTimeToken(user, resetTokenTTLSeconds);
+
+                    String resetPwdLink = resetPasswordLink
+                            + "?token=" + token.getAccessToken()
+                            + "&redirect_url=" + Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
+                            + "&preferredLanguage=" + user.getPreferredLanguage()
+                            + "&userName=" + Base64.encodeBase64URLSafeString(Strings.nullToEmpty(user.getLoginName()).getBytes());
+
+                    // change reset password link based on domain switch flag
+                    resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, domainSwitchFlag);
+
+                    emailSender.sendResetPwdEmail(user.getFirstName(), user.getSurName(), user.getLoginName(),
+                            user.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+                            userMgmtCommEmailAddress, user.getPreferredLanguage());
+                } catch (Exception e) {
+                    log.error("Reset Password Failure for user: " + user.getLoginName(), e);
+                }
+            } else {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
         }
     }
 
@@ -117,49 +127,56 @@ public class UserPasswordResource {
     @Timed
     @Path("/change")
     public void changePassword(ChangePasswordRequest changePasswordRequest){
-        changePasswordRequest.setNewPassword(Strings.nullToEmpty(changePasswordRequest.getNewPassword())); // set null to empty
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else{
+            changePasswordRequest.setNewPassword(Strings.nullToEmpty(changePasswordRequest.getNewPassword())); // set null to empty
 
-        if (Strings.isNullOrEmpty(changePasswordRequest.getOldPassword())) {
-            if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            if (Strings.isNullOrEmpty(changePasswordRequest.getOldPassword())) {
+                if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                } else {
+                    Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+                    if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
+                        User user = userService.getUserById(tokenObj.getUserId());
+                        changePasswordRequest.setLoginName(user.getLoginName());
+
+                        // validate password
+                        validatePassword(changePasswordRequest.getNewPassword(),  user);
+                        if (user.isLegacyUser()) {
+                            ptuiUserService.setPassword(changePasswordRequest);
+                        } else {
+                            userService.setPassword(changePasswordRequest);
+                        }
+                        tokenService.invalidateToken(changePasswordRequest.getToken());
+                        emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
+                    } else {
+                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                    }
+                }
             } else {
-                Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
-                if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-                    User user = userService.getUserById(tokenObj.getUserId());
-                    changePasswordRequest.setLoginName(user.getLoginName());
-
-                    // validate password
-                    validatePassword(changePasswordRequest.getNewPassword(),  user);
+                if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
+                User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+                validatePassword(changePasswordRequest.getNewPassword(),  user);
+                try {
                     if (user.isLegacyUser()) {
+                        ptuiUserService.validateLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
                         ptuiUserService.setPassword(changePasswordRequest);
                     } else {
+                        userService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
                         userService.setPassword(changePasswordRequest);
                     }
-                    tokenService.invalidateToken(changePasswordRequest.getToken());
-                    emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
-                } else {
-                    throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                } catch (WebApplicationException wae) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
                 }
-            }
-        } else {
-            if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName())) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
-            User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
-            validatePassword(changePasswordRequest.getNewPassword(),  user);
-            try {
-                if (user.isLegacyUser()) {
-                    ptuiUserService.validateLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
-                    ptuiUserService.setPassword(changePasswordRequest);
-                } else {
-                    userService.validateUserLogin(changePasswordRequest.getLoginName(), changePasswordRequest.getOldPassword());
-                    userService.setPassword(changePasswordRequest);
-                }
-            } catch (WebApplicationException wae) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
-            }
 
-            emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
+                emailSender.sendChangePwdConfirmationEmail(user.getFirstName(), user.getSurName(), user.getLoginName(), user.getEmailAddress(), userMgmtCommEmailAddress, user.getPreferredLanguage());
+            }
         }
     }
 
@@ -168,20 +185,27 @@ public class UserPasswordResource {
     @Path("/set")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void setPassword(@Context SecurityContext securityContext, ChangePasswordRequest changePasswordRequest){
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
-                Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
-        validatePassword(changePasswordRequest.getNewPassword(),  user);
-        verifyUserCompany(loggedInUser, user);
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            if (Strings.isNullOrEmpty(changePasswordRequest.getLoginName()) ||
+                    Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+            validatePassword(changePasswordRequest.getNewPassword(),  user);
+            verifyUserCompany(loggedInUser, user);
 
-        if (user.isLegacyUser()) {
-            ptuiUserService.setPassword(changePasswordRequest);
-            ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            if (user.isLegacyUser()) {
+                ptuiUserService.setPassword(changePasswordRequest);
+                ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
+            } else {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         }
     }
 
@@ -194,10 +218,17 @@ public class UserPasswordResource {
     @Timed
     @Path("/validate")
     public List<PasswordValidation> validatePassword(AuthRequest authRequest) {
-        if (authRequest == null) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        return userService.validatePassword(authRequest.getPassword(),  null);
+        else{
+            if (authRequest == null) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            return userService.validatePassword(authRequest.getPassword(),  null);
+        }
     }
 
     /***
@@ -209,15 +240,22 @@ public class UserPasswordResource {
     @Timed
     @Path("/validate-reset")
     public List<PasswordValidation> validatePasswordReset(@Context SecurityContext context, AuthRequest authRequest) {
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-        if (authRequest == null || Strings.isNullOrEmpty(authRequest.getUsername()) || !(inttraPrincipal instanceof User)) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        User user = userService.getUserByLogin(authRequest.getUsername());
-        if(!userService.isLoggedInUserSameAsUserToManage(inttraPrincipal, user)) {
-            throw new ForbiddenException("Logged In User is not allowed to change the password for this user.");
+        else {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            if (authRequest == null || Strings.isNullOrEmpty(authRequest.getUsername()) || !(inttraPrincipal instanceof User)) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            User user = userService.getUserByLogin(authRequest.getUsername());
+            if(!userService.isLoggedInUserSameAsUserToManage(inttraPrincipal, user)) {
+                throw new ForbiddenException("Logged In User is not allowed to change the password for this user.");
+            }
+            return userService.validatePassword(authRequest.getPassword(),  user);
         }
-        return userService.validatePassword(authRequest.getPassword(),  user);
     }
 
     private void verifyUserCompany(InttraPrincipal loggedInUser, User user) {

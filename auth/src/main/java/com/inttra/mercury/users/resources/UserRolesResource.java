@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
@@ -42,19 +43,22 @@ public class UserRolesResource {
 
     public static final String NETWORK_ROLE_TYPE = "new";
     public static final String LEGACY_ROLE_TYPE = "legacy";
+    public static final String E2_PROXY_ENABLED_MESSAGE = "Access Denied";
     private final UserDao persistenceLayer;
     private final UserService userService;
     private final PTUIUserMgmtService ptuiUserMgmtService;
     private final PTUIUserService ptuiUserService;
+    private final UIConfigurationService uiConfigurationService;
 
     @Inject
     public UserRolesResource(ApplicationConfiguration applicationConfiguration, UserDao persistenceLayer,
                              UserService userService, PTUIUserMgmtService ptuiUserMgmtService,
-                             PTUIUserService ptuiUserService) {
+                             PTUIUserService ptuiUserService, UIConfigurationService uiConfigurationService) {
         this.persistenceLayer = persistenceLayer;
         this.userService = userService;
         this.ptuiUserMgmtService = ptuiUserMgmtService;
         this.ptuiUserService = ptuiUserService;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     @GET
@@ -69,48 +73,55 @@ public class UserRolesResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void addUserRole(@Context SecurityContext securityContext, @PathParam("userId") int userId, List<UserRole> userRoles) {
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        User user = userService.getUserById(userId);
-        userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
-        validateUserRolesForUpdate(inttraPrincipal, user, userRoles);
-
-        for (UserRole userRole : userRoles) {
-            userRole.setUserId(userId);
-            userRole.setInttraCompanyId(user.getCompanyId());
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+            User user = userService.getUserById(userId);
+            userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
+            validateUserRolesForUpdate(inttraPrincipal, user, userRoles);
 
-        List<UserRole> networkRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(NETWORK_ROLE_TYPE)).collect(Collectors.toList());
-        List<UserRole> legacyRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(LEGACY_ROLE_TYPE)).collect(Collectors.toList());
-        List<String> nwRolesFromDB = persistenceLayer.getAllRoles(false).stream().map(n -> n.getRole()).toList();
-        List<String> legacyRolesFromDb = persistenceLayer.getAllLegacyRoles();
+            for (UserRole userRole : userRoles) {
+                userRole.setUserId(userId);
+                userRole.setInttraCompanyId(user.getCompanyId());
+            }
 
-        //checking for the Roles from NW DB
-        networkRoles.stream().filter(role -> !nwRolesFromDB.contains(role.getRole())).findFirst().ifPresent(missingRole -> {
-            throw new ForbiddenException(missingRole.getRole()+" is not a New Role , please check the Role type");
-        });
+            List<UserRole> networkRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(NETWORK_ROLE_TYPE)).collect(Collectors.toList());
+            List<UserRole> legacyRoles = userRoles.stream().filter(userRole -> userRole.getType().equals(LEGACY_ROLE_TYPE)).collect(Collectors.toList());
+            List<String> nwRolesFromDB = persistenceLayer.getAllRoles(false).stream().map(n -> n.getRole()).toList();
+            List<String> legacyRolesFromDb = persistenceLayer.getAllLegacyRoles();
 
-        //checking for the Roles from Legacy DB
-        legacyRoles.stream().filter(role -> !legacyRolesFromDb.contains(role.getRole())).findFirst().ifPresent(missingLegacyrole -> {
-            throw new ForbiddenException(missingLegacyrole.getRole()+" is not a Legacy Role , please check the Role type");
-        });
+            //checking for the Roles from NW DB
+            networkRoles.stream().filter(role -> !nwRolesFromDB.contains(role.getRole())).findFirst().ifPresent(missingRole -> {
+                throw new ForbiddenException(missingRole.getRole()+" is not a New Role , please check the Role type");
+            });
 
-        // or any other terminal operation
-        if (!user.isLegacyUser()) {
-            persistenceLayer.deleteRoles(userId);
+            //checking for the Roles from Legacy DB
+            legacyRoles.stream().filter(role -> !legacyRolesFromDb.contains(role.getRole())).findFirst().ifPresent(missingLegacyrole -> {
+                throw new ForbiddenException(missingLegacyrole.getRole()+" is not a Legacy Role , please check the Role type");
+            });
 
-            if (networkRoles.size() > 0) {
-                for (UserRole userRole : networkRoles) {
-                    persistenceLayer.addUserRole(userRole);
+            // or any other terminal operation
+            if (!user.isLegacyUser()) {
+                persistenceLayer.deleteRoles(userId);
+
+                if (networkRoles.size() > 0) {
+                    for (UserRole userRole : networkRoles) {
+                        persistenceLayer.addUserRole(userRole);
+                    }
                 }
             }
+
+            // Update roles for primary User.
+            ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
+            ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
+
+            // Update users for PTUI accounts.
+            CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
         }
-
-        // Update roles for primary User.
-        ptuiUserMgmtService.updateUserRoles(user.getLegacyUserId(), user.getCompanyId(), legacyRoles);
-        ptuiUserService.updateUserRoles(user.getLegacyUserId(), legacyRoles);
-
-        // Update users for PTUI accounts.
-        CompletableFuture.runAsync(() -> updateRolesForPTUIAccounts(user, legacyRoles));
     }
 
     private void updateRolesForPTUIAccounts(User user, List<UserRole> legacyRoles) {
@@ -136,10 +147,17 @@ public class UserRolesResource {
     @Timed
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteUserRoles(@Context SecurityContext securityContext,  @PathParam("userId") int userId) {
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        User user = userService.getUserById(userId);
-        userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
-        persistenceLayer.deleteRoles(userId);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else{
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+            User user = userService.getUserById(userId);
+            userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
+            persistenceLayer.deleteRoles(userId);
+        }
     }
 
 

@@ -12,6 +12,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -87,6 +88,8 @@ public class UserRolesResourceTest {
 
     protected static XlogService xlogService;
 
+    protected static UIConfigurationService uiConfigurationService;
+
     static DomainWhiteListService domainWhiteListService;
 
 
@@ -103,6 +106,7 @@ public class UserRolesResourceTest {
     @BeforeClass
     public static void setUp() throws Exception {
         domainWhiteListService= mock(DomainWhiteListService.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         userDao = databaseRule.getInstance(UserDao.class);
         emailValidator = new EmailValidator();
         tokenService = databaseRule.getInstance(TokenService.class);
@@ -137,7 +141,7 @@ public class UserRolesResourceTest {
 
 
         userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(800002).loginName("joecoder@dev.org").legacyUserId(100)
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org")
@@ -146,6 +150,7 @@ public class UserRolesResourceTest {
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         expectedUserResult = userResource.addUser(securityContext, user);
 
 
@@ -160,7 +165,7 @@ public class UserRolesResourceTest {
 
         assertTrue(expectedUserResult.getRoles().size() == 2);
         assertTrue(expectedUserResult.getNetworkParticipantId() == 121);
-        userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService, ptuiUserService);
+        userRolesResource = new UserRolesResource(applicationConfiguration, userDao, userService, ptuiUserMgmtService, ptuiUserService, uiConfigurationService);
     }
 
 
@@ -173,6 +178,7 @@ public class UserRolesResourceTest {
 
     @Test
     public void addRoles() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         List<UserRole> rolesToAdd = Arrays.asList(UserRole.builder().role("800151").type("legacy").build(), UserRole.builder().role("800153").type("legacy").build());
         userRolesResource.addUserRole(securityContext, expectedUserResult.getLegacyUserId(), rolesToAdd);
 
@@ -189,6 +195,7 @@ public class UserRolesResourceTest {
 
     @Test
     public void addRolesAsInttraAdmin()  {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         List<UserRole> rolesToAdd = Arrays.asList(
                 UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
                 UserRole.builder().role("OCEANSCHEDULE_USER").type("new").build(),
@@ -199,8 +206,20 @@ public class UserRolesResourceTest {
         assertTrue(userRolesResult.stream().anyMatch(role -> role.getRole().equalsIgnoreCase("COMPANY_USER_ADMIN")));
     }
 
+    @Test(expected = ForbiddenException.class)
+    public void addRolesAsInttraAdminWhenE2proxyEnabledIsTrue()  {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(true);
+        List<UserRole> rolesToAdd = Arrays.asList(
+                UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build(),
+                UserRole.builder().role("OCEANSCHEDULE_USER").type("new").build(),
+                UserRole.builder().role("NETWORK_USER").type("new").build());
+        when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
+        userRolesResource.addUserRole(securityContext, expectedUserResult.getUserId(), rolesToAdd);
+    }
+
     @Test
     public void addRolesAsCustomerAdminFromSameCompany()  {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         List<UserRole> rolesToAdd = Arrays.asList(
                 UserRole.builder().role("COMPANY_USER_ADMIN").type("new").build());
         when(securityContext.getUserPrincipal()).thenReturn(getCompanyAdmin(expectedCustomerUserResult.getCompanyId(), Integer.valueOf(expectedCustomerUserResult.getNetworkParticipantId())));
@@ -231,6 +250,7 @@ public class UserRolesResourceTest {
 
     @AfterClass
     public static void after() throws Exception {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         when(securityContext.getUserPrincipal()).thenReturn(getINTTRAAdmin());
         userRolesResource.deleteUserRoles(securityContext, expectedUserResult.getUserId());
     }

@@ -13,6 +13,7 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MigrateUserRequest;
 import com.inttra.mercury.users.model.UserCompany;
@@ -122,6 +123,7 @@ public class UserResourceTest {
 
     static DomainWhiteListService domainWhiteListService;
 
+    protected static UIConfigurationService uiConfigurationService;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -142,6 +144,7 @@ public class UserResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
         xlogService = databaseRule.getInstance(XlogService.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         inttraUserDao = mock(InttraUserDao.class);
         domainWhiteListService= mock(DomainWhiteListService.class);
         validatorFactory = Validation.buildDefaultValidatorFactory();
@@ -187,10 +190,11 @@ public class UserResourceTest {
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao, mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
-        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService);
+        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
 
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         
         createUser();
         user2 = createUser(1000, "joe.coder@e2open.com", "joecoder", "E2OPEN");
@@ -234,6 +238,7 @@ public class UserResourceTest {
 
     @Test
     public void updateUser() throws Exception {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         user.setFirstName("");
         user.setSurName("");
 
@@ -294,6 +299,7 @@ public class UserResourceTest {
 
     @Test
     public void validateBeforeCreate() throws Exception {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test").companyId(802441)
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
@@ -478,12 +484,21 @@ public class UserResourceTest {
 
     @Test
     public void migrateUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
+        Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void migrateUserWhenE2proxyEnabledIsTrue() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(true);
         userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
         Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
     }
 
     @Test
     public void suspendUnsuspendUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         userResource.unlockUser(securityContext, user);
         userResource.suspendUser(securityContext, user);
         Assert.assertEquals("SUSPENDED", userResource.getUser(securityContext, user.getUserId()).getUserStatus());
@@ -515,6 +530,7 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCD";
         when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
         when(inttraUserDao.createUser(any())).thenReturn(InttraCurrentUser.builder()
@@ -570,6 +586,7 @@ public class UserResourceTest {
 
     @Test
     public void newCreateUserWithLinkedCompanies() throws InterruptedException {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         User reqUser = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev1.org")
                 .emailAddress("joe.coder@dev1.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
                 .linkedCompanies(Set.of(834286, 806707)).build();

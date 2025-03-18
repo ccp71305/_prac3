@@ -13,6 +13,7 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -67,6 +68,8 @@ public class UserOfacResourceTest {
 
     protected static SecurityContext securityContext;
 
+    protected static UIConfigurationService uiConfigurationService;
+
     static DomainWhiteListService domainWhiteListService;
 
     @ClassRule
@@ -86,6 +89,7 @@ public class UserOfacResourceTest {
         tokenService = databaseRule.getInstance(TokenService.class);
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         domainWhiteListService= mock(DomainWhiteListService.class);
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
@@ -104,13 +108,14 @@ public class UserOfacResourceTest {
                 databaseRule.getInstance(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         expectedUserResult = userResource.addUser(securityContext, user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 

@@ -16,6 +16,8 @@ import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.storedconfiguration.persistence.aurora.UIConfigurationReadMapper;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.persistence.mapper.aurora.UserMapper;
@@ -73,6 +75,8 @@ public class UserPasswordResourceTest {
 
     private static PasswordValidationService passwordValidator;
 
+    private static UIConfigurationService uiConfigurationService;
+
     static DomainWhiteListService domainWhiteListService;
     
     @ClassRule
@@ -92,6 +96,7 @@ public class UserPasswordResourceTest {
         emailValidator = new EmailValidator();
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         domainWhiteListService= mock(DomainWhiteListService.class);
         applicationConfiguration = mock(AuthServiceConfig.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
@@ -105,11 +110,23 @@ public class UserPasswordResourceTest {
                 mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         instance = new UserPasswordResource(applicationConfiguration, userService,
-                databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService);
+                databaseRule.getInstance(TokenService.class), templateEmailSender, ptuiUserService, uiConfigurationService);
     }
 
     @Test
     public void testPasswordValidity() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("a1A").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD").build())));
+        Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcd1234").build())));
+        Assert.assertTrue(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234$AWD232211").build())));
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void testPasswordValidityWhenE2proxyEnabledIsTrue() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(true);
         Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().build())));
         Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("a1A").build())));
         Assert.assertFalse(checkPasswordValidationSuccess(instance.validatePassword(AuthRequest.builder().password("abcdABCD1234abcdABCD1234qw").build())));
@@ -120,6 +137,7 @@ public class UserPasswordResourceTest {
 
     @Test
     public void testPasswordResetValidity() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         SecurityContext securityContext = mock(SecurityContext.class);
         List<PasswordValidation> passwordValidationList;
 
@@ -136,6 +154,7 @@ public class UserPasswordResourceTest {
 
     @Test(expected = ForbiddenException.class)
     public void testPasswordResetWithInvalidUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         SecurityContext securityContext = mock(SecurityContext.class);
         // When LoggedIn User is does not match the user to be reset
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(1001).networkParticipantId(119).companyId(1000).companyName("Inttra")
