@@ -65,8 +65,7 @@ public class GeographyResolutionService {
 
     public Optional<Geography> getCustomGeographyLocation(NetworkParticipant carrier, String unlocCode) {
         Optional<Geography> geography;
-        List<String> partnerCompanyIdList = Stream.of(DEFAULT_INTTRA_COMPANY_ID, String.valueOf(carrier.getId()))
-                .toList();
+        List<String> partnerCompanyIdList = List.of(DEFAULT_INTTRA_COMPANY_ID, carrier.getInttraCompanyId());
         for (String partnerId : partnerCompanyIdList) {
             geography = geographyService.getPartnerCustomGeography(partnerId, unlocCode);
             if (geography.isPresent()) {
