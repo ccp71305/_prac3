@@ -18,10 +18,12 @@ import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
@@ -135,7 +137,13 @@ public class OutboundProcessorTest {
                             date.setIgnoreForOutbound(true);
                         }).collect(Collectors.toSet()));
                     }
-                }).toList();
+                }).collect(Collectors.toList());
+        updatedLocations.add(TransportationLocation.builder().locationType(LocationType.TransshipmentLocation).identifierType(LocationIdentifierType.UNLOC).identifierValue("INCOK").build());
+        updatedLocations.add(TransportationLocation.builder().locationType(LocationType.TransshipmentLocation).identifierType(LocationIdentifierType.UNLOC).identifierValue("INMUM").build());
+        updatedLocations.add(TransportationLocation.builder().locationType(LocationType.TransshipmentLocation).identifierType(LocationIdentifierType.UNLOC).identifierValue("INCHN").ignoreForOutbound(true).build());
+
+        containerEvent.getEnrichedProperties().getTransportationLocationGeography().put(LocationType.TransshipmentLocation+" : "+ LocationIdentifierType.UNLOC +" : INCOK", Geography.builder().locationName("Cochin").unLocode("INCOK").build());
+        containerEvent.getEnrichedProperties().getTransportationLocationGeography().put(LocationType.TransshipmentLocation+" : "+ LocationIdentifierType.UNLOC +" : INMUM", Geography.builder().locationName("Mumbai").unLocode("INMUM").build());
         containerEvent.getContainerEventSubmission().getTransportationDetails().setTransportationLocations(updatedLocations);
         when(dao.load(anyString())).thenReturn(containerEvent);
         when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
@@ -146,7 +154,11 @@ public class OutboundProcessorTest {
         outboundProcessor.process(message, "queuename");
         String xmlPayload = xmlCaptor.getValue();
         assertThat(xmlPayload).isNotBlank().doesNotContain("<LocationType>PlaceOfReceipt</LocationType>")
-                .doesNotContain("<Date Format=\"CCYYMMDDHHMM\" Type=\"ActualArrivalDate\">202207011259</Date>");
+                .doesNotContain("<Date Format=\"CCYYMMDDHHMM\" Type=\"ActualArrivalDate\">202207011259</Date>")
+                .contains("<LocationType>TransshipmentLocation</LocationType>")
+                .contains("<LocationIdentifier Type=\"UNLOC\">INCOK</LocationIdentifier>")
+                .contains("<LocationIdentifier Type=\"UNLOC\">INMUM</LocationIdentifier>")
+                .doesNotContain("INCHN");
     }
 
 

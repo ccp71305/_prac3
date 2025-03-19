@@ -68,6 +68,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
@@ -87,6 +88,7 @@ import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -372,44 +374,29 @@ public class PISEFeedHandler {
      * Gets the location.
      */
     private List<PISETransLocLocationType> getTransLocations(final ContainerEvent containerEvent) {
-        Map<LocationType, TransportationLocation> transportationLocations = containerEvent.getContainerEventSubmission()
-                .getTransportationDetails().getTransportationLocations().stream()
-                .collect(Collectors.toMap(TransportationLocation::getLocationType, Function.identity()));
-        Map<LocationType, Geography> enrichedTransportationLocations = containerEvent.getEnrichedProperties()
-                .getTransportationLocationGeography().entrySet().stream().map(entry-> {
-           String locationIdentifierType = Arrays.stream(entry.getKey().split(" : ")).findFirst().orElse("");
-            return new AbstractMap.SimpleEntry<>(LocationType.valueOf(locationIdentifierType), entry.getValue());
-        }).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
-
         final List<PISETransLocLocationType> locations = new ArrayList<>();
-        enrichedTransportationLocations.forEach((locationType, geography) -> {
-            TransportationLocation location = transportationLocations.get(locationType);
-            if  (location != null && !location.isIgnoreForOutbound()) {
-                PISETransLocLocationType transLocation = new PISETransLocLocationType();
-                transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(locationType.name())));
-                transLocation.setLocation(getLocationValue(geography));
+        TransportationDetail transportationDetails = containerEvent.getContainerEventSubmission().getTransportationDetails();
+        if (null != transportationDetails && transportationDetails.getTransportationLocations() != null) {
+            Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission()
+                    .getTransportationDetails().getTransportationLocations().stream()
+                    .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
+                    .collect(Collectors.groupingBy(TransportationLocation::getLocationType));
 
-                PISETransLocLocationType.LocationDates locationDates = getLocationDates(location);
-                if (locationDates != null && !locationDates.getDate().isEmpty()) {
-                    transLocation.setLocationDates(locationDates);
-                } else {
-                    transLocation.setLocationDates(null);
+            Map<String, Geography> enrichedLocations = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
+            transportationLocations.forEach((locationType, locationsList) -> locationsList.forEach(location -> {
+                Geography geography = enrichedLocations.get(location.getLocationType() + " : " + location.getIdentifierType().name() + " : " + location.getIdentifierValue());
+                if (geography != null) {
+                    PISETransLocLocationType transLocation = new PISETransLocLocationType();
+                    transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(locationType.name())));
+                    transLocation.setLocation(getLocationValue(geography));
+
+                    transLocation.setLocationDates(getLocationDates(location));
+                    locations.add(transLocation);
                 }
-                locations.add(transLocation);
-            }
-        });
-        return locations;
-    }
-
-    private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap, final TransportationLocation location) {
-        if (locationMap != null && !locationMap.isEmpty() && location != null) {
-            String locationKey = location.getLocationType().name() + " : " + location.getIdentifierType() + " : " + location.getIdentifierValue();
-            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.equals(locationKey)).findFirst();
-            if (entryKey.isPresent()) {
-                return Optional.ofNullable(locationMap.get(entryKey.get()));
-            }
+            }));
         }
-        return Optional.empty();
+
+        return locations;
     }
 
     /**
