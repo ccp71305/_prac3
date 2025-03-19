@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 public class SIDetailIIWHSQLBuilder {
     private static final String SI_IWH_DETAIL_SQL = "templates/sql/si_detail/oracle/getiwhsidetail.sql";
     private static final String SI_IWH_SUMMARY_SQL = "templates/sql/si_detail/oracle/getiwhsisummary.sql";
+    private static final String SI_IWH_DASHBOARD_SQL = "templates/sql/si_detail/oracle/sidashboard.sql";
 
     //    BUILD DETAILS
     public String buildQueryToGetIWHSiDetails(@Param("originalSiIdList") List<String> idList) {
@@ -53,6 +54,12 @@ public class SIDetailIIWHSQLBuilder {
     //BUILD SUMMARY
     public String buildQueryToGetIWHSiSummary(@Param("originalSiIdList") List<String> idList) {
         return getSIIWHDetails(idList, SI_IWH_SUMMARY_SQL);
+    }
+
+    //    BUILD SI-DASHBOARD
+    @NotNull
+    public String buildQueryToGetIWHSiDashBoard(@Param("originalSiIdList") List<String> idList) {
+        return getSIIWHDetails(idList, SI_IWH_DASHBOARD_SQL);
     }
     //    BUILD FILTERED QUERY
     public String buildFiltredSqlQuery(RequestParameters requestParameters) {

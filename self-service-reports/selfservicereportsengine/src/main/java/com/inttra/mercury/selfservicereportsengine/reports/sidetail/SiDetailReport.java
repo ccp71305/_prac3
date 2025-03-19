@@ -14,6 +14,7 @@ import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWrit
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.SiDetailReportDao;
@@ -33,10 +34,13 @@ public class SiDetailReport extends Report {
     private final ExcelWriter excelWriter;
     private List<SIDetail> siDetailList = new ArrayList<>();
     private List<SISummary> siSummaryList = new ArrayList<>();
+    private List<SIDashBoard> siDashboardList = new ArrayList<>();
     private static final int DETAIL_SHEET_INITIAL_OFFSET = 1;
     private static final int SUMMARY_SHEET_INITIAL_OFFSET = 1;
+    private static final int DASHBOARD_SHEET_INITIAL_OFFSET = 2;
     private static final String SHEET_NAME_SUMMARY = "Summary";
     private static final String  SHEET_NAME_DETAIL = "Details";
+    private static final String  SHEET_NAME_DASHBOARD = "Si DashBoard";
     private static final String REPORT_FILE_NAME = "SIDetailsReport";
     private List<String> emailTypeFromParametesList= new ArrayList<>();
     private static final String EMAIL_TYPE_CUSTOMER = "SID_CUS";
@@ -80,6 +84,7 @@ public class SiDetailReport extends Report {
             for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )){
                 siDetailList.addAll(siDetailReportDao.getSiDetails(batchedFilterIdList));
                 siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
+                siDashboardList.addAll(siDetailReportDao.getSIDashBoard(batchedFilterIdList));
             }
 
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
@@ -98,7 +103,7 @@ public class SiDetailReport extends Report {
     protected void postExecute() {
         try {
             log.info(String.format("RequestId: %s ", this.getRequestId()));
-            byte[] resultData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet()));
+            byte[] resultData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet(), getDashboardSheet()));
             ReportFile reportFile = ReportFile.builder()
                     .data(resultData)
                     .name(REPORT_FILE_NAME)
@@ -126,10 +131,19 @@ public class SiDetailReport extends Report {
                 .headerClass(SIDetail.class)
                 .build();
     }
+    private ResultSheet getDashboardSheet(){
+        return ResultSheet.builder()
+                .name(SHEET_NAME_DASHBOARD)
+                .rowsOffSet(DASHBOARD_SHEET_INITIAL_OFFSET)
+                .results(Arrays.asList(siDashboardList.toArray()))
+                .headerClass(SIDashBoard.class)
+                .build();
+    }
     @Override
     public void close() throws Exception {
         this.siDetailList = null;
         this.siSummaryList = null;
+        this.siDashboardList = null;
         if (this.getReportOutput() != null) {
             this.getReportOutput().close();
         }

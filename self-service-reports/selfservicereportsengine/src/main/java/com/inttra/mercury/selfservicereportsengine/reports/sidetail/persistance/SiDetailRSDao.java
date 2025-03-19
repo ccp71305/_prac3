@@ -2,6 +2,7 @@ package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance
 
 import com.google.inject.Inject;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.redshift.SIMapper;
@@ -44,5 +45,10 @@ public SiDetailRSDao(SIMapper siMapper){
         return siMapper.getSiSummary(batchedFilterIdList);
     }
 
+
+    @Override
+    public List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList) {
+        return List.of();
+    }
 
 }
