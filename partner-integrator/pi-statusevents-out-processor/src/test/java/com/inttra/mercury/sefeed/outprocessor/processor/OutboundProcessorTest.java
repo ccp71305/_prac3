@@ -18,8 +18,11 @@ import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
@@ -34,6 +37,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,6 +51,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@Slf4j
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class OutboundProcessorTest {
     @Captor
@@ -117,6 +122,33 @@ public class OutboundProcessorTest {
         assertThat(StringUtils.countMatches(xmlPayload, "<ConveyanceNumber>Voyage</ConveyanceNumber>")).isEqualTo(1);
         assertThat(StringUtils.countMatches(xmlPayload, "<LloydsCode>IMO</LloydsCode>")).isEqualTo(1);
     }
+
+    @Test
+    public void testExportPIXMLWithIgnoreFields() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
+        List<TransportationLocation> updatedLocations = containerEvent.getContainerEventSubmission().getTransportationDetails()
+                .getTransportationLocations().stream().peek(location -> {
+                    if (location.getLocationType() == LocationType.PlaceOfReceipt) {
+                        location.setIgnoreForOutbound(true);
+                    } else if (location.getLocationType() == LocationType.PortOfDischarge) {
+                        location.setTransportationDates(location.getTransportationDates().stream().peek(date -> {
+                            date.setIgnoreForOutbound(true);
+                        }).collect(Collectors.toSet()));
+                    }
+                }).toList();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setTransportationLocations(updatedLocations);
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).isNotBlank().doesNotContain("<LocationType>PlaceOfReceipt</LocationType>")
+                .doesNotContain("<Date Format=\"CCYYMMDDHHMM\" Type=\"ActualArrivalDate\">202207011259</Date>");
+    }
+
 
     @Test
     public void testExportPIXMLWithoutTransportLocations() throws Exception {
