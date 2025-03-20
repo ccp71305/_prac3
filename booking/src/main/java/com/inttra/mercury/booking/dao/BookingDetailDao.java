@@ -19,6 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
 
+    private static final String QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber = :hashKeyValue";
+
     @Inject
     public BookingDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
         super(dynamoDBMapper,
@@ -42,7 +44,7 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
-                null, "inttraReferenceNumber = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+                null, QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
@@ -72,6 +74,22 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
             "bookingId = :hashKeyValue and sequenceNumber = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
         if(bookingDetails != null && !bookingDetails.isEmpty())
             return bookingDetails.get(0);
+        return null;
+    }
+
+    /**
+     * Retrieves the latest booking detail for a given INTTRA reference number.
+     *
+     * @param inttraReferenceNumber The INTTRA reference number to search for.
+     * @return The latest BookingDetail if found, otherwise null.
+     */
+    public BookingDetail getLatestBookingDetail(String inttraReferenceNumber) {
+        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+                null, QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+        if(details != null && !details.isEmpty()) {
+            BookingDetail latestBookingDetail = details.get(details.size() - 1);
+            return findByBookingIdSequenceNumber(latestBookingDetail.getBookingId(), latestBookingDetail.getSequenceNumber());
+        }
         return null;
     }
 }

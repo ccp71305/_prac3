@@ -857,7 +857,9 @@ public class BookingService {
         return bookingRequestContract;
     }
 
-
+    public BookingDetail getLatestBookingVersion(String inttraReferenceNumber) {
+        return bookingLocator.findLatestVersion(inttraReferenceNumber);
+    }
     
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context, Contract contract){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();

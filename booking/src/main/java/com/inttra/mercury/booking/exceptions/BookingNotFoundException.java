@@ -21,4 +21,8 @@ public class BookingNotFoundException extends NotFoundException implements Coded
         this.contract = contract;
         this.enrichedAttributes = enrichedAttributes;
     }
+
+    public BookingNotFoundException(String code, String message) {
+        this(code, message, null, null);
+    }
 }

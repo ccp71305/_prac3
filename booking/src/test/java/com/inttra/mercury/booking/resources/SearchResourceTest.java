@@ -9,6 +9,8 @@ import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
@@ -26,6 +28,7 @@ import io.searchbox.core.search.aggregation.TermsAggregation;
 import io.searchbox.core.search.aggregation.TermsAggregation.Entry;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.InjectMocks;
@@ -40,6 +43,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -376,6 +380,63 @@ public class SearchResourceTest {
 		Assertions.assertTrue(bookingSummaryResponse.getRequestedStatusCount().longValue()==4000000000L);
 	}
 
+
+	@Test
+	public void testFindBooking4BL() {
+		SecurityContext securityContext = mock(SecurityContext.class);
+		InttraPrincipal actor = new InttraPrincipal();
+		actor.setCompanyId(INTTRA_COMPANY_ID_INTEGER);
+		when(securityContext.getUserPrincipal()).thenReturn(actor);
+
+		String billofladingnumber = "BL123456";
+		String carrierscac = "CARR123";
+		BookingState bookingState = BookingState.CONFIRM;
+		String inttraReferenceNumber = "INTTRA123";
+		BookingDetail bookingDetail = BookingDetail.builder()
+				.state(bookingState)
+				.inttraReferenceNumber(inttraReferenceNumber)
+				.carrierScac(carrierscac)
+				.build();
+
+		Searcher searcher = mock(Searcher.class);
+		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
+				.thenReturn(inttraReferenceNumber);
+		when(bookingService.getLatestBookingVersion(inttraReferenceNumber)).thenReturn(bookingDetail);
+		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
+		BookingDetail result = searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+		Assert.assertNotNull(result);
+		Assert.assertEquals(result, bookingDetail);
+	}
+
+	@Test(expectedExceptions = NotFoundException.class)
+	public void testFindBooking4BL_NotFound() {
+		SecurityContext securityContext = mock(SecurityContext.class);
+		InttraPrincipal actor = new InttraPrincipal();
+		actor.setCompanyId(INTTRA_COMPANY_ID_INTEGER);
+		when(securityContext.getUserPrincipal()).thenReturn(actor);
+
+		String billofladingnumber = "BL123456";
+		String carrierscac = "CARR123";
+		BookingState bookingState = BookingState.CONFIRM;
+		Searcher searcher = mock(Searcher.class);
+		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
+				.thenReturn(null);
+		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
+		searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+	}
+
+	@Test(expectedExceptions = WebApplicationException.class)
+	public void testFindBooking4BL_Forbidden() {
+		SecurityContext securityContext = mock(SecurityContext.class);
+		InttraPrincipal actor = new InttraPrincipal();
+		actor.setCompanyId(99999); // Some other company ID
+		when(securityContext.getUserPrincipal()).thenReturn(actor);
+
+		String billofladingnumber = "BL123456";
+		String carrierscac = "CARR123";
+		BookingState bookingState = BookingState.CONFIRM;
+		searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+	}
 
 
 	public List<ParticipantHierarchy> getParticipantHeirarchies(){

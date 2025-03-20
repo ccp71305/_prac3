@@ -16,6 +16,7 @@ import jakarta.inject.Singleton;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -102,7 +103,7 @@ public class BookingLocator {
         return bookings;
     }
 
-    public Booking findByInttraReferenceNumber(String inttraReferenceNumber) {
+    public Booking  findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
         if (details.size() > 0) {
             return new Booking(details);
@@ -248,5 +249,12 @@ public class BookingLocator {
                         input, null);
             }
         }
+    }
+
+    public BookingDetail findLatestVersion(String inttraReferenceNumber) {
+        return Optional.ofNullable(bookingDetailDao.getLatestBookingDetail(inttraReferenceNumber))
+                .orElseThrow(() -> new BookingNotFoundException(CODE_206084,
+                        messages.resolveMessage(CODE_206084, MessageSupport.newELContext("inttraReference", inttraReferenceNumber)))
+                );
     }
 }
