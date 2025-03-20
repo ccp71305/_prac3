@@ -255,7 +255,7 @@ public class SearchResource {
 	@Path("/booking4BL")
 	@ApiOperation(value = "Booking - Find booking for BL")
 	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
-	public BookingDetail findBooking4BL(@Context SecurityContext securityContext,
+	public List<BookingDetail> findBooking4BL(@Context SecurityContext securityContext,
 										@NotNull @QueryParam ("billofladingnumber") String billofladingnumber,
 										@NotNull @QueryParam ("carrierscac") String carrierscac,
 										@NotNull @QueryParam ("bookingstate") BookingState bookingState) {
@@ -265,7 +265,7 @@ public class SearchResource {
 		}
 		String inttraReferenceNumber = searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode());// Index stores the booking state display code
 		if(!Strings.isNullOrEmpty(inttraReferenceNumber)) {
-			return bookingService.getLatestBookingVersion(inttraReferenceNumber);
+			return bookingService.getBookingDetails4BL(inttraReferenceNumber);
 		}
 		throw new NotFoundException(String.format("No booking found for the given bill of lading number %s, carrier SCAC %s and booking state %s", billofladingnumber, carrierscac, bookingState.name()));
 	}

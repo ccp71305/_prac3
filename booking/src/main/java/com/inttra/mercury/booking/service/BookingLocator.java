@@ -251,8 +251,8 @@ public class BookingLocator {
         }
     }
 
-    public BookingDetail findLatestVersion(String inttraReferenceNumber) {
-        return Optional.ofNullable(bookingDetailDao.getLatestBookingDetail(inttraReferenceNumber))
+    public List<BookingDetail> findBookingDetails4BL(String inttraReferenceNumber) {
+        return Optional.ofNullable(bookingDetailDao.getBookingDetails4BL(inttraReferenceNumber))
                 .orElseThrow(() -> new BookingNotFoundException(CODE_206084,
                         messages.resolveMessage(CODE_206084, MessageSupport.newELContext("inttraReference", inttraReferenceNumber)))
                 );

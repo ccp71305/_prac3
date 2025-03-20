@@ -39,6 +39,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -392,8 +393,14 @@ public class SearchResourceTest {
 		String carrierscac = "CARR123";
 		BookingState bookingState = BookingState.CONFIRM;
 		String inttraReferenceNumber = "INTTRA123";
-		BookingDetail bookingDetail = BookingDetail.builder()
-				.state(bookingState)
+		BookingDetail requestMessage = BookingDetail.builder()
+				.state(BookingState.REQUEST)
+				.inttraReferenceNumber(inttraReferenceNumber)
+				.carrierScac(carrierscac)
+				.build();
+
+		BookingDetail confirmMessage = BookingDetail.builder()
+				.state(BookingState.CONFIRM)
 				.inttraReferenceNumber(inttraReferenceNumber)
 				.carrierScac(carrierscac)
 				.build();
@@ -401,11 +408,11 @@ public class SearchResourceTest {
 		Searcher searcher = mock(Searcher.class);
 		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(inttraReferenceNumber);
-		when(bookingService.getLatestBookingVersion(inttraReferenceNumber)).thenReturn(bookingDetail);
+		when(bookingService.getBookingDetails4BL(inttraReferenceNumber)).thenReturn(Arrays.asList(requestMessage, confirmMessage));
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
-		BookingDetail result = searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+		List<BookingDetail> result = searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
 		Assert.assertNotNull(result);
-		Assert.assertEquals(result, bookingDetail);
+		Assert.assertEquals(result.size(), 2);
 	}
 
 	@Test(expectedExceptions = NotFoundException.class)
