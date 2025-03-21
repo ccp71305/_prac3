@@ -75,6 +75,8 @@ public class SearchResourceTest {
 
 	OptionalValidationsService optionalValidationsService;
 
+	Searcher searcher;
+
 	@BeforeClass
 	public void setup() {
 		networkParticipantService = mock(NetworkParticipantService.class);
@@ -91,6 +93,8 @@ public class SearchResourceTest {
 
 	@BeforeMethod
 	public void reset() {
+		searcher = new Searcher(networkParticipantService, jestClient);
+		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
 		Mockito.reset(networkParticipantService);
 	}
 
@@ -405,7 +409,7 @@ public class SearchResourceTest {
 				.carrierScac(carrierscac)
 				.build();
 
-		Searcher searcher = mock(Searcher.class);
+		searcher = mock(Searcher.class);
 		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(inttraReferenceNumber);
 		when(bookingService.getBookingDetails4BL(inttraReferenceNumber)).thenReturn(Arrays.asList(requestMessage, confirmMessage));
@@ -425,7 +429,7 @@ public class SearchResourceTest {
 		String billofladingnumber = "BL123456";
 		String carrierscac = "CARR123";
 		BookingState bookingState = BookingState.CONFIRM;
-		Searcher searcher = mock(Searcher.class);
+		searcher = mock(Searcher.class);
 		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(null);
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
