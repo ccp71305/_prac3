@@ -329,4 +329,13 @@ public enum BookingState {
     		return Optional.empty();
     	}
     }
+
+    public static BookingState fromValue(String value) {
+        for (BookingState state : BookingState.values()) {
+            if (state.getDisplayCode().equalsIgnoreCase(value) || state.name().equalsIgnoreCase(value)) {
+                return state;
+            }
+        }
+        return null;
+    }
 }

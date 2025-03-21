@@ -30,6 +30,9 @@ public class ElasticsearchSupport {
 	public static String BOOKING_TRANSACTION_COMPANYIDS = "companyIds";
 	public static String LAST_MODIFIED_DATE_FIELD = "lastModifiedDateUtc";
 	public static String DATE_FORMAT = "yyyy/MM/dd HH:mm:ss";
+	public static String BOOKING_TRANSACTION_BILL_OF_LADING_NUMBERS = "billOfLadingNumbers";
+	public static String BOOKING_TRANSACTION_CARRIER_SCAC = "carrierScac";
+	public static String BOOKING_TRANSACTION_STATE = "state";
 
 
 	

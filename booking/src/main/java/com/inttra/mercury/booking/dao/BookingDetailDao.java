@@ -1,9 +1,15 @@
 package com.inttra.mercury.booking.dao;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.google.common.base.Strings;
+import com.inttra.mercury.booking.model.BookingState;
 import jakarta.inject.Inject;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
@@ -14,10 +20,14 @@ import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
+
+    private static final String QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber = :hashKeyValue";
 
     @Inject
     public BookingDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -42,7 +52,7 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
 
     public List<BookingDetail> findByInttraReferenceNumber(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
-                null, "inttraReferenceNumber = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+                null, QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         return findByBookingIds(details.stream().map(BookingDetail::getBookingId).collect(Collectors.toSet()));
     }
 
@@ -73,5 +83,61 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
         if(bookingDetails != null && !bookingDetails.isEmpty())
             return bookingDetails.get(0);
         return null;
+    }
+
+    /**
+     * Retrieves the latest booking details for a given INTTRA reference number.
+     *
+     * This method queries the database for booking details associated with the provided
+     * INTTRA reference number. Then it return the Latest Carrier and Customer Versions
+     *
+     * @param inttraReferenceNumber the INTTRA reference number to search for
+     * @return a list containing the latest booking details with and without carrier status,
+     *         or null if no booking details are found
+     */
+    public List<BookingDetail> getBookingDetails4BL(String inttraReferenceNumber) {
+        List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
+                null, QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
+        if(details != null && !details.isEmpty()) {
+            return Arrays.asList(getLatestVersion(details, true), getLatestVersion(details, false))
+                    .stream().filter(Objects::nonNull).collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+
+  /**
+   * Retrieves the latest version of a BookingDetail from a list of booking details.
+   *
+   * @param bookingDetails the list of BookingDetail objects to search through
+   * @param mustBeCarrierStatus a boolean indicating whether the BookingDetail must have a carrier status
+   * @return the latest BookingDetail that matches the criteria, or null if none found
+   */
+  private BookingDetail getLatestVersion(List<BookingDetail> bookingDetails, boolean mustBeCarrierStatus) {
+      if (bookingDetails == null || bookingDetails.isEmpty()) {
+          return null;
+      }
+      return bookingDetails.stream()
+              .filter(bookingDetail ->
+                      getStateFromSequenceNumber(bookingDetail.getSequenceNumber()).isCarrierStatus() == mustBeCarrierStatus
+                     )
+              .reduce((firstBookingDetail, secondBookingDetail) -> secondBookingDetail)
+              .map(latestBookingDetail -> findByBookingIdSequenceNumber(latestBookingDetail.getBookingId(), latestBookingDetail.getSequenceNumber()))
+              .orElse(null);
+  }
+
+    /**
+     * Extracts the booking state from the given sequence number.
+     *
+     * The sequence number is expected to be in the format "m_epochTime_state_inttraReferenceNumber".
+     * This method splits the sequence number by underscores and returns the third element as a BookingState.
+     * If the sequence number is null, empty, or does not contain a state, it returns null.
+     *
+     * @param sequenceNumber the sequence number to extract the booking state from
+     * @return the BookingState extracted from the sequence number, or null if the sequence number is invalid
+     */
+   private BookingState getStateFromSequenceNumber(@NotEmpty String sequenceNumber) {
+        String[] splitArr = sequenceNumber.split("_");
+        return BookingState.fromValue(splitArr[2]);
     }
 }

@@ -347,6 +347,26 @@ public class Searcher {
 				bookingSummaryMap.getOrDefault(BookingState.AMEND.getDisplayCode(), SUMMARY_DEFAULT_COUNT_VAL));
 	}
 
+	/**
+	 * Finds the INTTRA reference number for a given Bill of Lading (BL) number, carrier SCAC, and booking state.
+	 *
+	 * @param actor The principal representing the authenticated user.
+	 * @param billOfLadingNumber The Bill of Lading number to search for.
+	 * @param carrierScac The Standard Carrier Alpha Code (SCAC) of the carrier.
+	 * @param bookingState The state of the booking.
+	 * @return The INTTRA reference number if found, otherwise null.
+	 */
+	@Timed
+	public String findInttraReferenceNumber4BL(InttraPrincipal actor, String billOfLadingNumber, String carrierScac, String bookingState ) {
+		SearchResult searchResult = doSearch(actor, 0, 1, Optional.empty(),
+				CollectionSupport.list(
+						Term.<String>builder().name(ElasticsearchSupport.BOOKING_TRANSACTION_BILL_OF_LADING_NUMBERS).value(billOfLadingNumber).build(),
+						Term.<String>builder().name(ElasticsearchSupport.BOOKING_TRANSACTION_CARRIER_SCAC).value(carrierScac).build(),
+						Term.<String>builder().name(ElasticsearchSupport.BOOKING_TRANSACTION_STATE).value(bookingState).build()
+				), Collections.emptyList());
+		return searchResult.isSucceeded() && searchResult.getTotal() > 0 ? searchResult.getFirstHit(IndexedBooking.class).id : null; // id is inttraReferenceNumber
+	}
+
 	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {
 
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery()
