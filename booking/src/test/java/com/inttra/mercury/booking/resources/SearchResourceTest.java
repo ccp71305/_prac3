@@ -93,7 +93,7 @@ public class SearchResourceTest {
 
 	@BeforeMethod
 	public void reset() {
-		Searcher searcher = new Searcher(networkParticipantService, jestClient);
+		searcher = new Searcher(networkParticipantService, jestClient);
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
 		Mockito.reset(networkParticipantService);
 	}
