@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.dao;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -19,6 +20,8 @@ import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
 import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -99,7 +102,7 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
             return Arrays.asList(getLatestVersion(details, true), getLatestVersion(details, false))
                     .stream().filter(Objects::nonNull).collect(Collectors.toList());
         }
-        return null;
+        return Collections.emptyList();
     }
 
 
@@ -115,11 +118,10 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
           return null;
       }
       return bookingDetails.stream()
-              .filter(bookingDetail -> {
-                  BookingState state = getStateFromSequenceNumber(bookingDetail.getSequenceNumber());
-                  return state != null && state.isCarrierStatus() == mustBeCarrierStatus;
-              })
-              .max(Comparator.comparing(bDetail -> getVersionEpochTimeFromSequence(bDetail.getSequenceNumber())))
+              .filter(bookingDetail ->
+                      getStateFromSequenceNumber(bookingDetail.getSequenceNumber()).isCarrierStatus() == mustBeCarrierStatus
+                     )
+              .reduce((firstBookingDetail, secondBookingDetail) -> secondBookingDetail)
               .map(latestBookingDetail -> findByBookingIdSequenceNumber(latestBookingDetail.getBookingId(), latestBookingDetail.getSequenceNumber()))
               .orElse(null);
   }
@@ -128,37 +130,14 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
      * Extracts the booking state from the given sequence number.
      *
      * The sequence number is expected to be in the format "m_epochTime_state_inttraReferenceNumber".
-     * inttraReferenceNumber was added later, so its possible some of them do not have it.
      * This method splits the sequence number by underscores and returns the third element as a BookingState.
      * If the sequence number is null, empty, or does not contain a state, it returns null.
      *
      * @param sequenceNumber the sequence number to extract the booking state from
      * @return the BookingState extracted from the sequence number, or null if the sequence number is invalid
      */
-   private BookingState getStateFromSequenceNumber(String sequenceNumber) {
-        if (Strings.isNullOrEmpty(sequenceNumber)) {
-            return null;
-        }
+   private BookingState getStateFromSequenceNumber(@NotEmpty String sequenceNumber) {
         String[] splitArr = sequenceNumber.split("_");
-        return (splitArr.length > 2) ? BookingState.fromValue(splitArr[2]) : null;
-    }
-
-    /**
-     * Extracts the version epoch time from the given sequence number.
-     *
-     * The sequence number is expected to be in the format "m_epochTime_state_inttraReferenceNumber"
-     * inttraReferenceNumber was added later, so its possible some of them do not have it.
-     * This method splits the sequence number by underscores and parses the second element as a long.
-     * If the sequence number is null, empty, or does not contain an epoch time, it returns Long.MIN_VALUE.
-     *
-     * @param sequenceNumber the sequence number to extract the epoch time from
-     * @return the epoch time extracted from the sequence number, or Long.MIN_VALUE if the sequence number is invalid
-     */
-   private long getVersionEpochTimeFromSequence(String sequenceNumber) {
-        if (Strings.isNullOrEmpty(sequenceNumber)) {
-            return Long.MIN_VALUE;
-        }
-        String[] splitArr = sequenceNumber.split("_");
-        return (splitArr.length > 1) ? Long.parseLong(splitArr[1]) : Long.MIN_VALUE;
+        return BookingState.fromValue(splitArr[2]);
     }
 }
