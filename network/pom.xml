@@ -32,8 +32,8 @@
         <mercury.dynamodbclient.version>1.R.01.014-SnapShot-1</mercury.dynamodbclient.version>
         <mercury.emailsender.version>1.R.01.014-SnapShot-1</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
-        <junit5.version>5.9.1</junit5.version>
+        <dropwizard.testing.version>4.0.10</dropwizard.testing.version>
+        <junit5.version>5.12.1</junit5.version>
         <junit4.version>4.13.2</junit4.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
@@ -46,6 +46,16 @@
             <artifactId>junit-jupiter-api</artifactId>
             <version>${junit5.version}</version>
             <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-to-slf4j</artifactId>
+            <version>2.17.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>2.17.2</version>
         </dependency>
         <dependency>
             <groupId>junit</groupId>

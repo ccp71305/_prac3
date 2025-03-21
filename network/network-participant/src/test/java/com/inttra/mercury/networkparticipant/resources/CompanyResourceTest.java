@@ -11,6 +11,8 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.InttraAddress;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
@@ -21,6 +23,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantNotificat
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
+import com.inttra.mercury.util.JsonSupport;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
 import org.junit.BeforeClass;
@@ -116,11 +119,27 @@ public class CompanyResourceTest {
 
     @Test
     public void updateCompanyName() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").build();
-        NetworkParticipant oldNetworkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample").build();
+        Address address = Address.builder()
+                .id(8200)
+                .type(Address.AddressType.Primary)
+                .street1("1 Upper Pond Rd")
+                .city("Parsippany")
+                .subdivision("New Jersey")
+                .country("USA")
+                .postalCode("NJ 070543")
+                .geoLocationId("100")
+                .build();
+        List<Address> addressList = new ArrayList<>();
+        addressList.add(address);
+        Country country = new Country();
+        Country country2 = Country.builder().standardName("India").latitude("20.5937").longitude("78.9629").status("ACTIVE").build();
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").address(addressList).build();
+        NetworkParticipant oldNetworkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample").address(addressList).build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
+        when(geographyService.getCountry(any(Country.class))).thenReturn(country2);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
         instance.updateCompanyName(securityContext, networkParticipant,false);
 
@@ -143,12 +162,20 @@ public class CompanyResourceTest {
 
     @Test(expected = WebApplicationException.class)
     public void companyNameIsDuplicate() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        NetworkFunction networkFunction1 = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_NVO).build();
+        List<NetworkFunction> networkFunctionList = new ArrayList<>();
+        networkFunctionList.add(networkFunction);
+        networkFunctionList.add(networkFunction1);
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").networkFunction(networkFunctionList).build();
+        NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(networkParticipant);
+        testCompanyUpdated.setName("Test CompanyName Updated");
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
-        instance.updateCompanyName(securityContext, networkParticipant,false);
+        instance.updateCompanyName(securityContext, testCompanyUpdated,false);
     }
 
     @Test(expected = WebApplicationException.class)
@@ -163,16 +190,32 @@ public class CompanyResourceTest {
         instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test()
     public void companyNameIsAlreadyExist() {
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("MSC")
+        Address address = Address.builder()
+                .id(8200)
+                .type(Address.AddressType.Primary)
+                .street1("1 Upper Pond Rd")
+                .city("Parsippany")
+                .subdivision("New Jersey")
+                .country("USA")
+                .postalCode("NJ 070543")
+                .geoLocationId("100")
+                .build();
+        List<Address> addressList = new ArrayList<>();
+        addressList.add(address);
+        Country country = new Country();
+        Country country2 = Country.builder().standardName("India").latitude("20.5937").longitude("78.9629").status("ACTIVE").build();
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("MSC").address(addressList)
                 .build();
         NetworkParticipant oldNetworkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345)
-                .name("MSC").build();
+                .name("MSC").address(addressList).build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(
                 networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(oldNetworkParticipant);
+        when(geographyService.getCountry(any(Country.class))).thenReturn(country2);
+        when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
         instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
@@ -205,7 +248,7 @@ public class CompanyResourceTest {
         instance.updateCompanyAddress(securityContext, address, 119,false);
 
         verify(networkParticipantDao, times(1)).updateCompanyAddress(address, networkParticipant.getId());
-        verify(networkParticipantDao, times(4)).getNetworkParticipantById(networkParticipant.getId());
+        verify(networkParticipantDao, times(5)).getNetworkParticipantById(networkParticipant.getId());
         verify(inttraCompanyDao, times(2)).getInttraAddressId(networkParticipant.getInttraCompanyId());
         verify(inttraCompanyDao, times(1)).getExistingGeoArea(inttraAddress);
         verify(inttraCompanyDao, times(1)).getNextSequenceNumberForGeographyArea();

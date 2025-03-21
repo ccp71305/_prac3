@@ -223,7 +223,7 @@ public class NetworkParticipantDaoTest {
     }
 
     protected static NetworkParticipant buildNetworkParticipant(String name) {
-        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").type(Address.AddressType.Primary).build();
 
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);

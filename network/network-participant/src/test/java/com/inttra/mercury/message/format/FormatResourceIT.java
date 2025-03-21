@@ -31,7 +31,7 @@ public class FormatResourceIT {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(FormatMapper.class),
             Collections.emptyList(),
-            ServiceName.INTEGRATION_PROFILE
+            new String[] {ServiceName.NETWORK_PARTICIPANT, ServiceName.INTEGRATION_PROFILE}
     );
 
     static FormatResource instance;

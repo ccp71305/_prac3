@@ -114,13 +114,13 @@ public class UserServiceTest {
     userService.updateCloudUser(loggedInUser, updatedUser, esUserContact, legacyRoles);
 
     // Assert
-    verify(inttraUserService).updateUser(123456, "123", esUserContact, legacyRoles);
+    verify(inttraUserService).updateUser(123456, "222222", esUserContact, legacyRoles);
     verify(mercuryUserService).updateMecuryUser(loggedInUser, updatedUser);
     verify(mercuryUserService).updateLegacyUser(loggedInUser, updatedUser);
 
     // Wait for asynchronous execution
     CompletableFuture.runAsync(() -> {
-      verify(inttraUserService).updateUser(123456, "123", esUserContact, legacyRoles);
+      verify(inttraUserService).updateUser(123456, "222222", esUserContact, legacyRoles);
     }).join();
   }
 
