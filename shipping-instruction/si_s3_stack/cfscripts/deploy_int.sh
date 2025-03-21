@@ -1,0 +1,2 @@
+aws cloudformation deploy --template-file ./template.json --stack-name int-si-ddb-to-s3-lambda --parameter-overrides Account=inttra Environment=int Application=si LambdaRole=arn:aws:iam::081020446316:role/INTTRA-LAMBDA-INT-SI-S3-ARCHIVE CodeS3Bucket=inttra-deployment CodeS3Key=LAMBDA_CODE_PATH DynamoDbEnvironment=inttra_int TableStreamSNSTopic=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_si --no-fail-on-empty-changeset
+
