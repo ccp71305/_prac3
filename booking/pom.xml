@@ -28,9 +28,9 @@
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
         <jackson.afterburner.version>2.18.1</jackson.afterburner.version>
         <jackson.dataformat.xml.version>2.18.1</jackson.dataformat.xml.version>
-        <mercury.commons.version>1.R.01.014-SnapShot-1</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.014-SnapShot-1</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.014-SnapShot-1</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.014</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.014</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.014</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <junit5.version>5.11.3</junit5.version>
