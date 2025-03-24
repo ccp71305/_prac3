@@ -9,6 +9,7 @@ import com.inttra.mercury.shippinginstruction.model.Common.Cargo;
 import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
+import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import org.junit.Assert;
 import org.junit.Before;
@@ -112,5 +113,16 @@ public class SIServiceTest {
         request.setReferences(Arrays.asList(reference));
         request.setTransportDetail(transportDetail);
         return request;
+    }
+
+    @Test
+    public void testFindSIForBillOfLading() {
+        Integer carrierId = 123;
+        String blNumber = "BL12345";
+        SIDetailForBillOfLading expectedDetail = new SIDetailForBillOfLading();
+        when(siInttraService.findSIDetailForBillOfLading(carrierId, blNumber)).thenReturn(expectedDetail);
+        SIDetailForBillOfLading result = siService.findSIForBillOfLading(carrierId, blNumber);
+        assertEquals(expectedDetail, result);
+        verify(siInttraService).findSIDetailForBillOfLading(carrierId, blNumber);
     }
 }
