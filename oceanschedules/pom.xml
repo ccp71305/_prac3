@@ -14,8 +14,8 @@
     <packaging>jar</packaging>
 
     <properties>
-        <mercury.commons.version>1.R.01.014-SnapShot-1</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.014-SnapShot-1</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.014</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.014</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.10</dropwizard.testing.version>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
