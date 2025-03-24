@@ -2,6 +2,7 @@ package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance
 
 import com.google.inject.Inject;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.CarrierSIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
@@ -13,11 +14,11 @@ import java.util.List;
 public class SiDetailRSDao implements SiDetailReportDao {
     private SIMapper siMapper;
 
-@Inject
-public SiDetailRSDao(SIMapper siMapper){
-    this.siMapper = siMapper;
+    @Inject
+    public SiDetailRSDao(SIMapper siMapper){
+        this.siMapper = siMapper;
 
-}
+    }
     /**
      * @param batchedFilterIdList
      * @return
@@ -34,7 +35,7 @@ public SiDetailRSDao(SIMapper siMapper){
      */
     @Override
     public  List<String> getSiFilteredIdList(RequestParameters requestParameters){
-    return siMapper.getSiFilteredIdList(requestParameters);
+        return siMapper.getSiFilteredIdList(requestParameters);
     }
     /**
      * @param batchedFilterIdList
@@ -48,6 +49,11 @@ public SiDetailRSDao(SIMapper siMapper){
 
     @Override
     public List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList) {
+        return List.of();
+    }
+
+    @Override
+    public List<CarrierSIDashBoard> getSIDashBoardCarrier(List<String> batchedFilterIdList) {
         return List.of();
     }
 

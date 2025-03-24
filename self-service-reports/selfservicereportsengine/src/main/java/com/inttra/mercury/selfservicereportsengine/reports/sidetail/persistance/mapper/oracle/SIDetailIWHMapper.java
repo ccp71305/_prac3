@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance.mapper.oracle;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.CarrierSIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
@@ -134,20 +135,33 @@ public interface SIDetailIWHMapper {
 
 
     @SelectProvider(type = SIDetailIIWHSQLBuilder.class,method = "buildQueryToGetIWHSiDashBoard")
-   @Results(id = "shipmentInfoResultMap", value = {
-           @Result(property = "carrierCompanyName", column = "CARRIER_COMPANY_NAME"),
-           @Result(property = "originalSiId", column = "TRANSACTION_COUNT"),
-           @Result(property = "acceptedAskStatus", column = "ACCEPTED"),
-           @Result(property = "pendingAckStatus", column = "PENDING"),
-           @Result(property = "rejectedAckStatus", column = "REJECTED"),
-           @Result(property = "completedCycle", column = "COMPLETEDCYCLE"),
-           @Result(property = "sentByInttraToCarrierCount", column = "SENT_BY_INTTRA_CARRIER_COUNT"),
-           @Result(property = "inttraToCarrier", column = "INTTRA_TO_CARRIER_MINUTES"),
-           @Result(property = "carrierToAccepted", column = "CARRIERTOACKACCEPTED_MINUTES"),
-           @Result(property = "inttraToAccepted", column = "INTTRATOACKACCEPTED_MINUTES")
-   })
+    @Results(id = "shipmentInfoResultMap", value = {
+            @Result(property = "carrierCompanyName", column = "CARRIER_COMPANY_NAME"),
+            @Result(property = "originalSiId", column = "TRANSACTION_COUNT"),
+            @Result(property = "acceptedAskStatus", column = "ACCEPTED"),
+            @Result(property = "pendingAckStatus", column = "PENDING"),
+            @Result(property = "rejectedAckStatus", column = "REJECTED"),
+            @Result(property = "completedCycle", column = "COMPLETEDCYCLE"),
+            @Result(property = "sentByInttraToCarrierCount", column = "SENT_BY_INTTRA_CARRIER_COUNT"),
+            @Result(property = "inttraToCarrier", column = "INTTRA_TO_CARRIER_MINUTES"),
+            @Result(property = "carrierToAccepted", column = "CARRIERTOACKACCEPTED_MINUTES"),
+            @Result(property = "inttraToAccepted", column = "INTTRATOACKACCEPTED_MINUTES")
+    })
     List<SIDashBoard> getIWHSIDashBoard(@Param("originalSiIdList") List<String> revisionIdList);
 
-
+    @SelectProvider(type = SIDetailIIWHSQLBuilder.class,method = "buildQueryToGetIWHSiDashBoardForCarrier")
+    @Results(id = "shipmentInfoResultMapCarrier", value = {
+            @Result(property = "requesterCompanyName", column = "REQUESTOR_COMPANY_NAME"),
+            @Result(property = "originalSiId", column = "TRANSACTION_COUNT"),
+            @Result(property = "acceptedAskStatus", column = "ACCEPTED"),
+            @Result(property = "pendingAckStatus", column = "PENDING"),
+            @Result(property = "rejectedAckStatus", column = "REJECTED"),
+            @Result(property = "completedCycle", column = "COMPLETEDCYCLE"),
+            @Result(property = "sentByInttraToCarrierCount", column = "SENT_BY_INTTRA_CARRIER_COUNT"),
+            @Result(property = "inttraToCarrier", column = "INTTRA_TO_CARRIER_MINUTES"),
+            @Result(property = "carrierToAccepted", column = "CARRIERTOACKACCEPTED_MINUTES"),
+            @Result(property = "inttraToAccepted", column = "INTTRATOACKACCEPTED_MINUTES")
+    })
+    List<CarrierSIDashBoard> getIWHSIDashBoardForCarrierr(@Param("originalSiIdList") List<String> revisionIdList);
 
 }
