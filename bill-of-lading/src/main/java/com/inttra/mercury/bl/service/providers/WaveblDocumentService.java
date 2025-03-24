@@ -7,7 +7,6 @@ import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.bl.elasticsearch.Searcher;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.CompressorType;
 import com.inttra.mercury.bl.model.DatastoreType;
@@ -17,7 +16,6 @@ import com.inttra.mercury.bl.model.DocumentType;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.model.EblProviderCode;
 import com.inttra.mercury.bl.model.EncodeType;
-import com.inttra.mercury.bl.model.IndexedBooking;
 import com.inttra.mercury.bl.model.Location;
 import com.inttra.mercury.bl.model.TitleSignature;
 import com.inttra.mercury.bl.model.TransactionType;
@@ -33,12 +31,13 @@ import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleStatus;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.booking.BookingService;
 import com.inttra.mercury.bl.service.booking.model.BookingForBillOfLading;
+import com.inttra.mercury.bl.service.booking.model.BookingState;
 import com.inttra.mercury.bl.service.shippinginstruction.ShippingInstructionService;
 import com.inttra.mercury.bl.service.shippinginstruction.model.SIDetailForBillOfLading;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
-import io.searchbox.core.SearchResult;
 import jakarta.ws.rs.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
@@ -68,8 +67,8 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private final ServiceDefinition waveblServiceDefinition;
     private final ProvidersServiceImpl providersService;
     private final NetworkParticipantService networkParticipantService;
-    private final Searcher searcher;
     private final ShippingInstructionService shippingInstructionService;
+    private final BookingService bookingService;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
@@ -77,14 +76,14 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                                  S3BucketManager s3BucketManager,
                                  ProvidersServiceImpl providersService,
                                  NetworkParticipantService networkParticipantService,
-                                 Searcher searcher,
-                                 ShippingInstructionService shippingInstructionService) {
+                                 ShippingInstructionService shippingInstructionService,
+                                 BookingService bookingService) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.waveblServiceDefinition = waveblServiceDefinition;
         this.s3BucketManager = s3BucketManager;
         this.providersService = providersService;
         this.networkParticipantService = networkParticipantService;
-        this.searcher = searcher;
+        this.bookingService = bookingService;
         this.shippingInstructionService = shippingInstructionService;
     }
 
@@ -228,16 +227,6 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         return eblDocument;
     }
 
-    private Location getOriginLocation(BookingForBillOfLading bookingForBillOfLading) {
-        Location searchedOriginLocation = Optional.ofNullable(indexedBooking.getPlaceOfCarrierReceipt()).orElse(indexedBooking.getPortOfLoad());
-        return searchedOriginLocation.clone();
-    }
-
-    private Location getDestinationLocation(IndexedBooking indexedBooking) {
-        Location searchedOriginLocation = Optional.ofNullable(indexedBooking.getPlaceOfCarrierDelivery()).orElse(indexedBooking.getPortOfDischarge());
-        return searchedOriginLocation.clone();
-    }
-
     private List<String> distinct(List<String> lists) {
         return Optional.ofNullable(lists).stream()
                 .flatMap(Collection::stream)
@@ -259,28 +248,27 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 log.info("Found record from SI service: {}", JsonSupport.toJsonString(siDetailForBillOfLading));
                 populateEBLFromShippingInstruction(eblDocument, siDetailForBillOfLading);
             }else {
-                SearchResult searchResult = searcher.findBooking(eblDocument.getEblNumber(), eblDocument.getCarrierScac());
-                if (searchResult.getTotal() != null &&  searchResult.getTotal() > 0) {
-                    log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
-                    IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
-                    populateEBLFromBooking(eblDocument, indexedBooking);
+                Optional<BookingForBillOfLading> bookingForBillOfLading = bookingService.getBooking4BillOfLading(eblDocument.getCarrierScac(), eblDocument.getEblNumber(), BookingState.CONFIRM);
+                if (bookingForBillOfLading.isPresent()) {
+                    log.info("Found record from Booking Service: {}",JsonSupport.toJsonString(bookingForBillOfLading.get()));
+                    populateEBLFromBooking(eblDocument, bookingForBillOfLading.get());
                 }
             }
         }
     }
 
 
-    private void populateEBLFromBooking(EblDocument eblDocument, IndexedBooking indexedBooking) {
-        eblDocument.setShipperReferenceNumbers(distinct(indexedBooking.getShipperReferenceNumbers()));
-        eblDocument.setForwarderReferenceNumbers(distinct(indexedBooking.getForwarderReferenceNumbers()));
-        eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
-        eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
-        eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
+    private void populateEBLFromBooking(EblDocument eblDocument, BookingForBillOfLading bookingForBillOfLading) {
+        eblDocument.setShipperReferenceNumbers(distinct(bookingForBillOfLading.getShipperReferenceNumbers()));
+        eblDocument.setForwarderReferenceNumbers(distinct(bookingForBillOfLading.getForwarderReferenceNumbers()));
+        eblDocument.setInttraReferenceNumber(bookingForBillOfLading.getInttraReference().orElse(null));
+        eblDocument.setCarrierBookingNumber(String.join(", ", bookingForBillOfLading.getCarrierBookingNumbers()));
+        eblDocument.setCustomerShipmentId(bookingForBillOfLading.getCustomerShipmentId().orElse(null));
 
-        eblDocument.setOriginLocation(getOriginLocation(indexedBooking));
-        eblDocument.setDestinationLocation(getDestinationLocation(indexedBooking));
+        eblDocument.setOriginLocation(bookingForBillOfLading.getOrigin().map(bkLocation -> bkLocation.getBLLocation()).orElse(null));
+        eblDocument.setDestinationLocation(bookingForBillOfLading.getDestination().map(bkLocation -> bkLocation.getBLLocation()).orElse(null));
         eblDocument.setTransactionType(TransactionType.Booking.name());
-        eblDocument.setLegacyTransaction(indexedBooking.isCoreBooking());
+        eblDocument.setLegacyTransaction(bookingForBillOfLading.isCoreBooking());
     }
 
     private void populateEBLFromShippingInstruction(EblDocument eblDocument,  SIDetailForBillOfLading siDetailForBillOfLading) {

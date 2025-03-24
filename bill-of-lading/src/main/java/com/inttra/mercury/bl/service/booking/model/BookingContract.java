@@ -24,6 +24,12 @@ public class BookingContract {
     private static final String LOCATION_TYPE_PORT_OF_LOAD = "PortOfLoad";
     private static final String TRANSPORT_LEG_STAGE_MAIN_CARRIAGE = "MainCarriage";
 
+    public static final String REFERENCE_TYPE_SHIPPER_REFERENCE_NUMBER = "ShipperReferenceNumber";
+    public static final String REFERENCE_TYPE_FORWARDER_REFERENCE_NUMBER = "FreightForwarderRefNumber";
+    public static final String REFERENCE_TYPE_CARRIER_BOOKING_NUMBER = "BookingNumber";
+    private static final String REFERENCE_TYPE_SHIPMENT_ID = "ShipmentID";
+
+
     @NotNull
     private BookingState bookingState;
     private String carrierReferenceNumber;
@@ -57,6 +63,13 @@ public class BookingContract {
                 .filter(transportLeg -> TRANSPORT_LEG_STAGE_MAIN_CARRIAGE.equalsIgnoreCase(transportLeg.getStage()))
                 .map(TransportLeg::getEndLocation)
                 .findFirst();
+    }
+
+    public List<String> getReferenceValuesByType(String referenceType) {
+        return Optional.ofNullable(references).orElseGet(() -> Collections.emptyList()).stream()
+                .filter(reference -> referenceType.equalsIgnoreCase(reference.getReferenceType()))
+                .map(Reference::getReferenceValue)
+                .toList();
     }
 
 

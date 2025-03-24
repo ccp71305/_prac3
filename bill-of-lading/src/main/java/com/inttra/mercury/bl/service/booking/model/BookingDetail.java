@@ -33,5 +33,5 @@ public class BookingDetail {
 
     private boolean nonInttraBooking;
 
-    private boolean coreBooking;
+    private Boolean coreBooking;
 }
