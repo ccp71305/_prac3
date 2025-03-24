@@ -33,6 +33,7 @@ import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleStatus;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.booking.model.BookingForBillOfLading;
 import com.inttra.mercury.bl.service.shippinginstruction.ShippingInstructionService;
 import com.inttra.mercury.bl.service.shippinginstruction.model.SIDetailForBillOfLading;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -227,7 +228,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
         return eblDocument;
     }
 
-    private Location getOriginLocation(IndexedBooking indexedBooking) {
+    private Location getOriginLocation(BookingForBillOfLading bookingForBillOfLading) {
         Location searchedOriginLocation = Optional.ofNullable(indexedBooking.getPlaceOfCarrierReceipt()).orElse(indexedBooking.getPortOfLoad());
         return searchedOriginLocation.clone();
     }
