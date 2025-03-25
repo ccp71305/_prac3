@@ -25,7 +25,7 @@ public class SIDetailIIWHSQLBuilder {
     private static final String SI_IWH_DETAIL_SQL = "templates/sql/si_detail/oracle/getiwhsidetail.sql";
     private static final String SI_IWH_SUMMARY_SQL = "templates/sql/si_detail/oracle/getiwhsisummary.sql";
     private static final String SI_IWH_DASHBOARD_SQL = "templates/sql/si_detail/oracle/sidashboard.sql";
-
+    private static final String SI_IWH_DASHBOARD_CARRIER_SQL = "templates/sql/si_detail/oracle/carriersidashboard.sql";
     private static final String REQUESTOR_FILTER_CLAUSE = " exists (select 1 from IWH.si_company sco where sco.REVISION_ID = si.REVISION_ID and sco.ES_COMPANY_ID in (%s))";
 
 
@@ -64,9 +64,16 @@ public class SIDetailIIWHSQLBuilder {
     public String buildQueryToGetIWHSiDashBoard(@Param("originalSiIdList") List<String> idList) {
         return getSIIWHDetails(idList, SI_IWH_DASHBOARD_SQL);
     }
+
+    // BUILD Carrier-SI_DASHBOARD
+    @NotNull
+    public String buildQueryToGetIWHSiDashBoardForCarrier(@Param("originalSiIdList") List<String> idList) {
+        return getSIIWHDetails(idList, SI_IWH_DASHBOARD_CARRIER_SQL);
+    }
+
     //    BUILD FILTERED QUERY
     public String buildFiltredSqlQuery(RequestParameters requestParameters) {
-        log.info(String.format("RequestParameters = %s ",requestParameters));
+//        log.info(String.format("RequestParameters = %s ",requestParameters));
         if (requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
             throw new IllegalArgumentException("Request Parameters cannot be empty.");
         }

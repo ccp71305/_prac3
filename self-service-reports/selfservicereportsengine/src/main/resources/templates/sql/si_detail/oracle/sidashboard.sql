@@ -1,4 +1,3 @@
-
 WITH si_dashboard_details AS (
     SELECT
         si.CARRIER_COMPANY_name,
@@ -13,7 +12,7 @@ WITH si_dashboard_details AS (
              INNER JOIN iwh.si sif ON sc.First_REVISION_ID = sif.Revision_ID
     WHERE sc.deleted_flag = 0
       AND si.ORIGINAL_SI_ID IN ($ORIGINAL_SI_ID_LIST)
-      AND si.CARRIER_COMPANY_name <> 'UCA - DO NOT CONFIGURE'  -- Exclude 'UCA - DO NOT CONFIGURE'
+      AND si.CARRIER_COMPANY_ID <> 3000  -- Exclude 'UCA - DO NOT CONFIGURE'
 ),
      GRP_TAB AS ( -- CTE Used TO calculate the SUM AND Average Values
          SELECT
@@ -47,7 +46,7 @@ SELECT
     PVT_TAB.accepted,
     PVT_TAB.pending,
     PVT_TAB.rejected,
-    ((PVT_TAB.accepted / GRP_TAB.transaction_count) * 100) AS completedCycle
+    ROUND(((PVT_TAB.accepted / GRP_TAB.transaction_count) * 100), 2) AS completedCycle
 FROM GRP_TAB
          INNER JOIN PVT_TAB ON GRP_TAB.CARRIER_COMPANY_name = PVT_TAB.CARRIER_COMPANY_name
 ORDER BY GRP_TAB.CARRIER_COMPANY_name

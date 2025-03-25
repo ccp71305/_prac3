@@ -1,6 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine.reports.sidetail.persistance;
 
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
+import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.CarrierSIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SISummary;
@@ -39,4 +40,11 @@ public interface SiDetailReportDao {
      * @return List of SiDashboard objects.
      */
     List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList);
+    /**
+     * Fetches a summary of SI details based on a list of filter IDs.
+     *
+     * @param batchedFilterIdList List of filter IDs.
+     * @return List of CarrierSiDashboard objects.
+     */
+    List<CarrierSIDashBoard> getSIDashBoardCarrier(List<String> batchedFilterIdList);
 }
