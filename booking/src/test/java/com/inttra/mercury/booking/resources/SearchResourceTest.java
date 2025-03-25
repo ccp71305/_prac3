@@ -412,9 +412,9 @@ public class SearchResourceTest {
 		searcher = mock(Searcher.class);
 		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(inttraReferenceNumber);
-		when(bookingService.getBookingDetails4BL(inttraReferenceNumber)).thenReturn(Arrays.asList(requestMessage, confirmMessage));
+		when(bookingService.findLatestCarrierAndCustomerVersions(inttraReferenceNumber)).thenReturn(Arrays.asList(requestMessage, confirmMessage));
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
-		List<BookingDetail> result = searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+		List<BookingDetail> result = searchResource.findBookingforBL(securityContext, billofladingnumber, carrierscac, bookingState);
 		Assert.assertNotNull(result);
 		Assert.assertEquals(result.size(), 2);
 	}
@@ -433,7 +433,7 @@ public class SearchResourceTest {
 		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(null);
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
-		searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+		searchResource.findBookingforBL(securityContext, billofladingnumber, carrierscac, bookingState);
 	}
 
 	@Test(expectedExceptions = WebApplicationException.class)
@@ -446,7 +446,7 @@ public class SearchResourceTest {
 		String billofladingnumber = "BL123456";
 		String carrierscac = "CARR123";
 		BookingState bookingState = BookingState.CONFIRM;
-		searchResource.findBooking4BL(securityContext, billofladingnumber, carrierscac, bookingState);
+		searchResource.findBookingforBL(securityContext, billofladingnumber, carrierscac, bookingState);
 	}
 
 

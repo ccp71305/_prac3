@@ -95,7 +95,7 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
      * @return a list containing the latest booking details with and without carrier status,
      *         or null if no booking details are found
      */
-    public List<BookingDetail> getBookingDetails4BL(String inttraReferenceNumber) {
+    public List<BookingDetail> findLatestCarrierAndCustomerVersions(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         if(details != null && !details.isEmpty()) {
