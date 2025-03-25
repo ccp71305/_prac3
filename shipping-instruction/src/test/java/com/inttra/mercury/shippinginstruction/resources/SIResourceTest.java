@@ -1,5 +1,6 @@
 package com.inttra.mercury.shippinginstruction.resources;
 
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.shippinginstruction.dynamodb.SIDraftDao;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.Reference;
 import com.inttra.mercury.shippinginstruction.model.Common.Artifacts.TransportDetail;
@@ -8,8 +9,11 @@ import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
+import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.service.SIInttraService;
 import com.inttra.mercury.shippinginstruction.service.SIService;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -18,10 +22,17 @@ import org.mockito.Mock;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
-import java.util.Arrays;
 
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Set;
+
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class SIResourceTest {
@@ -102,5 +113,54 @@ public class SIResourceTest {
         SIService siService = mock(SIService.class);
         Response response = siResource.getPackageTypeByCode(securityContext,"ANS");
         assertNotNull(response);
+    }
+
+    @Test
+    public void testFindSIForBillOfLading() {
+        InttraPrincipal principal = mock(InttraPrincipal.class);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        when(principal.getCompanyId()).thenReturn(INTTRA_COMPANY_ID_INTEGER);
+
+        Integer carrierId = 123;
+        String blNumber = "BL123";
+        SIDetailForBillOfLading siDetail = new SIDetailForBillOfLading();
+        when(siService.findSIForBillOfLading(carrierId, blNumber)).thenReturn(siDetail);
+
+        SIDetailForBillOfLading response = siResource.findSIForBillOfLading(securityContext, carrierId, blNumber);
+        assertNotNull(response);
+        assertEquals(siDetail, response);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testFindSIForBillOfLadingForbidden() {
+        InttraPrincipal principal = mock(InttraPrincipal.class);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        when(principal.getCompanyId()).thenReturn(999); // Some other company ID
+
+        siResource.findSIForBillOfLading(securityContext, 123, "BL123");
+    }
+
+    @Test
+    public void testFindSIForBillOfLadingValidParameters() throws NoSuchMethodException {
+        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class, String.class);
+        Object[] parameterValues = { mock(SecurityContext.class), 123, "BL123" };
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables().validateParameters(siResource, method, parameterValues);
+        assertTrue(violations.isEmpty());
+    }
+
+    @Test
+    public void testFindSIForBillOfLadingBadParamter_CarrierId() throws NoSuchMethodException {
+        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class, String.class);
+        Object[] parameterValues = { mock(SecurityContext.class), null, "BL123" }; // Invalid carrierId
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables().validateParameters(siResource, method, parameterValues);
+        assertTrue(!violations.isEmpty());
+    }
+
+    @Test
+    public void testFindSIForBillOfLadingBadParameter_BLNumber() throws NoSuchMethodException {
+        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class, String.class);
+        Object[] parameterValues = { mock(SecurityContext.class), 123, null }; // Invalid BLNumber
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables().validateParameters(siResource, method, parameterValues);
+        assertTrue(!violations.isEmpty());
     }
 }

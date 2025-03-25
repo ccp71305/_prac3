@@ -26,15 +26,18 @@ public interface InttraSIMapper {
     PackageType getPackageTypeByCode(@Param("code") String code);
 
     // ReferenceTypeId 8 -> Bill of Lading Number
-    @Select("SELECT SI.SEARCH_ID , SI.ORIGINAL_SI_ID, SI.SI_ID, SI.SHIPMENT_ID  FROM SI2.SI_SEARCH SI " +
-            " INNER JOIN SI2.SI_SEARCH_REFERENCE SR ON SI.SEARCH_ID = SR.SEARCH_ID " +
+    @Select("SELECT SI.SEARCH_ID , SI.ORIGINAL_SI_ID, SI.SI_ID, SI.SHIPMENT_ID, " +
+            " CASE WHEN SI.TRANSACTION_VERSION_ID = 43 THEN 1 ELSE 0 END WEB_TRANSACTION " +
+            " FROM SI2.SI_SEARCH SI INNER JOIN SI2.SI_SEARCH_REFERENCE SR ON SI.SEARCH_ID = SR.SEARCH_ID " +
             " WHERE SI.CARRIER_COMPANY_ID = #{carrierId, jdbcType=NUMERIC} AND SR.REFERENCE_TYPE_ID = 8 AND " +
             " SR.VALUE = #{blNumber, jdbcType=VARCHAR} ORDER BY SI.CREATION_DATE DESC FETCH FIRST 1 ROW ONLY ")
     @Results(id = "sidetailResultsForBL", value = {
             @Result(column = "SEARCH_ID", property = "searchId",  id = true),
             @Result(column = "ORIGINAL_SI_ID", property = "originalSiId"),
             @Result(column = "SI_ID", property = "siId"),
+            @Result(column = "WEB_TRANSACTION", property = "webTransaction", javaType = Boolean.class),
             @Result(column = "SHIPMENT_ID", property = "shipmentId"),
+
             @Result(property = "references", column = "SEARCH_ID", many = @Many(select = "getReferencesForSearchId")),
             @Result(property = "locations", column = "SEARCH_ID", many = @Many(select = "getLocationsForSearchId"))
     })

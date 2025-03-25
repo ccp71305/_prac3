@@ -18,6 +18,7 @@ public class SIDetailForBillOfLading {
     private String originalSiId;
     private String siId;
     private String shipmentId;
+    private boolean webTransaction;
     private List<Reference> references;
     private List<Location> locations;
 }
