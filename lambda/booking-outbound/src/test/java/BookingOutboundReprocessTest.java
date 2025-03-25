@@ -2,10 +2,11 @@ import com.amazonaws.services.lambda.runtime.Context;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.inttra.mercury.authhelper.Authorizer;
-import com.inttra.mercury.authhelper.model.Token;
+import com.inttra.mercury.partnerintegration.Authorizer;
+
 import com.inttra.mercury.bookingoutbound.reprocess.BookingOutboundReprocess;
 import com.inttra.mercury.bookingoutbound.reprocess.BookingOutboundService;
+import com.inttra.mercury.partnerintegration.Token;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;

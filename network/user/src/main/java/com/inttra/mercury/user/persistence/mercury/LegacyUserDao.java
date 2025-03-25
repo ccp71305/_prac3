@@ -3,15 +3,20 @@ package com.inttra.mercury.user.persistence.mercury;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.user.model.UserSearchRequest;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 public class LegacyUserDao {
@@ -44,6 +49,35 @@ public class LegacyUserDao {
         return getUserDetails(user.getLegacyUserId());
     }
 
+    @Transactional
+    public LegacyUserDetails updateLegacyUser(User userToUpdate) {
+        mapper.updateUser(userToUpdate, userToUpdate.getLegacyUserId());
+        updateLegacyUserRoles(userToUpdate.getLegacyUserId(), getLegacyRoles(userToUpdate.getLegacyRoles(), userToUpdate.getLegacyUserId(), userToUpdate.getCompanyId(), userToUpdate.getLastModifiedBy()));
+        return getUserDetails(userToUpdate.getLegacyUserId());
+    }
+
+
+
+
+    private void updateLegacyUserRoles(int legacyUserId, List<UserRole> legacyRoles) {
+        if (legacyRoles != null && !legacyRoles.isEmpty()) {
+            mapper.deleteLegacyUserRoles(legacyUserId);
+            mapper.insertLegacyUserRoles(legacyRoles);
+        }
+    }
+
+    private List<UserRole> getLegacyRoles(Collection<String> legacyRoles, int userId, int companyId, String createdBy) {
+        return Optional.ofNullable(legacyRoles).orElse(Collections.emptyList())
+                .stream()
+                .map(legacyRoleId -> UserRole.builder()
+                        .userId(userId)
+                        .inttraCompanyId(companyId)
+                        .role(legacyRoleId)
+                        .lastModifiedBy(createdBy)
+                        .build())
+                .collect(Collectors.toList());
+    }
+
     public LegacyUserDetails getUserDetailsForLoginName(String loginName) {
         List<LegacyUserDetails> legacyUserDetailsList = readOnlyMapper.getUserDetailsByLogin(loginName);
         if (null == legacyUserDetailsList || legacyUserDetailsList.size() == 0) {
@@ -66,6 +100,10 @@ public class LegacyUserDao {
             legacyUserDetails.setAddress(address);
         }
         return legacyUserDetails;
+    }
+
+    public List<LegacyUserDetails> getUserDetailsByNewUserId(int newUserId) {
+        return readOnlyMapper.getUserDetailsByNewUserId(newUserId);
     }
 
     public Set<Integer> getCompaniesFromLegacyUser(int newUserId) {

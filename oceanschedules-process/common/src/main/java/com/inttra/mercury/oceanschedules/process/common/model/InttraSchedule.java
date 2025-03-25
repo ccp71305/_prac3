@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.process.common.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +17,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class InttraSchedule {
     private String scac;
     private String carrierName;
@@ -70,6 +72,9 @@ public class InttraSchedule {
     private LocalDateTime reeferCutoff;
     private Integer totalDuration; //in days
     private String scheduleType;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
     private List<InttraLeg> legs;
+
 
 }

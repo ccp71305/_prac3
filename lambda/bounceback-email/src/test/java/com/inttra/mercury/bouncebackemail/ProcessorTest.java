@@ -6,47 +6,40 @@ import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.BlacklistService;
 import com.inttra.mercury.bouncebackemail.networkservices.blacklistemail.model.BlacklistEmail;
-import java.time.OffsetDateTime;
 import java.util.Date;
 import java.util.UUID;
 import org.apache.commons.lang.time.DateUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 import org.mockito.stubbing.Answer;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.when;
 
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({Processor.class})
 public class ProcessorTest {
 
   LambdaLogger logger = Mockito.mock(LambdaLogger.class);
   Context context = Mockito.mock(Context.class);
   Processor processor;
   ObjectMapper om;
-  BlacklistService blacklistService = mock(BlacklistService.class);
 
   @Before
   public void setUp() throws Exception {
-    processor = mock(Processor.class);
-    om = new ObjectMapper();
-    when(context.getLogger()).thenReturn(logger);
-    doAnswer((Answer) invocation ->{
-        Object arg0 = invocation.getArgument(0);
-        System.out.println(arg0);
-        return null;
-    }).when(logger).log(Mockito.anyString());
-      PowerMockito.whenNew(BlacklistService.class).withAnyArguments().thenReturn(blacklistService);
+      processor = mock(Processor.class);
+      om = new ObjectMapper();
+      when(context.getLogger()).thenReturn(logger);
+      doAnswer((Answer) invocation ->{
+          Object arg0 = invocation.getArgument(0);
+          System.out.println(arg0);
+          return null;
+      }).when(logger).log(Mockito.anyString());
       doCallRealMethod().when(processor).handleRequest(any(SNSEvent.class), any(Context.class));
       when(processor.getBlacklistEmailRequests(any(),any())).thenCallRealMethod();
       String url = "s3://bucketName/" + UUID.randomUUID().toString() + ".json";
@@ -80,10 +73,14 @@ public class ProcessorTest {
   }
 
   private ArgumentCaptor<BlacklistEmail> getBlacklistEmailArgumentCaptor(String snsEventStr) throws Exception {
-        SNSEvent event = om.readValue(snsEventStr, SNSEvent.class);
-        ArgumentCaptor<BlacklistEmail> valueCapture = ArgumentCaptor.forClass(BlacklistEmail.class);
-        when(blacklistService.addToBlacklist(valueCapture.capture())).thenReturn(new BlacklistEmail());
-        processor.handleRequest(event, context);
-        return valueCapture;
+      ArgumentCaptor<BlacklistEmail> valueCapture = ArgumentCaptor.forClass(BlacklistEmail.class);
+      SNSEvent event = om.readValue(snsEventStr, SNSEvent.class);
+      try(MockedConstruction<BlacklistService> mocked =
+                  mockConstruction(BlacklistService.class, (mock, context)-> {
+                      when(mock.addToBlacklist(valueCapture.capture())).thenReturn(new BlacklistEmail());
+                  })){
+          processor.handleRequest(event, context);
+          return valueCapture;
+      }
     }
 }

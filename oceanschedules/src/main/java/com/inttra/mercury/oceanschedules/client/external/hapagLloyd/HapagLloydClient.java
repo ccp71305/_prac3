@@ -4,8 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.auth.HapagLloydAuthClient;
-import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.auth.model.HapagLloydToken;
+import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.CutOffTime;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.HapagLloydResponse;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.Leg;
 import com.inttra.mercury.oceanschedules.client.timezone.TimezoneServiceClient;
@@ -39,7 +38,6 @@ import static com.inttra.mercury.oceanschedules.util.SharedConstants.*;
 public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>> {
     private static final GenericType<List<HapagLloydResponse>> responseType = new GenericType<>() {
     };
-    private HapagLloydAuthClient hapagLloydAuthClient;
 
     public static final String HL_SCAC = "HLCU";
     public static final String VESSEL = "VESSEL";
@@ -53,6 +51,11 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
     private static final Pattern ISO_UTC_DATE_TIME_PATTERN = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$");
     private static final Pattern ISO_OFFSET_DATE_TIME_PATTERN = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\+|\\-)\\d{2}:\\d{2}$");
     private static final DateTimeFormatter ISO_OFFSET_DATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
+    private static  final String TERMINALCUTOFFDATETIMECODE = "FCO";
+    private static  final String SICUTOFFDATETIMECODE = "DCO";
+    private static  final String HAZBKCUTOFFDATETIMECODE = "DGC";
+    private static  final String VGMCUTOFFDATETIMECODE = "VCO";
+    private static  final String REEFERCUTOFFDATETIMECODE = "RCO";
 
 
     private TimezoneServiceClient timezoneServiceClient;
@@ -61,9 +64,8 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
     public HapagLloydClient(@Named(HAPAGLLOYD_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
                             Client client,
                             ElasticSearchClient elasticSearchClient, RealTimeCacheDao realTimeCacheDao,
-                            HapagLloydAuthClient hapagLloydAuthClient, TimezoneServiceClient timezoneServiceClient) {
+                            TimezoneServiceClient timezoneServiceClient) {
         super(externalServiceDefinition, client, elasticSearchClient, realTimeCacheDao);
-        this.hapagLloydAuthClient = hapagLloydAuthClient;
         this.timezoneServiceClient = timezoneServiceClient;
     }
 
@@ -100,15 +102,6 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
         }
     }
 
-    @Override
-    protected MultivaluedMap<String, Object> getHeaders() {
-        MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
-        headers.add(CLIENTID, externalServiceDefinition.getHeaders().get(CLIENTID));
-        headers.add(CLIENTSECRET, externalServiceDefinition.getHeaders().get(CLIENTSECRET));
-        HapagLloydToken token = hapagLloydAuthClient.getToken();
-        headers.add(AUTHORIZATION, "Bearer " + token.getToken());
-        return headers;
-    }
 
     @Override
     protected List<InttraSchedule> mapCarrierResponseToSchedules(List<HapagLloydResponse> hlSchedules) {
@@ -145,6 +138,7 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
                         .legs(inttraLegs)
                         .build();
 
+                setCutOffDates(hlSchedule.getCutOffTimes(), inttraSchedule);
                 if (inttraSchedule.getLegs() != null && inttraSchedule.getLegs().size() > 1) {
                     inttraSchedule.setScheduleType(TRANSSHIPMENT);
                 } else {
@@ -160,6 +154,36 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
         }
     }
 
+    private void setCutOffDates(List<CutOffTime> cutOffTimes, InttraSchedule inttraSchedule) throws Exception {
+        Map<String, String> cutOffMap = createCutOffMap(cutOffTimes);
+
+        inttraSchedule.setTerminalCutoff(setCutOffDateTime(cutOffMap.get(TERMINALCUTOFFDATETIMECODE)));
+        inttraSchedule.setSiCutoff(setCutOffDateTime(cutOffMap.get(SICUTOFFDATETIMECODE)));
+        inttraSchedule.setHazBkCutoff(setCutOffDateTime(cutOffMap.get(HAZBKCUTOFFDATETIMECODE)));
+        inttraSchedule.setVgmCutoff(setCutOffDateTime(cutOffMap.get(VGMCUTOFFDATETIMECODE)));
+        inttraSchedule.setReeferCutoff(setCutOffDateTime(cutOffMap.get(REEFERCUTOFFDATETIMECODE)));
+    }
+
+    private LocalDateTime setCutOffDateTime(String date) {
+        if (date==null || date.isEmpty()){
+            return null;
+        }
+        try {
+            LocalDateTime localDateTime = LocalDateTime.parse(date, ISO_OFFSET_DATE_TIME_FORMATTER);
+            return localDateTime;
+        }catch (Exception e) {
+            log.error("Failed to parse cutoff date: {}. Error: {}", date, e.getMessage());
+            return null;
+        }
+    }
+
+    private Map<String, String> createCutOffMap(List<CutOffTime> cutOffTimes) {
+        if (cutOffTimes == null || cutOffTimes.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return cutOffTimes.stream()
+                .collect(Collectors.toMap(CutOffTime::getCutOffDateTimeCode, CutOffTime::getCutOffDateTime));
+    }
     private boolean isHlLegsValid(List<Leg> hlLegs) throws Exception {
         try {
             if (hlLegs == null || hlLegs.isEmpty()) {
@@ -188,7 +212,7 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
                                 .serviceName(hlLeg.getCarrierServiceCode())
                                 .transportType(VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport()) ? LINER : hlLeg.getModeOfTransport())
                                 .transportName(VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport()) ? hlLeg.getVesselName() : hlLeg.getModeOfTransport())
-                                .conveyanceNumber(hlLeg.getCarrierExportVoyageNumber())
+                                .conveyanceNumber(hlLeg.getUniversalExportVoyageReference())
                                 .departureUnloc(hlLeg.getDeparture().getLocation().getUNLocationCode())
                                 .departureDate(setDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(), hlLeg.getDeparture().getDateTime()))
                                 .arrivalUnloc(hlLeg.getArrival().getLocation().getUNLocationCode())
@@ -230,44 +254,5 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
     @Override
     protected GenericType getResponseType() {
         return responseType;
-    }
-
-    @Override
-    protected <T, P> T handleRequestAndResponse(final WebTarget webTarget,
-                                                final String method,
-                                                final int retries,
-                                                final MultivaluedMap<String, Object> headers,
-                                                MultivaluedMap<String, P> payload,
-                                                final GenericType<T> responseType,
-                                                final long startTime, Map<String, Object> carrierResponseHeaders) {
-        Exception lastException = null;
-        for (int i = 0; i < retries; i++) {
-            Invocation.Builder request = prepareRequest(webTarget, headers);
-            try {
-                Response carrierResponse = request.get(Response.class);
-
-                if (401 == carrierResponse.getStatus()) {
-                    String responseMessage = carrierResponse.readEntity(String.class);
-                    if (StringUtils.isNotBlank(responseMessage)) {
-                        responseMessage = responseMessage.replace("\r\n", "").replace("\n", "");
-                    }
-                    log.warn("{} request made to {} failed with status {} and  response of {}, retry {}", method, webTarget.getUri().toString(), carrierResponse.getStatus(), responseMessage, i);
-                    headers.remove(AUTHORIZATION);
-                    HapagLloydToken token = hapagLloydAuthClient.newToken();
-                    headers.add(AUTHORIZATION, "Bearer " + token.getToken());
-                } else {
-                    return super.processResponse(webTarget, method, responseType, startTime, carrierResponseHeaders, carrierResponse);
-                }
-            } catch (Exception e) {
-                long durationInMillis = System.currentTimeMillis() - startTime;
-                log.error("{} request made to {} took {} ms, with error {}"
-                        , method
-                        , webTarget.getUri().toString()
-                        , durationInMillis
-                        , e.getMessage() + getResponsePayload(e));
-                return null;
-            }
-        }
-        throw new CommonClientException(String.format("Error calling %s after %s retries.", webTarget.getUri().toString(), retries), lastException);
     }
 }

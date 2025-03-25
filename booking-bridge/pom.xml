@@ -15,10 +15,10 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.01.002</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.002</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <org.testing.version>7.9.0</org.testing.version>
         <assertj-core.version>3.25.3</assertj-core.version>
         <mockito-core.version>5.12.0</mockito-core.version>
@@ -168,7 +168,7 @@
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.12.1</version>
+                    <version>${maven.compiler.version}</version>
                     <configuration>
                         <release>${maven.compiler.release}</release>
                     </configuration>

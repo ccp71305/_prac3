@@ -127,7 +127,7 @@ public class ExternalContainerTrackingService {
                 ? events.stream()
                 .filter(e -> e.getContainerEventSubmission() != null && e.getEnrichedProperties() != null)
                 .filter(e -> INTTRA_COMPANY_ID.equals(companyId) ||
-                        ((e.getContainerEventSubmission().getPremiumEvent() == null ? false : e.getContainerEventSubmission().getPremiumEvent().booleanValue()) == hasPremiumVisibility))
+                        ((e.getContainerEventSubmission().getPremiumEvent() != null && e.getContainerEventSubmission().getPremiumEvent()) == hasPremiumVisibility))
                 .map(this::resolveTransportationLocations)
                 .map(ContainerTrackingEventMessage::new)
                 .collect(Collectors.toList())

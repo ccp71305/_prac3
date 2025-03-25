@@ -1,11 +1,16 @@
 package com.inttra.mercury.visibility.common.processor;
 
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
+@ExtendWith(MockitoExtension.class)
 public class StatusEventProcessorManagedHandlerTest {
-    @Mocked
+    @Mock
     StatusEventProcessor statusEventProcessor;
 
     @Test
@@ -17,9 +22,7 @@ public class StatusEventProcessorManagedHandlerTest {
         } catch(Exception e) {
             //do nothing
         }
-        new Verifications() {{
-            statusEventProcessor.start(); times = 1;
-        }};
+        verify(statusEventProcessor, times(1)).start();
         statusEventProcessorManagedHandler.stop();
     }
 
@@ -33,9 +36,7 @@ public class StatusEventProcessorManagedHandlerTest {
             //do nothing
         }
         statusEventProcessorManagedHandler.stop();
-        new Verifications() {{
-            statusEventProcessor.start(); times = 1;
-            statusEventProcessor.stop(); times = 1;
-        }};
+        verify(statusEventProcessor, times(1)).start();
+        verify(statusEventProcessor, times(1)).stop();
     }
 }

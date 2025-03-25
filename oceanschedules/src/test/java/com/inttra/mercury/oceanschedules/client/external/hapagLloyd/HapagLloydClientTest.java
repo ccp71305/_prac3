@@ -4,11 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.auth.HapagLloydAuthClient;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.model.HapagLloydResponse;
 import com.inttra.mercury.oceanschedules.client.timezone.TimezoneServiceClient;
-import com.inttra.mercury.oceanschedules.client.timezone.auth.TimezoneAuthClient;
-import com.inttra.mercury.oceanschedules.client.timezone.model.Result;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
@@ -19,15 +16,11 @@ import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.client.Client;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedMap;
-import mockit.Expectations;
 import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.Mockito;
-import org.mockito.Spy;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -35,7 +28,6 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.mockito.Mockito.*;
 
 public class HapagLloydClientTest {
 
@@ -61,6 +53,40 @@ public class HapagLloydClientTest {
             "      \"dateTime\": \"2024-08-09T00:00:00-04:00\"\n" +
             "    },\n" +
             "    \"transitTime\": 32,\n" +
+            "    \"cutOffTimes\": [\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"FCO\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"DGC\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"LCO\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"OBC\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"RCO\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"TCO\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"VCO\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T22:00:00+11:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"DCO\",\n" +
+            "        \"cutOffDateTime\": \"2024-10-24T12:00:00+11:00\"\n" +
+            "      }\n" +
+            "    ],\n" +
             "    \"legs\": [\n" +
             "      {\n" +
             "        \"sequenceNumber\": 0,\n" +
@@ -134,7 +160,6 @@ public class HapagLloydClientTest {
 
     ExternalServiceDefinition externalServiceDefinition;
     HapagLloydClient hapagLloydClient;
-    HapagLloydAuthClient hapagLloydAuthClient;
     OceanSchedulesConfig osConfig;
     List<HapagLloydResponse> hapagLloydResponse;
     RealTimeCacheDao realTimeCacheDao;
@@ -149,8 +174,7 @@ public class HapagLloydClientTest {
         externalServiceDefinition.setScacs(Arrays.asList(HLCU));
         externalServiceDefinition.setUri(URI);
         osConfig = new OceanSchedulesConfig();
-        hapagLloydAuthClient = new HapagLloydAuthClient(client, osConfig);
-        hapagLloydClient = new HapagLloydClient(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao, hapagLloydAuthClient, timezoneServiceClient);
+        hapagLloydClient = new HapagLloydClient(externalServiceDefinition, client, elasticSearchClient,realTimeCacheDao, timezoneServiceClient);
         hapagLloydResponse = mapper.readValue(hlResponseString, new TypeReference<List<HapagLloydResponse>>(){});
     }
 
@@ -183,7 +207,7 @@ public class HapagLloydClientTest {
         assertEquals(HLCU, schedule.getScac());
         assertEquals("ATA", schedule.getServiceName());
         assertEquals("CSAV SHANGHAI", schedule.getVesselName());
-        assertEquals("602357", schedule.getVoyageNumber());
+        assertEquals("QBEATAW80", schedule.getVoyageNumber());
         assertEquals(null, schedule.getImoNumber());
         assertEquals("DEHAM", schedule.getOriginUnloc());
         assertNull(schedule.getOriginTerminal());
@@ -191,7 +215,11 @@ public class HapagLloydClientTest {
         assertNull(schedule.getDestinationTerminal());
         assertEquals("2024-07-08 23:00:00", schedule.getOriginDepartureDate().format(scheduleFormatter));
         assertEquals("2024-08-09 00:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
-        assertEquals(null, schedule.getTerminalCutoff());
+        assertEquals("2024-10-24 22:00:00", schedule.getTerminalCutoff().format(scheduleFormatter));
+        assertEquals("2024-10-24 22:00:00", schedule.getHazBkCutoff().format(scheduleFormatter));
+        assertEquals("2024-10-24 22:00:00", schedule.getReeferCutoff().format(scheduleFormatter));
+        assertEquals("2024-10-24 22:00:00", schedule.getVgmCutoff().format(scheduleFormatter));
+        assertEquals("2024-10-24 12:00:00", schedule.getSiCutoff().format(scheduleFormatter));
         assertNull(schedule.getTotalDuration());
         assertEquals("transshipment", schedule.getScheduleType());
     }
@@ -208,7 +236,7 @@ public class HapagLloydClientTest {
         assertEquals("ATA", inttraLeg.getServiceName());
         assertEquals("CSAV SHANGHAI", inttraLeg.getTransportName());
         assertEquals("Liner", inttraLeg.getTransportType());
-        assertEquals("602357", inttraLeg.getConveyanceNumber());
+        assertEquals("QBEATAW80", inttraLeg.getConveyanceNumber());
         assertEquals("DEHAM", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
         assertEquals("2024-07-08 23:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));

@@ -17,8 +17,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
-        <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <junit4.version>4.13.2</junit4.version>
@@ -56,7 +55,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>booking</artifactId>
-            <version>2.1.7.M</version>
+            <version>2.1.8.M</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -114,11 +113,6 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
-        </dependency>
-        <dependency>
             <groupId>xml-apis</groupId>
             <artifactId>xml-apis</artifactId>
             <version>2.0.2</version>
@@ -149,10 +143,17 @@
                             <goal>get</goal>
                         </goals>
                         <configuration>
-                            <artifact>com.inttra.mercury:booking:2.1.7.M</artifact>
+                            <artifact>com.inttra.mercury:booking:2.1.8.M</artifact>
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <argLine>${surefireArgLine}</argLine>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

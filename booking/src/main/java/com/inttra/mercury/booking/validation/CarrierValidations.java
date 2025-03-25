@@ -1,8 +1,11 @@
 package com.inttra.mercury.booking.validation;
 
+import com.inttra.mercury.booking.carrierrule.model.Condition;
 import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
+import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
@@ -12,7 +15,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.util.MessageSupport;
-
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.validation.constraints.NotNull;
@@ -38,6 +40,11 @@ public class CarrierValidations {
 
     public static final String BREAKBULK_ALLOWED = "breakbulkAllowed";
 
+    public static final String OOG_WITHIN_CONSTRAINTS = "outOfGaugeWithinConstraints";
+
+    public static final String REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED = "requestToAmendStateTransitionNotAllowed";
+    public static final String AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED = "amendToAmendStateTransitionNotAllowed";
+
     private OptionalValidationsService optionalValidationsService;
 
     @Inject
@@ -51,11 +58,14 @@ public class CarrierValidations {
     static final String ERROR_300002 = "300002";
     static final String ERROR_300003 = "300003";
     static final String ERROR_300004 = "300004";
+    static final String ERROR_300005 = "300005";
+    static final String ERROR_300006 = "300006";
+    static final String ERROR_300007 = "300007";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
     public List<ValidationError> bookingMustExist(
-        Contract contract, ValidationContext validationContext) {
+            Contract contract, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() == null) {
             if (contract.getCarrierReferenceNumber() != null) {
@@ -68,7 +78,7 @@ public class CarrierValidations {
     }
 
     public List<ValidationError> bookingMustNotExist(
-        Contract contract, ValidationContext validationContext) {
+            Contract contract, ValidationContext validationContext) {
         List<ValidationError> errors = new ArrayList<>();
         if (validationContext.getBooking() != null) {
             errors.add(ValidationError.builder(messages, "CV-2").build());
@@ -107,7 +117,7 @@ public class CarrierValidations {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
                 List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMBN_RULENAME)).collect(Collectors.toList());
-                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator()))) {
+                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator(),null))) {
                     return Collections.emptyList();
                 }
             }
@@ -128,7 +138,7 @@ public class CarrierValidations {
             }
 
             Optional<OptionalValidation> smartContainerRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMART_CONTAINER_ALLOWED)).findFirst();
-            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator())) {
+            if (!smartContainerRule.isPresent() || !context.isActivated(smartContainerRule.get().getConditions(), smartContainerRule.get().getConditionOperator(),null)) {
                 return Collections.singletonList(ValidationError.builder(messages, ERROR_300001).build());
 
             }
@@ -145,7 +155,7 @@ public class CarrierValidations {
         Optional<OptionalValidation> dgsNetWeightRequiredRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(DGS_NET_WEIGHT_REQUIRED)).findFirst();
 
         if (dgsNetWeightRequiredRule.isPresent() && ((dgsNetWeightRequiredRule.get().getConditions()==null || dgsNetWeightRequiredRule.get().getConditions().isEmpty())
-        || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator())) ) {
+                || context.isActivated(dgsNetWeightRequiredRule.get().getConditions(),dgsNetWeightRequiredRule.get().getConditionOperator(),null)) ) {
 
             List<PackageDetails> packageDetails = contract.calcPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
@@ -161,14 +171,14 @@ public class CarrierValidations {
         return errors;
     }
 
-    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {        
+    public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {
         if (contract.isCargoRoRoIndicator()) {
             return getValidationErrors(context, RORO_ALLOWED, ERROR_300003);
         }
         return Collections.emptyList();
     }
 
-    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {        
+    public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {
         if (contract.isCargoBreakBulkIndicator()) {
             return getValidationErrors(context, BREAKBULK_ALLOWED, ERROR_300004);
         }
@@ -181,11 +191,85 @@ public class CarrierValidations {
         if (!rules.isEmpty()) {
             Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(roroBreakBulkOV)).findFirst();
             if (roroRule.isPresent() && ((roroRule.get().getConditions()==null || roroRule.get().getConditions().isEmpty())
-                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator())) ) {
+                    || context.isActivated(roroRule.get().getConditions(),roroRule.get().getConditionOperator(),null)) ) {
                 return Collections.emptyList();
             }
         }
         return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
     }
+
+    public List<ValidationError> outOfGaugeWithinConstraints(BookingRequestContract contract, ValidationContext context) {
+        List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+        Optional<OptionalValidation> oogDimensionsRule = rules.stream()
+                .filter(ov -> ov.getRuleName().equalsIgnoreCase(OOG_WITHIN_CONSTRAINTS)).findFirst();
+        if(oogDimensionsRule.isPresent()){
+            if (oogDimensionsRule.get().getConditions() == null
+                    || oogDimensionsRule.get().getConditions().isEmpty()){
+                return Collections.emptyList();
+            } else{
+                List<Condition> conditions = new ArrayList<>(oogDimensionsRule.get().getConditions());
+                Condition channelCondition = context.getCondition(conditions,TargetType.CHANNEL);
+                if(channelCondition == null || context.isConditionActivated(channelCondition)){
+                    if(channelCondition != null) {
+                        conditions.remove(channelCondition);
+                    }
+                    List<Equipment> equipmentList = context.getEquipment(contract);
+                    int equipmentLineItemNumber = 0;
+                    for(Equipment equipment : equipmentList){
+                        ++equipmentLineItemNumber;
+                        if(conditions != null && context.isActivated(conditions,oogDimensionsRule.get().getConditionOperator(),equipment)){
+                            return Collections.singletonList(ValidationError.builder(messages, ERROR_300005)
+                                    .name(context.getCarrier().getPartyName()).equipmentLineNumber(equipmentLineItemNumber)
+                                    .requiredValues(ValidationMessageHelper.resolveOOGErrorMessage(oogDimensionsRule,equipment.getEquipmentOutOfGaugeDetails())).build());
+                        }
+                    }
+                }
+            }
+        }
+
+        return Collections.emptyList();
+    }
+
+    public List<ValidationError> isRequestToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+        BookingState fromState = context.getBooking().calcState();
+        BookingState toState = contract.getBookingState();
+        if(fromState != null && toState != null 
+                && BookingState.REQUEST.equals(fromState)
+                &&  BookingState.AMEND.equals(toState)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+
+            if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
+                            errors.add(ValidationError.builder(messages, ERROR_300006).name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return errors;
+    }
+
+    public List<ValidationError> isAmendToAmendStateTransitionAllowed(BookingRequestContract contract, ValidationContext context) {
+
+        List<ValidationError> errors = new ArrayList<>();
+        BookingState fromState = context.getBooking().calcState();
+        BookingState toState = contract.getBookingState();
+        if(fromState != null && toState != null
+                && BookingState.AMEND.equals(fromState)
+                &&  BookingState.AMEND.equals(toState)) {
+            List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
+
+            Optional<OptionalValidation> rule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)).findFirst();
+
+            if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
+                    || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
+                errors.add(ValidationError.builder(messages, ERROR_300007).name(context.getCarrier().getPartyName()).build());
+            }
+        }
+        return errors;
+    }
+
 
 }

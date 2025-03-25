@@ -82,6 +82,8 @@ public class AnsiMapper extends InboundToCanonicalMapper {
             mapActionType(ansiSchedule.getActionType(), canonicalSchedule, ansiActionTypeMap);
             mapConveyanceReferenceNumber(ansiSchedule.getConveyanceReferenceNumber(), canonicalSchedule);
             mapCarrier(ansiSchedule.getScacCode(), canonicalSchedule);
+            canonicalSchedule.setAllowsRORO(ansiSchedule.getAllowsRORO());
+            canonicalSchedule.setAllowsBreakbulk(ansiSchedule.getAllowsBreakbulk());
 
             if (!CanonicalActionType.CANCELLATION.getAttribute().equalsIgnoreCase(canonicalSchedule.getActionType())) {
                 canonicalSchedule.setDocumentTimestamp(canonicalSchedule.getInterchangeTimestamp());

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Stopwatch;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
 import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
@@ -111,10 +112,17 @@ public class ServiceHelper {
         return vars;
     }
 
-    public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole) {
+    public void excludePartiesByRole(Contract copyOfContract, PartyRole partyRole, String workflowId) {
         if (copyOfContract instanceof BookingRequestContract) {
             BookingRequestContract contract = (BookingRequestContract) copyOfContract;
-            log.info("Removing "+partyRole.toString()+" from the message");
+            log.info("Removing {} from the Request message for workflowId {}", partyRole.toString(),workflowId);
+            if(contract.getParties() != null && !contract.getParties().isEmpty()){
+                contract.getParties().
+                        removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
+            }
+        }else if (copyOfContract instanceof ConfirmPendingMessage) {
+            ConfirmPendingMessage contract = (ConfirmPendingMessage) copyOfContract;
+            log.info("Removing {} from the Confirm message for workflowId {}", partyRole.toString(),workflowId);
             if(contract.getParties() != null && !contract.getParties().isEmpty()){
                 contract.getParties().
                         removeIf(parties->parties.getPartyRole().equalsIgnoreCase(partyRole.toString()));
@@ -328,10 +336,36 @@ public class ServiceHelper {
         return vars;
     }
 
-    public void processPreference(List<String> includeEnhancements, Contract copyOfContract) {
+    public void processPreference(List<String> includeEnhancements, Contract copyOfContract, String workflowId) {
         if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.CUSTOMS_BROKER.getCode())){
-            excludePartiesByRole(copyOfContract,PartyRole.CustomsBroker);
+            excludePartiesByRole(copyOfContract,PartyRole.CustomsBroker,workflowId);
+        }
+
+        if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.SHIPMENT_IDENTIFYING_NUMBER.getCode())){
+            excludeGoodsReferenceByType(copyOfContract, GoodsReferenceType.ShipmentIdentifyingNumber,workflowId);
         }
     }
+
+    private void excludeGoodsReferenceByType(Contract copyOfContract, GoodsReferenceType goodsReferenceType, String workflowId) {
+            if (copyOfContract instanceof BookingRequestContract) {
+                BookingRequestContract request = (BookingRequestContract) copyOfContract;
+                log.info("Removing {} from the Request message for workflowId {}", goodsReferenceType.toString(),workflowId);
+                if(request.getPackageDetails() != null && !request.getPackageDetails().isEmpty()){
+                    request.getPackageDetails().forEach(packageDetail -> { 
+                        if(packageDetail != null && packageDetail.getGoodsReferences() != null ) {
+                        packageDetail.getGoodsReferences() //goods references is initialized
+                            .removeIf(reference -> reference!=null && goodsReferenceType.equals(reference.getType()));}});
+                }
+            }else if (copyOfContract instanceof ConfirmPendingMessage) {
+                ConfirmPendingMessage confirm = (ConfirmPendingMessage) copyOfContract;
+                log.info("Removing {} from the Confirm message for workflowId {}", goodsReferenceType.toString(),workflowId);
+                if(confirm.getPackageDetails() != null && !confirm.getPackageDetails().isEmpty()){
+                    confirm.getPackageDetails().forEach(packageDetail -> {
+                        if(packageDetail != null && packageDetail.getGoodsReferences() != null ) {
+                            packageDetail.getGoodsReferences() //goods references is initialized
+                                    .removeIf(reference -> reference!=null && goodsReferenceType.equals(reference.getType()));}});
+                }
+            }
+        }
 }
 

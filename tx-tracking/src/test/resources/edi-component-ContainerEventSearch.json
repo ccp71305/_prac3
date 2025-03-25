@@ -1,0 +1,254 @@
+{
+  "took": 7,
+  "timed_out": false,
+  "_shards": {
+    "total": 120,
+    "successful": 120,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": 4,
+    "max_score": null,
+    "hits": [
+      {
+        "_index": "txtrack-event-2024-11-26",
+        "_type": "event",
+        "_id": "9ssMaJMB81cdOairvrLU",
+        "_score": null,
+        "_source": {
+          "eventId": "a3e35219-3540-4a8f-8d94-5b6bf457aa54",
+          "runId": "06635bbb-58f8-4276-92a5-bcf0e6d8eb4c",
+          "runTag": "ce-splitterRun",
+          "category": "system",
+          "component": "ce-splitter",
+          "timestamp": "2024-11-26 10:38:05.90",
+          "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+          "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "startTimestamp": "2024-11-26 10:38:05.81",
+          "endTimestamp": "2024-11-26 10:38:05.90",
+          "type": "closeRun",
+          "subType": "startWorkflow",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"messageId\":\"56be006d-850c-45ec-ba2b-574b6e3b3d80\",\"workflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"rootWorkflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"parentWorkflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"bucket\":\"inttra-int-workspace\",\"fileName\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a/cd798531-d448-426f-baac-386c49bb24e4\",\"component\":\"dispatcher\",\"exitStatus\":\"success\",\"timestamp\":\"2024-11-26 10:38:05.40\",\"projections\":{\"inboundS3FileName\":\"315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt\",\"pickupFileName\":\"315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt\",\"originalFileSize\":\"618\",\"mftId\":\"mram5166\",\"s3EventCreationTime\":\"2024-11-26 10:38:04.07\",\"dispatcherStartRunTime\":\"2024-11-26 10:38:05.22\",\"fileType\":\"315_IFTSTA\"}}"
+          },
+          "eventContent": {
+            "messageId": "d940113a-59bc-43cc-b35f-0648450c6382",
+            "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+            "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "bucket": "inttra-int-workspace",
+            "fileName": "56ececd3-b60a-49a1-9e3a-2703236e0a2a/cd798531-d448-426f-baac-386c49bb24e4",
+            "component": "ce-splitter",
+            "exitStatus": "success",
+            "timestamp": "2024-11-26 10:38:05.83",
+            "projections": {
+              "inboundS3FileName": "315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt",
+              "interchangeControlReferenceNumber": "005657841",
+              "formatCode": "I_TT_315_4010_V_1_0",
+              "mftId": "mram5166",
+              "s3EventCreationTime": "2024-11-26 10:38:04.07",
+              "contextCode": "publishContainerEvent",
+              "integrationProfileId": "7",
+              "splitterFileSize": "618",
+              "documentControlNumber": "0234",
+              "pickupFileName": "315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt",
+              "formatId": "141",
+              "originalFileSize": "618",
+              "dispatcherStartRunTime": "2024-11-26 10:38:05.22",
+              "ediId": "MSCU",
+              "fileType": "315_IFTSTA",
+              "integrationProfileFormatId": "471"
+            }
+          },
+          "tokens": {
+            "pickupQueue": "https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_splitter_ce_pu",
+            "dropOffQueue": "inttra_int_sqs_transformer_ce_inbound"
+          }
+        },
+        "sort": [
+          1732617485900
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-26",
+        "_type": "event",
+        "_id": "-MsQaJMB81cdOairmLKd",
+        "_score": null,
+        "_source": {
+          "eventId": "7536a3b6-a461-4f7d-9673-f64e93e71efc",
+          "runId": "167d5145-b47a-45d8-a3f3-6212bf33c18f",
+          "runTag": "ce-transformerRun",
+          "category": "system",
+          "component": "ce-transformer",
+          "timestamp": "2024-11-26 10:42:18.07",
+          "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+          "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "startTimestamp": "2024-11-26 10:42:14.42",
+          "endTimestamp": "2024-11-26 10:42:18.07",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"messageId\":\"d940113a-59bc-43cc-b35f-0648450c6382\",\"workflowId\":\"19417e3b-929f-438b-8ebd-37f203a2e0ae\",\"rootWorkflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"parentWorkflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"bucket\":\"inttra-int-workspace\",\"fileName\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a/cd798531-d448-426f-baac-386c49bb24e4\",\"component\":\"ce-splitter\",\"exitStatus\":\"success\",\"timestamp\":\"2024-11-26 10:38:05.83\",\"projections\":{\"inboundS3FileName\":\"315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt\",\"interchangeControlReferenceNumber\":\"005657841\",\"formatCode\":\"I_TT_315_4010_V_1_0\",\"mftId\":\"mram5166\",\"s3EventCreationTime\":\"2024-11-26 10:38:04.07\",\"contextCode\":\"publishContainerEvent\",\"integrationProfileId\":\"7\",\"splitterFileSize\":\"618\",\"documentControlNumber\":\"0234\",\"pickupFileName\":\"315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt\",\"formatId\":\"141\",\"originalFileSize\":\"618\",\"dispatcherStartRunTime\":\"2024-11-26 10:38:05.22\",\"ediId\":\"MSCU\",\"fileType\":\"315_IFTSTA\",\"integrationProfileFormatId\":\"471\"}}"
+          },
+          "eventContent": {
+            "messageId": "6f42403b-bc48-4f15-8ebb-cf394698a9cc",
+            "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+            "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "bucket": "inttra-int-workspace",
+            "fileName": "56ececd3-b60a-49a1-9e3a-2703236e0a2a/8ec4170c-5951-451e-9497-464ae6beec69",
+            "component": "ce-transformer",
+            "exitStatus": "success",
+            "timestamp": "2024-11-26 10:42:17.96",
+            "projections": {
+              "inboundS3FileName": "315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt",
+              "interchangeControlReferenceNumber": "005657841",
+              "formatCode": "I_TT_315_4010_V_1_0",
+              "mftId": "mram5166",
+              "s3EventCreationTime": "2024-11-26 10:38:04.07",
+              "contextCode": "publishContainerEvent",
+              "integrationProfileId": "7",
+              "splitterFileSize": "618",
+              "documentControlNumber": "0234",
+              "pickupFileName": "315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt",
+              "formatId": "141",
+              "originalFileSize": "618",
+              "dispatcherStartRunTime": "2024-11-26 10:38:05.22",
+              "ediId": "MSCU",
+              "fileType": "315_IFTSTA",
+              "integrationProfileFormatId": "471"
+            }
+          },
+          "tokens": {
+            "pickupQueue": "https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_ce_inbound",
+            "dropOffQueue": "https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate"
+          }
+        },
+        "sort": [
+          1732617738070
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-26",
+        "_type": "event",
+        "_id": "zzsQaJMBWT-Kn0PJn3uT",
+        "_score": null,
+        "_source": {
+          "eventId": "c38472bf-4e77-4c14-a992-e7d59b71b3c2",
+          "runId": "6f6ca293-fbae-440f-a0a4-d0c0d4f767d3",
+          "runTag": "visibility-inboundRun",
+          "category": "system",
+          "component": "visibility-inbound",
+          "timestamp": "2024-11-26 10:42:19.99",
+          "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+          "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "startTimestamp": "2024-11-26 10:42:19.98",
+          "endTimestamp": "2024-11-26 10:42:19.99",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"messageId\":\"6f42403b-bc48-4f15-8ebb-cf394698a9cc\",\"workflowId\":\"19417e3b-929f-438b-8ebd-37f203a2e0ae\",\"rootWorkflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"parentWorkflowId\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a\",\"bucket\":\"inttra-int-workspace\",\"fileName\":\"56ececd3-b60a-49a1-9e3a-2703236e0a2a/8ec4170c-5951-451e-9497-464ae6beec69\",\"component\":\"ce-transformer\",\"exitStatus\":\"success\",\"timestamp\":\"2024-11-26 10:42:17.96\",\"projections\":{\"inboundS3FileName\":\"315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt\",\"interchangeControlReferenceNumber\":\"005657841\",\"formatCode\":\"I_TT_315_4010_V_1_0\",\"mftId\":\"mram5166\",\"s3EventCreationTime\":\"2024-11-26 10:38:04.07\",\"contextCode\":\"publishContainerEvent\",\"integrationProfileId\":\"7\",\"splitterFileSize\":\"618\",\"documentControlNumber\":\"0234\",\"pickupFileName\":\"315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt\",\"formatId\":\"141\",\"originalFileSize\":\"618\",\"dispatcherStartRunTime\":\"2024-11-26 10:38:05.22\",\"ediId\":\"MSCU\",\"fileType\":\"315_IFTSTA\",\"integrationProfileFormatId\":\"471\"}}"
+          },
+          "eventContent": {
+            "messageId": "7e660dca-8bb1-4091-aee9-e04b4c73f273",
+            "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+            "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "bucket": "inttra-int-workspace",
+            "fileName": "56ececd3-b60a-49a1-9e3a-2703236e0a2a/8ec4170c-5951-451e-9497-464ae6beec69",
+            "component": "visibility-inbound",
+            "exitStatus": "success",
+            "timestamp": "2024-11-26 10:42:19.98",
+            "projections": {
+              "inboundS3FileName": "315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt",
+              "interchangeControlReferenceNumber": "005657841",
+              "formatCode": "I_TT_315_4010_V_1_0",
+              "mftId": "mram5166",
+              "s3EventCreationTime": "2024-11-26 10:38:04.07",
+              "contextCode": "publishContainerEvent",
+              "integrationProfileId": "7",
+              "splitterFileSize": "618",
+              "documentControlNumber": "0234",
+              "pickupFileName": "315_IFTSTA/20241126/carriers/mram5166/TT_315_281024_29.txt",
+              "formatId": "141",
+              "originalFileSize": "618",
+              "dispatcherStartRunTime": "2024-11-26 10:38:05.22",
+              "ediId": "MSCU",
+              "fileType": "315_IFTSTA",
+              "integrationProfileFormatId": "471"
+            }
+          },
+          "tokens": {
+            "containerEventId": "ce:e5436459-e0d5-4247-ac40-ae8d721785f2",
+            "pickupQueue": "https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_ce_validate",
+            "statusEventCode": "Z2",
+            "statusEventDate": "202411120515",
+            "equipmentIdentifier": "XXXA1101001",
+            "statusEventLocation": "USNYC",
+            "scac": "MSCU",
+            "billOfLadingReferences": "BK3_RE241110MSC",
+            "carrierBookingReference": "BK3_RE241110MSC"
+          }
+        },
+        "sort": [
+          1732617739990
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-26",
+        "_type": "event",
+        "_id": "0jsQaJMBWT-Kn0PJuXu_",
+        "_score": null,
+        "_source": {
+          "eventId": "4d9df93d-1337-4b18-b9dc-7c0418fa18ac",
+          "runId": "f4b99256-8715-42b2-9cad-232fca93f3ea",
+          "runTag": "visibility-matcherRun",
+          "category": "system",
+          "component": "visibility-matcher",
+          "timestamp": "2024-11-26 10:42:26.77",
+          "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+          "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+          "startTimestamp": "2024-11-26 10:42:26.77",
+          "endTimestamp": "2024-11-26 10:42:26.77",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\n  \"Type\" : \"Notification\",\n  \"MessageId\" : \"debff6e9-6b61-5b86-8a7d-a956c33092ca\",\n  \"TopicArn\" : \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents\",\n  \"Message\" : \"{\\\"eventID\\\":\\\"7f9cd44c7573b3a302ca91c988fdf0ba\\\",\\\"eventName\\\":\\\"INSERT\\\",\\\"eventVersion\\\":\\\"1.1\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"awsRegion\\\":\\\"us-east-1\\\",\\\"dynamodb\\\":{\\\"approximateCreationDateTime\\\":1732617739000,\\\"keys\\\":{\\\"id\\\":{\\\"s\\\":\\\"ce:e5436459-e0d5-4247-ac40-ae8d721785f2\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"bs\\\":null,\\\"ns\\\":null,\\\"ss\\\":null,\\\"bool\\\":null,\\\"null\\\":null}},\\\"newImage\\\":null,\\\"oldImage\\\":null,\\\"sequenceNumber\\\":\\\"9970241400002244984854501179\\\",\\\"sizeBytes\\\":41,\\\"streamViewType\\\":\\\"KEYS_ONLY\\\"},\\\"userIdentity\\\":null,\\\"eventSourceARN\\\":\\\"arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_container_events/stream/2022-10-24T23:39:39.605\\\"}\",\n  \"Timestamp\" : \"2024-11-26T10:42:25.857Z\",\n  \"SignatureVersion\" : \"1\",\n  \"Signature\" : \"nIotGgpgtc8il+sghuK9OFSSP3WKm0Z0LzO6VRJb+W1YgGJqBdBLvx6OPvREjEcMCfDcPbfWvKYq/WwLF47Itax7jDNOwDjterhAkuocXJiWRfMYaYnvfri0yO5L6hgOUFI/YLgIpt2VVVWun562SNpz4D3vGwZ8K6JjuGg1chccrFW+/PakOMKYpuDYfleMy7SuwAuB9zl/BUTiRAZeUDCDQ9TYhsomFhpx1t+clLYEqPTgY63MSSCt1DLh0069fbXIHfoYn21sw5LxJDOPsd2UN3O1rxzzMjHNEyGYgQ6A2GrXMkZY/fjUHI4T5LYLqCg/0T+Jcob+6LF7Fwo2og==\",\n  \"SigningCertURL\" : \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-9c6465fa7f48f5cacd23014631ec1136.pem\",\n  \"UnsubscribeURL\" : \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents:ce14bf30-9e23-45e5-82b7-e9f3f9dbec33\"\n}"
+          },
+          "eventContent": {
+            "messageId": "e10625b0-8d5d-448f-bdc5-06c95dc6b5bb",
+            "workflowId": "19417e3b-929f-438b-8ebd-37f203a2e0ae",
+            "rootWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "parentWorkflowId": "56ececd3-b60a-49a1-9e3a-2703236e0a2a",
+            "component": "visibility-matcher",
+            "exitStatus": "success",
+            "timestamp": "2024-11-26 10:42:26.77",
+            "projections": {
+              "xlogId": ""
+            }
+          },
+          "tokens": {
+            "containerEventId": "ce:e5436459-e0d5-4247-ac40-ae8d721785f2",
+            "statusEventCode": "Z2",
+            "statusEventDate": "202411120515",
+            "equipmentIdentifier": "XXXA1101001",
+            "statusEventLocation": "USNYC",
+            "scac": "MSCU",
+            "foundMatchingTransactions": "false",
+            "billOfLadingReferences": "BK3_RE241110MSC",
+            "carrierBookingReference": "BK3_RE241110MSC"
+          }
+        },
+        "sort": [
+          1732617746770
+        ]
+      }
+    ]
+  }
+}

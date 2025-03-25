@@ -68,15 +68,15 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         this.connRulesDao = connRulesDao;
     }
 
-    public List<ConnectionRule> getParticipantConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleName, Boolean status) {
+    public List<ConnectionRule> getParticipantConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleName, Boolean status, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         return findConnectionRules(networkParticipantId, ruleName, status);
     }
 
-    public ConnectionRule getConnectionRuleById(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId) {
+    public ConnectionRule getConnectionRuleById(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         ConnectionRule connectionRule = findConnectionRuleById(ruleId);
         if(connectionRule.getNetworkParticipantId() != networkParticipantId) {
             throw new ForbiddenException("NetworkParticipantId on rule does not match with the parameter.");
@@ -84,8 +84,8 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         return connectionRule;
     }
 
-    public void updateConnectionRuleStatus(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId, boolean status) {
-        ConnectionRule connectionRuleFromDB = getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId); // Already does the validation
+    public void updateConnectionRuleStatus(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId, boolean status, List<String> additionalAllowedRoles) {
+        ConnectionRule connectionRuleFromDB = getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId, additionalAllowedRoles); // Already does the validation
 
         if(connectionRuleFromDB.isActive() != status) {
             ConnectionRule connectionRuleToUpdate = JsonSupport.deepCopy(connectionRuleFromDB);
@@ -116,8 +116,8 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
 
-    public ConnectionRule upsertConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
-        ConnectionRule connectionRuleFromDB = validateAndGetConnectionRule(inttraPrincipal, networkParticipantId, connectionRuleToPersist);
+    public ConnectionRule upsertConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist, List<String> additionalAllowedRoles) {
+        ConnectionRule connectionRuleFromDB = validateAndGetConnectionRule(inttraPrincipal, networkParticipantId, connectionRuleToPersist,additionalAllowedRoles);
         connectionRuleToPersist.setActive(true);
         boolean newConnectionRule = true;
         List<Field> updatedFields = new ArrayList<>();
@@ -134,23 +134,23 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         return persistConnectionRule(inttraPrincipal, connectionRuleToPersist, updatedFields, newConnectionRule);
     }
 
-    public void deleteConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId) {
-        ConnectionRule connectionRuleFromDB = getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId); // Already does the validation
+    public void deleteConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId, List<String> additionalAllowedRoles) {
+        ConnectionRule connectionRuleFromDB = getConnectionRuleById(inttraPrincipal, networkParticipantId, ruleId, additionalAllowedRoles); // Already does the validation
         connRulesDao.deleteConnectionRule(connectionRuleFromDB.getRuleId());
     }
 
     @Transactional
-    public void deleteConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> ruleIdList) {
+    public void deleteConnectionRules(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> ruleIdList, List<String> additionalAllowedRoles) {
         Set<String> connectionRuleIdSet = ruleIdList != null ? ruleIdList.stream().filter(id -> !Strings.isNullOrEmpty(id)).collect(Collectors.toSet()) : Collections.emptySet();
-        connectionRuleIdSet.stream().forEach(ruleId -> deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId));
+        connectionRuleIdSet.stream().forEach(ruleId -> deleteConnectionRule(inttraPrincipal, networkParticipantId, ruleId, additionalAllowedRoles));
     }
 
-    private ConnectionRule validateAndGetConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist) {
+    private ConnectionRule validateAndGetConnectionRule(InttraPrincipal inttraPrincipal, int networkParticipantId, ConnectionRule connectionRuleToPersist, List<String> additionalAllowedRoles) {
         ConnectionRule connectionRuleFromDBForUpd = null;
         List<ConnectionRule> connectionRulesForParticipant = findConnectionRulesByNetworkParticipantId(networkParticipantId);
         if(!Strings.isNullOrEmpty(connectionRuleToPersist.getRuleId())) {
             // Existing record update
-            connectionRuleFromDBForUpd = getConnectionRuleById(inttraPrincipal, networkParticipantId, connectionRuleToPersist.getRuleId());
+            connectionRuleFromDBForUpd = getConnectionRuleById(inttraPrincipal, networkParticipantId, connectionRuleToPersist.getRuleId(), additionalAllowedRoles);
         }
 
         if (connectionRuleToPersist.getNetworkParticipantId() != networkParticipantId) {
@@ -223,39 +223,45 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
     /**
      * Get Participant Excluded Country list.
+     *
      * @param networkParticipantId
+     * @param additionalAllowedRoles
      * @return
      */
-    public ParticipantExcludedCountries getParticipantExcludedCountries(InttraPrincipal inttraPrincipal, int networkParticipantId)  {
+    public ParticipantExcludedCountries getParticipantExcludedCountries(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> additionalAllowedRoles)  {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         return getParticipantExcludedCountries(carrierNetworkParticipant.getId());
     }
 
     /**
      * Get Participant defined custom fields
+     *
      * @param networkParticipantId
+     * @param additionalAllowedRoles
      * @return
      */
-    public ParticipantCustomFields getParticipantCustomFields(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+    public ParticipantCustomFields getParticipantCustomFields(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         return getParticipantCustomFields(networkParticipantId);
     }
 
     /**
      * Refresh the Excluded country list for a specific Network Participant.
+     *
      * @param pExcludedCountries
+     * @param additionalAllowedRoles
      * @return
      */
     @Transactional
-    public ParticipantExcludedCountries refreshParticipantExcludedCountries(InttraPrincipal inttraPrincipal,  ParticipantExcludedCountries pExcludedCountries) {
+    public ParticipantExcludedCountries refreshParticipantExcludedCountries(InttraPrincipal inttraPrincipal, ParticipantExcludedCountries pExcludedCountries, List<String> additionalAllowedRoles) {
         log.info("Refresh Participant Excluded Countries: " + JsonSupport.toJson(pExcludedCountries));
         // Validations
         BeanValidator.validateAndThrow(pExcludedCountries, "Participant Excluded Countries cannot be null"); // request validation
         int networkParticipantId = pExcludedCountries.getNetworkParticipantId();
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         validateCountryIdList(pExcludedCountries.getExcludedCountries());
 
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
@@ -270,7 +276,7 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
         addParticipantExcludedCountriesIfAny(inttraPrincipal, networkParticipantId, excludedCountriesFromRequest, excludedCountryForConnRulesAttListFromDB);
 
         // refresh the connection rules.
-        refreshConnectionRulesForExclusionCountryUpdate(inttraPrincipal, networkParticipantId);
+        refreshConnectionRulesForExclusionCountryUpdate(inttraPrincipal, networkParticipantId,additionalAllowedRoles);
 
         return getParticipantExcludedCountries(networkParticipantId);
     }
@@ -328,10 +334,12 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
      * 1. Get the new Excluded Country List.
      * 2. Check the countryId for each rule. Remove countryId from the rule if it is been found in the exclusion list.
      * 3. If the rule contains no country, remove the connection rule.
+     *
      * @param inttraPrincipal
      * @param networkParticipantId
+     * @param additionalAllowedRoles
      */
-    private void refreshConnectionRulesForExclusionCountryUpdate(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+    private void refreshConnectionRulesForExclusionCountryUpdate(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> additionalAllowedRoles) {
 
         List<NetworkParticipantAttribute> excludedCountryForConnRulesAttListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.ExcludedCountryForCarrierConnectionRule.getDbKey());
         Set<Integer> excludedCountryIdListFromDB = excludedCountryForConnRulesAttListFromDB.stream()
@@ -350,11 +358,11 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
                     if(connectionRuleCountryList.isEmpty()) {
                         // all the countries in the rule is removed. Hence deleting the rule.
-                        deleteConnectionRule(inttraPrincipal, networkParticipantId, connectionRule.getRuleId());
+                        deleteConnectionRule(inttraPrincipal, networkParticipantId, connectionRule.getRuleId(), additionalAllowedRoles);
                     }
                     else {
                         connectionRule.setCountriesWhereRulesApplied(connectionRuleCountryList); // set the updated list
-                        upsertConnectionRule(inttraPrincipal, networkParticipantId, connectionRule);
+                        upsertConnectionRule(inttraPrincipal, networkParticipantId, connectionRule, additionalAllowedRoles);
                     }
                 }
             }
@@ -364,19 +372,21 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
 
         /**
          * Refresh the custom field list for specific network participant
+         *
          * @param inttraPrincipal
          * @param participantCustomFields
+         * @param additionalAllowedRoles
          * @return
          */
     @Transactional
-    public ParticipantCustomFields refreshParticipantCustomFields(InttraPrincipal inttraPrincipal, ParticipantCustomFields participantCustomFields) {
+    public ParticipantCustomFields refreshParticipantCustomFields(InttraPrincipal inttraPrincipal, ParticipantCustomFields participantCustomFields, List<String> additionalAllowedRoles) {
         log.info("Refresh Participant Custom fields: " + JsonSupport.toJson(participantCustomFields));
 
         // Validations
         BeanValidator.validateAndThrow(participantCustomFields, "Participant Custom fields cannot be null"); // request validation
         int networkParticipantId = participantCustomFields.getNetworkParticipantId();
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
 
         List<NetworkParticipantAttribute> customFieldsAttributeListFromRequest = participantCustomFields.getCustomFields().getNetworkParticipantAttributeList(networkParticipantId);
         List<NetworkParticipantAttribute> customFieldsAttributeListFromDB = nParticipantService.getParticipantAttributes(networkParticipantId, NetworkParticipantAttributeType.CustomFieldForCarrierConnectionRule.getDbKey());
@@ -438,9 +448,9 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
     @Transactional
-    public ParticipantLOA setParticipantLOA(InttraPrincipal inttraPrincipal, ParticipantLOA participantLOA) {
+    public ParticipantLOA setParticipantLOA(InttraPrincipal inttraPrincipal, ParticipantLOA participantLOA, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(participantLOA.getNetworkParticipantId());
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
 
         ParticipantLOA participantLOAFromDB = getParticipantLOA(carrierNetworkParticipant.getId());
         return participantLOAFromDB.isLoaRequirementsDefined() ? updateParticipantLOA(inttraPrincipal, participantLOA, participantLOAFromDB) :
@@ -448,9 +458,9 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
     }
 
 
-    public List<CountryBasics> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId) {
+    public List<CountryBasics> getCountries(InttraPrincipal inttraPrincipal, int networkParticipantId, String ruleId, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
 
         List<Integer> countryIdsTobeExcluded = new ArrayList<>();
 
@@ -554,28 +564,30 @@ public class ConnectionRulesService implements ConnectionRulesReadService {
      * Get Participant ConnectionRules Status
      * Participant ConnectionRules-Status are stored as part of Network Participant Attributes.
      * If no value is set, 'TRUE' is sent back to called.
+     *
      * @param inttraPrincipal
      * @param networkParticipantId
+     * @param additionalAllowedRoles
      * @return
      */
-    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+    public ParticipantConnectionRulesStatus getParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         return getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
     }
 
     @Transactional
-    public ParticipantConnectionRulesStatus setParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, ParticipantConnectionRulesStatus participantConnectionRulesStatus) {
+    public ParticipantConnectionRulesStatus setParticipantConnectionRulesStatus(InttraPrincipal inttraPrincipal, ParticipantConnectionRulesStatus participantConnectionRulesStatus, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(participantConnectionRulesStatus.getNetworkParticipantId());
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant, additionalAllowedRoles);
         ParticipantConnectionRulesStatus connectionRulesStatusFromDB = getParticipantConnectionRulesStatus(carrierNetworkParticipant.getId());
         return connectionRulesStatusFromDB.isStatusDefined() ? updateParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB) :
                 addParticipantConnectionRulesStatus(inttraPrincipal, participantConnectionRulesStatus, connectionRulesStatusFromDB);
     }
 
-    public List<DataField> getParticipantMasterDataFields(InttraPrincipal inttraPrincipal, int networkParticipantId) {
+    public List<DataField> getParticipantMasterDataFields(InttraPrincipal inttraPrincipal, int networkParticipantId, List<String> additionalAllowedRoles) {
         NetworkParticipant carrierNetworkParticipant = validateAndGetCarrierNetworkParticipant(networkParticipantId);
-        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant);
+        validateLoggedInUser(inttraPrincipal, carrierNetworkParticipant,additionalAllowedRoles);
 
         List<DataField> dataFieldList = new ArrayList<>();
 

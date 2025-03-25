@@ -11,7 +11,8 @@ public enum ContainerEventPreferences {
     includeTransactionReferences("Include Selected Transaction References in Outbound Status Events", Set.class),
     includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes("Include Transshipment Ports in IFTSTA outbound and " +
             "Multiple Location Types", Boolean.class),
-    includeMultipleBLReferences("Include Multiple BL References", Boolean.class);
+    includeMultipleBLReferences("Include Multiple BL References", Boolean.class),
+    includeBrkBlkRoRo("Include Equipment Identifier from BreakBulk Roll-on/Roll-off Shipments", Boolean.class);
 
     private final String description;
     private final Class<?> inputType;

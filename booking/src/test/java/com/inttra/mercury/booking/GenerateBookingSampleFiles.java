@@ -10,8 +10,9 @@ import com.inttra.mercury.booking.inbound.decline.DeclineReplaceMessage;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Contract;
+import org.junit.jupiter.api.Test;
+
 import java.io.File;
-import org.junit.Test;
 
 public class GenerateBookingSampleFiles {
 

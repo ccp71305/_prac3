@@ -74,6 +74,7 @@ public class WebHookService {
             response.close();
         } else {
             log.info("Successfully posted to Webhook url: {} for workflowId {}", url,Booking.getWorkflowId(metaData));
+            response.close();
         }
     }
 }

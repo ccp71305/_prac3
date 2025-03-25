@@ -38,5 +38,7 @@
   "reeferCutoff":null,
   "totalDuration":19,
   "scheduleType":"direct",
+  "allowsRORO": false,
+  "allowsBreakbulk": false,
   "legs":null
 }

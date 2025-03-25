@@ -5,9 +5,11 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserRole;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 import java.util.Set;
@@ -25,6 +27,12 @@ public interface LegacyUserMapper {
     @Options(useGeneratedKeys = true, keyProperty = "legacyUserId")
     void insertUser(User user);
 
+    @Update("UPDATE Network.LEGACY_USERS " +
+            "SET FIRST_NAME=#{user.firstName}, SURNAME=#{user.surName}, MIDDLE_NAME=#{user.middleName}, EMAIL_ADDRESS=#{user.emailAddress}, " +
+            " PRIMARY_PHONE=#{user.primaryPhone}, MOBILE_PHONE=#{user.mobilePhone}, FAX=#{user.fax}, PREFERRED_LANGUAGE=#{user.preferredLanguage}, LAST_MODIFIED_BY= #{user.lastModifiedBy} " +
+            " WHERE USER_ID=#{userId}")
+    void updateUser(@Param("user") User user, @Param("userId") int userId);
+
     @Insert({
             "<script>",
             "INSERT INTO Network.Legacy_UserRole (userId, inttraCompanyId, role_id, createdBy, lastModifiedBy) VALUES ",
@@ -38,6 +46,8 @@ public interface LegacyUserMapper {
     })
     void insertLegacyUserRoles(@Param("userRoles") List<UserRole> userRoles);
 
+    @Delete("DELETE FROM Network.Legacy_UserRole WHERE userId=#{userId}")
+    void deleteLegacyUserRoles(@Param("userId") int userId);
 
     @Select(SELECT_LEGACY_USER + "where LU.USER_ID = #{userId}")
     LegacyUserDetails getUserDetailsById(int userId);

@@ -1,8 +1,11 @@
 package com.inttra.mercury.user.persistence.mercury;
 
 import com.inttra.mercury.auth.model.Address;
+import com.inttra.mercury.user.model.UserSearchRequest;
 import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
 
@@ -17,4 +20,7 @@ public interface LegacyUserReadOnlyMapper {
             "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
             "where a.NetworkParticipantId = #{id}")
     Address getAddress(int id);
+
+    @Select(SELECT_LEGACY_USER + "where LU.NEW_USER_ID = #{newUserId}")
+    List<LegacyUserDetails> getUserDetailsByNewUserId(@Param("newUserId") int newUserId);
 }

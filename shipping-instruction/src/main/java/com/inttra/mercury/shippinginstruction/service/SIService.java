@@ -19,6 +19,7 @@ import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.shippinginstruction.model.networkparticipant.NetworkParticipant;
+import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -235,5 +236,9 @@ public class SIService {
 
     public PackageType getPackageType(String packageTypeCode) {
         return siInttraService.getPackageType(packageTypeCode);
+    }
+
+    public SIDetailForBillOfLading findSIForBillOfLading(Integer carrierId, String blNumber) {
+        return siInttraService.findSIDetailForBillOfLading(carrierId, blNumber);
     }
 }

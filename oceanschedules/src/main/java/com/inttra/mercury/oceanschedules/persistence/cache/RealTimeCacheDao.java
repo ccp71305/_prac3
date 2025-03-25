@@ -66,15 +66,18 @@ public class RealTimeCacheDao extends DynamoDBCrudRepository<RealTimeCache, Dyna
     }
 
     public RealTimeCache findCacheByCacheKey(String cacheKey) {
-
-        List<RealTimeCache> cacheList =  query(cacheKey, "cacheKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
-        if(cacheList!=null && cacheList.size()> 0){
-            RealTimeCache realTimeCache = cacheList.stream().filter(cache->cache.getExpiresOn().getTime()> System.currentTimeMillis()).findFirst().orElse(null);
-            return realTimeCache;
+        RealTimeCache realTimeCache = null;
+        try {
+            List<RealTimeCache> cacheList = query(cacheKey, "cacheKey = :hashKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
+            if (cacheList != null && cacheList.size() > 0) {
+                realTimeCache = cacheList.stream().filter(cache -> cache.getExpiresOn().getTime() > System.currentTimeMillis()).findFirst().orElse(null);
+            }
+        } catch (Exception e) {
+            log.error("Exception in getting cache value for cacheKey {}, ", cacheKey, e);
+            realTimeCache = new RealTimeCache();
+            realTimeCache.setReadWriteError(true);
         }
-        return null;
-
+        return realTimeCache;
     }
-
 
 }

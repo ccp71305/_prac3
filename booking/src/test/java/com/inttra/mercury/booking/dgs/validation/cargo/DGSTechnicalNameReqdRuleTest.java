@@ -3,14 +3,14 @@ package com.inttra.mercury.booking.dgs.validation.cargo;
 import com.inttra.mercury.booking.dgs.validation.AbstractDGSValidationTest;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.validation.ValidationError;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import static com.inttra.mercury.booking.dgs.validation.cargo.DGSTechnicalNameReqdRule.ERROR_997008;
 import static com.inttra.mercury.booking.util.TestDataCreator.getDangerousGoodWithTechnicalNameRequired;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Ignore
+@Disabled
 public class DGSTechnicalNameReqdRuleTest extends AbstractDGSValidationTest {
     
     @Test

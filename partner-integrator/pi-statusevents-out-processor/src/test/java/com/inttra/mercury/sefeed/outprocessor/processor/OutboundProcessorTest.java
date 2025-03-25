@@ -18,8 +18,13 @@ import com.inttra.mercury.sefeed.outprocessor.service.SubscriptionService;
 import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
+import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransactionParty;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
+import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Before;
 import org.junit.Test;
@@ -34,6 +39,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -47,6 +53,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@Slf4j
 @RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class OutboundProcessorTest {
     @Captor
@@ -119,6 +126,43 @@ public class OutboundProcessorTest {
     }
 
     @Test
+    public void testExportPIXMLWithIgnoreFields() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
+        List<TransportationLocation> updatedLocations = containerEvent.getContainerEventSubmission().getTransportationDetails()
+                .getTransportationLocations().stream().peek(location -> {
+                    if (location.getLocationType() == LocationType.PlaceOfReceipt) {
+                        location.setIgnoreForOutbound(true);
+                    } else if (location.getLocationType() == LocationType.PortOfDischarge) {
+                        location.setTransportationDates(location.getTransportationDates().stream().peek(date -> {
+                            date.setIgnoreForOutbound(true);
+                        }).collect(Collectors.toSet()));
+                    }
+                }).collect(Collectors.toList());
+        updatedLocations.add(TransportationLocation.builder().locationType(LocationType.TransshipmentLocation).identifierType(LocationIdentifierType.UNLOC).identifierValue("INCOK").build());
+        updatedLocations.add(TransportationLocation.builder().locationType(LocationType.TransshipmentLocation).identifierType(LocationIdentifierType.UNLOC).identifierValue("INMUM").build());
+        updatedLocations.add(TransportationLocation.builder().locationType(LocationType.TransshipmentLocation).identifierType(LocationIdentifierType.UNLOC).identifierValue("INCHN").ignoreForOutbound(true).build());
+
+        containerEvent.getEnrichedProperties().getTransportationLocationGeography().put(LocationType.TransshipmentLocation+" : "+ LocationIdentifierType.UNLOC +" : INCOK", Geography.builder().locationName("Cochin").unLocode("INCOK").build());
+        containerEvent.getEnrichedProperties().getTransportationLocationGeography().put(LocationType.TransshipmentLocation+" : "+ LocationIdentifierType.UNLOC +" : INMUM", Geography.builder().locationName("Mumbai").unLocode("INMUM").build());
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setTransportationLocations(updatedLocations);
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        when(bookingDao.findBookingByInttraReference(anyString())).thenReturn(Optional.of(loadBooking()));
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).isNotBlank().doesNotContain("<LocationType>PlaceOfReceipt</LocationType>")
+                .doesNotContain("<Date Format=\"CCYYMMDDHHMM\" Type=\"ActualArrivalDate\">202207011259</Date>")
+                .contains("<LocationType>TransshipmentLocation</LocationType>")
+                .contains("<LocationIdentifier Type=\"UNLOC\">INCOK</LocationIdentifier>")
+                .contains("<LocationIdentifier Type=\"UNLOC\">INMUM</LocationIdentifier>")
+                .doesNotContain("INCHN");
+    }
+
+
+    @Test
     public void testExportPIXMLWithoutTransportLocations() throws Exception {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event_without_transport_locations.json");
         when(dao.load(anyString())).thenReturn(containerEvent);
@@ -169,6 +213,27 @@ public class OutboundProcessorTest {
         String xmlPayload = xmlCaptor.getValue();
         assertThat(StringUtils.countMatches(xmlPayload, "<Type>Booking</Type>")).isZero();
         assertThat(StringUtils.countMatches(xmlPayload, "TransactionType=\"Booking\">")).isZero();
+    }
+
+    @Test
+    public void testNonISOContainers() throws Exception {
+        ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_event.json");
+        when(dao.load(anyString())).thenReturn(containerEvent);
+        doNothing().when(appianwayIntegrator).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(TestUtil.loadResource("dynamo_lambda.json"));
+        outboundProcessor.process(message, "queuename");
+        verify(appianwayIntegrator, only()).outbound(xmlCaptor.capture(), anyList(), anyString(),
+                any(MetaData.class), any(HashMap.class), any());
+        String xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).contains(" <Code Type=\"ISO\">42GP</Code>");
+
+        containerEvent.getEnrichedProperties().setIsoContainerType(null);
+        containerEvent.getContainerEventSubmission().getEquipmentDetails().setEquipmentSizeTypeCode("RORO");
+        outboundProcessor.process(message, "queuename");
+        xmlPayload = xmlCaptor.getValue();
+        assertThat(xmlPayload).contains(" <Code Type=\"ISO\">RORO</Code>");
     }
 
     @Test

@@ -1,11 +1,16 @@
 package com.inttra.mercury.txtracking.service.elasticsearch;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.txtracking.config.TxTrackingConfig;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.networkServices.ContainerEventService;
 import com.inttra.mercury.txtracking.service.S3SignatureService;
 import io.searchbox.core.MultiSearchResult;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
@@ -16,6 +21,7 @@ import org.elasticsearch.search.sort.SortOrder;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MultivaluedMap;
+
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -27,12 +33,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Slf4j
 public class ContainerEventModuleSearch implements ModuleSearch {
+    private final TxTrackingConfig config;
+    public static final String WORKSPACE_FILE_URL = "workspaceFileURL";
+    public static final String VISIBILITY_INBOUND_API = "visibility-inbound-api";
+    public static final String VISIBILITY_INBOUND_CONSUMER = "visibility-inbound-consumer";
+    private final S3SignatureService s3SignatureService;
     public static final String OUTBOUND_COMPONENT_KEY = "visibility-outbound";
+    public static final String INBOUND_COMPONENT_KEY = "visibility-inbound";
+    public static final String TRANSFORMER_COMPONENT_KEY = "ce-transformer";
     public static final int DEFAULT_FROM = 0;
     public static final int DEFAULT_SIZE = 20;
 
@@ -91,6 +103,9 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         messageId("eventContent.messageId", false, false, false),
         foundMatchingTransactions("tokens.foundMatchingTransactions", true, false, false),
         inboundS3FileName("eventContent.projections.inboundS3FileName", false, false, false),
+        inboundS3Bucket("eventContent.bucket", true, false, false),
+        pickUpMessage("messages.pickUpMessage", false, false, false),
+        protoFileName("tokens.protoFileName", false, false, false)
         ;
         private final static HashSet<String> names = new HashSet<>();
         static {
@@ -136,9 +151,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
     @Inject
     public ContainerEventModuleSearch(ElasticSearchUtil elasticSearchUtil,
-                                      ContainerEventService containerEventService) {
+                                      ContainerEventService containerEventService,S3SignatureService s3SignatureService,TxTrackingConfig config) {
         this.elasticSearchUtil = elasticSearchUtil;
         this.containerEventService = containerEventService;
+        this.s3SignatureService = s3SignatureService;
+        this.config = config;
     }
 
     @Override
@@ -148,13 +165,13 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
         // Get distinct set of workflowIds
         Map<String, Map<String, Object>> workflowMap = getDistinctWorkflowsFromSearchParameters(queryParams);
-        if (workflowMap.size() > 0) {
+        if (!workflowMap.isEmpty()) {
             // Total workflows based on search request
-            totalWorkflowCount = workflowMap.keySet().size();
+            totalWorkflowCount = workflowMap.size();
 
             // Pagination details (limit workflow list to desired page details)
             Map<String, Map<String, Object>> pagedWorkflow = paginateWorkflows(queryParams, workflowMap);
-            if (pagedWorkflow.size() > 0) {
+            if (!pagedWorkflow.isEmpty()) {
                 workflowResults = getPagedWorkflowResults(pagedWorkflow);
             }
         }
@@ -166,7 +183,6 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         // Find workFlowIds matching search parameters
         SearchSourceBuilder searchSourceBuilder = buildQuerySearchRequest(queryParams);
         SearchResult searchResult = elasticSearchUtil.executeSearch(searchSourceBuilder);
-
         // Get distinct set of workflowIds
         return getContainerEventWorkflowsFromSearchResults(searchResult);
     }
@@ -293,15 +309,69 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                         String status = getComponentStatus(source);
 
                         // add outbound details as a separate map
-                        if (component.equalsIgnoreCase(OUTBOUND_COMPONENT_KEY) && Strings.isNotBlank(messageId) ) {
-                            Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
+                        if (component.equalsIgnoreCase(OUTBOUND_COMPONENT_KEY) && Strings.isNotBlank(messageId)) {
+                            Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
                             Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
                             Arrays.stream(ES_FIELDS.values())
                                     .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
                                     .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
                             outboundTransaction.put(ES_FIELDS.status.name(), status);
+                            if (Strings.isNotBlank(getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName))) {
+                                String preSignedUrl = "";
+                                try {
+                                    String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName);
+                                    String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3Bucket);
+                                    String headerValue = "attachment; filename=" + fileName.substring(fileName.lastIndexOf('/') + 1);
+                                    preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, headerValue);
+                                } catch (Exception ex) {
+                                    log.error("Exception in S3 URL Signature " + ex);
+                                }
+                                outboundTransaction.put(WORKSPACE_FILE_URL, preSignedUrl);
+                            }
                             outboundTransactionMap.put(messageId, outboundTransaction);
                             containerEventResponse.put(component, outboundTransactionMap);
+                        } else if ((INBOUND_COMPONENT_KEY.equalsIgnoreCase(component) || TRANSFORMER_COMPONENT_KEY.equalsIgnoreCase(component)) && Strings.isNotBlank(messageId)) {
+                            Map<String, String> componentDetails = new LinkedHashMap<>();
+                            String pickUpMessage = getValueFromElasticsearchSource(source, ES_FIELDS.pickUpMessage);
+                            String workspaceURL = "";
+                            if (StringUtils.isNotEmpty(pickUpMessage)) {
+                                ObjectMapper mapper = new ObjectMapper();
+                                try {
+                                    JsonNode node = mapper.readTree(pickUpMessage);
+                                    String fileName = node.get("fileName").asText();
+                                    String bucket = node.get("bucket").asText();
+                                    workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, null);
+                                } catch (JsonProcessingException e) {
+                                    log.error("Exception in S3 URL Signature " + e);
+                                    //Still continue without pre signed URL
+                                }
+                            }
+                            componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
+                            componentDetails.put(ES_FIELDS.status.getField(), status);
+                            containerEventResponse.put(component, componentDetails);
+                        } else if (VISIBILITY_INBOUND_API.equalsIgnoreCase(component) && Strings.isNotBlank(messageId)) {
+                            Map<String, String> componentDetails = new LinkedHashMap<>();
+                            String pickUpMessage = getValueFromElasticsearchSource(source, ES_FIELDS.pickUpMessage);
+                            if (StringUtils.isNotEmpty(pickUpMessage)) {
+                                String s3folderName = getValueFromElasticsearchSource(source, ES_FIELDS.workflowId);
+                                String s3ObjectName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventId);
+                                String fileName = s3folderName + "/" + s3ObjectName + ".txt";
+                                s3SignatureService.writeToS3(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, pickUpMessage);
+                                String workspaceURL = s3SignatureService.getPresignedUrl(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, null);
+                                componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
+                                componentDetails.put(ES_FIELDS.status.getField(), status);
+                                containerEventResponse.put(component, componentDetails);
+                            }
+                        } else if (VISIBILITY_INBOUND_CONSUMER.equalsIgnoreCase(component) && Strings.isNotBlank(messageId)) {
+                            Map<String, String> componentDetails = new LinkedHashMap<>();
+                            String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.protoFileName);
+                            if (StringUtils.isNotEmpty(fileName)) {
+                                String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.inboundS3Bucket);
+                                String workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, null);
+                                componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
+                                componentDetails.put(ES_FIELDS.status.getField(), status);
+                                containerEventResponse.put(component, componentDetails);
+                            }
                         } else {
                             containerEventResponse.put(component, status);
                         }
@@ -323,7 +393,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         // Create Search Builder, defaulting FROM and SIZE
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.from(0);
-        searchSourceBuilder.size(10000);
+        searchSourceBuilder.size(5000);
         searchSourceBuilder.query(workflowQuery);
         searchSourceBuilder.sort(ES_FIELDS.timestamp.getField(), SortOrder.ASC);
         return searchSourceBuilder;
@@ -360,11 +430,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                 src = (Map<String, Object>)src.getOrDefault(keys[i], Collections.emptyMap());
             }
             if (src != null && src.containsKey(keys[lastIndex])) {
-                value = src.get(keys[lastIndex]).toString();
+                value = src.get(keys[lastIndex]) != null ? src.get(keys[lastIndex]).toString() : null;
             }
         } else {
             if (source != null && source.containsKey(key.getField())) {
-                value = source.get(key.getField()).toString();
+                value = source.get(key.getField()) != null ? source.get(key.getField()).toString() : null;
             }
         }
         return value;
@@ -426,7 +496,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>)transactionFlowDetails.get(OUTBOUND_COMPONENT_KEY);
         if (outboundTransactionMap != null) {
             Collection<Map<String, String>> outboundTransactions = outboundTransactionMap.values();
-            if (outboundTransactions.size() > 0) {
+            if (!outboundTransactions.isEmpty()) {
                 transactionFlowDetails.put(OUTBOUND_COMPONENT_KEY, outboundTransactions);
             }
         }

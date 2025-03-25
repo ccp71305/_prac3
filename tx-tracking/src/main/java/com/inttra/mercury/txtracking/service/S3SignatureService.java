@@ -36,4 +36,7 @@ public class S3SignatureService {
         URL url = s3Client.generatePresignedUrl(generatePresignedUrlRequest);
         return url.toString();
     }
+    public void writeToS3(String bucket, String reportName, String content) {
+        s3Client.putObject(bucket, reportName, content);
+    }
 }

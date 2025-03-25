@@ -14,6 +14,7 @@ import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -30,6 +31,7 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
 import org.junit.Assert;
@@ -82,6 +84,8 @@ public class UserLegalAgreementResourceTest {
 
     protected static InttraUserDao inttraUserDao;
 
+    protected static UIConfigurationService uiConfigurationService;
+
    static DomainWhiteListService domainWhiteListService;
 
     @ClassRule
@@ -98,6 +102,7 @@ public class UserLegalAgreementResourceTest {
     @BeforeClass
     public static void setUp() throws Exception {
         domainWhiteListService= mock(DomainWhiteListService.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         userDao = databaseRule.getInstance(UserDao.class);
         emailValidator = new EmailValidator();
         tokenService = databaseRule.getInstance(TokenService.class);
@@ -124,15 +129,16 @@ public class UserLegalAgreementResourceTest {
                 databaseRule.getInstance(XlogService.class), inttraUserDao, mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService);
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
 
-        userLegalAgreementResource = new UserLegalAgreementResource(userDao, legalAgreementDao, ptuiUserService);
+        userLegalAgreementResource = new UserLegalAgreementResource(userDao, legalAgreementDao, ptuiUserService, uiConfigurationService);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         expectedUserResult = userResource.addUser(securityContext, user);
         userIds = Arrays.asList(expectedUserResult.getUserId());
 
@@ -143,6 +149,20 @@ public class UserLegalAgreementResourceTest {
 
     @Test
     public void addUserLegalAgreement() {
+        userLegalAgreementResource.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        UserLegalAgreement userLegalAgreement = userLegalAgreementResource.getUserLegalAgreement(expectedUserResult.getUserId());
+        Assert.assertTrue(userLegalAgreement.getLastLegalAgreementId() == 1);
+//        Assert.assertTrue(userLegalAgreement.getLastLegalAgreementDate().before(new Date()));
+
+        userLegalAgreementResource.addUserLegalAgreement(123456, UserLegalAgreement.builder().lastLegalAgreementId(1).build());
+        UserLegalAgreement userLegalAgreement1 = userLegalAgreementResource.getUserLegalAgreement(123456);
+        Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementId() == 1);
+//        Assert.assertTrue(userLegalAgreement1.getLastLegalAgreementDate().before(new Date()));
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void addUserLegalAgreementWhenE2proxyEnabledIsTrue() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(true);
         userLegalAgreementResource.addUserLegalAgreement(expectedUserResult.getUserId(), UserLegalAgreement.builder().lastLegalAgreementId(1).build());
         UserLegalAgreement userLegalAgreement = userLegalAgreementResource.getUserLegalAgreement(expectedUserResult.getUserId());
         Assert.assertTrue(userLegalAgreement.getLastLegalAgreementId() == 1);

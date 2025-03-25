@@ -32,7 +32,7 @@ public class IntegrationProfileDaoTest {
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
             Collections.singleton(IntegrationProfileMapper.class),
             Collections.emptyList(),
-            ServiceName.INTEGRATION_PROFILE
+            new String[] {ServiceName.NETWORK_PARTICIPANT, ServiceName.INTEGRATION_PROFILE}
     );
 
     @BeforeClass

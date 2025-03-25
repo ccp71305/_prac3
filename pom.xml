@@ -595,6 +595,7 @@
             <properties>
                 <sonar.host.url>https://sonar.dev.e2open.com/</sonar.host.url>
                 <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+                <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
             </properties>
             <build>
                 <plugins>
@@ -607,6 +608,13 @@
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <version>${jacoco.plugin.version}</version>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/model/**</exclude>
+                                <exclude>**/*Config.*</exclude>
+                                <exclude>**/*Application.*</exclude>
+                            </excludes>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>prepare-agent-ut</id>
@@ -615,6 +623,7 @@
                                 </goals>
                                 <configuration>
                                     <destFile>${project.build.directory}/jacoco-ut.exec</destFile>
+                                    <propertyName>surefireArgLine</propertyName>
                                 </configuration>
                             </execution>
                             <execution>
@@ -687,7 +696,7 @@
                                 </goals>
                                 <configuration>
                                     <publisher>
-                                        <contextUrl>https://artifactory.dev.e2open.com/artifactory</contextUrl>
+                                        <contextUrl>https://sv4.art.e2open.com/artifactory</contextUrl>
                                         <username>${jfrog_inttra_user}</username>
                                         <password>${jfrog_inttra_pass}</password>
                                         <repoKey>e2open-release-dev</repoKey>
@@ -708,41 +717,6 @@
                     </plugin>
                 </plugins>
             </build>
-        </profile>
-        <profile>
-            <id>dw-rates</id>
-            <activation>
-                <jdk>11</jdk>
-            </activation>
-            <properties>                
-                <jknack.handlebars.version>4.0.6</jknack.handlebars.version>
-                <snakeyaml.version>1.33</snakeyaml.version>
-                <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
-                <google.guava.version>27.1-jre</google.guava.version>
-            </properties>
-            <dependencies>
-                <!-- Removed from java11 but required by jersey -->
-                <dependency>
-                    <groupId>javax.xml.bind</groupId>
-                    <artifactId>jaxb-api</artifactId>
-                    <version>2.3.0</version>
-                </dependency>
-                <dependency>
-                    <groupId>com.sun.xml.bind</groupId>
-                    <artifactId>jaxb-core</artifactId>
-                    <version>2.3.0</version>
-                </dependency>
-                <dependency>
-                    <groupId>com.sun.xml.bind</groupId>
-                    <artifactId>jaxb-impl</artifactId>
-                    <version>2.3.0</version>
-                </dependency>
-                <dependency>
-                    <groupId>javax.activation</groupId>
-                    <artifactId>javax.activation-api</artifactId>
-                    <version>1.2.0</version>
-                </dependency>
-            </dependencies>
         </profile>
     </profiles>
 
@@ -768,8 +742,6 @@
         <module>oceanschedules-process/outbound</module>
         <module>oceanschedules-process/loader</module>
         <module>oceanschedules-process/staging</module>
-        <module>oceanschedules-process/reporter</module>
-        <module>oceanschedules-process/port-pair-reader</module>
         <module>oceanschedules-process/collector</module>
         <module>oceanschedules-process/port-pair-generator</module>
         <module>partner-integrator</module>

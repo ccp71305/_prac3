@@ -28,9 +28,9 @@ import com.inttra.mercury.visibility.common.networkservices.geography.model.Geog
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
-import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
+import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;

@@ -1,9 +1,7 @@
 package com.inttra.mercury.visibility.inbound.service;
 
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
-import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.config.SQSConfig;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
@@ -11,15 +9,14 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventR
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
 import com.inttra.mercury.visibility.inbound.config.InboundProcessorConfig;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
-
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import java.io.IOException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -27,23 +24,29 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.assertj.core.api.Fail.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class ReprocessServiceTest {
-    @Mocked
+    @Mock
     private ContainerEventService containerEventService;
-    @Mocked
+    @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
-    @Mocked
+    @Mock
     private SQSClient sqsClient;
 
     private InboundProcessorConfig inboundProcessorConfig;
 
     private ReprocessService reprocessService;
 
-    @Before
+    @BeforeEach
     public void setup() {
         inboundProcessorConfig = new InboundProcessorConfig();
         SQSConfig outboundConfig = new SQSConfig();
@@ -60,10 +63,7 @@ public class ReprocessServiceTest {
     @Test
     public void reprocessInboundBadRequest() {
         String id = "bad";
-        new Expectations() {{
-            containerEventService.getById(id);
-            result = Collections.emptyList();
-        }};
+        when(containerEventService.getById(id)).thenReturn(Collections.emptyList());
         try {
             reprocessService.reprocessInbound(id);
             fail("Should not have executed Reprocess Inbound");
@@ -75,10 +75,7 @@ public class ReprocessServiceTest {
     @Test
     public void reprocessInboundException() {
         String id = "good";
-        new Expectations() {{
-            containerEventService.getById(id);
-            result = new IOException("mocked error");
-        }};
+        when(containerEventService.getById(id)).thenThrow(new RuntimeException("test"));
         try {
             reprocessService.reprocessInbound(id);
             fail("Should not have executed Reprocess Inbound");
@@ -94,12 +91,8 @@ public class ReprocessServiceTest {
         ContainerEventSubmission containerEventSubmission = new ContainerEventSubmission();
         ContainerEvent containerEvent = new ContainerEvent();
         containerEvent.setContainerEventSubmission(containerEventSubmission);
-        new Expectations() {{
-            containerEventService.getById(id);
-            result = List.of(containerEvent);
-            containerEventService.createContainerEvent(containerEventSubmission);
-            result = new ContainerEventResponse(id);
-        }};
+        when(containerEventService.getById(id)).thenReturn(List.of(containerEvent));
+        when(containerEventService.createContainerEvent(containerEventSubmission)).thenReturn(new ContainerEventResponse(id));
         List<String> result = reprocessService.reprocessInbound(id);
         assertEquals(1, result.size());
         assertTrue(result.get(0).contains(id));
@@ -109,10 +102,7 @@ public class ReprocessServiceTest {
     public void reprocessOutboundBadRequest() {
         Integer ipfId = 0;
         String sortKey = "sort";
-        new Expectations() {{
-            containerEventOutboundDao.findOne((DynamoHashAndSortKey<String, String>) any);
-            result = Optional.empty();
-        }};
+        when(containerEventOutboundDao.findOne(any())).thenReturn(Optional.empty());
         try {
             reprocessService.reprocessOutbound(ipfId, sortKey);
             fail("Should not have executed Reprocess Outbound");
@@ -125,10 +115,7 @@ public class ReprocessServiceTest {
     public void reprocessOutboundException() {
         Integer ipfId = 0;
         String sortKey = "sort";
-        new Expectations() {{
-            containerEventOutboundDao.findOne((DynamoHashAndSortKey<String, String>) any);
-            result = new IOException("mocked error");
-        }};
+        when(containerEventOutboundDao.findOne(any())).thenThrow(new RuntimeException("mocked error"));
         try {
             reprocessService.reprocessOutbound(ipfId, sortKey);
             fail("Should not have executed Reprocess Outbound");
@@ -164,19 +151,10 @@ public class ReprocessServiceTest {
                         .metaData(inboundMetaData)
                         .containerEventSubmission(new ContainerEventSubmission())
                         .build());
-        new Expectations() {{
-            containerEventOutboundDao.findOne((DynamoHashAndSortKey<String, String>) any);
-            result = Optional.of(containerEventOutbound);
-
-            containerEventService.getById(anyString);
-            result = containerEvents;
-        }};
+        when(containerEventOutboundDao.findOne(any())).thenReturn(Optional.of(containerEventOutbound));
+        when(containerEventService.getById(anyString())).thenReturn(containerEvents);
         List<String> result = reprocessService.reprocessOutbound(ipfId, sortKey);
         assertEquals(1, result.size());
         assertTrue(result.get(0).contains(ipfId.toString()));
-
-        new Verifications() {{
-            sqsClient.sendMessage(anyString, JsonSupport.toJsonString(anyString)); times = 1;
-        }};
-
+        verify(sqsClient, times(1)).sendMessage(anyString(), anyString());
     }}

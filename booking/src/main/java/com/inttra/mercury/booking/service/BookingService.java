@@ -329,13 +329,13 @@ public class BookingService {
                 ++noOfRetries;
                 if (noOfRetries > config.getDynamoExceptionMaxRetryCount()) {
                     log.error("Retries exhausted for workflowId {}", Booking.getWorkflowId(metaData));
+                    try {
                     log.error("Error occurred for workflowId {} and data {} "
                             , Booking.getWorkflowId(metaData), Json.toJsonString(detail));
                     //save failed txns to s3
-                    try {
                         s3WorkspaceService.putObject(appianWayConfig.getS3WorkSpaceLocation(), "dynamo_error/" + Booking.getWorkflowId(metaData), Json.toJsonString(detail));
                     } catch (Exception ex) {
-                        log.error("Exception while calling S3 putObject for workflowId " + Booking.getWorkflowId(metaData), ex);
+                        log.error("Exception while calling S3 putObject / serialization for workflowId {} " , Booking.getWorkflowId(metaData), ex);
                     }
                     throw awsException; //will throw only when retries are exhausted
                 }
@@ -476,12 +476,6 @@ public class BookingService {
     }
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
-
-        //IGNORE CUSTOMS BROKER FOR SPLIT AND NORMAL CONFIRM
-        if(contract!=null && contract.getTransactionParties()!= null) {
-            contract.getTransactionParties().removeIf(party -> PartyRole.CustomsBroker.toString()
-                    .equalsIgnoreCase(party.getPartyRole()));
-        }
 
         final ValidationContext context = validationService.validate(actor, contract);
 
@@ -863,7 +857,9 @@ public class BookingService {
         return bookingRequestContract;
     }
 
-
+    public List<BookingDetail> getBookingDetails4BL(String inttraReferenceNumber) {
+        return bookingLocator.findBookingDetails4BL(inttraReferenceNumber);
+    }
     
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context, Contract contract){
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();

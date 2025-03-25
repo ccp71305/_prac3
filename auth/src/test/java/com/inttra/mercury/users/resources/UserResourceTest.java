@@ -13,8 +13,10 @@ import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMap
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.rps.service.RestrictedPartyScreeningService;
 import com.inttra.mercury.security.CryptoLib;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MigrateUserRequest;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
@@ -31,13 +33,16 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
+import org.junit.FixMethodOrder;
 import org.junit.Test;
+import org.junit.runners.MethodSorters;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
@@ -118,6 +123,7 @@ public class UserResourceTest {
 
     static DomainWhiteListService domainWhiteListService;
 
+    protected static UIConfigurationService uiConfigurationService;
 
     @ClassRule
     public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
@@ -138,6 +144,7 @@ public class UserResourceTest {
         ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
         passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
         xlogService = databaseRule.getInstance(XlogService.class);
+        uiConfigurationService = mock(UIConfigurationService.class);
         inttraUserDao = mock(InttraUserDao.class);
         domainWhiteListService= mock(DomainWhiteListService.class);
         validatorFactory = Validation.buildDefaultValidatorFactory();
@@ -174,15 +181,20 @@ public class UserResourceTest {
         when(entitlementsService.getEntitlements("800000")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("800002")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("879888")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("834286")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("806707")).thenReturn(entitlements);
+        when(entitlementsService.getEntitlements("809056")).thenReturn(entitlements);
+
         when(entitlementsService.isCompanyEBillOfLadingProvider(879888)).thenReturn(true);
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao, mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
-        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService);
+        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
 
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         
         createUser();
         user2 = createUser(1000, "joe.coder@e2open.com", "joecoder", "E2OPEN");
@@ -226,6 +238,7 @@ public class UserResourceTest {
 
     @Test
     public void updateUser() throws Exception {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         user.setFirstName("");
         user.setSurName("");
 
@@ -264,33 +277,12 @@ public class UserResourceTest {
         assertTrue(updatedUser.getFirstName().equals("Joe"));
         assertTrue(updatedUser.getSurName().equals("Co"));
 
-        user.setLoginName("joecoder");
-        try {
-            userResource.updateUser(securityContext1, user, user.getUserId());
-            assertTrue(false);
-        } catch (WebApplicationException wae) {
-            assertTrue(400 == wae.getResponse().getStatus());
-            assertTrue(wae.getMessage().equals("Update failed login already exists."));
-        }
-
-        user.setLoginName("joecoder2");
-        updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
-        assertEquals(user.getLoginName(), updatedUser.getLoginName());
-
-        user.setLoginName("joecoder3");
-        user.setEmailAddress("testemail@email.com");
-        updatedUser = userResource.updateUser(securityContext1, user, user.getUserId());
-        assertEquals(user.getLoginName(), updatedUser.getLoginName());
-        assertEquals(user.getEmailAddress(), updatedUser.getEmailAddress());
-
+        // LoginName and EmailAddress is not updated.
         user2.setLoginName("joecoder4");
         user2.setEmailAddress("testemail@email.com");
         updatedUser = userResource.updateUser(securityContext1, user2, user2.getUserId());
-        assertEquals(user2.getLoginName(), updatedUser.getLoginName());
-        assertEquals(user2.getEmailAddress(), updatedUser.getEmailAddress());
-
-        user.setLoginName("joecoder@dev.org");
-        expectedUserResult = userResource.updateUser(securityContext1, user, user.getUserId());
+        assertEquals("joecoder", updatedUser.getLoginName());
+        assertEquals("joe.coder@e2open.com", updatedUser.getEmailAddress());
 
         user.setIdpProvider("E2OPEN"); // New IDP Provider
         try {
@@ -307,6 +299,7 @@ public class UserResourceTest {
 
     @Test
     public void validateBeforeCreate() throws Exception {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test").companyId(802441)
                 .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
         try {
@@ -491,12 +484,21 @@ public class UserResourceTest {
 
     @Test
     public void migrateUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
+        Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
+    }
+
+    @Test(expected = ForbiddenException.class)
+    public void migrateUserWhenE2proxyEnabledIsTrue() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(true);
         userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
         Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
     }
 
     @Test
     public void suspendUnsuspendUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         userResource.unlockUser(securityContext, user);
         userResource.suspendUser(securityContext, user);
         Assert.assertEquals("SUSPENDED", userResource.getUser(securityContext, user.getUserId()).getUserStatus());
@@ -528,6 +530,7 @@ public class UserResourceTest {
 
     @Test
     public void testCreateInttraUser() {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         String sessionKey = "NluebXAAxJTSFRgcBXMNbccWGZCqXyjCD";
         when(inttraUserDao.getCurrentUserSequenceFromDB()).thenReturn(new BigDecimal(12345));
         when(inttraUserDao.createUser(any())).thenReturn(InttraCurrentUser.builder()
@@ -579,5 +582,38 @@ public class UserResourceTest {
     @Test(expected = WebApplicationException.class)
     public void negativeOffset() {
         userResource.listUsersForACompany(securityContext, 834286, false,50828,null, null, null, null, null, null,null,null,-2);
+    }
+
+    @Test
+    public void newCreateUserWithLinkedCompanies() throws InterruptedException {
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+        User reqUser = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev1.org")
+                .emailAddress("joe.coder@dev1.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
+                .linkedCompanies(Set.of(834286, 806707)).build();
+
+        reqUser.setRoles(userRoles);
+        reqUser.setLegacyRoles(Collections.singleton("3000"));
+        User newUser = userResource.addUser(securityContext, reqUser);
+
+        assertTrue(newUser.getRoles().size() == 2);
+        assertTrue(newUser.getLegacyRoles().size() == 1);
+        assertTrue(newUser.getNetworkParticipantId() == 191);
+        Thread.sleep(5000);
+        List<UserCompany> userCompanies =  userResource.getUserCompanies(newUser.getUserId());
+        assertEquals(2, userCompanies.size());
+        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 834286));
+        assertTrue(userCompanies.stream().anyMatch(userCompany -> userCompany.getInttraCompanyId() == 806707));
+    }
+
+
+    @Test(expected = ForbiddenException.class)
+    public void newCreateUserWithLinkedCompaniesEx() throws InterruptedException {
+        User reqUser = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(806707).loginName("joecoder@dev2.org")
+                .emailAddress("joe.coder@dev2.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE")
+                .linkedCompanies(Set.of(925596)).build();
+
+        reqUser.setRoles(userRoles);
+        reqUser.setLegacyRoles(Collections.singleton("3000"));
+        userResource.addUser(securityContext, reqUser);
     }
 }

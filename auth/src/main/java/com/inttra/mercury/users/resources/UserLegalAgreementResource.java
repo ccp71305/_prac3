@@ -9,11 +9,13 @@ import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.legalagreement.model.LegalAgreement;
 import com.inttra.mercury.legalagreement.persistence.LegalAgreementDao;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.model.UserLegalAgreement;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -37,14 +39,17 @@ public class UserLegalAgreementResource {
 
     public static final String LATEST_LEGAL = "LatestLegal";
     public static final String CACHE_FAILURE_ERROR = "Cache Failure";
+    public static final String E2_PROXY_ENABLED_MESSAGE = "Access Denied";
     private final UserDao persistenceLayer;
     private final PTUIUserService ptuiUserService;
+    private final UIConfigurationService uiConfigurationService;
     LoadingCache<String, Integer> cache;
 
     @Inject
-    public UserLegalAgreementResource(UserDao persistenceLayer, LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService) {
+    public UserLegalAgreementResource(UserDao persistenceLayer, LegalAgreementDao legalAgreementDao, PTUIUserService ptuiUserService, UIConfigurationService uiConfigurationService) {
         this.persistenceLayer = persistenceLayer;
         this.ptuiUserService = ptuiUserService;
+        this.uiConfigurationService = uiConfigurationService;
 
         cache = CacheBuilder.newBuilder()
                             .expireAfterWrite(5, TimeUnit.MINUTES)
@@ -62,17 +67,24 @@ public class UserLegalAgreementResource {
     @POST
     @Timed
     public void addUserLegalAgreement(@PathParam("userId") int userId, UserLegalAgreement userLegalAgreement) {
-        User user = persistenceLayer.getUserById(userId);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else{
+            User user = persistenceLayer.getUserById(userId);
 
-        if (user == null) {
-            PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
-            if (ptuiUserDetails == null) {
-                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            if (user == null) {
+                PTUIUserDetails ptuiUserDetails = ptuiUserService.getUserDetailsByUserId(userId);
+                if (ptuiUserDetails == null) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                } else {
+                    ptuiUserService.updateUserLegalAgreement(PTUIUserDetails.builder().userId(userId).lastLegalAgreementId(userLegalAgreement.getLastLegalAgreementId()).build());
+                }
             } else {
-                ptuiUserService.updateUserLegalAgreement(PTUIUserDetails.builder().userId(userId).lastLegalAgreementId(userLegalAgreement.getLastLegalAgreementId()).build());
+                persistenceLayer.updateUserLegalAgreement(User.builder().userId(userId).lastLegalAgreementId(userLegalAgreement.getLastLegalAgreementId()).build());
             }
-        } else {
-            persistenceLayer.updateUserLegalAgreement(User.builder().userId(userId).lastLegalAgreementId(userLegalAgreement.getLastLegalAgreementId()).build());
         }
     }
 

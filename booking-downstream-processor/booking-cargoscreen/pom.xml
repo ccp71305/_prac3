@@ -14,9 +14,9 @@
         <relativePath>../pom.xml</relativePath>
     </parent>
     <properties>
-        <mercury.commons.version>1.R.01.002</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.002</mercury.dynamodbclient.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <lombok.version>1.18.30</lombok.version>

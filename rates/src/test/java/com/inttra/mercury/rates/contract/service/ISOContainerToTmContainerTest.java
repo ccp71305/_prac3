@@ -3,12 +3,11 @@ package com.inttra.mercury.rates.contract.service;
 import com.inttra.mercury.rates.common.SharedUtil;
 import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
-import mockit.Expectations;
-import mockit.Mock;
-import mockit.MockUp;
-import mockit.Mocked;
 import org.junit.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,42 +15,53 @@ import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class ISOContainerToTmContainerTest {
+
+    ContainerTypeClient containerTypeClient;
+    ISOContainerToTmContainer isoContainerToTmContainer;
+
     @Test
-    public void testCsvMapper(@Mocked ContainerTypeClient containerTypeClient) {
+    public void testCsvMapper() {
         Map<String, ContainerType> isoContainers = new HashMap<>();
         isoContainers.put ("TVR0", ContainerType.builder().typeCode("TVR0").build());
         isoContainers.put ("TV40", ContainerType.builder().typeCode("TV40").build());
         isoContainers.put ("T6VW", ContainerType.builder().typeCode("T6VW").build());
+        containerTypeClient = mock(ContainerTypeClient.class);
+        when(containerTypeClient.getContainerGroupType(eq("TVR0"))).thenReturn(Optional.of(isoContainers.get("TVR0")));
+        when(containerTypeClient.getContainerGroupType(eq("TV40"))).thenReturn(Optional.of(isoContainers.get("TV40")));
+        when(containerTypeClient.getContainerGroupType(eq("T6VW"))).thenReturn(Optional.of(isoContainers.get("T6VW")));
 
-        new Expectations() {{
-            containerTypeClient.getContainerGroupType("TVR0"); result = Optional.of(isoContainers.get("TVR0"));
-            containerTypeClient.getContainerGroupType("TV40"); result = Optional.of(isoContainers.get("TV40"));
-            containerTypeClient.getContainerGroupType("T6VW"); result = Optional.of(isoContainers.get("T6VW"));
-            containerTypeClient.getContainerGroupType(anyString); result = Optional.empty();
-        }};
-        ISOContainerToTmContainer isoContainerToTmContainer = new ISOContainerToTmContainer(containerTypeClient);
+        when(containerTypeClient.getContainerGroupType(argThat(val -> !(Arrays.asList("TVR0", "TV40", "T6VW").contains(val)))))
+          .thenReturn(Optional.empty());
+
+        isoContainerToTmContainer = new ISOContainerToTmContainer(containerTypeClient);
         Set<ContainerType> containerTypes = isoContainerToTmContainer.getIsoContainerCodes();
         assertEquals(3, containerTypes.size());
         assertTrue(containerTypes.contains(isoContainers.get("TVR0")));
     }
 
     @Test
-    public void testNoDataCsvMapper(@Mocked ContainerTypeClient containerTypeClient) {
-        new MockUp<SharedUtil>() {
-            @Mock
-            public String getResourceAsString(ClassLoader classLoader, String resource) {
-                return "\"ISOCode\",\"containerSize\",\"containerType\"\n\n\n";
-            }
-        };
+    public void testNoDataCsvMapper() {
 
-        new Expectations() {{
-            containerTypeClient.getContainerGroupType("ISOCode"); result = Optional.empty();
-        }};
-        ISOContainerToTmContainer isoContainerToTmContainer = new ISOContainerToTmContainer(containerTypeClient);
-        Set<ContainerType> containerTypes = isoContainerToTmContainer.getIsoContainerCodes();
-        assertEquals(0, containerTypes.size());
+        MockedStatic<SharedUtil> dummyStatic = Mockito.mockStatic(SharedUtil.class);
+        try {
+            containerTypeClient = mock(ContainerTypeClient.class);
+            when(containerTypeClient.getContainerGroupType(eq("ISOCode"))).thenReturn( Optional.empty());
+            dummyStatic.when(() -> SharedUtil.getResourceAsString(Mockito.any(), Mockito.anyString()))
+                    .thenReturn("\"ISOCode\",\"containerSize\",\"containerType\"\n\n\n");
+            isoContainerToTmContainer = new ISOContainerToTmContainer(containerTypeClient);
+            Set<ContainerType> containerTypes = isoContainerToTmContainer.getIsoContainerCodes();
+            assertEquals(0, containerTypes.size());
+        }finally {
+            dummyStatic.close();
+        }
+
+
 
     }
 }

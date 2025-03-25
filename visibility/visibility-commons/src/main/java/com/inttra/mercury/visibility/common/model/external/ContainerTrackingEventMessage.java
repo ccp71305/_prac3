@@ -128,6 +128,9 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     @JsonIgnore
     private LocalDateTime transactionDate;
 
+    @ApiModelProperty(value = "Either comments from carrier or external tracking URL for container")
+    private List<String> comments;
+
     public ContainerTrackingEventMessage(String carrierScac, ContainerTrackingEvent containerTrackingEvent) {
         this.carrierScac = carrierScac;
         ContainerTrackingEventObjectPopulator objectPopulator = new ContainerTrackingEventObjectPopulator();
@@ -297,6 +300,13 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 if (transportationDetail != null) {
                     populateVesselDetails(transportationDetail);
                     populateTransportationDetails(transportationDetail.getTransportationLocations(), containerEventEnrichedProperties.getTransportationLocationGeography());
+                }
+
+                if (containerEventSubmission.getComments() != null) {
+                    List<String> filteredComments = containerEventSubmission.getComments().stream().filter(Objects::nonNull).collect(Collectors.toList());
+                    if (!filteredComments.isEmpty()) {
+                        comments = filteredComments;
+                    }
                 }
             }
             transactionDate = containerEvent.getCreatedDate().toLocalDateTime();

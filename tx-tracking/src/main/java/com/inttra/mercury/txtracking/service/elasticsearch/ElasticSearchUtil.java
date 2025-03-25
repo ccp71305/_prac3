@@ -21,6 +21,7 @@ import org.elasticsearch.search.sort.SortOrder;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -91,8 +92,12 @@ public class ElasticSearchUtil {
     public static SearchSourceBuilder createSearchSourceBuilder(QueryBuilder  query, String sortField, SortOrder sortOrder) {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.from(0);
-        searchSourceBuilder.size(10000);
+        searchSourceBuilder.size(5000);
         searchSourceBuilder.query(query);
+        String[] includeFields = Arrays.stream(ContainerEventModuleSearch.ES_FIELDS.values())
+                                        .map(ContainerEventModuleSearch.ES_FIELDS::getField)
+                                        .collect(Collectors.toSet()).toArray(String[]::new);
+        searchSourceBuilder.fetchSource(includeFields, null);
         if (Strings.isNotBlank(sortField) && sortOrder != null) {
             searchSourceBuilder.sort(sortField, sortOrder);
         }

@@ -1,0 +1,203 @@
+{
+  "took" : 4,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 75,
+    "successful" : 75,
+    "skipped" : 0,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : 4,
+    "max_score" : null,
+    "hits" : [ {
+      "_index" : "txtrack-event-2024-12-18",
+      "_type" : "event",
+      "_id" : "sEnl2ZMBHRAucs7DAjuP",
+      "_score" : null,
+      "_source" : {
+        "eventId" : "21147781-b5bc-4c26-b2b9-b345e0d852f9",
+        "runId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "runTag" : "visibility-inbound-consumerRun",
+        "category" : "system",
+        "component" : "visibility-inbound-consumer",
+        "timestamp" : "2024-12-18 13:11:24.41",
+        "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+        "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "startTimestamp" : "2024-12-18 13:11:24.32",
+        "endTimestamp" : "2024-12-18 13:11:24.41",
+        "type" : "closeRun",
+        "subType" : "closeWorkflow",
+        "status" : "success",
+        "messages" : {
+          "pickUpMessage" : "{\"transmissionDateTime\":{\"timestamp\":\"2024-12-18T13:09:06Z\",\"utcOffset\":3600},\"version\":\"1.0\",\"provider\":{\"type\":\"PROVIDER_TYPE_LOGISTIC_VISIBILITY_VENDOR\",\"name\":\"SHIPPEO\"},\"carrierScac\":\"COSU\",\"eventTypeCode\":\"E\",\"estimatedIndicator\":true,\"eventDateTime\":{\"timestamp\":\"2024-12-31T15:00:00Z\",\"zoneId\":\"Europe/Berlin\"},\"eventLocation\":{\"identifierType\":\"LOCATION_IDENTIFIER_TYPE_UNLOC\",\"identifierValue\":\"DEHAM\",\"name\":\"Hamburg\"},\"equipmentDetails\":{\"equipmentReference\":\"TGBU7961751\",\"equipmentSizeTypeCode\":\"UNKWN\",\"emptyIndicatorCode\":\"EMPTY_INDICATOR_CODE_LADEN\"},\"references\":[{\"referenceType\":\"REFERENCE_TYPE_BILL_OF_LADING_NUMBER\",\"referenceValue\":\"6400845310\"},{\"referenceType\":\"REFERENCE_TYPE_CARRIER_BOOKING_NUMBER\",\"referenceValue\":\"COSU6400846030\"}],\"recipients\":[\"802443\"],\"transportationDetails\":{\"vesselDetails\":{\"vesselName\":\"EVER MERCY\",\"imoNumber\":\"9935325\",\"mmsiNumber\":\"563240100\"}},\"comments\":[\"https://view.shippeo.com/orderPublic/4EY2MYQWD748278312\"],\"optionalProperties\":[{\"key\":\"AGENCY_ID\",\"value\":[\"JN9RLDE2\"]},{\"key\":\"AGENCY_NAME\",\"value\":[\"EDI315 - Other\"]},{\"key\":\"APPLICATION\",\"value\":[\"INTTRA\"]},{\"key\":\"INTTRA_CUSTOMER_ID\",\"value\":[\"802443\"]},{\"key\":\"USECASE\",\"value\":[\"OCEAN_EVENTS_OUT_V2\"]},{\"key\":\"TENANT\",\"value\":[\"INTTRA_QA\"]}],\"transactionCategoryType\":\"TRANSACTION_CATEGORY_TYPE_PREMIUM\",\"sourceMetaData\":{\"topic\":\"SHIPPEO-SHIPPEOOCEANEVENTV2\",\"offset\":\"261164\",\"primaryKey\":\"2be0b50b-5f18-487c-b0da-22b26f3fc5d0\",\"version\":\"1\"},\"primaryKey\":\"96cd5ed7-be9b-4334-94cc-20529d2e660b\"}"
+        },
+        "eventContent" : {
+          "messageId" : "5e7d4cd7-c486-48f0-8b37-b01486b08378",
+          "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "bucket" : "inttra2-qa-workspace",
+          "fileName" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359/36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "component" : "visibility-inbound-consumer",
+          "timestamp" : "2024-12-18 13:11:24.32"
+        },
+        "tokens" : {
+          "eventCode" : "E",
+          "equipmentIdentifier" : "TGBU7961751",
+          "statusEventDate" : "202412311600",
+          "statusEventLocation" : "DEHAM",
+          "scac" : "COSU",
+          "billOfLadingReferences" : "6400845310",
+          "carrierBookingReference" : "COSU6400846030",
+          "protoFileName": "dcddb973-ffce-49bb-b848-19ec34e98052/7493980d-6484-46dc-9629-cf9902483531_proto"
+        }
+      },
+      "sort" : [ 1734527484410 ]
+    }, {
+      "_index" : "txtrack-event-2024-12-18",
+      "_type" : "event",
+      "_id" : "e4zl2ZMBFmxzaQW7BvS6",
+      "_score" : null,
+      "_source" : {
+        "eventId" : "c4322c9c-baf8-4e41-8cf0-29143f933c42",
+        "runId" : "a8dd432a-8e3f-41f7-b7c5-40121e08f2be",
+        "runTag" : "visibility-wm-inbound-processorRun",
+        "category" : "system",
+        "component" : "visibility-wm-inbound-processor",
+        "timestamp" : "2024-12-18 13:11:25.51",
+        "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+        "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "startTimestamp" : "2024-12-18 13:11:25.51",
+        "endTimestamp" : "2024-12-18 13:11:25.51",
+        "type" : "closeRun",
+        "status" : "success",
+        "messages" : {
+          "pickUpMessage" : "{\"messageId\":\"5e7d4cd7-c486-48f0-8b37-b01486b08378\",\"workflowId\":\"36b1e541-70bb-4f53-b152-3f9a0538a5c8\",\"rootWorkflowId\":\"b2c3d1d5-fe37-4d42-9fcd-e78f2d839359\",\"parentWorkflowId\":\"b2c3d1d5-fe37-4d42-9fcd-e78f2d839359\",\"bucket\":\"inttra2-qa-workspace\",\"fileName\":\"b2c3d1d5-fe37-4d42-9fcd-e78f2d839359/36b1e541-70bb-4f53-b152-3f9a0538a5c8\",\"component\":\"visibility-inbound-consumer\",\"timestamp\":\"2024-12-18 13:11:24.32\"}"
+        },
+        "eventContent" : {
+          "messageId" : "c7c1f07f-29bb-47bb-99e6-70079822c0fb",
+          "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "bucket" : "inttra2-qa-workspace",
+          "fileName" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359/36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "component" : "visibility-wm-inbound-processor",
+          "exitStatus" : "success",
+          "timestamp" : "2024-12-18 13:11:25.51"
+        },
+        "tokens" : {
+          "containerEventId" : "ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd",
+          "pickupQueue" : "https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_ce_wm_inbound",
+          "statusEventCode" : "E",
+          "statusEventDate" : "202412311600",
+          "equipmentIdentifier" : "TGBU7961751",
+          "statusEventLocation" : "DEHAM",
+          "scac" : "COSU",
+          "billOfLadingReferences" : "6400845310",
+          "carrierBookingReference" : "COSU6400846030"
+        }
+      },
+      "sort" : [ 1734527485510 ]
+    }, {
+      "_index" : "txtrack-event-2024-12-18",
+      "_type" : "event",
+      "_id" : "WI_l2ZMBXwDjd8hZCILe",
+      "_score" : null,
+      "_source" : {
+        "eventId" : "b0a045aa-ab36-4f1a-b7a6-0a09ae127962",
+        "runId" : "a1976f9a-bb18-48dc-8885-23a04a3059ba",
+        "runTag" : "visibility-matcherRun",
+        "category" : "system",
+        "component" : "visibility-matcher",
+        "timestamp" : "2024-12-18 13:11:26.09",
+        "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+        "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "startTimestamp" : "2024-12-18 13:11:26.09",
+        "endTimestamp" : "2024-12-18 13:11:26.09",
+        "type" : "closeRun",
+        "status" : "success",
+        "messages" : {
+          "pickUpMessage" : "{\n  \"Type\" : \"Notification\",\n  \"MessageId\" : \"19530b0f-bb11-5f22-b25c-54d3772faf64\",\n  \"TopicArn\" : \"arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_statusevents\",\n  \"Message\" : \"{\\\"eventID\\\":\\\"95f51dd09ed582bb744c7df8936ca82c\\\",\\\"eventName\\\":\\\"INSERT\\\",\\\"eventVersion\\\":\\\"1.1\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"awsRegion\\\":\\\"us-east-1\\\",\\\"dynamodb\\\":{\\\"approximateCreationDateTime\\\":1734527485000,\\\"keys\\\":{\\\"id\\\":{\\\"s\\\":\\\"ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"bs\\\":null,\\\"ns\\\":null,\\\"ss\\\":null,\\\"bool\\\":null,\\\"null\\\":null}},\\\"newImage\\\":null,\\\"oldImage\\\":null,\\\"sequenceNumber\\\":\\\"11216356900002638079995800920\\\",\\\"sizeBytes\\\":41,\\\"streamViewType\\\":\\\"KEYS_ONLY\\\"},\\\"userIdentity\\\":null,\\\"eventSourceARN\\\":\\\"arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_qa_container_events/stream/2019-07-18T17:08:07.085\\\"}\",\n  \"Timestamp\" : \"2024-12-18T13:11:26.001Z\",\n  \"SignatureVersion\" : \"1\",\n  \"Signature\" : \"eDTL8RES9DmjKOff+4toHK0d9Q1laPrE7nucwrNDm3sAlbQ/P932Nwsly02P3L38rgBDXU7QDCCbyj0l1hnqzbRO1ZbYdPgMWdrCygAt6/BzmqhbN9iKpzVvJVZsZIuZ+XG/hDGpLI/NelbXJbIvoO5Q605NFBxQhZ39Tb2w8ukJAoGFXqgRa6uN3xQj1JbC3n6bsmA+Sm5mDREFp8haPCVeAuqDj7Y5MWzZ5wz7wdu66MDLd18ghuKG4ZwN6sk3+rONxsjB74Oh2hhfowG6FXs8GQEsUC82pIuznacmrhQHDdv5+T7Fi7zvMIVoE5ZksE435kExaLlUg7D+FOX2uw==\",\n  \"SigningCertURL\" : \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-9c6465fa7f48f5cacd23014631ec1136.pem\",\n  \"UnsubscribeURL\" : \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_pi_statusevents:b0126b49-967a-4b88-a0ea-634d120fdc09\"\n}"
+        },
+        "eventContent" : {
+          "messageId" : "754791f0-624c-4331-8509-d0189d2a972d",
+          "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "component" : "visibility-matcher",
+          "exitStatus" : "success",
+          "timestamp" : "2024-12-18 13:11:26.09"
+        },
+        "tokens" : {
+          "containerEventId" : "ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd",
+          "statusEventCode" : "E",
+          "statusEventDate" : "202412311600",
+          "equipmentIdentifier" : "TGBU7961751",
+          "statusEventLocation" : "DEHAM",
+          "scac" : "COSU",
+          "foundMatchingTransactions" : "false",
+          "billOfLadingReferences" : "6400845310",
+          "carrierBookingReference" : "COSU6400846030"
+        }
+      },
+      "sort" : [ 1734527486090 ]
+    }, {
+      "_index" : "txtrack-event-2024-12-18",
+      "_type" : "event",
+      "_id" : "sknl2ZMBHRAucs7DCTsQ",
+      "_score" : null,
+      "_source" : {
+        "eventId" : "f341198c-e2dc-4203-86c6-1de0ebe43d64",
+        "runId" : "87c4db9a-54b2-41f2-aa0d-b09ca0cd80f3",
+        "runTag" : "visibility-outboundRun",
+        "category" : "system",
+        "component" : "visibility-outbound",
+        "timestamp" : "2024-12-18 13:11:26.14",
+        "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+        "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+        "startTimestamp" : "2024-12-18 13:11:26.14",
+        "endTimestamp" : "2024-12-18 13:11:26.14",
+        "type" : "closeRun",
+        "status" : "success",
+        "messages" : {
+          "pickUpMessage" : "{\"messageId\":\"cc3f5777-5138-4382-a8ad-309d41585959\",\"workflowId\":\"36b1e541-70bb-4f53-b152-3f9a0538a5c8\",\"rootWorkflowId\":\"b2c3d1d5-fe37-4d42-9fcd-e78f2d839359\",\"parentWorkflowId\":\"b2c3d1d5-fe37-4d42-9fcd-e78f2d839359\",\"component\":\"visibility-matcher\",\"exitStatus\":\"success\",\"timestamp\":\"2024-12-18 13:11:26.08\",\"projections\":{\"containerEventId\":\"ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd\",\"statusEventCode\":\"E\",\"statusEventDate\":\"202412311600\",\"equipmentIdentifier\":\"TGBU7961751\",\"statusEventLocation\":\"DEHAM\",\"scac\":\"COSU\",\"foundMatchingTransactions\":\"false\",\"billOfLadingReferences\":\"6400845310\",\"ceOutboundObject\":\"{\\\"integrationProfileFormatId\\\":\\\"2491\\\",\\\"sequenceNumber\\\":\\\"1734527486083_ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd\\\",\\\"expiresOn\\\":\\\"2027-12-18T13:11:26.083+00:00\\\",\\\"subscription\\\":{\\\"hashKey\\\":\\\"6d68b82c-73f8-483f-8f89-29619b6378d4\\\",\\\"inttraCompanyId\\\":802443,\\\"moduleType\\\":\\\"ContainerEvent\\\",\\\"name\\\":\\\"CU2200-XML-OB\\\",\\\"contextCode\\\":\\\"publishContainerEvent\\\",\\\"priority\\\":9999,\\\"conditions\\\":[{\\\"targetType\\\":\\\"CONTEXT_CODE\\\",\\\"operator\\\":\\\"EQ\\\",\\\"valueType\\\":\\\"CONTEXT_CODE\\\",\\\"values\\\":[\\\"publishContainerEvent\\\"]}],\\\"conditionOperator\\\":\\\"AND\\\",\\\"actions\\\":[{\\\"actionType\\\":\\\"EDI\\\",\\\"refId\\\":\\\"2491\\\"}],\\\"preferences\\\":{\\\"includeSealNumbers\\\":\\\"true\\\",\\\"includeTransactionReferences\\\":\\\"CarrierBookingReference,BillOfLadingNumber,PurchaseOrderNumber,ContractPartyReferenceNumber,ConsigneeReferenceNumber,ShipperReferenceNumber,FreightForwarderRefNumber\\\",\\\"includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes\\\":\\\"false\\\",\\\"includeMultipleBLReferences\\\":\\\"false\\\",\\\"sendOnlyInttraBooking\\\":\\\"false\\\",\\\"isoContainerCodeToGroupCode\\\":\\\"true\\\",\\\"excludedCarrierList\\\":\\\"\\\"},\\\"activeFlag\\\":true,\\\"readOnlyConfigurations\\\":{\\\"PremiumVisibility\\\":\\\"true\\\"}},\\\"inboundContainerEventId\\\":\\\"ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd\\\",\\\"gisOutboundDetails\\\":{\\\"inboundFormat\\\":\\\"EDIFACT\\\",\\\"outboundFormat\\\":\\\"EDIFACT\\\",\\\"receiverEDIId\\\":\\\"CU2200\\\",\\\"outboundEnvelopeCode\\\":\\\"XML\\\"}}\",\"carrierBookingReference\":\"COSU6400846030\"}}"
+        },
+        "eventContent" : {
+          "messageId" : "aa2540d8-0b9a-4c7a-9efb-b421a45ce71e",
+          "workflowId" : "36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "rootWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "parentWorkflowId" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359",
+          "bucket" : "inttra2-qa-workspace",
+          "fileName" : "b2c3d1d5-fe37-4d42-9fcd-e78f2d839359/36b1e541-70bb-4f53-b152-3f9a0538a5c8",
+          "component" : "visibility-outbound",
+          "exitStatus" : "success",
+          "timestamp" : "2024-12-18 13:11:26.14"
+        },
+        "tokens" : {
+          "containerEventOutboundSortKey" : "1734527486126_ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd",
+          "containerEventId" : "ce:6a1a32bd-ddaf-4e96-846b-8ac58625aabd",
+          "containerEventOutboundS3FileName" : "app/ob/315_IFTSTA_STAGE/CU2200_IFTSTA_1734527486141_3707640505.txt",
+          "subscriptionHashKey" : "6d68b82c-73f8-483f-8f89-29619b6378d4",
+          "containerEventOutboundCustomer" : "802443",
+          "scac" : "COSU",
+          "containerEventOutboundEdiId" : "CU2200",
+          "billOfLadingReferences" : "6400845310",
+          "carrierBookingReference" : "COSU6400846030",
+          "containerEventOutboundIPFId" : "2491",
+          "statusEventCode" : "E",
+          "statusEventDate" : "202412311600",
+          "equipmentIdentifier" : "TGBU7961751",
+          "statusEventLocation" : "DEHAM",
+          "containerEventOutboundS3Bucket" : "inttra2-qa-gis-delivery",
+          "containerEventOutboundCreateDate" : "2024-12-18 13:11:26.12"
+        }
+      },
+      "sort" : [ 1734527486140 ]
+    } ]
+  }
+}

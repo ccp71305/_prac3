@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,6 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CanonicalSchedule implements Serializable {
 
     private String interchangeId;
@@ -34,6 +37,8 @@ public class CanonicalSchedule implements Serializable {
     private Boolean validLloydsNumber;
     private List<CanonicalPort> ports;
     private List<String> errors = new ArrayList<>();
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 
     public void addError(String error) {
         errors.add(error);

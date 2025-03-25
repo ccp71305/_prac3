@@ -17,8 +17,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <si-model-s3-repo-url>s3://inttra-deployment/Shipping-instruction/repo</si-model-s3-repo-url>
-        <mercury.dynamodbclient.version>1.R.01.005</mercury.dynamodbclient.version>
-        <maven.compiler.version>3.12.1</maven.compiler.version>
+        <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <junit4.version>4.13.2</junit4.version>
@@ -79,11 +78,6 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
-        </dependency>
-        <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-xml</artifactId>
             <version>2.17.1</version>
@@ -124,6 +118,13 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <argLine>${surefireArgLine}</argLine>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

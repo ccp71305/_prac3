@@ -15,9 +15,13 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Dimension;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
@@ -27,8 +31,8 @@ import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.util.CollectionSupport;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.testng.Assert;
 
@@ -49,13 +53,15 @@ public class CarrierValidationsTest {
 	private CarrierValidations carrierValidations;
 	private ValidationContext validationContext;
 
-	@Before
+	@BeforeEach
 	public void setUp(){
 		optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
 		carrierId = TestSupport.genRandomString("CARRIER_");
 		carrierValidations = new CarrierValidations(optionalValidationsService);
 		validationContext = Mockito.mock(ValidationContext.class);
 		when(validationContext.getLocale()).thenCallRealMethod();
+		
+		
 	}
 
 	@Test
@@ -136,8 +142,8 @@ public class CarrierValidationsTest {
 		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
 		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 		Mockito.when(validationContext.getBooker()).thenReturn(booker);
-		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(true);
-		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND,null)).thenReturn(true);
+		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND,null)).thenReturn(false);
 
 		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
 		Assert.assertNotNull(errors);
@@ -178,8 +184,8 @@ public class CarrierValidationsTest {
 		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(smbnRule1, smbnRule2));
 		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
 		Mockito.when(validationContext.getBooker()).thenReturn(booker);
-		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND)).thenReturn(false);
-		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule1.getConditions(), ConditionOperator.AND,null)).thenReturn(false);
+		Mockito.when(validationContext.isActivated(smbnRule2.getConditions(), ConditionOperator.AND,null)).thenReturn(false);
 
 		List<ValidationError> errors = carrierValidations.doesCarrierAllowSMBN(requestContract, validationContext);
 		Assert.assertNotNull(errors);
@@ -684,6 +690,402 @@ public class CarrierValidationsTest {
 
 		Assert.assertEquals(errors.size(), 1);
 		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300004);
+	}
+
+
+	@Test
+	public void testOOGValid_Greater_Web(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Inch).value(32.5).build())
+						.width(Dimension.builder().type(DimensionType.Inch).value(100.0).build())
+						.height(Dimension.builder().type(DimensionType.Inch).value(32.5).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+		
+		  List<Condition> conditionList = new ArrayList<>();
+        conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+                .valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+        conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+                .valueType(ValueType.FEET).values(Collections.singletonList("830")).operator(Operator.GREATER_THAN).build());
+        conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+                .valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN).build());
+        conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+                .valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN).build());
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.WEB, null, null, null) ;
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+	}
+
+	@Test
+	public void testOOGInvalid_Greater_Web(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(831.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(20.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(32.5).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+
+		
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("830")).operator(Operator.GREATER_THAN).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+		new HashSet<>(Collections.singletonList(carrier)),
+		null,
+		null,
+		Channel.WEB, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300005);
+	}
+
+	@Test
+	public void testOOGInvalid_Greater_EDI(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(90000.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(20.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(32.5).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.EDI);
+
+
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("830")).operator(Operator.GREATER_THAN).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.EDI, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+	}
+	@Test
+	public void testOOGInvalid_GreaterThanEquals(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(830.0).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+
+
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.GREATER_THAN_OR_EQUAL).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.WEB, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300005);
+	}
+
+	@Test
+	public void testOOGInvalid_LessThanEquals(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(830.0).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+
+
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("253")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.WEB, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300005);
+	}
+
+
+	@Test
+	public void testOOGInvalid_LessThan(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(829.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(829.0).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+
+
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("253")).operator(Operator.LESS_THAN).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.LESS_THAN).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.LESS_THAN).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.WEB, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300005);
+	}
+
+	@Test
+	public void testOOGInvalidDataType(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(830.0).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+
+
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("INVALID")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("253")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.WEB, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300005);
+	}
+
+	@Test
+	public void testOOGInvalidDataType_All(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+		List<Equipment> equipments = new ArrayList<>();
+		equipments.add(	Equipment.builder().equipmentOutOfGaugeDetails(OutOfGaugeDetails.builder()
+						.length(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.width(Dimension.builder().type(DimensionType.Feet).value(830.0).build())
+						.height(Dimension.builder().type(DimensionType.Feet).value(830.0).build()).build())
+				.build());
+		contract.setEquipments(equipments);
+		contract.setChannel(Channel.WEB);
+
+
+		List<Condition> conditionList = new ArrayList<>();
+		conditionList.add(Condition.builder().targetType(TargetType.CHANNEL)
+				.valueType(ValueType.CHANNEL).values(Collections.singletonList("WEB")).operator(Operator.EQ).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_HEIGHT)
+				.valueType(ValueType.FEET).values(Collections.singletonList("INVALID")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_LENGTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("INVALID")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+		conditionList.add(Condition.builder().targetType(TargetType.OOG_WIDTH)
+				.valueType(ValueType.METER).values(Collections.singletonList("INVALID")).operator(Operator.LESS_THAN_OR_EQUAL).build());
+
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.OOG_WITHIN_CONSTRAINTS)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(conditionList)
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Booking booking = Mockito.mock(Booking.class);
+		when(booking.calcCarrier()).thenReturn(carrier);
+		when(booking.calcState()).thenReturn(BookingState.REQUEST);
+		validationContext = new ValidationContext(null, booking,
+				new HashSet<>(Collections.singletonList(carrier)),
+				null,
+				null,
+				Channel.WEB, null, null, null) ;
+
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+
+		List<ValidationError> errors = carrierValidations.outOfGaugeWithinConstraints(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
 	}
 
 }

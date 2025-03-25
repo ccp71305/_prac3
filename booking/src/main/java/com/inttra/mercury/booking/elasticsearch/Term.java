@@ -2,10 +2,12 @@ package com.inttra.mercury.booking.elasticsearch;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 
 @EqualsAndHashCode
 @JsonSerialize(using = TermSerializer.class)
+@Builder
 public class Term<E> implements QueryComponent<E> {
 
 	private String name;

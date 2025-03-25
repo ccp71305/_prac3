@@ -68,6 +68,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDateType;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
@@ -83,9 +84,11 @@ import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import java.io.StringWriter;
 import java.time.LocalDateTime;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.GregorianCalendar;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +96,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -370,45 +374,29 @@ public class PISEFeedHandler {
      * Gets the location.
      */
     private List<PISETransLocLocationType> getTransLocations(final ContainerEvent containerEvent) {
-        Map<String, Geography> locationMap = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
         final List<PISETransLocLocationType> locations = new ArrayList<>();
-        if (containerEvent.getContainerEventSubmission().getTransportationDetails() != null) {
-            Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().stream().collect(Collectors.groupingBy(TransportationLocation::getLocationType));
-            if (!transportationLocations.isEmpty()) {
-                transportationLocations.keySet().forEach(key -> {
-                    Optional<TransportationLocation> item = transportationLocations.get(key).stream().skip((long) transportationLocations.get(key).size() - 1).findFirst();
-                    if (item.isPresent()) {
-                        TransportationLocation transportationLocation = item.get();
-                        Optional<Geography> geography = getGeographyFromLocationType(locationMap, transportationLocation);
-                        if (geography.isPresent()) {
-                            PISETransLocLocationType transLocation = new PISETransLocLocationType();
-                            transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(transportationLocation.getLocationType().name())));
-                            transLocation.setLocation(getLocationValue(geography.get()));
+        TransportationDetail transportationDetails = containerEvent.getContainerEventSubmission().getTransportationDetails();
+        if (null != transportationDetails && transportationDetails.getTransportationLocations() != null) {
+            Map<LocationType, List<TransportationLocation>> transportationLocations = containerEvent.getContainerEventSubmission()
+                    .getTransportationDetails().getTransportationLocations().stream()
+                    .filter(transportationLocation -> !transportationLocation.isIgnoreForOutbound())
+                    .collect(Collectors.groupingBy(TransportationLocation::getLocationType));
 
-                            PISETransLocLocationType.LocationDates locationDates = getLocationDates(transportationLocation);
-                            if (!locationDates.getDate().isEmpty()) {
-                                transLocation.setLocationDates(locationDates);
-                            } else {
-                                transLocation.setLocationDates(null);
-                            }
-                            locations.add(transLocation);
-                        }
-                    }
-                });
-            }
+            Map<String, Geography> enrichedLocations = containerEvent.getEnrichedProperties().getTransportationLocationGeography();
+            transportationLocations.forEach((locationType, locationsList) -> locationsList.forEach(location -> {
+                Geography geography = enrichedLocations.get(location.getLocationType() + " : " + location.getIdentifierType().name() + " : " + location.getIdentifierValue());
+                if (geography != null) {
+                    PISETransLocLocationType transLocation = new PISETransLocLocationType();
+                    transLocation.setLocationType(SETransLocLocationTypeValues.fromValue(LocationTypeValues.fromValue(locationType.name())));
+                    transLocation.setLocation(getLocationValue(geography));
+
+                    transLocation.setLocationDates(getLocationDates(location));
+                    locations.add(transLocation);
+                }
+            }));
         }
+
         return locations;
-    }
-
-    private Optional<Geography> getGeographyFromLocationType(final Map<String, Geography> locationMap, final TransportationLocation location) {
-        if (locationMap != null && !locationMap.isEmpty() && location != null) {
-            String locationKey = location.getLocationType().name() + " : " + location.getIdentifierType() + " : " + location.getIdentifierValue();
-            Optional<String> entryKey = locationMap.keySet().stream().filter(key -> key.equals(locationKey)).findFirst();
-            if (entryKey.isPresent()) {
-                return Optional.ofNullable(locationMap.get(entryKey.get()));
-            }
-        }
-        return Optional.empty();
     }
 
     /**
@@ -421,18 +409,20 @@ public class PISEFeedHandler {
         final PISETransLocLocationType.LocationDates locationDates = new PISETransLocLocationType.LocationDates();
         if (transportationLocation.getTransportationDates() != null) {
             transportationLocation.getTransportationDates().forEach(locationDate -> {
-                SETransLocDateDetailsType dateDetails = new SETransLocDateDetailsType();
-                dateDetails.setValue(locationDate.getDateTime().getDateValue());
-                dateDetails.setFormat(PIDateFormatValues.fromValue(locationDate.getDateTime().getDateFormat().toString()));
-                if (TransportationDateType.EstimatedDepartureDate == locationDate.getDateType()) {
-                    dateDetails.setType(SETransLocDateTypeValues.ESTIMATED_DEPARTUREL_DATE);
-                } else {
-                    dateDetails.setType(SETransLocDateTypeValues.fromValue(locationDate.getDateType().name()));
+                if (!locationDate.isIgnoreForOutbound()) {
+                    SETransLocDateDetailsType dateDetails = new SETransLocDateDetailsType();
+                    dateDetails.setValue(locationDate.getDateTime().getDateValue());
+                    dateDetails.setFormat(PIDateFormatValues.fromValue(locationDate.getDateTime().getDateFormat().toString()));
+                    if (TransportationDateType.EstimatedDepartureDate == locationDate.getDateType()) {
+                        dateDetails.setType(SETransLocDateTypeValues.ESTIMATED_DEPARTUREL_DATE);
+                    } else {
+                        dateDetails.setType(SETransLocDateTypeValues.fromValue(locationDate.getDateType().name()));
+                    }
+                    locationDates.getDate().add(dateDetails);
                 }
-                locationDates.getDate().add(dateDetails);
             });
         }
-        return locationDates;
+        return !locationDates.getDate().isEmpty() ? locationDates : null;
     }
 
     /**
@@ -612,7 +602,9 @@ public class PISEFeedHandler {
             ContainerEventEnrichedProperties enrichedProperties = containerEvent.getEnrichedProperties();
             PIEquipmentCodeType equipCodeType = new PIEquipmentCodeType();
             equipCodeType.setType(PIEquipmentCodeTypeValues.ISO);
-            equipCodeType.setValue(enrichedProperties.getIsoContainerType().getTypeCode());
+            equipCodeType.setValue(enrichedProperties.getIsoContainerType() != null ?
+                    enrichedProperties.getIsoContainerType().getTypeCode() :
+                    containerEvent.getContainerEventSubmission().getEquipmentDetails().getEquipmentSizeTypeCode());
             equipmentType.setCode(equipCodeType);
             //equipmentType.setDescription(enrichedProperties.getIsoContainerType().getDescription());
         }

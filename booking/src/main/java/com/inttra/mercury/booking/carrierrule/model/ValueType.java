@@ -15,7 +15,9 @@ public enum ValueType {
     IDP_PROVIDER("IDP_PROVIDER"),
     EVENT_CODE("EVENT_CODE"),
     BOOLEAN("BOOLEAN"),
-    BOOKING_SOURCE("BOOKING_SOURCE");
+    BOOKING_SOURCE("BOOKING_SOURCE"),
+    FEET("Feet"),
+    METER("Meter");
 
 
     @Getter

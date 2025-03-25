@@ -24,13 +24,13 @@ import com.inttra.mercury.visibility.common.processor.exception.ProcessingExcept
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
 import jakarta.ws.rs.WebApplicationException;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -42,30 +42,38 @@ import java.util.List;
 import java.util.Map;
 
 import static com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute.ATTRIBUTES.transactionsPerFile;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 
+@ExtendWith(MockitoExtension.class)
 public class OutboundSingleTransactionProcessorTest {
 
-    @Mocked
+    @Mock
     private SQSClient sqsClient;
-    @Mocked
+    @Mock
     private SqsMessageHandler sqsMessageHandler;
-    @Mocked
-    private OutboundGenerator outboundGenerator;
-    @Mocked
+    @Mock
+    private GISOutboundGenerator gisOutboundGenerator;
+    @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
-    @Mocked
+    @Mock
     private ContainerEventDao containerEventDao;
-    @Mocked
+    @Mock
     private ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
-    @Mocked
+    @Mock
     private IntegrationProfileFormatService integrationProfileFormatService;
-    @Mocked
+    @Mock
     private EventLogHandler eventLogHandler;
 
     private OutboundProcessorConfig config;
     private OutboundSingleTransactionProcessor outboundSingleTransactionProcessor;
 
-    @Before
+    @BeforeEach
     public void setup() {
         SQSConfig sqsConfig = new SQSConfig();
         sqsConfig.setMessagesPerRead(1);
@@ -79,7 +87,7 @@ public class OutboundSingleTransactionProcessorTest {
 
         config = new OutboundProcessorConfig();
         config.setEnabled(true);
-        config.setOutboundS3BucketGIS("s3");
+        config.setOutboundS3Bucket("s3");
         config.setOutboundS3path("path");
         config.setMultiTransactionSqsProcessConfig(new SqsProcessConfig(threadPoolConfig, sqsConfig));
         config.setSingleTransactionSqsProcessConfig(new SqsProcessConfig(threadPoolConfig, sqsConfig));
@@ -87,7 +95,7 @@ public class OutboundSingleTransactionProcessorTest {
         outboundSingleTransactionProcessor = new OutboundSingleTransactionProcessor(
                 sqsClient,
                 config,
-                outboundGenerator,
+                gisOutboundGenerator,
                 containerEventOutboundDao,
                 containerEventDao,
                 containerEventOutboundThresholdDao,
@@ -109,26 +117,18 @@ public class OutboundSingleTransactionProcessorTest {
                         .build()));
 
         Message sqsMessage = createMessage(containerEventOutbound);
-        new Expectations() {{
-            containerEventOutboundDao.save(
-                    containerEventOutbound.getIntegrationProfileFormatId(),
-                    containerEventOutbound.getSubscription(),
-                    containerEventOutbound.getInboundContainerEventId(),
-                    containerEventOutbound.getGisOutboundDetails());
-            result = containerEventOutbound;
-            integrationProfileFormatService.getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
-            result = integrationProfileFormat;
-            containerEventDao.findById(containerEventOutbound.getInboundContainerEventId());
-            result = containerEventInbound;
-        }};
-
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).save(
+                containerEventOutbound.getIntegrationProfileFormatId(),
+                containerEventOutbound.getSubscription(),
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getGisOutboundDetails());
+        doReturn(integrationProfileFormat).when(integrationProfileFormatService).getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
+        doReturn(List.of(containerEventInbound)).when(containerEventDao).findById(containerEventOutbound.getInboundContainerEventId());
         outboundSingleTransactionProcessor.process(sqsMessage);
-        new Verifications() {{
-            outboundGenerator.createAndSendSingleTransaction(outboundMetaData, sqsMessage);
-        }};
+        verify(gisOutboundGenerator).createAndSendSingleTransaction(outboundMetaData, sqsMessage);
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void provisioningException() {
         ContainerEventOutbound containerEventOutbound = createOutbound();
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
@@ -140,22 +140,15 @@ public class OutboundSingleTransactionProcessorTest {
                         .build()));
 
         Message sqsMessage = createMessage(containerEventOutbound);
-        new Expectations() {{
-            containerEventOutboundDao.save(
-                    containerEventOutbound.getIntegrationProfileFormatId(),
-                    containerEventOutbound.getSubscription(),
-                    containerEventOutbound.getInboundContainerEventId(),
-                    containerEventOutbound.getGisOutboundDetails());
-            result = new ProvisionedThroughputExceededException("mocked error");
-        }};
-
-        outboundSingleTransactionProcessor.process(sqsMessage);
-        new Verifications() {{
-            sqsMessageHandler.setDoNotDelete(sqsMessage);
-        }};
+        doThrow(new ProvisionedThroughputExceededException("mocked error")).when(containerEventOutboundDao).save(
+                containerEventOutbound.getIntegrationProfileFormatId(),
+                containerEventOutbound.getSubscription(),
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getGisOutboundDetails());
+        assertThrows(ProcessingException.class, ()-> outboundSingleTransactionProcessor.process(sqsMessage));
     }
 
-    @Test(expected = ProcessingException.class)
+    @Test
     public void invalidIPF() {
         ContainerEventOutbound containerEventOutbound = createOutbound();
         IntegrationProfileFormat integrationProfileFormat = new IntegrationProfileFormat();
@@ -167,22 +160,14 @@ public class OutboundSingleTransactionProcessorTest {
                         .build()));
 
         Message sqsMessage = createMessage(containerEventOutbound);
-        new Expectations() {{
-            containerEventOutboundDao.save(
-                    containerEventOutbound.getIntegrationProfileFormatId(),
-                    containerEventOutbound.getSubscription(),
-                    containerEventOutbound.getInboundContainerEventId(),
-                    containerEventOutbound.getGisOutboundDetails());
-            result = containerEventOutbound;
-            integrationProfileFormatService.getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
-            result = new WebApplicationException("mocked error");
-        }};
-
-        outboundSingleTransactionProcessor.process(sqsMessage);
-        new Verifications() {{
-            eventLogHandler.logEvent((MetaData)any, anyString, anyString,false, (Map<String,String>)any,
-                    (Exception)any);
-        }};
+        doReturn(containerEventOutbound).when(containerEventOutboundDao).save(
+                containerEventOutbound.getIntegrationProfileFormatId(),
+                containerEventOutbound.getSubscription(),
+                containerEventOutbound.getInboundContainerEventId(),
+                containerEventOutbound.getGisOutboundDetails());
+        doThrow(new WebApplicationException("mocked error")).when(integrationProfileFormatService).getIntegrationProfileFormat(containerEventOutbound.getIntegrationProfileFormatId());
+        assertThrows(ProcessingException.class, ()-> outboundSingleTransactionProcessor.process(sqsMessage));
+        verify(eventLogHandler).logEvent(any(), anyString(), anyString(),eq(false), any(), any());
     }
 
     private ContainerEventOutbound createOutbound() {

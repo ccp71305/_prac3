@@ -76,17 +76,11 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>watermill-commons</artifactId>
             <version>1.0</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-databind</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.google.protobuf</groupId>
             <artifactId>protobuf-java-util</artifactId>
-            <version>4.0.0-rc-2</version>
+            <version>4.29.1</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

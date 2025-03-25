@@ -1,11 +1,13 @@
 package com.inttra.mercury.visibility.common.processor.threading;
 
-import org.junit.Test;
+
+import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 public class BoundedThreadPoolTest {
 
@@ -20,15 +22,12 @@ public class BoundedThreadPoolTest {
     public void tasksLimitReachedTest() {
         // 2 threads with max 4 tasks, 2 in queue, 2 active
         BoundedThreadPool boundedThreadPool = new BoundedThreadPool(2, 4);
-        Runnable task = new Runnable() {
-            @Override
-            public void run() {
-                // do some work
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    System.out.println("Task was interrupted");
-                }
+        Runnable task = () -> {
+            // do some work
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                System.out.println("Task was interrupted");
             }
         };
         int cnt = 0;
@@ -54,16 +53,13 @@ public class BoundedThreadPoolTest {
         // 2 threads with max 4 tasks, 2 in queue, 2 active
         BoundedThreadPool boundedThreadPool = new BoundedThreadPool(2, 4);
 
-        Runnable task = new Runnable() {
-            @Override
-            public void run() {
-                // do some work
-                // completes faster than next task to be added
-                try {
-                    Thread.sleep(5);
-                } catch (InterruptedException e) {
-                    System.out.println("Task was interrupted");
-                }
+        Runnable task = () -> {
+            // do some work
+            // completes faster than next task to be added
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                System.out.println("Task was interrupted");
             }
         };
 
@@ -92,15 +88,12 @@ public class BoundedThreadPoolTest {
     public void tasksLimitExceededTest() {
         // 2 threads with max 4 tasks, 2 in queue, 2 active
         BoundedThreadPool boundedThreadPool = new BoundedThreadPool(2, 4);
-        Runnable task = new Runnable() {
-            @Override
-            public void run() {
-                // do some work
-                try {
-                    Thread.sleep(500);
-                } catch (InterruptedException e) {
-                    System.out.println("Task was interrupted");
-                }
+        Runnable task = () -> {
+            // do some work
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                System.out.println("Task was interrupted");
             }
         };
         int cnt = 0;
@@ -132,19 +125,16 @@ public class BoundedThreadPoolTest {
         BoundedThreadPool boundedThreadPool = new BoundedThreadPool(2, 4);
         AtomicInteger counter = new AtomicInteger(0);
         AtomicInteger work = new AtomicInteger(0);
-        Runnable task = new Runnable() {
-            @Override
-            public void run() {
-                if (counter.incrementAndGet() > 3) {
-                    throw new NullPointerException("Forced Exception");
-                }
-                // do some work
-                try {
-                    work.incrementAndGet();
-                    Thread.sleep(500);
-                } catch (InterruptedException e) {
-                    System.out.println("Task was interrupted");
-                }
+        Runnable task = () -> {
+            if (counter.incrementAndGet() > 3) {
+                throw new NullPointerException("Forced Exception");
+            }
+            // do some work
+            try {
+                work.incrementAndGet();
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                System.out.println("Task was interrupted");
             }
         };
         int cnt = 0;
@@ -166,16 +156,13 @@ public class BoundedThreadPoolTest {
     public void shutdownTaskTest() {
         BoundedThreadPool boundedThreadPool = new BoundedThreadPool(2, 4);
         AtomicInteger work = new AtomicInteger(0);
-        Runnable task = new Runnable() {
-            @Override
-            public void run() {
-                // do some work
-                try {
-                    work.incrementAndGet();
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    System.out.println("Task was interrupted");
-                }
+        Runnable task = () -> {
+            // do some work
+            try {
+                work.incrementAndGet();
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                System.out.println("Task was interrupted");
             }
         };
         int cnt = 0;

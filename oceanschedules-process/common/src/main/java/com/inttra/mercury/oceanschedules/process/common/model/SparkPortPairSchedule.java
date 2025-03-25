@@ -18,6 +18,7 @@ import java.io.Serializable;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class SparkPortPairSchedule implements Serializable {
     private Long shortenedScheduleId;
     private String hashString;
@@ -52,5 +53,7 @@ public class SparkPortPairSchedule implements Serializable {
     private String destinationPortArrivalDate;
     private Boolean destinationPortActualArrivalIndicator;
     private Boolean validLloydsNumber;
+    private Boolean allowsRORO;
+    private Boolean allowsBreakbulk;
 }
 

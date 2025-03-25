@@ -14,9 +14,9 @@
     <packaging>jar</packaging>
 
     <properties>
-        <mercury.commons.version>1.R.01.001</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.001</mercury.dynamodbclient.version>
-        <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
+        <mercury.commons.version>1.R.01.014</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.014</mercury.dynamodbclient.version>
+        <dropwizard.testing.version>4.0.10</dropwizard.testing.version>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <jmockit.version>1.49</jmockit.version>
@@ -30,24 +30,17 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>io.searchbox</groupId>
-                    <artifactId>jest</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-testing</artifactId>
             <version>${dropwizard.testing.version}</version>
             <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.glassfish.jersey.containers</groupId>
-                    <artifactId>jersey-container-servlet-core</artifactId>
-                </exclusion>
-            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>2.2</version>
         </dependency>
         <dependency>
             <groupId>org.elasticsearch</groupId>
@@ -97,6 +90,20 @@
             <groupId>io.swagger</groupId>
             <artifactId>swagger-core</artifactId>
             <version>1.5.22</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.yaml</groupId>
+                    <artifactId>snakeyaml</artifactId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-annotations</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>io.swagger</groupId>

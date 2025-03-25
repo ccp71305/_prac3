@@ -8,10 +8,11 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.auth.model.UserExport;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.excel.impl.csv.CSVWriter;
+import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
+import com.inttra.mercury.users.model.UserExport;
 import com.inttra.mercury.users.model.ChangePasswordRequest;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.model.MergeUserRequest;
@@ -28,6 +29,7 @@ import com.inttra.mercury.utils.misc.Constants;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
@@ -92,21 +94,24 @@ public class UserResource {
     public static final String USER_MGMT_ADMIN_ROLE = "USER_MGMT_ADMIN";
     public static final List<String> EBL_PROVIDER_ROLES = Arrays.asList("EBL_REG", "EBL_TRANSACT");
     private static final int MAX_ITERATIONS_FOR_EXPORTS = 100;
+    public static final String E2_PROXY_ENABLED_MESSAGE = "Access Denied";
 
     private final UserDao persistenceLayer;
     private final UserService userService;
     private final EntitlementsService entitlementsService;
     private final TokenService tokenService;
     private final PTUIUserService ptuiUserService;
+    private final UIConfigurationService uiConfigurationService;
 
     @Inject
     public UserResource(UserDao persistenceLayer, UserService userService, EntitlementsService entitlementsService,
-                        TokenService tokenService, PTUIUserService ptuiUserService) {
+                        TokenService tokenService, PTUIUserService ptuiUserService, UIConfigurationService uiConfigurationService) {
         this.persistenceLayer = persistenceLayer;
         this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
         this.ptuiUserService = ptuiUserService;
+        this.uiConfigurationService = uiConfigurationService;
     }
 
     /**
@@ -151,31 +156,37 @@ public class UserResource {
     @Timed
     @RolesAllowed({"USER_MGMT_ADMIN", "COMPANY_USER_ADMIN"})
     public User addUser(@Context SecurityContext securityContext, User user) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        verifyUserCompany(loggedInUser, user);
-
-        if (user.getCompanyId().equals(INTTRA_COMPANY_ID)){
-            if(user.getRoles().contains(COMPANY_USER_ADMIN)){
-                throw new IllegalArgumentException("User is not allowed to add the company user admin role");
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            verifyUserCompany(loggedInUser, user);
+            if (user.getCompanyId().equals(INTTRA_COMPANY_ID)){
+                if(user.getRoles().contains(COMPANY_USER_ADMIN)){
+                    throw new IllegalArgumentException("User is not allowed to add the company user admin role");
+                }
             }
-        }
 
-        if (Strings.isNullOrEmpty(user.getIdpProvider())) {
-            user.setIdpProvider(IDP_PROVIDER_INTTRA);
-        }
-        userService.validateUserBeforeAdd(user);
-        user.setUserType(NEW_USER);
-        user.setCreatedBy(loggedInUser.getId());
+            if (Strings.isNullOrEmpty(user.getIdpProvider())) {
+                user.setIdpProvider(IDP_PROVIDER_INTTRA);
+            }
+            userService.validateUserBeforeAdd(user);
+            user.setUserType(NEW_USER);
+            user.setCreatedBy(loggedInUser.getId());
 
-        User newUser = userService.createUser(user);
-        userService.checkOFACHit(newUser, loggedInUser.getId());
-        userService.sendActivationEmail(newUser, false);
-        log.info("User Created : " + newUser);
-        if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
-            newUser.setLinkedCompanies(user.getLinkedCompanies());
-            userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
+            User newUser = userService.createUser(user);
+            userService.checkOFACHit(newUser, loggedInUser.getId());
+            userService.sendActivationEmail(newUser, false);
+            log.info("User Created : " + newUser);
+            if (user.getLinkedCompanies() != null && user.getLinkedCompanies().size() > 0) {
+                newUser.setLinkedCompanies(user.getLinkedCompanies());
+                userService.linkCompanies(newUser, user.getLegacyRoles(), loggedInUser.getId());
+            }
+            return newUser;
         }
-        return newUser;
     }
 
     /**
@@ -195,70 +206,77 @@ public class UserResource {
     @Timed
     @Path("/{userId}")
     public User updateUser(@Context SecurityContext securityContext, User user, @PathParam("userId") int userId) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        user.setLastModifiedBy(loggedInUser.getId());
-        user.setLastModifiedDateUtc(new Date());
-
-        User requestedUser = userService.getUserById(userId);
-        
-        boolean allowed = false;
-
-        // INTTRA users w/ Admin Privs
-        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
-                && loggedInUser.getRoles().contains(USER_MGMT_ADMIN_ROLE)) {
-            allowed = true;
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            user.setLastModifiedBy(loggedInUser.getId());
+            user.setLastModifiedDateUtc(new Date());
 
-        //INTTRA/Non INTTRA Users that are updating themselves or another user when they have company admin. 
-        if ((loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
-                || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))
-            && (loggedInUser.getCompanyId().equals(requestedUser.getCompanyId())
-                || persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), requestedUser.getCompanyId()))) {
-            // Do not allow updates to STAGED/SUSPENDED/DELETED users by any one other than INTTRA users w/ Network Admin privs.
-            if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
-                    || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)
-                    || requestedUser.getUserStatus().equals(USER_STATUS_DELETED)) {
+            User requestedUser = userService.getUserById(userId);
+
+            boolean allowed = false;
+
+            // INTTRA users w/ Admin Privs
+            if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
+                    && loggedInUser.getRoles().contains(USER_MGMT_ADMIN_ROLE)) {
+                allowed = true;
+            }
+
+            //INTTRA/Non INTTRA Users that are updating themselves or another user when they have company admin.
+            if ((loggedInUser.getId().equals(String.valueOf(requestedUser.getUserId()))
+                    || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))
+                    && (loggedInUser.getCompanyId().equals(requestedUser.getCompanyId())
+                    || persistenceLayer.validateChildCompany(loggedInUser.getCompanyId(), requestedUser.getCompanyId()))) {
+                // Do not allow updates to STAGED/SUSPENDED/DELETED users by any one other than INTTRA users w/ Network Admin privs.
+                if (requestedUser.getUserStatus().equals(USER_STATUS_STAGED)
+                        || requestedUser.getUserStatus().equals(USER_STATUS_SUSPENDED)
+                        || requestedUser.getUserStatus().equals(USER_STATUS_DELETED)) {
+                    throw new WebApplicationException(Response.Status.FORBIDDEN);
+                }
+
+                allowed = true;
+            }
+
+            boolean updateIdpProvider = false;
+            // IDP provider updates are only allowed for users with USER_MGMT_ADMIN role.
+            if(allowed &&
+                    !Strings.isNullOrEmpty(user.getIdpProvider())
+                    && !Strings.nullToEmpty(requestedUser.getIdpProvider()).equalsIgnoreCase(user.getIdpProvider())) {
+                // IDP provider has changed , so need update
+
+                // Allowed only when user has USER_ADMIN_ROLE  (INTTRA COMPANY)
+                if(!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(USER_MGMT_ADMIN_ROLE))) {
+                    throw new WebApplicationException("User not authorized to change the IDPProvider",  Response.Status.FORBIDDEN);
+                }
+                updateIdpProvider = true;
+            }
+
+            if (!allowed) {
                 throw new WebApplicationException(Response.Status.FORBIDDEN);
             }
 
-            allowed = true;
-        }
-
-        boolean updateIdpProvider = false;
-        // IDP provider updates are only allowed for users with USER_MGMT_ADMIN role.
-        if(allowed &&
-                !Strings.isNullOrEmpty(user.getIdpProvider())
-                && !Strings.nullToEmpty(requestedUser.getIdpProvider()).equalsIgnoreCase(user.getIdpProvider())) {
-            // IDP provider has changed , so need update
-
-            // Allowed only when user has USER_ADMIN_ROLE  (INTTRA COMPANY)
-            if(!(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) && loggedInUser.getRoles().contains(USER_MGMT_ADMIN_ROLE))) {
-                throw new WebApplicationException("User not authorized to change the IDPProvider",  Response.Status.FORBIDDEN);
+            User updatedUser = userService.updateUser(user, requestedUser);
+            if(updateIdpProvider) {
+                user.setUserId(updatedUser.getUserId());
+                updatedUser = userService.updateIdpProvider(user);
             }
-             updateIdpProvider = true;
-        }
 
-        if (!allowed) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        }
 
-        User updatedUser = userService.updateUser(user, requestedUser);
-        if(updateIdpProvider) {
-            user.setUserId(updatedUser.getUserId());
-            updatedUser = userService.updateIdpProvider(user);
-        }
-
-    
-        if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
-            if (USER_STATUS_STAGED.equals(updatedUser.getUserStatus())) {
-                userService.sendActivationEmail(updatedUser, true);
+            if (!userService.checkOFACHit(updatedUser, loggedInUser.getId())) {
+                if (USER_STATUS_STAGED.equals(updatedUser.getUserStatus())) {
+                    userService.sendActivationEmail(updatedUser, true);
+                }
+                if (USER_STATUS_SUSPENDED.equals(updatedUser.getUserStatus())) {
+                    unsuspendUser(securityContext, updatedUser);
+                }
             }
-            if (USER_STATUS_SUSPENDED.equals(updatedUser.getUserStatus())) {
-                unsuspendUser(securityContext, updatedUser);
-            }
+
+            return userService.getUserById(userId);
         }
-    
-        return userService.getUserById(userId);
     }
 
     @DELETE
@@ -266,15 +284,22 @@ public class UserResource {
     @Path("/{userId}")
     @RolesAllowed({"USER_MGMT_ADMIN", "COMPANY_USER_ADMIN"})
     public void deleteUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User user = userService.getUserById(userId);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            User user = userService.getUserById(userId);
 
-        verifyUserCompany(loggedInUser, user);
+            verifyUserCompany(loggedInUser, user);
 
-        if (user.isLegacyUser()) {
-            ptuiUserService.softDeleteUser(userId, loggedInUser.getId());
-        } else {
-            userService.softDeleteUser(userId, loggedInUser.getId());
+            if (user.isLegacyUser()) {
+                ptuiUserService.softDeleteUser(userId, loggedInUser.getId());
+            } else {
+                userService.softDeleteUser(userId, loggedInUser.getId());
+            }
         }
     }
 
@@ -283,116 +308,138 @@ public class UserResource {
     @Path("/{userId}/remove")
     @RolesAllowed({"USER_MGMT_ADMIN"})
     public void removeUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User user = userService.getUserById(userId);
-
-        verifyIfInttraUser(loggedInUser);
-
-        if (user.isLegacyUser()) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
-        } else {
-            userService.deleteUser(userId);
-            log.info("User " + user.getLoginName() + " of Company " + user.getCompanyId() + " Hard Deleted by " + loggedInUser.getId());
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else{
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            User user = userService.getUserById(userId);
+
+            verifyIfInttraUser(loggedInUser);
+
+            if (user.isLegacyUser()) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            } else {
+                userService.deleteUser(userId);
+                log.info("User " + user.getLoginName() + " of Company " + user.getCompanyId() + " Hard Deleted by " + loggedInUser.getId());
+            }
+        }
+
     }
 
     @POST
     @Timed
     @Path("/migrate")
     public void migrateUser(@Context SecurityContext securityContext, MigrateUserRequest migrateUserRequest){
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        if (migrateUserRequest == null
-                || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
-                || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
-                || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
-        User userToMigrate = userService.getUserByLogin(migrateUserRequest.getLoginName());
-        validatePassword(migrateUserRequest.getNewPassword(), userToMigrate);
+            if (migrateUserRequest == null
+                    || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())
+                    || Strings.isNullOrEmpty(migrateUserRequest.getNewLoginName())
+                    || (!userService.validateEmailAddress(migrateUserRequest.getNewLoginName()))) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
 
-        Integer legacyUserIdToMigrate = userToMigrate.getUserId();
+            User userToMigrate = userService.getUserByLogin(migrateUserRequest.getLoginName());
+            validatePassword(migrateUserRequest.getNewPassword(), userToMigrate);
 
-        if(!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            Integer legacyUserIdToMigrate = userToMigrate.getUserId();
+
+            if (!userToMigrate.isLegacyUser() || userToMigrate.getMigrated()) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+
+            userToMigrate.setUserType(MIGRATED_USER);
+            userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
+            userToMigrate.setPassword(migrateUserRequest.getNewPassword());
+            userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId(), userToMigrate.isLegacyAdmin()));
+            userToMigrate.setCreatedDateUtc(new Date());
+            userToMigrate.setCreatedBy(loggedInUser.getId());
+
+            if (Strings.isNullOrEmpty(migrateUserRequest.getEmailAddress())) {
+                userToMigrate.setEmailAddress(migrateUserRequest.getNewLoginName());
+            } else {
+                userToMigrate.setEmailAddress(migrateUserRequest.getEmailAddress());
+            }
+
+            userService.validateUserBeforeAdd(userToMigrate);
+
+            User newUser = userService.createInttraUser(userToMigrate);
+            ptuiUserService.mergeUser(newUser, legacyUserIdToMigrate);
+            userService.sendMigrationEmail(newUser, false);
+            log.info("User Migrated : " + newUser);
         }
-
-        userToMigrate.setUserType(MIGRATED_USER);
-        userToMigrate.setLoginName(migrateUserRequest.getNewLoginName());
-        userToMigrate.setPassword(migrateUserRequest.getNewPassword());
-        userToMigrate.setRoles(userService.getRolesForMigratedUser(userToMigrate.getCompanyId(), userToMigrate.isLegacyAdmin()));
-        userToMigrate.setCreatedDateUtc(new Date());
-        userToMigrate.setCreatedBy(loggedInUser.getId());
-
-        if (Strings.isNullOrEmpty(migrateUserRequest.getEmailAddress())) {
-            userToMigrate.setEmailAddress(migrateUserRequest.getNewLoginName());
-        } else {
-            userToMigrate.setEmailAddress(migrateUserRequest.getEmailAddress());
-        }
-
-        userService.validateUserBeforeAdd(userToMigrate);
-
-        User newUser = userService.createInttraUser(userToMigrate);
-        ptuiUserService.mergeUser(newUser, legacyUserIdToMigrate);
-        userService.sendMigrationEmail(newUser, false);
-        log.info("User Migrated : " + newUser);
     }
 
     @POST
     @Timed
     @Path("/merge")
     public void mergeUser(@Context SecurityContext securityContext, MergeUserRequest mergeUserRequest){
-        User loggedInUser = (User) securityContext.getUserPrincipal();
-
-        if (mergeUserRequest == null
-                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyLoginName())
-                || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())
-                || loggedInUser.isLegacyUser()) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else {
+            User loggedInUser = (User) securityContext.getUserPrincipal();
 
-        User legacyUserIdToMerge;
-        try {
-            legacyUserIdToMerge = ptuiUserService.validateLogin(
-                    mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword());
-        } catch (WebApplicationException wae) {
-            if (wae.getResponse().getStatus() == Response.Status.UNAUTHORIZED.getStatusCode()) {
-                throw new WebApplicationException("Invalid Login Credentials", Response.Status.BAD_REQUEST);
-            }
-            throw wae;
-        }
-
-        if(!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
-        }
-
-        if (!mergeUserRequest.isSkipValidation()) {
-            if (!persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), legacyUserIdToMerge.getNetworkParticipantId())) {
+            if (mergeUserRequest == null
+                    || Strings.isNullOrEmpty(mergeUserRequest.getLegacyLoginName())
+                    || Strings.isNullOrEmpty(mergeUserRequest.getLegacyPassword())
+                    || loggedInUser.isLegacyUser()) {
                 throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        }
 
-        List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
-        Optional<UserCompany> userLinkedCompany = userCompanies.stream().filter(userCompany -> userCompany.getInttraCompanyId().equals(legacyUserIdToMerge.getCompanyId())).findAny();
-
-        User mergedUser;
-        if (userLinkedCompany.isPresent()) {
-            Integer legacyUserId = userLinkedCompany.get().getLegacyUserId();
-            if (legacyUserId != null && !legacyUserId.equals(0)) {
-                ptuiUserService.unlinkUser(legacyUserId);
+            User legacyUserIdToMerge;
+            try {
+                legacyUserIdToMerge = ptuiUserService.validateLogin(
+                        mergeUserRequest.getLegacyLoginName(), mergeUserRequest.getLegacyPassword());
+            } catch (WebApplicationException wae) {
+                if (wae.getResponse().getStatus() == Response.Status.UNAUTHORIZED.getStatusCode()) {
+                    throw new WebApplicationException("Invalid Login Credentials", Response.Status.BAD_REQUEST);
+                }
+                throw wae;
             }
-            mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
-        } else {
-            mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
-            userService.addUserCompany(loggedInUser.getUserId(), legacyUserIdToMerge.getCompanyId());
-        }
 
-        if (mergedUser == null || (!mergedUser.getMigrated())) {
-            throw new WebApplicationException(Response.Status.EXPECTATION_FAILED);
-        }
+            if (!legacyUserIdToMerge.isLegacyUser() || legacyUserIdToMerge.getMigrated()) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
 
-        log.info("User Merged : " + mergedUser);
+            if (!mergeUserRequest.isSkipValidation()) {
+                if (!persistenceLayer.validateRelatedCompany(loggedInUser.getNetworkParticipantId(), legacyUserIdToMerge.getNetworkParticipantId())) {
+                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                }
+            }
+
+            List<UserCompany> userCompanies = userService.getUserCompanies(loggedInUser.getUserId());
+            Optional<UserCompany> userLinkedCompany = userCompanies.stream().filter(userCompany -> userCompany.getInttraCompanyId().equals(legacyUserIdToMerge.getCompanyId())).findAny();
+
+            User mergedUser;
+            if (userLinkedCompany.isPresent()) {
+                Integer legacyUserId = userLinkedCompany.get().getLegacyUserId();
+                if (legacyUserId != null && !legacyUserId.equals(0)) {
+                    ptuiUserService.unlinkUser(legacyUserId);
+                }
+                mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+            } else {
+                mergedUser = ptuiUserService.mergeUser(loggedInUser, legacyUserIdToMerge.getUserId());
+                userService.addUserCompany(loggedInUser.getUserId(), legacyUserIdToMerge.getCompanyId());
+            }
+
+            if (mergedUser == null || (!mergedUser.getMigrated())) {
+                throw new WebApplicationException(Response.Status.EXPECTATION_FAILED);
+            }
+
+            log.info("User Merged : " + mergedUser);
+        }
     }
 
     @GET
@@ -411,42 +458,56 @@ public class UserResource {
     @Timed
     @Path("/registration/validate")
     public ValidateEmailAddressResponse validateEmailForRegistration(String emailAddress){
-        return userService.validateEmailAddressForRegistration(emailAddress);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else {
+            return userService.validateEmailAddressForRegistration(emailAddress);
+        }
     }
 
     @POST
     @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
-        if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-
-        Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
-        User user = persistenceLayer.getUserById(tokenObj.getUserId());
-
-        if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
-            if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
-                if (user.isLegacyUser()) {
-                    throw new WebApplicationException(Response.Status.BAD_REQUEST);
-                } else {
-                    userService.unlockUser(user.getLoginName());
-                    userService.sendMigrationConfirmationEmail(user);
-                }
-            } else {
-                validatePassword(changePasswordRequest.getNewPassword(), user);
-                changePasswordRequest.setLoginName(user.getLoginName());
-                if (user.isLegacyUser()) {
-                    ptuiUserService.setPassword(changePasswordRequest);
-                    ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
-                } else {
-                    userService.activateUser(changePasswordRequest);
-                }
-                userService.sendChangePwdConfEmail(user);
+        else {
+            if (Strings.isNullOrEmpty(changePasswordRequest.getToken())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-           tokenService.invalidateToken(changePasswordRequest.getToken());
-        } else {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+
+            Token tokenObj = tokenService.validateToken(changePasswordRequest.getToken());
+            User user = persistenceLayer.getUserById(tokenObj.getUserId());
+
+            if (tokenObj.getTokenExpiryType().equals(ONE_TIME_USE)) {
+                if (Strings.isNullOrEmpty(changePasswordRequest.getNewPassword())) {
+                    if (user.isLegacyUser()) {
+                        throw new WebApplicationException(Response.Status.BAD_REQUEST);
+                    } else {
+                        userService.unlockUser(user.getLoginName());
+                        userService.sendMigrationConfirmationEmail(user);
+                    }
+                } else {
+                    validatePassword(changePasswordRequest.getNewPassword(), user);
+                    changePasswordRequest.setLoginName(user.getLoginName());
+                    if (user.isLegacyUser()) {
+                        ptuiUserService.setPassword(changePasswordRequest);
+                        ptuiUserService.unlockUser(changePasswordRequest.getLoginName());
+                    } else {
+                        userService.activateUser(changePasswordRequest);
+                    }
+                    userService.sendChangePwdConfEmail(user);
+                }
+                tokenService.invalidateToken(changePasswordRequest.getToken());
+            } else {
+                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            }
         }
     }
 
@@ -455,18 +516,25 @@ public class UserResource {
     @Path("/activate/resend")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void resendActivationEmail(ChangePasswordRequest changePasswordRequest){
-        if (changePasswordRequest == null || Strings.isNullOrEmpty(changePasswordRequest.getLoginName())) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
-        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)){
-            if (MIGRATED_USER.equals(user.getUserType())) {
-                userService.sendMigrationEmail(user, true);
-            } else {
-                userService.sendActivationEmail(user, true);
+        else {
+            if (changePasswordRequest == null || Strings.isNullOrEmpty(changePasswordRequest.getLoginName())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            User user = userService.getUserByLogin(changePasswordRequest.getLoginName());
+            if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)) {
+                if (MIGRATED_USER.equals(user.getUserType())) {
+                    userService.sendMigrationEmail(user, true);
+                } else {
+                    userService.sendActivationEmail(user, true);
+                }
+            } else {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         }
     }
 
@@ -475,14 +543,21 @@ public class UserResource {
     @Path("/migrate/resend")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void resendMigrationEmail(MigrateUserRequest migrateUserRequest){
-        if (migrateUserRequest == null || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
-        if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)){
-            userService.sendMigrationEmail(user, true);
-        } else {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        else {
+            if (migrateUserRequest == null || Strings.isNullOrEmpty(migrateUserRequest.getLoginName())) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+            User user = userService.getUserByLogin(migrateUserRequest.getLoginName());
+            if ((!Strings.isNullOrEmpty(user.getUserStatus())) && user.getUserStatus().equals(USER_STATUS_STAGED)) {
+                userService.sendMigrationEmail(user, true);
+            } else {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
         }
     }
 
@@ -491,14 +566,21 @@ public class UserResource {
     @Path("/unlock")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unlockUser(@Context SecurityContext securityContext, User user){
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserByLogin(user.getLoginName());
-        verifyUserCompany(loggedInUser, targetUser);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            User targetUser = userService.getUserByLogin(user.getLoginName());
+            verifyUserCompany(loggedInUser, targetUser);
 
-        if (targetUser.isLegacyUser()) {
-            ptuiUserService.unlockUser(user.getLoginName());
-        } else {
-            userService.unlockUser(user.getLoginName());
+            if (targetUser.isLegacyUser()) {
+                ptuiUserService.unlockUser(user.getLoginName());
+            } else {
+                userService.unlockUser(user.getLoginName());
+            }
         }
     }
 
@@ -507,15 +589,22 @@ public class UserResource {
     @Path("/suspend")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void suspendUser(@Context SecurityContext securityContext, User user){
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserById(user.getUserId());
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            User targetUser = userService.getUserById(user.getUserId());
 
-        verifyUserCompany(loggedInUser, targetUser);
+            verifyUserCompany(loggedInUser, targetUser);
 
-        if (targetUser.isLegacyUser()) {
-            ptuiUserService.suspendUser(user.getLegacyUserId());
-        } else {
-            userService.suspendUser(user.getUserId());
+            if (targetUser.isLegacyUser()) {
+                ptuiUserService.suspendUser(user.getLegacyUserId());
+            } else {
+                userService.suspendUser(user.getUserId());
+            }
         }
     }
 
@@ -524,14 +613,21 @@ public class UserResource {
     @Path("/unsuspend")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void unsuspendUser(@Context SecurityContext securityContext, User user){
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserById(user.getUserId());
-        verifyUserCompany(loggedInUser, targetUser);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            User targetUser = userService.getUserById(user.getUserId());
+            verifyUserCompany(loggedInUser, targetUser);
 
-        if (targetUser.isLegacyUser()) {
-            ptuiUserService.unsuspend(user.getLegacyUserId());
-        } else {
-            userService.unsuspendUser(user.getUserId());
+            if (targetUser.isLegacyUser()) {
+                ptuiUserService.unsuspend(user.getLegacyUserId());
+            } else {
+                userService.unsuspendUser(user.getUserId());
+            }
         }
     }
 
@@ -540,18 +636,25 @@ public class UserResource {
     @Path("/undelete")
     @RolesAllowed({"NETWORK_ADMIN", "COMPANY_USER_ADMIN"})
     public void undeleteUser(@Context SecurityContext securityContext, User user){
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        User targetUser = userService.getUserById(user.getUserId());
-        verifyUserCompany(loggedInUser, targetUser);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+        else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            User targetUser = userService.getUserById(user.getUserId());
+            verifyUserCompany(loggedInUser, targetUser);
 
-        User userUndeleted = targetUser.isLegacyUser() ? ptuiUserService.undelete(user.getUserId())
-                : userService.undeleteUser(user.getUserId());
-        // Once undeleted, Check for OFAC -  OFAC history is not saved, hence check again.
-        userService.checkOFACHit(userUndeleted, loggedInUser.getId());
+            User userUndeleted = targetUser.isLegacyUser() ? ptuiUserService.undelete(user.getUserId())
+                    : userService.undeleteUser(user.getUserId());
+            // Once undeleted, Check for OFAC -  OFAC history is not saved, hence check again.
+            userService.checkOFACHit(userUndeleted, loggedInUser.getId());
 
-        // Activation emails should be triggered only for Cloud User(s) with INTTRA as IDP Provider.
-        if(!userUndeleted.isLegacyUser() && IDP_PROVIDER_INTTRA.equals(userUndeleted.getIdpProvider())) {
-            userService.sendActivationEmail(userUndeleted, false);
+            // Activation emails should be triggered only for Cloud User(s) with INTTRA as IDP Provider.
+            if (!userUndeleted.isLegacyUser() && IDP_PROVIDER_INTTRA.equals(userUndeleted.getIdpProvider())) {
+                userService.sendActivationEmail(userUndeleted, false);
+            }
         }
     }
 
@@ -569,25 +672,32 @@ public class UserResource {
     public List<UserCompany> linkCompanies(@Context SecurityContext securityContext,
                               @PathParam("userId") int userId,
                               List<UserCompany> userCompanies) {
-        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        if (userCompanies == null || userCompanies.size() == 0) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
+        else {
+            InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
 
-        userCompanies.forEach(userCompany -> {
-            userCompany.setUserId(userId);
-            userCompany.setLastModifiedBy(loggedInUser.getId());
-            if (null == userCompany.getPreferred()) {
-                userCompany.setPreferred(false);
+            if (userCompanies == null || userCompanies.size() == 0) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
             }
-        });
 
-        if (userCompanies.stream().filter(t -> t.getPreferred().equals(true)).count() != 1) {
-            throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            userCompanies.forEach(userCompany -> {
+                userCompany.setUserId(userId);
+                userCompany.setLastModifiedBy(loggedInUser.getId());
+                if (null == userCompany.getPreferred()) {
+                    userCompany.setPreferred(false);
+                }
+            });
+
+            if (userCompanies.stream().filter(t -> t.getPreferred().equals(true)).count() != 1) {
+                throw new WebApplicationException(Response.Status.BAD_REQUEST);
+            }
+
+            return userService.addUserCompanies(loggedInUser, userId, userCompanies);
         }
-
-        return userService.addUserCompanies(userId, userCompanies);
     }
 
     @GET
@@ -785,12 +895,19 @@ public class UserResource {
     @Timed
     @Path("/inttraworksuser")
     public InttraCurrentUser loginInttraworksUser(@Context SecurityContext securityContext, @HeaderParam("Authorization") String sessionKey) {
-        verifyLoggedInUser(securityContext);
-        User loggedInUser = (User) securityContext.getUserPrincipal();
-        if (loggedInUser.getLegacyUserId() == null) {
-            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        if(e2ProxyEnabled) {
+            //If e2ProxyEnabled status is True we will through a ForbiddenException
+            throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
         }
-        return userService.createCurrentUser(buildInttraCurrentUser(sessionKey, loggedInUser));
+        else {
+            verifyLoggedInUser(securityContext);
+            User loggedInUser = (User) securityContext.getUserPrincipal();
+            if (loggedInUser.getLegacyUserId() == null) {
+                throw new WebApplicationException(Response.Status.FORBIDDEN);
+            }
+            return userService.createCurrentUser(buildInttraCurrentUser(sessionKey, loggedInUser));
+        }
     }
 
     private void verifyLoggedInUser(SecurityContext securityContext) {

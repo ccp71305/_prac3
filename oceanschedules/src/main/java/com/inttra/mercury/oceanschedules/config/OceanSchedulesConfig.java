@@ -41,7 +41,6 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
     private MscAuthServiceDefinition mscAuthServiceDefinitions;
     private OneAuthServiceDefinition oneAuthServiceDefinitions;
     private ZimAuthServiceDefinition zimAuthServiceDefinitions;
-    private HapagLloydAuthServiceDefinition hapagLloydAuthServiceDefinitions;
     private TimezoneServiceDefinition timezoneServiceDefinitions;
 
     @JsonProperty("database")
@@ -114,10 +113,6 @@ public class OceanSchedulesConfig extends ApplicationConfiguration implements Da
         return timezoneServiceDefinitions;
     }
 
-    @JsonProperty("hapagLloydAuthServiceDefinitions")
-    public HapagLloydAuthServiceDefinition getHapagLloydAuthServiceDefinitions(){
-        return hapagLloydAuthServiceDefinitions;
-    }
 
     public void setZimAuthServiceDefinitions(ZimAuthServiceDefinition zimAuthServiceDefinitions){
         this.zimAuthServiceDefinitions = zimAuthServiceDefinitions;

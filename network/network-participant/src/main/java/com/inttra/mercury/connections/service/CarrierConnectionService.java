@@ -56,7 +56,7 @@ import static com.inttra.mercury.connections.service.Utils.validateAndGetNetwork
 import static com.inttra.mercury.connections.service.Utils.validateAndGetNetworkParticipantAsCustomer;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsAdmin;
 import static com.inttra.mercury.connections.service.Utils.validateLoggedInUserAsInttraAdminOrCustomerAdmin;
-import static com.inttra.mercury.connections.service.Utils.validateUserHasCarrierApprovalRolesForCompany;
+import static com.inttra.mercury.connections.service.Utils.validateUserHasCarrierViewRolesForCompany;
 
 @Slf4j
 public class CarrierConnectionService implements CarrierConnectionReadService{
@@ -247,7 +247,7 @@ public class CarrierConnectionService implements CarrierConnectionReadService{
                                                                             int offset,
                                                                             int batchSize) {
 
-        validateUserHasCarrierApprovalRolesForCompany(inttraPrincipal, getNetworkParticipantSupplier(carrierNetworkParticipantId));
+        validateUserHasCarrierViewRolesForCompany(inttraPrincipal, getNetworkParticipantSupplier(carrierNetworkParticipantId));
         List<Integer> childrenNetworkParticipantIds = networkParticipantService.getChildrenNetworkParticipantIds(carrierNetworkParticipantId);
         childrenNetworkParticipantIds.add(carrierNetworkParticipantId); // add parent
 

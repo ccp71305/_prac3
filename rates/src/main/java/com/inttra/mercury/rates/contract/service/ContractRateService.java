@@ -18,8 +18,8 @@ import com.inttra.mercury.rates.networkservices.geography.GeographyClient;
 import com.inttra.mercury.rates.networkservices.geography.model.Geography;
 import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.rates.networkservices.subscription.Subscription;
 import com.inttra.mercury.rates.networkservices.subscription.SubscriptionClient;
-import com.inttra.mercury.subscription.model.Subscription;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.WebApplicationException;

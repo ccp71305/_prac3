@@ -17,7 +17,7 @@ import java.util.Set;
 @NoArgsConstructor
 @ApiModel
 public class EquipmentDetail {
-    @Size(max = 17)
+    @Size(max = 35)
     @ApiModelProperty(value = "The unique identifier for the equipment, which should follow the BIC ISO Container Identification Number where possible.", required = true)
     private String equipmentReference;
 

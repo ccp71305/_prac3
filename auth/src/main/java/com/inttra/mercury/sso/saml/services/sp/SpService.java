@@ -21,11 +21,13 @@ import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.utils.misc.JsonHelper;
+import com.inttra.mercury.utils.sso.Constants;
 import com.inttra.mercury.utils.sso.SSOHelper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.core.Context;
 import lombok.extern.slf4j.Slf4j;
+import net.minidev.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
@@ -46,7 +48,6 @@ import org.opensaml.ws.message.decoder.MessageDecodingException;
 import org.opensaml.ws.security.SecurityPolicyResolver;
 import org.opensaml.ws.transport.http.HTTPOutTransport;
 import org.opensaml.ws.transport.http.HTTPTransportUtils;
-import org.opensaml.ws.transport.http.HttpServletResponseAdapter;
 import org.opensaml.xml.io.MarshallingException;
 import org.opensaml.xml.security.SecurityException;
 import org.opensaml.xml.signature.SignatureException;
@@ -54,11 +55,14 @@ import org.opensaml.xml.validation.ValidationException;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 import org.springframework.security.saml.util.VelocityFactory;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import javax.xml.namespace.QName;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
@@ -218,7 +222,7 @@ public class SpService extends SamlService {
         httpResponse.addCookie(SSOHelper.getDomainSwitchCookieOldDomain(uiConfigurationService.getDomainSwitchFlag()));
 
         log.info("SpService processResponseMessage redirecting.");
-        redirectWithCookie(messageContext.getRelayState(), httpResponse);
+        redirectWithCookie(messageContext.getRelayState(), httpResponse,httpRequest.getRequestURL().toString(),userToken);
     }
 
     private boolean isValidUser(User user) {
@@ -238,6 +242,7 @@ public class SpService extends SamlService {
 
     private AuthnRequest getAuthNRequest(SingleSignOnService destinationSingleSignOnService,
                                          String assertionConsumerUrl, String messageId) throws MarshallingException, SignatureException, SecurityException {
+        log.info("getAuthNRequest:: assertionConsumerUrl {} ",assertionConsumerUrl);
         NameIDPolicy nameIDPolicy = new NameIDPolicyBuilder().buildObject();
         nameIDPolicy.setAllowCreate(false);
         nameIDPolicy.setFormat(NameIDType.UNSPECIFIED);
@@ -259,17 +264,36 @@ public class SpService extends SamlService {
         return tokenService.generateToken(user, GRANT_TYPE, JsonHelper.toJson(user), scope); // Todo: GrantType
     }
 
-    private void redirectWithCookie(String redirectUrl, HttpServletResponse response) {
+    private void redirectWithCookie(String redirectUrl, HttpServletResponse response, String requestUrl, Token token) {
         try {
             log.info("redirectWithCookie: redirectUrl {} ",redirectUrl);
             // redirect to destination page.
-            if(redirectUrl.contains("/sso?appName") && uiConfigurationService.getDomainSwitchFlag()){
-                log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change",redirectUrl);
-                String appName= redirectUrl.substring((redirectUrl.lastIndexOf("=")+1)).trim();
-                String params ="{\"appName\":\""+appName+"\"}";
-                String base64EncodedParams = Base64.getEncoder().encodeToString(params.getBytes(StandardCharsets.UTF_8));
-                redirectUrl =urlMappingService.getMappedUrl(base64EncodedParams);
-                log.info("redirectWithCookie: mapped redirectUrl {} ",redirectUrl);
+            if(redirectUrl.contains("/sso?appName") && uiConfigurationService.getDomainSwitchFlag()) {
+                log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change", redirectUrl);
+                MultiValueMap queryParams =
+                        UriComponentsBuilder.fromUriString(redirectUrl).build().getQueryParams();
+                JSONObject params = new JSONObject();
+                params.put("appName",queryParams.getFirst("appName"));
+                if(queryParams.getFirst("func") !=null && StringUtils.isNotEmpty(queryParams.getFirst("func").toString())){
+                    params.put("func",queryParams.getFirst("func"));
+                }
+                if(queryParams.getFirst("pathParam") !=null && StringUtils.isNotEmpty(queryParams.getFirst("pathParam").toString())){
+                    params.put("pathParam",queryParams.getFirst("pathParam"));
+                }
+                if(queryParams.getFirst("hashParam") !=null && StringUtils.isNotEmpty(queryParams.getFirst("hashParam").toString())){
+                    params.put("hashParam",queryParams.getFirst("hashParam"));
+                }
+                String paramsStrings = params.toJSONString();
+                String base64EncodedParams = Base64.getEncoder().encodeToString(paramsStrings.getBytes(StandardCharsets.UTF_8));
+                redirectUrl = urlMappingService.getMappedUrl(base64EncodedParams);
+                log.info("redirectWithCookie: mapped redirectUrl {} ", redirectUrl);
+                if (!requestUrl.contains(Constants.COOKIE_DOMAIN_E2OPEN)) {
+                    String baseAuthUrl = requestUrl.substring(0, requestUrl.indexOf("/saml")).replace(Constants.COOKIE_DOMAIN, Constants.COOKIE_DOMAIN_E2OPEN);
+                    String domainSyncRedirectURL = String.format(baseAuthUrl + "/login" + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(),
+                            Strings.nullToEmpty(URLEncoder.encode(Base64.getEncoder().encodeToString(redirectUrl.getBytes(StandardCharsets.UTF_8)))));
+                    log.info("redirectWithCookie: domainSyncRedirectURL  {} ", domainSyncRedirectURL);
+                    redirectUrl = domainSyncRedirectURL;
+                }
             }
 
             VelocityEngine velocityEngine = VelocityFactory.getEngine();

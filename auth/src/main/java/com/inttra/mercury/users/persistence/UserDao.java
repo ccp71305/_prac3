@@ -361,4 +361,12 @@ public class UserDao {
 
         return mapperReadOnly.getDomainWhitelist(domain, companyId);
     }
+
+    public List<Integer> getAllRelatedINTTRACompanyIds(int networkParticipantId) {
+        return mapperReadOnly.getAllRelatedINTTRACompanyIds(networkParticipantId);
+    }
+
+    public int getNetworkParticipantIdForCompany(Integer inttraCompanyId) {
+        return mapperReadOnly.getNetworkParticipantIdForCompany(inttraCompanyId);
+    }
 }

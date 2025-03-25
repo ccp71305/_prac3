@@ -25,7 +25,7 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/customerConnections/{ts}
       </#if>
     </#if>
-    <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006"))>
+    <#if (roles?contains("3034") || roles?contains("3001") || roles?contains("3006") || roles?contains("3035") || roles?contains("3007") || roles?contains("3008"))>
           - itemName: connectionRequests
             itemLabel: ${langBundle['header.label.connectionRequestsLabel']}
       <#if carrierConnectionsV2Enabled>
@@ -80,7 +80,7 @@
         itemLinkUrl: https://e2open.secure.force.com/liveagent
       - itemName: customerService
         itemLabel: ${langBundle['header.label.customer.service.center']}
-        itemLinkUrl: https://www.inttra.com/services/customer-service
+        itemLinkUrl: https://www.inttra.com/contact-us
   - itemName: profile<#if switchedContext>Switched</#if>
     itemLabel: ${(userName)!}
     childItems: 
@@ -91,9 +91,11 @@
         itemLabel: ${(companyLocation)!}
       - itemName: inttraCompanyId
         itemLabel: INTTRA ID ${(inttraCompanyId)!}
+      <#if showMyAccountLink>
       - itemName: myAccount
         itemLabel: ${langBundle['header.label.myAccount']}
         itemLinkUrl: ${environmentConfig.myAccountPortalURL}
+      </#if>
       <#if showSwitchCompanyLink>
       - itemName: switchCompanyLink
         itemLabel: Switch Company

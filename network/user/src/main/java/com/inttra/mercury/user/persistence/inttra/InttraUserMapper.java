@@ -4,6 +4,7 @@ import com.inttra.mercury.user.persistence.inttra.model.ESDataSecurityDetail;
 import com.inttra.mercury.user.persistence.inttra.model.ESUser;
 import com.inttra.mercury.user.persistence.inttra.model.ESUserContact;
 import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.SelectProvider;
@@ -44,6 +45,18 @@ public interface InttraUserMapper {
           " #{esUserContact.securityKey, jdbcType=NUMERIC} )")
     void insertESContact(@Param("esUserContact") ESUserContact esUserContact);
 
+    @Update("update inttra.es_contact " +
+            "set incompany_role_id = #{esUserContact.inCompanyRoleId, jdbcType=VARCHAR}, " +
+            " first_name = #{esUserContact.firstName, jdbcType=VARCHAR}, " +
+            " middle_name = #{esUserContact.middleName, jdbcType=VARCHAR}, " +
+            " surname = #{esUserContact.surName, jdbcType=VARCHAR}, " +
+            " primary_phone = #{esUserContact.primaryPhone, jdbcType=VARCHAR}, " +
+            " alternate_phone = #{esUserContact.alternatePhone, jdbcType=VARCHAR}, " +
+            " mobile_phone = #{esUserContact.mobilePhone, jdbcType=VARCHAR}, " +
+            " email_address = #{esUserContact.emailAddress, jdbcType=VARCHAR}, " +
+            " fax = #{esUserContact.fax, jdbcType=VARCHAR} " +
+            " where contact_id = #{esUserContact.contactId, jdbcType=NUMERIC}")
+    void updateESContact(@Param("esUserContact") ESUserContact esUserContact);
 
     @SelectProvider(type = SequenceQueryBuilder.class, method = "buildSequenceNumberQuery")
     Long getNextSequenceNumber(@Param("sequenceName") String sequenceName);
@@ -71,6 +84,9 @@ public interface InttraUserMapper {
     void insertIntoGroupUsers(@Param("userId") long userId, @Param("userGroupId") long userGroupId);
 
 
+    @Update("update inttra.es_user_group_users set user_group_id = #{userGroupId, jdbcType=NUMERIC} where user_id = #{userId, jdbcType=NUMERIC}" )
+    void updateGroupUsers(@Param("userId") long userId, @Param("userGroupId") long userGroupId);
+
     @Insert({
             "<script>",
             " insert into inttra.es_user_role (role_id,user_id,user_group_id,company_id,exchange_id) ",
@@ -85,6 +101,11 @@ public interface InttraUserMapper {
     void insertESRoles(@Param("userId") long userId, @Param("userGroupId") long userGroupId,
                      @Param("companyId") long companyId, @Param("roleIdList") List<Long> roleIdList);
 
+    @Delete("delete from inttra.es_user_role where user_id = #{userId, jdbcType=NUMERIC} " +
+            " and role_id not in (800154,800155,800156,800157,800158)") // default OS Roles
+    void deleteESRoles(@Param("userId") long userId);
+
+
     @Select("select count(1) cnt from inttra.es_user where user_id = #{userId, jdbcType=NUMERIC}")
     int getUserCount(@Param("userId") long userId);
 
@@ -93,4 +114,11 @@ public interface InttraUserMapper {
             "and user_id = #{userId, jdbcType=NUMERIC}")
     void updateUserIdOnDataSecurityDetail(@Param("newuserId") long newUserId, @Param("userId") long oldUserId,
                                           @Param("companyId") long companyId, @Param("securityKey") long securityKey);
+    @Update("update inttra.es_data_security_detail set company_id = #{companyId, jdbcType=NUMERIC} ," +
+            " user_group_id = #{userGroupId, jdbcType=NUMERIC} WHERE user_id = #{userId, jdbcType=NUMERIC} ")
+    void updateESDataSecurityDetail(@Param("companyId") long companyId, @Param("userGroupId") long userGroupId, @Param("userId") long userId);
+
+    @Select("SELECT contact_id FROM inttra.es_user WHERE user_id = #{userId, jdbcType=NUMERIC}")
+    Long getESContactId(long userId);
+
 }

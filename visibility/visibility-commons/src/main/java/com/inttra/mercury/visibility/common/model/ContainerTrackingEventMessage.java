@@ -39,6 +39,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Data
 @NoArgsConstructor
@@ -67,6 +69,7 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
     private String carrierId;
     private String billOfLading;
     private String bookingNumber;
+    private List<String> comments;
 
     @JsonIgnore
     private LocalDateTime transactionDate;
@@ -215,6 +218,12 @@ public class ContainerTrackingEventMessage implements Comparable<ContainerTracki
                 populateEventType(containerEventEnrichedProperties.getStatusEventCode());
                 populateEventLocation(containerEventEnrichedProperties.getEventLocationGeography());
                 populateVesselDetails(containerEventSubmission.getTransportationDetails());
+                if (containerEventSubmission.getComments() != null) {
+                    List<String> filteredComments =  containerEventSubmission.getComments().stream().filter(Objects::nonNull).collect(Collectors.toList());
+                    if (!filteredComments.isEmpty()) {
+                        comments = filteredComments;
+                    }
+                }
             }
         }
 

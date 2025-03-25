@@ -154,8 +154,8 @@ public class ConnectionInvitationServiceTest {
         carrierParticipant.setId(100001);
         carrierParticipant.setInttraCompanyId(1010);
         carrierParticipant.setGlobalParentId(100);
-        given(networkParticipantService.getNetworkParticipantById(10001))
-                .willReturn(Optional.of(carrierParticipant));
+//        given(networkParticipantService.getNetworkParticipantById(10001))
+//                .willReturn(Optional.of(carrierParticipant));
         given(networkParticipantService.findNetworkParticipant(1010))
                 .willReturn(Optional.of(carrierParticipant));
 
@@ -165,8 +165,8 @@ public class ConnectionInvitationServiceTest {
         loggedInClient.setId(100002);
         loggedInClient.setInttraCompanyId(20);
         loggedInClient.setGlobalParentId(1);
-        given(networkParticipantService.getNetworkParticipantById(100002))
-                .willReturn(Optional.of(loggedInClient));
+//        given(networkParticipantService.getNetworkParticipantById(100002))
+//                .willReturn(Optional.of(loggedInClient));
         given(networkParticipantService.findNetworkParticipant(20))
                 .willReturn(Optional.of(loggedInClient));
         

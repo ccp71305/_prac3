@@ -12,15 +12,14 @@
     <version>1.0</version>
 
     <properties>
-        <mercury.commons.version>1.R.01.009</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.009</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.009</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-
     </properties>
 
     <dependencies>
@@ -115,6 +114,13 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <argLine>${surefireArgLine}</argLine>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -95,3 +95,6 @@ txReportConfig:
   scheduledTime: 1:00:00
   sender: no-reply@developer.inttra.com
   reportBucket: inttra2-pr-tx-tracking-report
+
+workSpaceConfig:
+  s3WorkSpaceBucket: inttra2-pr-workspace

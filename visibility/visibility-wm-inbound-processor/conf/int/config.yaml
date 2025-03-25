@@ -100,3 +100,7 @@ eventLoggingConfig:
   snsEventTopicArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_event_ce
   enabled: true
 
+premiumEventProviders:
+  - name: SHIPPEO
+    ownerNetworkParticipateId: 119
+

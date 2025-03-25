@@ -1,0 +1,326 @@
+{
+  "took": 8,
+  "timed_out": false,
+  "_shards": {
+    "total": 120,
+    "successful": 120,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": 6,
+    "max_score": null,
+    "hits": [
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "SzsPcpMBWT-Kn0PJGIDC",
+        "_score": null,
+        "_source": {
+          "eventId": "8ffc0815-6a0b-4a3a-a440-28e8125b18f3",
+          "runId": "e61ef578-bf9d-44fc-898a-1bed4140905b",
+          "runTag": "visibility-inbound-apiRun",
+          "category": "system",
+          "component": "visibility-inbound-api",
+          "timestamp": "2024-11-28 09:16:49.15",
+          "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "startTimestamp": "2024-11-28 09:16:49.15",
+          "endTimestamp": "2024-11-28 09:16:49.15",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"transactionCreateDate\":{\"dateValue\":\"20241128091647\",\"dateFormat\":\"CCYYMMDDHHMMSS\"},\"carrierScac\":\"CA20\",\"eventTypeCode\":\"A\",\"eventDateTime\":{\"dateValue\":\"20240813\",\"dateFormat\":\"CCYYMMDD\"},\"eventLocation\":{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"USNYC\",\"name\":\"New York\"},\"equipmentDetails\":{\"equipmentReference\":\"ABCD123456\",\"equipmentSizeTypeCode\":\"4560\",\"emptyIndicatorCode\":\"Laden\",\"sealNumbers\":[\"Seal-3\",\"Seal-2\",\"Seal-1\"]},\"references\":[{\"referenceType\":\"CarrierBookingReference\",\"referenceValue\":\"Test_Event_123\",\"ignoreForOutbound\":false}],\"transportationDetails\":{\"vesselDetails\":{\"vesselName\":\"Vessel Name\",\"imoNumber\":\"990990\",\"mmsiNumber\":\"Call-Sign\",\"vesselOperator\":\"CA20\",\"vesselCountryFlag\":\"US\"},\"voyageNumber\":\"Voyage\",\"transportationLocations\":[{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"DEHAM\",\"name\":\"Hamburg\",\"locationType\":\"PortOfDischarge\",\"transportationDates\":[{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"20240813\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false},{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"202101070101\",\"dateFormat\":\"CCYYMMDDHHMM\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"AUMEL\",\"name\":\"Melbourne\",\"locationType\":\"PortOfLoad\",\"transportationDates\":[{\"dateType\":\"ActualArrivalDate\",\"dateTime\":{\"dateValue\":\"202101021212\",\"dateFormat\":\"CCYYMMDDHHMM\"},\"ignoreForOutbound\":false},{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"202101031415\",\"dateFormat\":\"CCYYMMDDHHMM\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"ITGOA\",\"name\":\"Genoa\",\"locationType\":\"TransshipmentLocation\",\"transportationDates\":[{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"20210110\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false},{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"20210111\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"USEWR\",\"name\":\"Newark\",\"locationType\":\"PlaceOfDelivery\",\"transportationDates\":[{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"20210109\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false},{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"20210108\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"SGSIN\",\"name\":\"SGSIN\",\"locationType\":\"PlaceOfReceipt\",\"transportationDates\":[{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"20210104030355\",\"dateFormat\":\"CCYYMMDDHHMMSS\"},\"ignoreForOutbound\":false},{\"dateType\":\"EstimatedDepartureDate\",\"dateTime\":{\"dateValue\":\"20210105\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false}]},\"comments\":[\"comments\"],\"channel\":\"API\",\"provider\":\"1000\",\"premiumEvent\":true}"
+          },
+          "eventContent": {
+            "messageId": "df623d82-354a-4bd1-aba1-d39f6d1c0aa7",
+            "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "component": "visibility-inbound-api",
+            "exitStatus": "success",
+            "timestamp": "2024-11-28 09:16:49.15"
+          },
+          "tokens": {
+            "containerEventId": "ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "statusEventCode": "A",
+            "statusEventDate": "20240813",
+            "equipmentIdentifier": "ABCD123456",
+            "statusEventLocation": "USNYC",
+            "scac": "CA20",
+            "billOfLadingReferences": "",
+            "carrierBookingReference": "Test_Event_123"
+          }
+        },
+        "sort": [
+          1732785409150
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "QMsPcpMB81cdOairG7lY",
+        "_score": null,
+        "_source": {
+          "eventId": "8ffc0815-6a0b-4a3a-a440-28e8125b18f3",
+          "runId": "e61ef578-bf9d-44fc-898a-1bed4140905b",
+          "runTag": "visibility-inbound-apiRun",
+          "category": "system",
+          "component": "visibility-inbound-api",
+          "timestamp": "2024-11-28 09:16:49.15",
+          "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "startTimestamp": "2024-11-28 09:16:49.15",
+          "endTimestamp": "2024-11-28 09:16:49.15",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"transactionCreateDate\":{\"dateValue\":\"20241128091647\",\"dateFormat\":\"CCYYMMDDHHMMSS\"},\"carrierScac\":\"CA20\",\"eventTypeCode\":\"A\",\"eventDateTime\":{\"dateValue\":\"20240813\",\"dateFormat\":\"CCYYMMDD\"},\"eventLocation\":{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"USNYC\",\"name\":\"New York\"},\"equipmentDetails\":{\"equipmentReference\":\"ABCD123456\",\"equipmentSizeTypeCode\":\"4560\",\"emptyIndicatorCode\":\"Laden\",\"sealNumbers\":[\"Seal-3\",\"Seal-2\",\"Seal-1\"]},\"references\":[{\"referenceType\":\"CarrierBookingReference\",\"referenceValue\":\"Test_Event_123\",\"ignoreForOutbound\":false}],\"transportationDetails\":{\"vesselDetails\":{\"vesselName\":\"Vessel Name\",\"imoNumber\":\"990990\",\"mmsiNumber\":\"Call-Sign\",\"vesselOperator\":\"CA20\",\"vesselCountryFlag\":\"US\"},\"voyageNumber\":\"Voyage\",\"transportationLocations\":[{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"DEHAM\",\"name\":\"Hamburg\",\"locationType\":\"PortOfDischarge\",\"transportationDates\":[{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"20240813\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false},{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"202101070101\",\"dateFormat\":\"CCYYMMDDHHMM\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"AUMEL\",\"name\":\"Melbourne\",\"locationType\":\"PortOfLoad\",\"transportationDates\":[{\"dateType\":\"ActualArrivalDate\",\"dateTime\":{\"dateValue\":\"202101021212\",\"dateFormat\":\"CCYYMMDDHHMM\"},\"ignoreForOutbound\":false},{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"202101031415\",\"dateFormat\":\"CCYYMMDDHHMM\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"ITGOA\",\"name\":\"Genoa\",\"locationType\":\"TransshipmentLocation\",\"transportationDates\":[{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"20210110\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false},{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"20210111\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"USEWR\",\"name\":\"Newark\",\"locationType\":\"PlaceOfDelivery\",\"transportationDates\":[{\"dateType\":\"ActualDepartureDate\",\"dateTime\":{\"dateValue\":\"20210109\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false},{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"20210108\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false},{\"identifierType\":\"UnlocOrAlias\",\"identifierValue\":\"SGSIN\",\"name\":\"SGSIN\",\"locationType\":\"PlaceOfReceipt\",\"transportationDates\":[{\"dateType\":\"EstimatedArrivalDate\",\"dateTime\":{\"dateValue\":\"20210104030355\",\"dateFormat\":\"CCYYMMDDHHMMSS\"},\"ignoreForOutbound\":false},{\"dateType\":\"EstimatedDepartureDate\",\"dateTime\":{\"dateValue\":\"20210105\",\"dateFormat\":\"CCYYMMDD\"},\"ignoreForOutbound\":false}],\"ignoreForOutbound\":false}]},\"comments\":[\"comments\"],\"channel\":\"API\",\"provider\":\"1000\",\"premiumEvent\":true}"
+          },
+          "eventContent": {
+            "messageId": "df623d82-354a-4bd1-aba1-d39f6d1c0aa7",
+            "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "component": "visibility-inbound-api",
+            "exitStatus": "success",
+            "timestamp": "2024-11-28 09:16:49.15"
+          },
+          "tokens": {
+            "containerEventId": "ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "statusEventCode": "A",
+            "statusEventDate": "20240813",
+            "equipmentIdentifier": "ABCD123456",
+            "statusEventLocation": "USNYC",
+            "scac": "CA20",
+            "billOfLadingReferences": "",
+            "carrierBookingReference": "Test_Event_123"
+          }
+        },
+        "sort": [
+          1732785409150
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "QcsPcpMB81cdOairL7nd",
+        "_score": null,
+        "_source": {
+          "eventId": "ba9c3094-80b5-43e4-86bd-1585701a2362",
+          "runId": "df6d23db-6e71-4c3e-a278-e4bdb2870726",
+          "runTag": "visibility-matcherRun",
+          "category": "system",
+          "component": "visibility-matcher",
+          "timestamp": "2024-11-28 09:16:58.02",
+          "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "startTimestamp": "2024-11-28 09:16:58.02",
+          "endTimestamp": "2024-11-28 09:16:58.02",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\n  \"Type\" : \"Notification\",\n  \"MessageId\" : \"558b2653-28c7-5497-8aad-79911f80fb70\",\n  \"TopicArn\" : \"arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents\",\n  \"Message\" : \"{\\\"eventID\\\":\\\"def63655532ca4effae2814d7f66b0bd\\\",\\\"eventName\\\":\\\"INSERT\\\",\\\"eventVersion\\\":\\\"1.1\\\",\\\"eventSource\\\":\\\"aws:dynamodb\\\",\\\"awsRegion\\\":\\\"us-east-1\\\",\\\"dynamodb\\\":{\\\"approximateCreationDateTime\\\":1732785409000,\\\"keys\\\":{\\\"id\\\":{\\\"s\\\":\\\"ce:dcd814eb-71e0-445b-9987-47f17a879899\\\",\\\"n\\\":null,\\\"b\\\":null,\\\"m\\\":null,\\\"l\\\":null,\\\"bs\\\":null,\\\"ns\\\":null,\\\"ss\\\":null,\\\"bool\\\":null,\\\"null\\\":null}},\\\"newImage\\\":null,\\\"oldImage\\\":null,\\\"sequenceNumber\\\":\\\"9979314200003922384878121674\\\",\\\"sizeBytes\\\":41,\\\"streamViewType\\\":\\\"KEYS_ONLY\\\"},\\\"userIdentity\\\":null,\\\"eventSourceARN\\\":\\\"arn:aws:dynamodb:us-east-1:081020446316:table/inttra_int_container_events/stream/2022-10-24T23:39:39.605\\\"}\",\n  \"Timestamp\" : \"2024-11-28T09:16:55.286Z\",\n  \"SignatureVersion\" : \"1\",\n  \"Signature\" : \"r+NsCKX+yJ6s5jqqShK/q2El/8PSNa+m5SXnl7ZqcKnu4TqCD8EnOZwhAH3tmORn5D2UijbS2psQvL5U87FNMndYev8Zz9fVyy/bN0AOvCokpTqSmG54hUnMkquZOjQaO85IkaUwHAyqf9HB5mc9G7fiM1l4GVWtvnELrM/RgUt0VWcCAtTbtvr4MYG+ngiQNbwZmJ1QclbtLBGpDPtNydGcLyWgrrP0NiiezGq7bsknZGhEl5tIzltX7dRBKw4YjDdd3UWshMH/Djn/Vs2SrIdgBqebn8cJsPy5Mc2NNZOuy9dHxNPUjNVwfq09mUUfVJO+/dQoC3gmdDe8ZuE1Kw==\",\n  \"SigningCertURL\" : \"https://sns.us-east-1.amazonaws.com/SimpleNotificationService-9c6465fa7f48f5cacd23014631ec1136.pem\",\n  \"UnsubscribeURL\" : \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_statusevents:ce14bf30-9e23-45e5-82b7-e9f3f9dbec33\"\n}"
+          },
+          "eventContent": {
+            "messageId": "abdc0745-a2fa-4578-908f-a1c812cc21be",
+            "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "component": "visibility-matcher",
+            "exitStatus": "success",
+            "timestamp": "2024-11-28 09:16:58.02",
+            "projections": {
+              "xlogId": ""
+            }
+          },
+          "tokens": {
+            "containerEventId": "ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "statusEventCode": "A",
+            "statusEventDate": "20240813",
+            "equipmentIdentifier": "ABCD123456",
+            "statusEventLocation": "USNYC",
+            "scac": "CA20",
+            "foundMatchingTransactions": "true",
+            "billOfLadingReferences": "",
+            "carrierBookingReference": "Test_Event_123"
+          }
+        },
+        "sort": [
+          1732785418020
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "ZDsPcpMBWT-Kn0PJNYCx",
+        "_score": null,
+        "_source": {
+          "eventId": "8f6cb11f-ba5b-4b84-88a7-12a35de179f0",
+          "runId": "41a3c53b-cc2f-4868-a2e5-6d1029040862",
+          "runTag": "visibility-outboundRun",
+          "category": "system",
+          "component": "visibility-outbound",
+          "timestamp": "2024-11-28 09:16:59.49",
+          "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "startTimestamp": "2024-11-28 09:16:59.49",
+          "endTimestamp": "2024-11-28 09:16:59.50",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"messageId\":\"83b20d1c-0359-4202-931f-020d57abdae1\",\"workflowId\":\"a902783f-344d-435e-83dc-8660a5475253\",\"rootWorkflowId\":\"a902783f-344d-435e-83dc-8660a5475253\",\"parentWorkflowId\":\"a902783f-344d-435e-83dc-8660a5475253\",\"component\":\"visibility-matcher\",\"exitStatus\":\"success\",\"timestamp\":\"2024-11-28 09:16:57.90\",\"projections\":{\"containerEventId\":\"ce:dcd814eb-71e0-445b-9987-47f17a879899\",\"statusEventCode\":\"A\",\"statusEventDate\":\"20240813\",\"equipmentIdentifier\":\"ABCD123456\",\"statusEventLocation\":\"USNYC\",\"scac\":\"CA20\",\"foundMatchingTransactions\":\"true\",\"billOfLadingReferences\":\"\",\"xlogId\":\"\",\"ceOutboundObject\":\"{\\\"integrationProfileFormatId\\\":\\\"687\\\",\\\"sequenceNumber\\\":\\\"1732785417887_ce:dcd814eb-71e0-445b-9987-47f17a879899\\\",\\\"expiresOn\\\":\\\"2027-11-28T09:16:57.887+00:00\\\",\\\"subscription\\\":{\\\"hashKey\\\":\\\"8a699e0c-6b40-4977-b480-60c40ea61100\\\",\\\"inttraCompanyId\\\":802435,\\\"moduleType\\\":\\\"ContainerEvent\\\",\\\"name\\\":\\\"Inbound Container Events Error Email\\\",\\\"contextCode\\\":\\\"publishContainerEvent\\\",\\\"priority\\\":9999,\\\"conditionOperator\\\":\\\"AND\\\",\\\"actions\\\":[{\\\"actionType\\\":\\\"EDI\\\",\\\"refId\\\":\\\"4\\\"},{\\\"actionType\\\":\\\"EDI\\\",\\\"refId\\\":\\\"687\\\"}],\\\"preferences\\\":{\\\"includeSealNumbers\\\":\\\"false\\\",\\\"includeTransactionReferences\\\":\\\"ShipperReferenceNumber,ContractPartyReferenceNumber,BillOfLadingNumber\\\",\\\"sendOnlyInttraBooking\\\":\\\"false\\\",\\\"excludedCarrierList\\\":\\\"MSCU,SAFM,\\\",\\\"isoContainerCodeToGroupCode\\\":\\\"false\\\"},\\\"activeFlag\\\":true,\\\"readOnlyConfigurations\\\":{\\\"PremiumVisibility\\\":\\\"true\\\"}},\\\"inboundContainerEventId\\\":\\\"ce:dcd814eb-71e0-445b-9987-47f17a879899\\\",\\\"gisOutboundDetails\\\":{\\\"inboundFormat\\\":\\\"EDIFACT\\\",\\\"outboundFormat\\\":\\\"EDIFACT\\\",\\\"receiverEDIId\\\":\\\"CU2100\\\",\\\"outboundEnvelopeCode\\\":\\\"XML\\\",\\\"outboundTransformer\\\":\\\"STATUS_XML_OUT_V1\\\"}}\",\"carrierBookingReference\":\"Test_Event_123\"}}"
+          },
+          "eventContent": {
+            "messageId": "2c5e3740-6b58-4df4-950d-d18047ff15dc",
+            "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "component": "visibility-outbound",
+            "exitStatus": "success",
+            "timestamp": "2024-11-28 09:16:59.49",
+            "projections": {
+              "xlogId": ""
+            }
+          },
+          "tokens": {
+            "containerEventOutboundSortKey": "1732785418116_ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "containerEventId": "ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "containerEventOutboundS3FileName": "app/ob/315_IFTSTA_STAGE/CU2100_IFTSTA_1732785418701_9370795547.txt",
+            "subscriptionHashKey": "8a699e0c-6b40-4977-b480-60c40ea61100",
+            "containerEventOutboundCustomer": "802435",
+            "scac": "CA20",
+            "containerEventOutboundEdiId": "CU2100",
+            "billOfLadingReferences": "",
+            "carrierBookingReference": "Test_Event_123",
+            "containerEventOutboundIPFId": "687",
+            "statusEventCode": "A",
+            "statusEventDate": "20240813",
+            "equipmentIdentifier": "ABCD123456",
+            "statusEventLocation": "USNYC",
+            "containerEventOutboundS3Bucket": "inttra-int-gis-delivery",
+            "containerEventOutboundCreateDate": "2024-11-28 09:16:58.11"
+          }
+        },
+        "sort": [
+          1732785419490
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "QssPcpMB81cdOairNbmj",
+        "_score": null,
+        "_source": {
+          "eventId": "4326c566-298f-4f8a-beb0-237f35b57276",
+          "runId": "827094d2-0e0e-4586-a566-493d1e1cd67e",
+          "runTag": "visibility-outboundRun",
+          "category": "system",
+          "component": "visibility-outbound",
+          "timestamp": "2024-11-28 09:16:59.49",
+          "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "startTimestamp": "2024-11-28 09:16:59.49",
+          "endTimestamp": "2024-11-28 09:16:59.49",
+          "type": "closeRun",
+          "status": "success",
+          "messages": {
+            "pickUpMessage": "{\"messageId\":\"76c81ea2-5b95-41d3-ac06-71dd57b1099d\",\"workflowId\":\"a902783f-344d-435e-83dc-8660a5475253\",\"rootWorkflowId\":\"a902783f-344d-435e-83dc-8660a5475253\",\"parentWorkflowId\":\"a902783f-344d-435e-83dc-8660a5475253\",\"component\":\"visibility-matcher\",\"exitStatus\":\"success\",\"timestamp\":\"2024-11-28 09:16:58.01\",\"projections\":{\"containerEventId\":\"ce:dcd814eb-71e0-445b-9987-47f17a879899\",\"statusEventCode\":\"A\",\"statusEventDate\":\"20240813\",\"equipmentIdentifier\":\"ABCD123456\",\"statusEventLocation\":\"USNYC\",\"scac\":\"CA20\",\"foundMatchingTransactions\":\"true\",\"billOfLadingReferences\":\"\",\"xlogId\":\"\",\"ceOutboundObject\":\"{\\\"integrationProfileFormatId\\\":\\\"4\\\",\\\"sequenceNumber\\\":\\\"1732785417894_ce:dcd814eb-71e0-445b-9987-47f17a879899\\\",\\\"expiresOn\\\":\\\"2027-11-28T09:16:57.894+00:00\\\",\\\"subscription\\\":{\\\"hashKey\\\":\\\"8a699e0c-6b40-4977-b480-60c40ea61100\\\",\\\"inttraCompanyId\\\":802435,\\\"moduleType\\\":\\\"ContainerEvent\\\",\\\"name\\\":\\\"Inbound Container Events Error Email\\\",\\\"contextCode\\\":\\\"publishContainerEvent\\\",\\\"priority\\\":9999,\\\"conditionOperator\\\":\\\"AND\\\",\\\"actions\\\":[{\\\"actionType\\\":\\\"EDI\\\",\\\"refId\\\":\\\"4\\\"},{\\\"actionType\\\":\\\"EDI\\\",\\\"refId\\\":\\\"687\\\"}],\\\"preferences\\\":{\\\"includeSealNumbers\\\":\\\"false\\\",\\\"includeTransactionReferences\\\":\\\"ShipperReferenceNumber,ContractPartyReferenceNumber,BillOfLadingNumber\\\",\\\"sendOnlyInttraBooking\\\":\\\"false\\\",\\\"excludedCarrierList\\\":\\\"MSCU,SAFM,\\\",\\\"isoContainerCodeToGroupCode\\\":\\\"false\\\"},\\\"activeFlag\\\":true,\\\"readOnlyConfigurations\\\":{\\\"PremiumVisibility\\\":\\\"true\\\"}},\\\"inboundContainerEventId\\\":\\\"ce:dcd814eb-71e0-445b-9987-47f17a879899\\\",\\\"gisOutboundDetails\\\":{\\\"inboundFormat\\\":\\\"EDIFACT\\\",\\\"outboundFormat\\\":\\\"EDIFACT\\\",\\\"receiverEDIId\\\":\\\"CU2100\\\",\\\"outboundEnvelopeCode\\\":\\\"XML\\\",\\\"outboundTransformer\\\":\\\"STATUS_XML_OUT_V1\\\"}}\",\"carrierBookingReference\":\"Test_Event_123\"}}"
+          },
+          "eventContent": {
+            "messageId": "ea6fbe80-98dd-4308-a00b-c8ceffe35f32",
+            "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "component": "visibility-outbound",
+            "exitStatus": "success",
+            "timestamp": "2024-11-28 09:16:59.49",
+            "projections": {
+              "xlogId": ""
+            }
+          },
+          "tokens": {
+            "containerEventOutboundSortKey": "1732785418118_ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "containerEventId": "ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "containerEventOutboundS3FileName": "app/ob/315_IFTSTA_STAGE/CU2100_IFTSTA_1732785418686_9537971280.txt",
+            "subscriptionHashKey": "8a699e0c-6b40-4977-b480-60c40ea61100",
+            "containerEventOutboundCustomer": "802435",
+            "scac": "CA20",
+            "containerEventOutboundEdiId": "CU2100",
+            "billOfLadingReferences": "",
+            "carrierBookingReference": "Test_Event_123",
+            "containerEventOutboundIPFId": "4",
+            "statusEventCode": "A",
+            "statusEventDate": "20240813",
+            "equipmentIdentifier": "ABCD123456",
+            "statusEventLocation": "USNYC",
+            "containerEventOutboundS3Bucket": "inttra-int-gis-delivery",
+            "containerEventOutboundCreateDate": "2024-11-28 09:16:58.11"
+          }
+        },
+        "sort": [
+          1732785419490
+        ]
+      },
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "RssQcpMB81cdOairu7la",
+        "_score": null,
+        "_source": {
+          "eventId": "fa004e46-1cee-43d5-91d1-f75f84b8e3b7",
+          "runId": "0cd11178-6b3c-4f93-936d-7ca16307b6ab",
+          "runTag": "visibility-outboundRun",
+          "category": "system",
+          "component": "visibility-outbound",
+          "timestamp": "2024-11-28 09:18:39.31",
+          "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+          "startTimestamp": "2024-11-28 09:18:39.31",
+          "endTimestamp": "2024-11-28 09:18:39.31",
+          "type": "closeRun",
+          "status": "success",
+          "eventContent": {
+            "messageId": "5a0cea15-0780-4199-9b72-067ce814d92d",
+            "workflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "rootWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "parentWorkflowId": "a902783f-344d-435e-83dc-8660a5475253",
+            "component": "visibility-outbound",
+            "exitStatus": "success",
+            "timestamp": "2024-11-28 09:18:39.31",
+            "projections": {
+              "xlogId": ""
+            }
+          },
+          "tokens": {
+            "containerEventOutboundSortKey": "1732785418121_ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "containerEventId": "ce:dcd814eb-71e0-445b-9987-47f17a879899",
+            "containerEventOutboundS3FileName": "app/ob/315_IFTSTA_STAGE/CU2100_IFTSTA_1732785518770_0669107478.txt",
+            "subscriptionHashKey": "dbaa627a-afa6-4929-a4f7-4ffbdb3489b2",
+            "containerEventOutboundCustomer": "802441",
+            "scac": "CA20",
+            "containerEventOutboundEdiId": "CU2100",
+            "billOfLadingReferences": "",
+            "carrierBookingReference": "Test_Event_123",
+            "containerEventOutboundIPFId": "1232",
+            "statusEventCode": "A",
+            "statusEventDate": "20240813",
+            "equipmentIdentifier": "ABCD123456",
+            "statusEventLocation": "USNYC",
+            "containerEventOutboundS3Bucket": "inttra-int-gis-delivery",
+            "containerEventOutboundCreateDate": "2024-11-28 09:16:58.12"
+          }
+        },
+        "sort": [
+          1732785519310
+        ]
+      }
+    ]
+  }
+}

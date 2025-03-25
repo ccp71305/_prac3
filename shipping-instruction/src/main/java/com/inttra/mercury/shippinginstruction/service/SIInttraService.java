@@ -2,6 +2,7 @@ package com.inttra.mercury.shippinginstruction.service;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
+import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.persistence.SIInttraRepository;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,5 +40,9 @@ public class SIInttraService {
 
     public PackageType getPackageType(String packageTypeCode){
         return siInttraRepository.getPackageType(packageTypeCode);
+    }
+
+    public SIDetailForBillOfLading findSIDetailForBillOfLading(Integer carrierId, String blNumber) {
+        return siInttraRepository.findSIDetailForBillOfLading(carrierId, blNumber);
     }
 }

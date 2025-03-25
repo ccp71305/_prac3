@@ -3,14 +3,15 @@ package com.inttra.mercury.vas.networkservices.container;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.vas.networkservices.NetworkClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
-
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import java.util.Arrays;
 
 import static com.inttra.mercury.vas.TestUtil.createContainerType;
@@ -18,13 +19,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 public class ContainerTypeClientTest {
-    @Mocked
+    @Mock
     private NetworkClient networkClient;
 
     private ContainerTypeClient containerTypeClient;
 
     @Before
     public void setUp() throws Exception {
+        MockitoAnnotations.initMocks(this);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("some uri");
         serviceDefinition.setName("name");
@@ -35,10 +37,9 @@ public class ContainerTypeClientTest {
     public void getContainerType() {
         String isoCode = "iso";
         ContainerType containerType = createContainerType(isoCode);
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = Arrays.asList(containerType);
-        }};
+        Mockito.when(
+            networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(Arrays.asList(containerType));
         ContainerType actualContainerType = containerTypeClient.getContainerType(isoCode);
         assertEquals(containerType, actualContainerType);
     }
@@ -46,10 +47,9 @@ public class ContainerTypeClientTest {
     @Test
     public void getContainerTypeNotFound() {
         String isoCode = "iso";
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = null;
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenReturn(null);
         ContainerType actualContainerType = containerTypeClient.getContainerType(isoCode);
         assertNull(actualContainerType);
     }
@@ -69,10 +69,9 @@ public class ContainerTypeClientTest {
     @Test(expected = Exception.class)
     public void getContainerTypeWithNetworkFail() {
         String isoCode = "iso";
-        new Expectations() {{
-            networkClient.get(anyString, (MultivaluedHashMap) any, (GenericType) any);
-            result = new WebApplicationException("mock error");
-        }};
+        Mockito.when(
+                        networkClient.get(Mockito.anyString(),Mockito.any(MultivaluedHashMap.class), Mockito.any(GenericType.class)))
+                .thenThrow(new WebApplicationException("mock error"));
         ContainerType actualContainerType = containerTypeClient.getContainerType(isoCode);
     }
 

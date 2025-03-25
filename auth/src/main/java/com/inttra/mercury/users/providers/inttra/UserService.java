@@ -210,8 +210,21 @@ public class UserService {
         CompletableFuture.runAsync(() -> addUserCompanies(newUser, userCompanies, legacyRoles));
     }
 
-    public List<UserCompany> addUserCompanies(Integer requestingUserId, List<UserCompany> userCompanies) {
+    public List<UserCompany> addUserCompanies(InttraPrincipal loggedInUser, Integer requestingUserId, List<UserCompany> userCompanies) {
         User requestingUser = getUserById(requestingUserId);
+
+        // validate if the loggedIn user has access to update made the request for requested user
+        validateLoggedInUserForUserMgmt(loggedInUser, requestingUser);
+
+        // validate primary company
+        UserCompany primaryUserCompany = userCompanies.stream().filter(UserCompany::getPreferred).findFirst().orElse(null);
+        if(primaryUserCompany != null && !requestingUser.getCompanyId().equals(primaryUserCompany.getInttraCompanyId())) {
+            throw new BadRequestException("Primary company Updates are not supported");
+        }
+
+        // validate request
+        validateLinkedCompanies(requestingUser.getNetworkParticipantId(), userCompanies.stream().map(UserCompany::getInttraCompanyId).collect(Collectors.toSet()));
+
         List<UserRole> legacyRoles = getLegacyRoleObjects(requestingUser);
         Set<String> legacyRoleSet = legacyRoles.stream().map(legacyRole -> legacyRole.getRole()).collect(Collectors.toSet());
         return addUserCompanies(requestingUser, userCompanies, legacyRoleSet);
@@ -626,6 +639,22 @@ public class UserService {
             throwUserCreationError(user, "Email Domain is not whitelisted");
         }
 
+        if (user.getLinkedCompanies() != null && !user.getLinkedCompanies().isEmpty()) {
+            int primaryCompanyNetworkParticipantId = userDao.getNetworkParticipantIdForCompany(user.getCompanyId());
+            validateLinkedCompanies(primaryCompanyNetworkParticipantId, user.getLinkedCompanies());
+        }
+
+    }
+
+    private void validateLinkedCompanies(int primaryNetworkParticipantId, Set<Integer> linkedCompanies) {
+        if(linkedCompanies != null || !linkedCompanies.isEmpty()) {
+            List<Integer> allowedUserCompanies = getAllRelatedINTTRACompanyIds(primaryNetworkParticipantId);
+            linkedCompanies.forEach(linkedCompany -> {
+                if (!allowedUserCompanies.stream().filter(Objects::nonNull).anyMatch(allowedUserCompany -> allowedUserCompany.equals(linkedCompany))) {
+                    throw new ForbiddenException("User does not have access to link company: " + linkedCompany);
+                }
+            });
+        }
     }
 
 
@@ -950,6 +979,10 @@ public class UserService {
         return userDao.getUserCompanies(userId);
     }
 
+    public List<Integer> getAllRelatedINTTRACompanyIds(int networkWorkParticipantId) {
+        return userDao.getAllRelatedINTTRACompanyIds(networkWorkParticipantId);
+    }
+
     public void addUserCompany(Integer userId, Integer companyId) {
         userDao.addUserCompany(UserCompany.builder().userId(userId).inttraCompanyId(companyId).preferred(false).lastModifiedBy(String.valueOf(userId)).build());
     }
@@ -1092,9 +1125,13 @@ public class UserService {
             else {
                 List<Integer> allChildrenInttraCompanyIds = getChildrenInttraCompanyIds(loggedInUser.getCompanyId());
                 if(allChildrenInttraCompanyIds != null && !allChildrenInttraCompanyIds.isEmpty()) {
-                    rolesCompanyIds = allChildrenInttraCompanyIds.stream()
-                            .collect(Collectors.toMap(inttraCompanyId -> COMPANY_USER_ADMIN_ROLE,
-                                    inttraCompanyId -> inttraCompanyId.toString()));
+                    /**Child companies validation
+                     * 1) User to be edited Company is in the list of child companies for the logged in user
+                     * 2) Logged in User has COMPANY_USER_ADMIN role
+                     * */
+                    if(CollectionSupport.collectionHas(allChildrenInttraCompanyIds,userToManage.getCompanyId())){
+                        rolesCompanyIds=Map.of(COMPANY_USER_ADMIN_ROLE, loggedInUser.getCompanyId().toString());
+                    }
                 }
             }
         }
@@ -1161,5 +1198,15 @@ public class UserService {
         }
 
         return legacyRoles;
+    }
+
+    public boolean isLoggedInUserSameAsUserToManage(InttraPrincipal inttraPrincipal, @NotNull User userToManage) {
+        if(inttraPrincipal instanceof User) {
+            User loggedInUser = (User) inttraPrincipal;
+            return loggedInUser.getNetworkParticipantId().equals(userToManage.getNetworkParticipantId())
+                    && loggedInUser.getLoginName().equalsIgnoreCase(userToManage.getLoginName());
+        }
+        return false;
+
     }
 }

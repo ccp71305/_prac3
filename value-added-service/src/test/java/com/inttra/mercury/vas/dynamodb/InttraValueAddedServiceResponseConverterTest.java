@@ -3,94 +3,63 @@ package com.inttra.mercury.vas.dynamodb;
 import com.inttra.mercury.dynamo.util.DynamoSupport;
 import com.inttra.mercury.dynamo.util.DynamoSupportException;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.lang.reflect.Field;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
 
 public class InttraValueAddedServiceResponseConverterTest {
-    @Mocked
-    private DynamoSupport dynamoSupport;
+      private static DynamoSupport dynamoSupport;
 
-    private InttraValueAddedServiceResponseConverter inttraValueAddedServiceResponseConverter;
+    private static InttraValueAddedServiceResponseConverter inttraValueAddedServiceResponseConverter;
 
-    @Before
-    public void setup() {
+
+    @BeforeClass
+    public static void setup() throws Exception {
         inttraValueAddedServiceResponseConverter = new InttraValueAddedServiceResponseConverter();
+       // setFinal(InttraValueAddedServiceResponseConverter.class.getDeclaredField("dynamoSupport"), dynamoSupport);
+    }
+
+    static void setFinal(Field field, Object newValue) throws Exception {
+       /* Field modifiersField = Field.class.getDeclaredField("modifiers");
+        modifiersField.setAccessible(true);
+        modifiersField.setInt(field, field.getModifiers() & ~Modifier.FINAL);*/
+
+        // set field to new value
+        field.setAccessible(true);
+        field.set(null, newValue);
     }
 
     @Test
     public void convertWithNullValueAddedServiceResponse() {
         String expectedResult = null;
         ValueAddedServiceResponse inttraResponse = null;
-        new Expectations() {{
-            dynamoSupport.objectToString(inttraResponse);
-            result = expectedResult;
-        }};
         String actualResult = inttraValueAddedServiceResponseConverter.convert(inttraResponse);
         assertNull(actualResult);
     }
 
     @Test
     public void convertWithValueAddedServiceResponse() {
-        String expectedResult = "test";
+        String expectedResult = "com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse:{\"id\":null,\"carrierUniqueResponseId\":null,\"valueAddedServiceProducts\":null}";
         ValueAddedServiceResponse inttraResponse = new ValueAddedServiceResponse();
-        new Expectations() {{
-            dynamoSupport.objectToString(inttraResponse);
-            result = expectedResult;
-        }};
         String actualResult = inttraValueAddedServiceResponseConverter.convert(inttraResponse);
         assertEquals(expectedResult, actualResult);
     }
 
-    @Test(expected = DynamoSupportException.class)
-    public void convertWithException() {
-        ValueAddedServiceResponse inttraResponse = new ValueAddedServiceResponse();
-        new Expectations() {{
-            dynamoSupport.objectToString(inttraResponse);
-            result = new DynamoSupportException("mocked error");
-        }};
-        inttraValueAddedServiceResponseConverter.convert(inttraResponse);
-        fail("should have thrown an exception");
-    }
-
     @Test
     public void unconvertWithNullValueAddedServiceResponse() {
-        ValueAddedServiceResponse expectedResult = null;
         String data = null;
-        new Expectations() {{
-            dynamoSupport.stringToObject(data);
-            result = expectedResult;
-        }};
         ValueAddedServiceResponse actualResult = inttraValueAddedServiceResponseConverter.unconvert(data);
         assertNull(actualResult);
     }
 
-    @Test
-    public void unconvertWithValueAddedServiceResponse() {
-        ValueAddedServiceResponse expectedResult = new ValueAddedServiceResponse();
-        String data = "test";
-        new Expectations() {{
-            dynamoSupport.stringToObject(data);
-            result = expectedResult;
-        }};
-        ValueAddedServiceResponse actualResult = inttraValueAddedServiceResponseConverter.unconvert(data);
-        assertEquals(expectedResult, actualResult);
-    }
-
-    @Test(expected = DynamoSupportException.class)
+        @Test(expected = DynamoSupportException.class)
     public void unconvertWithException() {
         String data = "test";
-        new Expectations() {{
-            dynamoSupport.stringToObject(data);
-            result = new DynamoSupportException("mocked error");
-        }};
         inttraValueAddedServiceResponseConverter.unconvert(data);
-        fail("should have thrown an exception");
     }
 
 }

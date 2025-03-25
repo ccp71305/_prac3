@@ -12,37 +12,45 @@ import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceResponse;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Test;
-
 import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.MultivaluedMap;
-import java.util.function.Function;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 
 import static com.inttra.mercury.vas.TestUtil.createExternalVasDefinition;
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 public class CmaValueAddedServiceClientTest {
-    private static final String ERROR_MESSAGE = "mocked error";
-    @Mocked
+    private static final String ERROR_MESSAGE = "Mock error";
+    @Mock
     private InttraToCmaValueAddedServiceRequestMapper requestMapper;
 
-    @Mocked
+    @Mock
     private CmaToInttraValuesAddedServiceResponseMapper responseMapper;
 
-    @Mocked
+    @Mock
     private InttraValueAddedServiceRequestValidatorForCma inttraValueAddedServiceRequestValidator;
 
-    @Mocked
+    @Mock
     private ExternalClient client;
 
-    @Mocked
+    @Mock
     private CmaAuthClient cmaAuthClient;
 
-    @Mocked
+    @Mock
     private ValueAddedServiceDao valueAddedServiceDao;
+
+    @Before
+    public void setup(){
+        MockitoAnnotations.initMocks(this);
+    }
 
     @Test
     public void getScacs() {
@@ -56,10 +64,7 @@ public class CmaValueAddedServiceClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        new Expectations() {{
-            inttraValueAddedServiceRequestValidator.validate(inttraValueAddedServiceRequest, actor);
-            result = new WebApplicationException(ERROR_MESSAGE);
-        }};
+        Mockito.doThrow(new WebApplicationException(ERROR_MESSAGE)).when(inttraValueAddedServiceRequestValidator).validate(any(), any());
         try {
             CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
@@ -73,10 +78,8 @@ public class CmaValueAddedServiceClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            result = new WebApplicationException(ERROR_MESSAGE);
-        }};
+        Mockito.when(
+                requestMapper.mapRequest(any(), any())).thenThrow(new WebApplicationException(ERROR_MESSAGE));
         try {
             CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
@@ -90,12 +93,8 @@ public class CmaValueAddedServiceClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.getToken();
-            result = new WebApplicationException(ERROR_MESSAGE);
-        }};
+        Mockito.when(requestMapper.mapRequest(any(), any())).thenReturn(new CmaValueAddedServiceRequest());
+        Mockito.when(cmaAuthClient.getToken()).thenThrow(new WebApplicationException(ERROR_MESSAGE));
         try {
             CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
@@ -109,19 +108,14 @@ public class CmaValueAddedServiceClientTest {
         ExternalServiceDefinition definition = createExternalVasDefinition();
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.getToken();
-            result = "token";
-            client.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    (MultivaluedMap<String, Object>) any,
-                    null,
-                    (Function) any);
-            result = new WebApplicationException(ERROR_MESSAGE);
-        }};
+        Mockito.when(requestMapper.mapRequest(inttraValueAddedServiceRequest, actor)).thenReturn(new CmaValueAddedServiceRequest());
+        Mockito.when(cmaAuthClient.getToken()).thenReturn("token");
+        when(client.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenThrow(new WebApplicationException(ERROR_MESSAGE));
         try {
             CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
@@ -136,22 +130,16 @@ public class CmaValueAddedServiceClientTest {
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("CMDU");
         InttraPrincipal actor = new User();
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.getToken();
-            result = "token";
-            client.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    (MultivaluedMap<String, Object>) any,
-                    null,
-                    (Function) any);
-            result = cmaValueAddedServiceResponse;
-            responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), anyString, cmaValueAddedServiceResponse);
-            result = new WebApplicationException(ERROR_MESSAGE);
-
-        }};
+        when(requestMapper.mapRequest(inttraValueAddedServiceRequest, actor)).thenReturn(new CmaValueAddedServiceRequest());
+        when(cmaAuthClient.getToken()).thenReturn("token");
+        when(client.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenReturn(cmaValueAddedServiceResponse);
+        when(responseMapper.mapResponse(any(), anyString(), any()))
+                .thenThrow(new WebApplicationException(ERROR_MESSAGE));
         try {
             CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
             cmaClient.process(inttraValueAddedServiceRequest, actor);
@@ -167,22 +155,16 @@ public class CmaValueAddedServiceClientTest {
         InttraPrincipal actor = new User();
         CmaValueAddedServiceResponse cmaValueAddedServiceResponse = new CmaValueAddedServiceResponse();
         ValueAddedServiceResponse inttraValueAddedServiceResponse = new ValueAddedServiceResponse();
-        new Expectations() {{
-            requestMapper.mapRequest(inttraValueAddedServiceRequest, actor);
-            result = new CmaValueAddedServiceRequest();
-            cmaAuthClient.getToken();
-            result = "token";
-            client.makeApiCall(definition.getMethod(),
-                    definition.getUri(),
-                    definition.getRetries(),
-                    (MultivaluedMap<String, Object>) any,
-                    null,
-                    (Function) any);
-            result = cmaValueAddedServiceResponse;
-            responseMapper.mapResponse(inttraValueAddedServiceRequest.getScacCode(), anyString, cmaValueAddedServiceResponse);
-            result = inttraValueAddedServiceResponse;
-
-        }};
+        when(requestMapper.mapRequest(inttraValueAddedServiceRequest, actor)).thenReturn(new CmaValueAddedServiceRequest());
+        when(cmaAuthClient.getToken()).thenReturn("token");
+        when(client.makeApiCall(any(),
+                any(),
+                anyInt(),
+                any(),
+                any(),
+                any())).thenReturn(cmaValueAddedServiceResponse);
+        when(responseMapper.mapResponse(any(), anyString(), any()))
+                .thenReturn(inttraValueAddedServiceResponse);
         CmaValueAddedServiceClient cmaClient = new CmaValueAddedServiceClient(definition, client, requestMapper, responseMapper, inttraValueAddedServiceRequestValidator, cmaAuthClient, valueAddedServiceDao);
         ValueAddedServiceResponse actualInttraResponse = cmaClient.process(inttraValueAddedServiceRequest, actor);
         assertEquals(inttraValueAddedServiceResponse, actualInttraResponse);

@@ -8,6 +8,8 @@ import com.inttra.mercury.booking.elasticsearch.IndexedBooking;
 import com.inttra.mercury.booking.elasticsearch.Indexer;
 import com.inttra.mercury.booking.elasticsearch.Searcher;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.BookingSummaryResponse;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.userservice.UserService;
@@ -20,6 +22,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.validator.constraints.NotEmpty;
 
@@ -45,6 +49,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 
 @Path("/search")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -245,4 +251,22 @@ public class SearchResource {
 		return searchResult.getTotal() > 0;
 	}
 
+	@GET
+	@Path("/booking4BL")
+	@ApiOperation(value = "Booking - Find booking for BL")
+	@ApiImplicitParams({@ApiImplicitParam(name = "Authorization", example = "Bearer <your-token-here>", required = true, dataType = "string", paramType = "header")})
+	public List<BookingDetail> findBooking4BL(@Context SecurityContext securityContext,
+										@NotNull @QueryParam ("billofladingnumber") String billofladingnumber,
+										@NotNull @QueryParam ("carrierscac") String carrierscac,
+										@NotNull @QueryParam ("bookingstate") BookingState bookingState) {
+		InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
+		if(!actor.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
+			throw new WebApplicationException(Response.Status.FORBIDDEN);
+		}
+		String inttraReferenceNumber = searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode());// Index stores the booking state display code
+		if(!Strings.isNullOrEmpty(inttraReferenceNumber)) {
+			return bookingService.getBookingDetails4BL(inttraReferenceNumber);
+		}
+		throw new NotFoundException(String.format("No booking found for the given bill of lading number %s, carrier SCAC %s and booking state %s", billofladingnumber, carrierscac, bookingState.name()));
+	}
 }

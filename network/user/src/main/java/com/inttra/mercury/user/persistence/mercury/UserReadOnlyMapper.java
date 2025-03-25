@@ -3,6 +3,7 @@ package com.inttra.mercury.user.persistence.mercury;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.user.model.CompanyDomainWhitelist;
+import com.inttra.mercury.user.model.UserSearchRequest;
 import com.inttra.mercury.user.persistence.mercury.model.Entitlement;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
@@ -14,6 +15,7 @@ import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.SelectProvider;
 
 import java.util.List;
 
@@ -130,4 +132,13 @@ public interface UserReadOnlyMapper {
    @Select("SELECT id, inttraCompanyId, domain, lastModifiedDate, lastModifiedBy " +
           " FROM Network.CompanyDomainWhitelist where inttraCompanyId = #{inttraCompanyId} and lower(domain) = #{domain}")
     CompanyDomainWhitelist getDomainWhitelist(@Param("domain") String domain, @Param("inttraCompanyId") Integer companyId);
+
+  @SelectProvider(type = UserSearchSQLBuilder.class, method = "buildUserSearchQuery")
+  List<User> searchUsers(UserSearchRequest userSearchRequest);
+
+  @Select("select a.street1 as street1, a.street2 as street2, a.street3 as street3," +
+          "a.city as city, a.subdivision as state, a.country as country, a.postalCode as zip from Address a " +
+          "where a.NetworkParticipantId = #{id}")
+  Address getAddress(int id);
+
 }

@@ -291,6 +291,12 @@ NATURE OF CARGO
 {{~#if Contract.cargoOutofGaugeIndicator }}
    Out of Gauge Cargo
 {{~/if ~}}
+{{~#if Contract.cargoRoRoIndicator }}
+    Booking contains Roll-On Roll-Off Cargo
+{{~/if ~}}
+{{~#if Contract.cargoBreakBulkIndicator }}
+    Booking contains Break Bulk Cargo
+{{~/if ~}}
 
 {{!-- Clean line break --}}
 
@@ -656,12 +662,14 @@ OUTER PACK {{ @index_1 }} DETAILS:
    Canadian Cargo Control Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~else equals 'UniqueConsignmentNumber' @key }}
    Unique Consignment Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
+{{~else equals 'ShipmentIdentifyingNumber' @key }}
+   Shipment Identifying Number:  {{#each this }}{{#if @last}}{{ value }}{{else }}{{ value }}, {{/if}}{{/each }}
 {{~/equals ~}}
 {{~/each ~}}
 
 {{!-- Clean line break --}}
 
-   LCL CARGO DIMENSIONS
+   CARGO DIMENSIONS
 {{~#if outOfGaugeDetails }}
       Cargo Length:  {{ formatDouble outOfGaugeDetails.length.value }} {{ outOfGaugeDetails.length.type }}
       Cargo Width:  {{ formatDouble outOfGaugeDetails.width.value }} {{ outOfGaugeDetails.width.type }}
@@ -989,6 +997,7 @@ Container Number:  {{#if identifierValue ~}}
 {{~else equals 'EmptyPickUp' partyRole }}EMPTY PICK UP
 {{~else equals 'FullDropOFF' partyRole }}FULL DROP OFF
 {{~else equals 'ReeferSubcontractor' partyRole }}REEFER SUBCONTRACTOR
+{{~else equals 'CustomsBroker' partyRole }}CUSTOMS BROKER
 {{~/equals ~}}
 
 {{!-- Clean line break --}}

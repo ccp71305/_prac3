@@ -11,7 +11,7 @@ server:
       port: 8081
 
 logging:
-  level: INFO
+  level: DEBUG
   loggers:
     org.eclipse.jetty:
       level: INFO
@@ -115,7 +115,7 @@ cloudFormationConfig:
     Environment: int
     Application: si
     LambdaRole: arn:aws:iam::081020446316:role/INTTRA-LAMBDA-INT-SI-S3-ARCHIVE
-    CodeS3Bucket: inttra-sw-test
+    CodeS3Bucket: inttra-deployment
     CodeS3Key: shipping-instruction-1.0.jar
     DynamoDbEnvironment: inttra_int
     TableStreamSNSTopic: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_pi_si

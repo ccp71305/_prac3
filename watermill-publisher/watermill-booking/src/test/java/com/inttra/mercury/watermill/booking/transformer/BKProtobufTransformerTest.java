@@ -64,12 +64,21 @@ public class BKProtobufTransformerTest {
 
     @Test
     public void shouldMatchBookingStateMinFile() throws Exception {
-        String minFileContent=helper.getFileContents("request_min.json");
-        WatermillBookingDetail bookingDetail = Json.fromJsonString(fileContent, WatermillBookingDetail.class);
+        String minFileContent=helper.getFileContents("request.json");
+        WatermillBookingDetail bookingDetail = Json.fromJsonString(minFileContent, WatermillBookingDetail.class);
         BookingChangeEvent transaction = bkProtobufTransformer.transform(bookingDetail, notificationParties, null);
         log.info(jsonFormat.printToString(transaction));
         Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
+
+    @Test
+    public void shouldMatchBookingStateMaxFile() throws Exception {
+        String maxFileContent=helper.getFileContents("confirm_max.json");
+        WatermillBookingDetail bookingDetail = Json.fromJsonString(maxFileContent, WatermillBookingDetail.class);
+        BookingChangeEvent transaction = bkProtobufTransformer.transform(bookingDetail, notificationParties, null);
+        log.info(jsonFormat.printToString(transaction));
+        Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
+    }
 
 }

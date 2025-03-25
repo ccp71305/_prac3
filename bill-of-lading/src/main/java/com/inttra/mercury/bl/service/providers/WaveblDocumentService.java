@@ -20,7 +20,9 @@ import com.inttra.mercury.bl.model.EncodeType;
 import com.inttra.mercury.bl.model.IndexedBooking;
 import com.inttra.mercury.bl.model.Location;
 import com.inttra.mercury.bl.model.TitleSignature;
+import com.inttra.mercury.bl.model.TransactionType;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
+import com.inttra.mercury.bl.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.model.ProviderInvocation;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
@@ -31,6 +33,8 @@ import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleStatus;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.shippinginstruction.ShippingInstructionService;
+import com.inttra.mercury.bl.service.shippinginstruction.model.SIDetailForBillOfLading;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.core.SearchResult;
@@ -64,6 +68,7 @@ public class WaveblDocumentService implements EblProviderDocumentService {
     private final ProvidersServiceImpl providersService;
     private final NetworkParticipantService networkParticipantService;
     private final Searcher searcher;
+    private final ShippingInstructionService shippingInstructionService;
 
     @Inject
     public WaveblDocumentService(EblProviderDocumentDao eblProviderDocumentDao,
@@ -71,13 +76,15 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                                  S3BucketManager s3BucketManager,
                                  ProvidersServiceImpl providersService,
                                  NetworkParticipantService networkParticipantService,
-                                 Searcher searcher) {
+                                 Searcher searcher,
+                                 ShippingInstructionService shippingInstructionService) {
         this.eblProviderDocumentDao = eblProviderDocumentDao;
         this.waveblServiceDefinition = waveblServiceDefinition;
         this.s3BucketManager = s3BucketManager;
         this.providersService = providersService;
         this.networkParticipantService = networkParticipantService;
         this.searcher = searcher;
+        this.shippingInstructionService = shippingInstructionService;
     }
 
     @Override
@@ -175,25 +182,8 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 }
             }
         }
-        if (eblDocument.getCarrierScac() != null) {
-            networkParticipantService.getByScacCode(eblDocument.getCarrierScac())
-                .ifPresent(p -> eblDocument.setCarrierCompanyId(Integer.valueOf(p.getInttraCompanyId())));
 
-            // enriched booking info
-            SearchResult searchResult = searcher.findBooking(eblDocument.getEblNumber(), eblDocument.getCarrierScac());
-            log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
-            if (searchResult.getTotal() != null &&  searchResult.getTotal() > 0) {
-                IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
-                eblDocument.setShipperReferenceNumbers(distinct(indexedBooking.getShipperReferenceNumbers()));
-                eblDocument.setForwarderReferenceNumbers(distinct(indexedBooking.getForwarderReferenceNumbers()));
-                eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
-                eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
-                eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
-
-                eblDocument.setOriginLocation(getOriginLocation(indexedBooking));
-                eblDocument.setDestinationLocation(getDestinationLocation(indexedBooking));
-            }
-        }
+        populateEBLTransactionDetails(eblDocument);
 
         if (!Strings.isNullOrEmpty(issuerName) && !issuerName.equals(shipperName) && !issuerName.equals(consigneeName)) {
             eblDocument.setCarrierName(titleDocumentSummaryADto.getIssuerName());
@@ -253,6 +243,71 @@ public class WaveblDocumentService implements EblProviderDocumentService {
                 .filter(Objects::nonNull)
                 .distinct()
                 .collect(Collectors.toList());
+    }
+
+    private void populateEBLTransactionDetails(EblDocument eblDocument) {
+        if (eblDocument.getCarrierScac() != null) {
+            NetworkParticipant carrierNetworkParticipant = networkParticipantService.getByScacCode(eblDocument.getCarrierScac()).orElse(null);
+            if(carrierNetworkParticipant != null) {
+                eblDocument.setCarrierCompanyId(Integer.valueOf(carrierNetworkParticipant.getInttraCompanyId()));
+
+            }
+
+            SIDetailForBillOfLading siDetailForBillOfLading = shippingInstructionService.getSIInfoByBL(eblDocument.getCarrierCompanyId(), eblDocument.getEblNumber());
+            if (siDetailForBillOfLading != null) {
+                log.info("Found record from SI service: {}", JsonSupport.toJsonString(siDetailForBillOfLading));
+                populateEBLFromShippingInstruction(eblDocument, siDetailForBillOfLading);
+            }else {
+                SearchResult searchResult = searcher.findBooking(eblDocument.getEblNumber(), eblDocument.getCarrierScac());
+                if (searchResult.getTotal() != null &&  searchResult.getTotal() > 0) {
+                    log.info("Found record from elastic search: {}", searchResult.getSourceAsString());
+                    IndexedBooking indexedBooking = JsonSupport.fromJson(searchResult.getSourceAsString(), IndexedBooking.class);
+                    populateEBLFromBooking(eblDocument, indexedBooking);
+                }
+            }
+        }
+    }
+
+
+    private void populateEBLFromBooking(EblDocument eblDocument, IndexedBooking indexedBooking) {
+        eblDocument.setShipperReferenceNumbers(distinct(indexedBooking.getShipperReferenceNumbers()));
+        eblDocument.setForwarderReferenceNumbers(distinct(indexedBooking.getForwarderReferenceNumbers()));
+        eblDocument.setInttraReferenceNumber(indexedBooking.getInttraReferenceNumber());
+        eblDocument.setCarrierBookingNumber(indexedBooking.getCarrierReferenceNumber());
+        eblDocument.setCustomerShipmentId(indexedBooking.getShipmentId());
+
+        eblDocument.setOriginLocation(getOriginLocation(indexedBooking));
+        eblDocument.setDestinationLocation(getDestinationLocation(indexedBooking));
+        eblDocument.setTransactionType(TransactionType.Booking.name());
+        eblDocument.setLegacyTransaction(indexedBooking.isCoreBooking());
+    }
+
+    private void populateEBLFromShippingInstruction(EblDocument eblDocument,  SIDetailForBillOfLading siDetailForBillOfLading) {
+        eblDocument.setShipperReferenceNumbers(distinct(siDetailForBillOfLading.getShipperReferenceNumbers()));
+        eblDocument.setForwarderReferenceNumbers(distinct(siDetailForBillOfLading.getFreightForwarderRefNumbers()));
+        eblDocument.setInttraReferenceNumber(String.valueOf(siDetailForBillOfLading.getOriginalSiId()));
+        eblDocument.setCarrierBookingNumber(String.join(", ", siDetailForBillOfLading.getCarrierBookingRefNumbers()));
+        eblDocument.setCustomerShipmentId(siDetailForBillOfLading.getShipmentId());
+
+        eblDocument.setOriginLocation(getLocation(siDetailForBillOfLading.getOrigin()));
+        eblDocument.setDestinationLocation(getLocation(siDetailForBillOfLading.getDestination()));
+        eblDocument.setTransactionType(TransactionType.ShippingInstruction.name());
+        eblDocument.setLegacyTransaction(true);
+    }
+
+    private Location getLocation(com.inttra.mercury.bl.service.shippinginstruction.model.Location location) {
+        if(location != null) {
+            return Location.builder()
+                    .city(location.getCity())
+                    .identifierType(location.getIdentifierType())
+                    .identifierValue(location.getIdentifierValue())
+                    .subdivision(location.getSubdivision())
+                    .countryCodeType(location.getCountryCodeType())
+                    .countryCodeValue(location.getCountryCodeValue())
+                    .countryName(location.getCountryName())
+                    .build();
+        }
+        return null;
     }
 
     private void populateDynamodbFileFields(TitleDocumentSummaryADto titleDocumentSummaryADto, EblDocument eblDocument) {

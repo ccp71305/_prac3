@@ -21,10 +21,17 @@ public class TxTrackingConfig extends ApplicationConfiguration {
     private ReprocessConfig reprocessConfig;
     @JsonProperty("txReportConfig")
     private TxReportConfig txReportConfig;
+    @JsonProperty("workSpaceConfig")
+    private WorkspaceConfig workSpaceConfig;
 
     @JsonProperty("txReportConfig")
     public TxReportConfig getTxReportConfig() {
         return txReportConfig;
+    }
+
+    @JsonProperty("WorkSpaceConfig")
+    public WorkspaceConfig gets3WorkspaceConfig() {
+        return workSpaceConfig;
     }
 
     @JsonProperty("txReportConfig")

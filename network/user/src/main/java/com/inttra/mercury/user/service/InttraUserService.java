@@ -82,6 +82,11 @@ public class InttraUserService {
         }
     }
 
+    private void updateRoles(long userId, long userGroupId, String companyId,  List<Long> legacyRoles) {
+        inttraUserDao.deleteESRoles(userId);
+        inttraUserDao.insertESRoles(userId, userGroupId, Long.valueOf(companyId), legacyRoles);
+    }
+
     private void createESUser(User user, long contactId) {
         String loginName = buildLoginName(user);
         inttraUserDao.insertESUser(ESUser.builder()
@@ -111,7 +116,9 @@ public class InttraUserService {
         return contactId;
     }
 
-
+    private void updateESContact(ESUserContact esUserContact) {
+        inttraUserDao.updateESContact(esUserContact);
+    }
 
     private long createSecurity(long userId, long userGroupId, long companyId) {
         long securityKeyValue = inttraUserDao.getNextSecurityKeyValue();
@@ -176,5 +183,30 @@ public class InttraUserService {
         catch (NumberFormatException nfe) {
             return false;
         }
+    }
+    public void updateUser(int esUserId, String companyId,  ESUserContact esUserContact, List<Long> legacyRoles) {
+        try {
+            log.debug("Legacy user Update started for user:  " + esUserId);
+            long userGroupId = inttraUserDao.getUserGroupIdForCompany(companyId);
+            long contactId = inttraUserDao.getESContactId(esUserId);
+            esUserContact.setContactId(contactId);
+            updateESContact(esUserContact);
+            updateRoles(esUserId, userGroupId, companyId, legacyRoles);
+        }
+        catch (Exception ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public static ESUserContact buildESUserContact(User user) {
+        return ESUserContact.builder()
+                .firstName(user.getFirstName())
+                .surName(user.getSurName())
+                .middleName(user.getMiddleName())
+                .primaryPhone(Strings.isNullOrEmpty(user.getPrimaryPhone()) ? DUMMY_PHONE_NUMBER : user.getPrimaryPhone())
+                .mobilePhone(user.getMobilePhone())
+                .emailAddress(user.getEmailAddress())
+                .fax(user.getFax())
+                .build();
     }
 }

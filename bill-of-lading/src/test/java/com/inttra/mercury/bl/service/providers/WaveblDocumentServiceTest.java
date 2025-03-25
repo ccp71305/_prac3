@@ -7,23 +7,40 @@ import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.bl.networkservices.participant.NetworkParticipantServiceImpl;
+import com.inttra.mercury.bl.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.bl.networkservices.providers.ProvidersServiceImpl;
 import com.inttra.mercury.bl.networkservices.providers.model.ProviderInvocation;
 import com.inttra.mercury.bl.persistence.EblProviderDocumentDao;
 import com.inttra.mercury.bl.persistence.S3BucketManager;
+import com.inttra.mercury.bl.resources.dto.wavebl.IdentifyingCodeDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
+import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.shippinginstruction.ShippingInstructionService;
+import com.inttra.mercury.bl.service.shippinginstruction.model.Reference;
+import com.inttra.mercury.bl.service.shippinginstruction.model.ReferenceType;
+import com.inttra.mercury.bl.service.shippinginstruction.model.SIDetailForBillOfLading;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.util.ResourceHelper;
 import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 
 import jakarta.ws.rs.NotFoundException;
+
+import java.io.IOException;
 import java.security.interfaces.RSAPrivateKey;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -61,7 +78,7 @@ public class WaveblDocumentServiceTest {
         Searcher searcher = mock(Searcher.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher, mock(ShippingInstructionService.class));
         WaveblDocumentService spyWaveblDocumentService = spy(waveblDocumentService);
         when(spyWaveblDocumentService.getCurrentMilliTimestamp()).thenReturn("123");
         String url1 = spyWaveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -106,7 +123,7 @@ public class WaveblDocumentServiceTest {
         Searcher searcher = mock(Searcher.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher, mock(ShippingInstructionService.class));
         boolean thrown = false;
         try {
             String url = waveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -119,15 +136,13 @@ public class WaveblDocumentServiceTest {
     }
 
     @Test
-    public void testSaveOutgoing() {
+    public void testSaveOutgoing() throws IOException {
         EblProviderDocumentDao eblProviderDocumentDaoMock = mock(EblProviderDocumentDao.class);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setUri("/provideruri?token=");
         S3BucketManager s3BucketManagerMock = mock(S3BucketManager.class);
-        TitleDocumentSummaryADto titleDocumentSummaryADto = new TitleDocumentSummaryADto();
-        titleDocumentSummaryADto.setThirdPartyId(123);
-        titleDocumentSummaryADto.setTimestamp(111L);
-        titleDocumentSummaryADto.setDocument(new byte[]{1, 2});
+        TitleDocumentSummaryADto titleDocumentSummaryADto = getTestPayload();
+        System.out.println(JsonSupport.toJson(titleDocumentSummaryADto));
         Audit audit = new Audit();
         when(eblProviderDocumentDaoMock.save(any(EblDocument.class))).thenReturn(EblDocument.builder()
                 .documentOwnerCompanyId(123)
@@ -163,14 +178,17 @@ public class WaveblDocumentServiceTest {
                         .dynamicAttributes(dynamicAttributes)
                         .build()));
         NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+        when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(NetworkParticipant.builder().id(123).inttraCompanyId("802435").build()));
         Searcher searcher = mock(Searcher.class);
         SearchResult searchResult = mock(SearchResult.class);
         when(searcher.findBooking(any(), any())).thenReturn(searchResult);
         when(searchResult.getTotal()).thenReturn(1L);
-        when(searchResult.getSourceAsString()).thenReturn(ELASTIC_SEARCH_RESULT);
+        when(searchResult.getSourceAsString()).thenReturn(ResourceHelper.getResourceAsString("booking/elasticsearchresults.json"));
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher);
+        ShippingInstructionService shippingInstructionService = mock(ShippingInstructionService.class);
+        when(shippingInstructionService.getSIInfoByBL(123, "eblNumber")).thenReturn(null);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher, shippingInstructionService);
         EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
         log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
 
@@ -184,92 +202,108 @@ public class WaveblDocumentServiceTest {
         verify(s3BucketManagerMock, times(1)).saveEblDocument(any());
     }
 
+    @Test
+    public void testSaveOutgoingWithShippingInstructions() throws IOException {
+        EblProviderDocumentDao eblProviderDocumentDaoMock = mock(EblProviderDocumentDao.class);
+        Searcher searcher = mock(Searcher.class);
+        ServiceDefinition serviceDefinition = new ServiceDefinition();
+        serviceDefinition.setUri("/provideruri?token=");
+        S3BucketManager s3BucketManagerMock = mock(S3BucketManager.class);
+        TitleDocumentSummaryADto titleDocumentSummaryADto = getTestPayload();
+        System.out.println(JsonSupport.toJson(titleDocumentSummaryADto));
+        Audit audit = new Audit();
+        when(eblProviderDocumentDaoMock.save(any(EblDocument.class))).thenReturn(EblDocument.builder()
+                .documentOwnerCompanyId(123)
+                .accessToken("token")
+                .actionUserId("123@inttra.com")
+                .thirdPartyDocumentId("documentId")
+                .eblNumber("eblNumber")
+                .hashKey("hashkey").build());
+        when(eblProviderDocumentDaoMock.findUnderPossessionByEblNumberAndInttraCompanyId("eblNumber", 123))
+                .thenReturn(List.of(
+                        EblDocument.builder()
+                                .documentOwnerCompanyId(123)
+                                .accessToken("token")
+                                .actionUserId("123@inttra.com")
+                                .thirdPartyDocumentId("documentId")
+                                .eblNumber("eblNumber")
+                                .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
+                                .hashKey("hashkey1").build(),
+                        EblDocument.builder()
+                                .documentOwnerCompanyId(123)
+                                .accessToken("token")
+                                .actionUserId("123@inttra.com")
+                                .thirdPartyDocumentId("documentId")
+                                .eblNumber("eblNumber")
+                                .currentStatus(DocumentStatus.UNDER_POSSESSION)
+                                .hashKey("hashkey2").build()));
+        ProvidersServiceImpl providersService = mock(ProvidersServiceImpl.class);
+        Map<String, String> dynamicAttributes = new HashMap<>();
+        dynamicAttributes.put("organizationDomain", "waveblDomain");
+        when(providersService.getProviderInvocations(123))
+                .thenReturn(List.of(ProviderInvocation.builder()
+                        .status("CONNECTED")
+                        .dynamicAttributes(dynamicAttributes)
+                        .build()));
+        NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+        when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(NetworkParticipant.builder().id(123).inttraCompanyId("802435").build()));
 
-    static final String ELASTIC_SEARCH_RESULT = "{\n" +
-            "  \"expiresOn\": \"2025-03-20T20:02:11.000+00:00\",\n" +
-            "  \"companyIds\": [\n" +
-            "    \"802442\",\n" +
-            "    \"802435\",\n" +
-            "    \"1000\"\n" +
-            "  ],\n" +
-            "  \"createdDateUtc\": \"2024-02-14T20:02:11.910006Z\",\n" +
-            "  \"lastModifiedDateUtc\": \"2024-02-14T20:02:11.910006Z\",\n" +
-            "  \"state\": \"Requested\",\n" +
-            "  \"bookerName\": \"TESTqaFORWARDER EDIF 2\",\n" +
-            "  \"forwarderName\": \"TESTqaFORWARDER EDIF 2\",\n" +
-            "  \"carrierName\": \"TESTqaCARRIER EDIF\",\n" +
-            "  \"inttraReferenceNumber\": \"2008763072\",\n" +
-            "  \"carrierReferenceNumber\": \"EDIF1000058938ALL\",\n" +
-            "  \"shipperReferenceNumbers\": [],\n" +
-            "  \"forwarderReferenceNumbers\": [],\n" +
-            "  \"purchaseOrderNumbers\": [],\n" +
-            "  \"billOfLadingNumbers\": [],\n" +
-            "  \"contractPartyReferenceNumbers\": [],\n" +
-            "  \"consigneeReferenceNumbers\": [],\n" +
-            "  \"placeOfCarrierReceipt\": {\n" +
-            "    \"city\": \"Mumbai (ex Bombay)\",\n" +
-            "    \"identifierType\": \"UNLOC\",\n" +
-            "    \"identifierValue\": \"INBOM\",\n" +
-            "    \"subdivision\": \"Maharashtra\",\n" +
-            "    \"countryCodeType\": \"ISOAlpha2\",\n" +
-            "    \"countryCodeValue\": \"IN\",\n" +
-            "    \"countryName\": \"INDIA\"\n" +
-            "  },\n" +
-            "  \"placeOfCarrierReceiptEstimatedDepartureDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"placeOfCarrierReceiptEarliestDepartureDate\": \"2023-11-22T00:00:00\",\n" +
-            "  \"placeOfCarrierReceiptEarliestDepartureDateAsSubmitted\": \"20231122\",\n" +
-            "  \"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedFormat\": \"CCYYMMDD\",\n" +
-            "  \"placeOfCarrierReceiptEarliestDepartureDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"firstLegCutoffDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"portOfLoad\": {\n" +
-            "    \"city\": \"Mumbai (ex Bombay)\",\n" +
-            "    \"identifierType\": \"UNLOC\",\n" +
-            "    \"identifierValue\": \"INBOM\",\n" +
-            "    \"subdivision\": \"Maharashtra\",\n" +
-            "    \"countryCodeType\": \"ISOAlpha2\",\n" +
-            "    \"countryCodeValue\": \"IN\",\n" +
-            "    \"countryName\": \"INDIA\"\n" +
-            "  },\n" +
-            "  \"portOfLoadEstimatedDepartureDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"portOfLoadEarliestDepartureDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"mainCarriageCutoffDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"placeOfCarrierDelivery\": {\n" +
-            "    \"city\": \"Singapore\",\n" +
-            "    \"identifierType\": \"UNLOC\",\n" +
-            "    \"identifierValue\": \"SGSIN\",\n" +
-            "    \"countryCodeType\": \"ISOAlpha2\",\n" +
-            "    \"countryCodeValue\": \"SG\",\n" +
-            "    \"countryName\": \"SINGAPORE\"\n" +
-            "  },\n" +
-            "  \"placeOfCarrierDeliveryEstimatedArrivalDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"placeOfCarrierDeliveryLatestDeliveryDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"lastModifiedBy\": \"CU2100\",\n" +
-            "  \"vgmCutoffDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"documentationCutoffDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"numContainers\": 3,\n" +
-            "  \"fullContainerDropoffLocationCutoffDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"containerTypes\": [\n" +
-            "    \"20T5\",\n" +
-            "    \"22T6\"\n" +
-            "  ],\n" +
-            "  \"carrierIdAndName\": \"802435|TESTqaCARRIER EDIF\",\n" +
-            "  \"carrierScac\": \"CA20\",\n" +
-            "  \"carrierId\": \"802435\",\n" +
-            "  \"channel\": \"WEB\",\n" +
-            "  \"createdBy\": \"CU2100\",\n" +
-            "  \"createdByAndFullName\": \"CU2100|Test User QAForwarder EDIF-2\",\n" +
-            "  \"portOfDischarge\": {\n" +
-            "    \"city\": \"Singapore\",\n" +
-            "    \"identifierType\": \"UNLOC\",\n" +
-            "    \"identifierValue\": \"SGSIN\",\n" +
-            "    \"countryCodeType\": \"ISOAlpha2\",\n" +
-            "    \"countryCodeValue\": \"SG\",\n" +
-            "    \"countryName\": \"SINGAPORE\"\n" +
-            "  },\n" +
-            "  \"portOfDischargeEstimatedArrivalDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"portOfDischargeLatestDeliveryDateAsSubmittedHasTimeComponent\": false,\n" +
-            "  \"nonInttraBooking\": false,\n" +
-            "  \"coreBooking\": false,\n" +
-            "  \"complianceRisk\": false\n" +
-            "}\n";
+
+        // execute
+        ShippingInstructionService shippingInstructionService = mock(ShippingInstructionService.class);
+        when(shippingInstructionService.getSIInfoByBL(802435, "eblNumber"))
+                .thenReturn(SIDetailForBillOfLading.builder()
+                        .originalSiId(123)
+                        .siId(123)
+                        .shipmentId(UUID.randomUUID().toString())
+                        .references(Arrays.asList(
+                                Reference.builder().referenceType(ReferenceType.ShipperReferenceNumber.name()).referenceValue("SRNumber").build(),
+                                Reference.builder().referenceType(ReferenceType.BookingNumber.name()).referenceValue("BKNumber").build()
+                        ))
+                        .build());
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher, shippingInstructionService);
+        EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
+        log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
+
+        // assert - only hashkey2 being updated
+        verify(eblProviderDocumentDaoMock, times(1)).findUnderPossessionByEblNumberAndInttraCompanyId("eblNumber", 123);
+        verify(eblProviderDocumentDaoMock, times(1))
+                .update(EblDocument.builder()
+                        .hashKey("hashkey2")
+                        .currentStatus(DocumentStatus.OUT_OF_POSSESSION)
+                        .build());
+        verify(s3BucketManagerMock, times(1)).saveEblDocument(any());
+        verify(shippingInstructionService, times(1)).getSIInfoByBL(802435, "eblNumber");
+        verifyNoInteractions(searcher);
+    }
+
+    private byte[] getTestDocument() throws IOException {
+        return Base64.encodeAsString(ResourceHelper.getResource("wavebl/TESTDocument.pdf").readAllBytes()).getBytes();
+    }
+
+    private TitleDocumentSummaryADto getTestPayload() throws IOException {
+        return TitleDocumentSummaryADto.builder()
+                .documentId(UUID.randomUUID().toString())
+                .thirdPartyId(123)
+                .eblNumber("eblNumber")
+                .document(getTestDocument())
+                .titleSignatures(Stream.of(TitleSignatureDto.builder()
+                                .signatoryName("Carrier")
+                                .signatureType("ISSUE_RESTRICT")
+                                .signatureTime(System.currentTimeMillis()).build())
+                        .toArray(TitleSignatureDto[]::new))
+                .from("802442")
+                .to("802435")
+                .issuerName("Carrier")
+                .identifyingCodes(Stream.of(IdentifyingCodeDto.builder()
+                        .DCSAResponsibleAgencyCode("SCAC")
+                        .partyCode("CA20").build()).toArray(IdentifyingCodeDto[]::new))
+                .shipperName("Shipper")
+                .consigneeName("Consignee")
+                .status("RECEIVED_POSSESSION")
+                .titleStatus("UNCLAIMED_CONSIGNMENT_TO_CONSIGNEE")
+                .accessToken(UUID.randomUUID().toString())
+                .timestamp(System.currentTimeMillis())
+                .build();
+    }
 }

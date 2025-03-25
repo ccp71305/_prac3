@@ -55,6 +55,8 @@ import java.nio.charset.Charset;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +64,8 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.connections.service.Utils.getCsvObjectWriter;
+import static com.inttra.mercury.connections.utils.LegacyRoleConstants.CARRIER_ACCOUNT_APPROVAL_VIEW;
+import static com.inttra.mercury.connections.utils.LegacyRoleConstants.CARRIER_STAFF;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE;
 import static com.inttra.mercury.util.CommonConstants.CARRIER_SUPER_USER_LEGACY_ROLE;
@@ -102,8 +106,10 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_VIEW,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SUPER_USER_LEGACY_ROLE,
+            CARRIER_STAFF})
     public List<ServiceModule> getParticipantModules(@Context SecurityContext securityContext,
                                                      @Valid @Positive @QueryParam("customerNetworkParticipantId") int customerNetworkParticipantId,
                                                      @Valid @Positive @QueryParam("carrierNetworkParticipantId") int carrierNetworkParticipantId) {
@@ -216,8 +222,10 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_VIEW,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SUPER_USER_LEGACY_ROLE,
+            CARRIER_STAFF})
     public CarrierConnectionRequests getCarrierConnectionRequestsByCarrier(@Context SecurityContext securityContext,
                                                                             @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
                                                                             @QueryParam("f_carr_npId") List<Integer> filteredCarrierNetworkParticipantIds,
@@ -251,8 +259,10 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_VIEW,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SUPER_USER_LEGACY_ROLE,
+            CARRIER_STAFF})
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getCarrierConnectionRequestsByCarrierExport(@Context SecurityContext securityContext,
                                                                            @Valid @Positive @PathParam("carrierNetworkParticipantId") int carrierNetworkParticipantId,
@@ -272,8 +282,11 @@ public class CarrierConnectionsResource {
 
                 int offset = 0;
                 int counter = 0;
-
-                List<DataField> customDataFields = connectionRulesService.getParticipantMasterDataFields(loggedInUser, carrierNetworkParticipantId)
+               List<DataField> customDataFields = connectionRulesService.getParticipantMasterDataFields(loggedInUser, carrierNetworkParticipantId, Arrays.asList(CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+                                CARRIER_ACCOUNT_APPROVAL_VIEW,
+                                CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
+                                CARRIER_SUPER_USER_LEGACY_ROLE,
+                                CARRIER_STAFF))
                         .stream()
                         .filter(Objects::nonNull)
                         .filter(dataField -> DataFieldType.Custom.equals(dataField.getFieldType()))
@@ -323,8 +336,10 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
+            CARRIER_ACCOUNT_APPROVAL_VIEW,
             CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SUPER_USER_LEGACY_ROLE,
+            CARRIER_STAFF})
     public CarrierConnectionRequest getCarrierConnectionRequestById(@Context SecurityContext securityContext,
                                                                 @Valid @Positive @PathParam("requestId") int requestId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -334,7 +349,7 @@ public class CarrierConnectionsResource {
     @POST
     @Timed
     @Path("/request")
-    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE})
+    @RolesAllowed({NETWORK_ADMIN_ROLE, COMPANY_USER_ADMIN_ROLE,CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE})
     public CarrierConnectionRequest upsertCarrierConnectionRequest(@Context SecurityContext securityContext,
                                                                    @Valid @NotNull CarrierConnectionRequest carrierConnectionRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -347,8 +362,7 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
-            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE})
     public void approveBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkApprovalRequest bulkApprovalRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.approveConnectionsInBulk(loggedInUser, bulkApprovalRequest);
@@ -360,8 +374,7 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
-            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE})
     public void declineBulkConnections(@Context SecurityContext securityContext, @Valid @NotNull BulkDeclineRequest bulkDeclineRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.declineConnectionsInBulk(loggedInUser, bulkDeclineRequest);
@@ -382,8 +395,7 @@ public class CarrierConnectionsResource {
     @RolesAllowed({NETWORK_ADMIN_ROLE,
             COMPANY_USER_ADMIN_ROLE,
             CARRIER_ACCOUNT_APPROVAL_LEGACY_ROLE,
-            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE,
-            CARRIER_SUPER_USER_LEGACY_ROLE})
+            CARRIER_SECURITY_ADMINISTRATOR_LEGACY_ROLE})
     public void manageConnections(@Context SecurityContext securityContext, @Valid @NotNull CarrierConnectionDetail connectionDetail) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
         connManagementService.manageConnections(loggedInUser, connectionDetail);

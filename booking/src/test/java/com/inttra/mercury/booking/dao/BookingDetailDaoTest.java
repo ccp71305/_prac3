@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import org.junit.After;
+import org.junit.jupiter.api.AfterEach;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -38,7 +38,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
     
     private static EnumMap<BookingAttribute, String> map = new EnumMap<>(BookingAttribute.class);
     
-    @After
+    @AfterEach
     public void cleanup(){
         map.clear();
     }
@@ -464,5 +464,53 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         assertThat(details).isNotNull();
         assertThat(details.size()).isEqualTo(1);
         assertThat(details.get(0)).isEqualTo(confirm);
+    }
+
+    @Test(groups = {"integration"})
+    public void testGetBookingDetails4BL() throws Exception {
+        BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+        String bookingId = TestSupport.genRandomString("BOOKING_");
+        OffsetDateTime now = OffsetDateTime.now();
+        BookingRequestContract requestContract = new BookingRequestContract();
+        requestContract.setInttraReference(inttraReferenceNumber);
+        requestContract.setBookingState(BookingState.REQUEST);
+        bookingDetailDao.save(newBookingDetail(bookingId, inttraReferenceNumber, BookingState.REQUEST, requestContract,
+                Date.from(now.plusDays(400).toInstant())));
+
+        ConfirmPendingMessage pendingMessage = new ConfirmPendingMessage();
+        pendingMessage.setInttraReference(inttraReferenceNumber);
+        pendingMessage.setBookingState(BookingState.PENDING);
+        bookingDetailDao.save(newBookingDetail(bookingId, inttraReferenceNumber, BookingState.CONFIRM, pendingMessage, Date.from(now.plusDays(400).toInstant())));
+
+        BookingRequestContract amendMessage = new BookingRequestContract();
+        amendMessage.setInttraReference(inttraReferenceNumber);
+        amendMessage.setBookingState(BookingState.AMEND);
+        bookingDetailDao.save(newBookingDetail(bookingId, inttraReferenceNumber, BookingState.AMEND, amendMessage,
+                Date.from(now.plusDays(400).toInstant())));
+
+        ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
+        confirmMessage.setInttraReference(inttraReferenceNumber);
+        confirmMessage.setBookingState(BookingState.CONFIRM);
+        bookingDetailDao.save(newBookingDetail(bookingId, inttraReferenceNumber, BookingState.CONFIRM, confirmMessage, Date.from(now.plusDays(400).toInstant())));
+
+        List<BookingDetail> details = bookingDetailDao.getBookingDetails4BL(inttraReferenceNumber);
+
+        Assert.assertNotNull(details);
+        Assert.assertEquals(details.size(), 2);
+        Assert.assertTrue(details.stream().anyMatch(bookingDetail -> BookingState.AMEND == bookingDetail.getState()));
+        Assert.assertTrue(details.stream().anyMatch(bookingDetail -> BookingState.CONFIRM == bookingDetail.getState()));
+    }
+
+    @Test(groups = {"integration"})
+    public void testGetBookingDetails4BLNoResults() throws Exception {
+        BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
+
+        String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
+
+        List<BookingDetail> details = bookingDetailDao.getBookingDetails4BL(inttraReferenceNumber);
+
+        Assert.assertNull(details);
     }
 }

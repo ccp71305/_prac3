@@ -240,7 +240,7 @@ public class NetworkParticipantResourceTest {
     }
 
     private NetworkParticipant buildNetworkParticipant(String name, boolean registered) {
-        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").type(Address.AddressType.Primary).build();
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
