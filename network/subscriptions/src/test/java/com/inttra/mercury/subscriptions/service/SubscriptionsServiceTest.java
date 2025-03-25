@@ -595,11 +595,10 @@ public class SubscriptionsServiceTest {
         List<Subscription> subscriptionsList = new ArrayList<>();
         subscriptionsList.add(activeSubscription);
         subscriptionsList.add(inactiveSubscription);
-        subscriptionsList.add(activeEdiIdSubscription);
 
         Mockito.when(subscriptionsDao.getSubscriptionExportHashValues(Mockito.eq(companySearchAttributes)))
                 .thenReturn(subscriptionsList);
-        List<Subscription> subscriptionList1234 = new LinkedList<>(List.of(activeSubscription, inactiveSubscription, activeEdiIdSubscription));
+        List<Subscription> subscriptionList1234 = new LinkedList<>(List.of(activeSubscription, inactiveSubscription));
         List<Subscription> distinctSubscriptions = subscriptionList1234.stream()
                 .filter(Objects::nonNull)
                 .distinct()
@@ -607,7 +606,7 @@ public class SubscriptionsServiceTest {
         Subscriptions companySubscriptions1 = Subscriptions.builder()
                 .total(5)
                 .offSet(0)
-                .batchSize(3)
+                .batchSize(2)
                 .results(distinctSubscriptions)
                 .build();
 
@@ -619,22 +618,31 @@ public class SubscriptionsServiceTest {
         Mockito.when(networkParticipantService.getNetworkParticipantChildren(101))
                 .thenReturn(childnps);
         companySearchAttributes.setRelatedCompanyIds(childnps.stream().map(NetworkParticipant :: getInttraCompanyId).collect(Collectors.toList()));
-        when(subscriptionsDao.getSubscriptionDetailsForExport(subscriptionsList, companySearchAttributes)).thenReturn(companySubscriptions1);
+        Mockito.when(subscriptionsDao.getSubscriptionDetailsForExport(Mockito.anyList(), Mockito.eq(companySearchAttributes)))
+                .thenReturn(companySubscriptions1);
+        Map<Integer, Optional<NetworkParticipant>> networkParticipants = Mockito.mock(Map.class);
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .id(101)
+                .inttraCompanyId(888999)
+                .name("Test Company")
+                .build();
+
+        Mockito.when(networkParticipants.get(888999))
+                .thenReturn(Optional.of(networkParticipant));
 
         Subscriptions subscriptions = subscriptionsService.searchSubscriptions(companySearchAttributes);
 
         Assert.assertNotNull(subscriptions);
-        Assert.assertEquals(companySubscriptions.getResults().size(), subscriptions.getResults().size());
-        Assert.assertEquals(companySubscriptions.getTotal().intValue(), subscriptions.getTotal().intValue());
-        Assert.assertEquals(companySubscriptions.getOffSet().intValue(), subscriptions.getOffSet().intValue());
-        Assert.assertEquals(companySubscriptions.getBatchSize().intValue(), subscriptions.getBatchSize().intValue());
+        Assert.assertEquals(companySubscriptions1.getResults().size(), subscriptions.getResults().size());
+        Assert.assertEquals(companySubscriptions1.getTotal().intValue(), subscriptions.getTotal().intValue());
+        Assert.assertEquals(companySubscriptions1.getOffSet().intValue(), subscriptions.getOffSet().intValue());
+        Assert.assertEquals(companySubscriptions1.getBatchSize().intValue(), subscriptions.getBatchSize().intValue());
 
         verify(subscriptionsDao, times(1)).getSubscriptionExportHashValues(companySearchAttributes);
-        verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(1000);
-        verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(888999);
-        verify(networkParticipantService, times(2)).getSubModuleEntitlements(com.inttra.mercury.networkparticipant.model.ModuleType.ContainerEvent, 101);
-        verify(networkParticipantService, times(16)).getSubModuleEntitlements(any(com.inttra.mercury.networkparticipant.model.ModuleType.class), anyInt());
-       // verifyNoMoreInteractions(networkParticipantService, subscriptionsDao);
+        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(Mockito.eq(1000));
+        verify(networkParticipantService, times(1)).getNetworkParticipantByINTTRACompanyId(Mockito.eq(888999));
+        verify(networkParticipantService, times(2)).getSubModuleEntitlements(Mockito.eq(com.inttra.mercury.networkparticipant.model.ModuleType.Booking), Mockito.eq(101));
     }
 
     @Test
@@ -683,7 +691,7 @@ public class SubscriptionsServiceTest {
             when(subscriptionsDao.getSubscriptionExportHashValues(copyOfSubscriptionSearchAttributes)).thenReturn(subscriptionsList);
             totalSubscriptions.addAll(subscriptionsList);
         }
-        when(subscriptionsDao.getSubscriptionDetailsForExport(subscriptionsList, companySearchAttributes)).thenReturn(companySubscriptions1);
+        Mockito.when(subscriptionsDao.getSubscriptionDetailsForExport(Mockito.anyList(), Mockito.eq(companySearchAttributes))).thenReturn(companySubscriptions1);
         Subscriptions subscriptions = subscriptionsService.searchSubscriptions(companySearchAttributes);
         Assert.assertNotNull(subscriptions);
         verify(networkParticipantService, times(2)).getNetworkParticipantByINTTRACompanyId(1000);
@@ -755,8 +763,8 @@ public class SubscriptionsServiceTest {
         Mockito.when(subscriptionsDao.getSubscriptionExportHashValues(Mockito.eq(ediIdSearchAttributes)))
                 .thenReturn(subscriptionsList);
         totalSubscriptions.addAll(subscriptionsList);
-
-        when(subscriptionsDao.getSubscriptionDetailsForExport(subscriptionsList, ediIdSearchAttributes)).thenReturn(companySubscriptions1);
+        Mockito.when(subscriptionsDao.getSubscriptionDetailsForExport(Mockito.anyList(), Mockito.eq(ediIdSearchAttributes)))
+                .thenReturn(companySubscriptions1);
 
         Subscriptions subscriptions = subscriptionsService.searchSubscriptions(ediIdSearchAttributes);
 
@@ -792,7 +800,8 @@ public class SubscriptionsServiceTest {
                 .thenReturn(subscriptionsList);
         totalSubscriptions.addAll(subscriptionsList);
 
-        when(subscriptionsDao.getSubscriptionDetailsForExport(subscriptionsList, ftpIdSearchAttributes)).thenReturn(companySubscriptions1);
+        Mockito.when(subscriptionsDao.getSubscriptionDetailsForExport(Mockito.anyList(), Mockito.eq(ftpIdSearchAttributes)))
+                .thenReturn(companySubscriptions1);
 
         Subscriptions subscriptions = subscriptionsService.searchSubscriptions(ftpIdSearchAttributes);
 

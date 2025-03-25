@@ -265,7 +265,7 @@ public class GeographyMasterService {
 
         deleteCountryCurrencyCode(country);
         deleteCountryRegionMapping(country);
-        deleteEmbargoedCountry(country);
+        //deleteEmbargoedCountry(country);
         deleteConnectionRuleCountry(country);
         deleteCustomLocations(country);
         deleteCountryLocation(country);

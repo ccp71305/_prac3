@@ -79,10 +79,10 @@ public class CarrierConnectionsResourceTest {
                 .requests(Collections.emptyList())
                 .build();
 
-        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyList(), anyList(), anyList(), anyString()
-                , any(LocalDate.class), any(LocalDate.class), anyString(), anyString(), eq(0), anyInt())).thenReturn(carrierConnectionRequests1);
-        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyList(),anyList(), anyList(), anyString()
-                , any(LocalDate.class), any(LocalDate.class), anyString(), anyString(), eq(3), anyInt())).thenReturn(carrierConnectionRequests2);
+//        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyList(), anyList(), anyList(), anyString()
+//                , any(LocalDate.class), any(LocalDate.class), anyString(), anyString(), eq(0), anyInt())).thenReturn(carrierConnectionRequests1);
+//        when(connectionService.getCarrierConnectionRequestsForCarrier(any(InttraPrincipal.class), anyInt(),anyList(),anyList(), anyList(), anyString()
+//                , any(LocalDate.class), any(LocalDate.class), anyString(), anyString(), eq(3), anyInt())).thenReturn(carrierConnectionRequests2);
 
         Response response = carrierConnectionsResource.getCarrierConnectionRequestsByCarrierExport(securityContext, 120, null, Collections.singletonList(200),
                 ConnectionRequestStatusType.APPROVED.name(), Date.from(Instant.now()).toString(), Date.from(Instant.now()).toString(), "India");

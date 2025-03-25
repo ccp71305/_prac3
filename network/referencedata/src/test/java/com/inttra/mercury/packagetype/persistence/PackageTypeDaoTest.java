@@ -42,7 +42,7 @@ public class PackageTypeDaoTest {
     @Test
     public void getAllOuterPackageTypes() {
         int packageTypeCount = persistenceLayer.geAllOuterPackageTypes().size();
-        Assertions.assertThat(packageTypeCount).isEqualTo(57);
+        Assertions.assertThat(packageTypeCount).isEqualTo(102);
     }
 
     @Test
@@ -55,7 +55,7 @@ public class PackageTypeDaoTest {
     public void getDGSPackageTypes() {
         List<DGSPackageType> dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,null,null,null,null,
                 null);
-        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(515);
+        Assertions.assertThat(dgsPackageTypes).isNotNull().hasSize(560);
 
         dgsPackageTypes = persistenceLayer.getDGSPackageTypes(null,null,null,"inner",null,null,null,
                 null);

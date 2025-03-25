@@ -42,7 +42,7 @@ public class IntegrationProfileFormatDaoTest {
                     IntegrationProfileFormatReadOnlyMapper.class,
                     IntegrationProfileMapper.class),
             Collections.emptyList(),
-            ServiceName.INTEGRATION_PROFILE
+            new String[] {ServiceName.NETWORK_PARTICIPANT, ServiceName.INTEGRATION_PROFILE}
     );
 
     @BeforeClass
