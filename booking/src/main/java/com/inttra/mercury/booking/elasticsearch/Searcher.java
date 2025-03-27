@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.elasticsearch;
 
 import com.codahale.metrics.annotation.Timed;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.gson.Gson;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.model.BookingState;
@@ -357,14 +358,14 @@ public class Searcher {
 	 * @return The INTTRA reference number if found, otherwise null.
 	 */
 	@Timed
-	public String findInttraReferenceNumber4BL(InttraPrincipal actor, String billOfLadingNumber, String carrierScac, String bookingState ) {
+	public String findInttraReferenceNumber(InttraPrincipal actor, String billOfLadingNumber, String carrierScac, String bookingState ) {
 		SearchResult searchResult = doSearch(actor, 0, 1, Optional.empty(),
 				CollectionSupport.list(
 						Term.<String>builder().name(ElasticsearchSupport.BOOKING_TRANSACTION_BILL_OF_LADING_NUMBERS).value(billOfLadingNumber).build(),
 						Term.<String>builder().name(ElasticsearchSupport.BOOKING_TRANSACTION_CARRIER_SCAC).value(carrierScac).build(),
 						Term.<String>builder().name(ElasticsearchSupport.BOOKING_TRANSACTION_STATE).value(bookingState).build()
 				), Collections.emptyList());
-		return searchResult.isSucceeded() && searchResult.getTotal() > 0 ? searchResult.getFirstHit(IndexedBooking.class).id : null; // id is inttraReferenceNumber
+		return searchResult.isSucceeded() && searchResult.getTotal() > 0 ? searchResult.getFirstHit(ObjectNode.class).id : null; // id is inttraReferenceNumber
 	}
 
 	private SearchSourceBuilder buildElasticSearchRequest(Integer companyId, LocalDateTime fromDateTime) {

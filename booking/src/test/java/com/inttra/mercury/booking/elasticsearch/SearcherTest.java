@@ -1383,7 +1383,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		indexer.index(testBooking);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_USER");
-		String result = searcher.findInttraReferenceNumber4BL(actor, billOfLadingNumber, carrierScac, bookingState.getDisplayCode());
+		String result = searcher.findInttraReferenceNumber(actor, billOfLadingNumber, carrierScac, bookingState.getDisplayCode());
 		Assert.assertNotNull(result);
 		Assert.assertEquals(result, expectedInttraReferenceNumber);
 	}
@@ -1395,7 +1395,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		String carrierScac = "CARR123121";
 		BookingState bookingState = BookingState.CONFIRM;
 		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_USER");
-		String result = searcher.findInttraReferenceNumber4BL(actor, billOfLadingNumber, carrierScac, bookingState.getDisplayCode());
+		String result = searcher.findInttraReferenceNumber(actor, billOfLadingNumber, carrierScac, bookingState.getDisplayCode());
 		Assert.assertNull(result);
 	}
 }
