@@ -122,7 +122,7 @@ public class SiDetailReport extends Report {
                 List<SIDashBoard> siDashBoardsAfterGroupByCarrierName = combineBasedOnTheCarrierName(siDashboardList);
                 siDashboardList.clear();
                 siDashboardList.addAll(siDashBoardsAfterGroupByCarrierName);
-                siDashboardList.add(addAllPartToSIDashBoard(siDashboardList));
+                addAllPartAndUcaLabelToSIDashBoard(siDashboardList);
             }else {
                 List<CarrierSIDashBoard> siDashBoardsAfterGroupByRequesterName = combineBasedOnTheRequesterName(siDashboardCarrierList);
                 siDashboardCarrierList.clear();
@@ -241,6 +241,10 @@ public class SiDetailReport extends Report {
                     double sumCarrierToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCarrierToAccepted())).sum();
                     double sumInttraToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToAccepted())).sum();
 
+                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle/entry.getValue().size()));
+                    sumInttraToCarrier =  Double.parseDouble(String.format("%.2f", sumInttraToCarrier/entry.getValue().size()));
+                    sumCarrierToAccepted =  Double.parseDouble(String.format("%.2f", sumCarrierToAccepted/entry.getValue().size()));
+                    sumInttraToAccepted =  Double.parseDouble(String.format("%.2f", sumInttraToAccepted/entry.getValue().size()));
 
                     // Create a new SIDashBoard object with summed values
                     return new SIDashBoard(
@@ -250,10 +254,11 @@ public class SiDetailReport extends Report {
                             String.valueOf(sumAcceptedAskStatus),
                             String.valueOf(sumPendingAckStatus),
                             String.valueOf(sumRejectedAckStatus),
-                            String.valueOf(sumCompletedCycle),
+                            roundedCycle+"%",
                             String.valueOf(sumInttraToCarrier),
                             String.valueOf(sumCarrierToAccepted),
                             String.valueOf(sumInttraToAccepted)
+
                     );
                 })
                 .collect(Collectors.toList());
@@ -285,6 +290,10 @@ public class SiDetailReport extends Report {
                     double sumInttraToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToAccepted())).sum();
 
 
+                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle/entry.getValue().size()));
+                    sumInttraToCarrier =  Double.parseDouble(String.format("%.2f", sumInttraToCarrier/entry.getValue().size()));
+                    sumCarrierToAccepted =  Double.parseDouble(String.format("%.2f", sumCarrierToAccepted/entry.getValue().size()));
+                    sumInttraToAccepted =  Double.parseDouble(String.format("%.2f", sumInttraToAccepted/entry.getValue().size()));
                     // Create a new CarrierSIDashBoard object with summed values
                     return new CarrierSIDashBoard(
                             RequesterCompanyName,
@@ -293,16 +302,17 @@ public class SiDetailReport extends Report {
                             String.valueOf(sumAcceptedAskStatus),
                             String.valueOf(sumPendingAckStatus),
                             String.valueOf(sumRejectedAckStatus),
-                            String.valueOf(sumCompletedCycle),
+                            roundedCycle+"%",
                             String.valueOf(sumInttraToCarrier),
                             String.valueOf(sumCarrierToAccepted),
                             String.valueOf(sumInttraToAccepted)
+
                     );
                 })
                 .collect(Collectors.toList());
     }
 
-    private SIDashBoard addAllPartToSIDashBoard(List<SIDashBoard> siDashBoardsAfterGroupBy) {
+    private void addAllPartAndUcaLabelToSIDashBoard(List<SIDashBoard> siDashBoardsAfterGroupBy) {
 
         // Stream once to calculate all required values
         int totalReceivedByInttra = 0;
@@ -314,6 +324,7 @@ public class SiDetailReport extends Report {
         double inttraToCarrierInMin = 0.0;
         double carrierToAccepted = 0.0;
         double inttraToAckAccepted = 0.0;
+        int totalNumberOfCarriers = siDashBoardsAfterGroupBy.size();
 
         // Calculate all required values in a single stream operation
         for (SIDashBoard entry : siDashBoardsAfterGroupBy) {
@@ -345,13 +356,13 @@ public class SiDetailReport extends Report {
         }
 
         // Calculate averages
-        double averageInttraToCarrierInMin = calAvg(filteredSize, inttraToCarrierInMin);
-        double averageCarrierToAckAccepeted = calAvg(filteredSize, carrierToAccepted);
-        double averageInttraToAckAccepted = calAvg(filteredSize, inttraToAckAccepted);
+        double averageInttraToCarrierInMin = calAvg(totalNumberOfCarriers, inttraToCarrierInMin);
+        double averageCarrierToAckAccepeted = calAvg(totalNumberOfCarriers, carrierToAccepted);
+        double averageInttraToAckAccepted = calAvg(totalNumberOfCarriers, inttraToAckAccepted);
 
         // Calculate total completed cycle
         double totalCompletedCycle = (totalSentByInttraToCarrier > 0) ?
-                ((double) acceptedByCarrier / totalSentByInttraToCarrier) * 100 : 0.0;
+                ((double) acceptedByCarrier / totalReceivedByInttra) * 100 : 0.0;
         String roundedCycle = String.format("%.2f", totalCompletedCycle);
 
         // Create and add summary object
@@ -367,7 +378,14 @@ public class SiDetailReport extends Report {
                 String.valueOf(averageCarrierToAckAccepeted),
                 String.valueOf(averageInttraToAckAccepted)
         );
-        return  allObject;
+        siDashboardList.add(allObject);
+        SIDashBoard obj1 = new SIDashBoard("","","","","","","","","","");
+        SIDashBoard obj2 = new SIDashBoard("","","","","","","","","","");
+        SIDashBoard labelForUcaCarrier = new SIDashBoard("*Does not include UCA carrier transactions","","","","","","","","","");
+        siDashboardList.add(obj1);
+        siDashboardList.add(obj2);
+        siDashboardList.add(labelForUcaCarrier);
+
     }
     private CarrierSIDashBoard addAllPartToSIDashBoardCarrier(List<CarrierSIDashBoard> carrierSiDashBoardList) {
 
@@ -381,7 +399,7 @@ public class SiDetailReport extends Report {
         double inttraToCarrierInMin = 0.0;
         double carrierToAccepted = 0.0;
         double inttraToAckAccepted = 0.0;
-
+        int totalNumberOfCarriers = carrierSiDashBoardList.size();
         // Calculate all required values in a single stream operation
         for (CarrierSIDashBoard entry : carrierSiDashBoardList) {
             if (entry.getOriginalSiId() != null) {
@@ -412,13 +430,13 @@ public class SiDetailReport extends Report {
         }
 
         // Calculate averages
-        double averageInttraToCarrierInMin = calAvg(filteredSize, inttraToCarrierInMin);
-        double averageCarrierToAckAccepeted = calAvg(filteredSize, carrierToAccepted);
-        double averageInttraToAckAccepted = calAvg(filteredSize, inttraToAckAccepted);
+        double averageInttraToCarrierInMin = calAvg(totalNumberOfCarriers, inttraToCarrierInMin);
+        double averageCarrierToAckAccepeted = calAvg(totalNumberOfCarriers, carrierToAccepted);
+        double averageInttraToAckAccepted = calAvg(totalNumberOfCarriers, inttraToAckAccepted);
 
         // Calculate total completed cycle
         double totalCompletedCycle = (totalSentByInttraToCarrier > 0) ?
-                ((double) acceptedByCarrier / totalSentByInttraToCarrier) * 100 : 0.0;
+                ((double) acceptedByCarrier / totalReceivedByInttra) * 100 : 0.0;
         String roundedCycle = String.format("%.2f", totalCompletedCycle);
 
         // Create and add summary object

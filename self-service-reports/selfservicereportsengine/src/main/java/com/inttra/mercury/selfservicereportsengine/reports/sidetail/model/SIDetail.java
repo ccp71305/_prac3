@@ -116,30 +116,30 @@ public class SIDetail {
     private String packageLevel;
     @Column(index = 50,header = "Marks and Numbers",columnWidth = 24)
     private String marksAndNumbers;
-    @Column(index = 51,header = "Package Count",columnWidth = 18)
-    private String packageCount;
-    @Column(index = 52,header = "Package Type",columnWidth = 16)
+//    @Column(index = 51,header = "Package Count",columnWidth = 18)
+//    private String packageCount;
+    @Column(index = 51,header = "Package Type",columnWidth = 16)
     private String packageType;
-    @Column(index = 53,header = "Cargo Description",columnWidth = 34)
+    @Column(index = 52,header = "Cargo Description",columnWidth = 34)
     private String cargoDescription;
-    @Column(index = 54,header = "HS Code",columnWidth = 14)
+    @Column(index = 53,header = "HS Code",columnWidth = 14)
     private String hsCode;
-    @Column(index = 55,header = "NCM Code",columnWidth = 14)
+    @Column(index = 54,header = "NCM Code",columnWidth = 14)
     private String ncmCode;
-    @Column(index = 56,header = "Schedule B Code",columnWidth = 20)
+    @Column(index = 55,header = "Schedule B Code",columnWidth = 20)
     private String scheduleBCode;
-    @Column(index = 57,header = "Dangerous Goods Number",columnWidth = 30)
+    @Column(index = 56,header = "Dangerous Goods Number",columnWidth = 30)
     private String dangerousGoodsNumber;
-    @Column(index = 58,header = "Reefer Comments",columnWidth = 34)
+    @Column(index = 57,header = "Reefer Comments",columnWidth = 34)
     private String refferComments;
-    @Column(index = 59,header = "Temperature",columnWidth = 20)
+    @Column(index = 58,header = "Temperature",columnWidth = 20)
     private String temperature;
-    @Column(index = 60,header = "Weight",columnWidth = 34)
+    @Column(index = 59,header = "Weight",columnWidth = 34)
     private String weight;
-    @Column(index = 61, header = "SI Name",columnWidth = 34)
+    @Column(index = 60, header = "SI Name",columnWidth = 34)
     private String siName;
-    @Column(index = 62 ,header = "Channel",columnWidth = 34)
+    @Column(index = 61 ,header = "Channel",columnWidth = 34)
     private String channel;
-    @Column(index = 63,header = "Time Sent Out to Carrier",columnWidth = 34)
+    @Column(index = 62,header = "Time Sent Out to Carrier",columnWidth = 34)
     private String timeSentOutToCarrier;
 }
