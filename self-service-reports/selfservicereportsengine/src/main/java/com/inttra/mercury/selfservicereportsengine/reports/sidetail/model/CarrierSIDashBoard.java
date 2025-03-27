@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @Data
 
 @GroupHeaders(value = {
-        @GroupHeader(rowIndex = 0, title = "Requester"),
+        @GroupHeader(rowIndex = 0, title = "Requestor"),
         @GroupHeader(rowIndex = 0, title = "NUMBER OF SHIPPING INSTRUCTIONS", mergeCells = true, mergeCellsStartAt = "B1", mergeCellsEndAt = "G1"),
         @GroupHeader(rowIndex = 0, title = "AVERAGE TIME IN MINUTES", mergeCells = true, mergeCellsStartAt = "H1", mergeCellsEndAt = "J1")
 
