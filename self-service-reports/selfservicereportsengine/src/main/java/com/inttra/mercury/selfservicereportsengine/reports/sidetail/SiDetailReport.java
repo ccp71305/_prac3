@@ -236,12 +236,12 @@ public class SiDetailReport extends Report {
                     int sumAcceptedAskStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getAcceptedAskStatus())).sum();
                     int sumPendingAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getPendingAckStatus())).sum();
                     int sumRejectedAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getRejectedAckStatus())).sum();
-                    double sumCompletedCycle = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCompletedCycle())).sum();
+                    double sumCompletedCycle = (double) sumAcceptedAskStatus /sumOriginalSiId;
                     double sumInttraToCarrier = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToCarrier())).sum();
                     double sumCarrierToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCarrierToAccepted())).sum();
                     double sumInttraToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToAccepted())).sum();
 
-                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle/entry.getValue().size()));
+                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle*100));
                     sumInttraToCarrier =  Double.parseDouble(String.format("%.2f", sumInttraToCarrier/entry.getValue().size()));
                     sumCarrierToAccepted =  Double.parseDouble(String.format("%.2f", sumCarrierToAccepted/entry.getValue().size()));
                     sumInttraToAccepted =  Double.parseDouble(String.format("%.2f", sumInttraToAccepted/entry.getValue().size()));
@@ -284,13 +284,13 @@ public class SiDetailReport extends Report {
                     int sumAcceptedAskStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getAcceptedAskStatus())).sum();
                     int sumPendingAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getPendingAckStatus())).sum();
                     int sumRejectedAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getRejectedAckStatus())).sum();
-                    double sumCompletedCycle = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCompletedCycle())).sum();
+                    double sumCompletedCycle = (double) sumAcceptedAskStatus /sumOriginalSiId;
                     double sumInttraToCarrier = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToCarrier())).sum();
                     double sumCarrierToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCarrierToAccepted())).sum();
                     double sumInttraToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToAccepted())).sum();
 
 
-                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle/entry.getValue().size()));
+                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle*100));
                     sumInttraToCarrier =  Double.parseDouble(String.format("%.2f", sumInttraToCarrier/entry.getValue().size()));
                     sumCarrierToAccepted =  Double.parseDouble(String.format("%.2f", sumCarrierToAccepted/entry.getValue().size()));
                     sumInttraToAccepted =  Double.parseDouble(String.format("%.2f", sumInttraToAccepted/entry.getValue().size()));

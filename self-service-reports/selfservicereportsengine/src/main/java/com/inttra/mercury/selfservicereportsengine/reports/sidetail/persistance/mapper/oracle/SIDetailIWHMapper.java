@@ -70,7 +70,7 @@ public interface SIDetailIWHMapper {
             @Result(property = "packageLevel", column = "PACKAGE_LEVEL"),
             @Result(property = "marksAndNumbers", column = "MARKS_AND_NUMBERS_CLOB_ID"),
 //            @Result(property = "packageCount", column = "PACKAGE_COUNT"),
-            @Result(property = "packageType", column = "PACKAGE_TYPE"),
+//            @Result(property = "packageType", column = "PACKAGE_TYPE"),
             @Result(property = "cargoDescription", column = "CARGO_DESCRIPTION_INIT"),
             @Result(property = "hsCode", column = "HARMONIZED_SYSTEM_CODE"),
             @Result(property = "ncmCode", column = "NCM_CODE_LIST"),
