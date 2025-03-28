@@ -70,7 +70,7 @@ public interface SIDetailIWHMapper {
             @Result(property = "packageLevel", column = "PACKAGE_LEVEL"),
             @Result(property = "marksAndNumbers", column = "MARKS_AND_NUMBERS_CLOB_ID"),
 //            @Result(property = "packageCount", column = "PACKAGE_COUNT"),
-            @Result(property = "packageType", column = "PACKAGE_TYPE"),
+//            @Result(property = "packageType", column = "PACKAGE_TYPE"),
             @Result(property = "cargoDescription", column = "CARGO_DESCRIPTION_INIT"),
             @Result(property = "hsCode", column = "HARMONIZED_SYSTEM_CODE"),
             @Result(property = "ncmCode", column = "NCM_CODE_LIST"),
@@ -147,7 +147,7 @@ public interface SIDetailIWHMapper {
             @Result(property = "carrierToAccepted", column = "CARRIERTOACKACCEPTED_MINUTES"),
             @Result(property = "inttraToAccepted", column = "INTTRATOACKACCEPTED_MINUTES")
     })
-    List<SIDashBoard> getIWHSIDashBoard(@Param("originalSiIdList") List<String> revisionIdList);
+    List<SIDashBoard> getIWHSIDashBoard(String whereClause);
 
     @SelectProvider(type = SIDetailIIWHSQLBuilder.class,method = "buildQueryToGetIWHSiDashBoardForCarrier")
     @Results(id = "shipmentInfoResultMapCarrier", value = {
@@ -162,6 +162,6 @@ public interface SIDetailIWHMapper {
             @Result(property = "carrierToAccepted", column = "CARRIERTOACKACCEPTED_MINUTES"),
             @Result(property = "inttraToAccepted", column = "INTTRATOACKACCEPTED_MINUTES")
     })
-    List<CarrierSIDashBoard> getIWHSIDashBoardForCarrierr(@Param("originalSiIdList") List<String> revisionIdList);
+    List<CarrierSIDashBoard> getIWHSIDashBoardForCarrierr(String whereClause);
 
 }

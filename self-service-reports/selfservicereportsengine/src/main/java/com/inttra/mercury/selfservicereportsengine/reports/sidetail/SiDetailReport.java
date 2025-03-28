@@ -8,12 +8,15 @@ import com.inttra.mercury.email.model.EmailParams;
 import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
 import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Parameter;
 import com.inttra.mercury.selfservicereportsengine.engine.enums.EmailType;
-import com.inttra.mercury.selfservicereportsengine.engine.model.ReportFile;
+import com.inttra.mercury.selfservicereportsengine.engine.model.*;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ExcelWriter;
 import com.inttra.mercury.selfservicereportsengine.engine.output.excel.ResultSheet;
 import com.inttra.mercury.selfservicereportsengine.engine.services.Report;
 import com.inttra.mercury.selfservicereportsengine.engine.services.ReportRequestService;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.OracleSqlUtils;
+import com.inttra.mercury.selfservicereportsengine.engine.utils.SqlUtils;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.CarrierSIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDashBoard;
 import com.inttra.mercury.selfservicereportsengine.reports.sidetail.model.SIDetail;
@@ -48,6 +51,7 @@ public class SiDetailReport extends Report {
     private List<String> emailTypeFromParametesList= new ArrayList<>();
     private static final String EMAIL_TYPE_CUSTOMER = "SID_CUS";
     private static final String EMAIL_TYPE_CARRIERS = "SID_CAR";
+    private static final String REQUESTOR_FILTER_CLAUSE = " exists (select 1 from IWH.si_company sco where sco.REVISION_ID = si.REVISION_ID and sco.ES_COMPANY_ID in (%s))";
     private boolean SI_CARRIER_DASHBOARD_TYPE = false;
 
     @Inject
@@ -85,20 +89,20 @@ public class SiDetailReport extends Report {
     protected void execute() {
         try{
             List<String> filteredSiIdList = siDetailReportDao.getSiFilteredIdList(requestParameters);
+            String whereClause = buildFiltredSqlQuery(requestParameters);
+
             boolean isCustomerReport = "SI_MGMT_WITH_CONTAINER".equals(requestParameters.getReportShortName());
-            for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )){
+            for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )) {
 
+                siDetailList.addAll(siDetailReportDao.getSiDetails(batchedFilterIdList));
+                siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
 
-                if (isCustomerReport){
-                    siDetailList.addAll(siDetailReportDao.getSiDetails(batchedFilterIdList));
-                    siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
-                    siDashboardList.addAll(siDetailReportDao.getSIDashBoard(batchedFilterIdList));
-                }else {
-                    SI_CARRIER_DASHBOARD_TYPE = true;
-                    siDetailList.addAll(siDetailReportDao.getSiDetails(batchedFilterIdList));
-                    siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
-                    siDashboardCarrierList.addAll(siDetailReportDao.getSIDashBoardCarrier(batchedFilterIdList));
-                }
+            }
+            if(isCustomerReport){
+                siDashboardList.addAll(siDetailReportDao.getSIDashBoard(whereClause));
+            }else {
+                SI_CARRIER_DASHBOARD_TYPE = true;
+                siDashboardCarrierList.addAll(siDetailReportDao.getSIDashBoardCarrier(whereClause));
             }
             //Adding All part to the report
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
@@ -119,15 +123,9 @@ public class SiDetailReport extends Report {
     protected void postExecute() {
         try {
             if (!SI_CARRIER_DASHBOARD_TYPE) {
-                List<SIDashBoard> siDashBoardsAfterGroupByCarrierName = combineBasedOnTheCarrierName(siDashboardList);
-                siDashboardList.clear();
-                siDashboardList.addAll(siDashBoardsAfterGroupByCarrierName);
                 addAllPartAndUcaLabelToSIDashBoard(siDashboardList);
             }else {
-                List<CarrierSIDashBoard> siDashBoardsAfterGroupByRequesterName = combineBasedOnTheRequesterName(siDashboardCarrierList);
-                siDashboardCarrierList.clear();
-                siDashboardCarrierList.addAll(siDashBoardsAfterGroupByRequesterName);
-                siDashboardCarrierList.add(addAllPartToSIDashBoardCarrier(siDashboardCarrierList));
+                addAllPartToSIDashBoardCarrier(siDashboardCarrierList);
             }
             log.info(String.format("RequestId: %s ", this.getRequestId()));
             byte[] resultData = excelWriter.write(Arrays.asList(getParameterSheet(), getSummarySheet(), getDetailedSheet(), getDashboardSheet(SI_CARRIER_DASHBOARD_TYPE)));
@@ -214,180 +212,7 @@ public class SiDetailReport extends Report {
         return emailVariables;
     }
 
-    public double calAvg(long filteredSize, double avragecal) {
-        return (filteredSize > 0) ? Double.parseDouble(String.format("%.2f", avragecal / filteredSize)) : 0.0;
-    }
-    private List<SIDashBoard>  combineBasedOnTheCarrierName(List<SIDashBoard> siDashboardListForGrouping) {
-        // For each group, aggregate the values
-        // Sum the fields (ensure proper conversion to numbers for summing)
-        // Create a new SIDashBoard object with summed values
-        return siDashboardListForGrouping.stream()
-                .collect(Collectors.groupingBy(SIDashBoard::getCarrierCompanyName))
-                .entrySet()
-                .stream()
-                .map(entry -> {
-                    // For each group, aggregate the values
-                    String carrierCompanyName = entry.getKey();
-                    List<SIDashBoard> groupedList = entry.getValue();
-
-                    // Sum the fields (ensure proper conversion to numbers for summing)
-                    int sumOriginalSiId = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getOriginalSiId())).sum();
-                    int sumSentByInttraToCarrierCount = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getSentByInttraToCarrierCount())).sum();
-                    int sumAcceptedAskStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getAcceptedAskStatus())).sum();
-                    int sumPendingAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getPendingAckStatus())).sum();
-                    int sumRejectedAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getRejectedAckStatus())).sum();
-                    double sumCompletedCycle = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCompletedCycle())).sum();
-                    double sumInttraToCarrier = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToCarrier())).sum();
-                    double sumCarrierToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCarrierToAccepted())).sum();
-                    double sumInttraToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToAccepted())).sum();
-
-                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle/entry.getValue().size()));
-                    sumInttraToCarrier =  Double.parseDouble(String.format("%.2f", sumInttraToCarrier/entry.getValue().size()));
-                    sumCarrierToAccepted =  Double.parseDouble(String.format("%.2f", sumCarrierToAccepted/entry.getValue().size()));
-                    sumInttraToAccepted =  Double.parseDouble(String.format("%.2f", sumInttraToAccepted/entry.getValue().size()));
-
-                    // Create a new SIDashBoard object with summed values
-                    return new SIDashBoard(
-                            carrierCompanyName,
-                            String.valueOf(sumOriginalSiId),
-                            String.valueOf(sumSentByInttraToCarrierCount),
-                            String.valueOf(sumAcceptedAskStatus),
-                            String.valueOf(sumPendingAckStatus),
-                            String.valueOf(sumRejectedAckStatus),
-                            roundedCycle+"%",
-                            String.valueOf(sumInttraToCarrier),
-                            String.valueOf(sumCarrierToAccepted),
-                            String.valueOf(sumInttraToAccepted)
-
-                    );
-                })
-                .collect(Collectors.toList());
-    }
-
-    private List<CarrierSIDashBoard>  combineBasedOnTheRequesterName(List<CarrierSIDashBoard> siDashboardListForGrouping) {
-        // For each group, aggregate the values
-        // Sum the fields (ensure proper conversion to numbers for summing)
-        // Create a new SIDashBoard object with summed values
-        return siDashboardListForGrouping.stream()
-                .collect(Collectors.groupingBy(CarrierSIDashBoard::getRequesterCompanyName))
-                .entrySet()
-                .stream()
-                .map(entry -> {
-                    // For each group, aggregate the values
-                    String RequesterCompanyName = entry.getKey();
-
-                    List<CarrierSIDashBoard> groupedList = entry.getValue();
-
-                    // Sum the fields (ensure proper conversion to numbers for summing)
-                    int sumOriginalSiId = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getOriginalSiId())).sum();
-                    int sumSentByInttraToCarrierCount = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getSentByInttraToCarrierCount())).sum();
-                    int sumAcceptedAskStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getAcceptedAskStatus())).sum();
-                    int sumPendingAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getPendingAckStatus())).sum();
-                    int sumRejectedAckStatus = groupedList.stream().mapToInt(board -> Integer.parseInt(board.getRejectedAckStatus())).sum();
-                    double sumCompletedCycle = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCompletedCycle())).sum();
-                    double sumInttraToCarrier = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToCarrier())).sum();
-                    double sumCarrierToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getCarrierToAccepted())).sum();
-                    double sumInttraToAccepted = groupedList.stream().mapToDouble(board -> Double.parseDouble(board.getInttraToAccepted())).sum();
-
-
-                    double roundedCycle = Double.parseDouble(String.format("%.2f", sumCompletedCycle/entry.getValue().size()));
-                    sumInttraToCarrier =  Double.parseDouble(String.format("%.2f", sumInttraToCarrier/entry.getValue().size()));
-                    sumCarrierToAccepted =  Double.parseDouble(String.format("%.2f", sumCarrierToAccepted/entry.getValue().size()));
-                    sumInttraToAccepted =  Double.parseDouble(String.format("%.2f", sumInttraToAccepted/entry.getValue().size()));
-                    // Create a new CarrierSIDashBoard object with summed values
-                    return new CarrierSIDashBoard(
-                            RequesterCompanyName,
-                            String.valueOf(sumOriginalSiId),
-                            String.valueOf(sumSentByInttraToCarrierCount),
-                            String.valueOf(sumAcceptedAskStatus),
-                            String.valueOf(sumPendingAckStatus),
-                            String.valueOf(sumRejectedAckStatus),
-                            roundedCycle+"%",
-                            String.valueOf(sumInttraToCarrier),
-                            String.valueOf(sumCarrierToAccepted),
-                            String.valueOf(sumInttraToAccepted)
-
-                    );
-                })
-                .collect(Collectors.toList());
-    }
-
-    private void addAllPartAndUcaLabelToSIDashBoard(List<SIDashBoard> siDashBoardsAfterGroupBy) {
-
-        // Stream once to calculate all required values
-        int totalReceivedByInttra = 0;
-        int totalSentByInttraToCarrier = 0;
-        int acceptedByCarrier = 0;
-        int notAckByCarrier = 0;
-        int rejectedByCarrier = 0;
-        long filteredSize = 0;
-        double inttraToCarrierInMin = 0.0;
-        double carrierToAccepted = 0.0;
-        double inttraToAckAccepted = 0.0;
-        int totalNumberOfCarriers = siDashBoardsAfterGroupBy.size();
-
-        // Calculate all required values in a single stream operation
-        for (SIDashBoard entry : siDashBoardsAfterGroupBy) {
-            if (entry.getOriginalSiId() != null) {
-                totalReceivedByInttra += Integer.parseInt(entry.getOriginalSiId());
-            }
-            if (entry.getSentByInttraToCarrierCount() != null) {
-                totalSentByInttraToCarrier += Integer.parseInt(entry.getSentByInttraToCarrierCount());
-            }
-            if (entry.getAcceptedAskStatus() != null) {
-                acceptedByCarrier += Integer.parseInt(entry.getAcceptedAskStatus());
-            }
-            if (entry.getPendingAckStatus() != null) {
-                notAckByCarrier += Integer.parseInt(entry.getPendingAckStatus());
-            }
-            if (entry.getRejectedAckStatus() != null) {
-                rejectedByCarrier += Integer.parseInt(entry.getRejectedAckStatus());
-            }
-            if (entry.getInttraToCarrier() != null) {
-                filteredSize++;
-                inttraToCarrierInMin += Float.parseFloat(entry.getInttraToCarrier());
-            }
-            if (entry.getCarrierToAccepted() != null) {
-                carrierToAccepted += Float.parseFloat(entry.getCarrierToAccepted());
-            }
-            if (entry.getInttraToAccepted() != null) {
-                inttraToAckAccepted += Float.parseFloat(entry.getInttraToAccepted());
-            }
-        }
-
-        // Calculate averages
-        double averageInttraToCarrierInMin = calAvg(totalNumberOfCarriers, inttraToCarrierInMin);
-        double averageCarrierToAckAccepeted = calAvg(totalNumberOfCarriers, carrierToAccepted);
-        double averageInttraToAckAccepted = calAvg(totalNumberOfCarriers, inttraToAckAccepted);
-
-        // Calculate total completed cycle
-        double totalCompletedCycle = (totalSentByInttraToCarrier > 0) ?
-                ((double) acceptedByCarrier / totalReceivedByInttra) * 100 : 0.0;
-        String roundedCycle = String.format("%.2f", totalCompletedCycle);
-
-        // Create and add summary object
-        SIDashBoard allObject = new SIDashBoard(
-                "All",
-                String.valueOf(totalReceivedByInttra),
-                String.valueOf(totalSentByInttraToCarrier),
-                String.valueOf(acceptedByCarrier),
-                String.valueOf(notAckByCarrier),
-                String.valueOf(rejectedByCarrier),
-                roundedCycle+"%",
-                String.valueOf(averageInttraToCarrierInMin),
-                String.valueOf(averageCarrierToAckAccepeted),
-                String.valueOf(averageInttraToAckAccepted)
-        );
-        siDashboardList.add(allObject);
-        SIDashBoard obj1 = new SIDashBoard("","","","","","","","","","");
-        SIDashBoard obj2 = new SIDashBoard("","","","","","","","","","");
-        SIDashBoard labelForUcaCarrier = new SIDashBoard("*Does not include UCA carrier transactions","","","","","","","","","");
-        siDashboardList.add(obj1);
-        siDashboardList.add(obj2);
-        siDashboardList.add(labelForUcaCarrier);
-
-    }
-    private CarrierSIDashBoard addAllPartToSIDashBoardCarrier(List<CarrierSIDashBoard> carrierSiDashBoardList) {
+    private void  addAllPartToSIDashBoardCarrier(List<CarrierSIDashBoard> carrierSiDashBoardList) {
 
         // Stream once to calculate all required values
         int totalReceivedByInttra = 0;
@@ -453,7 +278,185 @@ public class SiDetailReport extends Report {
                 String.valueOf(averageInttraToAckAccepted)
         );
 
-        return allObject;
+        carrierSiDashBoardList.add(allObject);
     }
 
-}
+
+    public String buildFiltredSqlQuery(RequestParameters requestParameters) {
+        // Check if requestParameters is valid
+        if (requestParameters == null || requestParameters.getRequestParameterList() == null || requestParameters.getRequestParameterList().isEmpty()) {
+            throw new IllegalArgumentException("Request Parameters cannot be empty.");
+        }
+
+        StringBuilder sqlBuilder = new StringBuilder();
+
+
+        // Getting the start and end date with the date format
+        String siDateTypeParam = requestParameters.getString(Parameter.SI_DATE_TYPE);
+
+        DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.SiCreation);
+        if (startToEndRange == null || !startToEndRange.hasBoth()) {
+            throw new IllegalArgumentException("Missing start - to end date values");
+        }
+
+        // Start the WHERE clause
+        sqlBuilder.append(" (");
+
+        if (siDateTypeParam.equals("REQUESTED_DATE")) {
+            sqlBuilder.append(OracleSqlUtils.buildDateClause("si.REVISION_DATE", startToEndRange));
+        } else if (siDateTypeParam.equals("ACK_DATE")) {
+            sqlBuilder.append(OracleSqlUtils.buildDateClause("si.ACKNOWLEDGEMENT_DATE", startToEndRange));
+        } else {
+            throw new IllegalArgumentException(String.format("%s datetype is not supported", siDateTypeParam));
+        }
+
+        // Handle carrier IDs and requestor IDs
+        if (requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")) {
+            // Carrier IDs
+            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.CARRIER_ID);
+            if (carrierIdList != null && !carrierIdList.isEmpty()) {
+                sqlBuilder.append(" AND ").append(SqlUtils.buildClause("si.CARRIER_COMPANY_ID", carrierIdList));
+            }
+
+            // Requestor IDs
+            List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+            if (requestorIdList != null && !requestorIdList.isEmpty()) {
+                sqlBuilder.append(" AND ").append(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
+                log.info("Requestparameters requester Id " + requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
+
+                // Append EXISTS clause if requestorIdList is not empty
+                sqlBuilder.append("");
+            }
+        } else {
+            // Determine if report is requested by carrier
+            boolean isReportRequestedByCarrier = requestParameters.getRequestParameterList().stream()
+                    .anyMatch(requestParameter -> "P_REQUESTOR_ACTIVITIES".equals(requestParameter.getName()) && "CARRIER".equals(requestParameter.getValue()));
+
+            // Handle carrier and requester IDs
+            List<Long> carrierIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
+            if (isReportRequestedByCarrier) {
+                if (carrierIdList != null && !carrierIdList.isEmpty()) {
+                    sqlBuilder.append(" AND ").append(SqlUtils.buildClause("si.CARRIER_COMPANY_ID", carrierIdList));
+                }
+            } else {
+                if (carrierIdList != null && !carrierIdList.isEmpty()) {
+                    sqlBuilder.append(" AND ").append(SqlUtils.buildClause("si.REQUESTOR_COMPANY_ID", carrierIdList));
+                }
+            }
+        }
+
+        // Handle Vessel and Voyage
+        boolean isVesselNameNotEmpty = requestParameters.getRequestParameterList().stream()
+                .anyMatch(param -> "P_VESSEL".equals(param.getName()) && !"<ANY>".equals(param.getValue()));
+        boolean isVoyageNameNotEmpty = requestParameters.getRequestParameterList().stream()
+                .anyMatch(param -> "P_VOYAGE".equals(param.getName()) && !"<ANY>".equals(param.getValue()));
+
+        if (isVesselNameNotEmpty) {
+            List<String> vessel = new ArrayList<>();
+            vessel.add(requestParameters.getRequestParameterList().stream()
+                    .filter(parameter -> "P_VESSEL".equals(parameter.getName()) && !"<ANY>".equals(parameter.getValue()))
+                    .map(RequestParameter::getValue)
+                    .findFirst().orElse(""));
+            sqlBuilder.append(" AND ").append(SqlUtils.buildClause("si.MAIN_TRANSPORT_NAME", vessel));
+        }
+
+        if (isVoyageNameNotEmpty) {
+            List<String> voyage = new ArrayList<>();
+            voyage.add(requestParameters.getRequestParameterList().stream()
+                    .filter(parameter -> "P_VOYAGE".equals(parameter.getName()) && !"<ANY>".equals(parameter.getValue()))
+                    .map(RequestParameter::getValue)
+                    .findFirst().orElse(""));
+            sqlBuilder.append(" AND ").append(SqlUtils.buildClause("si.MAIN_CONVEYANCE_NUMBER", voyage));
+        }
+
+        // Close the WHERE clause with a closing parenthesis
+        sqlBuilder.append(")");
+
+        // Log the generated SQL
+        log.info(String.format("sql output = %s", sqlBuilder.toString()));
+
+        // Return the final SQL query string
+        return sqlBuilder.toString();
+    }
+
+
+
+
+    private void addAllPartAndUcaLabelToSIDashBoard(List<SIDashBoard> siDashboardList) {
+        // Stream once to calculate all required values
+        int totalReceivedByInttra = 0;
+        int totalSentByInttraToCarrier = 0;
+        int acceptedByCarrier = 0;
+        int notAckByCarrier = 0;
+        int rejectedByCarrier = 0;
+        long filteredSize = 0;
+        double inttraToCarrierInMin = 0.0;
+        double carrierToAccepted = 0.0;
+        double inttraToAckAccepted = 0.0;
+        int totalNumberOfCarriers = siDashboardList.size();
+
+        // Calculate all required values in a single stream operation
+        for (SIDashBoard entry : siDashboardList) {
+            if (entry.getOriginalSiId() != null) {
+                totalReceivedByInttra += Integer.parseInt(entry.getOriginalSiId());
+            }
+            if (entry.getSentByInttraToCarrierCount() != null) {
+                totalSentByInttraToCarrier += Integer.parseInt(entry.getSentByInttraToCarrierCount());
+            }
+            if (entry.getAcceptedAskStatus() != null) {
+                acceptedByCarrier += Integer.parseInt(entry.getAcceptedAskStatus());
+            }
+            if (entry.getPendingAckStatus() != null) {
+                notAckByCarrier += Integer.parseInt(entry.getPendingAckStatus());
+            }
+            if (entry.getRejectedAckStatus() != null) {
+                rejectedByCarrier += Integer.parseInt(entry.getRejectedAckStatus());
+            }
+            if (entry.getInttraToCarrier() != null) {
+                filteredSize++;
+                inttraToCarrierInMin += Float.parseFloat(entry.getInttraToCarrier());
+            }
+            if (entry.getCarrierToAccepted() != null) {
+                carrierToAccepted += Float.parseFloat(entry.getCarrierToAccepted());
+            }
+            if (entry.getInttraToAccepted() != null) {
+                inttraToAckAccepted += Float.parseFloat(entry.getInttraToAccepted());
+            }
+        }
+
+        // Calculate averages
+        double averageInttraToCarrierInMin = calAvg(totalNumberOfCarriers, inttraToCarrierInMin);
+        double averageCarrierToAckAccepeted = calAvg(totalNumberOfCarriers, carrierToAccepted);
+        double averageInttraToAckAccepted = calAvg(totalNumberOfCarriers, inttraToAckAccepted);
+
+        // Calculate total completed cycle
+        double totalCompletedCycle = (totalSentByInttraToCarrier > 0) ?
+                ((double) acceptedByCarrier / totalReceivedByInttra) * 100 : 0.0;
+        String roundedCycle = String.format("%.2f", totalCompletedCycle);
+
+        // Create and add summary object
+        SIDashBoard allObject = new SIDashBoard(
+                "All",
+                String.valueOf(totalReceivedByInttra),
+                String.valueOf(totalSentByInttraToCarrier),
+                String.valueOf(acceptedByCarrier),
+                String.valueOf(notAckByCarrier),
+                String.valueOf(rejectedByCarrier),
+                roundedCycle+"%",
+                String.valueOf(averageInttraToCarrierInMin),
+                String.valueOf(averageCarrierToAckAccepeted),
+                String.valueOf(averageInttraToAckAccepted)
+        );
+        siDashboardList.add(allObject);
+        SIDashBoard obj1 = new SIDashBoard("","","","","","","","","","");
+        SIDashBoard obj2 = new SIDashBoard("","","","","","","","","","");
+        SIDashBoard labelForUcaCarrier = new SIDashBoard("*Does not include UCA carrier transactions","","","","","","","","","");
+        siDashboardList.add(obj1);
+        siDashboardList.add(obj2);
+        siDashboardList.add(labelForUcaCarrier);
+    }
+    public double calAvg(long filteredSize, double avragecal) {
+        return (filteredSize > 0) ? Double.parseDouble(String.format("%.2f", avragecal / filteredSize)) : 0.0;
+    }
+    }
+
