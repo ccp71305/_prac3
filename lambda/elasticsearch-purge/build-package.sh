@@ -15,7 +15,7 @@ app_dir=lambda/elasticsearch-purge
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package -P mercury-commons -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 cd ${app_dir}/target
 echo -e \ "release info: ${rel_name}" > releaseinfo.txt
