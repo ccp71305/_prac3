@@ -53,12 +53,12 @@ public class SiDetailIWHDao implements SiDetailReportDao {
     }
 
     @Override
-    public List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList) {
+    public List<SIDashBoard> getSIDashBoard(String whereClause) {
         // Fetch data once from the database
-        return siDetailIWHMapperMapper.getIWHSIDashBoard(batchedFilterIdList);
+        return siDetailIWHMapperMapper.getIWHSIDashBoard(whereClause);
     }
-    public List<CarrierSIDashBoard> getSIDashBoardCarrier(List<String> batchedFilterIdList) {
-        return siDetailIWHMapperMapper.getIWHSIDashBoardForCarrierr(batchedFilterIdList);
+    public List<CarrierSIDashBoard> getSIDashBoardCarrier(String whereClause) {
+        return siDetailIWHMapperMapper.getIWHSIDashBoardForCarrierr(whereClause);
     }
 
 }

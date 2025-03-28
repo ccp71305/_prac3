@@ -54,6 +54,21 @@ public class SIDetailIIWHSQLBuilder {
         }
     }
 
+    @NotNull
+    private String getSIIWHDashboardDetails(String whereClause, String siDetailSql2) {
+        try {
+            String siDetailSql = ResourceHelper.getResourceAsString(siDetailSql2);
+
+            if(!siDetailSql.isEmpty())
+                return siDetailSql.replace("$CONDITION", whereClause);
+            else
+                throw new IllegalArgumentException("Parameters are empty");
+
+        } catch (Exception ex) {
+            throw new RuntimeException("Error while building SIDashboard Sql : " + siDetailSql2, ex);
+        }
+    }
+
     //BUILD SUMMARY
     public String buildQueryToGetIWHSiSummary(@Param("originalSiIdList") List<String> idList) {
         return getSIIWHDetails(idList, SI_IWH_SUMMARY_SQL);
@@ -61,14 +76,14 @@ public class SIDetailIIWHSQLBuilder {
 
     //    BUILD SI-DASHBOARD
     @NotNull
-    public String buildQueryToGetIWHSiDashBoard(@Param("originalSiIdList") List<String> idList) {
-        return getSIIWHDetails(idList, SI_IWH_DASHBOARD_SQL);
+    public String buildQueryToGetIWHSiDashBoard(String  whereClause) {
+        return getSIIWHDashboardDetails(whereClause, SI_IWH_DASHBOARD_SQL);
     }
 
     // BUILD Carrier-SI_DASHBOARD
     @NotNull
-    public String buildQueryToGetIWHSiDashBoardForCarrier(@Param("originalSiIdList") List<String> idList) {
-        return getSIIWHDetails(idList, SI_IWH_DASHBOARD_CARRIER_SQL);
+    public String buildQueryToGetIWHSiDashBoardForCarrier(String whereClause) {
+        return getSIIWHDashboardDetails(whereClause, SI_IWH_DASHBOARD_CARRIER_SQL);
     }
 
     //    BUILD FILTERED QUERY
