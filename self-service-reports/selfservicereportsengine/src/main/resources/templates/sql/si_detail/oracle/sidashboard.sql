@@ -11,7 +11,6 @@ WITH si_dashboard_details AS (
              INNER JOIN IWH.SI si ON sc.last_revision_id = si.revision_ID
     WHERE sc.deleted_flag = 0
       AND ($CONDITION)
-        AND EXISTS (SELECT 1 FROM IWH.si_company sco WHERE sco.REVISION_ID = si.REVISION_ID AND sco.ES_COMPANY_ID IN (802441)))
       AND si.CARRIER_COMPANY_ID <> 3000  -- Exclude 'UCA - DO NOT CONFIGURE'
 ),
 
