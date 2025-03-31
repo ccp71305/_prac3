@@ -711,7 +711,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		User createdBy = TestSupport.genRandomUser(999999, "BOOKING_USER");
 		
 		List<String> carrierReferenceNumber = CollectionSupport.list("NONINTTRA_BN06022022_A2", "NONINTTRA_BN06022022_A4");
-		
+
 		return new FilterRecordsSpec(now, carrierIds, carrierNames, shipperId, shipperName, createdBy, carrierReferenceNumber);
 	}
 	
@@ -1383,6 +1383,7 @@ public class SearcherTest extends AbstractIntegrationTest {
 		when(testBooking.calcState()).thenReturn(bookingState);
 		when(testBooking.calcAllCompanyIdsWithAccess()).thenReturn(Collections.singleton("1000"));
 		indexer.index(testBooking);
+		Thread.sleep(3000);
 
 		InttraPrincipal actor = TestSupport.genRandomUser(1000, "BOOKING_USER");
 		String result = searcher.findInttraReferenceNumber(actor, billOfLadingNumber, carrierScac, bookingState.getDisplayCode());
