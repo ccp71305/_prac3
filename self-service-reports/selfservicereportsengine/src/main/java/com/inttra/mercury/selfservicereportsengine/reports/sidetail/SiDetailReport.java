@@ -321,9 +321,7 @@ public class SiDetailReport extends Report {
             // Requestor IDs
             List<Long> requestorIdList = requestParameters.getLongCollection(Parameter.REQUESTOR_ID);
             if (requestorIdList != null && !requestorIdList.isEmpty()) {
-                sqlBuilder.append(" AND ").append(SqlUtils.buildClause(null, requestorIdList, REQUESTOR_FILTER_CLAUSE));
-                log.info("Requestparameters requester Id " + requestParameters.getLongCollection(Parameter.REQUESTOR_ID).toString());
-
+                sqlBuilder.append(" AND ").append(SqlUtils.buildClause("REQUESTOR_COMPANY_ID", requestorIdList));
                 // Append EXISTS clause if requestorIdList is not empty
                 sqlBuilder.append("");
             }
@@ -373,13 +371,11 @@ public class SiDetailReport extends Report {
         sqlBuilder.append(")");
 
         // Log the generated SQL
-        log.info(String.format("sql output = %s", sqlBuilder.toString()));
+        log.info(String.format("sql dashboard query = %s", sqlBuilder.toString()));
 
         // Return the final SQL query string
         return sqlBuilder.toString();
     }
-
-
 
 
     private void addAllPartAndUcaLabelToSIDashBoard(List<SIDashBoard> siDashboardList) {
@@ -455,6 +451,7 @@ public class SiDetailReport extends Report {
         siDashboardList.add(obj2);
         siDashboardList.add(labelForUcaCarrier);
     }
+
     public double calAvg(long filteredSize, double avragecal) {
         return (filteredSize > 0) ? Double.parseDouble(String.format("%.2f", avragecal / filteredSize)) : 0.0;
     }

@@ -26,7 +26,7 @@ public class SiDetailIWHDao implements SiDetailReportDao {
     @Override
     public List<SIDetail> getSiDetails(List<String> batchedFilterIdList) {
         List<SIDetail> siDetailsList = siDetailIWHMapperMapper.getIWHSIDetails(batchedFilterIdList);
-        log.info(String.format("si detaill list = %s ",siDetailsList));
+//        log.info(String.format("si detaill list = %s ",siDetailsList));
         return siDetailsList;
     }
 
@@ -48,7 +48,7 @@ public class SiDetailIWHDao implements SiDetailReportDao {
 
     @Override
     public List<SISummary> getSiSummary(List<String> batchedFilterIdList) {
-        log.info(String.format("getSiSummary = %s ",siDetailIWHMapperMapper.getIWHSISummary(batchedFilterIdList).toArray().toString()));
+//        log.info(String.format("getSiSummary = %s ",siDetailIWHMapperMapper.getIWHSISummary(batchedFilterIdList).toArray().toString()));
         return siDetailIWHMapperMapper.getIWHSISummary(batchedFilterIdList);
     }
 
