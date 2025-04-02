@@ -506,11 +506,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testGetBookingDetails4BLNoResults() throws Exception {
         BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
-
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
-
         List<BookingDetail> details = bookingDetailDao.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
-
-        Assert.assertNull(details);
+        Assert.assertEquals(0, details.size());
     }
 }

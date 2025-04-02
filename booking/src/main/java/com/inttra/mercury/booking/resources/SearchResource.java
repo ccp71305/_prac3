@@ -263,7 +263,7 @@ public class SearchResource {
 		if(!actor.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
 			throw new WebApplicationException(Response.Status.FORBIDDEN);
 		}
-		String inttraReferenceNumber = searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode());// Index stores the booking state display code
+		String inttraReferenceNumber = searcher.findInttraReferenceNumber(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode());// Index stores the booking state display code
 		if(!Strings.isNullOrEmpty(inttraReferenceNumber)) {
 			return bookingService.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
 		}

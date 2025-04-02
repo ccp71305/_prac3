@@ -410,7 +410,7 @@ public class SearchResourceTest {
 				.build();
 
 		searcher = mock(Searcher.class);
-		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
+		when(searcher.findInttraReferenceNumber(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(inttraReferenceNumber);
 		when(bookingService.findLatestCarrierAndCustomerVersions(inttraReferenceNumber)).thenReturn(Arrays.asList(requestMessage, confirmMessage));
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
@@ -430,7 +430,7 @@ public class SearchResourceTest {
 		String carrierscac = "CARR123";
 		BookingState bookingState = BookingState.CONFIRM;
 		searcher = mock(Searcher.class);
-		when(searcher.findInttraReferenceNumber4BL(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
+		when(searcher.findInttraReferenceNumber(actor, billofladingnumber, carrierscac, bookingState.getDisplayCode()))
 				.thenReturn(null);
 		searchResource = new SearchResource(searcher,indexer,bookingService,networkParticipantService,bookingConfig,cargoScreenPreference1,userService);
 		searchResource.findBookingforBL(securityContext, billofladingnumber, carrierscac, bookingState);
