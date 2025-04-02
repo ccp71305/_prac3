@@ -121,7 +121,7 @@ public class ExternalContainerTrackingServiceTest {
         ContainerEventTableQueryResults containerEventTableQueryResults = new ContainerEventTableQueryResults();
         containerEventTableQueryResults.setContainerTrackingEventList(containerTrackingEvents);
 
-        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null, "Subdivision")));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(Geography.builder().locationName("New York").unLocode("USNYC").subdivisionName("Subdivision").countryName("US").build()));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
@@ -155,7 +155,7 @@ public class ExternalContainerTrackingServiceTest {
         List<ContainerTrackingEvent> containerTrackingEvents = Lists.newArrayList(message1, message2);
         ContainerEventTableQueryResults containerEventTableQueryResults = new ContainerEventTableQueryResults();
         containerEventTableQueryResults.setContainerTrackingEventList(containerTrackingEvents);
-        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null, "Subdivision")));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(Geography.builder().locationName("New York").unLocode("USNYC").subdivisionName("Subdivision").countryCode("US").build()));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
 
         // test call
@@ -199,7 +199,7 @@ public class ExternalContainerTrackingServiceTest {
         containerEventTableQueryResults.setContainerTrackingEventList(Lists.newArrayList(message1, message2));
         containerEventTableQueryResults.setContainerEventList(Lists.newArrayList(ce1, ce2));
 
-        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(new Geography(null, "New York", "US", "USNYC", null, "Subdivision")));
+        when(geographyResolutionService.getGeographyByUnlocCode("USNYC")).thenReturn(Optional.of(Geography.builder().locationName("New York").unLocode("USNYC").subdivisionName("Subdivision").countryCode("US").build()));
         when(containerEventTableDao.findByBookingNumber("QWA020181203205753099")).thenReturn(containerEventTableQueryResults);
         when(containerEventTableDao.saveContainerEvent(ce1)).thenReturn(ce1);
         when(containerEventTableDao.saveContainerEvent(ce2)).thenReturn(ce2);
@@ -234,13 +234,13 @@ public class ExternalContainerTrackingServiceTest {
         when(containerEventTableDao.saveContainerEvent(premiumEvent)).thenReturn(premiumEvent);
 
         List<Container> containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",802441);
-        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA"));
+        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(List.of("VA"));
 
         when(participantService.hasPremiumVisibility(802441)).thenReturn(false);
         when(containerEventTableDao.saveContainerEvent(normalEvent)).thenReturn(normalEvent);
 
         containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",802441);
-        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(Arrays.asList("A"));
+        assertThat(containers.get(0).getEvents()).hasSize(1).extracting("eventTypeCode").isEqualTo(List.of("A"));
 
         containers = containerTrackingService.searchContainerEventsByBkInttraReference("ref",1000);
         assertThat(containers.get(0).getEvents()).hasSize(2).extracting("eventTypeCode").isEqualTo(Arrays.asList("VA","A"));

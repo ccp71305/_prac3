@@ -99,7 +99,7 @@ public class OutboundGeneratorTest {
         doReturn(containerEvents).when(containerEventDao).findById(anyString());
         doReturn(gisTransactionResult).when(gisTransaction).build(any(), any());
         OutboundTransactionResults result = gisOutboundGenerator.createAndSendBatchTransactions(ipfId, batchSize, lastTransactionCreateDate);
-        verify(s3WorkspaceService, times(3)).putObject(eq(config.getOutboundS3Bucket()), anyString(), anyString());
+        verify(s3WorkspaceService, times(3)).putObject(eq(config.getOutboundS3BucketGIS()), anyString(), anyString());
         assertEquals(5, result.getProcessedTransactionCount());
     }
 }

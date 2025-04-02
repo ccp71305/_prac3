@@ -16,8 +16,6 @@ import com.inttra.mercury.visibility.common.model.containerEvent.GISOutboundDeta
 import com.inttra.mercury.visibility.common.model.containerEvent.MatchedBooking;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
-import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
-import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
@@ -27,7 +25,6 @@ import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.processor.OutboundEnrichmentUtil;
 import com.inttra.mercury.visibility.outbound.processor.OutboundSingleTransactionProcessor;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
-import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundContract;
 import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundContractWrapper;
 import com.inttra.mercury.visibility.subscription.SubscriptionHelper;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -50,7 +47,7 @@ public class OutboundGenerator {
     private static final String IGNORED_OUTPUT_FILENAME = "IGNORED - no outbound generated";
     private static final String FAILED_OUTPUT_FILENAME = "FAILED - no outbound generated";
     public static final String INTEGRATION_PROFILE_FORMAT = "IntegrationProfileFormat";
-    public static final String CLOUD_MAP_PREFIX = "AWS_";
+    public static final String CLOUD_MAP_PREFIX = "CLOUD_";
     private final ContainerEventOutboundDao containerEventOutboundDao;
     private final ContainerEventDao containerEventDao;
     private final GISTransaction gisTransaction;
@@ -120,49 +117,48 @@ public class OutboundGenerator {
         }
     }
 
-    private void createAndSendTransactions(List<ContainerEventOutboundMetaData> containerEventOutboundList,
+    private void createAndSendTransactions(List<ContainerEventOutboundMetaData> outboundEvents,
                                            String eventLogContent) {
-        AtomicReference<String> s3FileName = new AtomicReference<>();
-        s3FileName.set(createS3FileName(containerEventOutboundList.get(0).getOutboundEvent().getGisOutboundDetails()));
-        ContainerEventOutboundMetaData data = containerEventOutboundList.get(0);
-        final IntegrationProfileFormat ipf = ipfService.getIntegrationProfileFormat(data.getOutboundEvent().getIntegrationProfileFormatId());
-        if (ipf != null && ipf.getTransformer().startsWith(CLOUD_MAP_PREFIX)) {
-            // Send to Cloud Transformer
-            List<ContainerEventOutboundMetaData> events = containerEventOutboundList.stream()
-                    .map(item -> ContainerEventOutboundMetaData.builder().outboundEvent(item.getOutboundEvent()).inboundEvent(item.getInboundEvent()).build()).toList();
-            enrichmentUtil.enrichForAWSOutbound(events);
-            final VisibilityOutboundContract contract = VisibilityOutboundContract.builder().events(events).build();
-            final VisibilityOutboundContractWrapper wrapper = VisibilityOutboundContractWrapper.builder().contract(contract).build();
-            final MetaData metaData = createTransactionMetaData(data.getInboundEvent(), config.getOutboundS3Bucket());
-            final String fileContents = Json.toJsonString(wrapper);
-            metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, SubscriptionHelper.PUBLISH_CONTAINER_EVENT);
-            metaData.getProjections().remove(MetaData.Projection.INTEGRATION_PROFILE_FORMAT_ID);
-            metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, INTEGRATION_PROFILE_FORMAT);
-            metaData.getProjections().put(MetaData.Projection.TARGET_ID, String.valueOf(ipf.getIntegrationProfileFormatId()));
-            s3WorkspaceService.putObject(config.getOutboundS3Bucket(), metaData.getFileName(), fileContents);
-            List<Action> actions = data.getOutboundEvent().getSubscription().getActions().stream().filter(action -> action.getActionType() == ActionType.EDI || action.getActionType() == ActionType.SQS).toList();
-            if (actions.isEmpty()) {
-                log.error("No Valid EDI Actions to send Outbound CE ID {} - IPF ID: {}, Sort Key {}", data.getInboundEvent(), data.getOutboundEvent().getIntegrationProfileFormatId(), data.getOutboundEvent().getSortKey());
+        if (!outboundEvents.isEmpty()) {
+            ContainerEventOutboundMetaData data = outboundEvents.get(0);
+            final IntegrationProfileFormat ipf = ipfService.getIntegrationProfileFormat(data.getOutboundEvent().getIntegrationProfileFormatId());
+            if (ipf != null && ipf.getTransformer() != null && ipf.getTransformer().startsWith(CLOUD_MAP_PREFIX)) {
+                sendToTransformer(outboundEvents, eventLogContent, data, ipf);
             } else {
-                actions.forEach(action -> {
-                    try {
-                        sendToSqs(metaData, config.getOutboundTransformerQueue(), action);
-                        logEvent(metaData, eventLogContent, data.getOutboundEvent(), data.getInboundEvent(), true, null, metaData.getFileName());
-                    } catch (Exception e) {
-                        log.error("Error While sending AWS outbound for CE ID {} - IPF ID: {}, Sort Key {}", data.getInboundEvent().getHashKey(), data.getOutboundEvent().getIntegrationProfileFormatId(), data.getOutboundEvent().getSortKey(), e);
-                        logEvent(metaData, eventLogContent, data.getOutboundEvent(), data.getInboundEvent(), false, null, metaData.getFileName());
-                    }
-                });
+                sendToGIS(outboundEvents, eventLogContent);
             }
         }
-        else  {
-            // Send to GIS
+    }
+
+    private void sendToTransformer(List<ContainerEventOutboundMetaData> outboundEvents, String eventLogContent, ContainerEventOutboundMetaData data, IntegrationProfileFormat ipf) {
+        final VisibilityOutboundContractWrapper wrapper = enrichmentUtil.enrichForTransformerOutbound(outboundEvents);
+        final MetaData metaData = createTransactionMetaData(data.getInboundEvent(), Optional.of(config.getOutboundS3Bucket()));
+        final String fileContents = Json.toJsonString(wrapper);
+        metaData.getProjections().put(MetaData.Projection.CONTEXT_CODE, SubscriptionHelper.PUBLISH_CONTAINER_EVENT);
+        metaData.getProjections().remove(MetaData.Projection.INTEGRATION_PROFILE_FORMAT_ID);
+        metaData.getProjections().put(MetaData.Projection.TARGET_TYPE, INTEGRATION_PROFILE_FORMAT);
+        metaData.getProjections().put(MetaData.Projection.TARGET_ID, String.valueOf(ipf.getIntegrationProfileFormatId()));
+        s3WorkspaceService.putObject(config.getOutboundS3Bucket(), metaData.getFileName(), fileContents);
+
+        try {
+            sendToSqs(metaData, config.getOutboundTransformerQueue());
+            logEvent(metaData, eventLogContent, data.getOutboundEvent(), data.getInboundEvent(), true, null, metaData.getFileName());
+        } catch (Exception e) {
+            log.error("Error While sending AWS outbound for CE ID {} - IPF ID: {}, Sort Key {}", data.getInboundEvent().getHashKey(), data.getOutboundEvent().getIntegrationProfileFormatId(), data.getOutboundEvent().getSortKey(), e);
+            logEvent(metaData, eventLogContent, data.getOutboundEvent(), data.getInboundEvent(), false, null, metaData.getFileName());
+        }
+    }
+
+
+    private void sendToGIS(List<ContainerEventOutboundMetaData> containerEventOutboundList, String eventLogContent) {
+        if (containerEventOutboundList != null && !containerEventOutboundList.isEmpty()) {
+            String s3FileName = createS3FileName(containerEventOutboundList.get(0).getOutboundEvent().getGisOutboundDetails());
             String fileContents = containerEventOutboundList
                     .stream()
-                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, s3FileName.get(), eventLogContent))
+                    .map(containerEventOutbound -> generateTransaction(containerEventOutbound, s3FileName, eventLogContent))
                     .filter(Objects::nonNull)
                     .collect(Collectors.joining("\n"));
-            persistToS3(fileContents, s3FileName.get());
+            persistToS3(fileContents, s3FileName);
         }
     }
 
@@ -174,7 +170,7 @@ public class OutboundGenerator {
         ContainerEvent containerEvent = containerEventOutboundMetaData.getInboundEvent();
         ContainerEventOutbound containerEventOutbound = containerEventOutboundMetaData.getOutboundEvent();
         try {
-            transactionMetaData = createTransactionMetaData(containerEvent);
+            transactionMetaData = createTransactionMetaData(containerEvent,Optional.empty());
             gisData = gisTransaction.build(containerEventOutbound, containerEvent);
             if (gisData != null) {
                 logEvent(transactionMetaData, eventLogContent, containerEventOutbound, containerEvent, true, null, s3FileName);
@@ -226,49 +222,22 @@ public class OutboundGenerator {
                 RandomStringUtils.randomNumeric(RANDOM_ID_LENGTH) + ".txt";
     }
 
-    private MetaData createTransactionMetaData(ContainerEvent containerEvent, String bucket) {
+    private MetaData createTransactionMetaData(ContainerEvent containerEvent, Optional<String> bucketName) {
         String rootWorkflowId;
         String parentWorkflowId;
         String workflowId;
         String fileName = null;
+        String bucket = bucketName.orElse(containerEvent.getMetaData() != null ? containerEvent.getMetaData().getBucket() : null);
         Map<String, String> projections = new HashMap<>();
-        if (containerEvent != null && containerEvent.getMetaData() != null) {
+        if (containerEvent.getMetaData() != null) {
             rootWorkflowId = containerEvent.getMetaData().getRootWorkflowId();
             parentWorkflowId = containerEvent.getMetaData().getParentWorkflowId();
             workflowId = containerEvent.getMetaData().getWorkflowId();
-            fileName = containerEvent.getMetaData().getRootWorkflowId() + "/" + containerEvent.getMetaData().getWorkflowId();
-            projections.putAll(containerEvent.getMetaData().getProjections());
-        } else {
-            rootWorkflowId = randomGenerator.randomUUID();
-            parentWorkflowId = rootWorkflowId;
-            workflowId = rootWorkflowId;
-        }
-        return new MetaData.Builder(
-                workflowId,
-                parentWorkflowId,
-                rootWorkflowId,
-                bucket,
-                fileName,
-                OutboundSingleTransactionProcessor.COMPONENT,
-                LocalDateTime.now(Clock.systemUTC()))
-                .setExitStatus(MetaData.EXIT_STATUS_SUCCESS)
-                .setProjections(projections)
-                .build();
-    }
-
-    private MetaData createTransactionMetaData(ContainerEvent containerEvent) {
-        String rootWorkflowId;
-        String parentWorkflowId;
-        String workflowId;
-        String bucket = null;
-        String fileName = null;
-        Map<String, String> projections = new HashMap<>();
-        if (containerEvent != null && containerEvent.getMetaData() != null) {
-            rootWorkflowId = containerEvent.getMetaData().getRootWorkflowId();
-            parentWorkflowId = containerEvent.getMetaData().getParentWorkflowId();
-            workflowId = containerEvent.getMetaData().getWorkflowId();
-            bucket = containerEvent.getMetaData().getBucket();
-            fileName = containerEvent.getMetaData().getFileName();
+            if (bucketName.isPresent()) {
+                fileName = containerEvent.getMetaData().getRootWorkflowId() + "/" + containerEvent.getMetaData().getWorkflowId();
+            } else {
+                fileName = containerEvent.getMetaData().getFileName();
+            }
             projections.putAll(containerEvent.getMetaData().getProjections());
         } else {
             rootWorkflowId = randomGenerator.randomUUID();
@@ -333,23 +302,17 @@ public class OutboundGenerator {
             excludeTransaction = excludeCarrier || excludeNonInttraBooking;
         }
         if (excludeTransaction) {
-            MetaData transactionMetaData = createTransactionMetaData(containerEventInbound);
+            MetaData transactionMetaData = createTransactionMetaData(containerEventInbound, Optional.empty());
             logEvent(transactionMetaData, null, containerEventOutbound, containerEventInbound, true, null, IGNORED_OUTPUT_FILENAME);
         }
 
         return excludeTransaction;
     }
 
-    public void sendToSqs(MetaData metaData,
-                          String sqsUrl,
-                          Action subscriptionAction) {
+    private void sendToSqs(MetaData metaData, String sqsUrl) {
         String metadataStr = Json.toJsonString(metaData);
         log.debug("Send metadata to SQS.");
         log.debug("metadata:{}", metadataStr);
-        if(subscriptionAction.getActionType() == ActionType.SQS ){
-            sqsClient.sendMessage(subscriptionAction.getRefId(), metadataStr);
-        } else {
-            sqsClient.sendMessage(sqsUrl, metadataStr);
-        }
+        sqsClient.sendMessage(sqsUrl, metadataStr);
     }
 }

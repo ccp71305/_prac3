@@ -30,8 +30,6 @@ public class Geography implements Comparable<Geography> {
 
     private String subdivisionName;
 
-    private String locationAlias;
-
     @Override
     public int compareTo(Geography other) {
         return Comparator.nullsFirst(String::compareTo).compare(locationName, locationName);

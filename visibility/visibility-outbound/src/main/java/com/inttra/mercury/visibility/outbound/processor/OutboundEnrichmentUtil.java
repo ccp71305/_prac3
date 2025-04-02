@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
+import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
@@ -17,8 +18,12 @@ import com.inttra.mercury.visibility.common.networkservices.geography.model.Geog
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.outbound.processor.gis.GISTransaction;
+import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundContract;
+import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundContractWrapper;
+import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundTransformerDTO;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -36,7 +41,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class OutboundEnrichmentUtil {
-
+    public static final String DEFAULT_VOYAGE_NUMBER = "-----";
     private final ParticipantService participantService;
     private final GeographyResolutionService geographyResolutionService;
 
@@ -46,19 +51,86 @@ public class OutboundEnrichmentUtil {
         this.geographyResolutionService = geographyResolutionService;
     }
 
-    public void enrichForAWSOutbound( List<ContainerEventOutboundMetaData> events){
-        if(events != null && !events.isEmpty()) {
-            events.forEach(event -> {
-                // Enrich Carrier SCAC
-                event.getInboundEvent().getEnrichedProperties().getCarrierNetworkParticipant().setScacCode(getScacCode(event.getOutboundEvent(), event.getInboundEvent()));
-                // Enrich References
-                enrichReferences(event.getOutboundEvent(), event.getInboundEvent());
-                // Enrich Event Location (Alias Replacement)
-                enrichLocation(event.getOutboundEvent(), event.getInboundEvent());
-                // Enrich Transport Location (Alias Replacement)
-                enrichTransportationLocation(event.getOutboundEvent(), event.getInboundEvent());
-            });
+    public VisibilityOutboundContractWrapper enrichForTransformerOutbound(List<ContainerEventOutboundMetaData> events) {
+        VisibilityOutboundContract contract = VisibilityOutboundContract.builder().build();
+        VisibilityOutboundContractWrapper wrapper = VisibilityOutboundContractWrapper.builder().contract(contract).build();
+        if (events != null && !events.isEmpty()) {
+            List<VisibilityOutboundTransformerDTO> transformedEvents = events.stream()
+                .map(this::transformToDTO)
+                .toList();
+            contract.setEvents(transformedEvents);
         }
+
+        return wrapper;
+    }
+
+    private VisibilityOutboundTransformerDTO transformToDTO(ContainerEventOutboundMetaData eventMetaData) {
+        VisibilityOutboundTransformerDTO dto = VisibilityOutboundTransformerDTO.builder().build();
+        dto.setEventDateTime(eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime());
+        dto.setStatusEventCode(eventMetaData.getInboundEvent().getEnrichedProperties().getStatusEventCode());
+        dto.setCarrierNetworkParticipant(eventMetaData.getInboundEvent().getEnrichedProperties().getCarrierNetworkParticipant());
+        dto.setCustomerEventLocationGeographyAlias(getScacCode(eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent()));
+        dto.setComments(eventMetaData.getInboundEvent().getContainerEventSubmission().getComments());
+        // Enrich additional fields
+        enrichReferences(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
+        enrichLocation(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
+        enrichTransportationLocation(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
+        enrichmentEquipmentDetails(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
+        return dto;
+    }
+
+    private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
+                                                     TransportationLocation transportationLocation, Map<LocationType, Integer> locationTypeCount) {
+        Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
+        boolean shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes =
+                Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "false") : "false");
+        Integer locationTypeCounter = getLocationTypeCounter(locationTypeCount, transportationLocation);
+
+        // When the preference is not selected, don't send transhipment ports in EDIFACT o/b
+        if (LocationType.TransshipmentLocation == transportationLocation.getLocationType()
+                && !shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
+                && (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()
+                || StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode())) {
+            return false;
+        }
+
+        // When the preference is not selected, send only one location type per outbound for non-IFTSTA/XML
+        if (!shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
+                && locationTypeCounter > 1 && StatusEventEnvelopeCode.XML != containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
+            return false;
+        }
+
+        return !transportationLocation.isIgnoreForOutbound();
+    }
+
+    private static Integer getLocationTypeCounter(Map<LocationType, Integer> locationTypeCount, TransportationLocation transportationLocation) {
+        Integer locationTypeCounter = locationTypeCount.get(transportationLocation.getLocationType());
+        if (locationTypeCounter != null) {
+            locationTypeCounter = locationTypeCounter + 1;
+        } else {
+            locationTypeCounter = 1;
+        }
+        locationTypeCount.put(transportationLocation.getLocationType(), locationTypeCounter);
+        return locationTypeCounter;
+    }
+
+    private void enrichmentEquipmentDetails(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound outboundEvent, ContainerEvent inboundEvent) {
+        Map<String, String> preferences = outboundEvent.getSubscription().getPreferences();
+        EquipmentDetail equipmentDetail = inboundEvent.getContainerEventSubmission().getEquipmentDetails();
+        boolean shouldIncludeEquipmentReferenceUpto35Characters =
+                Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeBrkBlkRoRo.name(), "false") : "false");
+        if (!shouldIncludeEquipmentReferenceUpto35Characters && equipmentDetail.getEquipmentReference().length() > 17) {
+            equipmentDetail.setEquipmentReference(equipmentDetail.getEquipmentReference().substring(0, 17));
+        }
+
+        ContainerType resolvedContainerType = inboundEvent.getEnrichedProperties().getIsoContainerType();
+        String isoCode = (resolvedContainerType == null)
+                ? equipmentDetail.getEquipmentSizeTypeCode()
+                : (Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.isoContainerCodeToGroupCode.name(), "false") :"false"))
+                ? resolvedContainerType.getGroupCode()
+                : resolvedContainerType.getTypeCode();
+        equipmentDetail.setEquipmentSizeTypeCode(isoCode);
+        dto.setEquipmentDetails(equipmentDetail);
     }
 
     private String getScacCode(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
@@ -69,15 +141,20 @@ public class OutboundEnrichmentUtil {
                 return participantAlias.getAlias();
             }
         }
-        return containerEventInbound.getEnrichedProperties().getCarrierNetworkParticipant().getScacCode();
+        return null;
     }
 
-    private void enrichReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+    private void enrichReferences(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
         List<Reference> references = new ArrayList<>();
         Integer maxRefCount = (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getOutboundFormat()) ? 29 : 30;
         addVesselCoordinatesReferences(containerEventInbound, maxRefCount, references);
         addReferences(containerEventOutbound, containerEventInbound, references, maxRefCount);
-        containerEventInbound.getEnrichedProperties().setMatchedReferences(new HashSet<>(references));
+        if (references.size() <= 9) {
+            dto.setReferences(references);
+        } else {
+            dto.setReferences(references.stream().limit(9).toList());
+            dto.setAdditionalReferences(references.stream().skip(9).toList());
+        }
     }
 
     private void addVesselCoordinatesReferences(ContainerEvent containerEventInbound, Integer maxRefCount, List<Reference> references) {
@@ -111,8 +188,8 @@ public class OutboundEnrichmentUtil {
         }
         Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
         boolean includeMultipleBLReferences =
-                Boolean.parseBoolean(preferences != null ?containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeMultipleBLReferences.name(), "false") : "false");
-        Map<ReferenceType, Set<Reference>> referenceMap = populateReferences(containerEventInbound,includedReferences, useMatchedReferences);
+                Boolean.parseBoolean(preferences != null ? containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeMultipleBLReferences.name(), "false") : "false");
+        Map<ReferenceType, Set<Reference>> referenceMap = populateReferences(containerEventInbound, includedReferences, useMatchedReferences);
 
         populateReferences(references, referenceMap, includeMultipleBLReferences, maxRefCount);
         addSealNumberReferences(containerEventOutbound, containerEventInbound, references, maxRefCount);
@@ -172,7 +249,7 @@ public class OutboundEnrichmentUtil {
                             if (blRefCounter < allowedBLCount) {
                                 maxRefCount[0]--;
                                 blRefCounter++;
-                               references.add(reference);
+                                references.add(reference);
                             }
                             break;
                         case CarrierBookingReference:
@@ -183,7 +260,7 @@ public class OutboundEnrichmentUtil {
                             if (!singleReferences.contains(reference.getReferenceType())) {
                                 maxRefCount[0]--;
                                 singleReferences.add(reference.getReferenceType());
-                               references.add(reference);
+                                references.add(reference);
                             }
                             break;
                     }
@@ -193,7 +270,7 @@ public class OutboundEnrichmentUtil {
 
 
         });
-        refCount =  maxRefCount[0];
+        refCount = maxRefCount[0];
     }
 
     private void addSealNumberReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, List<Reference> references, Integer maxRefCount) {
@@ -207,10 +284,11 @@ public class OutboundEnrichmentUtil {
         }
     }
 
-    private void enrichLocation(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+    private void enrichLocation(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+        dto.setEventLocationGeography(containerEventInbound.getEnrichedProperties().getEventLocationGeography());
         Geography resolvedEventLocation = containerEventInbound.getEnrichedProperties().getEventLocationGeography();
         Optional<String> alias = getLocationAlias(containerEventOutbound, resolvedEventLocation.getUnLocode());
-        alias.ifPresent(s -> containerEventInbound.getEnrichedProperties().getEventLocationGeography().setLocationAlias(s));
+        alias.ifPresent(dto::setCustomerEventLocationGeographyAlias);
     }
 
     private Optional<String> getLocationAlias(ContainerEventOutbound containerEventOutbound, String unloc) {
@@ -224,12 +302,17 @@ public class OutboundEnrichmentUtil {
         return Optional.empty();
     }
 
-    private void enrichTransportationLocation(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+    private void enrichTransportationLocation(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
         if (containerEventInbound.getContainerEventSubmission().getTransportationDetails() == null ||
                 containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations() == null ||
                 containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().isEmpty()) {
             return;
         }
+        dto.setTransportationDetails(containerEventInbound.getContainerEventSubmission().getTransportationDetails());
+        if (dto.getTransportationDetails() != null && StringUtils.isBlank(dto.getTransportationDetails().getVoyageNumber())) {
+            dto.getTransportationDetails().setVoyageNumber(DEFAULT_VOYAGE_NUMBER);
+        }
+
         Map<LocationType, Integer> locationTypeCounter = new EnumMap<>(LocationType.class);
         List<TransportationLocation> transportationLocations = new ArrayList<>();
         containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
@@ -245,50 +328,18 @@ public class OutboundEnrichmentUtil {
                     location.setTransportationDates(transportationDates);
                     transportationLocations.add(location);
                 });
-        containerEventInbound.getContainerEventSubmission().getTransportationDetails().setTransportationLocations(transportationLocations);
-    }
-
-    private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
-                                                     TransportationLocation transportationLocation, Map<LocationType, Integer> locationTypeCount) {
-        Map<String, String> preferences  = containerEventOutbound.getSubscription().getPreferences();
-        boolean shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes =
-                Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes.name(), "false") : "false");
-        Integer locationTypeCounter = getLocationTypeCounter(locationTypeCount, transportationLocation);
-
-        // When the preference is not selected don't send transhipment ports in EDIFACT o/b
-        if (LocationType.TransshipmentLocation == transportationLocation.getLocationType()
-                && !shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
-                && (StatusEventEnvelopeCode.EDIFACT == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()
-                || StatusEventEnvelopeCode.FF == containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode())) {
-            return false;
-        }
-
-        // When the preference is not selected, send only one location type per outbound for non-IFTSTA/XML
-        if (!shouldSendTranshipmentLocationInIFSTAAndMultipleLocationTypes
-                && locationTypeCounter > 1 && StatusEventEnvelopeCode.XML != containerEventOutbound.getGisOutboundDetails().getOutboundEnvelopeCode()) {
-            return false;
-        }
-
-        return !transportationLocation.isIgnoreForOutbound();
-    }
-
-    private static Integer getLocationTypeCounter(Map<LocationType, Integer> locationTypeCount, TransportationLocation transportationLocation) {
-        Integer locationTypeCounter = locationTypeCount.get(transportationLocation.getLocationType());
-        if (locationTypeCounter != null) {
-            locationTypeCounter = locationTypeCounter + 1;
-        } else {
-            locationTypeCounter = 1;
-        }
-        locationTypeCount.put(transportationLocation.getLocationType(),locationTypeCounter);
-        return locationTypeCounter;
+        dto.getTransportationDetails().setTransportationLocations(transportationLocations);
     }
 
     private TransportationLocation buildTransportationLocation(ContainerEventOutbound containerEventOutbound,
-                                                                         ContainerEvent containerEventInbound,
-                                                                         TransportationLocation transportationLocation) {
+                                                               ContainerEvent containerEventInbound,
+                                                               TransportationLocation transportationLocation) {
         Geography resolvedLocation = containerEventInbound.getEnrichedProperties().getTransportationLocationGeography().get(transportationLocation.getId());
         Optional<String> alias = getLocationAlias(containerEventOutbound, resolvedLocation.getUnLocode());
-        TransportationLocation location = TransportationLocation.builder().locationType(transportationLocation.getLocationType()).identifierType(alias.isPresent()? LocationIdentifierType.Alias : LocationIdentifierType.UNLOC).name(resolvedLocation.getLocationName()).identifierValue(alias.orElse(resolvedLocation.getUnLocode())).build();
+        TransportationLocation location = TransportationLocation.builder().locationType(transportationLocation.getLocationType())
+                .identifierType(alias.isPresent() ? LocationIdentifierType.Alias : LocationIdentifierType.UNLOC)
+                .name(StringUtils.isBlank(transportationLocation.getName()) ? resolvedLocation.getLocationName() : transportationLocation.getName())
+                .identifierValue(alias.orElse(resolvedLocation.getUnLocode())).build();
         location.setTransportationDates(transportationLocation.getTransportationDates());
         return location;
     }

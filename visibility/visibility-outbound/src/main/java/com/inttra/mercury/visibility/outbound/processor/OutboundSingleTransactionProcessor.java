@@ -95,7 +95,6 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
         MetaData metaData = null;
         ContainerEventOutbound containerEventOutbound = null;
         try {
-            System.out.println(sqsMessage.getBody());
             metaData = JsonSupport.fromJson(sqsMessage.getBody(), MetaData.class);
             log.info("Processing SQS ID: {}, WorkflowId: {}", sqsMessage.getMessageId(), metaData.getWorkflowId());
 
