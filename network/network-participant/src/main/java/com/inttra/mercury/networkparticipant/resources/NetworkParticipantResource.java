@@ -179,20 +179,36 @@ public class NetworkParticipantResource {
         } else {
             NetworkFunction nFunction = null;
             Integer inttraCompanyIdValue = null;
+            StringBuilder invalidParams = new StringBuilder();
             try {
                 if(!Strings.isNullOrEmpty(networkFunctionCode)) {
-                    nFunction = NetworkFunction.builder()
-                            .functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode))
-                            .build();
+                    try{
+                        nFunction = NetworkFunction.builder()
+                                .functionCode(NetworkFunctionCodeType.valueOf(networkFunctionCode))
+                                .build();
+                    }
+                    catch(IllegalArgumentException ex) {
+                        invalidParams.append("Function Code");
+                    }
                 }
 
                 if(!Strings.isNullOrEmpty(inttraCompanyId)) {
-                    inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                    try{
+                        inttraCompanyIdValue = Integer.parseInt(inttraCompanyId);
+                    }
+                    catch(NumberFormatException ex) {
+                        invalidParams.append("Company ID");
+                    }
                 }
 
                 if(!Strings.isNullOrEmpty(globalId)) {
                     // validate globalId
-                    Integer.parseInt(globalId);
+                    try{
+                        Integer.parseInt(globalId);
+                    }
+                    catch(NumberFormatException ex) {
+                        invalidParams.append("Global ID");
+                    }
                 }
 
                 batchSize = (batchSize == null || batchSize > NETWORK_PARTICIPANT_SEARCH_DEFAULT_BATCH_SIZE) ?
@@ -200,6 +216,9 @@ public class NetworkParticipantResource {
             }
             catch (Exception ex) {
                 throw new WebApplicationException("Invalid parameter", Response.Status.BAD_REQUEST);
+            }
+            if(!invalidParams.isEmpty()) {
+                throw new WebApplicationException("Invalid " + invalidParams.toString(), Response.Status.BAD_REQUEST);
             }
 
             NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
