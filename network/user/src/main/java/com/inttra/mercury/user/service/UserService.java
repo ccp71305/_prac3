@@ -182,7 +182,7 @@ public class UserService implements UserReadOnlyService {
         Token oneTimeToken = getOneTimeTokenForUser(newUser.getUserId().toString(), token);
         String activationLink = securityResources.getResetPasswordUri() + "?token=" + oneTimeToken.getAccessToken()
                 + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(securityResources.getLandingPage().getBytes())
-                + "&preferredLanguage=" + newUser.getPreferredLanguage() + "&userName=" + newUser.getLoginName() ;
+                + "&preferredLanguage=" + newUser.getPreferredLanguage() + "&userName=" + Base64.encodeBase64URLSafeString(newUser.getLoginName().getBytes()) ;
         emailSender.sendUserActivationEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
                 newUser.getEmailAddress(), activationLink, securityResources.getResetPasswordLinkExpiryDays() + " days",
                 securityResources.getUserMgmtCommEmailAddress(), newUser.getPreferredLanguage());
