@@ -16,12 +16,16 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
+import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
@@ -166,6 +170,8 @@ public class ValidationService {
 
         // Format Marks And Numbers
         formatMarksAndNumbers(contract);
+        //convert TNE UOM for Non RoRo/BB txns
+        convertFromTNE(contract);
 
         try {
             booking  = bookingLocator.getBooking(carrierPartyId, bookerPartyId, contract);
@@ -374,7 +380,7 @@ public class ValidationService {
 
 
     public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract) {
-        log.info("Validating the booking Request contract from companyId {}", actor.getCompanyId());
+        log.info("Validating the booking Request /Amend contract from companyId {}", actor.getCompanyId());
 
         ValidationContext context = buildValidationContext(actor, bookingRequestContract);
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
@@ -550,5 +556,62 @@ public class ValidationService {
             }
         }
     }
+
+    private void convertFromTNE(Contract contract) {
+        if (!contract.isCargoBreakBulkIndicator() && !contract.isCargoRoRoIndicator()) {
+            List<PackageDetails> packageDetails = null;
+            if (contract instanceof BookingRequestContract) {
+                packageDetails = ((BookingRequestContract) contract).getPackageDetails();
+            } else if (contract instanceof ConfirmPendingMessage) {
+                packageDetails = ((ConfirmPendingMessage) contract).getPackageDetails();
+            }
+
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                for (PackageDetails packageDetail : packageDetails) {
+                    if (packageDetail.getGoodsGrossWeight() != null) {
+                        packageDetail.setGoodsGrossWeight(getConvertedWeight(packageDetail.getGoodsGrossWeight()));
+                    }
+                    if (packageDetail.getGoodsNetWeight() != null) {
+                        packageDetail.setGoodsNetWeight(getConvertedWeight(packageDetail.getGoodsNetWeight()));
+                    }
+                    if (packageDetail.getSplitGoodsDetailsList() != null && packageDetail.getSplitGoodsDetailsList().size() > 0) {
+                        for (SplitGoodsDetails splitGoodsDetail : packageDetail.getSplitGoodsDetailsList()) {
+                            if (splitGoodsDetail.getGrossWeight() != null) {
+                                splitGoodsDetail.setGrossWeight(getConvertedWeight(splitGoodsDetail.getGrossWeight()));
+                            }
+                        }
+                    }
+                    if (packageDetail.getDangerousGoods() != null && packageDetail.getDangerousGoods().size() > 0) {
+                        for (DangerousGoods dangerousGoods : packageDetail.getDangerousGoods()) {
+                            if (dangerousGoods.getNetNetWeight() != null) {
+                                dangerousGoods.setNetNetWeight(getConvertedWeight(dangerousGoods.getNetNetWeight()));
+                            }
+                            if(dangerousGoods.getSplitGoodsDetails() != null && dangerousGoods.getSplitGoodsDetails().size() > 0){
+                                for(SplitGoodsDetails splitGoodsDetail : dangerousGoods.getSplitGoodsDetails()){
+                                    splitGoodsDetail.setGrossWeight(getConvertedWeight(splitGoodsDetail.getGrossWeight()));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    public Weight getConvertedWeight(Weight weight){
+        Weight convertedWeight = weight;
+        try {
+            if (weight != null && weight.getWeightType() != null && weight.getWeightType() == WeightType.TNE) {
+                convertedWeight.setWeightType(WeightType.KGM);
+                if (StringUtils.isNotBlank(weight.getWeightValue())) {
+                    convertedWeight.setWeightValue(String.valueOf(Double.parseDouble(weight.getWeightValue()) * 1000));
+                }
+            }
+        }catch (NumberFormatException e){
+            log.error("NumberFormatException occurred while converting from TNE. Not propagating the error", e);
+        }
+        
+        return convertedWeight;
+    } 
     
 }

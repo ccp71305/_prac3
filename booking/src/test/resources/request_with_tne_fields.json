@@ -1,0 +1,432 @@
+{
+  "bookingState": "REQUEST",
+  "senderID": "CU2100",
+  "payloadID": "Doc_ID_ANAN0088",
+  "messageDate": {
+    "dateValue": "202409101110",
+    "dateFormat": "CCYYMMDDHHMM"
+  },
+  "creationDate": {
+    "dateValue": "202408180930",
+    "dateFormat": "CCYYMMDD"
+  },
+  "transactionContact": {
+    "name": "MeesageSenderName",
+    "contactType": "InformationContact",
+    "emails": [
+      "rupam.gogoi@e2open.com"
+    ]
+  },
+  "moveType": "PortToPort",
+  "transactionLocations": [
+    {
+      "locationType": "PlaceOfReceipt",
+      "locationDates": [
+        {
+          "type": "EarliestDepartureDate",
+          "dateValue": "20240818",
+          "dateFormat": "CCYYMMDD"
+        }
+      ],
+      "identifierType": "UNLOC",
+      "identifierValue": "ARCAS"
+    },
+    {
+      "locationType": "PlaceOfDelivery",
+      "identifierType": "UNLOC",
+      "identifierValue": "HKHKC"
+    }
+  ],
+  "references": [
+    {
+      "referenceType": "ContractNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "101341212"
+    },
+    {
+      "referenceType": "ShipperReferenceNumber",
+      "dateFormat": null,
+      "issueDate": null,
+      "expiryDate": null,
+      "referenceValue": "1900000203"
+    }
+  ],
+  "parties": [
+    {
+      "partyRole": "Carrier",
+      "partyINTTRACompanyId": "802435",
+      "address": {
+        "unstructuredAddress01": "Lagos sea side",
+        "country": {
+          "countryCodeType": "ISO",
+          "countryCodeValue": "NG",
+          "countryName": "Nigeria"
+        },
+        "state": "chicago"
+      },
+      "charges": null
+    },
+    {
+      "partyRole": "Booker",
+      "partyINTTRACompanyId": "802442"
+    },
+    {
+      "partyRole": "Shipper",
+      "partyINTTRACompanyId": "802442"
+    }
+  ],
+  "packageDetails": [
+    {
+      "packageType": "OUTER",
+      "lineNumber": "1",
+      "count": "3400",
+      "typeCode": "IMO",
+      "typeValue": "6PG2",
+      "goodsDescription": "This is the Goods\/Commodity Description",
+      "splitGoodsDetailsList": [
+        {
+          "equipmentIdentifier": "0001",
+          "packageCount": "0",
+          "grossWeight": {
+            "weightType": "TNE",
+            "weightValue": "4.14"
+          },
+          "grossVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          }
+        }
+      ],
+      "goodsGrossWeight": {
+        "weightType": "TNE",
+        "weightValue": "3.14"
+      },
+      "goodsNetWeight": {
+        "weightType": "TNE",
+        "weightValue": "5.14"
+      },
+      "dangerousGoods": [
+        {
+          "code": "1.1",
+          "substanceNumber": "77",
+          "versionNumber": "88",
+          "undgNumber": "2421",
+          "shipmentFlashpoint": "31.4",
+          "shipmentFlashPointType": "CEL",
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "99",
+          "termCardNumber": "10",
+          "imoCode1": "1.2",
+          "imoCode2": "1.3",
+          "radioActiveAdditionalInformation": "General Comments",
+          "hazardInformation": "General Comments",
+          "regulatoryInformation": "Regulatory Information",
+          "packagingInformation": "1A2",
+          "emptyUncleanedReceptacle": "true",
+          "substanceType": "Solid",
+          "inhalantHazard": "A",
+          "marinePollutant": "MarinePollutant",
+          "shippingName": "MATIERE DANGEREUSE DU POINT DE VUE",
+          "limitedQuantities": "true",
+          "technicalName": "Technical Name",
+          "undgNumberVariant": "101",
+          "waste": true,
+          "hot": true,
+          "reportableQuantity": true,
+          "sadp": {
+            "type": "CEL",
+            "value": "13"
+          },
+          "emergencyTemperature": {
+            "type": "CEL",
+            "value": "15"
+          },
+          "controlTemperature": {
+            "type": "CEL",
+            "value": "16"
+          },
+          "emergencyResponseGuideNumber": "129P",
+          "emergencySupportContractReference": "283949494",
+          "endOfHoldingTime": {
+            "dateValue": "20221209",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroups": [
+            {
+              "groupCode": "SGG1a"
+            },
+            {
+              "groupCode": "SGG2"
+            },
+            {
+              "groupCode": "SGG3"
+            },
+            {
+              "groupCode": "SGG16"
+            }
+          ],
+          "naNumberApplicable": true,
+          "contacts": [
+            {
+              "name": "Contact Name",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "123-345-5678"
+              ]
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "LBR",
+            "weightValue": "3.14"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "3.14"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "3.14"
+          },
+          "splitGoodsDetails": [
+            {
+              "equipmentIdentifier": "0001",
+              "packageCount": "0",
+              "grossWeight": {
+                "weightType": "LBR",
+                "weightValue": "3.14"
+              },
+              "grossVolume": {
+                "volumeType": "MTQ",
+                "volumeValue": "3.14"
+              }
+            }
+          ]
+        },
+        {
+          "code": "1.1",
+          "substanceNumber": "77",
+          "versionNumber": "88",
+          "undgNumber": "2424",
+          "shipmentFlashpoint": "31.4",
+          "shipmentFlashPointType": "FAH",
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "99",
+          "termCardNumber": "10",
+          "imoCode1": "1.2",
+          "imoCode2": "1.3",
+          "radioActiveAdditionalInformation": "General Comments",
+          "hazardInformation": "General Comments",
+          "regulatoryInformation": "Regulatory Information",
+          "packagingInformation": "1A2",
+          "emptyUncleanedReceptacle": "true",
+          "substanceType": "Solid",
+          "inhalantHazard": "A",
+          "marinePollutant": "NotMarinePollutant",
+          "shippingName": "MATIERE DANGEREUSE DU POINT DE VUE",
+          "limitedQuantities": "true",
+          "technicalName": "Technical Name",
+          "undgNumberVariant": "101",
+          "waste": true,
+          "hot": true,
+          "reportableQuantity": true,
+          "sadt": {
+            "type": "FAH",
+            "value": "13"
+          },
+          "emergencyTemperature": {
+            "type": "FAH",
+            "value": "15"
+          },
+          "controlTemperature": {
+            "type": "FAH",
+            "value": "16"
+          },
+          "emergencyResponseGuideNumber": "129P",
+          "emergencySupportContractReference": "283949494",
+          "endOfHoldingTime": {
+            "dateValue": "20221209",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroups": [
+            {
+              "groupCode": "SGG1a"
+            },
+            {
+              "groupCode": "SGG2"
+            },
+            {
+              "groupCode": "SGG3"
+            },
+            {
+              "groupCode": "SGG16"
+            }
+          ],
+          "naNumberApplicable": true,
+          "contacts": [
+            {
+              "name": "Contact Name",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "123-345-5678"
+              ]
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "LBR",
+            "weightValue": "3.14"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "3.14"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "3.14"
+          },
+          "splitGoodsDetails": [
+            {
+              "equipmentIdentifier": "0001",
+              "packageCount": "0",
+              "grossWeight": {
+                "weightType": "LBR",
+                "weightValue": "3.14"
+              },
+              "grossVolume": {
+                "volumeType": "MTQ",
+                "volumeValue": "3.14"
+              }
+            }
+          ]
+        },
+        {
+          "code": "1.1",
+          "substanceNumber": "77",
+          "versionNumber": "88",
+          "undgNumber": "2424",
+          "shipmentFlashpoint": "31.4",
+          "shipmentFlashPointType": "FAH",
+          "packageDangerType": "GreatDanger",
+          "emsNumber": "99",
+          "termCardNumber": "10",
+          "imoCode1": "1.2",
+          "imoCode2": "1.3",
+          "radioActiveAdditionalInformation": "General Comments",
+          "hazardInformation": "General Comments",
+          "regulatoryInformation": "Regulatory Information",
+          "packagingInformation": "1A2",
+          "emptyUncleanedReceptacle": "true",
+          "substanceType": "Solid",
+          "inhalantHazard": "C",
+          "marinePollutant": "SevereMarinePollutant",
+          "shippingName": "MATIERE DANGEREUSE DU POINT DE VUE",
+          "limitedQuantities": "true",
+          "technicalName": "Technical Name",
+          "undgNumberVariant": "101",
+          "waste": true,
+          "hot": true,
+          "reportableQuantity": true,
+          "sadt": {
+            "type": "FAH",
+            "value": "13"
+          },
+          "emergencyTemperature": {
+            "type": "FAH",
+            "value": "15"
+          },
+          "controlTemperature": {
+            "type": "FAH",
+            "value": "16"
+          },
+          "emergencyResponseGuideNumber": "129P",
+          "emergencySupportContractReference": "283949494",
+          "endOfHoldingTime": {
+            "dateValue": "20221209",
+            "dateFormat": "CCYYMMDD"
+          },
+          "segregationGroups": [
+            {
+              "groupCode": "SGG1a"
+            },
+            {
+              "groupCode": "SGG2"
+            },
+            {
+              "groupCode": "SGG3"
+            },
+            {
+              "groupCode": "SGG16"
+            }
+          ],
+          "naNumberApplicable": true,
+          "contacts": [
+            {
+              "name": "Contact Name",
+              "contactType": "EmergencyDangerousGoodsContact",
+              "phones": [
+                "123-345-5678"
+              ]
+            }
+          ],
+          "netNetWeight": {
+            "weightType": "TNE",
+            "weightValue": "3.14"
+          },
+          "netVolume": {
+            "volumeType": "MTQ",
+            "volumeValue": "3.14"
+          },
+          "radioactivity": {
+            "type": "MBQ",
+            "value": "3.14"
+          },
+          "acidConcentration": {
+            "type": "PIW",
+            "value": "3.14"
+          },
+          "splitGoodsDetails": [
+            {
+              "equipmentIdentifier": "0001",
+              "packageCount": "0",
+              "grossWeight": {
+                "weightType": "TNE",
+                "weightValue": "4.14"
+              },
+              "grossVolume": {
+                "volumeType": "MTQ",
+                "volumeValue": "3.14"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "equipments": [
+    {
+      "count": "1",
+      "identifierValue": "0001",
+      "equipmentSizeCode": {
+        "sizeCodeType": "ISO",
+        "sizeCodeValue": "22GP"
+      },
+      "fumigationTypeAndAmount": "Fumigation Type 9999",
+      "fumigationDateAndTime": {
+        "dateValue": "202409090930",
+        "dateFormat": "CCYYMMDDHHMM"
+      },
+      "haulage": {
+        "arrangement": "MerchantMerchant"
+      }
+    }
+  ]
+}

@@ -164,4 +164,16 @@ public interface Contract {
     default boolean isReinstated() {return false;}
 
     default void setReinstated(boolean reinstated) {}
+
+    @JsonIgnore
+    default boolean isCargoRoRoIndicator() {return false;}
+
+    default void setCargoRoRoIndicator(boolean roRoIndicator) {}
+
+    @JsonIgnore
+    default boolean isCargoBreakBulkIndicator() {return false;}
+
+    default void setCargoBreakBulkIndicator(boolean roRoIndicator) {}
+    
+    
 }
