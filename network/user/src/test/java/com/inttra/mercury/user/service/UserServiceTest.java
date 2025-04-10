@@ -1,9 +1,11 @@
 package com.inttra.mercury.user.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
+import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.inttra.model.ESUserContact;
@@ -15,6 +17,7 @@ import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
 import com.inttra.mercury.util.ResourceHelper;
 import jakarta.ws.rs.ForbiddenException;
+import org.apache.commons.codec.binary.Base64;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -30,6 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -78,6 +82,9 @@ public class UserServiceTest {
     applicationConfiguration = mock(ApplicationConfiguration.class);
     userComplianceService = mock(UserComplianceService.class);
     configurationReadOnlyService = mock(ConfigurationReadOnlyService.class);
+    when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("authtokenuri",
+            "userinfouri", "userprincipaluri", "activateuseruri",
+            "10", "resetPasswordUri", "10", "userMgmtCommEmailAddress", "landingPage"));
     userService = new UserService(mercuryUserService, inttraUserService, emailValidator, emailSender, authClient, applicationConfiguration, userComplianceService, configurationReadOnlyService);
 
     securityContext = mock(SecurityContext.class);
@@ -182,51 +189,56 @@ public class UserServiceTest {
 
   @Test
   public void createUser() {
-    boolean e2proxyEnabled = false;
-    if (!e2proxyEnabled) {
-      User user = ResourceHelper.getJsonResource("newuser.json", User.class);
-      when(mercuryUserService.isWhitelistedDomain(any(String.class), any(Integer.class))).thenReturn(true);
+    User user = ResourceHelper.getJsonResource("newuser.json", User.class);
+    Token oneTimeToken = Token.builder().accessToken(UUID.randomUUID().toString()).build();
+    when(mercuryUserService.isWhitelistedDomain(any(String.class), any(Integer.class))).thenReturn(true);
+    when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(0);
+        createdUser.setLegacyUserId(1001);
+        return createdUser;
+      }
+    });
+    when(userComplianceService.doCompliance(any(User.class))).thenReturn(true);
+    when(mercuryUserService.createUser(any(InttraPrincipal.class), any(User.class))).thenAnswer(new Answer<User>() {
+      @Override
+      public User answer(InvocationOnMock invocationOnMock) throws Throwable {
+        User createdUser = invocationOnMock.getArgument(1);
+        createdUser.setUserId(1002);
+        return createdUser;
+      }
+    });
+    when(authClient.getOneTimeToken(anyString(), anyString())).thenReturn(oneTimeToken);
+    User newUser = userService.createUser((InttraPrincipal) securityContext.getUserPrincipal(), user, token);
+    Assert.assertNotNull(newUser);
+    Assert.assertEquals(1001, (int) newUser.getLegacyUserId());
+    Assert.assertEquals(1002, (int) newUser.getUserId());
 
-      when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
-        @Override
-        public User answer(InvocationOnMock invocationOnMock) throws Throwable {
-          User createdUser = invocationOnMock.getArgument(0);
-          createdUser.setLegacyUserId(1001);
-          return createdUser;
-        }
-      });
+  verify(inttraUserService, times(1)).createUser(any(User.class));
+  verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
+  verify(mercuryUserService, times(1)).checkLoginExists(anyString(), anyString());
+  verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
+  verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
+  verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
+  verify(mercuryUserService, times(1)).isWhitelistedDomain(any(String.class), any(Integer.class));
+  verify(authClient, times(1)).getOneTimeToken(anyString(), anyString());
+  verify(userComplianceService, times(1)).doCompliance(any(User.class));
+  String passwordResetLink =  applicationConfiguration.getSecurityResources().getResetPasswordUri() + "?token=" + oneTimeToken.getAccessToken()
+            + "&activate=true" + "&redirect_url=" + Base64.encodeBase64URLSafeString(applicationConfiguration.getSecurityResources().getLandingPage().getBytes())
+            + "&preferredLanguage=" + newUser.getPreferredLanguage() + "&userName=" + Base64.encodeBase64URLSafeString(newUser.getLoginName().getBytes()) ;
+  verify(emailSender, times(1)).sendUserActivationEmail(
+          eq(user.getFirstName()),
+          eq(user.getSurName()),
+          eq(user.getLoginName()),
+          eq(user.getEmailAddress()),
+          eq(passwordResetLink),
+          anyString(),
+          anyString(),
+          eq(user.getPreferredLanguage()));
+  verifyNoMoreInteractions(mercuryUserService, inttraUserService);
 
-      when(mercuryUserService.createUser(any(InttraPrincipal.class), any(User.class))).thenAnswer(new Answer<User>() {
-        @Override
-        public User answer(InvocationOnMock invocationOnMock) throws Throwable {
-          User createdUser = invocationOnMock.getArgument(1);
-          createdUser.setUserId(1002);
-          return createdUser;
-        }
-      });
-      User newUser = userService.createUser((InttraPrincipal) securityContext.getUserPrincipal(), user, token);
-      Assert.assertNotNull(newUser);
-      Assert.assertEquals(1001, (int) newUser.getLegacyUserId());
-      Assert.assertEquals(1002, (int) newUser.getUserId());
-    } else {
-      throw new ForbiddenException();
-    }
-
-
-
-
-    verify(inttraUserService, times(1)).createUser(any(User.class));
-    verify(mercuryUserService, times(1)).createUser(any(InttraPrincipal.class), any(User.class));
-    verify(mercuryUserService, times(1)).checkLoginExists(anyString(), anyString());
-    verify(mercuryUserService, times(1)).getUserDetailsByLogin(anyString());
-    verify(mercuryUserService, times(1)).getLatestUserOfacStatusForUserId(anyInt());
-    verify(mercuryUserService, times(1)).addUserOfacStatus(any(UserOfacStatus.class));
-    verify(mercuryUserService, times(1)).isWhitelistedDomain(any(String.class), any(Integer.class));
-    verifyNoMoreInteractions(mercuryUserService, inttraUserService);
   }
-
-
-
 
   @Test(expected = ForbiddenException.class)
   public void createUserWhenE2proxyEnabledIsTrue() {

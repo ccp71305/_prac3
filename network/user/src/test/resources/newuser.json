@@ -1,4 +1,5 @@
 {
+  "userId": 1024,
   "firstName": "Tets",
   "surName": "test",
   "middleName": "User",
@@ -13,5 +14,6 @@
   "legacyRoles": [
     "3002",
     "3001"
-  ]
+  ],
+  "preferredLanguage": "en"
 }
