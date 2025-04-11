@@ -92,6 +92,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carr
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Requestor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
@@ -1362,7 +1363,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.DECLINE);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class),Mockito.anyString());
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class),nullable(String.class));
 
     }
 
@@ -1402,7 +1403,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.CONFIRM);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class),Mockito.anyString());
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class),nullable(String.class));
 
     }
 
@@ -1440,7 +1441,7 @@ public class BookingServiceTest {
         Assert.assertNotNull(booking.getInttraReferenceNumber());
         Assert.assertEquals(booking.calcState(), BookingState.PENDING);
 
-        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class),Mockito.anyString());
+        Mockito.verify(outboundService).processOutbound(Mockito.eq(result.getBooking()), Mockito.any(MetaData.class), Mockito.any(List.class),nullable(String.class));
 
     }
 
