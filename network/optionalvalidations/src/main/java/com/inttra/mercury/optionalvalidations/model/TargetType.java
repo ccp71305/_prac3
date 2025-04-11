@@ -16,7 +16,8 @@ public enum TargetType {
     BOOKING_STATE("Booking State", ValueType.BOOKING_STATE),
     OOG_HEIGHT("OOG Height", ValueType.FEET, ValueType.METER),
     OOG_LENGTH("OOG Length", ValueType.FEET, ValueType.METER),
-    OOG_WIDTH("OOG Width", ValueType.FEET, ValueType.METER);
+    OOG_WIDTH("OOG Width", ValueType.FEET, ValueType.METER),
+    CONTAINER_TYPE("Container Type", ValueType.CONTAINER_TYPE),;
 
 
     @Getter

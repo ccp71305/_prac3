@@ -12,7 +12,8 @@ public enum ValueType {
     BOOKING_STATE("Booking State"),
     GLOBAL_PARENT_ID("Global Parent Id"),
     FEET("FEET"),
-    METER("METER");
+    METER("METER"),
+    CONTAINER_TYPE("Container Type");
 
 
     @Getter
