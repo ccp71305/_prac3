@@ -560,10 +560,13 @@ public class ValidationService {
     private void convertFromTNE(Contract contract) {
         if (!contract.isCargoBreakBulkIndicator() && !contract.isCargoRoRoIndicator()) {
             List<PackageDetails> packageDetails = null;
+            List<Equipment> equipmentList = null;
             if (contract instanceof BookingRequestContract) {
                 packageDetails = ((BookingRequestContract) contract).getPackageDetails();
+                equipmentList = ((BookingRequestContract) contract).getEquipments();
             } else if (contract instanceof ConfirmPendingMessage) {
                 packageDetails = ((ConfirmPendingMessage) contract).getPackageDetails();
+                equipmentList = ((ConfirmPendingMessage) contract).getEquipments();
             }
 
             if (packageDetails != null && !packageDetails.isEmpty()) {
@@ -592,6 +595,14 @@ public class ValidationService {
                                 }
                             }
                         }
+                    }
+                }
+            }
+            
+            if(equipmentList != null && !equipmentList.isEmpty()) {
+                for (Equipment equipment : equipmentList) {
+                    if (equipment.getNetWeight() != null) {
+                        equipment.setNetWeight(getConvertedWeight(equipment.getNetWeight()));
                     }
                 }
             }

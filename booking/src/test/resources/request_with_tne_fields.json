@@ -419,6 +419,10 @@
         "sizeCodeType": "ISO",
         "sizeCodeValue": "22GP"
       },
+      "netWeight":{
+        "weightType": "TNE",
+        "weightValue": "6.14"
+      },
       "fumigationTypeAndAmount": "Fumigation Type 9999",
       "fumigationDateAndTime": {
         "dateValue": "202409090930",
