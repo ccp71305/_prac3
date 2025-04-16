@@ -14,6 +14,7 @@ import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
+import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.user.utils.EmailValidator;
 import com.inttra.mercury.util.ResourceHelper;
 import jakarta.ws.rs.ForbiddenException;
@@ -36,6 +37,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
@@ -72,9 +74,10 @@ public class UserServiceTest {
   private SecurityContext securityContext;
   private String token;
 
-  @Before
+    @Before
   public void setUp() throws Exception {
     emailValidator = new EmailValidator();
+    userService = mock(UserService.class);
     mercuryUserService = mock(MercuryUserService.class);
     inttraUserService = mock(InttraUserService.class);
     emailSender = mock(EmailSender.class);
@@ -82,10 +85,11 @@ public class UserServiceTest {
     applicationConfiguration = mock(ApplicationConfiguration.class);
     userComplianceService = mock(UserComplianceService.class);
     configurationReadOnlyService = mock(ConfigurationReadOnlyService.class);
+        UserDao userDao = mock(UserDao.class);
     when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("authtokenuri",
             "userinfouri", "userprincipaluri", "activateuseruri",
             "10", "resetPasswordUri", "10", "userMgmtCommEmailAddress", "landingPage"));
-    userService = new UserService(mercuryUserService, inttraUserService, emailValidator, emailSender, authClient, applicationConfiguration, userComplianceService, configurationReadOnlyService);
+    userService = new UserService(mercuryUserService, inttraUserService, emailValidator, emailSender, authClient, userDao, applicationConfiguration, userComplianceService, configurationReadOnlyService);
 
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(10001).companyId(1000).companyName("Inttra")
@@ -286,8 +290,13 @@ public class UserServiceTest {
 
   @Test
   public void validateUserBeforeAdd() throws Exception {
+    Set<String> roles = new HashSet<>();
+    Set<String> legacyroles = new HashSet<>();
+    roles.add("NETWORK_USER");
+    legacyroles.add("3002");
+
     User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test")
-            .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+            .roles(roles).legacyRoles(legacyroles).primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
     when(inttraUserService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
