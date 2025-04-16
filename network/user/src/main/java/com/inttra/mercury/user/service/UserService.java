@@ -9,13 +9,14 @@ import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.user.persistence.inttra.model.ESUserContact;
-import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
+import com.inttra.mercury.user.persistence.mercury.UserDao;
 import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.user.model.CookieConsentAttributeType;
 import com.inttra.mercury.user.persistence.mercury.model.LinkedUser;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
 import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import com.inttra.mercury.user.persistence.mercury.model.UserOfacStatus;
+import com.inttra.mercury.user.persistence.mercury.model.LegacyUserDetails;
 import com.inttra.mercury.user.service.email.EmailSender;
 import com.inttra.mercury.user.service.rps.UserComplianceService;
 import com.inttra.mercury.user.utils.EmailValidator;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
@@ -67,6 +69,7 @@ public class UserService implements UserReadOnlyService {
     private EmailSender emailSender;
     private UserComplianceService userComplianceService;
     private ConfigurationReadOnlyService configurationReadOnlyService;
+    private UserDao userDao;
 
     @Inject
     public UserService(MercuryUserService mercuryUserService,
@@ -74,6 +77,7 @@ public class UserService implements UserReadOnlyService {
                        EmailValidator emailValidator,
                        EmailSender emailSender,
                        AuthClient authClient,
+                       UserDao userDao,
                        ApplicationConfiguration applicationConfiguration,
                        UserComplianceService userComplianceService,
                        ConfigurationReadOnlyService configurationReadOnlyService) {
@@ -81,6 +85,7 @@ public class UserService implements UserReadOnlyService {
         this.inttraUserService = inttraUserService;
         this.emailValidator = emailValidator;
         this.authClient = authClient;
+        this.userDao = userDao;
         this.securityResources = applicationConfiguration.getSecurityResources();
         this.emailSender = emailSender;
         this.userComplianceService = userComplianceService;
@@ -100,7 +105,9 @@ public class UserService implements UserReadOnlyService {
             }
             user.setUserType(NEW_USER);
             user.setCreatedBy(inttraPrincipal.getId());
+            validateRolesBeforeAdding(user);
             validateUserBeforeAdd(user);
+
             User newUser = createUser(inttraPrincipal, user);
             if (complianceCheckPassed(inttraPrincipal, newUser)) {
                 sendActivationEmail(user, token);
@@ -111,6 +118,26 @@ public class UserService implements UserReadOnlyService {
         else {
             //If e2ProxyEnabled status is True we will through a ForbiddenException
             throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
+        }
+
+    }
+
+    private void validateRolesBeforeAdding(User user) {
+        List<String> invalidRoles = new ArrayList<>();
+        user.getRoles().forEach(role -> {
+            if (!userDao.getAllRoles().contains(role)) {
+                invalidRoles.add(role);
+            }
+        });
+
+        user.getLegacyRoles().forEach(role -> {
+            if (!userDao.getAllLegacyRoles().contains(role)) {
+                invalidRoles.add(role);
+            }
+        });
+
+        if(invalidRoles != null && !invalidRoles.isEmpty()){
+            throw new ForbiddenException("Invalid roles found = "+ invalidRoles);
         }
 
     }

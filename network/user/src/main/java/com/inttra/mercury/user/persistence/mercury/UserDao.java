@@ -269,4 +269,11 @@ public class UserDao {
         linkedCompanies.forEach(linkedCompany -> userMapper.addUserCompany(linkedCompany));
     }
 
+    public List<String> getAllRoles(){
+        return userReadOnlyMapper.getAllRoles();
+    }
+
+    public List<String> getAllLegacyRoles(){
+        return userReadOnlyMapper.getAllLegacyRoles();
+    }
 }
