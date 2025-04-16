@@ -124,17 +124,20 @@ public class UserService implements UserReadOnlyService {
 
     private void validateRolesBeforeAdding(User user) {
         List<String> invalidRoles = new ArrayList<>();
-        user.getRoles().forEach(role -> {
-            if (!userDao.getAllRoles().contains(role)) {
-                invalidRoles.add(role);
-            }
-        });
-
-        user.getLegacyRoles().forEach(role -> {
-            if (!userDao.getAllLegacyRoles().contains(role)) {
-                invalidRoles.add(role);
-            }
-        });
+        if(!user.getRoles().isEmpty() && user.getRoles() != null) {
+            user.getRoles().forEach(role -> {
+                if (!userDao.getAllRoles().contains(role) && !userDao.getAllRoles().isEmpty()) {
+                    invalidRoles.add(role);
+                }
+            });
+        }
+        if(!user.getLegacyRoles().isEmpty() && user.getLegacyRoles() != null) {
+            user.getLegacyRoles().forEach(role -> {
+                if (!userDao.getAllLegacyRoles().contains(role) && !userDao.getAllLegacyRoles().isEmpty()) {
+                    invalidRoles.add(role);
+                }
+            });
+        }
 
         if(invalidRoles != null && !invalidRoles.isEmpty()){
             throw new ForbiddenException("Invalid roles found = "+ invalidRoles);
