@@ -3,6 +3,9 @@ package com.inttra.mercury;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import com.inttra.mercury.configurationservice.config.UIServiceConfig;
 import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.configurationservice.service.ConfigurationService;
 import com.inttra.mercury.emailservice.service.BlacklistEmailReadOnlyService;
@@ -55,5 +58,12 @@ public class ServerModule extends AbstractModule {
         bind(ConfigurationReadOnlyService.class).to(ConfigurationService.class);
         bind(BlacklistEmailReadOnlyService.class).to(BlacklistEmailService.class);
 
+
+    }
+
+    @Provides
+    @Singleton
+    protected UIServiceConfig getUIServiceConfig(NetworkServicesConfig networkServicesConfig) {
+        return networkServicesConfig.getUiServiceConfig();
     }
 }

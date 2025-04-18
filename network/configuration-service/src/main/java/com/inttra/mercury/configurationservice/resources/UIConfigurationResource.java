@@ -54,5 +54,12 @@ public class UIConfigurationResource {
         return Response.status(Response.Status.OK).entity(configuration).build();
     }
 
+    @GET
+    @Path("/rum-config")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getRumConfig() {
+        return Response.status(Response.Status.OK).entity(configurationService.getRumConfig()).build();
+    }
+
 
 }

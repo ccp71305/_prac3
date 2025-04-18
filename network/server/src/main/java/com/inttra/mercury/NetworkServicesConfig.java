@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.configurationservice.config.UIServiceConfig;
 import com.inttra.mercury.connections.model.ConnectionNotificationServiceConfig;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.excel.config.ExcelConfiguration;
@@ -81,6 +82,12 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private GeographyManagementConfig geographyManagementConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private UIServiceConfig uiServiceConfig;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {
