@@ -60,7 +60,7 @@
     "preferenceDisplayName": "EDI Convert Structured Address to Unstructured Address"
   },
   {
-    "preferenceName": "SI_PREFERENCE_EDI_SEND_6_DIGITS_HS_C)DE",
+    "preferenceName": "SI_PREFERENCE_EDI_SEND_6_DIGITS_HS_CODE",
     "preferenceDisplayName": "EDI Send 6 Digits HS Code"
   }
 ]
