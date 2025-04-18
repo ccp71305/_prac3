@@ -58,5 +58,9 @@
   {
     "preferenceName": "SI_PREFERENCE_EDI_CONVERT_STRUC_TO_UNSTRC_ADDR",
     "preferenceDisplayName": "EDI Convert Structured Address to Unstructured Address"
+  },
+  {
+    "preferenceName": "SI_PREFERENCE_EDI_SEND_DIGITS_ONLY_IN_HS_CODE",
+    "preferenceDisplayName": "EDI Send Digits Only (max 6) In HS Code"
   }
 ]
