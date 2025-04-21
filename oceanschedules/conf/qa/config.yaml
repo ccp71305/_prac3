@@ -266,6 +266,15 @@ externalServiceDefinitions:
     scacs:
       - HDMU
     cacheExpiryMinutes: 240
+  - name: evergreen
+    uri: https://ews.switch-hub.com/server/sol/route/commercial/v1/point-to-point-routes
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - EGLV
+    cacheExpiryMinutes: 240
     
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
@@ -287,6 +296,9 @@ zimAuthServiceDefinitions:
   client_secret: ${awsps:/inttra2/qa/oceanschedules/zim/clientSecret}
   OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra2/qa/oceanschedules/zim/ocpApimSubscriptionKey}
 
+evergreenAuthServiceDefinitions:
+  tokenUrl: https://ews.switch-hub.com/server/sol/eauth/oauth2/v1.0/token?grant_type=client_credentials&scope=DCSA_CS
+  authorization: ${awsps:/inttra2/qa/oceanschedules/evergreen/authorization}
 
 timezoneServiceDefinitions:
   timezoneAuthuri: https://oidcp.e2open.com/auth/realms/master/protocol/openid-connect/token

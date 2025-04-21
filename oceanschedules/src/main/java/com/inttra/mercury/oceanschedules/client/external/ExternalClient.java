@@ -395,7 +395,7 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
         carrierResponseHeaders.putAll(responseHeaders);
         carrierResponseHeaders.put(CARRIER_CACHE_CONTROL, carrierResponse.getHeaderString(HttpHeaders.CACHE_CONTROL));
         long durationInMillis = System.currentTimeMillis() - startTime;
-        log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis, response.toString());
+        log.info("{} request made to {} took {} ms, with response of {}", method, webTarget.getUri().toString(), durationInMillis, response.toString().replace("\r\n","").replace("\n",""));
         return response;
     }
 
