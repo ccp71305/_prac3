@@ -86,11 +86,19 @@ public class SubscriptionHelperTest {
         Subscription subscription = Subscription.builder().conditions(conditionList).build();
 
         Set<Subscription> allSubscriptions = new HashSet<>();
+        // Booker Party having null company id
         allSubscriptions.add(subscription);
-            MatchedBooking matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomName").partyAlias("randomAlias").partyRole("Booker").partyINTTRACompanyId("802441").build())).build();
+            MatchedBooking matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomName").partyAlias("randomAlias").partyRole("Booker").partyINTTRACompanyId(null).build())).build();
         ContainerEvent containerEvent = ContainerEvent.builder().enrichedProperties(ContainerEventEnrichedProperties.builder().statusEventCode(StatusEventCode.builder().eventCode("OA").build()).matchedBookings(Collections.singleton(matchedBooking)).build()).build();
         Set<Subscription> filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
+
+        // Booker Party having valid company id
+        matchedBooking = MatchedBooking.builder().bookingParties(Collections.singleton(TransactionParty.builder().partyName("randomName").partyAlias("randomAlias").partyRole("Booker").partyINTTRACompanyId("802441").build())).build();
+        containerEvent.getEnrichedProperties().setMatchedBookings(Collections.singleton(matchedBooking));
+        filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);
         assertEquals(1, filteredSubscriptions.size());
+
+
 
         containerEvent.getEnrichedProperties().getStatusEventCode().setEventCode("I");
         filteredSubscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, allSubscriptions);

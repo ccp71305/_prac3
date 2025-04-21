@@ -54,9 +54,9 @@ public class SubscriptionHelper {
             bookerCompanyIds = enrichedAttributes.getMatchedBookings()
                     .stream()
                     .flatMap(item -> item.getBookingParties().stream()
-                            .filter(bk -> PARTY_ROLE_BOOKER.equals(bk.getPartyRole())).
-                            map(TransactionParty::getPartyINTTRACompanyId)).
-                    collect(Collectors.toList());
+                            .filter(bk -> PARTY_ROLE_BOOKER.equals(bk.getPartyRole()) && bk.getPartyINTTRACompanyId() != null)
+                            .map(TransactionParty::getPartyINTTRACompanyId))
+                            .collect(Collectors.toList());
         }
         return bookerCompanyIds;
     }
