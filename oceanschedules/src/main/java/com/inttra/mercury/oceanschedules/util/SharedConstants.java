@@ -79,4 +79,5 @@ public class SharedConstants {
     public static final String LOCKED = "locked";
     public static final String UNLOCKED = "unlocked";
     public static final String HMM_DEF_KEY = "hmm";
+    public static final String EVERGREEN_DEF_KEY = "evergreen";
 }
