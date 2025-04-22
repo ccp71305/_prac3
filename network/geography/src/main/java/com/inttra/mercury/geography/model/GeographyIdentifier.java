@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.Objects;
 
 @Data
 @Builder
@@ -73,6 +74,11 @@ public class GeographyIdentifier<T extends Enum<T>> {
         if (this == obj) return true;
         GeographyIdentifier identifier = (GeographyIdentifier) obj;
         return this.getType() == identifier.getType() && Strings.nullToEmpty(this.value).equalsIgnoreCase(identifier.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getType(), Strings.nullToEmpty(this.value));
     }
 
 }

@@ -361,10 +361,11 @@ public class MercuryCompanyService {
                     if(!identifier.getValue().matches(INDIA_GST_REGULAR_EXPRESSION)){
                         throw new IllegalArgumentException("Invalid GST Value.");
                     }
+                    break;
 
                 case BRAZIL_COUNTRY_CODE:
                     identifierMustHaveValue(identifier);
-
+                    break;
                 default:
                     break; // No Validation for all other countries.
             }

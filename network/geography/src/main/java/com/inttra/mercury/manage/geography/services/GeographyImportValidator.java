@@ -53,12 +53,14 @@ public abstract class GeographyImportValidator {
                         detail.setImportStatus(GeographyImportStatus.FAILED);
                         detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA);
                     }
+                    break;
 
                 case DELETE:
                     if(GeographyActionType.DELETE.equals(latestStagingDetail.get().getGeographyActionType())) {
                         detail.setImportStatus(GeographyImportStatus.FAILED);
                         detail.setImportStatusReason(Constants.FAILED_REASON_DUPLICATE_DATA);
                     }
+                    break;
 
                 case UPDATE:
                     if(latestStagingDetail.get().hasSameGeographyEntityId(detail)
