@@ -173,6 +173,7 @@ public class UserResource {
             if (Strings.isNullOrEmpty(user.getIdpProvider())) {
                 user.setIdpProvider(IDP_PROVIDER_INTTRA);
             }
+            userService.validateRolesBeforeAdding(user);
             userService.validateUserBeforeAdd(user);
             user.setUserType(NEW_USER);
             user.setCreatedBy(loggedInUser.getId());
