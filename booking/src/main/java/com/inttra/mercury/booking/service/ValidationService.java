@@ -49,6 +49,7 @@ import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -615,7 +616,7 @@ public class ValidationService {
             if (weight != null && weight.getWeightType() != null && weight.getWeightType() == WeightType.TNE) {
                 convertedWeight.setWeightType(WeightType.KGM);
                 if (StringUtils.isNotBlank(weight.getWeightValue())) {
-                    convertedWeight.setWeightValue(String.valueOf(Double.parseDouble(weight.getWeightValue()) * 1000));
+                    convertedWeight.setWeightValue(String.valueOf(new BigDecimal(weight.getWeightValue()).multiply(new BigDecimal(1000))));
                 }
             }
         }catch (NumberFormatException e){
