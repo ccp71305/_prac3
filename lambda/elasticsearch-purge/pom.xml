@@ -12,7 +12,7 @@
 
     <artifactId>elasticsearch-purge</artifactId>
     <properties>
-        <es.version>7.17.28</es.version>
+        <es.version>6.6.2</es.version>
         <google.guava.version>33.4.6-jre</google.guava.version>
         <snakeyaml.version>2.4</snakeyaml.version>
         <aws.java.sdk.version>1.12.638</aws.java.sdk.version>
