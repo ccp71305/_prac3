@@ -115,7 +115,7 @@ public class PaymentTermsService {
                 Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
                 if (paymentTerms.getEnrollmentStatus().equals(PaymentTermStatusType.ENROLLED.getStatus()) && (paymentTerms.getEnrolledDate().before(currentDate) || DateUtils.isSameDay(paymentTerms.getEnrolledDate(), currentDate))) {
                     paymentTermsPopup.setDisplayPaymentTerms(true);
-                    if (paymentTerms.getDeadlineDate().before(currentDate)) {
+                    if (paymentTerms.getDeadlineDate().before(currentDate) ||  DateUtils.isSameDay(paymentTerms.getDeadlineDate(),currentDate)) {
                         paymentTermsPopup.setDeadlineElapsed(true);
                     }
                 }
