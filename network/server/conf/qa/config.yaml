@@ -195,4 +195,4 @@ geographyManagementConfig:
   bucketName: inttra2-qa-network-geomaster
 
 uiServiceConfig:
-  rumSecretKey: ${awsps:/inttra/qa/mercuryservices/rumconfig/secretkey}
+  rumSecretKey: ${awsps:/inttra2/qa/mercuryservices/rumconfig/secretkey}

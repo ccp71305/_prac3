@@ -218,4 +218,4 @@ geographyManagementConfig:
 
 
 uiServiceConfig:
-  rumSecretKey: ${awsps:/inttra/cvt/mercuryservices/rumconfig/secretkey}
+  rumSecretKey: ${awsps:/inttra2/cvt/mercuryservices/rumconfig/secretkey}
