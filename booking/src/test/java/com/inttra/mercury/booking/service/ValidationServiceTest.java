@@ -549,14 +549,14 @@ public class ValidationServiceTest {
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightType() !=null).isTrue();
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightType()== WeightType.KGM).isTrue();
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightValue() !=null).isTrue();
-        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightValue().equals("5140.0")).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightValue().equals("5140.00")).isTrue();
 
 
         assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight() !=null).isTrue();
         assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightType() !=null).isTrue();
         assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightType()== WeightType.KGM).isTrue();
         assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightValue() !=null).isTrue();
-        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightValue().equals("3140.0")).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightValue().equals("3140.00")).isTrue();
 
 
         assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList() !=null 
@@ -564,7 +564,7 @@ public class ValidationServiceTest {
         assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightType() !=null).isTrue();
         assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightType()== WeightType.KGM).isTrue();
         assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightValue() !=null).isTrue();
-        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightValue().equals("4140.0")).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightValue().equals("4140.00")).isTrue();
 
 
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods()!=null
@@ -572,7 +572,7 @@ public class ValidationServiceTest {
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightType() !=null).isTrue();
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightType()== WeightType.KGM).isTrue();
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightValue() !=null).isTrue();
-        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightValue().equals("3140.0")).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightValue().equals("3140.00")).isTrue();
 
 
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails()!=null
@@ -580,14 +580,14 @@ public class ValidationServiceTest {
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightType() !=null).isTrue();
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightType()== WeightType.KGM).isTrue();
         assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightValue() !=null).isTrue();
-        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightValue().equals("4140.0")).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightValue().equals("4140.00")).isTrue();
 
 
         assertThat(contract.getEquipments().get(0).getNetWeight()!=null).isTrue();
         assertThat(contract.getEquipments().get(0).getNetWeight().getWeightType() !=null).isTrue();
         assertThat(contract.getEquipments().get(0).getNetWeight().getWeightType()== WeightType.KGM).isTrue();
         assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue() !=null).isTrue();
-        assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue().equals("6140.0")).isTrue();
+        assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue().equals("6140.00")).isTrue();
 
 
     }
@@ -818,6 +818,84 @@ public class ValidationServiceTest {
         assertThat(contract.getEquipments().get(0).getNetWeight().getWeightType()== WeightType.TNE).isTrue();
         assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue() !=null).isTrue();
         assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue().equals("6.14")).isTrue();
+
+    }
+
+
+    @Test
+    public void testInvalidTNEConversionWithoutIndicator() throws IOException {
+
+        String source = TestSupport.getResourceAsString("request_with_tne_fields.json");
+        BookingRequestContract contract = JsonSupport.fromJson(source, BookingRequestContract.class);
+        contract.getPackageDetails().get(0).getGoodsGrossWeight().setWeightValue("wiwiwi");
+        PartyLocator partyLocator = mock(PartyLocator.class);
+        PartyValidations partyValidations = mock(PartyValidations.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
+        BookingLocator bookingLocator = mock(BookingLocator.class);
+        ReferenceDataService referenceDataService = mock(ReferenceDataService.class);
+        TransactionParty bookerParty =
+                TransactionParty.builder().partyRole(PartyRole.Booker.name()).partyINTTRACompanyId(contract.getBookerId()).build();
+        TransactionParty carrierParty =
+                TransactionParty.builder().partyRole(PartyRole.Carrier.name()).partyINTTRACompanyId(contract.getCarrierId()).build();
+        TransactionParty shipper =
+                TransactionParty.builder().partyRole(PartyRole.Shipper.name()).partyINTTRACompanyId(contract.getShipperId()).build();
+        PackageType packageType =
+                PackageType.builder().description("STEEL DRUMS, NON-REMOVABLE HEAD").imoCode("1A1").build();
+
+
+        doReturn(bookerParty).when(partyLocator).resolveParty(contract.getBooker(), "1000");
+        doReturn(carrierParty).when(partyLocator).resolveCarrier(contract.getCarrier(), contract.getBookerId());
+        doReturn(shipper).when(partyLocator).resolveParty(any(), any(), any());
+        doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
+
+        ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
+        ValidationContext context = validationService.buildValidationContext(null, contract);
+
+
+        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightType() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightType()== WeightType.KGM).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightValue() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight().getWeightValue().equals("5140.00")).isTrue();
+
+
+        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightType() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightType()== WeightType.KGM).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightValue() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getGoodsGrossWeight().getWeightValue().equals("wiwiwi")).isTrue();
+
+
+        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList() !=null
+                && contract.getPackageDetails().get(0).getSplitGoodsDetailsList().size()>0).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightType() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightType()== WeightType.KGM).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightValue() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getSplitGoodsDetailsList().get(0).getGrossWeight().getWeightValue().equals("4140.00")).isTrue();
+
+
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods()!=null
+                && contract.getPackageDetails().get(0).getDangerousGoods().size()>0).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightType() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightType()== WeightType.KGM).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightValue() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getNetNetWeight().getWeightValue().equals("3140.00")).isTrue();
+
+
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails()!=null
+                && contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().size()>0).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightType() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightType()== WeightType.KGM).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightValue() !=null).isTrue();
+        assertThat(contract.getPackageDetails().get(0).getDangerousGoods().get(2).getSplitGoodsDetails().get(0).getGrossWeight().getWeightValue().equals("4140.00")).isTrue();
+
+
+        assertThat(contract.getEquipments().get(0).getNetWeight()!=null).isTrue();
+        assertThat(contract.getEquipments().get(0).getNetWeight().getWeightType() !=null).isTrue();
+        assertThat(contract.getEquipments().get(0).getNetWeight().getWeightType()== WeightType.KGM).isTrue();
+        assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue() !=null).isTrue();
+        assertThat(contract.getEquipments().get(0).getNetWeight().getWeightValue().equals("6140.00")).isTrue();
+
 
     }
 }
