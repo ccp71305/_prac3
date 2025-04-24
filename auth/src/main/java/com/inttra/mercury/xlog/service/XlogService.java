@@ -62,14 +62,12 @@ public class XlogService {
     }
 
     public CreateXlogEntryResponse createLogEntry(String requestMessageKey, Map<String, String> params) {
-        try
-        {
+        try {
             addXlogProperties(params);
             String requestMessage = buildMessage(requestMessageKey, params);
             return getResponse(makeSoapCall(requestMessage, SOAP_ACTION_DO_CREATE));
-        }
-        catch (Exception ex) {
-            String errorText = "Error occured during XlogService createlog : " + ex.getMessage();
+        } catch (Exception ex) {
+            String errorText = "Error occurred during XlogService createLog: " + ex.getMessage();
             log.warn(errorText);
             return CreateXlogEntryResponse.builder().responseStatus(ResponseStatusTypeValues.XlogFailure)
                     .errorText(errorText).build();
@@ -114,7 +112,7 @@ public class XlogService {
                 try {
                     soapConnection.close();
                 } catch (SOAPException e) {
-                    throw new RuntimeException(e);
+                    log.error("Failed to close soapConnection with error message :"+e.getMessage());
                 }
             }
         }
