@@ -104,7 +104,7 @@ public class EmailService {
         }
         List<Subscription> subscriptions = subscriptionService.getSubscriptionsByEdiId(ediId);
         return sendReport(
-                reportService::getInboundErrorsByScac,
+                reportService::getInboundErrorsByEdiId,
                 subscriptions,
                 CustomerType.ediId,
                 ediId,
@@ -139,7 +139,7 @@ public class EmailService {
                     startDateTime.format(SUBJECT_DATE_FORMAT),
                     endDateTime.format(SUBJECT_DATE_FORMAT));
             List<String> report = reportFunction.apply(customerValue, startDateTime, endDateTime);
-            if (report != null && report.size() > 1 && recipients.size() > 0) {
+            if (report != null && report.size() > 1 && !recipients.isEmpty()) {
                 recipients.forEach(recipient -> emailSender.sendReport(recipient, emailSubject, body, report));
                 result.put(ProcessingConstants.EMAIL_STATUS, "Successfully sent email");
                 result.put(ProcessingConstants.EMAIL_DATE,  LocalDateTime.now(Clock.systemUTC()).toString());
@@ -158,7 +158,7 @@ public class EmailService {
                 subscriptions
                         .stream()
                         .filter(subscription -> ProcessingConstants.REPORT_CONTEXT.equalsIgnoreCase(subscription.getContextCode())
-                                && subscription.getErrorEmailActions().size() > 0)
+                                && !subscription.getErrorEmailActions().isEmpty())
                         .flatMap(subscription -> subscription.getErrorEmailActions().stream())
                         .map(Action::getRefId)
                         .collect(Collectors.toList())

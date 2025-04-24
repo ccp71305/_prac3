@@ -2,16 +2,17 @@ package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
 import com.inttra.mercury.visibility.common.booking.BookingService;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
+import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
 import com.inttra.mercury.visibility.matcher.processor.TestUtil;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
-import io.searchbox.core.Search;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,12 +35,9 @@ public class TransactionSearchServiceTest {
     private JestClient jestClient;
 
     @Mock
-    private Search search;
-
-    @Mock
     JestResult jestResult;
 
-    private TransactionQueryUtil transactionQueryUtil = new TransactionQueryUtil();
+    private final TransactionQueryUtil transactionQueryUtil = new TransactionQueryUtil();
     private TransactionSearchService transactionSearchService;
     @Mock
     private BookingService bookingService;
@@ -139,5 +138,15 @@ public class TransactionSearchServiceTest {
         containerEvents.add(TestUtil.newContainerEvent());
         containerEvents.add(containerEvent);
         assertThrows(IllegalArgumentException.class, ()->transactionSearchService.bulkMatchTransactions(containerEvents));
+    }
+
+    @Test
+    public void testElasticBusyErrors() throws Exception {
+        List<ContainerEvent> containerEvents = new ArrayList<>();
+        ContainerEvent containerEvent = TestUtil.newContainerEvent();
+        containerEvents.add(TestUtil.newContainerEvent());
+        containerEvents.add(containerEvent);
+        doThrow(new IOException("Request POST https://elastic.url/_all/_search?from=0&size=10000&scroll=1m HTTP/1.1 yielded text/plain;charset=ISO-8859-1, should be json: HTTP/1.1 429 Too Many Requests")).when(jestClient).execute(any());
+        assertThrows(RecoverableException.class, ()->transactionSearchService.bulkMatchTransactions(containerEvents));
     }
 }
