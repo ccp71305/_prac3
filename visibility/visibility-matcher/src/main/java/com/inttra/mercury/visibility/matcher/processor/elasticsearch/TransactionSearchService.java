@@ -22,6 +22,7 @@ import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -106,7 +107,7 @@ public class TransactionSearchService {
     }
 
     private JestResult getElasticsearchResults(Action<?> request) {
-        JestResult result = null;
+        JestResult result;
         try {
             result = jestClient.execute(request);
             if (result != null) {
@@ -122,11 +123,15 @@ public class TransactionSearchService {
                 log.debug("Result is null");
             }
         } catch (RecoverableException e) {
-            log.error("Failed to execute search", e);
+            log.error("Failed to execute search due to too many requests", e);
             throw e;
         }
         catch (Exception e) {
-            log.error("Failed to execute search", e);
+            log.error("Unexpected exception during elastic search", e);
+            String exceptionStackTrace = ExceptionUtils.getStackTrace(e);
+            if (exceptionStackTrace != null && exceptionStackTrace.contains("429 Too Many Requests")) {
+                throw new RecoverableException("Elastic search failed due to too many requests");
+            }
             result = null;
         }
         return result;

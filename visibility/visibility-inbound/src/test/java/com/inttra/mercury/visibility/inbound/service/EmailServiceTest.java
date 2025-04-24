@@ -85,7 +85,6 @@ public class EmailServiceTest {
 
     @Test
     public void sendByScacNoErrors() throws IOException {
-        String ediId = "edi";
         String scac = "scac";
         String upperScac = scac.toUpperCase();
         String inttraCompanyId = "123";
@@ -103,7 +102,6 @@ public class EmailServiceTest {
 
     @Test
     public void sendByScac() throws IOException {
-        String ediId = "edi";
         String scac = "scac";
         String upperScac = scac.toUpperCase();
         String inttraCompanyId = "123";
@@ -124,7 +122,6 @@ public class EmailServiceTest {
 
     @Test
     public void sendByInttraCompanyId() throws IOException {
-        String ediId = "edi";
         String scac = "scac";
         String upperScac = scac.toUpperCase();
         String inttraCompanyId = "123";
@@ -159,16 +156,12 @@ public class EmailServiceTest {
 
         String ediId = "edi";
         String upperEdiId = ediId.toUpperCase();
-        String scac = "scac";
-        String upperScac = scac.toUpperCase();
-        String inttraCompanyId = "123";
         Set<String> emails = Set.of("em1", "em2");
         List<String> errors = List.of("header", "error 1");
-        NetworkParticipant networkParticipant = createNetworkParticipant(upperScac, inttraCompanyId);
         Subscription subscription = createSubscription(upperEdiId, null);
         when(subscriptionService.getSubscriptionsByEdiId(upperEdiId)).thenReturn(List.of(subscription));
         when(blacklistEmailService.validate(any())).thenReturn(emails);
-        when(reportService.getInboundErrorsByScac(anyString(), any(), any())).thenReturn(errors);
+        when(reportService.getInboundErrorsByEdiId(anyString(), any(), any())).thenReturn(errors);
         when(emailSender.sendReport(anyString(), anyString(), anyString(), eq(errors))).thenReturn(true);
         Map<String, String> result = emailService.sendInboundErrorReportByEdiId(ediId, null, null);
         assertEquals(3, result.size());
