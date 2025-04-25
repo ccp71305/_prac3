@@ -215,7 +215,7 @@ public class EvergreenClientTest {
         assertEquals("CPS", schedule.getServiceName());
         assertEquals("EVER FAME", schedule.getVesselName());
         assertEquals("1158-023E", schedule.getVoyageNumber());
-        assertEquals("999999", schedule.getImoNumber());
+        assertEquals("9999999", schedule.getImoNumber());
         assertEquals("CNNKG", schedule.getOriginUnloc());
         assertNull(schedule.getOriginTerminal());
         assertEquals("USDAL", schedule.getDestinationUnloc());
@@ -235,7 +235,7 @@ public class EvergreenClientTest {
 
         InttraLeg inttraLeg = schedule.getLegs().get(0);
         assertEquals(1, inttraLeg.getSequence().intValue());
-        assertEquals("999999", inttraLeg.getTransportID());
+        assertEquals("9999999", inttraLeg.getTransportID());
         assertEquals("IMD", inttraLeg.getServiceName());
         assertEquals("MULTIMODAL", inttraLeg.getTransportName());
         assertEquals("MULTIMODAL", inttraLeg.getTransportType());
@@ -251,7 +251,7 @@ public class EvergreenClientTest {
 
         inttraLeg = schedule.getLegs().get(1);
         assertEquals(2, inttraLeg.getSequence().intValue());
-        assertEquals("999999", inttraLeg.getTransportID());
+        assertEquals("9999999", inttraLeg.getTransportID());
         assertEquals("CPS", inttraLeg.getServiceName());
         assertEquals("EVER FAME", inttraLeg.getTransportName());
         assertEquals(SharedConstants.LINER, inttraLeg.getTransportType());
@@ -267,7 +267,7 @@ public class EvergreenClientTest {
 
         inttraLeg = schedule.getLegs().get(2);
         assertEquals(3, inttraLeg.getSequence().intValue());
-        assertEquals("999999", inttraLeg.getTransportID());
+        assertEquals("9999999", inttraLeg.getTransportID());
         assertEquals("IMD", inttraLeg.getServiceName());
         assertEquals("MULTIMODAL", inttraLeg.getTransportName());
         assertEquals("MULTIMODAL", inttraLeg.getTransportType());
