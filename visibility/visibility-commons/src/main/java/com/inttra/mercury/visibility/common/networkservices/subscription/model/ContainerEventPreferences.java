@@ -12,7 +12,8 @@ public enum ContainerEventPreferences {
     includeTranshipmentPortsInIFTSTAAndMultipleLocationTypes("Include Transshipment Ports in IFTSTA outbound and " +
             "Multiple Location Types", Boolean.class),
     includeMultipleBLReferences("Include Multiple BL References", Boolean.class),
-    includeBrkBlkRoRo("Include Equipment Identifier from BreakBulk Roll-on/Roll-off Shipments", Boolean.class);
+    includeBrkBlkRoRo("Include Equipment Identifier from BreakBulk Roll-on/Roll-off Shipments", Boolean.class),
+    sendOnlyToBooker("Send Outbound Status Events Only for Booker EDI ID", Boolean.class);
 
     private final String description;
     private final Class<?> inputType;

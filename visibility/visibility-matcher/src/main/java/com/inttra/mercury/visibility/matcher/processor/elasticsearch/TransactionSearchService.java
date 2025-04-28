@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.util.JsonSupport;
@@ -201,12 +202,17 @@ public class TransactionSearchService {
             if (transactionQueryUtil.isBookingType(type)) {
                 String nonInttraBookingAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.NON_INTTRA_BOOKING_ATTRIBUTE_KEY);
                 Booking booking = bookingService.getBookingByInttraRef(String.valueOf(value)).orElse(null);
+                String senderEdiId = null;
+                if (booking != null && booking.getEarliestCustomerBookingDetail().getPayload() != null) {
+                    senderEdiId = ((BookingRequestContract) booking.getEarliestCustomerBookingDetail().getPayload()).getSenderID();
+                }
                 Set<TransactionParty> bookingParties = getTransactionParties(booking);
                 MatchedBooking matchedBooking = MatchedBooking.builder()
                         .bookingNumber((String) value)
+                        .bookerEDIId(senderEdiId)
                         .nonInttraBooking((Boolean) source.getOrDefault(nonInttraBookingAttribute, Boolean.FALSE))
                         .bookingParties(bookingParties)
-                        .shipmentId(booking != null ?booking.getShipmentId() : null)
+                        .shipmentId(booking != null ? booking.getShipmentId() : null)
                         .freightForwarderReferenceNumber(getFFReferenceValue(booking))
                         .build();
                 enrichedProperties.getMatchedBookings().add(matchedBooking);
