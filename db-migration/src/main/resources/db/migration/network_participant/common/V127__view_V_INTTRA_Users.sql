@@ -121,3 +121,6 @@ where
     (`LU`.`MIGRATED` = 0)
 group by
     `LU`.`USER_ID`;
+
+CREATE OR REPLACE VIEW `redshiftetl`.`v_inttra_users` AS
+SELECT * FROM `Network`.`V_INTTRA_Users`;
