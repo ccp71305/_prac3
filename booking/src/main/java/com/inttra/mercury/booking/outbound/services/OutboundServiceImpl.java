@@ -186,14 +186,14 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Override
-    public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors) {
+    public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors,String fromState) {
         //creates metadata if null - as in the case of api booking
         final MetaData metaData = (inMetaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
 
         executorService.submit(() -> {
             try {
                 log.debug("Outbound executor: {}", executorService);
-                process(booking, metaData, errors);
+                process(booking, metaData, errors,fromState);
             } catch (Exception ex) {
                 log.error("Exception while processing booking with workflowId {}.Message {}"
                         ,Booking.getWorkflowId(metaData),ex.getMessage(), ex);
@@ -207,14 +207,14 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Timed
-    void process(Booking booking, MetaData metaData, List<ValidationError> errors) {
+    void process(Booking booking, MetaData metaData, List<ValidationError> errors,String fromState) {
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         Contract inputContract = detail.getPayload();
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
         BackwardCompatibilityUtil.mergeSegregationGroups(inputContract);
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
-        Map<String, String> tokenAccumulator = calcTokens(booking, detail.getSequenceNumber());
+        Map<String, String> tokenAccumulator = calcTokens(booking, detail.getSequenceNumber(),fromState);
         tokenAccumulator.put(EventGenerator.TOKEN_VIA_EXTERNAL_LINK,String.valueOf(inputContract.isViaExternalLink()));
         // Publish Warnings (if any) for success case
         if (errors != null && !errors.isEmpty()) {
@@ -426,7 +426,7 @@ public class OutboundServiceImpl implements OutboundService {
         Optional<Booking> result = getSABooking(bookingId, sequenceNumber);
         booking = result.orElseGet(() -> getBooking(bookingId));
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
-        Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
+        Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber,null);
         tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
 
         BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
@@ -482,7 +482,7 @@ public class OutboundServiceImpl implements OutboundService {
             } else {
                 //Improve in future to respond with executed Actions.
                 // Warnings will not be handled in Phase 1 for reprocess. We will implement this at a later date.
-                process(booking, metaData, null);
+                process(booking, metaData, null,null);
                 return Collections.emptyList();
             }
         });
@@ -492,7 +492,7 @@ public class OutboundServiceImpl implements OutboundService {
         Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
         if (subscription != null) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
         } else {
@@ -504,7 +504,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (!subscriptionList.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
         } else {
@@ -541,7 +541,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    Map<String, String> calcTokens(Booking booking, String sequenceNumber) {
+    Map<String, String> calcTokens(Booking booking, String sequenceNumber,String fromState) {
         Map<String, String> tokenAccumulator = new HashMap<>();
         tokenAccumulator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
         tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
@@ -564,6 +564,9 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumulator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
         tokenAccumulator.put(EventGenerator.TOKEN_STATE, booking.calcState().getDisplayCode());
+        if(fromState!=null) {
+            tokenAccumulator.put(EventGenerator.TOKEN_FROM_STATE, fromState);
+        }
         tokenAccumulator.put(EventGenerator.TOKEN_NON_INTTRA_BOOKING, "" + booking.isNonInttraBooking());
 
         return tokenAccumulator;

@@ -17,7 +17,7 @@ import java.util.List;
 
 public interface OutboundService {
 
-	public void processOutbound(Booking booking, MetaData metaData, List<ValidationError> errors);
+	public void processOutbound(Booking booking, MetaData metaData, List<ValidationError> errors,String fromState);
 	
 	public void processBusinessErrors(Contract inputContract, EnrichedAttributes enrichedAttributes,
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData);

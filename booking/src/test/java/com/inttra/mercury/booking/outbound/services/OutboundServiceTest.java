@@ -481,7 +481,7 @@ public class OutboundServiceTest {
         validationContext.addAllValidationError(errors);
 
         when(customizationHandler.applyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
-        outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
+        outboundService.process(newBooking, metaData, validationContext.getValidationErrors(),null);
 
         int numberOfRuns = 2 + carrierSubscriptionList.size();
 
@@ -569,7 +569,7 @@ public class OutboundServiceTest {
         validationContext.addAllValidationError(errors);
 
         when(customizationHandler.applyCompanySpecificEDICustomizations(any(),any(),any(), any())).thenReturn(true);
-        outboundService.process(newBooking, metaData, validationContext.getValidationErrors());
+        outboundService.process(newBooking, metaData, validationContext.getValidationErrors(),null);
 
         int numberOfRuns = 2 + carrierSubscriptionList.size();
 
