@@ -41,8 +41,9 @@ public class BookingReinstatementService {
                     List<ValidationError> errors = new ArrayList<>();
                     List<BookingDetail> bookingDetails = booking.getDetails();
                     if(bookingDetails != null && !bookingDetails.isEmpty()) {
-                        Collections.reverse(bookingDetails);
-                        BookingDetail latestCustomerVersionWithShipmentId = bookingDetails.stream()
+                        List<BookingDetail> bookingDetailsCopy = new ArrayList<>(bookingDetails);
+                        Collections.reverse(bookingDetailsCopy);
+                        BookingDetail latestCustomerVersionWithShipmentId = bookingDetailsCopy.stream()
                                 .filter(detail->(detail.getState()==BookingState.REQUEST || detail.getState()==BookingState.AMEND
                                         || detail.getState()==BookingState.CANCEL) && StringUtils.isNotBlank(detail.getShipmentId())).findFirst().orElse(null);
                         if(latestCustomerVersionWithShipmentId != null) {
