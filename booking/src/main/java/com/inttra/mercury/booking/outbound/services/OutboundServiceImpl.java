@@ -87,7 +87,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -102,6 +101,7 @@ import static com.inttra.mercury.booking.networkservices.subscription.model.Subs
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
+import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
 import static java.util.stream.Collectors.groupingBy;
@@ -791,9 +791,7 @@ public class OutboundServiceImpl implements OutboundService {
     private void applySenderOnlyOBPreference(Booking booking, List<Subscription> resultSubscriptionList,MetaData metaData) {
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()){
           for(Subscription subscription : resultSubscriptionList){
-                if(subscription != null && subscription.getPreferences() != null
-                        && subscription.getPreferences().containsKey("preference_name")
-                        && subscription.getPreferences().get("preference_name").equals("true")) {
+                if(subscription != null && subscription.isPreferenceEnabled(OUTBOUND_TO_SUBMITTER_ONLY)) {
                     log.info("preference_name for subscription {} and workflowId {} is true",
                             subscription.getHashKey(),Booking.getWorkflowId(metaData));
                     //get sender Id from customer version --> get confirmation which customer version
