@@ -10,6 +10,7 @@ import com.inttra.mercury.txtracking.model.GetWorkflowDetailsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsRequest;
 import com.inttra.mercury.txtracking.model.GetWorkflowsResult;
 import com.inttra.mercury.txtracking.model.GetWorkflowsTextSearchRequest;
+import com.inttra.mercury.txtracking.model.PurgeResponse;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
 import com.inttra.mercury.txtracking.report.ReportScheduler;
 import com.inttra.mercury.txtracking.report.ReportService;
@@ -138,16 +139,18 @@ public class TxTrackingResource {
 
     @POST
     @Timed
-    @Path("/reprocess/dlq/{id}")
-    public Response reprocessDLQ(@PathParam("id") String queueName) {
+    @Path("/reprocess/dlq/{id}/{separator}")
+    public Response reprocessDLQ(@PathParam("id") String queueName , @PathParam("separator") String separator) {
         ReprocessResponse reprocessResponse;
         try {
-            reprocessResponse = reprocessService.reprocessDLQ(queueName);
+            reprocessResponse = reprocessService.reprocessDLQ(queueName,separator);
         } catch (ReprocessException ex) {
             return Response.serverError().entity(ex.getReprocessResponse()).build();
         }
         return Response.ok(reprocessResponse).build();
     }
+
+
 
     @POST
     @Timed
@@ -237,4 +240,14 @@ public class TxTrackingResource {
         return response;
 
     }
+
+    @POST
+    @Timed
+    @Path("/reprocess/dlq/{name}/")
+    public Response purgeDLQ(@PathParam("name") String dlqName) {
+        PurgeResponse purgeResponse;
+        purgeResponse = reprocessService.downloadAndPurgeDLQ(dlqName);
+        return Response.ok(purgeResponse).build();
+    }
+
 }
