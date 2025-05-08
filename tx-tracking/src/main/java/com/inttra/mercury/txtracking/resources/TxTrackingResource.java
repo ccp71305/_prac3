@@ -243,7 +243,7 @@ public class TxTrackingResource {
 
     @POST
     @Timed
-    @Path("/reprocess/dlq/{name}/")
+    @Path("/purge/dlq/{name}/")
     public Response purgeDLQ(@PathParam("name") String dlqName) {
         PurgeResponse purgeResponse;
         purgeResponse = reprocessService.downloadAndPurgeDLQ(dlqName);

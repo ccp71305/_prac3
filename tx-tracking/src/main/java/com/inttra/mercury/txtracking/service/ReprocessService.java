@@ -31,6 +31,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
 import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -296,32 +297,39 @@ public class ReprocessService {
         int msgCount = 0;
         int count =0;
         String presignedUrl = null;
+        String fileName = null;
         StringBuilder messages = new StringBuilder();
-        while (failedRetry != 2 && count < MAX_RETRIES) {
-            ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
-                    + queue);
-            List<Message> batch = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
-            if (batch != null && batch.size() > 0) {
-                msgCount = msgCount + batch.size();
-                batch.forEach(msg -> messages.append(msg.getBody()).append(System.lineSeparator()));
-                failedRetry = 0;
-            } else {
-                failedRetry++;
+        try {
+            while (failedRetry != 2 && count < MAX_RETRIES) {
+                ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
+                        + queue);
+                List<Message> batch = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
+                if (batch != null && batch.size() > 0) {
+                    msgCount = msgCount + batch.size();
+                    batch.forEach(msg -> {
+                        messages.append(msg.getBody()).append(System.lineSeparator());
+                        sqsClient.deleteMessage(queue, msg.getReceiptHandle());
+                    });
+                    failedRetry = 0;
+                } else {
+                    failedRetry++;
+                }
+                count++;
             }
-            count++;
+        }catch(Exception e){
+            log.error("Error while purging DLQ :" , e);
         }
 
         if(messages.length() > 0){
             try(ByteArrayInputStream inputStream = new ByteArrayInputStream(messages.toString().getBytes())){
                 String s3folderName = queue+"_messages";
-                String fileName = s3folderName + "/" + "sqs_messages_"+ UUID.randomUUID() +System.currentTimeMillis() + ".txt";
+                 fileName = s3folderName + "/" + "sqs_messages_"+ UUID.randomUUID() +System.currentTimeMillis() + ".txt";
                 s3SignatureService.writeToS3(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName,messages, inputStream);
                 presignedUrl = s3SignatureService.getPresignedUrl(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, null);
-                sqsClient.purgeQueue(new PurgeQueueRequest(queue));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
         }
-        return new PurgeResponse(presignedUrl,String.valueOf(msgCount));
+        return new PurgeResponse(presignedUrl,fileName, String.valueOf(msgCount));
     }
 }
