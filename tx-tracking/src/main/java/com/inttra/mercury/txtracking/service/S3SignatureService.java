@@ -4,10 +4,14 @@ import com.amazonaws.HttpMethod;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.GeneratePresignedUrlRequest;
+import com.amazonaws.services.s3.model.ObjectMetadata;
+import com.amazonaws.services.s3.model.PutObjectRequest;
 import com.amazonaws.services.s3.model.ResponseHeaderOverrides;
 import com.google.inject.Inject;
 
+import java.io.ByteArrayInputStream;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 public class S3SignatureService {
     private static int S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES = 60;
@@ -23,7 +27,7 @@ public class S3SignatureService {
         long expTimeMillis = expiration.getTime();
         expTimeMillis += 1000 * 60 * S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES;
         expiration.setTime(expTimeMillis);
-        
+
         GeneratePresignedUrlRequest generatePresignedUrlRequest =
                 new GeneratePresignedUrlRequest(bucketName, objectKey)
                         .withMethod(HttpMethod.GET)
@@ -38,5 +42,12 @@ public class S3SignatureService {
     }
     public void writeToS3(String bucket, String reportName, String content) {
         s3Client.putObject(bucket, reportName, content);
+    }
+
+    public void writeToS3(String bucket, String reportName, StringBuilder content, ByteArrayInputStream inputStream) {
+        ObjectMetadata metadata = new ObjectMetadata();
+        metadata.setContentLength(content.toString().getBytes().length);
+        PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, reportName, inputStream,metadata);
+        s3Client.putObject(putObjectRequest);
     }
 }
