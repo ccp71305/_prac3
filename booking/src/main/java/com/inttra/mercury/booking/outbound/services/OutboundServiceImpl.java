@@ -788,7 +788,7 @@ public class OutboundServiceImpl implements OutboundService {
         return actionsPerformed;
     }
 
-    private void applySenderOnlyOBPreference(Booking booking, List<Subscription> resultSubscriptionList,MetaData metaData) {
+    public void applySenderOnlyOBPreference(Booking booking, List<Subscription> resultSubscriptionList,MetaData metaData) {
         if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()){
           for(Subscription subscription : resultSubscriptionList){
                 if(subscription != null && subscription.isPreferenceEnabled(OUTBOUND_TO_SUBMITTER_ONLY)) {
