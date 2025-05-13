@@ -65,6 +65,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -74,6 +75,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.booking.networkservices.subscription.model.Condition;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.networkservices.subscription.model.TargetType;
 import com.inttra.mercury.booking.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
@@ -136,6 +138,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 
@@ -2498,6 +2501,258 @@ public class OutboundServiceTest {
 
     }
 
+    @Test
+    public void applySenderOnlyOBPreference_removesActionsWhenSenderIdDoesNotMatchReceiverEdiId() {
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        IntegrationProfileFormat integrationProfileFormat = mock(IntegrationProfileFormat.class);
+        IntegrationProfileFormatAttribute attribute = mock(IntegrationProfileFormatAttribute.class);
+        BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
+        BookingRequestContract payload = mock(BookingRequestContract.class);
+        Action action = mock(Action.class);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
+        when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
+        when(payload.getSenderID()).thenReturn("SENDER_ID");
+        when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.EDI);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getEDIActions()).thenReturn(actions);
+        when(action.getRefId()).thenReturn("REF_ID");
+        when(integrationProfileFormatService.getIntegrationProfileFormat("REF_ID")).thenReturn(integrationProfileFormat);
+        when(integrationProfileFormat.getIntegrationProfileFormatAttributes()).thenReturn(Collections.singletonList(attribute));
+        when(attribute.getCode()).thenReturn("receiverEDIId");
+        when(attribute.getValue()).thenReturn("DIFFERENT_RECEIVER_ID");
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        verify(subscription).getEDIActions();
+        verify(action).getRefId();
+        verify(integrationProfileFormatService).getIntegrationProfileFormat("REF_ID");
+        verify(integrationProfileFormat).getIntegrationProfileFormatAttributes();
+        assertTrue(subscriptions.isEmpty());
+    }
+
+    @Test
+    public void applySenderOnlyOBPreference_doesNotRemoveActionsWhenSenderIdMatchesReceiverEdiId() {
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        IntegrationProfileFormat integrationProfileFormat = mock(IntegrationProfileFormat.class);
+        IntegrationProfileFormatAttribute attribute = mock(IntegrationProfileFormatAttribute.class);
+        BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
+        BookingRequestContract payload = mock(BookingRequestContract.class);
+        Action action = mock(Action.class);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
+        when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
+        when(payload.getSenderID()).thenReturn("SENDER_ID");
+        when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.EDI);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getEDIActions()).thenReturn(actions);
+        when(subscription.getActions()).thenReturn(actions);
+        when(action.getRefId()).thenReturn("REF_ID");
+        when(integrationProfileFormatService.getIntegrationProfileFormat("REF_ID")).thenReturn(integrationProfileFormat);
+        when(integrationProfileFormat.getIntegrationProfileFormatAttributes()).thenReturn(Collections.singletonList(attribute));
+        when(attribute.getCode()).thenReturn("receiverEDIId");
+        when(attribute.getValue()).thenReturn("SENDER_ID");
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        verify(subscription).getEDIActions();
+        verify(action).getRefId();
+        verify(integrationProfileFormatService).getIntegrationProfileFormat("REF_ID");
+        verify(integrationProfileFormat).getIntegrationProfileFormatAttributes();
+        assertFalse(subscriptions.isEmpty());
+    }
+
+    @Test
+    public void applySenderOnlyOBPreference_doesNotProcessWhenNoSubscriptions() {
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        List<Subscription> subscriptions = new ArrayList<>();
+
+        Action action = mock(Action.class);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getActions()).thenReturn(actions);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        assertTrue(subscriptions.isEmpty());
+    }
+
+    @Test
+    public void applySenderOnlyOBPreference_doesNotProcessWhenEarliestCustomerBookingDetailIsNull() {
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+
+        Action action = mock(Action.class);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getActions()).thenReturn(actions);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(null);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        assertFalse(subscriptions.isEmpty());
+    }
+
+    @Test
+    public void applySenderOnlyOBPreference_doesNotProcessWhenPayloadIsNull() {
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
+
+        Action action = mock(Action.class);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getActions()).thenReturn(actions);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
+        when(earliestCustomerBookingDetail.getPayload()).thenReturn(null);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        assertFalse(subscriptions.isEmpty());
+    }
+
+    @Test
+    public void applySenderOnlyOBPreference_doesNotProcessWhenChannelIsWeb() {
+
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
+        BookingRequestContract payload = mock(BookingRequestContract.class);
+
+        Action action = mock(Action.class);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getActions()).thenReturn(actions);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
+        when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
+        when(payload.getSenderID()).thenReturn("SENDER_ID");
+        when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.WEB);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        assertFalse(subscriptions.isEmpty());
+    }
+
+    @Test
+    public void applySenderOnlyOBPreference_doesNotProcessWhenChannelIsAPI() {
+
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
+        BookingRequestContract payload = mock(BookingRequestContract.class);
+
+        Action action = mock(Action.class);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getActions()).thenReturn(actions);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
+        when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
+        when(payload.getSenderID()).thenReturn("SENDER_ID");
+        when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.API);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        assertFalse(subscriptions.isEmpty());
+    }
+
+    
 }
    
 
