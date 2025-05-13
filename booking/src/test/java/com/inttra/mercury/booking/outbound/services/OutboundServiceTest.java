@@ -2751,6 +2751,40 @@ public class OutboundServiceTest {
 
         assertFalse(subscriptions.isEmpty());
     }
+    @Test
+    public void applySenderOnlyOBPreference_doesNotProcessWhenPreferenceFalse() {
+        Booking booking = mock(Booking.class);
+        MetaData metaData = mock(MetaData.class);
+        Subscription subscription = mock(Subscription.class);
+        BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
+        BookingRequestContract payload = mock(BookingRequestContract.class);
+
+        Action action = mock(Action.class);
+        List<Action> actions = new ArrayList<>();
+        actions.add(action);
+        when(subscription.getActions()).thenReturn(actions);
+
+        when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
+        when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
+        when(payload.getSenderID()).thenReturn("SENDER_ID");
+        when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.EDI);
+        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(false);
+
+        List<Subscription> subscriptions = new ArrayList<>();
+        subscriptions.add(subscription);
+
+        EventLogger eventLogger = mock(EventLogger.class);
+        OutboundServiceImpl outboundService =
+                new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,
+                        integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
+                        subscriptionConditionEvaluator, customizationHandler, mock(BookingDetailDao.class), Executors.newSingleThreadExecutor(),
+                        migrationLogic, diffGenerator, webHookService, integrationProfileFormatService, bookingConfig, emailSenderConfig,
+                        partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
+
+        outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
+
+        assertFalse(subscriptions.isEmpty());
+    }
 
     
 }
