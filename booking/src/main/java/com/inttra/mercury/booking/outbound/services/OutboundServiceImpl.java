@@ -797,7 +797,7 @@ public class OutboundServiceImpl implements OutboundService {
                 if(subscription != null && subscription.isPreferenceEnabled(OUTBOUND_TO_SUBMITTER_ONLY)) {
                     log.info("preference_name for subscription {} and workflowId {} is true",
                             subscription.getHashKey(),Booking.getWorkflowId(metaData));
-                    //get sender Id from customer version --> get confirmation which customer version
+                    //get sender Id from earliest customer version
                     BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
                     
                     // check this only id customer version exists (not non inttra and channel is not web or API
