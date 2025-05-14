@@ -101,7 +101,7 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
             T carrierResponse = (T) super.getCarrierResponse(requestQueryParams, responseType, carrierResponseHeaders);
             if (carrierResponse != null && List.class.isAssignableFrom(carrierResponse.getClass())) {
                 return (List<CmaResult>) carrierResponse;
-            } else if (ErrorResponse.class.isAssignableFrom(carrierResponse.getClass())) {
+            } else if (carrierResponse!=null && ErrorResponse.class.isAssignableFrom(carrierResponse.getClass())) {
                 return handleErrorResponse((ErrorResponse) carrierResponse);
             }
         } else if (retryAfterCache != null && retryAfterCache.isReadWriteError()) {
