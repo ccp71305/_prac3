@@ -2505,27 +2505,38 @@ public class OutboundServiceTest {
     public void applySenderOnlyOBPreference_removesActionsWhenSenderIdDoesNotMatchReceiverEdiId() {
         Booking booking = mock(Booking.class);
         MetaData metaData = mock(MetaData.class);
-        Subscription subscription = mock(Subscription.class);
+        Subscription subscription = new Subscription();
         IntegrationProfileFormat integrationProfileFormat = mock(IntegrationProfileFormat.class);
         IntegrationProfileFormatAttribute attribute = mock(IntegrationProfileFormatAttribute.class);
         BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
         BookingRequestContract payload = mock(BookingRequestContract.class);
-        Action action = mock(Action.class);
+        Action action = new Action();
+        action.setActionType(ActionType.EDI);
+        action.setRefId("REF_ID");
+
+        Action action2 = new Action();
+        action2.setActionType(ActionType.EMAIL);
+        action2.setRefId("test_email");
+
+        Action action3 = new Action();
+        action3.setActionType(ActionType.EDI);
+        action3.setRefId("REF_ID1");
 
         when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
         when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
         when(payload.getSenderID()).thenReturn("SENDER_ID");
         when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.EDI);
-        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
         List<Action> actions = new ArrayList<>();
         actions.add(action);
-        when(subscription.getEDIActions()).thenReturn(actions);
-        when(action.getRefId()).thenReturn("REF_ID");
+        actions.add(action2);
+        actions.add(action3);
+        subscription.setActions(actions);
+        subscription.setPreferences(Collections.singletonMap(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY.getCode(),"true"));
         when(integrationProfileFormatService.getIntegrationProfileFormat("REF_ID")).thenReturn(integrationProfileFormat);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("REF_ID1")).thenReturn(integrationProfileFormat);
         when(integrationProfileFormat.getIntegrationProfileFormatAttributes()).thenReturn(Collections.singletonList(attribute));
         when(attribute.getCode()).thenReturn("receiverEDIId");
         when(attribute.getValue()).thenReturn("DIFFERENT_RECEIVER_ID");
-
         List<Subscription> subscriptions = new ArrayList<>();
         subscriptions.add(subscription);
 
@@ -2539,39 +2550,47 @@ public class OutboundServiceTest {
 
         outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
 
-        verify(subscription).getEDIActions();
-        verify(action).getRefId();
         verify(integrationProfileFormatService).getIntegrationProfileFormat("REF_ID");
-        verify(integrationProfileFormat).getIntegrationProfileFormatAttributes();
-        assertTrue(subscriptions.isEmpty());
+        assertFalse(subscriptions.isEmpty());
+        assertTrue(subscriptions.get(0).getActions().size()==1);
     }
 
     @Test
     public void applySenderOnlyOBPreference_doesNotRemoveActionsWhenSenderIdMatchesReceiverEdiId() {
         Booking booking = mock(Booking.class);
         MetaData metaData = mock(MetaData.class);
-        Subscription subscription = mock(Subscription.class);
+        Subscription subscription = new Subscription();
         IntegrationProfileFormat integrationProfileFormat = mock(IntegrationProfileFormat.class);
         IntegrationProfileFormatAttribute attribute = mock(IntegrationProfileFormatAttribute.class);
         BookingDetail earliestCustomerBookingDetail = mock(BookingDetail.class);
         BookingRequestContract payload = mock(BookingRequestContract.class);
-        Action action = mock(Action.class);
+        Action action = new Action();
+        action.setActionType(ActionType.EDI);
+        action.setRefId("REF_ID");
+
+        Action action2 = new Action();
+        action2.setActionType(ActionType.EMAIL);
+        action2.setRefId("test_email");
+
+        Action action3 = new Action();
+        action3.setActionType(ActionType.EDI);
+        action3.setRefId("REF_ID1");
 
         when(booking.getEarliestCustomerBookingDetail()).thenReturn(earliestCustomerBookingDetail);
         when(earliestCustomerBookingDetail.getPayload()).thenReturn(payload);
         when(payload.getSenderID()).thenReturn("SENDER_ID");
         when(earliestCustomerBookingDetail.getChannel()).thenReturn(Channel.EDI);
-        when(subscription.isPreferenceEnabled(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY)).thenReturn(true);
         List<Action> actions = new ArrayList<>();
         actions.add(action);
-        when(subscription.getEDIActions()).thenReturn(actions);
-        when(subscription.getActions()).thenReturn(actions);
-        when(action.getRefId()).thenReturn("REF_ID");
+        actions.add(action2);
+        actions.add(action3);
+        subscription.setActions(actions);
+        subscription.setPreferences(Collections.singletonMap(SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY.getCode(),"true"));
         when(integrationProfileFormatService.getIntegrationProfileFormat("REF_ID")).thenReturn(integrationProfileFormat);
+        when(integrationProfileFormatService.getIntegrationProfileFormat("REF_ID1")).thenReturn(integrationProfileFormat);
         when(integrationProfileFormat.getIntegrationProfileFormatAttributes()).thenReturn(Collections.singletonList(attribute));
         when(attribute.getCode()).thenReturn("receiverEDIId");
         when(attribute.getValue()).thenReturn("SENDER_ID");
-
         List<Subscription> subscriptions = new ArrayList<>();
         subscriptions.add(subscription);
 
@@ -2586,11 +2605,9 @@ public class OutboundServiceTest {
 
         outboundService.applySenderOnlyOBPreference(booking, subscriptions, metaData);
 
-        verify(subscription).getEDIActions();
-        verify(action).getRefId();
         verify(integrationProfileFormatService).getIntegrationProfileFormat("REF_ID");
-        verify(integrationProfileFormat).getIntegrationProfileFormatAttributes();
         assertFalse(subscriptions.isEmpty());
+        assertTrue(subscriptions.get(0).getActions().size()==3);
     }
 
     @Test

@@ -789,45 +789,49 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     public void applySenderOnlyOBPreference(Booking booking, List<Subscription> resultSubscriptionList,MetaData metaData) {
-        if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()){
-          for(Subscription subscription : resultSubscriptionList){
-                if(subscription != null && subscription.isPreferenceEnabled(OUTBOUND_TO_SUBMITTER_ONLY)) {
-                    log.info("preference_name for subscription {} and workflowId {} is true",
-                            subscription.getHashKey(),Booking.getWorkflowId(metaData));
-                    //get sender Id from earliest customer version
-                    BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
-                    
-                    // check this only id customer version exists (not non inttra and channel is not web or API
-                    if (earliestCustomerBookingDetail != null && earliestCustomerBookingDetail.getPayload() != null) {
-                        
-                        String senderId = ((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID();
-                        log.info("SenderId for subscription {} and workflowId {}",subscription.getHashKey(),Booking.getWorkflowId(metaData));
-                        if (StringUtils.isNotBlank(senderId) && earliestCustomerBookingDetail.getChannel()!=Channel.API 
-                                && earliestCustomerBookingDetail.getChannel()!=Channel.WEB) {
-                            
-                            subscription.getEDIActions().removeIf(action->{ 
-                                boolean remove = false;
-                                        IntegrationProfileFormat integrationProfileFormat =
-                                    integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
-                                if (integrationProfileFormat != null) {
-                                    List<IntegrationProfileFormatAttribute> integrationProfileFormatAttributes =
-                                            integrationProfileFormat.getIntegrationProfileFormatAttributes();
+        if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            for (Subscription subscription : resultSubscriptionList) {
+                if (subscription.isPreferenceEnabled(OUTBOUND_TO_SUBMITTER_ONLY)) {
+                    log.info("Preference Send_Outbound_To_BKSubmitterEDI for subscription {} and workflowId {} is true",
+                            subscription.getHashKey(), Booking.getWorkflowId(metaData));
 
-                                    String receiverEdiId = integrationProfileFormatAttributes.stream().filter(ipfa -> StringUtils.isNotBlank(ipfa.getCode())
-                                            && ipfa.getCode().equals("receiverEDIId")).findAny().map(IntegrationProfileFormatAttribute::getValue).orElse(null);
-                                    if (receiverEdiId != null && !receiverEdiId.equalsIgnoreCase(senderId)) {
-                                        remove = true;
-                                    }else{
-                                        remove = false;
+                    BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
+
+                    if (earliestCustomerBookingDetail != null
+                            && earliestCustomerBookingDetail.getPayload() != null
+                            && StringUtils.isNotBlank(((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID())
+                            && earliestCustomerBookingDetail.getChannel() != Channel.API
+                            && earliestCustomerBookingDetail.getChannel() != Channel.WEB) {
+
+                        String senderId = ((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID();
+                        log.info("SenderId is {} for subscription {} and workflowId {}", senderId, subscription.getHashKey(), Booking.getWorkflowId(metaData));
+
+                        List<Action> filteredActions = subscription.getActions().stream()
+                                .filter(action -> {
+                                    if (action == null || action.getActionType() == null) {
+                                        return false;
                                     }
-                                }
-                                return remove;
-                            });
-                        }
+                                    if (!action.getActionType().equals(ActionType.EDI)) {
+                                        return true;
+                                    }
+                                    IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
+                                   if(integrationProfileFormat != null && integrationProfileFormat.getIntegrationProfileFormatAttributes() != null){
+                                       String receiverEdiId = integrationProfileFormat.getIntegrationProfileFormatAttributes().stream()
+                                               .filter(ipfa -> "receiverEDIId".equals(ipfa.getCode()) && StringUtils.isNotBlank(ipfa.getValue()))
+                                               .findFirst()
+                                               .map(IntegrationProfileFormatAttribute::getValue)
+                                               .orElse(null);
+                                       return receiverEdiId != null && receiverEdiId.equalsIgnoreCase(senderId);
+                                   }else{
+                                        log.error("IntegrationProfileFormat not found for action {} and workflowId {}", action.getRefId(), Booking.getWorkflowId(metaData));
+                                        return true; //retain the action - do nothing
+                                   }
+                                }).collect(Collectors.toList());
+                        subscription.setActions(filteredActions);
                     }
                 }
             }
-            resultSubscriptionList.removeIf(subscription -> (subscription.getActions()==null || subscription.getActions().isEmpty()));
+            resultSubscriptionList.removeIf(subscription -> (subscription.getActions() == null || subscription.getActions().isEmpty()));
         }
     }
 
