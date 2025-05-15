@@ -1,14 +1,22 @@
 package com.inttra.mercury.txtracking.service;
 
+import com.amazonaws.services.s3.AmazonS3;
+import com.amazonaws.services.s3.model.ObjectMetadata;
+import com.amazonaws.services.s3.model.PutObjectRequest;
+import com.amazonaws.services.s3.model.PutObjectResult;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.Message;
+import com.amazonaws.services.sqs.model.PurgeQueueRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
+import com.inttra.mercury.txtracking.config.TxTrackingConfig;
 import com.inttra.mercury.txtracking.model.MetaData;
+import com.inttra.mercury.txtracking.model.PurgeResponse;
 import com.inttra.mercury.txtracking.model.ReprocessData;
 import com.inttra.mercury.txtracking.model.ReprocessResponse;
+import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventModuleSearch;
 import com.inttra.mercury.txtracking.support.Json;
 import com.inttra.mercury.util.JsonSupport;
 import io.searchbox.action.Action;
@@ -19,15 +27,20 @@ import io.searchbox.core.Search;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.Update;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 
+import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,17 +56,23 @@ public class ReprocessService {
     private final ReprocessResolver reprocessResolver;
     private final AmazonSQS sqsClient;
     private final ReprocessConfig reprocessConfig;
+    private final S3SignatureService s3SignatureService;
+    private TxTrackingConfig config;
 
     @Inject
     public ReprocessService(ReprocessConfig reprocessConfig,
                             JestClient client,
                             AmazonSQS sqsClient,
-                            ReprocessResolver reprocessResolver
+                            ReprocessResolver reprocessResolver,
+                            S3SignatureService s3SignatureService,
+                            TxTrackingConfig config
     ) {
         this.reprocessConfig = reprocessConfig;
         this.client = client;
         this.sqsClient = sqsClient;
         this.reprocessResolver = reprocessResolver;
+        this.s3SignatureService = s3SignatureService;
+        this.config = config;
     }
 
     private SearchResult invoke(SearchSourceBuilder searchSourceBuilder, String index, String type) {
@@ -182,18 +201,21 @@ public class ReprocessService {
         return new ReprocessResponse(trackingId, responses);
     }
 
-    public ReprocessResponse reprocessDLQ(String queue) {
-        return reprocessDLQ(queue, getTrackingId());
+    public ReprocessResponse reprocessDLQ(String queue,String separator) {
+        return reprocessDLQ(queue, getTrackingId(),separator);
     }
 
-    private ReprocessResponse reprocessDLQ(String queue, String trackingId) {
+    private ReprocessResponse reprocessDLQ(String queue, String trackingId,String separator) {
         int failedRetry = 0;
         int msgCount = 0;
         int count =0;
         try {
+            if(StringUtils.isBlank(separator)){
+                separator = "_";
+            }
             while (failedRetry != 2 && count < MAX_RETRIES) {
                 ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
-                        + queue + "_dlq");
+                        + queue + separator + "dlq");
                 List<Message> messages = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
                 if (messages != null && messages.size() > 0) {
                     msgCount = msgCount + messages.size();
@@ -268,5 +290,46 @@ public class ReprocessService {
                 "reprocessDateTime",
                 LocalDateTime.now()
                         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+    }
+
+    public PurgeResponse downloadAndPurgeDLQ(String queue) {
+        int failedRetry = 0;
+        int msgCount = 0;
+        int count =0;
+        String presignedUrl = null;
+        String fileName = null;
+        StringBuilder messages = new StringBuilder();
+        try {
+            while (failedRetry != 2 && count < MAX_RETRIES) {
+                ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
+                        + queue);
+                List<Message> batch = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
+                if (batch != null && batch.size() > 0) {
+                    msgCount = msgCount + batch.size();
+                    batch.forEach(msg -> {
+                        messages.append(msg.getBody()).append(System.lineSeparator());
+                        sqsClient.deleteMessage(queue, msg.getReceiptHandle());
+                    });
+                    failedRetry = 0;
+                } else {
+                    failedRetry++;
+                }
+                count++;
+            }
+        }catch(Exception e){
+            log.error("Error while purging DLQ :" , e);
+        }
+
+        if(messages.length() > 0){
+            try(ByteArrayInputStream inputStream = new ByteArrayInputStream(messages.toString().getBytes())){
+                String s3folderName = queue+"_messages";
+                 fileName = s3folderName + "/" + "sqs_messages_"+ UUID.randomUUID() +System.currentTimeMillis() + ".txt";
+                s3SignatureService.writeToS3(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName,messages, inputStream);
+                presignedUrl = s3SignatureService.getPresignedUrl(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, null);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        return new PurgeResponse(presignedUrl,fileName, String.valueOf(msgCount));
     }
 }
