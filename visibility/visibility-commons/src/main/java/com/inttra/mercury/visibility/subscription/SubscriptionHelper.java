@@ -22,16 +22,12 @@ import java.util.stream.Collectors;
 
 public class SubscriptionHelper {
 
-    private static IntegrationProfileFormatService integrationProfileFormatService;
     public static final String PUBLISH_CONTAINER_EVENT = "publishContainerEvent";
     public static final String PARTY_ROLE_BOOKER = "Booker";
     public static final String SEND_ONLY_TO_BOOKER = "sendOnlyToBooker";
 
-    public SubscriptionHelper(IntegrationProfileFormatService integrationProfileFormatService) {
-        SubscriptionHelper.integrationProfileFormatService = integrationProfileFormatService;
-    }
 
-    public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent, Set<Subscription> allSubscriptions) {
+    public static Set<Subscription> filterSubscriptions(ContainerEvent containerEvent, Set<Subscription> allSubscriptions,IntegrationProfileFormatService integrationProfileFormatService) {
         Map<String, Object> valuesMap = new HashMap<>();
         valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, TargetType.CONTEXT_CODE.name(), ValueType.CONTEXT_CODE.name()), PUBLISH_CONTAINER_EVENT);
         String eventCode = null;
