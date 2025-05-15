@@ -115,7 +115,7 @@ public class MaerskResponseToCanonical {
         List<com.inttra.mercury.booking.carrierspotrates.model.canonical.Price> priceList = new ArrayList<>();
         List<PriceLineItem> priceLineItemList = new ArrayList<>();
 
-        if (maerskPrice.getSurcharges_per_doc() != null && maerskPrice.getSurcharges_per_doc().size() > 0) {
+        if (maerskPrice.getSurcharges_per_doc() != null && !maerskPrice.getSurcharges_per_doc().isEmpty()) {
             for (Surcharge_Per_Doc surchargePerDoc : maerskPrice.getSurcharges_per_doc()) {
                 priceLineItemList.add(mapPriceLineItem(surchargePerDoc.getChargedescription()
                         , ChargeType.SURCHARGE_PER_DOC.toString()

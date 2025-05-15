@@ -56,7 +56,7 @@ import java.util.concurrent.ExecutorService;
 
 public class BookingApplication {
 
-	private static final Logger logger = LoggerFactory.getLogger(BookingApplication.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(BookingApplication.class);
 
 	@SuppressWarnings("rawtypes")
 	static List<ExceptionMapper> getExceptionMappers() {
@@ -142,7 +142,7 @@ public class BookingApplication {
 				new BookingExceptionMapper<Exception>() {
 					@Override
 					public Response toResponse(Exception e) {
-						logger.error(e.toString(), e);
+						LOGGER.error(e.toString(), e);
 						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
 					}
 				});
@@ -150,7 +150,7 @@ public class BookingApplication {
 				new BookingExceptionMapper<RuntimeException>() {
 					@Override
 					public Response toResponse(RuntimeException e) {
-						logger.error(e.toString(), e);
+						LOGGER.error(e.toString(), e);
 						return genericToResponse(e, BookingExceptionMapper.CODE_000200, HttpStatus.INTERNAL_SERVER_ERROR_500);
 					}
 				});
@@ -161,34 +161,38 @@ public class BookingApplication {
 	public static InttraServer<BookingConfig> newServer() {
 		InttraServer server = InttraServer.<BookingConfig>builder()
 				.moduleGenerator(BookingApplicationInjector::generator)
-				.command(new CreateTables()) // Custom Commands
+				// Custom Commands
+				.command(new CreateTables()) 
 				.command(new DeleteTables())
 				.command(new CreateIndex())
 				.command(new DeleteIndex())
 				.command(new S3Archive())
-				.exceptionMappers(getExceptionMappers()) // Custom Exception Mappers
+				// Custom Exception Mappers
+				.exceptionMappers(getExceptionMappers()) 
 				.configurationClass(BookingConfig.class)
 				.moduleGenerator((c, e) -> new BookingApplicationModule(e))
-                .moduleGenerator((c, e) -> new LocalCacheModule(e))
-                .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
-                .moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
+				.moduleGenerator((c, e) -> new LocalCacheModule(e))
+				.moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
+				.moduleGenerator((c, e) -> new JestModule(c.getElasticsearchConfig()))
 				.moduleGenerator((c, e) -> new SystemUTCClockModule())
 				.moduleGenerator((c, e) -> new EmailSenderModule(c.getEmailSenderConfig(), e))
 				.moduleGenerator((c, e) -> new OutboundServiceModule(c.getAppianWayConfig(), e))
-                .moduleGenerator((c, e) -> new InboundServiceModule(e)) // Manage processor service after outbound service into life cycle in order to be cleaned up first
+				// Manage processor service after outbound service into life cycle in order to be cleaned up first
+				.moduleGenerator((c, e) -> new InboundServiceModule(e))
+				// Jersey Resources
 				.resources(CollectionSupport.list(
 						CarrierBookingResource.class,
 						CustomerBookingResource.class,
 						SearchResource.class,
 						OutboundResource.class,
-                        RapidReservationResource.class,
-                        TemplateResource.class,
+						RapidReservationResource.class,
+						TemplateResource.class,
 						CarrierSpotRatesResource.class,
-						DangerousGoodsResource.class)) // Jersey Resources
+						DangerousGoodsResource.class)) 
 				.postSetupHook(BookingApplication::configureLifecycle)
 				.postSetupHook(BookingApplication::startListener)
 				.build();
-		
+
 		return server;
 	}
 
@@ -202,9 +206,8 @@ public class BookingApplication {
 			env.lifecycle().manage(listenerManager);
 
 			listenerManager.start();
-		}
-		else {
-			logger.info("Not starting Appian Way listener");
+		} else {
+			LOGGER.info("Not starting Appian Way listener");
 		}
 
 	}
@@ -220,9 +223,9 @@ public class BookingApplication {
 
 
 	public static void main(final String[] args) throws Exception {
-		logger.info("Cores available: " + Runtime.getRuntime().availableProcessors());
-		logger.info("Total max memory the JVM can grow to = {} MB ", Runtime.getRuntime().maxMemory() /(1024 * 1024));
-		logger.info("Total memory currently available = {} MB", Runtime.getRuntime().totalMemory() /(1024 * 1024));
+		LOGGER.info("Cores available: " + Runtime.getRuntime().availableProcessors());
+		LOGGER.info("Total max memory the JVM can grow to = {} MB ", Runtime.getRuntime().maxMemory() /(1024 * 1024));
+		LOGGER.info("Total memory currently available = {} MB", Runtime.getRuntime().totalMemory() /(1024 * 1024));
 		InttraServer<BookingConfig> server = newServer();
 		server.run(args);
 	}

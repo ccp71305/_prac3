@@ -510,4 +510,6 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         List<BookingDetail> details = bookingDetailDao.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
         Assert.assertEquals(0, details.size());
     }
+    
+    
 }

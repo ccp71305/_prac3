@@ -172,4 +172,71 @@ public class ReferenceValidationsTest {
         Assertions.assertEquals(errorList.get(0).getCode(), ReferenceValidations.ERROR_206065);
 
     }
+
+	@Test
+	public void checkReferenceLength_returnsErrorWhenUniqueConsignmentNumberExceedsMaxLength() {
+		confirmPendingMessage.getReferences().clear();
+		confirmPendingMessage.getReferences().add(BCReference.builder()
+				.referenceType(BCReferenceType.UniqueConsignmentNumber)
+				.referenceValue("A".repeat(46))
+				.build());
+
+		List<ValidationError> errors = referenceValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+		Assertions.assertNotNull(errors);
+		Assertions.assertEquals(1, errors.size());
+		Assertions.assertEquals(ReferenceValidations.ERROR_999990, errors.get(0).getCode());
+	}
+
+	@Test
+	public void checkReferenceLength_returnsErrorWhenBookingNumberExceedsMaxLength() {
+		confirmPendingMessage.getReferences().clear();
+		confirmPendingMessage.getReferences().add(BCReference.builder()
+				.referenceType(BCReferenceType.BookingNumber)
+				.referenceValue("A".repeat(31))
+				.build());
+
+		List<ValidationError> errors = referenceValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+		Assertions.assertNotNull(errors);
+		Assertions.assertEquals(1, errors.size());
+		Assertions.assertEquals(ReferenceValidations.ERROR_999990, errors.get(0).getCode());
+	}
+
+	@Test
+	public void checkReferenceLength_returnsErrorWhenDefaultReferenceExceedsMaxLength() {
+		confirmPendingMessage.getReferences().clear();
+		confirmPendingMessage.getReferences().add(BCReference.builder()
+				.referenceType(BCReferenceType.PurchaseOrderNumber)
+				.referenceValue("A".repeat(36))
+				.build());
+
+		List<ValidationError> errors = referenceValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+		Assertions.assertNotNull(errors);
+		Assertions.assertEquals(1, errors.size());
+		Assertions.assertEquals(ReferenceValidations.ERROR_999990, errors.get(0).getCode());
+	}
+
+	@Test
+	public void checkReferenceLength_returnsNoErrorWhenReferenceLengthsAreValid() {
+		confirmPendingMessage.getReferences().clear();
+		confirmPendingMessage.getReferences().add(BCReference.builder()
+				.referenceType(BCReferenceType.UniqueConsignmentNumber)
+				.referenceValue("A".repeat(45))
+				.build());
+		confirmPendingMessage.getReferences().add(BCReference.builder()
+				.referenceType(BCReferenceType.BookingNumber)
+				.referenceValue("A".repeat(30))
+				.build());
+		confirmPendingMessage.getReferences().add(BCReference.builder()
+				.referenceType(BCReferenceType.PurchaseOrderNumber)
+				.referenceValue("A".repeat(35))
+				.build());
+
+		List<ValidationError> errors = referenceValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+		Assertions.assertTrue(errors.isEmpty());
+	}
+	
 }

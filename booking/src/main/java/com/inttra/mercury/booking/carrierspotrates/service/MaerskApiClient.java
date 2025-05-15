@@ -126,7 +126,7 @@ public class MaerskApiClient implements ApiClient {
         });
 
         SpotRates spotRates;
-        if (response.isPresent() && response.get().getOffers().size() > 0) {
+        if (response.isPresent() && !response.get().getOffers().isEmpty()) {
             try {
                 String spotRateId = idGenerator.getUniqueId(Instant.now().toEpochMilli(), inttraCompanyId);
 
@@ -136,23 +136,29 @@ public class MaerskApiClient implements ApiClient {
 
                 spotRates = this.maerskResponseToCanonical.map(spotRateId, response.get(), termsAndConditionsURL);
                 if (spotRates != null) {
-                    try {
-                        this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates, spotRateId);
-                        log.info(" Booker :" + audit.getCreatedById()
-                                + " searched for spot rates from SCAC:" + carrierScac
-                                + " Carrier Id: " + inttraCompanyId
-                                + " Origin UNLOC: " + originUnloc
-                                + " Destination UNLOC: " + destinationUnloc
-                                + " Departure Date: " + departureDate
-                                + " and saved as SPOT RATE ID: " + spotRateId);
-                        return spotRates;
-                    } catch (Exception ex) {
-                        log.warn("Error in saving to Dynamo : ", ex);
-                    }
+                    SpotRates spotRates1 = saveSpotRates(inttraCompanyId, carrierScac, departureDate, originUnloc, destinationUnloc, audit, response, spotRates, spotRateId);
+                    if (spotRates1 != null) return spotRates1;
                 }
             } catch (Exception ex) {
                 log.warn("Carrier Response to spot rates mapping error : ", ex);
             }
+        }
+        return null;
+    }
+
+    private SpotRates saveSpotRates(String inttraCompanyId, String carrierScac, String departureDate, String originUnloc, String destinationUnloc, Audit audit, Optional<Offers> response, SpotRates spotRates, String spotRateId) {
+        try {
+            this.spotRatesDao.saveSpotRates(inttraCompanyId, audit, Json.toJsonString(response.get()), spotRates, spotRateId);
+            log.info(" Booker :" + audit.getCreatedById()
+                    + " searched for spot rates from SCAC:" + carrierScac
+                    + " Carrier Id: " + inttraCompanyId
+                    + " Origin UNLOC: " + originUnloc
+                    + " Destination UNLOC: " + destinationUnloc
+                    + " Departure Date: " + departureDate
+                    + " and saved as SPOT RATE ID: " + spotRateId);
+            return spotRates;
+        } catch (Exception ex) {
+            log.warn("Error in saving to Dynamo : ", ex);
         }
         return null;
     }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.booking.outbound.enrichment;
 
 import com.inttra.mercury.booking.TestSupport;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
@@ -11,6 +12,7 @@ import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
@@ -107,5 +109,132 @@ public class PackageEnrichmentTest {
         packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
         enrichedPackageDetails = contract.calcPackageDetails().get(0);
         Assertions.assertNotNull(enrichedPackageDetails.getTypeDescription().length() > 35);
+    }
+
+    @Test
+    public void enrichPackageLines_updatesTypeCodeAndValueWhenValidPackageDetailsExist() {
+        Contract contract = Mockito.mock(Contract.class);
+        PackageDetails packageDetails = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.StandardName.toString())
+                .typeValue("VALID_VALUE")
+                .build();
+        Mockito.when(contract.calcPackageDetails()).thenReturn(Collections.singletonList(packageDetails));
+
+        PackageType packageType = PackageType.builder()
+                .standardName("VALID_VALUE")
+                .edifactCode("EDI_VALUE")
+                .build();
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .packageTypeList(Collections.singletonList(packageType))
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.EDI).build()))
+                .build();
+
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
+
+        Assertions.assertEquals(PackageTypeCodeType.EDI.toString(), packageDetails.getTypeCode());
+        Assertions.assertEquals("EDI_VALUE", packageDetails.getTypeValue());
+    }
+
+    @Test
+    public void enrichPackageLines_doesNotUpdateWhenPackageDetailsAreEmpty() {
+        Contract contract = Mockito.mock(Contract.class);
+        Mockito.when(contract.calcPackageDetails()).thenReturn(Collections.emptyList());
+
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .packageTypeList(Collections.emptyList())
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.EDI).build()))
+                .build();
+
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
+
+        Mockito.verify(contract, Mockito.times(1)).calcPackageDetails();
+    }
+
+    @Test
+    public void enrichPackageLines_truncatesDescriptionWhenExceedsMaxLengthAndSubscriptionIsEDI() {
+        Contract contract = Mockito.mock(Contract.class);
+        PackageDetails packageDetails = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.StandardName.toString())
+                .typeValue("VALID_VALUE")
+                .typeDescription("A".repeat(40))
+                .build();
+        Mockito.when(contract.calcPackageDetails()).thenReturn(Collections.singletonList(packageDetails));
+
+        PackageType packageType = PackageType.builder()
+                .standardName("VALID_VALUE")
+                .shortName("A".repeat(40))
+                .build();
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .packageTypeList(Collections.singletonList(packageType))
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.EDI).build()))
+                .build();
+
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
+
+        Assertions.assertEquals(35, packageDetails.getTypeDescription().length());
+    }
+
+    @Test
+    public void enrichPackageLines_doesNotTruncateDescriptionWhenSubscriptionIsNotEDI() {
+        Contract contract = Mockito.mock(Contract.class);
+        PackageDetails packageDetails = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.StandardName.toString())
+                .typeValue("VALID_VALUE")
+                .typeDescription("A".repeat(40))
+                .build();
+        Mockito.when(contract.calcPackageDetails()).thenReturn(Collections.singletonList(packageDetails));
+
+        PackageType packageType = PackageType.builder()
+                .standardName("VALID_VALUE")
+                .shortName("A".repeat(40))
+                .build();
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .packageTypeList(Collections.singletonList(packageType))
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.EMAIL).build()))
+                .build();
+
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
+
+        Assertions.assertEquals(40, packageDetails.getTypeDescription().length());
+    }
+
+    @Test
+    public void enrichPackageLines_doesNotUpdateWhenPackageTypeListIsEmpty() {
+        Contract contract = Mockito.mock(Contract.class);
+        PackageDetails packageDetails = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.StandardName.toString())
+                .typeValue("INVALID_VALUE")
+                .build();
+        Mockito.when(contract.calcPackageDetails()).thenReturn(Collections.singletonList(packageDetails));
+
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .packageTypeList(Collections.emptyList())
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.EDI).build()))
+                .build();
+
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
+        packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
+
+        Assertions.assertEquals(PackageTypeCodeType.StandardName.toString(), packageDetails.getTypeCode());
+        Assertions.assertEquals("INVALID_VALUE", packageDetails.getTypeValue());
     }
 }

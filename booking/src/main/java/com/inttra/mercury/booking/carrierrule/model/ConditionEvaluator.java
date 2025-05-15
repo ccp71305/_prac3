@@ -52,7 +52,7 @@ public class ConditionEvaluator {
     }
 
     public static boolean evaluateValueArray(List<String> sourceValueArray, Operator operator, List<String> configuredValues, boolean ignoreCase) {
-        if (sourceValueArray == null && sourceValueArray.size() == 0) {
+        if (sourceValueArray == null && sourceValueArray.isEmpty()) {
             return false;
         }
 

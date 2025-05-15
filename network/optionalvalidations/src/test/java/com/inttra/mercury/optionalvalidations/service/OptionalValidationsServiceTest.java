@@ -144,4 +144,50 @@ public class OptionalValidationsServiceTest {
         verify(optionalValidationDefinitionDao).getOptionalValidationDefinitions();
         verifyNoMoreInteractions(optionalValidationDefinitionDao);
     }
+
+    @Test
+    public void getOptionalValidations_returnsEmptyListWhenCompanyIdIsBlank() {
+        OptionalValidationServiceCacheImpl service = new OptionalValidationServiceCacheImpl(companyIdToOVCache);
+        List<OptionalValidation> result = service.getOptionalValidations(" ");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void getOptionalValidations_returnsEmptyListWhenCacheReturnsEmpty() {
+        when(companyIdToOVCache.getValue("companyId")).thenReturn(Optional.empty());
+        OptionalValidationServiceCacheImpl service = new OptionalValidationServiceCacheImpl(companyIdToOVCache);
+        List<OptionalValidation> result = service.getOptionalValidations("companyId");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void getOptionalValidations_returnsValidationsFromCache() {
+        List<OptionalValidation> validations = List.of(new OptionalValidation("rule1"), new OptionalValidation("rule2"));
+        when(companyIdToOVCache.getValue("companyId")).thenReturn(Optional.of(validations));
+        OptionalValidationServiceCacheImpl service = new OptionalValidationServiceCacheImpl(companyIdToOVCache);
+        List<OptionalValidation> result = service.getOptionalValidations("companyId");
+        assertEquals(validations, result);
+    }
+
+    @Test
+    public void listOptionalValidations_returnsEmptySetWhenNoValidationsExist() {
+        when(companyIdToOVCache.getValue("carrierId")).thenReturn(Optional.empty());
+        OptionalValidationServiceCacheImpl service = new OptionalValidationServiceCacheImpl(companyIdToOVCache);
+        Set<String> result = service.listOptionalValidations("carrierId");
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void listOptionalValidations_filtersOutNullValues() {
+        List<OptionalValidation> validations = List.of(
+                new OptionalValidation("rule1"),
+                null,
+                new OptionalValidation(null),
+                new OptionalValidation("rule2")
+        );
+        when(companyIdToOVCache.getValue("carrierId")).thenReturn(Optional.of(validations));
+        OptionalValidationServiceCacheImpl service = new OptionalValidationServiceCacheImpl(companyIdToOVCache);
+        Set<String> result = service.listOptionalValidations("carrierId");
+        assertEquals(Set.of("rule1", "rule2"), result);
+    }
 }
