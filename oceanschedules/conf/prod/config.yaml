@@ -296,9 +296,9 @@ zimAuthServiceDefinitions:
   client_secret: ${awsps:/inttra2/prod/oceanschedules/zim/clientSecret}
   OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra2/prod/oceanschedules/zim/ocpApimSubscriptionKey}
 
-  evergreenAuthServiceDefinitions:
-    tokenUrl: https://ews.switch-hub.com/server/sol/eauth/oauth2/v1.0/token?grant_type=client_credentials&scope=DCSA_CS
-    authorization: ${awsps:/inttra2/prod/oceanschedules/evergreen/authorization}
+evergreenAuthServiceDefinitions:
+  tokenUrl: https://ews.switch-hub.com/server/sol/eauth/oauth2/v1.0/token?grant_type=client_credentials&scope=DCSA_CS
+  authorization: ${awsps:/inttra2/prod/oceanschedules/evergreen/authorization}
 
 
 timezoneServiceDefinitions:
