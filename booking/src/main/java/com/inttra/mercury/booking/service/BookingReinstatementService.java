@@ -49,9 +49,17 @@ public class BookingReinstatementService {
                         if(latestCustomerVersionWithShipmentId != null) {
                             String bookerId = latestCustomerVersionWithShipmentId.getBookerId();
                             String latestCustomerShipmentId = latestCustomerVersionWithShipmentId.getShipmentId();
+                            String inttraRef = latestCustomerVersionWithShipmentId.getOriginalInttraReferenceNumber();
+                            //get originalInttra ref if any
+                            String originalInttraRef = bookingDetails.stream()
+                                    .map(BookingDetail::getOriginalInttraReferenceNumber)
+                                    .filter(StringUtils::isNotBlank)
+                                    .findFirst()
+                                    .orElse(null);
                             log.info("Latest shipment Id for bookerId {} for workflowId {} is {}", bookerId, Booking.getWorkflowId(metaData), latestCustomerShipmentId);
-                            if(StringUtils.isNotBlank(latestCustomerShipmentId) && StringUtils.isNotBlank(bookerId)){
-                                errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,bookerId,false));
+                            if(StringUtils.isNotBlank(latestCustomerShipmentId) && StringUtils.isNotBlank(bookerId) 
+                                    && StringUtils.isNotBlank(inttraRef)) {
+                                errors.addAll(bookingReinstatementValidations.shipmentIdMustBeUnique(latestCustomerShipmentId,bookerId,inttraRef,originalInttraRef,false));
                             }
                         }
 

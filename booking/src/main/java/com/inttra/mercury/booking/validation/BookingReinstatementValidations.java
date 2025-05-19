@@ -1,10 +1,8 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -29,23 +27,35 @@ public class BookingReinstatementValidations {
     }
 
     public List<ValidationError> shipmentIdMustBeUnique(
-            String shipmentId, String bookerId,boolean provided) {
+            String shipmentId, String bookerId, String inttraRef, String originalInttraRef, boolean provided) {
         List<ValidationError> errors = new ArrayList<>();
         if (StringUtils.isNotBlank(shipmentId) && StringUtils.isNotBlank(bookerId)) {
             List<Booking> bookings = bookingLocator.findByBookerIdAndShipmentId(bookerId,
                     shipmentId);
-            if (bookings != null && bookings.size() > 0) {
+            if (bookings != null && !bookings.isEmpty()) {
                 log.info("Bookings exist for shipmentId {}", shipmentId);
                 List<Booking> activeBookings = bookings.stream()
                         .filter(x -> x.calcState().isActive())
-                        .collect(Collectors.toList());
-                if(activeBookings != null && activeBookings.size() > 0) {
-                    log.info("Active Bookings exist for shipmentId {}", shipmentId);
-                    if(provided) {
-                        errors.add(ValidationError.builder(bookingLocatorMessages, ERROR_221001).build());
-                    }
-                    else{
-                        errors.add(ValidationError.builder(bookingLocatorMessages, ERROR_221104).invalidFieldValue(shipmentId).build());
+                        .toList();
+               
+                if(!activeBookings.isEmpty()) {
+                    boolean isDuplicate = activeBookings.stream().noneMatch(booking -> {
+                        String activeBkOriginalInttraRef = booking.getDetails().stream()
+                                .map(BookingDetail::getOriginalInttraReferenceNumber)
+                                .filter(StringUtils::isNotBlank)
+                                .findFirst()
+                                .orElse(null);
+
+                        return (StringUtils.isNotBlank(originalInttraRef) && originalInttraRef.equals(booking.getInttraReferenceNumber())) ||
+                                (StringUtils.isNotBlank(activeBkOriginalInttraRef) && inttraRef.equals(activeBkOriginalInttraRef));
+                    });
+                    if(isDuplicate) {
+                        log.info("Non-split active Bookings exist for shipmentId {}", shipmentId);
+                        if (provided) {
+                            errors.add(ValidationError.builder(bookingLocatorMessages, ERROR_221001).build());
+                        } else {
+                            errors.add(ValidationError.builder(bookingLocatorMessages, ERROR_221104).invalidFieldValue(shipmentId).build());
+                        }
                     }
                 }
             }
