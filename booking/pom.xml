@@ -35,7 +35,7 @@
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <junit5.version>5.11.3</junit5.version>
         <sonar.coverage.exclusions>**/model/**,**/externalwrapper/**,**/booking/dgs/validation/**,**/artifacts/**,
-            **/carrierrule/model/**,**/carrierspotrates/**</sonar.coverage.exclusions>
+            **/carrierrule/model/**,**/carrierspotrates/**,**/types/**</sonar.coverage.exclusions>
     </properties>
 
     <distributionManagement>

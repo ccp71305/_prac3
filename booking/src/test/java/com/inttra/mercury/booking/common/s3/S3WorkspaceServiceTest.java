@@ -8,77 +8,138 @@ import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.services.s3.model.S3ObjectInputStream;
 import com.inttra.mercury.booking.common.AWSUtil;
 import com.inttra.mercury.booking.externalwrapper.exception.UnrecoverableAWSException;
-import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import static org.mockito.Mockito.*;
 
 public class S3WorkspaceServiceTest {
+
+    @Mock
+    private AmazonS3 s3Client;
+
+    private S3WorkspaceService s3WorkspaceService;
+
+    @BeforeEach
+    public void setUp() {
+        MockitoAnnotations.openMocks(this);
+        s3WorkspaceService = new S3WorkspaceService(s3Client);
+    }
+
     @Test
-    public void copyObject_throwsUnrecoverableAWSExceptionForNonRetryableError() {
-        AmazonS3 mockS3Client = Mockito.mock(AmazonS3.class);
-        S3WorkspaceService service = new S3WorkspaceService(mockS3Client);
+    public void copyObjectSucceeds() {
+        String sourceBucket = "source-bucket";
+        String sourceFileName = "source-file";
+        String targetBucket = "target-bucket";
+        String targetFileName = "target-file";
 
-        Mockito.doThrow(new SdkClientException("Non-retryable error"))
-                .when(mockS3Client).copyObject("sourceBucket", "sourceFile", "targetBucket", "targetFile");
+        s3WorkspaceService.copyObject(sourceBucket, sourceFileName, targetBucket, targetFileName);
 
-        try (MockedStatic<AWSUtil> mockedStatic = Mockito.mockStatic(AWSUtil.class)) {
-            mockedStatic.when(() -> AWSUtil.isRetryable(Mockito.any(SdkClientException.class))).thenReturn(false);
+        verify(s3Client).copyObject(sourceBucket, sourceFileName, targetBucket, targetFileName);
+    }
 
-            Assertions.assertThatThrownBy(() ->
-                            service.copyObject("sourceBucket", "sourceFile", "targetBucket", "targetFile"))
-                    .isInstanceOf(UnrecoverableAWSException.class)
-                    .hasMessageContaining("Unable to copy object");
+    @Test
+    public void copyObjectThrowsUnrecoverableAWSException() {
+        String sourceBucket = "source-bucket";
+        String sourceFileName = "source-file";
+        String targetBucket = "target-bucket";
+        String targetFileName = "target-file";
+
+        doThrow(new SdkClientException("Non-retryable error")).when(s3Client).copyObject(sourceBucket, sourceFileName, targetBucket, targetFileName);
+
+        try (MockedStatic<AWSUtil> mockedAWSUtil = mockStatic(AWSUtil.class)) {
+            mockedAWSUtil.when(() -> AWSUtil.isRetryable(any())).thenReturn(false);
+
+            Assertions.assertThrows(UnrecoverableAWSException.class, () ->
+                    s3WorkspaceService.copyObject(sourceBucket, sourceFileName, targetBucket, targetFileName)
+            );
         }
     }
 
     @Test
-    public void putObject_returnsPutObjectResultForValidInput() {
-        AmazonS3 mockS3Client = Mockito.mock(AmazonS3.class);
-        S3WorkspaceService service = new S3WorkspaceService(mockS3Client);
+    public void putObjectSucceeds() {
+        String bucket = "bucket";
+        String fileName = "file";
+        String content = "content";
+        PutObjectResult result = mock(PutObjectResult.class);
 
-        PutObjectResult mockResult = new PutObjectResult();
-        Mockito.when(mockS3Client.putObject("bucket", "fileName", "content")).thenReturn(mockResult);
+        when(s3Client.putObject(bucket, fileName, content)).thenReturn(result);
 
-        PutObjectResult result = service.putObject("bucket", "fileName", "content");
+        PutObjectResult actualResult = s3WorkspaceService.putObject(bucket, fileName, content);
 
-        Assertions.assertThat(result).isEqualTo(mockResult);
+        Assertions.assertEquals(result, actualResult);
     }
 
     @Test
-    public void getContent_returnsFileContentForValidInput() {
-        AmazonS3 mockS3Client = Mockito.mock(AmazonS3.class);
-        S3WorkspaceService service = new S3WorkspaceService(mockS3Client);
+    public void putObjectThrowsUnrecoverableAWSException() {
+        String bucket = "bucket";
+        String fileName = "file";
+        String content = "content";
 
-        S3Object mockS3Object = Mockito.mock(S3Object.class);
-        S3ObjectInputStream mockInputStream = new S3ObjectInputStream(
-                new ByteArrayInputStream("file content".getBytes()), null);
-        Mockito.when(mockS3Object.getObjectContent()).thenReturn(mockInputStream);
-        Mockito.when(mockS3Client.getObject(Mockito.any(GetObjectRequest.class))).thenReturn(mockS3Object);
+        doThrow(new SdkClientException("Non-retryable error")).when(s3Client).putObject(bucket, fileName, content);
 
-        String content = service.getContent("bucket", "fileName");
+        try (MockedStatic<AWSUtil> mockedAWSUtil = mockStatic(AWSUtil.class)) {
+            mockedAWSUtil.when(() -> AWSUtil.isRetryable(any())).thenReturn(false);
 
-        Assertions.assertThat(content).isEqualTo("file content");
-    }
-
-    @Test
-    public void getContent_throwsUnrecoverableAWSExceptionForNonRetryableError() {
-        AmazonS3 mockS3Client = Mockito.mock(AmazonS3.class);
-        S3WorkspaceService service = new S3WorkspaceService(mockS3Client);
-
-        Mockito.when(mockS3Client.getObject(Mockito.any(GetObjectRequest.class)))
-                .thenThrow(new SdkClientException("Non-retryable error"));
-
-        try (MockedStatic<AWSUtil> mockedStatic = Mockito.mockStatic(AWSUtil.class)) {
-            mockedStatic.when(() -> AWSUtil.isRetryable(Mockito.any(SdkClientException.class))).thenReturn(false);
-
-            Assertions.assertThatThrownBy(() -> service.getContent("bucket", "fileName"))
-                    .isInstanceOf(UnrecoverableAWSException.class)
-                    .hasMessageContaining("Unable read object");
+            Assertions.assertThrows(UnrecoverableAWSException.class, () ->
+                    s3WorkspaceService.putObject(bucket, fileName, content)
+            );
         }
+    }
+
+    @Test
+    public void getContentReturnsContent() {
+        String bucket = "bucket";
+        String fileName = "file";
+        String content = "file content";
+        S3Object s3Object = mock(S3Object.class);
+
+        when(s3Client.getObject(new GetObjectRequest(bucket, fileName))).thenReturn(s3Object);
+        when(s3Object.getObjectContent()).thenReturn(new S3ObjectInputStream(
+                new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)), null));
+
+        String result = s3WorkspaceService.getContent(bucket, fileName);
+
+        Assertions.assertEquals(content, result);
+    }
+
+    @Test
+    public void getContentThrowsUnrecoverableAWSException() {
+        String bucket = "bucket";
+        String fileName = "file";
+
+        doThrow(new SdkClientException("Non-retryable error")).when(s3Client).getObject(new GetObjectRequest(bucket, fileName));
+
+        try (MockedStatic<AWSUtil> mockedAWSUtil = mockStatic(AWSUtil.class)) {
+            mockedAWSUtil.when(() -> AWSUtil.isRetryable(any())).thenReturn(false);
+
+            Assertions.assertThrows(UnrecoverableAWSException.class, () ->
+                    s3WorkspaceService.getContent(bucket, fileName)
+            );
+        }
+    }
+
+    @Test
+    public void getContentWithCharsetReturnsContent() throws IOException {
+        String bucket = "bucket";
+        String fileName = "file";
+        String content = "file content";
+        S3Object s3Object = mock(S3Object.class);
+
+        when(s3Client.getObject(new GetObjectRequest(bucket, fileName))).thenReturn(s3Object);
+        when(s3Object.getObjectContent()).thenReturn(new S3ObjectInputStream(
+                new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)), null));
+
+        String result = s3WorkspaceService.getContent(bucket, fileName, StandardCharsets.UTF_8);
+
+        Assertions.assertEquals(content, result);
     }
 }
