@@ -37,7 +37,7 @@ public class BookingReinstatementValidations {
                 List<Booking> activeBookings = bookings.stream()
                         .filter(x -> x.calcState().isActive())
                         .toList();
-               
+
                 if(!activeBookings.isEmpty()) {
                     boolean isDuplicate = activeBookings.stream().noneMatch(booking -> {
                         String activeBkOriginalInttraRef = booking.getDetails().stream()
@@ -46,8 +46,18 @@ public class BookingReinstatementValidations {
                                 .findFirst()
                                 .orElse(null);
 
+                        log.info("Active booking originalInttraRef {} and inttraRef {}", activeBkOriginalInttraRef, inttraRef);
+                                /**Check if the originalInttraRef of the booking being reinstated  matches the inttraRef of the existing booking 
+                                - this means a split of original is being reinstated **/
                         return (StringUtils.isNotBlank(originalInttraRef) && originalInttraRef.equals(booking.getInttraReferenceNumber())) ||
-                                (StringUtils.isNotBlank(activeBkOriginalInttraRef) && inttraRef.equals(activeBkOriginalInttraRef));
+                                /**Check if the inttra ref of the booking being reinstated  matches the originalInttraRef of the existing booking 
+                                 - this means the original is being reinstated **/
+                                (StringUtils.isNotBlank(activeBkOriginalInttraRef) && inttraRef.equals(activeBkOriginalInttraRef)) ||
+                                 /**Check if the originalInttraRef of the booking being reinstated  matches the originalInttraRef
+                                 * of the existing booking - this means both bookings are splits of another og booking **/
+                                (StringUtils.isNotBlank(activeBkOriginalInttraRef) && StringUtils.isNotBlank(originalInttraRef) 
+                                        && activeBkOriginalInttraRef.equals(originalInttraRef));
+
                     });
                     if(isDuplicate) {
                         log.info("Non-split active Bookings exist for shipmentId {}", shipmentId);

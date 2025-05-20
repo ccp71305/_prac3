@@ -49,7 +49,7 @@ public class BookingReinstatementService {
                         if(latestCustomerVersionWithShipmentId != null) {
                             String bookerId = latestCustomerVersionWithShipmentId.getBookerId();
                             String latestCustomerShipmentId = latestCustomerVersionWithShipmentId.getShipmentId();
-                            String inttraRef = latestCustomerVersionWithShipmentId.getOriginalInttraReferenceNumber();
+                            String inttraRef = latestCustomerVersionWithShipmentId.getInttraReferenceNumber();
                             //get originalInttra ref if any
                             String originalInttraRef = bookingDetails.stream()
                                     .map(BookingDetail::getOriginalInttraReferenceNumber)
