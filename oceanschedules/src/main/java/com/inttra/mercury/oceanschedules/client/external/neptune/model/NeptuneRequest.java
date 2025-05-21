@@ -1,0 +1,17 @@
+package com.inttra.mercury.oceanschedules.client.external.neptune.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Data;
+
+@Data
+@JsonIgnoreProperties(ignoreUnknown = true)
+public class NeptuneRequest {
+    private String mode;
+    private String service;
+    private String vessel;
+    private String origin;
+    private String delivery;
+    private String fromdate;
+    private String todate;
+    private String type;
+}
