@@ -22,6 +22,7 @@ import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
 import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
+import com.inttra.mercury.oceanschedules.client.external.neptune.NeptuneClient;
 import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
 import com.inttra.mercury.oceanschedules.client.external.sealead.SeaLeadClient;
 import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
@@ -91,6 +92,8 @@ public class OceanschedulesModule  extends AbstractModule {
                         externalClientBinder.addBinding().to(HmmClient.class);
                     }else if (SharedConstants.EVERGREEN_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(EvergreenClient.class);
+                    }else if (SharedConstants.NEPTUNE_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                        externalClientBinder.addBinding().to(NeptuneClient.class);
                     }
                 });
 
