@@ -39,7 +39,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
     private static final AttributeValue EMPTY_ATTRIBUTE = new AttributeValue();
     private final SqsMessageHandler sqsMessageHandler;
     private final MatcherProcessorConfig config;
-    private final IntegrationProfileFormatService integrationProfileFormatService;
 
     @Inject
     public MatchingProcessor(SQSClient sqsClient,
@@ -65,7 +64,6 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 containerEventPendingDao,
                 integrationProfileFormatService);
         this.config = config;
-        this.integrationProfileFormatService = integrationProfileFormatService;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
     }
 

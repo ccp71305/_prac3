@@ -203,7 +203,7 @@ public class TransactionSearchService {
                 String nonInttraBookingAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.NON_INTTRA_BOOKING_ATTRIBUTE_KEY);
                 Booking booking = bookingService.getBookingByInttraRef(String.valueOf(value)).orElse(null);
                 String senderEdiId = null;
-                if (booking != null && booking.getEarliestCustomerBookingDetail().getPayload() != null) {
+                if (booking != null && booking.getEarliestCustomerBookingDetail() != null && booking.getEarliestCustomerBookingDetail().getPayload() != null) {
                     senderEdiId = ((BookingRequestContract) booking.getEarliestCustomerBookingDetail().getPayload()).getSenderID();
                 }
                 Set<TransactionParty> bookingParties = getTransactionParties(booking);
