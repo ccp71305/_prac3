@@ -191,4 +191,11 @@ public class DangerousGoods {
 
     @Valid
     private List<SplitGoodsDetails> splitGoodsDetails;
+
+    @ApiModelProperty(value = "UNDG Number Variant Description")
+    private String variantDescription;
+
+    @ApiModelProperty(value = "CVL or IMDG")
+    private String applicableReg;
+    
 }

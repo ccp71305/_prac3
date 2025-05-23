@@ -33,5 +33,8 @@ public class DGSDetails {
     private String emergencyTemperature;
     private Boolean technicalNameRequired;
     
+    private String applicableReg;
+    private String variation;
+    
     private DGSLookUps dgsLookUps;
 }
