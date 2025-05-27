@@ -192,6 +192,9 @@ public class DangerousGoods {
     @Valid
     private List<SplitGoodsDetails> splitGoodsDetails;
 
+    @ApiModelProperty(value = "Variant Code")
+    private String variantCode;
+    
     @ApiModelProperty(value = "UNDG Number Variant Description")
     private String variantDescription;
 

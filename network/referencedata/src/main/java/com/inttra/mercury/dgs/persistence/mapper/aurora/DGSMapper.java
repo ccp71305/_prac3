@@ -12,17 +12,20 @@ public interface DGSMapper {
             "dgs.properShippingName, dgs.variant, dgs.technicalName," +
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
             "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM, dgs.technicalNameRequired," +
-            "dgs.variant,dgs.variation" +
+            "dgs.variantCode,dgs.variation,dgs.applicableReg" +
             "FROM DangerousGoods dgs " +
             "join DangerousGoodsVersion dgsv on dgs.imdgVersion = dgsv.imdgVersion " +
-            "WHERE (dgs.unDGNumber like #{input}  OR dgs.properShippingName like #{input}) " +
-            "AND CURRENT_TIMESTAMP BETWEEN dgsv.effectiveFrom AND dgsv.effectiveUntil")
+            "WHERE (dgs.undgNumber like #{input}  OR dgs.properShippingName like #{input}) " +
+            "AND CURRENT_TIMESTAMP BETWEEN dgsv.effectiveFrom AND dgsv.effectiveUntil " +
+            "AND (dgs.applicableReg = 'CVL' OR (dgs.applicableReg = 'IMDG' " +
+            "AND NOT EXISTS ( SELECT 1 FROM DangerousGoods sub_dgs WHERE sub_dgs.undgNumber = dgs.undgNumber "+
+            "AND sub_dgs.applicableReg = 'CVL')))")
     List<DGSDetails> search(String input);
 
     @Select("SELECT dgs.id, dgs.imdgVersion, dgs.undgNumber, dgs.imoClass1, dgs.imoClass2, dgs.imoClass3, " +
             "dgs.properShippingName, dgs.variant, dgs.technicalName, dgs.technicalNameRequired," +
-            "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
-            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variant,dgs.variation,dgs.applicableReg" +
+            "dgs.marinePollutant, dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
+            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variantCode,dgs.variation,dgs.applicableReg" +
             "FROM DangerousGoods dgs " +
             "join DangerousGoodsVersion dgsv on dgs.imdgVersion = dgsv.imdgVersion " +
             "WHERE dgs.undgNumber = #{undgNumber} and dgs.variant = #{variant} " +
@@ -32,7 +35,7 @@ public interface DGSMapper {
     @Select("SELECT dgs.id, dgs.imdgVersion, dgs.undgNumber, dgs.imoClass1, dgs.imoClass2, dgs.imoClass3, " +
             "dgs.properShippingName, dgs.variant, dgs.technicalName, dgs.technicalNameRequired," +
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
-            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variant,dgs.variation,dgs.applicableReg" +
+            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variantCode,dgs.variation,dgs.applicableReg" +
             "FROM DangerousGoods dgs " +
             "join DangerousGoodsVersion dgsv on dgs.imdgVersion = dgsv.imdgVersion " +
             "WHERE dgs.undgNumber = #{undgNumber} "+
