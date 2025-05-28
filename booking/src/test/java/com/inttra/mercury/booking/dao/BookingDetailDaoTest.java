@@ -495,7 +495,7 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
         confirmMessage.setBookingState(BookingState.CONFIRM);
         bookingDetailDao.save(newBookingDetail(bookingId, inttraReferenceNumber, BookingState.CONFIRM, confirmMessage, Date.from(now.plusDays(400).toInstant())));
 
-        List<BookingDetail> details = bookingDetailDao.getBookingDetails4BL(inttraReferenceNumber);
+        List<BookingDetail> details = bookingDetailDao.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
 
         Assert.assertNotNull(details);
         Assert.assertEquals(details.size(), 2);
@@ -506,11 +506,8 @@ public class BookingDetailDaoTest extends AbstractIntegrationTest {
     @Test(groups = {"integration"})
     public void testGetBookingDetails4BLNoResults() throws Exception {
         BookingDetailDao bookingDetailDao = getInstance(BookingDetailDao.class);
-
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRARef_");
-
-        List<BookingDetail> details = bookingDetailDao.getBookingDetails4BL(inttraReferenceNumber);
-
-        Assert.assertNull(details);
+        List<BookingDetail> details = bookingDetailDao.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
+        Assert.assertEquals(0, details.size());
     }
 }

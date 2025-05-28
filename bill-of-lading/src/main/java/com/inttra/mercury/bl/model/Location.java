@@ -7,13 +7,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 @Data
 @DynamoDBDocument
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class Location {
+public class Location implements Cloneable {
 	private String city;
 
 	private String identifierType;
@@ -27,16 +29,4 @@ public class Location {
 	private String countryCodeValue;
 
 	private String countryName;
-
-	public Location clone() {
-		Location originLocation = new Location();
-		originLocation.setCity(this.getCity());
-		originLocation.setCountryCodeType(this.getCountryCodeType());
-		originLocation.setCountryCodeValue(this.getCountryCodeValue());
-		originLocation.setCountryName(this.getCountryName());
-		originLocation.setIdentifierType(this.getIdentifierType());
-		originLocation.setIdentifierValue(this.getIdentifierValue());
-		originLocation.setSubdivision(this.getSubdivision());
-		return originLocation;
-	}
 }

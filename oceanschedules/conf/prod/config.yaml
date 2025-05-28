@@ -266,6 +266,25 @@ externalServiceDefinitions:
     scacs:
       - HDMU
     cacheExpiryMinutes: 240
+  - name: evergreen
+    uri: https://ews.switch-hub.com/server/sol/route/commercial/v1/point-to-point-routes
+    method: GET
+    queryParams:
+    headers:
+    retry: 1
+    scacs:
+      - EGLV
+    cacheExpiryMinutes: 240
+  - name: neptune
+    uri: https://erp-npdl.solverminds.net/vdsmgr/api/svm/getscheduleinfo
+    method: POST
+    queryParams:
+    headers:
+      Token: ${awsps:/inttra2/prod/oceanschedules/neptune/token}
+    retry: 1
+    scacs:
+      - NPDT
+    cacheExpiryMinutes: 240
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com
@@ -278,6 +297,7 @@ mscAuthServiceDefinitions:
   expirationTime: 120
   publicCertificateHashKey: ${awsps:/inttra2/prod/oceanschedules/msc/publiccertificatehashkey}
   privateCertificate: ${awsps:/inttra2/prod/oceanschedules/msc/privatecertificatekey}
+
 zimAuthServiceDefinitions:
   tokenUrl: https://apigw.zim.com/authorize/v1/
   grant_type: client_credentials
@@ -285,6 +305,10 @@ zimAuthServiceDefinitions:
   client_id: ${awsps:/inttra2/prod/oceanschedules/zim/clientId}
   client_secret: ${awsps:/inttra2/prod/oceanschedules/zim/clientSecret}
   OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra2/prod/oceanschedules/zim/ocpApimSubscriptionKey}
+
+evergreenAuthServiceDefinitions:
+  tokenUrl: https://ews.switch-hub.com/server/sol/eauth/oauth2/v1.0/token?grant_type=client_credentials&scope=DCSA_CS
+  authorization: ${awsps:/inttra2/prod/oceanschedules/evergreen/authorization}
 
 
 timezoneServiceDefinitions:

@@ -1,0 +1,1 @@
+INSERT INTO Network.UIConfiguration (name, value, lastModifiedTimestamp) VALUES('rumEnabled', 'true', CURRENT_TIMESTAMP);

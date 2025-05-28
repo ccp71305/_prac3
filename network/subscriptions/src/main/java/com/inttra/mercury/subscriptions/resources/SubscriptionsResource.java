@@ -320,13 +320,12 @@ public class SubscriptionsResource {
                         } catch (Exception e) {
                             log.error("Exception in exportSubscription", e);
                             throw new WebApplicationException("error writing to excel", Response.Status.BAD_REQUEST);
-                        } finally {
+                        }finally {
                             if (excelWriter != null) {
                                 try {
                                     excelWriter.close();
                                 } catch (Exception e) {
-                                    log.error("error while closing excel" + e.getMessage());
-                                    throw new RuntimeException(e);
+                                    log.error("Error while closing excel: {}", e.getMessage(), e);
                                 }
                             }
                             outputStream.close();

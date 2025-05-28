@@ -60,7 +60,6 @@ public class CarrierValidations {
     static final String ERROR_300004 = "300004";
     static final String ERROR_300005 = "300005";
     static final String ERROR_300006 = "300006";
-    static final String ERROR_300007 = "300007";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -265,7 +264,7 @@ public class CarrierValidations {
 
             if (rule.isPresent() && ((rule.get().getConditions() == null || rule.get().getConditions().isEmpty())
                     || context.isActivated(rule.get().getConditions(), rule.get().getConditionOperator(),null))) {
-                errors.add(ValidationError.builder(messages, ERROR_300007).name(context.getCarrier().getPartyName()).build());
+                errors.add(ValidationError.builder(messages, ERROR_300006).name(context.getCarrier().getPartyName()).build());
             }
         }
         return errors;

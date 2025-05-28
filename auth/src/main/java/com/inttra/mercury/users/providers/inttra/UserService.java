@@ -1209,4 +1209,27 @@ public class UserService {
         return false;
 
     }
+
+    public void validateRolesBeforeAdding(User user) {
+        List<String> invalidRoles = new ArrayList<>();
+
+        if(!user.getRoles().isEmpty() && user.getRoles() != null) {
+            user.getRoles().forEach(role -> {
+                if (!userDao.getAllRoles().contains(role) && !userDao.getAllRoles().isEmpty()) {
+                    invalidRoles.add(role);
+                }
+            });
+        }
+        if(!user.getLegacyRoles().isEmpty() && user.getLegacyRoles() != null) {
+            user.getLegacyRoles().forEach(role -> {
+                if (!userDao.getAllLegacyRolesToCheck().contains(role) && !userDao.getAllLegacyRolesToCheck().isEmpty()) {
+                    invalidRoles.add(role);
+                }
+            });
+        }
+        if(invalidRoles != null && !invalidRoles.isEmpty()){
+            throw new ForbiddenException("Invalid roles found = "+ invalidRoles);
+        }
+
+    }
 }

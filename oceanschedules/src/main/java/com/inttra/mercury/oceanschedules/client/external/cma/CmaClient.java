@@ -101,12 +101,8 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
             T carrierResponse = (T) super.getCarrierResponse(requestQueryParams, responseType, carrierResponseHeaders);
             if (carrierResponse != null && List.class.isAssignableFrom(carrierResponse.getClass())) {
                 return (List<CmaResult>) carrierResponse;
-            } else {
-                /** 429 from CMA skip caching header  is added downstream
-                    429 - Fetch EDI schedules and won't cache the result
-                    404,500 or other errors Fetch EDI schedules and cache the result.
-                  **/
-                return null;
+            } else if (carrierResponse!=null && ErrorResponse.class.isAssignableFrom(carrierResponse.getClass())) {
+                return handleErrorResponse((ErrorResponse) carrierResponse);
             }
         } else if (retryAfterCache != null && retryAfterCache.isReadWriteError()) {
             log.info("Error reading cache for cacheKey {}", RETRY_AFTER + externalServiceDefinition.getName());
@@ -114,6 +110,18 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
         }
         carrierResponseHeaders.put(SKIP_CACHING, "true");
         return null;
+    }
+
+    private List<CmaResult> handleErrorResponse(ErrorResponse carrierResponse) {
+        if (carrierResponse.getHttpStatus() == 400){
+            return new ArrayList<>();
+        }else{
+            /** 429 from CMA skip caching header  is added downstream
+             429 - Fetch EDI schedules and won't cache the result
+             404,500 or other errors Fetch EDI schedules and cache the result.
+             **/
+            return null;
+        }
     }
 
     @Override

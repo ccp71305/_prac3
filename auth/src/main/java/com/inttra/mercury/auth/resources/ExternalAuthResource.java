@@ -94,7 +94,7 @@ public class ExternalAuthResource {
 
         boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
         if (e2ProxyEnabled) {
-            if (StringUtils.isEmpty(login)) {
+            if (StringUtils.isEmpty(login) || "null".equals(login)) {
                 throw new WebApplicationException(Response.Status.UNAUTHORIZED);
             }
             Token token;

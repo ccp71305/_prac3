@@ -52,10 +52,11 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.axis.utils.StringUtils;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import org.apache.commons.lang3.StringUtils;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -264,13 +265,20 @@ public class AuthResource {
                                         @HeaderParam("sudoCompanyId") String sudoCompanyId,
                                         @HeaderParam("sudoModule") String sudoModule,
                                         @HeaderParam("rootPath") String rootPath,
-                                        @HeaderParam("e2ProxyLoginName") String e2ProxyLoginName) {
+                                        @HeaderParam("iv-user") String e2ProxyLoginName,@HeaderParam("e2ProxyLoginName") String e2ProxyLoginFromFilter) {
 
 
         if (!Strings.isNullOrEmpty(access_token)) {
             Token token = tokenService.validateToken(access_token);
             if (uiConfigurationService.getE2ProxyEnabled()) {
+                log.info("iv-user header {} e2ProxyLoginFromFilter header {} ",e2ProxyLoginName,e2ProxyLoginFromFilter);
                 if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
+                    if ((StringUtils.isEmpty(e2ProxyLoginName) || "null" .equals(e2ProxyLoginName) || "(null)" .equals(e2ProxyLoginName))
+                            && (StringUtils.isNotEmpty(e2ProxyLoginFromFilter) && !"null" .equals(e2ProxyLoginFromFilter) || !"(null)" .equals(e2ProxyLoginFromFilter))) {
+                        //principal call originating from Authentication filter. iv-user header will be empty
+                        log.info("Ignoring iv-user header and checking with e2ProxyLoginName header value   {} ", e2ProxyLoginFromFilter);
+                        e2ProxyLoginName = e2ProxyLoginFromFilter;
+                    }
                     // User request, originating from UI. Validate e2Proxy credentials
                     if (StringUtils.isEmpty(e2ProxyLoginName)) {
                         log.error("e2Proxy loginName not available for request token {} .", access_token);

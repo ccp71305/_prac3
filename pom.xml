@@ -755,7 +755,6 @@
         <module>lambda/elasticsearch-purge</module>
         <module>value-added-service</module>
         <module>visibility</module>
-        <module>cargo-screening</module>
         <module>libs/rps</module>
         <module>libs/messaging-helper</module>
         <module>registration</module>

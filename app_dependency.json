@@ -2,7 +2,6 @@
   "booking": [
     "partner-integrator/pi-booking-processor", 
     "partner-integrator/pi-statusevents-out-processor",
-    "cargo-screening/cs-booking",
     "watermill-publisher/watermill-booking"
   ], 
   "cargo-screening/cs-common": [

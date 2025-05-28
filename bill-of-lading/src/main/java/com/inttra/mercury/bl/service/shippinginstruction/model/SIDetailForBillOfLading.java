@@ -27,6 +27,7 @@ public class SIDetailForBillOfLading {
     private long originalSiId;
     private long siId;
     private String shipmentId;
+    private boolean webTransaction;
     private List<Reference> references;
     private List<Location> locations;
 
@@ -93,5 +94,9 @@ public class SIDetailForBillOfLading {
                     .toList();
         }
         return Collections.emptyList();
+    }
+
+    public String getShipmentId() {
+        return !this.webTransaction ? this.shipmentId : null;
     }
 }

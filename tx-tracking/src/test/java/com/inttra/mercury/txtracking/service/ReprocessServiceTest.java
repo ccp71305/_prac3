@@ -6,7 +6,10 @@ import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.google.gson.Gson;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
+import com.inttra.mercury.txtracking.config.TxTrackingConfig;
+import com.inttra.mercury.txtracking.config.WorkspaceConfig;
 import com.inttra.mercury.txtracking.model.ReprocessData;
+import com.inttra.mercury.txtracking.service.elasticsearch.ContainerEventModuleSearch;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.SearchResult;
 import io.searchbox.core.Update;
@@ -33,6 +36,9 @@ public class ReprocessServiceTest {
     @Mock
     private ReprocessResolver reprocessResolver;
     private ReprocessService service;
+    @Mock
+    S3SignatureService s3SignatureService;
+    TxTrackingConfig config;
 
     private final String CONTENT = "{\n"+
             "      \"workflowId\": \"6f1fbd95-4fa6-446e-ad7c-7344336eed34\",\n"+
@@ -51,6 +57,10 @@ public class ReprocessServiceTest {
     public void setUp() throws  Exception{
         ReprocessData reprocessData = ReprocessData.builder().workflowId("workflowId")
                 .trackingId("trackingId").content(CONTENT).queueName("queueName").build();
+        WorkspaceConfig workspaceConfig = new WorkspaceConfig();
+        workspaceConfig.setS3WorkSpaceBucket("bucket");
+        config = new TxTrackingConfig();
+        config.setWorkSpaceConfig(workspaceConfig);
         when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
         when(reprocessResolver.getIndexName(any())).thenReturn("indexName");
 
@@ -62,7 +72,7 @@ public class ReprocessServiceTest {
 
         when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
 
-        service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver);
+        service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver,s3SignatureService,config);
     }
 
     @Test
@@ -109,7 +119,7 @@ public class ReprocessServiceTest {
     @Test
     public void shouldUpdateStatusAndPutDLQMessageInQueue() throws Exception {
         //when
-        service.reprocessDLQ("queueName");
+        service.reprocessDLQ("queueName",null);
         //then
         verify(sqsClient).sendMessage(any(), any());
         verify(sqsClient).deleteMessage(any(), any());
@@ -124,7 +134,7 @@ public class ReprocessServiceTest {
         when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
                 new ReceiveMessageResult().withMessages(msg));
         //when
-        service.reprocessDLQ("queueName");
+        service.reprocessDLQ("queueName","_");
 
         //then
         verify(sqsClient, times(20)).receiveMessage(any(ReceiveMessageRequest.class));
@@ -135,6 +145,6 @@ public class ReprocessServiceTest {
     public void shouldThrowErrorWhenDLQQueueNotFound() throws Exception {
         when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenThrow(new RuntimeException());
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
-                service.reprocessDLQ("queueName"));
+                service.reprocessDLQ("queueName",""));
     }
 }

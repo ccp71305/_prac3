@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.util.JsonSupport;
@@ -22,6 +23,7 @@ import io.searchbox.core.MultiSearch;
 import io.searchbox.core.Search;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -106,7 +108,7 @@ public class TransactionSearchService {
     }
 
     private JestResult getElasticsearchResults(Action<?> request) {
-        JestResult result = null;
+        JestResult result;
         try {
             result = jestClient.execute(request);
             if (result != null) {
@@ -122,11 +124,15 @@ public class TransactionSearchService {
                 log.debug("Result is null");
             }
         } catch (RecoverableException e) {
-            log.error("Failed to execute search", e);
+            log.error("Failed to execute search due to too many requests", e);
             throw e;
         }
         catch (Exception e) {
-            log.error("Failed to execute search", e);
+            log.error("Unexpected exception during elastic search", e);
+            String exceptionStackTrace = ExceptionUtils.getStackTrace(e);
+            if (exceptionStackTrace != null && exceptionStackTrace.contains("429 Too Many Requests")) {
+                throw new RecoverableException("Elastic search failed due to too many requests");
+            }
             result = null;
         }
         return result;
@@ -196,12 +202,17 @@ public class TransactionSearchService {
             if (transactionQueryUtil.isBookingType(type)) {
                 String nonInttraBookingAttribute = transactionQueryUtil.getAttributeName(type, IndexAttributes.NON_INTTRA_BOOKING_ATTRIBUTE_KEY);
                 Booking booking = bookingService.getBookingByInttraRef(String.valueOf(value)).orElse(null);
+                String senderEdiId = null;
+                if (booking != null && booking.getEarliestCustomerBookingDetail() != null && booking.getEarliestCustomerBookingDetail().getPayload() != null) {
+                    senderEdiId = ((BookingRequestContract) booking.getEarliestCustomerBookingDetail().getPayload()).getSenderID();
+                }
                 Set<TransactionParty> bookingParties = getTransactionParties(booking);
                 MatchedBooking matchedBooking = MatchedBooking.builder()
                         .bookingNumber((String) value)
+                        .bookerEDIId(senderEdiId)
                         .nonInttraBooking((Boolean) source.getOrDefault(nonInttraBookingAttribute, Boolean.FALSE))
                         .bookingParties(bookingParties)
-                        .shipmentId(booking != null ?booking.getShipmentId() : null)
+                        .shipmentId(booking != null ? booking.getShipmentId() : null)
                         .freightForwarderReferenceNumber(getFFReferenceValue(booking))
                         .build();
                 enrichedProperties.getMatchedBookings().add(matchedBooking);

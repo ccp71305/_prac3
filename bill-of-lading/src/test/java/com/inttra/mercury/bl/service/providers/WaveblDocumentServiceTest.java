@@ -1,7 +1,7 @@
 package com.inttra.mercury.bl.service.providers;
 
 import com.amazonaws.util.Base64;
-import com.inttra.mercury.bl.elasticsearch.Searcher;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.bl.model.Audit;
 import com.inttra.mercury.bl.model.DocumentStatus;
 import com.inttra.mercury.bl.model.EblDocument;
@@ -16,6 +16,9 @@ import com.inttra.mercury.bl.resources.dto.wavebl.IdentifyingCodeDto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleDocumentSummaryADto;
 import com.inttra.mercury.bl.resources.dto.wavebl.TitleSignatureDto;
 import com.inttra.mercury.bl.service.RSA;
+import com.inttra.mercury.bl.service.booking.BookingService;
+import com.inttra.mercury.bl.service.booking.model.BookingDetail;
+import com.inttra.mercury.bl.service.booking.model.BookingForBillOfLading;
 import com.inttra.mercury.bl.service.shippinginstruction.ShippingInstructionService;
 import com.inttra.mercury.bl.service.shippinginstruction.model.Reference;
 import com.inttra.mercury.bl.service.shippinginstruction.model.ReferenceType;
@@ -23,7 +26,6 @@ import com.inttra.mercury.bl.service.shippinginstruction.model.SIDetailForBillOf
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
-import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;
 
@@ -31,10 +33,7 @@ import jakarta.ws.rs.NotFoundException;
 
 import java.io.IOException;
 import java.security.interfaces.RSAPrivateKey;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,10 +74,10 @@ public class WaveblDocumentServiceTest {
                                 .dynamicAttributes(dynamicAttributes)
                                 .build()));
         NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
-        Searcher searcher = mock(Searcher.class);
+        BookingService bookingService = mock(BookingService.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher, mock(ShippingInstructionService.class));
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, mock(ShippingInstructionService.class), bookingService);
         WaveblDocumentService spyWaveblDocumentService = spy(waveblDocumentService);
         when(spyWaveblDocumentService.getCurrentMilliTimestamp()).thenReturn("123");
         String url1 = spyWaveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -120,10 +119,10 @@ public class WaveblDocumentServiceTest {
                         .dynamicAttributes(dynamicAttributes)
                         .build()));
         NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
-        Searcher searcher = mock(Searcher.class);
 
         // execute
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, searcher, mock(ShippingInstructionService.class));
+        WaveblDocumentService waveblDocumentService =
+                new WaveblDocumentService(eblProviderDocumentDao, serviceDefinition, s3BucketManager, providersService, networkParticipantService, mock(ShippingInstructionService.class), mock(BookingService.class));
         boolean thrown = false;
         try {
             String url = waveblDocumentService.generateActionPageUrl(123, "123@inttra.com", "abc-def");
@@ -179,16 +178,16 @@ public class WaveblDocumentServiceTest {
                         .build()));
         NetworkParticipantService networkParticipantService = mock(NetworkParticipantServiceImpl.class);
         when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(NetworkParticipant.builder().id(123).inttraCompanyId("802435").build()));
-        Searcher searcher = mock(Searcher.class);
-        SearchResult searchResult = mock(SearchResult.class);
-        when(searcher.findBooking(any(), any())).thenReturn(searchResult);
-        when(searchResult.getTotal()).thenReturn(1L);
-        when(searchResult.getSourceAsString()).thenReturn(ResourceHelper.getResourceAsString("booking/elasticsearchresults.json"));
+
+        BookingService bookingService = mock(BookingService.class);
+        List<BookingDetail> bookingDetailList = ResourceHelper.getJsonResource("booking/booking4bl.json", new TypeReference<List<BookingDetail>>() {});
+        BookingForBillOfLading bookingForBillOfLading = BookingForBillOfLading.builder().bookingDetailList(bookingDetailList).build();
+        when(bookingService.getBooking4BillOfLading(any(), any(), any())).thenReturn(Optional.ofNullable(bookingForBillOfLading));
 
         // execute
         ShippingInstructionService shippingInstructionService = mock(ShippingInstructionService.class);
         when(shippingInstructionService.getSIInfoByBL(123, "eblNumber")).thenReturn(null);
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher, shippingInstructionService);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, shippingInstructionService, bookingService);
         EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
         log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
 
@@ -205,8 +204,8 @@ public class WaveblDocumentServiceTest {
     @Test
     public void testSaveOutgoingWithShippingInstructions() throws IOException {
         EblProviderDocumentDao eblProviderDocumentDaoMock = mock(EblProviderDocumentDao.class);
-        Searcher searcher = mock(Searcher.class);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
+        BookingService bookingService = mock(BookingService.class);
         serviceDefinition.setUri("/provideruri?token=");
         S3BucketManager s3BucketManagerMock = mock(S3BucketManager.class);
         TitleDocumentSummaryADto titleDocumentSummaryADto = getTestPayload();
@@ -261,7 +260,8 @@ public class WaveblDocumentServiceTest {
                                 Reference.builder().referenceType(ReferenceType.BookingNumber.name()).referenceValue("BKNumber").build()
                         ))
                         .build());
-        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, searcher, shippingInstructionService);
+        WaveblDocumentService waveblDocumentService = new WaveblDocumentService(eblProviderDocumentDaoMock, serviceDefinition, s3BucketManagerMock, providersService, networkParticipantService, shippingInstructionService, bookingService);
+        log.info(JsonSupport.toJson(titleDocumentSummaryADto));
         EblDocument eblDocument = waveblDocumentService.saveOutgoingDocument(titleDocumentSummaryADto, audit);
         log.info("EBL saved with hashkey value: " + eblDocument.getHashKey());
 
@@ -274,7 +274,7 @@ public class WaveblDocumentServiceTest {
                         .build());
         verify(s3BucketManagerMock, times(1)).saveEblDocument(any());
         verify(shippingInstructionService, times(1)).getSIInfoByBL(802435, "eblNumber");
-        verifyNoInteractions(searcher);
+        verifyNoInteractions(bookingService);
     }
 
     private byte[] getTestDocument() throws IOException {

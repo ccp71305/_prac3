@@ -71,8 +71,10 @@ public class ValidationMessageHelper {
             switch(condition.getValueType()){
                 case METER :
                     displayVal = convertFromMetre(dim,displayVal);
+                    break;
                 case FEET :
                     displayVal = convertFromFeet(dim,displayVal);
+                    break;
                 default:
                     break;
             }

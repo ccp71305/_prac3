@@ -115,7 +115,6 @@ public class UserLegalAgreementResourceTest {
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getOfacCheckType()).thenReturn("ACCUITY");
         when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
-
         EmailSender templateEmailSender = mock(EmailSender.class);
 
         securityContext = mock(SecurityContext.class);
@@ -133,8 +132,11 @@ public class UserLegalAgreementResourceTest {
 
         userLegalAgreementResource = new UserLegalAgreementResource(userDao, legalAgreementDao, ptuiUserService, uiConfigurationService);
 
+        Set<String> legacyRoles= new HashSet<>();
+        legacyRoles.add("3000");
+
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
-                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();
+                .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").legacyRoles(legacyRoles).build();
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
         user.setRoles(userRoles);

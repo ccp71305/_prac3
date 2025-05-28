@@ -46,15 +46,15 @@ public class SiDetailRSDao implements SiDetailReportDao {
         return siMapper.getSiSummary(batchedFilterIdList);
     }
 
-
     @Override
-    public List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList) {
+    public List<SIDashBoard> getSIDashBoard(String whereClause) {
         return List.of();
     }
 
     @Override
-    public List<CarrierSIDashBoard> getSIDashBoardCarrier(List<String> batchedFilterIdList) {
+    public List<CarrierSIDashBoard> getSIDashBoardCarrier(String whereClause) {
         return List.of();
     }
+
 
 }

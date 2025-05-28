@@ -141,4 +141,9 @@ public interface UserReadOnlyMapper {
           "where a.NetworkParticipantId = #{id}")
   Address getAddress(int id);
 
+  @Select("SELECT DISTINCT (role_id) FROM Network.Legacy_Role")
+  List<String> getAllLegacyRoles();
+
+  @Select("SELECT DISTINCT (`role`) FROM Network.`Role`;")
+  List<String> getAllRoles();
 }

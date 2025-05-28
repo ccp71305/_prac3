@@ -1088,4 +1088,107 @@ public class CarrierValidationsTest {
 		Assert.assertEquals(errors.size(), 0);
 	}
 
+	@Test
+	public void testDisallowRequestToAmendTransition() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		when(requestContract.getBookingState()).thenReturn(BookingState.AMEND);
+		Booking booking = Mockito.mock(Booking.class);
+		Mockito.when(validationContext.getBooking()).thenReturn(booking);
+		Mockito.when(booking.calcState()).thenReturn(BookingState.REQUEST);
+
+		OptionalValidation reqToAmend = OptionalValidation.builder()
+				.ruleName(CarrierValidations.REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+		TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(reqToAmend));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+		Mockito.when(validationContext.getBooker()).thenReturn(booker);
+
+		List<ValidationError> errors = carrierValidations.isRequestToAmendStateTransitionAllowed(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+	}
+
+	@Test
+	public void testDisallowRequestToAmendTransition_Amend() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		when(requestContract.getBookingState()).thenReturn(BookingState.AMEND);
+		Booking booking = Mockito.mock(Booking.class);
+		Mockito.when(validationContext.getBooking()).thenReturn(booking);
+		Mockito.when(booking.calcState()).thenReturn(BookingState.AMEND);
+
+		OptionalValidation reqToAmend = OptionalValidation.builder()
+				.ruleName(CarrierValidations.REQUEST_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+		TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(reqToAmend));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+		Mockito.when(validationContext.getBooker()).thenReturn(booker);
+
+		List<ValidationError> errors = carrierValidations.isRequestToAmendStateTransitionAllowed(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+	}
+
+	@Test
+	public void testDisallowAmendToAmendTransition() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		when(requestContract.getBookingState()).thenReturn(BookingState.AMEND);
+		Booking booking = Mockito.mock(Booking.class);
+		Mockito.when(validationContext.getBooking()).thenReturn(booking);
+		Mockito.when(booking.calcState()).thenReturn(BookingState.AMEND);
+
+		OptionalValidation reqToAmend = OptionalValidation.builder()
+				.ruleName(CarrierValidations.AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+		TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(reqToAmend));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+		Mockito.when(validationContext.getBooker()).thenReturn(booker);
+
+		List<ValidationError> errors = carrierValidations.isAmendToAmendStateTransitionAllowed(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 1);
+	}
+
+	@Test
+	public void testDisallowRequestToAmendTransition_Request() {
+		BookingRequestContract requestContract = Mockito.mock(BookingRequestContract.class);
+		when(requestContract.getBookingState()).thenReturn(BookingState.AMEND);
+		Booking booking = Mockito.mock(Booking.class);
+		Mockito.when(validationContext.getBooking()).thenReturn(booking);
+		Mockito.when(booking.calcState()).thenReturn(BookingState.REQUEST);
+
+		OptionalValidation reqToAmend = OptionalValidation.builder()
+				.ruleName(CarrierValidations.AMEND_TO_AMEND_STATE_TRANSITION_NOT_ALLOWED)
+				.conditionOperator(ConditionOperator.AND)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyRole(PartyRole.Carrier.toString()).build();
+		TransactionParty booker = TransactionParty.builder().partyINTTRACompanyId("666666").partyRole(PartyRole.Booker.toString()).build();
+
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Arrays.asList(reqToAmend));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+		Mockito.when(validationContext.getBooker()).thenReturn(booker);
+
+		List<ValidationError> errors = carrierValidations.isAmendToAmendStateTransitionAllowed(requestContract, validationContext);
+		Assert.assertNotNull(errors);
+		Assert.assertEquals(errors.size(), 0);
+	}
 }

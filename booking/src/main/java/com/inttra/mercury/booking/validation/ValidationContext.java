@@ -255,6 +255,8 @@ public class ValidationContext {
 					} else {
 						return false;
 					}
+				} else {
+					return false;
 				}
 			case CHANNEL:
 				if (channel != null) {
@@ -292,6 +294,8 @@ public class ValidationContext {
 					} else {
 						return false;
 					}
+				}else {
+					return false;
 				}
 			case BOOKERS_LOCATION:
 			case SUBMITTER_LOCATION:

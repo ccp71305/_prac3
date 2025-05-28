@@ -215,3 +215,7 @@ excelConfiguration:
 
 geographyManagementConfig:
   bucketName: inttra2-test-network-geomaster
+
+
+uiServiceConfig:
+  rumSecretKey: ${awsps:/inttra2/cvt/mercuryservices/rumconfig/secretkey}

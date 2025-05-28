@@ -412,7 +412,6 @@ public class BookingService {
     		throw new BookingValidationException("Validation errors in split.", context.getValidationErrors(),
     				contract, attributes);
     	}
-
     	Booking original = context.getBooking();
     	if (original != null) {
             if (!isCarrierSplitAllowed(contract.isSplit(), original.calcState(), contract.getBookingStateValue())) {
@@ -424,6 +423,7 @@ public class BookingService {
                         attributes);
             }
 
+            String fromState = original.calcState()!=null?original.calcState().getDisplayCode():null;
     		String originalInttraReferenceNumber = original.getInttraReferenceNumber();
     		
     		String inttraReferenceNumber = idGenerator.getUniqueId(context.getCarrier() == null ? null : context.getCarrier().getPartyId());
@@ -449,7 +449,7 @@ public class BookingService {
 
     		if (bookingResult.getDisposition() == BookingDisposition.APPLIED
     				|| bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-    			outboundService.processOutbound(split, metaData, context.getValidationErrors());
+    			outboundService.processOutbound(split, metaData, context.getValidationErrors(),fromState);
     		}
             Map<String, String> tokenAccumalator = calcTokens(bookingResult);
             eventLogger.logCloseRunEvent(splitEvent, metaData, true, tokenAccumalator);
@@ -502,7 +502,7 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in confirm.", context.getValidationErrors(),
                     contract, attributes);
         }
-
+        String fromState = null;
         Booking booking = context.getBooking();
         BookingResult bookingResult;
         if (booking != null) {
@@ -515,14 +515,14 @@ public class BookingService {
                             attributes);
             //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
             bookingReinstatementService.validateReinstatement(metaData,contract,context,attributes);
-
+            fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
             bookingResult =  update(contract, attributes, metaData, context, to.get());
         } else {
             bookingResult =  create(contract, attributes, metaData, context, BookingState.CONFIRM);
         }
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+                outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),fromState);
         }
         
         Map<String, String> tokenAccumalator = calcTokens(bookingResult);
@@ -556,7 +556,7 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in pending.", context.getValidationErrors(),
                     contract, attributes);
         }
-
+        String fromState = null;
         Booking booking = context.getBooking();
         BookingResult bookingResult;
         if (booking != null) {
@@ -569,13 +569,14 @@ public class BookingService {
                             attributes);
             //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
             bookingReinstatementService.validateReinstatement(metaData, contract,context,attributes);
+            fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
             bookingResult = update(contract, attributes, metaData, context, to.get());
         } else {
             bookingResult = create(contract, attributes, metaData, context, BookingState.PENDING);
         }
 	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
 	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-	    outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),fromState);
 	}
 	return bookingResult;
     }
@@ -607,7 +608,7 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in decline.", context.getValidationErrors(),
                     contract, attributes);
         }
-
+        String fromState = null;
         Booking booking = context.getBooking();
 	BookingResult bookingResult;
         if (booking != null) {
@@ -623,6 +624,7 @@ public class BookingService {
                         		contract.getBookingStateValue(),
                         		contract,
                         		attributes);
+                fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
                 bookingResult = update(contract, attributes, metaData, context, to.get());
             }
         } else {
@@ -630,7 +632,7 @@ public class BookingService {
         }
 	if (bookingResult.getDisposition() == BookingDisposition.APPLIED
 	    || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-	    outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+	    outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),fromState);
 	}
 	return bookingResult;
     }
@@ -644,7 +646,6 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in amend.", context.getValidationErrors(),
                     contract, attributes);
         }
-
         Booking booking = context.getBooking();
         Optional<BookingState> to =
                 BookingState.calcTransition(
@@ -653,10 +654,11 @@ public class BookingService {
                         contract.getBookingStateValue(),
                         contract,
                         attributes);
+        String fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
         BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+            outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),fromState);
         }
         return bookingResult;
     }
@@ -693,7 +695,7 @@ public class BookingService {
             BookingResult bookingResult = update(cancelMessage, attributes, metaData, context, to.get());
 
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+                outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),state!=null?state.getDisplayCode():null);
             }
 
             return bookingResult;
@@ -720,10 +722,11 @@ public class BookingService {
                             attributes);
             //ION-9016 - Maintain OCBN / SHIPMENT ID UNIQUENESS
             bookingReinstatementService.validateReinstatement(metaData, contract,context,attributes);
+            String fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
             BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
             if (bookingResult.getDisposition() == BookingDisposition.APPLIED
                 || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-                outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+                outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),fromState);
             }
             return bookingResult;
         } else {
@@ -752,7 +755,7 @@ public class BookingService {
         valueAddedServicesLog(contract, bookingResult);
 
         if (bookingResult.getDisposition() == BookingDisposition.APPLIED || bookingResult.getDisposition() == BookingDisposition.APPLIED_WITH_WARNINGS) {
-            outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors());
+            outboundService.processOutbound(bookingResult.getBooking(), metaData, context.getValidationErrors(),null);
             saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;
@@ -857,8 +860,8 @@ public class BookingService {
         return bookingRequestContract;
     }
 
-    public List<BookingDetail> getBookingDetails4BL(String inttraReferenceNumber) {
-        return bookingLocator.findBookingDetails4BL(inttraReferenceNumber);
+    public List<BookingDetail> findLatestCarrierAndCustomerVersions(String inttraReferenceNumber) {
+        return bookingLocator.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
     }
     
     private EnrichedAttributes getEnrichedAttributes(ValidationContext context, Contract contract){

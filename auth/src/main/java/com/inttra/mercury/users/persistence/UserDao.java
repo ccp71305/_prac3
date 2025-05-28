@@ -134,6 +134,9 @@ public class UserDao {
     public List<UserRole> getAllRoles(boolean displayOnly) {
         return displayOnly ? mapperReadOnly.getAllDisplayRoles() : mapperReadOnly.getAllRoles();
     }
+    public List<String> getAllRoles(){
+        return mapperReadOnly.getAllCloudRoles();
+    }
 
     public List<UserRole> getUserRoles(int userId) {
         return mapperReadOnly.getUserRoles(UserCompany.builder().userId(userId).build());
@@ -334,6 +337,9 @@ public class UserDao {
     }
     public List<String> getAllLegacyRoles(){
         return mapperReadOnly.getAllLegacyUsers();
+    }
+    public List<String> getAllLegacyRolesToCheck(){
+        return mapperReadOnly.getAllLegacyRoles();
     }
 
     private User getUserByIdForUpsert(int userId) {

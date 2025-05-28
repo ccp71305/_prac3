@@ -233,6 +233,7 @@ public class UserResourceTest {
         User user = User.builder().firstName("Joe").surName("Coder").companyId(companyId).loginName(loginName)
                 .emailAddress(email).primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").idpProvider(idp).build();
         user.setRoles(userRoles);
+        user.setLegacyRoles(Collections.singleton("3000"));
         return userResource.addUser(securityContext, user);
     }
 
@@ -299,9 +300,11 @@ public class UserResourceTest {
 
     @Test
     public void validateBeforeCreate() throws Exception {
+        userRoles.add("NETWORK_USER");
+        userRoles.add("OCEANSCHEDULE_USER");
         when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
         User user = User.builder().firstName("test").surName("me").secondaryEmailAddress("test").companyId(802441)
-                .primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
+                .primaryPhone("+1 (973) 906 3906").companyName("dev org").roles(userRoles).legacyRoles(Collections.singleton("3000")).build();
         try {
             userResource.addUser(securityContext, user);
         } catch (WebApplicationException wae) {
@@ -351,7 +354,6 @@ public class UserResourceTest {
         user.setSecondaryEmailAddress("a@b.com");
 
         user.setRoles(userRoles);
-        user.getRoles().add("Wrong Role");
 
         try {
             userResource.addUser(securityContext, user);

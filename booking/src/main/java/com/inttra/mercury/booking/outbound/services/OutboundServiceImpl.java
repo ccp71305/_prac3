@@ -41,6 +41,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
@@ -100,6 +101,7 @@ import static com.inttra.mercury.booking.networkservices.subscription.model.Subs
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_LATEST_DGS_IN_EDI;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING;
+import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.OUTBOUND_TO_SUBMITTER_ONLY;
 import static com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences.REMOVEACCENTCHARACTERS;
 import static com.inttra.mercury.booking.validation.ValidationError.extractErrorsOrWarnings;
 import static java.util.stream.Collectors.groupingBy;
@@ -186,14 +188,14 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Override
-    public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors) {
+    public void processOutbound(Booking booking, MetaData inMetaData, List<ValidationError> errors,String fromState) {
         //creates metadata if null - as in the case of api booking
         final MetaData metaData = (inMetaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : inMetaData;
 
         executorService.submit(() -> {
             try {
                 log.debug("Outbound executor: {}", executorService);
-                process(booking, metaData, errors);
+                process(booking, metaData, errors,fromState);
             } catch (Exception ex) {
                 log.error("Exception while processing booking with workflowId {}.Message {}"
                         ,Booking.getWorkflowId(metaData),ex.getMessage(), ex);
@@ -207,14 +209,14 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     @Timed
-    void process(Booking booking, MetaData metaData, List<ValidationError> errors) {
+    void process(Booking booking, MetaData metaData, List<ValidationError> errors,String fromState) {
         BookingDetail detail = booking.getDetails().get(booking.getDetails().size() - 1);
         EnrichedAttributes enrichedAttributes = detail.getEnrichedAttributes();
         Contract inputContract = detail.getPayload();
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
         BackwardCompatibilityUtil.mergeSegregationGroups(inputContract);
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
-        Map<String, String> tokenAccumulator = calcTokens(booking, detail.getSequenceNumber());
+        Map<String, String> tokenAccumulator = calcTokens(booking, detail.getSequenceNumber(),fromState);
         tokenAccumulator.put(EventGenerator.TOKEN_VIA_EXTERNAL_LINK,String.valueOf(inputContract.isViaExternalLink()));
         // Publish Warnings (if any) for success case
         if (errors != null && !errors.isEmpty()) {
@@ -277,36 +279,36 @@ public class OutboundServiceImpl implements OutboundService {
         Map<String, String> notificationTokens = new HashMap<>();
         Contract latestCustomerContract = null;
 
-        List<String> pushNotificationEmailAddresses; 
+        List<String> pushNotificationEmailAddresses;
         if (detail.getState().isCarrierStatus()) {
             // get the aggregated push NT emails for all customer versions from MVA 
             pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(nc -> !nc.isCarrierStatus())
-                .map(NotificationCollector::getPushNTEmails)
-                .flatMap(Collection::stream)
-                .distinct()
-                .collect(Collectors.toList());
-            
-            // add all the carrier Push NT from latest carrier version payload     
-            pushNotificationEmailAddresses.addAll(
-                detail.getPayload().getTransactionParties()
                     .stream()
-                    .map(TransactionParty::getPushNotificationEmailAddresses)
+                    .filter(Objects::nonNull)
+                    .filter(nc -> !nc.isCarrierStatus())
+                    .map(NotificationCollector::getPushNTEmails)
                     .flatMap(Collection::stream)
                     .distinct()
-                    .collect(Collectors.toList()));
+                    .collect(Collectors.toList());
+
+            // add all the carrier Push NT from latest carrier version payload     
+            pushNotificationEmailAddresses.addAll(
+                    detail.getPayload().getTransactionParties()
+                            .stream()
+                            .map(TransactionParty::getPushNotificationEmailAddresses)
+                            .flatMap(Collection::stream)
+                            .distinct()
+                            .collect(Collectors.toList()));
         } else {
             // booking state is customer version Request/Amend so get aggregated list of push NT emails from MVA
             pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                .stream()
-                .filter(Objects::nonNull)
-                .filter(nc -> !nc.isCarrierStatus())
-                .map(NotificationCollector::getPushNTEmails)
-                .flatMap(Collection::stream)
-                .distinct()
-                .collect(Collectors.toList());
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .filter(nc -> !nc.isCarrierStatus())
+                    .map(NotificationCollector::getPushNTEmails)
+                    .flatMap(Collection::stream)
+                    .distinct()
+                    .collect(Collectors.toList());
         }
 
         // filter blacklisted email
@@ -426,7 +428,7 @@ public class OutboundServiceImpl implements OutboundService {
         Optional<Booking> result = getSABooking(bookingId, sequenceNumber);
         booking = result.orElseGet(() -> getBooking(bookingId));
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(piInttraCompanyId);
-        Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber);
+        Map<String, String> tokenAccumalator = calcTokens(booking, sequenceNumber,null);
         tokenAccumalator.put(EventGenerator.TOKEN_PARTNER_INTEGRATOR, Boolean.TRUE.toString());
 
         BookingDetail detail = booking.getDetails().stream().filter(x -> sequenceNumber.equalsIgnoreCase(x.getSequenceNumber())).findFirst().orElse(null);
@@ -482,7 +484,7 @@ public class OutboundServiceImpl implements OutboundService {
             } else {
                 //Improve in future to respond with executed Actions.
                 // Warnings will not be handled in Phase 1 for reprocess. We will implement this at a later date.
-                process(booking, metaData, null);
+                process(booking, metaData, null,null);
                 return Collections.emptyList();
             }
         });
@@ -492,7 +494,7 @@ public class OutboundServiceImpl implements OutboundService {
         Subscription subscription = subscriptionService.findByHashKey(subscriptionHashKey);
         if (subscription != null) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
         } else {
@@ -504,7 +506,7 @@ public class OutboundServiceImpl implements OutboundService {
         List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
         if (!subscriptionList.isEmpty()) {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
-            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber()));
+            eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
                     booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
         } else {
@@ -541,7 +543,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    Map<String, String> calcTokens(Booking booking, String sequenceNumber) {
+    Map<String, String> calcTokens(Booking booking, String sequenceNumber,String fromState) {
         Map<String, String> tokenAccumulator = new HashMap<>();
         tokenAccumulator.put(EventGenerator.TOKEN_INTTRA_REFERENCE_NUMBER, booking.getInttraReferenceNumber());
         tokenAccumulator.put(EventGenerator.TOKEN_BOOKING_ID, booking.getBookingId());
@@ -564,6 +566,9 @@ public class OutboundServiceImpl implements OutboundService {
         tokenAccumulator.put(EventGenerator.TOKEN_CHANNEL, "" + booking.getChannel());
         tokenAccumulator.put(EventGenerator.TOKEN_USER, booking.calcCreatedBy());
         tokenAccumulator.put(EventGenerator.TOKEN_STATE, booking.calcState().getDisplayCode());
+        if(fromState!=null) {
+            tokenAccumulator.put(EventGenerator.TOKEN_FROM_STATE, fromState);
+        }
         tokenAccumulator.put(EventGenerator.TOKEN_NON_INTTRA_BOOKING, "" + booking.isNonInttraBooking());
 
         return tokenAccumulator;
@@ -573,43 +578,46 @@ public class OutboundServiceImpl implements OutboundService {
                                       BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes,
                                       boolean enrichContract, List<ValidationError> errors) {
         log.debug("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
-    
+
         List<Action> actionsPerformed = new ArrayList<Action>();
-        
+
         if(subscriptionList != null && !subscriptionList.isEmpty()) {
             List<Subscription> resultSubscriptionList = new ArrayList<>();
 
             // Get values from Booking.
             Map<String, Object> conditionValueMap = subscriptionConditionEvaluator.getValuesForConditionEvaluation(booking, detail);
-    
+
             Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
-    
+
             // fetch non-grouped subscriptions.
             List<Subscription> nonGroupedSubscriptions = subscriptionList.stream().filter(subscription -> Strings.isNullOrEmpty(subscription.getGroupName())).collect(Collectors.toList());
-            
+
             List<Subscription> evaluatedNonGroupedSubscriptionList = subscriptionConditionEvaluator.evaluateSubscriptionConditions(nonGroupedSubscriptions, conditionValueMap, this::successPredicate);
-            
+
             log.info("Subscriptions count after condition evaluation (Non-Grouped ) {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? 0 : evaluatedNonGroupedSubscriptionList.size() ,Booking.getWorkflowId(metaData));
             log.info("Non-grouped subscriptions with condition evaluation true are : {} for workflowId {}", evaluatedNonGroupedSubscriptionList == null ? "0" : evaluatedNonGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
-            
+
             resultSubscriptionList.addAll(evaluatedNonGroupedSubscriptionList);
-    
+
             // fetch Grouped Subscriptions.
             Map<String, List<Subscription>> subscriptionsGroupedByGroupName = subscriptionList.stream().filter(subscription -> !Strings.isNullOrEmpty(subscription.getGroupName()))
-                .collect(groupingBy(Subscription::getGroupName));
-    
+                    .collect(groupingBy(Subscription::getGroupName));
+
             // evaluated grouped subscriptions.
             List<Subscription> evaluatedGroupedSubscriptionList = evaluateGroupedSubscriptions(subscriptionsGroupedByGroupName, conditionValueMap);
             log.info("Subscriptions count after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? 0 : evaluatedGroupedSubscriptionList.size(),Booking.getWorkflowId(metaData));
             log.info("Subscriptions after condition evaluation (Grouped ) is {} for workflowId {}", evaluatedGroupedSubscriptionList == null ? "0" : evaluatedGroupedSubscriptionList.stream().map(Subscription::getHashKey).collect(Collectors.joining(", ")),Booking.getWorkflowId(metaData));
             resultSubscriptionList.addAll(evaluatedGroupedSubscriptionList);
 
+            //check sender only OB preference
+            applySenderOnlyOBPreference(booking, resultSubscriptionList,metaData);
+
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
                 log.info("Begin Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
                 log.info("End Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
-        
+
                 for (Subscription subscription : resultSubscriptionList) {
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
                     boolean subscriptionProcessingStatus = true;
@@ -618,7 +626,7 @@ public class OutboundServiceImpl implements OutboundService {
 
                     try {
                         Contract copyOfContract = Json.fromJsonString(Json.toJsonString(inputContract), inputContract.getClass());
-                        
+
                         Map<String, Object> vars = checkSubscriptionPreferences(subscription, copyOfContract,Booking.getWorkflowId(metaData));
                         /**
                          * the checkSubscriptionPreferences processes all the preferences that are part of the subscription.
@@ -632,7 +640,7 @@ public class OutboundServiceImpl implements OutboundService {
                                 copyOfContract = Json.fromJsonString(payload, inputContract.getClass());
                             }
                         }
-                        
+
                         if (!ServiceHelper.carrierScacHasSpecialCharConfig(copyOfContract) && subscription.isRemoveAccentCharacters() ) {
                             // Per requirement, same REMOVE_ACCENT_CHAR preference is used for both Spl Char and Accent. 
                             // When Carrier Scac has Spl Char translations in config splchar.yaml that takes precedence over removing Accent chars
@@ -765,7 +773,7 @@ public class OutboundServiceImpl implements OutboundService {
                         actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens,
                                 emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
                                 subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
-                            log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
+                        log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
                     }catch (Exception e) {
                         log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s and workflowId: %s",
                                 booking.getInttraReferenceNumber(), subscription.getHashKey(),Booking.getWorkflowId(metaData)), e);
@@ -776,28 +784,74 @@ public class OutboundServiceImpl implements OutboundService {
                     }
                 }
             }
-    
+
             actionsPerformed.removeIf(a -> a.getActionType() == null);
             return actionsPerformed;
         }
         return actionsPerformed;
     }
 
+    public void applySenderOnlyOBPreference(Booking booking, List<Subscription> resultSubscriptionList,MetaData metaData) {
+        if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
+            for (Subscription subscription : resultSubscriptionList) {
+                if (subscription.isPreferenceEnabled(OUTBOUND_TO_SUBMITTER_ONLY)) {
+                    log.info("Preference Send_Outbound_To_BKSubmitterEDI for subscription {} and workflowId {} is true",
+                            subscription.getHashKey(), Booking.getWorkflowId(metaData));
+
+                    BookingDetail earliestCustomerBookingDetail = booking.getEarliestCustomerBookingDetail();
+
+                    if (earliestCustomerBookingDetail != null
+                            && earliestCustomerBookingDetail.getPayload() != null
+                            && StringUtils.isNotBlank(((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID())
+                            && earliestCustomerBookingDetail.getChannel() == Channel.EDI) {
+
+                        String senderId = ((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID();
+                        log.info("SenderId is {} for subscription {} and workflowId {}", senderId, subscription.getHashKey(), Booking.getWorkflowId(metaData));
+
+                        List<Action> filteredActions = subscription.getActions().stream()
+                                .filter(action -> {
+                                    if (action == null || action.getActionType() == null) {
+                                        return false;
+                                    }
+                                    if (!action.getActionType().equals(ActionType.EDI)) {
+                                        return true;
+                                    }
+                                    IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
+                                   if(integrationProfileFormat != null && integrationProfileFormat.getIntegrationProfileFormatAttributes() != null){
+                                       String receiverEdiId = integrationProfileFormat.getIntegrationProfileFormatAttributes().stream()
+                                               .filter(ipfa -> "receiverEDIId".equals(ipfa.getCode()) && StringUtils.isNotBlank(ipfa.getValue()))
+                                               .findFirst()
+                                               .map(IntegrationProfileFormatAttribute::getValue)
+                                               .orElse(null);
+                                       return receiverEdiId != null && receiverEdiId.equalsIgnoreCase(senderId);
+                                   }else{
+                                        log.error("IntegrationProfileFormat not found for action {} and workflowId {}", action.getRefId(), Booking.getWorkflowId(metaData));
+                                        return true; //retain the action - do nothing
+                                   }
+                                }).collect(Collectors.toList());
+                        subscription.setActions(filteredActions);
+                    }
+                }
+            }
+            resultSubscriptionList.removeIf(subscription -> (subscription.getActions() == null || subscription.getActions().isEmpty()));
+        }
+    }
+
     private Map<String, Object> checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract, String workflowId) {
         Map<String, Object> vars = Collections.EMPTY_MAP;
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
             if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
-               vars = serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
+                vars = serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
             }
-    
+
             if (!subscription.isPreferenceEnabled(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI)) {
-               vars = serviceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
+                vars = serviceHelper.processSubscriptionPreference(INCLUDE_NET_WEIGHT_MARKS_AND_NUMBERS_IN_EDI, copyOfContract);
             }
 
             if (!subscription.isPreferenceEnabled(INCLUDE_LATEST_DGS_IN_EDI)) {
-               vars = serviceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
+                vars = serviceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
             }else{
-               vars = ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
+                vars = ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
             }
 
             List<String> includeEnhancements =
@@ -806,7 +860,7 @@ public class OutboundServiceImpl implements OutboundService {
             serviceHelper.processPreference(includeEnhancements, copyOfContract,workflowId);
 
             if (subscription.isPreferenceEnabled(REMOVEACCENTCHARACTERS)) {
-               vars = serviceHelper.processSubscriptionPreference(REMOVEACCENTCHARACTERS, copyOfContract);
+                vars = serviceHelper.processSubscriptionPreference(REMOVEACCENTCHARACTERS, copyOfContract);
             }
 
         }
@@ -843,7 +897,7 @@ public class OutboundServiceImpl implements OutboundService {
             }
         }
     }
-    
+
     private DateFormat getCorrectDateFormat(String dateValue){
         DateFormat df = null;
         LocalDateTime dateTime;
@@ -996,7 +1050,7 @@ public class OutboundServiceImpl implements OutboundService {
                                       MultivaluedHashMap<String, ValidationMessage> errors, MetaData metaData) {
 
         Map<String, String> tokenAccumulator = new HashMap<>();
-        
+
         if (inputContract == null) {
             tokenAccumulator = processExternalErrorByEdiId(errors, metaData);
             processAlertError(errors, metaData, tokenAccumulator);
@@ -1098,7 +1152,7 @@ public class OutboundServiceImpl implements OutboundService {
                     //Send INTTRA Rejected APERAK if subscription exists
                     if (IsPartyTheBookerForSubscription(party, subscription)) {
                         //no need to filter aperaks if only watermill aperaks go to watermill sqs
-                       // filterWatermillAperaks(null,subscription,aperakDone);
+                        // filterWatermillAperaks(null,subscription,aperakDone);
                         sendOutboundAperak(enrichedContract, errors, event, subscription, metaData, tokenAccumulator);
                     }
                 }
@@ -1420,11 +1474,11 @@ public class OutboundServiceImpl implements OutboundService {
     }
 
     private List<Action> sendOutboundAperak(Contract enrichedContract,
-                                               MultivaluedHashMap<String, ValidationMessage> errors,
-                                               Event event,
-                                               Subscription subscription,
-                                               MetaData metaData,
-                                               Map<String, String> tokenAccumalator) {
+                                            MultivaluedHashMap<String, ValidationMessage> errors,
+                                            Event event,
+                                            Subscription subscription,
+                                            MetaData metaData,
+                                            Map<String, String> tokenAccumalator) {
         if (!subscription.getAperakActions().isEmpty() || subscription.hasWatermillAperak()) {
             AperakMessage aperakMessage = Json.fromJsonString(Json.toJsonString(enrichedContract), AperakMessage.class);
             aperakMessage.setBookingState(enrichedContract.getBookingStateValue());

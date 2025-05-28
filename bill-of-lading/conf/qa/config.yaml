@@ -72,3 +72,5 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/reference/participants
   - name: si4bl
     uri: https://api-beta.inttra.com/si/siforbl
+  - name: booking4bl
+    uri: https://api-beta.inttra.com/booking/search/bookingforBL

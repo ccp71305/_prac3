@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -28,6 +29,36 @@ import lombok.extern.slf4j.Slf4j;
 public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, DynamoHashAndSortKey<String, String>> {
 
     private static final String QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER = "inttraReferenceNumber = :hashKeyValue";
+
+    /**
+     * Compares two BookingDetail objects based on their sequence numbers.
+     *
+     * This method compares the sequence numbers of two BookingDetail objects.
+     * If both sequence numbers are null or empty, it returns 0.
+     * If only the first sequence number is null or empty, it returns -1.
+     * If only the second sequence number is null or empty, it returns 1.
+     * Otherwise, it compares the two sequence numbers lexicographically.
+     *
+     * @param bkDetail1 the first BookingDetail object to compare
+     * @param bkDetail2 the second BookingDetail object to compare
+     * @return a negative integer, zero, or a positive integer as the first argument
+     *         is less than, equal to, or greater than the second
+     */
+    private static final Comparator<BookingDetail> LEXICOGRAPHICAL_COMPARATOR = new Comparator<BookingDetail>() {
+        @Override
+        public int compare(BookingDetail bkDetail1, BookingDetail bkDetail2) {
+            String sequenceNumber1 = Optional.ofNullable(bkDetail1).map(BookingDetail::getSequenceNumber).orElse(null);
+            String sequenceNumber2 = Optional.ofNullable(bkDetail2).map(BookingDetail::getSequenceNumber).orElse(null);
+
+            if (Strings.isNullOrEmpty(sequenceNumber1)) {
+                return Strings.isNullOrEmpty(sequenceNumber2) ? 0 : -1;
+            }
+            else if (Strings.isNullOrEmpty(sequenceNumber2)) {
+                return 1;
+            }
+            return sequenceNumber1.compareTo(sequenceNumber2);
+        }
+    };
 
     @Inject
     public BookingDetailDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -95,10 +126,18 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
      * @return a list containing the latest booking details with and without carrier status,
      *         or null if no booking details are found
      */
-    public List<BookingDetail> getBookingDetails4BL(String inttraReferenceNumber) {
+    public List<BookingDetail> findLatestCarrierAndCustomerVersions(String inttraReferenceNumber) {
         List<BookingDetail> details = query(BookingDetail.INTTRA_REFERENCE_NUMBER_INDEX, inttraReferenceNumber,
                 null, QUERY_EXPRESSION_GSI_INTTRA_REFERENCE_NUMBER, DYNAMO_READ_BEHAVIOUR.NOT_CONSISTENT);
         if(details != null && !details.isEmpty()) {
+            // BookingDetails obtained from GSI are not sorted, this is because
+            // When a Global Secondary Index (GSI) in DynamoDB is created with only a partition key (hash key) and no sort key,
+            // you won't have the built-in ability to sort the results directly within DynamoDB.
+            // This is because sorting in DynamoDB relies on the sort key attribute.
+            // So, we need to add additional sort to the BookingDetails based on sequence number.
+            // Dynamo DB uses LEXICOGRAPHICAL_COMPARATOR (https://aws.amazon.com/blogs/database/effective-data-sorting-with-amazon-dynamodb/)
+            Collections.sort(details, LEXICOGRAPHICAL_COMPARATOR);
+
             return Arrays.asList(getLatestVersion(details, true), getLatestVersion(details, false))
                     .stream().filter(Objects::nonNull).collect(Collectors.toList());
         }

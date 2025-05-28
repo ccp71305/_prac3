@@ -285,7 +285,7 @@ public class AuthResourceTest {
     public void validateClientCredentialsGrantAndGetPrincipal() throws Exception {
         Token token = authenticationResource.authenticate(client.getClientId(), CLIENT_SECRET, "client_credentials");
         assertTrue(token != null);
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null,null, null,null);
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null,null, null,null,null);
         assertEquals(new Integer(119), inttraPrincipal.getNetworkParticipantId());
     }
 
@@ -333,10 +333,10 @@ public class AuthResourceTest {
 
         Token token = authenticationResource.authenticate(client.getClientId(), client.getClientSecret(), "client_credentials");
 
-        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null, null,null);
+        InttraPrincipal inttraPrincipal = authenticationResource.getPrincipal(token.getAccessToken(), null, null, null,null,null);
         assertEquals(new Integer(1000), inttraPrincipal.getCompanyId());
 
-        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network", null,null);
+        InttraPrincipal inttraPrincipalSudo = authenticationResource.getPrincipal(token.getAccessToken(), "834286", "Network", null,null,null);
         assertEquals(new Integer(834286), inttraPrincipalSudo.getCompanyId());
         assertEquals(new Integer(190), inttraPrincipalSudo.getNetworkParticipantId());
         assertEquals(7, inttraPrincipalSudo.getRoles().size());

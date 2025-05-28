@@ -26,7 +26,7 @@ public class SiDetailIWHDao implements SiDetailReportDao {
     @Override
     public List<SIDetail> getSiDetails(List<String> batchedFilterIdList) {
         List<SIDetail> siDetailsList = siDetailIWHMapperMapper.getIWHSIDetails(batchedFilterIdList);
-        log.info(String.format("si detaill list = %s ",siDetailsList));
+//        log.info(String.format("si detaill list = %s ",siDetailsList));
         return siDetailsList;
     }
 
@@ -48,17 +48,17 @@ public class SiDetailIWHDao implements SiDetailReportDao {
 
     @Override
     public List<SISummary> getSiSummary(List<String> batchedFilterIdList) {
-        log.info(String.format("getSiSummary = %s ",siDetailIWHMapperMapper.getIWHSISummary(batchedFilterIdList).toArray().toString()));
+//        log.info(String.format("getSiSummary = %s ",siDetailIWHMapperMapper.getIWHSISummary(batchedFilterIdList).toArray().toString()));
         return siDetailIWHMapperMapper.getIWHSISummary(batchedFilterIdList);
     }
 
     @Override
-    public List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList) {
+    public List<SIDashBoard> getSIDashBoard(String whereClause) {
         // Fetch data once from the database
-        return siDetailIWHMapperMapper.getIWHSIDashBoard(batchedFilterIdList);
+        return siDetailIWHMapperMapper.getIWHSIDashBoard(whereClause);
     }
-    public List<CarrierSIDashBoard> getSIDashBoardCarrier(List<String> batchedFilterIdList) {
-        return siDetailIWHMapperMapper.getIWHSIDashBoardForCarrierr(batchedFilterIdList);
+    public List<CarrierSIDashBoard> getSIDashBoardCarrier(String whereClause) {
+        return siDetailIWHMapperMapper.getIWHSIDashBoardForCarrierr(whereClause);
     }
 
 }

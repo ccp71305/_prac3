@@ -36,15 +36,15 @@ public interface SiDetailReportDao {
     /**
      * Fetches a summary of SI details based on a list of filter IDs.
      *
-     * @param batchedFilterIdList List of filter IDs.
+     * @param whereClause List of filter IDs.
      * @return List of SiDashboard objects.
      */
-    List<SIDashBoard> getSIDashBoard(List<String> batchedFilterIdList);
+    List<SIDashBoard> getSIDashBoard(String whereClause);
     /**
      * Fetches a summary of SI details based on a list of filter IDs.
      *
-     * @param batchedFilterIdList List of filter IDs.
+     * @param whereClause List of filter IDs.
      * @return List of CarrierSiDashboard objects.
      */
-    List<CarrierSIDashBoard> getSIDashBoardCarrier(List<String> batchedFilterIdList);
+    List<CarrierSIDashBoard> getSIDashBoardCarrier(String whereClause);
 }

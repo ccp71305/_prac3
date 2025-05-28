@@ -145,6 +145,9 @@ public class SubscriptionHelper {
         return String.format("IPF ID(%s) MFT ID(%s) EDI ID(%s) Format Description(%s) MAP(%s)",
                 ipfId, mftId, ediId, formatDescription, map);
     }
+    public static String getSIAction(String ediId, String envelope) {
+        return String.format("EDI ID(%s) Envelope(%s)", ediId, envelope);
+    }
 
     public static String joiningWithComma(List<String> values) {
         return values.stream().collect(Collectors.joining(COMA_STRING + NEW_LINE));

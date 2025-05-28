@@ -253,15 +253,10 @@ public class PaymentTermsResource {
     }
 
     private void validateDate(Date date, String dateType, boolean isCreate) {
-        Date currentDate = DateUtils.truncate(new Date(), java.util.Calendar.DAY_OF_MONTH);
         if(isCreate) {
             if (date == null) {
                 throw new WebApplicationException(dateType + " must be provided.", Response.Status.BAD_REQUEST);
             }
-        }
-
-        if (date!=null && date.before(currentDate)) {
-            throw new WebApplicationException("Invalid " + dateType, Response.Status.BAD_REQUEST);
         }
     }
 }
