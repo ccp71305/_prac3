@@ -139,7 +139,7 @@ public class TxTrackingResource {
 
     @POST
     @Timed
-    @Path("/reprocess/dlq/{id}/{separator}")
+    @Path("/reprocessdlq/{id}/{separator}")
     public Response reprocessDLQ(@PathParam("id") String queueName , @PathParam("separator") String separator) {
         ReprocessResponse reprocessResponse;
         try {
