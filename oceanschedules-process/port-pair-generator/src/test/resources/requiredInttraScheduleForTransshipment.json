@@ -38,8 +38,8 @@
   "reeferCutoff": null,
   "totalDuration": "32",
   "scheduleType": "transshipment",
-  "allowsRORO": false,
-  "allowsBreakbulk": false,
+  "allowsRORO": null,
+  "allowsBreakbulk": null,
   "legs": [
     {
       "sequence": 1,
