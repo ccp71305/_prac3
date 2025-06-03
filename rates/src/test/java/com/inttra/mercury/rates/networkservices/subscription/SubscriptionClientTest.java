@@ -4,15 +4,15 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.rates.common.ServiceCache;
 import com.inttra.mercury.rates.networkservices.NetworkClient;
 import jakarta.ws.rs.core.GenericType;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.Before;
+import org.junit.Test;
 import org.mockito.Mockito;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -25,7 +25,7 @@ public class SubscriptionClientTest {
     
     ServiceCache<String,List<Subscription>> cachedSubscriptions;
 
-    @BeforeEach
+    @Before
     public void setUp() throws Exception {
         serviceDefinition = mock(ServiceDefinition.class);
         networkClient = mock(NetworkClient.class);

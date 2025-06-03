@@ -111,7 +111,7 @@ public class NetworkParticipantClient {
     /**
      * Cache List of NetworkParticipants by Function Code
      */
-    public CacheLoader<Map<String, String>, List<NetworkParticipant>> createServiceByNetworkParticipantQuery() {
+    private CacheLoader<Map<String, String>, List<NetworkParticipant>> createServiceByNetworkParticipantQuery() {
         return new CacheLoader<Map<String, String>, List<NetworkParticipant>>() {
             @Override
             @ParametersAreNonnullByDefault

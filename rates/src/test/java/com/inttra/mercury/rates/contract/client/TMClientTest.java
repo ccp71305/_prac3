@@ -18,21 +18,26 @@ import com.inttra.mercury.rates.networkservices.subscription.ActionParameterType
 import com.inttra.mercury.rates.networkservices.subscription.ActionType;
 import com.inttra.mercury.rates.networkservices.subscription.RatesParameters;
 import com.inttra.mercury.rates.networkservices.subscription.Subscription;
+import org.junit.Before;
+import org.junit.Test;
+
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import jakarta.ws.rs.core.MultivaluedMap;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -445,7 +450,7 @@ public class TMClientTest {
 
     private ExternalClient externalClient;
 
-    @BeforeEach
+    @Before
     public void setUp() {
         externalClient = mock(ExternalClient.class);
     }

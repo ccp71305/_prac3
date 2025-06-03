@@ -14,10 +14,11 @@ import com.inttra.mercury.rates.spot.model.maersk.ImportDnDConditions;
 import com.inttra.mercury.rates.spot.model.maersk.Offer;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
 import com.inttra.mercury.rates.spot.model.maersk.PenaltyFees;
+import com.inttra.mercury.rates.spot.model.maersk.RouteScheduleFull;
 import com.inttra.mercury.rates.spot.model.maersk.RouteSchedulesWithPrice;
 import com.inttra.mercury.rates.util.TestSupport;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.Before;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -36,7 +37,7 @@ public class SpotRateMappingTest {
   private static final String OFFERS_JSON_PAYLOAD_MAERSK = "spotrates/offers.json";
   private MaerskTermsAndConditionsClient tncClientMock;
   
-  @BeforeEach
+  @Before
   public void setUp() {
     tncClientMock = mock(MaerskTermsAndConditionsClient.class);
     when(tncClientMock.getLanguageSpecificUrl(any())).thenReturn("Spotrate TNL");

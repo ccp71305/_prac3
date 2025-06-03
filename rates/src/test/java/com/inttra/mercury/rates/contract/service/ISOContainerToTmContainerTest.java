@@ -3,7 +3,7 @@ package com.inttra.mercury.rates.contract.service;
 import com.inttra.mercury.rates.common.SharedUtil;
 import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
 import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;

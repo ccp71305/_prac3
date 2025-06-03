@@ -10,12 +10,13 @@ import com.inttra.mercury.rates.spot.mapping.MaerskRateMapper;
 import com.inttra.mercury.rates.spot.model.Audit;
 import com.inttra.mercury.rates.spot.model.canonical.Container;
 import com.inttra.mercury.rates.spot.model.canonical.SpotRates;
+import com.inttra.mercury.rates.spot.model.maersk.Offers;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.Before;
+import org.junit.Test;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.mockito.internal.util.collections.Sets;
@@ -26,9 +27,8 @@ import java.util.Set;
 
 import static com.inttra.mercury.rates.SharedTestUtil.createCanonicalContainer;
 import static com.inttra.mercury.rates.SharedTestUtil.createNetworkParticipant;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -52,7 +52,7 @@ public class MaerskSpotRatesClientTest {
 
     private Set<String> scacs = Sets.newSet("SCAC1", "SCAC2");
 
-    @BeforeEach
+    @Before
     public void setUp() {
         maerskRateMapper = mock(MaerskRateMapper.class);
         client = mock(ExternalClient.class);
@@ -64,29 +64,29 @@ public class MaerskSpotRatesClientTest {
         when(client.createRequest(Mockito.any())).thenReturn(externalRequest);
     }
     
-    @Test
+    @Test(expected = IllegalArgumentException.class)
     public void nullHeader() {
         ExternalServiceDefinition spotRatesDefinition = createExternalServiceDefinition();
         spotRatesDefinition.setHeaders(null);
-        assertThrows(IllegalArgumentException.class, () ->  new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao));
+        MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao);
     }
 
-    @Test
+    @Test(expected = IllegalArgumentException.class)
     public void withHeaderNullKey() {
         Map<String, String> map = new HashMap<>();
         map.put(null, "value");
         ExternalServiceDefinition spotRatesDefinition = createExternalServiceDefinition();
         spotRatesDefinition.setHeaders(map);
-        assertThrows(IllegalArgumentException.class, () ->  new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao));
+        MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao);
     }
 
-    @Test
+    @Test(expected = IllegalArgumentException.class)
     public void withHeaderNullValue() {
         Map<String, String> map = new HashMap<>();
         map.put("key", null);
         ExternalServiceDefinition spotRatesDefinition = createExternalServiceDefinition();
         spotRatesDefinition.setHeaders(map);
-        assertThrows(IllegalArgumentException.class, () ->  new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao));
+        MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(spotRatesDefinition, maerskRateMapper, client, containerMapper, spotRatesDao);
     }
 
     @Test
@@ -243,7 +243,7 @@ public class MaerskSpotRatesClientTest {
         verify(spotRatesDao,times(0)).saveSpotRates(Mockito.any(), ArgumentMatchers.eq(audit), Mockito.any(), Mockito.any(SpotRates.class));
     }
 
-    @Test
+    @Test(expected = WebApplicationException.class)
     public void failedRequest() {
         NetworkParticipant networkParticipant = createNetworkParticipant("SCAC");
         String departureDate = "2020-01-01";
@@ -262,7 +262,7 @@ public class MaerskSpotRatesClientTest {
         when(containerMapper.getContainerNameFromIsoType(ArgumentMatchers.eq(container.getIsoCode()))).thenReturn(container.getIsoCode());
         when(externalRequest.apply(Mockito.any(), ArgumentMatchers.eq(params),Mockito.any(),Mockito.anyInt(),Mockito.any(GenericType.class))).thenThrow(new WebApplicationException("mocked error"));
         MaerskSpotRatesClient maerskSpotRatesClient = new MaerskSpotRatesClient(createExternalServiceDefinition(), maerskRateMapper, client, containerMapper, spotRatesDao);
-        assertThrows(WebApplicationException.class, () ->  maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language));
+        SpotRates actualSpotRates = maerskSpotRatesClient.getSpotRates(networkParticipant, audit, departureDate, containers, originUnloc, destinationUnloc, language);
         verify(maerskRateMapper,times(0)).map(Mockito.any(), ArgumentMatchers.eq(language));
         verify(spotRatesDao,times(0)).saveSpotRates(Mockito.any(), ArgumentMatchers.eq(audit), Mockito.any(), Mockito.any(SpotRates.class));
     }
