@@ -46,13 +46,13 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -122,8 +122,20 @@ public class FileUtils {
         return file;
     }
 
-    public static File getXMLFile(BLVersion blVersion, MetaData metaData, CacheNetworkParticipantService networkParticipantService) throws IOException {
+    public static File getXMLFile(MetaData metaData, BlCrossReferenceType blCrossReferenceType) throws IOException {
 
+        String originalFileName = metaData.getProjections().get("originalFileName");
+        File file = new File("./" + trimFileExtension(originalFileName) + ".xml");
+        try (FileWriter fw = new FileWriter(file)) {
+            fw.write(marshalAnnotatedObject(blCrossReferenceType));
+        } catch (JAXBException e) {
+            throw new RuntimeException(e);
+        }
+
+        return file;
+    }
+
+    public static BlCrossReferenceType getBlCrossReferenceType(BLVersion blVersion, MetaData metaData, CacheNetworkParticipantService networkParticipantService) {
         BLContract contract = Json.fromJsonString(blVersion.getMessage(), BLContract.class);
         BlCrossReferenceType blCrossReferenceType = new BlCrossReferenceType();
         blCrossReferenceType.setMessageNo(UUID.randomUUID().toString());
@@ -134,15 +146,7 @@ public class FileUtils {
         populateReferences(contract, blCrossReferenceType);
         populateEquipments(contract, blCrossReferenceType);
         populateParties(contract, blCrossReferenceType, networkParticipantService);
-        String originalFileName = metaData.getProjections().get("originalFileName");
-        File file = new File("./" + trimFileExtension(originalFileName) + ".xml");
-        try (FileWriter fw = new FileWriter(file)) {
-            fw.write(marshalAnnotatedObject(blCrossReferenceType));
-        } catch (JAXBException e) {
-            throw new RuntimeException(e);
-        }
-
-        return file;
+        return blCrossReferenceType;
     }
 
     private static void populateParties(BLContract contract, BlCrossReferenceType blCrossReferenceType, CacheNetworkParticipantService networkParticipantService) {
@@ -255,7 +259,7 @@ public class FileUtils {
                         equipmentType.setEquipmentType(equipment.getContainerProfileCode());
                         equipmentType.setContainerNumber(equipment.getContainerNumber());
                         return equipmentType;
-                    }).collect(Collectors.toList()));
+                    }).toList());
         }
     }
 
@@ -265,7 +269,7 @@ public class FileUtils {
 
             List<ReferenceType> referencesTypes = new ArrayList<>();
             referencesTypes.add(ReferenceType.BookingNumber);
-            List<Reference> bookingNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.BookingNumber).collect(Collectors.toList());
+            List<Reference> bookingNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.BookingNumber).toList();
             if (!bookingNumbers.isEmpty()) {
                 CarrierBookingNumberType carrierBookingNumberType = new CarrierBookingNumberType();
                 bookingNumbers.forEach(ocbn -> carrierBookingNumberType.getCbn().add(ocbn.getReferenceValue()));
@@ -273,7 +277,7 @@ public class FileUtils {
             }
 
             referencesTypes.add(ReferenceType.ShipperReferenceNumber);
-            List<Reference> shippingReferenceNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.ShipperReferenceNumber).collect(Collectors.toList());
+            List<Reference> shippingReferenceNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.ShipperReferenceNumber).toList();
             if (!shippingReferenceNumbers.isEmpty()) {
                 ShipperReferenceNumberType shipperReferenceNumberType = new ShipperReferenceNumberType();
                 shippingReferenceNumbers.forEach(shippingReferenceNumber -> shipperReferenceNumberType.getSrn().add(shippingReferenceNumber.getReferenceValue()));
@@ -281,7 +285,7 @@ public class FileUtils {
             }
 
             referencesTypes.add(ReferenceType.INTTRASINumber);
-            List<Reference> siIds = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.INTTRASINumber).collect(Collectors.toList());
+            List<Reference> siIds = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.INTTRASINumber).toList();
             if (!siIds.isEmpty()) {
                 INTTRAShippingInstructionIdType inttraShippingInstructionIdType = new INTTRAShippingInstructionIdType();
                 siIds.forEach(siId -> inttraShippingInstructionIdType.getSiId().add(siId.getReferenceValue()));
@@ -289,14 +293,14 @@ public class FileUtils {
             }
 
             referencesTypes.add(ReferenceType.FreightForwarderRefNumber);
-            List<Reference> forwarderReferenceNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber).collect(Collectors.toList());
+            List<Reference> forwarderReferenceNumbers = contract.getReferences().stream().filter(reference -> reference.getReferenceType() == ReferenceType.FreightForwarderRefNumber).toList();
             if (!forwarderReferenceNumbers.isEmpty()) {
                 ForwarderReferenceNumberType forwarderReferenceNumberType = new ForwarderReferenceNumberType();
                 forwarderReferenceNumbers.forEach(forwrderReferenceNumber -> forwarderReferenceNumberType.getFrn().add(forwrderReferenceNumber.getReferenceValue()));
                 referenceType.setForwarderReferenceNumber(forwarderReferenceNumberType);
             }
 
-            List<Reference> references = contract.getReferences().stream().filter(reference -> !referencesTypes.contains(reference.getReferenceType())).collect(Collectors.toList());
+            List<Reference> references = contract.getReferences().stream().filter(reference -> !referencesTypes.contains(reference.getReferenceType())).toList();
             if (!references.isEmpty()) {
                 OtherReferenceNumberType otherReferenceNumberType = new OtherReferenceNumberType();
                 references.forEach(reference -> otherReferenceNumberType.getOrn().add(reference.getReferenceValue()));
@@ -449,16 +453,42 @@ public class FileUtils {
             StringWriter sw = new StringWriter();
             marshaller.marshal(annotatedObject, sw);
             end = System.currentTimeMillis();
-            log.debug("JAXBContext Marshaller takes " + (end - start) + " milliseconds ");
+            log.debug("JAXBContext Marshaller takes {} milliseconds ", end - start);
             payload = sw.toString();
         } catch (JAXBException e) {
-            log.error("XML Creation failed" + e.getMessage());
+            log.error("XML Creation failed {}", e.getMessage());
             throw e;
         }
 
-        log.info("Payload generated \n" + payload);
-        log.debug("generating BL payload takes " + (end - start) + " milliseconds ");
+        log.info("Payload generated \n{}", payload);
+        log.debug("generating BL payload takes {} milliseconds ", end - start);
 
         return payload;
+    }
+
+    public static BlCrossReferenceType unmarshalBlCrossReferenceType(String xml) throws JAXBException {
+        JAXBContext context = JAXBContext.newInstance(BlCrossReferenceType.class);
+        return (BlCrossReferenceType) context.createUnmarshaller()
+                .unmarshal(new java.io.StringReader(ensureNamespace(xml)));
+    }
+
+
+    private static String ensureNamespace(String xml) {
+        String nameSpace= "http://tempuri.org/BLData.xsd";
+        if (!xml.contains("xmlns=")) {
+            return xml.replaceFirst("<bl_cross_reference", "<bl_cross_reference xmlns=\"" + nameSpace + "\"");
+        } else {
+            return xml.replaceFirst("xmlns\\s*=\\s*\"[^\"]*\"", "xmlns=\"" + nameSpace + "\"");
+        }
+    }
+
+    public static String calcKey(OffsetDateTime instant, String blId, String sequenceNumber) {
+        return String.format("%d/%02d/%02d/%02d/%s_%s",
+                instant.getYear(),
+                instant.getMonthValue(),
+                instant.getDayOfMonth(),
+                instant.getHour(),
+                blId,
+                sequenceNumber);
     }
 }

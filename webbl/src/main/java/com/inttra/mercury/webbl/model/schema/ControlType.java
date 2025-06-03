@@ -51,6 +51,8 @@ public class ControlType {
     protected String pdfFileName;
     @XmlAttribute(name = "document_sequence_number")
     protected String documentSequenceNumber;
+    @XmlAttribute(name = "hyperlink_address")
+    protected String hyperlinkAddress;
 
     /**
      * Gets the value of the value property.
@@ -170,6 +172,14 @@ public class ControlType {
      */
     public void setDocumentSequenceNumber(String value) {
         this.documentSequenceNumber = value;
+    }
+
+    public String getHyperlinkAddress() {
+        return hyperlinkAddress;
+    }
+
+    public void setHyperlinkAddress(String hyperlinkAddress) {
+        this.hyperlinkAddress = hyperlinkAddress;
     }
 
 }

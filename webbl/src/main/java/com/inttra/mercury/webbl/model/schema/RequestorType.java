@@ -11,8 +11,10 @@ package com.inttra.mercury.webbl.model.schema;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
-import jakarta.xml.bind.annotation.XmlValue;
+
+import java.util.List;
 
 
 /**
@@ -35,40 +37,18 @@ import jakarta.xml.bind.annotation.XmlValue;
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlType(name = "requestorType", propOrder = {
-    "value"
+    "requestorNotificationRouting"
 })
 public class RequestorType {
 
-    @XmlValue
-    protected String value;
     @XmlAttribute(name = "company_id")
     protected String companyId;
     @XmlAttribute(name = "id_type")
     protected String idType;
 
-    /**
-     * Gets the value of the value property.
-     * 
-     * @return
-     *     possible object is
-     *     {@link String }
-     *     
-     */
-    public String getValue() {
-        return value;
-    }
+    @XmlElement(name = "requestor_notification_routing")
+    protected List<RequestorNotificationRoutingType> requestorNotificationRouting;
 
-    /**
-     * Sets the value of the value property.
-     * 
-     * @param value
-     *     allowed object is
-     *     {@link String }
-     *     
-     */
-    public void setValue(String value) {
-        this.value = value;
-    }
 
     /**
      * Gets the value of the companyId property.
@@ -116,6 +96,14 @@ public class RequestorType {
      */
     public void setIdType(String value) {
         this.idType = value;
+    }
+
+    public List<RequestorNotificationRoutingType> getRequestorNotificationRouting() {
+        return requestorNotificationRouting;
+    }
+
+    public void setRequestorNotificationRouting(List<RequestorNotificationRoutingType> requestorNotificationRouting) {
+        this.requestorNotificationRouting = requestorNotificationRouting;
     }
 
 }

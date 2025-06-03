@@ -17,8 +17,8 @@ import com.inttra.mercury.webbl.util.MessageSupport;
 import com.inttra.mercury.webbl.util.TestUtil;
 import com.inttra.mercury.webbl.validation.ValidationError;
 import lombok.extern.slf4j.Slf4j;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,7 +38,7 @@ public class OutboundEmailSenderTest {
     private OutboundEmailSender emailSender;
     private RawEmailSender rawEmailSender;
 
-    @BeforeClass
+    @BeforeEach
     public void setUp() {
 
         AmazonSimpleEmailService amazonSimpleEmailService = mock(AmazonSimpleEmailService.class);

@@ -7,7 +7,7 @@ import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.subscription.model.TargetType;
 import com.inttra.mercury.subscription.model.ValueType;
 import com.inttra.mercury.webbl.model.BLVersion;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;

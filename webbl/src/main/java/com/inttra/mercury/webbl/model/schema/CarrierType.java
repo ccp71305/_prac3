@@ -8,13 +8,14 @@
 
 package com.inttra.mercury.webbl.model.schema;
 
-import java.util.ArrayList;
-import java.util.List;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -75,6 +76,10 @@ public class CarrierType {
             carrierNotificationRouting = new ArrayList<CarrierNotificationRoutingType>();
         }
         return this.carrierNotificationRouting;
+    }
+
+    public void setCarrierNotificationRouting(List<CarrierNotificationRoutingType> carrierNotificationRouting) {
+       this.carrierNotificationRouting = carrierNotificationRouting;
     }
 
     /**
