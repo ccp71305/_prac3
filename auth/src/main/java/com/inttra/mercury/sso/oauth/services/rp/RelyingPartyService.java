@@ -166,7 +166,7 @@ public class RelyingPartyService {
 
         // initiate
         OAuthMetadata oAuthMetadata = oAuthMetadataService.getAuthorizationProviderMetadata(ssoMessageDetail.getAuthenticationProviderId())
-                .orElseThrow(() -> new IllegalArgumentException("No metadata found for providerId: " + ssoMessageDetail.getAuthenticationProviderId()));
+            .orElseThrow(() -> new IllegalArgumentException("No metadata found for providerId: " + ssoMessageDetail.getAuthenticationProviderId()));
         OIDCProviderMetadata providerMetadata = OAuthUtils.getProviderMetadata(oAuthMetadata);
         log.info(String.format("StateId: %s - Fetch provider Metadata", state));
 
@@ -202,11 +202,10 @@ public class RelyingPartyService {
             Token userToken = userService.generateToken(oauthUser, AUTHORIZATION_CODE);
             log.info(String.format("StateId: %s - Token Generated", state));
 
-            // set cookie and redirect
-            httpServletResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken(),uiConfigurationService.getDomainSwitchFlag()));
-            httpServletResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope(),uiConfigurationService.getDomainSwitchFlag()));
-            log.info("RelyingPartyService  Redirecting");
-            httpServletResponse.sendRedirect(ssoMessageDetail.getDestinationUrl());
+            // redirect to auth/login with user token and redirectUrl
+            String redirectUrl = String.format(environmentConfig.getAuthApiURL() + "/login?syncdomain=true&authorization=%s&redirectUrl=%s", userToken.getAccessToken(), ssoMessageDetail.getEncodedDestinationUrl());
+            log.info("RelyingPartyService  Redirecting to E2Open domain: " + redirectUrl);
+            httpServletResponse.sendRedirect(redirectUrl);
 
         } else {
             accessTokenService.processErrorTokenResponse(tokenResponse.toErrorResponse());
