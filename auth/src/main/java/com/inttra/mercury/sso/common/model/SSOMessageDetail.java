@@ -10,6 +10,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.google.common.base.Strings;
 import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
 import com.inttra.mercury.dynamo.converter.OffsetDateTimeSerializer;
 import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
@@ -22,7 +23,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotEmpty;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
 
@@ -94,5 +98,12 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
             return details.getOrDefault(DESTINATION_URL, null);
         }
         return null;
+    }
+
+    @DynamoDBIgnore
+    @JsonIgnore
+    public String getEncodedDestinationUrl() {
+        return Strings.nullToEmpty(URLEncoder.encode(
+            Base64.getEncoder().encodeToString(getDestinationUrl().getBytes(StandardCharsets.UTF_8))));
     }
 }
