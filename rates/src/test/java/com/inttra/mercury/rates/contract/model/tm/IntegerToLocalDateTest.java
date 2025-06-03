@@ -1,11 +1,14 @@
 package com.inttra.mercury.rates.contract.model.tm;
 
-import org.junit.Test;
+
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 
 public class IntegerToLocalDateTest {
     static class IntegerToLocalDateImplementation implements IntegerToLocalDate {
@@ -22,9 +25,9 @@ public class IntegerToLocalDateTest {
         assertEquals(LocalDate.of(2020,1,1), testClass.integerToLocalDate(dateValue));
     }
 
-    @Test(expected = DateTimeParseException.class)
+    @Test
     public void inValidIntegerToLocalDate() {
         Integer dateValue = 20200155;
-        testClass.integerToLocalDate(dateValue);
+       assertThrows(DateTimeParseException.class, () -> testClass.integerToLocalDate(dateValue));
     }
 }

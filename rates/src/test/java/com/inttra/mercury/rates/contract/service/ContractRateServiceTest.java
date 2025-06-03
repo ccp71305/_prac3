@@ -28,21 +28,22 @@ import com.inttra.mercury.rates.networkservices.subscription.Subscription;
 import com.inttra.mercury.rates.networkservices.subscription.SubscriptionClient;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -301,7 +302,7 @@ public class ContractRateServiceTest {
 
     private final XmlMapper XML_MAPPER = new XmlMapper();
 
-    @Before
+    @BeforeEach
     public void setUp() {
          geographyClient = mock(GeographyClient.class);
          networkParticipantClient = mock(NetworkParticipantClient.class);
@@ -526,7 +527,7 @@ public class ContractRateServiceTest {
         assertNull(rate.getSpecialCharges());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidDate() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse.replace("20130801", "20130899"));
         Geography geography = createGeography();
@@ -548,13 +549,12 @@ public class ContractRateServiceTest {
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
-            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+            assertThrows(WebApplicationException.class, () ->   contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
+          
         } catch (WebApplicationException e) {
             System.out.println("testInvalidDate:");
             assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), e.getResponse().getStatus());
-            throw e;
         }
-        fail("should have thrown an exception");
     }
 
     @Test
@@ -585,7 +585,7 @@ public class ContractRateServiceTest {
         assertEquals(2, result.size());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testMultipleCallsOneFail() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
@@ -610,18 +610,17 @@ public class ContractRateServiceTest {
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
-            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+            
+            assertThrows(WebApplicationException.class, () -> contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
         } catch (WebApplicationException e) {
             String message = (e.getCause() == null) ? e.getMessage() : e.getCause().getMessage();
             System.out.println("Message = " + e.getMessage());
             System.out.println("Cause = " + e.getCause());
             assertEquals("Mock error", message);
-            throw e;
         }
-        fail("should have thrown an exception");
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidContainerInput() {
         TMContainer tmContainer1 = new TMContainer("PC", "20");
         String isoCode = "4310";
@@ -631,28 +630,27 @@ public class ContractRateServiceTest {
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
         try {
-            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+            
+            assertThrows(WebApplicationException.class, () -> contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
         } catch (WebApplicationException e) {
             assertTrue(e.getMessage().contains("40XX"));
-            throw e;
         }
-        fail("should have thrown an exception");
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidQuantityInput() {
         String isoCode = "4310";
         String containerRequest = "100000x" + isoCode;
         String commodity = "GDSM";
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+        
         try {
-            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+            
+            assertThrows(WebApplicationException.class, () -> contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
         } catch (WebApplicationException e) {
             assertEquals(String.format("Quantity '%s' is invalid. Value should be a valid integer, up to 5 digits", "100000"), e.getMessage());
-            throw e;
         }
-        fail("should have thrown an exception");
     }
 
     @Test
@@ -764,28 +762,27 @@ public class ContractRateServiceTest {
         assertEquals(0, result.size());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void missingResourceFile() {
         MockedStatic<SharedUtil> dummyStatic = Mockito.mockStatic(SharedUtil.class);
         try {
             dummyStatic.when(() -> SharedUtil.getResourceAsString(Mockito.any(), Mockito.anyString()))
                     .thenThrow(new IllegalArgumentException("Mocked error"));
-
-            ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+            assertThrows(IllegalArgumentException.class, () -> new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer));
+            
         }finally {
             dummyStatic.close();
         }
 
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void emptyResourceFile() {
         MockedStatic<SharedUtil> dummyStatic = Mockito.mockStatic(SharedUtil.class);
         try {
             dummyStatic.when(() -> SharedUtil.getResourceAsString(Mockito.any(), Mockito.anyString()))
                     .thenReturn("");
-
-            ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+            assertThrows(IllegalArgumentException.class, () -> new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer));
         }finally {
             dummyStatic.close();
         }
@@ -930,7 +927,7 @@ try {
 }
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidLocation() {
         TMContainer tmContainer1 = new TMContainer("20", "PC");
         String isoCode = "4310";
@@ -942,13 +939,10 @@ try {
         when(geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(null);
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-
-        // Verify request failed
-        fail("Should have thrown an exception");
+        assertThrows(WebApplicationException.class, () ->  contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testNoSubscription() {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
@@ -965,10 +959,8 @@ try {
         when(subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(Mockito.anyInt(),Mockito.anyBoolean()))
                 .thenReturn(null);
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-
-        // Verify request failed
-        fail("Should have thrown an exception");
+       
+        assertThrows(WebApplicationException.class, () ->   contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
     }
 
     @Test
@@ -999,7 +991,7 @@ try {
         assertEquals(1, result.size());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testNoParentSubscription() {
         Geography geography = createGeography();
         NetworkParticipant childNetworkParticipant = createNetworkParticipant();
@@ -1020,10 +1012,8 @@ try {
                 .thenReturn(null);
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-
-        // Verify request failed
-        fail("Should have thrown an exception");
+        
+        assertThrows(WebApplicationException.class, () ->   contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR"));
     }
 
     private Geography createGeography() {
