@@ -86,8 +86,8 @@ public class SparkUtil {
         inttraSchedule.setOriginDepartureDate(LocalDateTime.parse(row.getAs("loadPortDepartureDate") + ".0", ES_SCHEDULE_DATE_FORMATTER).format(INTTRA_SCHEDULE_DATE_FORMATTER));
         inttraSchedule.setDestinationArrivalDate(LocalDateTime.parse(row.getAs("destinationPortArrivalDate") + ".0", ES_SCHEDULE_DATE_FORMATTER).format(INTTRA_SCHEDULE_DATE_FORMATTER));
         inttraSchedule.setScheduleType(UNSPECIFIED);
-        inttraSchedule.setAllowsRORO(row.getAs("allowsRORO")!=null?row.getAs("allowsRORO"):Boolean.FALSE);
-        inttraSchedule.setAllowsBreakbulk(row.getAs("allowsBreakbulk")!=null ? row.getAs("allowsBreakbulk") : Boolean.FALSE);
+        inttraSchedule.setAllowsRORO(row.getAs("allowsRORO"));
+        inttraSchedule.setAllowsBreakbulk(row.getAs("allowsBreakbulk"));
         return inttraSchedule;
     };
 
