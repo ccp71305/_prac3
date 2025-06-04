@@ -56,6 +56,8 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
     private static  final String HAZBKCUTOFFDATETIMECODE = "DGC";
     private static  final String VGMCUTOFFDATETIMECODE = "VCO";
     private static  final String REEFERCUTOFFDATETIMECODE = "RCO";
+    private static final String DEFAULTVESSELIMO = "9999999";
+    private static final String TBD = "TBD";
 
 
     private TimezoneServiceClient timezoneServiceClient;
@@ -206,13 +208,23 @@ public class HapagLloydClient<T> extends ExternalClient<List<HapagLloydResponse>
                 .map(hlLeg -> {
                     sequence.getAndIncrement();
                     try {
+                        boolean isVesselMode = VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport());
+                        boolean vesselNameMissing = StringUtils.isBlank(hlLeg.getVesselName());
+                        boolean vesselIMOMissing = StringUtils.isBlank(hlLeg.getVesselIMONumber());
+                        boolean isVesselWithNoNameOrIMO = isVesselMode && vesselNameMissing && vesselIMOMissing;
+                        String transportName;
+                        if (isVesselMode && !vesselIMOMissing && vesselNameMissing) {
+                            transportName = TBD;
+                        } else {
+                            transportName = (!isVesselMode || isVesselWithNoNameOrIMO) ? hlLeg.getModeOfTransport() : hlLeg.getVesselName();
+                        }
                         return InttraLeg.builder()
                                 .sequence(sequence.get())
-                                .transportID(StringUtils.isNotBlank(hlLeg.getVesselIMONumber()) ? hlLeg.getVesselIMONumber() : null)
+                                .transportID(StringUtils.isNotBlank(hlLeg.getVesselIMONumber()) ? hlLeg.getVesselIMONumber() : DEFAULTVESSELIMO)
                                 .serviceName(hlLeg.getCarrierServiceCode())
-                                .transportType(VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport()) ? LINER : hlLeg.getModeOfTransport())
-                                .transportName(VESSEL.equalsIgnoreCase(hlLeg.getModeOfTransport()) ? hlLeg.getVesselName() : hlLeg.getModeOfTransport())
-                                .conveyanceNumber(hlLeg.getUniversalExportVoyageReference())
+                                .transportType(!isVesselMode || isVesselWithNoNameOrIMO ? hlLeg.getModeOfTransport() : LINER)
+                                .transportName(transportName)
+                                .conveyanceNumber(StringUtils.isNotBlank(hlLeg.getUniversalExportVoyageReference()) ? hlLeg.getUniversalExportVoyageReference() : TBD)
                                 .departureUnloc(hlLeg.getDeparture().getLocation().getUNLocationCode())
                                 .departureDate(setDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(), hlLeg.getDeparture().getDateTime()))
                                 .arrivalUnloc(hlLeg.getArrival().getLocation().getUNLocationCode())
