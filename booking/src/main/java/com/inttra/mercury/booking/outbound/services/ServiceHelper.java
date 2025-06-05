@@ -289,6 +289,9 @@ public class ServiceHelper {
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
                                 dangerousGoods1.setInhalantHazard("true");
                             }
+                            //ION-12080
+                            dangerousGoods1.setVariantDescription(null);
+                            dangerousGoods1.setApplicableReg(null);
                         });
                     }
                 });
