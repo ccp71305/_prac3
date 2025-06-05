@@ -32,7 +32,7 @@ public class ListenerExecutor {
      * Release lock in countdown latch when listener completes processing.
      */
     public void startListening() {
-        log.info("Adding listeners");
+        log.info("Starting listeners");
         listeners.stream()
                 .filter(Objects::nonNull)
                 .forEach(listener -> {

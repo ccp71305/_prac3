@@ -13,6 +13,7 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairDao;
+import com.inttra.mercury.oceanschedules.persistence.portpair.SchedulesProStagingDao;
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
@@ -61,6 +62,7 @@ public class CarrierService {
     private final JestClient jestClient;
     private final PortPairDao portPairDao;
     private final PortPairBuilderFactory portPairBuilderFactory;
+    private final SchedulesProStagingDao schedulesProStagingDao;
 
     @Inject
     public CarrierService(NetworkParticipantClient networkParticipantClient,
@@ -69,7 +71,8 @@ public class CarrierService {
                           OceanSchedulesConfig oceanSchedulesConfig,
                           JestClient jestClient,
                           PortPairDao portPairDao,
-                          PortPairBuilderFactory portPairBuilderFactory) {
+                          PortPairBuilderFactory portPairBuilderFactory,
+                          SchedulesProStagingDao schedulesProStagingDao) {
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.s3Service = s3Service;
@@ -77,6 +80,7 @@ public class CarrierService {
         this.jestClient = jestClient;
         this.portPairDao = portPairDao;
         this.portPairBuilderFactory = portPairBuilderFactory;
+        this.schedulesProStagingDao = schedulesProStagingDao;
     }
 
 
@@ -362,5 +366,12 @@ public class CarrierService {
             throw new NotFoundException(String.format("Port Pair Id %s is invalid", portPairId));
         }
         return optPortPair.get();
+    }
+
+    public Set<String> getCarrierScacCodesByApiData() {
+        Set<String> scacCodes = portPairDao.getScacsFromPortpair();
+        Set<String> validAPIScacs = schedulesProStagingDao.getExistingAPICarrierScacCodes(scacCodes);
+        return validAPIScacs;
+
     }
 }

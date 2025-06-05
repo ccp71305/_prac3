@@ -2,6 +2,8 @@ package com.inttra.mercury.oceanschedules.portpair.generator.module;
 
 import com.amazon.sqs.javamessaging.AmazonSQSExtendedClient;
 import com.amazon.sqs.javamessaging.ExtendedClientConfiguration;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -42,6 +44,11 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         bind(PortPairGeneratorConfig.class).toInstance(configuration.getPortPairGeneratorConfig());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         AmazonS3 s3= AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
+        AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder.standard()
+                .withRegion(configuration.getPortPairGeneratorConfig().getDynamoConfig().getRegion())
+                .build();
+        bind(AmazonDynamoDB.class).toInstance(dynamoDBClient);
+
         bind(AmazonS3.class).toInstance(s3);
         ExtendedClientConfiguration extendedClientConfig =
                 new ExtendedClientConfiguration()

@@ -31,6 +31,8 @@ public class OSMaintenanceServiceTest {
     @Mocked
     private ServiceDefinition osOutboundProcessDefinition;
 
+    @Mocked
+    private ServiceDefinition osAggregatorProcessDefinition;
     private MetaData metaData;
 
     private OSMaintenanceService osMaintenanceService;
@@ -56,14 +58,17 @@ public class OSMaintenanceServiceTest {
         osOutboundProcessDefinition = new ServiceDefinition();
         osOutboundProcessDefinition.setUri("osOutbound");
 
-        osMaintenanceService = new OSMaintenanceService(osLoaderProcessDefinition, osOutboundProcessDefinition, client);
+        osAggregatorProcessDefinition = new ServiceDefinition();
+        osAggregatorProcessDefinition.setUri("osAggregator");
+
+        osMaintenanceService = new OSMaintenanceService(osLoaderProcessDefinition, osOutboundProcessDefinition, osAggregatorProcessDefinition,client);
     }
 
     /**
      * Valid invocation of OS Loader
      */
     @Test
-    public void testValidStartOceanScheduleLoaderProcess() {
+    public void testValidStartOceanScheduleAggregatorProcess() {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
         new Expectations() {{
@@ -71,7 +76,7 @@ public class OSMaintenanceServiceTest {
             result = apiResult;
         }};
 
-        osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
+        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
 
     /**
@@ -84,7 +89,7 @@ public class OSMaintenanceServiceTest {
             result = new Exception("Mocked error");
         }};
 
-        osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
+        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
 
     /**
@@ -99,7 +104,7 @@ public class OSMaintenanceServiceTest {
             result = apiResult;
         }};
 
-        osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
+        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
 
     /**
@@ -114,7 +119,7 @@ public class OSMaintenanceServiceTest {
             result = apiResult;
         }};
 
-        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
 
     /**
@@ -127,7 +132,7 @@ public class OSMaintenanceServiceTest {
             result = new Exception("Mocked error");
         }};
 
-        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
 
     /**
@@ -142,7 +147,7 @@ public class OSMaintenanceServiceTest {
             result = apiResult;
         }};
 
-        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
+        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
 
     private List<Map> createResponse(String scac, String status) {

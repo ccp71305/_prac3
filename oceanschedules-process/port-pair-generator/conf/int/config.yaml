@@ -65,8 +65,7 @@ portPairGeneratorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_os_port_pair_generator_dlq
     messagesPerRead: 10
     waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 120
-    noMessageRetryCount: 5
+    noMessageRetryCount: 0
 
   inboundPortPairThreadPoolConfig:
     threadCount: 12
@@ -81,6 +80,9 @@ portPairGeneratorConfig:
       scacs:
         - MAEU
         - MAEI
+  dynamoConfig:
+    dynamoTable: inttra_int_schedules_pro_staging
+    region: us-east-1
   esConfiguration:
     endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
     region: us-east-1
@@ -89,3 +91,4 @@ portPairGeneratorConfig:
 s3Config:
   s3WorkspaceBucket: inttra-int-osng-workspace
   s3SqsPayloadPath: os/prefetch/payloads
+

@@ -36,7 +36,6 @@ public class OceanScheduleStagingProcessorTask {
     private final OSMaintenanceService osMaintenanceService;
     private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
-    private final DeltaProcessor deltaProcessor;
     private final EventLogger eventLogger;
     private final ExceptionEventHandler exceptionEventHandler;
     private final MessageRegisterService messageRegisterService;
@@ -54,14 +53,12 @@ public class OceanScheduleStagingProcessorTask {
                                              StagedPortPairProcessor stagedPortPairProcessor,
                                              EventLogger eventLogger,
                                              ExceptionEventHandler exceptionEventHandler,
-                                             DeltaProcessor deltaProcessor,
                                              MessageRegisterService messageRegisterService) {
         this.osMaintenanceService = osMaintenanceService;
         this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
         this.exceptionEventHandler = exceptionEventHandler;
-        this.deltaProcessor = deltaProcessor;
         this.messageRegisterService = messageRegisterService;
     }
 
@@ -92,9 +89,7 @@ public class OceanScheduleStagingProcessorTask {
                     startRunEvent = publishStartRunEvent(metaData, sqsMessage, runId);
                     log.info("Published Start Event");
                     stagedPortPairProcessor.process(scac, processDate);
-                    deltaProcessor.process(scac, processDate);
-                    sendOsLoaderMessage(scac, metaData);
-                    sendOsOutboundMessage(scac, metaData);
+                    sendOsAggregatorMessage(scac, metaData);
                 } else {
                     log.info("Another process is already processing SCAC Code {}. Ignoring this SQS message", scac);
                 }
@@ -142,6 +137,11 @@ public class OceanScheduleStagingProcessorTask {
         log.info("Submitted message to OS Outbound for scac {}", scac);
     }
 
+
+    private void sendOsAggregatorMessage(String scac, MetaData stagingMetaData) {
+        osMaintenanceService.startOceanScheduleAggregatorProcess(stagingMetaData);
+        log.info("Submitted message to OS Aggregator for scac {}", scac);
+    }
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
         return eventLogger.logStartRunEvent(
                 metaData,

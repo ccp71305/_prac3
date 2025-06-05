@@ -37,8 +37,7 @@ public class InttraScheduleCollector {
 
     public List<InttraSchedule> getSchedules(Map<String, Object> validatedInputQueryParams) {
         Set<String> requestedScacs = new HashSet<>((Set<String>)validatedInputQueryParams.get(ENRICH_SCAC_CODE_SET));
-        List<InttraSchedule> inttraSchedules = getSchedulesFromExternalApi(requestedScacs, validatedInputQueryParams);
-        inttraSchedules.addAll( getSchedulesFromElasticSearch(requestedScacs, validatedInputQueryParams));
+        List<InttraSchedule> inttraSchedules = getSchedulesFromElasticSearch(requestedScacs, validatedInputQueryParams);
         return applyDirectOnlyFilter(inttraSchedules, validatedInputQueryParams);
     }
 

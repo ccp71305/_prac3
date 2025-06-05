@@ -7,6 +7,7 @@ import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Singleton
 public class PortPairDao {
@@ -53,5 +54,11 @@ public class PortPairDao {
     }
     public int deletePortPair(Integer id) {
         return portPairMapper.delete(id);
+    }
+
+    public Set<String> getScacsFromPortpair() {
+
+        Set<String> scacs = portPairMapper.selectUniqueScacsFromPortpair();
+        return scacs;
     }
 }

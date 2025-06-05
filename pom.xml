@@ -205,6 +205,7 @@
         <module>oceanschedules-process/staging</module>
         <module>oceanschedules-process/collector</module>
         <module>oceanschedules-process/port-pair-generator</module>
+        <module>oceanschedules-process/aggregator</module>
         <module>partner-integrator</module>
         <module>shipment</module>
         <module>rates</module>

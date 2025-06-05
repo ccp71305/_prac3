@@ -26,7 +26,6 @@ import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 import java.io.FileNotFoundException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 
@@ -77,29 +76,24 @@ public class TransshipmentAndUploadTask {
             log.info(String.format("OS Loader Processor - Started for SCAC: %s", scac));
             final ZonedDateTime processDateTime = ZonedDateTime.now(ZoneId.of("UTC"));
 
-            List<IndexDetail> prefetchIndexes = elasticsearchUtil.getPreFetchIndexes(scac);
-            boolean prefetchIndexExists=false;
-            if (!prefetchIndexExists(prefetchIndexes, scac, processDateTime)) {
 
-                final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
-                final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
-                if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
-                    final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
-
-                    // delete index is exception is thrown
-                    try {
-                        uploadToEs(scac, newIndexName);
-                    } catch (Exception e) {
-                        elasticsearchUtil.deleteIndex(newIndexName);
-                        throw e;
-                    }
+            final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
+            final String carrierCurrentFolder = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath(), scac);
+            if (carrierHasData(s3WorkspaceBucket, carrierCurrentFolder)) {
+                final String newIndexName = elasticsearchUtil.createCarrierDatetimeIndex(scac, processDateTime);
+                log.info("Creating new index: {}", newIndexName);
+                // delete index is exception is thrown
+                try {
+                    uploadToEs(scac, newIndexName);
+                } catch (Exception e) {
+                    elasticsearchUtil.deleteIndex(newIndexName);
+                    throw e;
                 }
-            }else{
-                log.info("prefetch index exists for scac {}. Skipping s3 processing ",scac);
-                prefetchIndexExists=true;
             }
-            elasticsearchUtil.assignAliasToMostRecentIndex(scac,prefetchIndexExists,processDateTime);
-            elasticsearchUtil.deleteExpiredIndices(scac,prefetchIndexExists,processDateTime);
+            log.info("OS-Loader Upload to ES completed for SCAC: {} ", scac);
+
+            elasticsearchUtil.assignAliasToMostRecentIndex(scac, processDateTime);
+            elasticsearchUtil.deleteExpiredIndices(scac, processDateTime);
 
 
             // TODO: Make this an event for event tracking api
@@ -109,14 +103,6 @@ public class TransshipmentAndUploadTask {
             log.info("OS Loader Processor - Failed");
             throw e;
         }
-    }
-
-    private boolean prefetchIndexExists(List<IndexDetail> prefetchIndexes, String scac, ZonedDateTime processDateTime) {
-        if(prefetchIndexes ==null || prefetchIndexes.isEmpty()){
-            return false;
-        }
-        String prefetchIndexName= ElasticSearchUtil.getPrefetchIndexName(scac,processDateTime);
-        return prefetchIndexes.stream().filter(x -> x.getIndex().equals(prefetchIndexName)).findAny().isPresent();
     }
 
     private boolean carrierHasData(String sourceBucket, String carrierFolder) {
@@ -131,44 +117,7 @@ public class TransshipmentAndUploadTask {
         return true;
     }
 
-   /* @Deprecated
-    private void createTransshipmentsAndUploadToES(String scac, String newIndexName) throws FileNotFoundException {
-        SparkConf conf = createSparkConf(scac, newIndexName);
-        try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
-            try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
-
-                JavaRDD<ElasticSearchOSRecord> esUpload;
-                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
-
-                long portPairCount = portPairs.count();
-                log.info(String.format("Port Pairs being processed: %d", portPairCount));
-                if (portPairCount == 0) {
-                    log.warn("No port-pairs were found in source data.");
-                    esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
-                } else {
-                    createTransshipmentDataset(javaSparkContext, sparkSession);
-
-                    // Get carrier ID from port pairs
-                    String carrierId = SparkUtil.getCarrierIdFromPortPairs(portPairs);
-                    log.info(String.format("Carrier ID: %s", carrierId));
-
-                    // Get service transshipment port rows for the given carrier ID
-                    Dataset<Row> carrierServiceTSFilter = SparkUtil.createServiceTsPortForCarrier(sparkSession, carrierId);
-
-
-                    // If service transshipment port rows are found, then create transshipments and upload to elasticsearch
-                    // Otherwise upload to elasticsearch without transshipments
-                    if (carrierServiceTSFilter.count() > 0) {
-                        esUpload = SparkUtil.createDirectWithTransshipment(sparkSession);
-                    } else {
-                        esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
-                    }
-                }
-                log.info(String.format("Total Port Pairs being saved: %d", esUpload.count()));
-                JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
-            }
-        }
-    }*/
+  
 
     private SparkConf createSparkConf(String scac, String indexName) {
         String appName = SPARK_APP_NAME + "_" + scac;
@@ -179,7 +128,7 @@ public class TransshipmentAndUploadTask {
         return SparkUtil.createSparkConf(appName, indexName, sparkConfig, esConfig, registeredClasses);
     }
 
-    private Dataset<Row> createPortPairDataset(SparkSession sparkSession, String scac) throws FileNotFoundException {
+    private Dataset<InttraSchedule> createInttraScheduleDataSet(SparkSession sparkSession, String scac) throws FileNotFoundException {
         S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
         final String s3WorkspaceBucket = s3Config.getS3WorkspaceBucket();
         final String currentFolder = s3Config.getS3CurrentPath();
@@ -189,7 +138,7 @@ public class TransshipmentAndUploadTask {
         sourceFolder = createSparkPath(s3WorkspaceBucket, sourceFolder);
         log.info(String.format("Reading from %s", sourceFolder));
 
-        return SparkUtil.createPortPairDataset(sparkSession, sourceFolder);
+        return SparkUtil.createInttraScheduleDataset(sparkSession, sourceFolder);
     }
 
     /**
@@ -212,14 +161,6 @@ public class TransshipmentAndUploadTask {
         return subFolders.get(subFolders.size() - 1);
     }
 
-    @SuppressWarnings("unchecked")
-    private void createTransshipmentDataset(JavaSparkContext javaSparkContext, SparkSession sparkSession) {
-        S3Config s3Config = oceanSchedulesLoaderConfig.getS3Config();
-        final String s3TransshipmentBucket = s3Config.getS3ConfigBucket();
-        final String s3TransshipmentFile = s3Config.getS3ServiceTranshipment();
-        String s3SourceFile = S3A_PREFIX + concatenateByS3PathDelimiter(s3TransshipmentBucket, s3TransshipmentFile);
-        SparkUtil.createTransshipmentDataset(javaSparkContext, sparkSession, s3SourceFile);
-    }
 
     private String createSparkPath(String sourceBucket, String carrierSourceFolder) {
         String path = S3A_PREFIX + concatenateByS3PathDelimiter(sourceBucket, carrierSourceFolder);
@@ -239,8 +180,8 @@ public class TransshipmentAndUploadTask {
         SparkConf conf = createSparkConf(scac, newIndexName);
         try (JavaSparkContext javaSparkContext = new JavaSparkContext(conf)) {
             try (SparkSession sparkSession = SparkSession.builder().sparkContext(javaSparkContext.sc()).getOrCreate()) {
-                Dataset<Row> portPairs = createPortPairDataset(sparkSession, scac);
-                JavaRDD<InttraSchedule> esUpload = SparkUtil.mapDirectPortPairDatasetToJavaRDD(portPairs);
+                Dataset<InttraSchedule> inttraScheduleDataSet = createInttraScheduleDataSet(sparkSession, scac);
+                JavaRDD<InttraSchedule> esUpload = inttraScheduleDataSet.toJavaRDD();
                 log.info(String.format("Total InttraSchedules being saved: %d", esUpload.count()));
                 JavaEsSpark.saveToEs(esUpload, conf.get(SparkConfigKeys.ES_RESOURCE.getKey()));
             }

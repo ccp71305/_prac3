@@ -36,7 +36,7 @@ public class MaerskClient extends ExternalClient {
     public static final String MAERSK_SEARCH_DATE_TYPE = "startDateType";
     public static final String DATE_RANGE = "dateRange";
     public static final String MAERSK_SEARCH_FROM_DATE = "startDate";
-    public static final List<String[]> MAERSK_DATE_TYPE_VALUES = List.of(new String[]{"D","56"}, new String[]{"D", "0"});
+    public static final List<String[]> MAERSK_DATE_TYPE_VALUES = List.of(new String[]{"D","56","pastDate"}, new String[]{"D", "0","currentDate"});
     public static final DateTimeFormatter MAERSK_REQUEST_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     public static final String P_8_W = "P8W";
 
@@ -44,7 +44,6 @@ public class MaerskClient extends ExternalClient {
     };
     private final PortPairDao portPairDao;
     private final TokenBucket tokenBucket;
-
     @Inject
     public MaerskClient(@Named(SERVICE_CONFIG_NAME) ExternalServiceDefinition externalServiceDefinition,
                         APIClient client,
@@ -77,7 +76,7 @@ public class MaerskClient extends ExternalClient {
                 maerskRequestMap.putSingle(DATE_RANGE, P_8_W);
                 String carrierPayload = ObjectMapperUtil.toJsonString(maerskRequestMap);
                 log.info("Carrier Payload {} ", carrierPayload);
-                ExternalAPIResponse externalAPIResponse = processRequest(0, maerskRequestMap, portPair.getScac());
+                ExternalAPIResponse externalAPIResponse = processRequest(0, maerskRequestMap, portPair.getScac(),portPair.getId(),dateTypeValue[2],portPair.getLoadPortUnCode(),portPair.getDestinationPortUnCode());
                 if (externalAPIResponse != null) {
                     carrierAPIResponses.add(externalAPIResponse);
                 }
@@ -100,7 +99,7 @@ public class MaerskClient extends ExternalClient {
     }
 
     @Override
-    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac) {
+    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac,int portPairId,String dateTypeIndicator,String orginUnloc,String destinationUnloc) {
         try {
 
             if(retryCount<=externalServiceDefinition.getRetry()){
@@ -114,7 +113,7 @@ public class MaerskClient extends ExternalClient {
                         .orElse(null);
 
 
-                ExternalAPIResponse externalAPIResponse= new ExternalAPIResponse(scac,response);
+                ExternalAPIResponse externalAPIResponse= new ExternalAPIResponse(scac,response,portPairId,dateTypeIndicator,orginUnloc,destinationUnloc);
                 return externalAPIResponse;
 
             }else{
@@ -126,7 +125,7 @@ public class MaerskClient extends ExternalClient {
         } catch (Exception e) {
              if(e.getMessage().contains("HTTP 429 Too Many Requests")){
                     log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} datetype {} ",Thread.currentThread().getName(),maerskRequestParameters.get("collectionOriginUNLocationCode"),maerskRequestParameters.get("deliveryDestinationUNLocationCode"),maerskRequestParameters.get("startDateType"));
-                    return processRequest((retryCount+1),maerskRequestParameters, scac);
+                    return processRequest((retryCount+1),maerskRequestParameters, scac,portPairId,dateTypeIndicator,orginUnloc,destinationUnloc);
              }else{
                  int httpStatusCode =200;
                  if(e instanceof WebApplicationException){

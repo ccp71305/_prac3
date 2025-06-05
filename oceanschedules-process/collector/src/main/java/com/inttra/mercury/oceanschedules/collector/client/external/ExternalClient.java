@@ -39,5 +39,5 @@ public abstract class ExternalClient implements OceanSchedulesMapper {
         }
     }
 
-    protected abstract ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac);
+    protected abstract ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac,int portPairId,String dateTypeIndicator,String originUnloc,String destinationUnloc);
 }

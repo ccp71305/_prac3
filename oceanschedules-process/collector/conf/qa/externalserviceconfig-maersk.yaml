@@ -1,0 +1,15 @@
+externalServiceDefinition:
+  name: maersk
+  uri: https://api.maersk.com/products/ocean-products
+  method: GET
+  queryParams:
+  headers:
+    Consumer-Key: xcX7EUQJNSZXyRLdGqxiaveAfUaMHSZ6
+  retry: 1
+  scacs:
+    - MAEU
+    - MAEI
+  throttlingConfig:
+    tokenCount: 1
+    interval: 230
+    timeUnit: MILLISECONDS

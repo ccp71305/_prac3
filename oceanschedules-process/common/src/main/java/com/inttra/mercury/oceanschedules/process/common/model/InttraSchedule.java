@@ -23,6 +23,7 @@ public class InttraSchedule {
     private String carrierName;
     private Integer carrierId;
     private Integer networkParticipantId;
+    private ActionType actionType;
     private String serviceName;
     private String vesselName;
     private String voyageNumber;
@@ -30,6 +31,7 @@ public class InttraSchedule {
     private String originUnloc;
     private Integer originLocationId;
     private PortType originPortType;
+    private PortType loadPortType;
     private String originCountry;
     private String originCityName;
     private String originSubdivision;
@@ -37,6 +39,7 @@ public class InttraSchedule {
     private String destinationUnloc;
     private Integer destinationLocationId;
     private PortType destinationPortType;
+
     private String destinationCountry;
     private String destinationSubdivision;
     private String destinationCityName;
@@ -75,6 +78,15 @@ public class InttraSchedule {
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
     private List<InttraLeg> legs;
+    private String scheduleSource;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createdDate;
+    private Long shortenedScheduleId;
+    private String hashString;
+    private String vesselOwner;
+    private String alternateVoyageNumber;
+    private String interchangeTimestamp;
+
 
 
 }

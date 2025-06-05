@@ -119,6 +119,7 @@ snsConfig:
   oceanSchedulesLoaderArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_loader
   oceanSchedulesOutboundArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_outbound
   oceanSchedulesStagingArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_staging
+  oceanSchedulesAggregatorArn: arn:aws:sns:us-east-1:642960533737:inttra2_cv_sns_start_osng_aggregator
 
 elasticSearchConfig:
   endpointUrl: https://search-inttra2-cv-es-osng-7sbn3vk5ele3cg4byl33l7jmsu.us-east-1.es.amazonaws.com

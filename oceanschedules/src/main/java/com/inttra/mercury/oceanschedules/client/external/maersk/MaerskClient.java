@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.MAERSK_DEF_KEY;
+import static com.inttra.mercury.oceanschedules.util.SharedConstants.MAERSK_LOCATION_KEY;
 
 @Singleton
 @Slf4j
@@ -34,7 +35,7 @@ public class MaerskClient implements PortPairRequestBuilder {
     private final MaerskLocationClient maerskLocationClient;
     private final ExternalServiceDefinition serviceDefinition;
     @Inject
-    public MaerskClient(@Named(MAERSK_DEF_KEY) ExternalServiceDefinition externalServiceDefinition,
+    public MaerskClient(@Named(MAERSK_LOCATION_KEY) ExternalServiceDefinition externalServiceDefinition,
                         MaerskLocationClient maerskLocationClient) {
         this.maerskLocationClient = maerskLocationClient;
         this.serviceDefinition = externalServiceDefinition;

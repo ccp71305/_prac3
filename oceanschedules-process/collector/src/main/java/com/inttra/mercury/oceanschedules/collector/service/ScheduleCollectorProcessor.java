@@ -16,6 +16,8 @@ import com.inttra.mercury.oceanschedules.process.common.threading.model.ThreadPo
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.ProcessingException;
+import org.slf4j.MDC;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +56,12 @@ public class ScheduleCollectorProcessor {
 
     public void process() throws ProcessingException {
         try {
+            MDC.put("ID",configuration.getExternalServiceDefinition().getName());
+
+            log.info("Starting process");
             if(portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
                 BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
+                log.info("Collecting Portpairs");
                 List<PortPair> portPairs = portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
                 log.info("Total port pairs fetched {} ", portPairs.size());
                 for (PortPair portPair : portPairs) {
@@ -75,15 +81,16 @@ public class ScheduleCollectorProcessor {
                 }
                 /*End Error Retry*/
                 Thread.sleep(120000);
-                log.info("Error retry Completed. Proceeding to shutdown OS Collector");
+                log.info("Error retry Completed. collector process completed for external service :[{}]", configuration.getExternalServiceDefinition().getName());
                 
-                shutdownAndAwaitTermination(boundedBlockingThreadPool);
             }else{
                 log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
             }
         } catch (Exception e) {
             log.error("{} - Failed processing", e);
             throw new ProcessingException(e);
+        }finally {
+            MDC.clear();
         }
 
     }

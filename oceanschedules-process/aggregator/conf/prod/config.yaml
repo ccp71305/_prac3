@@ -1,0 +1,54 @@
+serviceDefinitions:
+  - name: auth
+    uri: https://api.inttra.com
+    clientId: ${awsps:/inttra2/prod/oceanschedules/admin/authclientid}
+    clientSecret: ${awsps:/inttra2/prod/oceanschedules/admin/authclientsecret}
+  - name: os-loader-process
+    uri: https://api.inttra.com/oceanschedules/process-maintenance/loader/start
+  - name: os-outbound-process
+    uri: https://api.inttra.com/oceanschedules/process-maintenance/outbound/start
+  - name: message-register
+    uri: https://api.inttra.com/network/utility/message-register
+  - name: os-aggregator-process
+    uri: https://api.inttra.com/oceanschedules/process-maintenance/aggregator/start
+
+awsConfig:
+  inQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_osng_aggregator
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 1
+  exitOnEmptyQueue: true
+  snsTopicArn: arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_event
+  componentName: os-aggregator
+  osLoaderQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_os_loaders
+  region: us-east-1
+  dynamoSegments : 100
+
+s3Config:
+  s3WorkspaceBucket: inttra2-pr-osng-workspace
+  carrierCurrentPath: os/current/
+  carrierFullPath: os/aggregator/edi-outbound/full
+  carrierDeltaPath: os/aggregator/edi-outbound/delta
+  mergedSchedulesPath: os/aggregator/current
+
+sparkConfig:
+  debugMaxToStringFields: 200
+  driverMaxResultSize: 5g
+  driverMemory: 10g
+  executorMemory: 45g
+  hadoopFsS3aAttemptsMaximum: 5
+  hadoopFsS3aFastUpload: true
+  hadoopValidateOutputSpecs: false
+  kryoserializerBuffer: 512k
+  executorInstance: 1
+  executorCores: 5
+  outputPartitionCount: 10
+  tempDir: /app/data
+  apiSchedulesTable: inttra2_pr_schedules_pro_staging
+
+eventHandlerConfig:
+  errorQueueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_osng_aggregator_dlq
+
+esConfiguration:
+  endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
+  region: us-east-1
+  service: es

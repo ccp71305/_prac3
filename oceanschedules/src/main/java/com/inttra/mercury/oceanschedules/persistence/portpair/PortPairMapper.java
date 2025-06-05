@@ -13,6 +13,7 @@ import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
+import java.util.Set;
 
 public interface PortPairMapper {
 
@@ -77,4 +78,6 @@ public interface PortPairMapper {
     @Delete("DELETE FROM OceanSchedules.CarrierPortPair " +
             "WHERE id = #{id}")
     int delete(@Param("id") Integer id);
+    @Select("SELECT  distinct (scac) FROM OceanSchedules.CarrierPortPair ")
+    Set<String> selectUniqueScacsFromPortpair();
 }

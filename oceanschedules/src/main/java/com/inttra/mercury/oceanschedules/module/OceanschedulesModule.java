@@ -66,7 +66,7 @@ public class OceanschedulesModule  extends AbstractModule {
                             .toInstance(externalServiceDefinition);
                     // Configurations may be different per environment. Only add what has been defined in config file.
                     // NOTE: MaerskClient not added to list as it will not be used for runtime API calls.
-                    if (SharedConstants.CMA_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                  /*  if (SharedConstants.CMA_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(CmaClient.class);
                     } else if (SharedConstants.SPIL_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(SpilClient.class);
@@ -94,7 +94,7 @@ public class OceanschedulesModule  extends AbstractModule {
                         externalClientBinder.addBinding().to(EvergreenClient.class);
                     }else if (SharedConstants.NEPTUNE_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(NeptuneClient.class);
-                    }
+                    }*/
                 });
 
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);

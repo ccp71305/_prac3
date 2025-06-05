@@ -229,6 +229,8 @@ public class ElasticSearchUtil {
     private List<String> getExpiredIndices(String scac) throws IOException {
         List<String> indicesToDelete = new ArrayList<>();
         List<String> scacIndices = getMatchingIndices(INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
+        List<String> existingPrefetchIndices= scacIndices.stream().filter(index->index.contains("os-pre-fetch")).toList();
+        scacIndices.removeAll(existingPrefetchIndices);
         sortByAscendingOrder(scacIndices);
         int limit = scacIndices.size();
         if ( limit > VALID_INDEX_COUNT) {
@@ -237,6 +239,7 @@ public class ElasticSearchUtil {
                 indicesToDelete.add(scacIndices.get(i));
             }
         }
+        indicesToDelete.addAll(existingPrefetchIndices);
         return indicesToDelete;
     }
 
@@ -244,11 +247,9 @@ public class ElasticSearchUtil {
      * Delete indices that have expired.
      *
      * @param scac                - SCAC Code
-     * @param prefetchIndexExists
-     * @param prefetchIndexName
      * @throws IOException - If an index cannot be deleted
      */
-    public void deleteExpiredIndices(String scac, boolean prefetchIndexExists, ZonedDateTime processDate) throws IOException {
+    public void deleteExpiredIndices(String scac, ZonedDateTime processDate) throws IOException {
         List<String> indicesToDelete = getExpiredIndices(scac);
         for (String indexName : indicesToDelete) {
             deleteIndex(indexName);
@@ -288,12 +289,17 @@ public class ElasticSearchUtil {
 
     /**
      * Removes the alias name from each index with the list of indices
-     * @param alias Alias name to be removed
-     * @param indices List of indices
+     *
+     * @param alias                   Alias name to be removed
+     * @param indices                 List of indices
+     * @param existingPrefetchIndices
      * @throws IOException - if removing an alias fails
      */
-    private void removeAliasFromIndices(String alias, List<String> indices) throws IOException {
-        for(String indexName : indices) {
+    private void removeAliasFromIndices(String alias, List<String> indices, List<String> existingPrefetchIndices) throws IOException {
+       List<String> indicesToRemoveAlias = new ArrayList<>();
+        indicesToRemoveAlias.addAll(indices);
+        indicesToRemoveAlias.addAll(existingPrefetchIndices);
+        for(String indexName : indicesToRemoveAlias) {
             if (isAliasAssignedToIndex(alias, indexName)) {
                 ModifyAliases modifyAliases = new ModifyAliases.Builder(new RemoveAliasMapping.Builder(indexName, alias).build()).build();
                 JestResult aliasResult = jestClient.execute(modifyAliases);
@@ -320,23 +326,19 @@ public class ElasticSearchUtil {
      * Assign alias to latest carrier index
      *
      * @param scac                - SCAC Code
-     * @param prefetchIndexExists
-     * @param prefetchIndexName
      * @throws IOException - If assignment of alias to latest index failed
      */
-    public void assignAliasToMostRecentIndex(String scac, boolean prefetchIndexExists, ZonedDateTime processDateTime) throws IOException {
+    public void assignAliasToMostRecentIndex(String scac, ZonedDateTime processDateTime) throws IOException {
+       log.info("Assigning alias to most recent index");
         String alias = elasticSearchConfig.getEsAliasName();
         List<String> scacIndices = getMatchingIndices(INDEX_SEPARATOR + scac + INDEX_SEPARATOR);
+        log.info("Scac indices {}", scacIndices);
         if (scacIndices != null && scacIndices.size() > 0) {
+           List<String> existingPrefetchIndices= scacIndices.stream().filter(index->index.contains("os-pre-fetch")).toList();
+            scacIndices.removeAll(existingPrefetchIndices);
             sortByAscendingOrder(scacIndices);
-            String lastIndexName = "";
-            if (prefetchIndexExists) {
-                lastIndexName = ElasticSearchUtil.getPrefetchIndexName(scac, processDateTime);
-                scacIndices.remove(lastIndexName);
-            } else {
-                lastIndexName = scacIndices.remove(scacIndices.size() - 1);
-            }
-            removeAliasFromIndices(alias, scacIndices);
+            String lastIndexName = scacIndices.remove(scacIndices.size() - 1);
+            removeAliasFromIndices(alias, scacIndices,existingPrefetchIndices);
             assignAlias(alias, lastIndexName);
         }
     }
