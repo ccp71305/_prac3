@@ -1,5 +1,6 @@
 package com.inttra.mercury.webbl.outbound.services.impl;
 
+import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
@@ -15,11 +16,15 @@ import com.inttra.mercury.subscription.model.Subscription;
 import com.inttra.mercury.webbl.common.messaging.SQSClient;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.WebBLConfig;
+import com.inttra.mercury.webbl.inbound.xml.WebBLArchiveTask;
 import com.inttra.mercury.webbl.model.BLContract;
 import com.inttra.mercury.webbl.model.BLVersion;
+import com.inttra.mercury.webbl.model.BillOfLading;
 import com.inttra.mercury.webbl.model.TransactionParty;
+import com.inttra.mercury.webbl.model.WebBLProcessRequest;
+import com.inttra.mercury.webbl.model.integrationprofileformat.IntegrationProfileFormat;
+import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
 import com.inttra.mercury.webbl.networkservices.integrationprofileformat.CacheIntegrationProfileFormatService;
-import com.inttra.mercury.webbl.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.networkservices.subscription.CacheSubscriptionService;
 import com.inttra.mercury.webbl.networkservices.subscription.SubscriptionHelper;
@@ -39,6 +44,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -63,10 +70,11 @@ public class OutboundServiceImpl implements OutboundService {
     private final SQSClient sqsClient;
     private final WebBLConfig webBLConfig;
     private final OutboundEmailSender emailSender;
+    private final WebBLArchiveTask archiveTask;
 
 
     @Inject
-    public OutboundServiceImpl(@Named("outbound") ExecutorService executor, EventLogger eventLogger, CacheSubscriptionService cacheSubscriptionService, CacheIntegrationProfileFormatService cacheIPFService, CacheNetworkParticipantService networkParticipantService, S3WorkspaceService s3WorkspaceService, SQSClient sqsClient, WebBLConfig webBLConfig, OutboundEmailSender emailSender) {
+    public OutboundServiceImpl(@Named("outbound") ExecutorService executor, EventLogger eventLogger, CacheSubscriptionService cacheSubscriptionService, CacheIntegrationProfileFormatService cacheIPFService, CacheNetworkParticipantService networkParticipantService, S3WorkspaceService s3WorkspaceService, SQSClient sqsClient, WebBLConfig webBLConfig, OutboundEmailSender emailSender, WebBLArchiveTask archiveTask) {
         this.executorService = executor;
         this.eventLogger = eventLogger;
         this.cacheSubscriptionService = cacheSubscriptionService;
@@ -76,6 +84,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.sqsClient = sqsClient;
         this.webBLConfig = webBLConfig;
         this.emailSender = emailSender;
+        this.archiveTask = archiveTask;
     }
 
     private static void deleteTempFiles(File pdfFile, File xmlFile, File zipFile) {
@@ -131,9 +140,9 @@ public class OutboundServiceImpl implements OutboundService {
         if (!blPartiesWithAccess.isEmpty()) {
             List<Subscription> subscriptions = blPartiesWithAccess.stream()
                     .map(cacheSubscriptionService::getSubscriptions).flatMap(List::stream).collect(Collectors.toList());
-            log.info("Found " + subscriptions.size() + " subscriptions for BL Number " + blVersion.getBlNumber());
+            log.info("Found {} subscriptions for BL Number {}", subscriptions.size(), blVersion.getBlNumber());
             subscriptions = SubscriptionHelper.filterSubscriptions(blVersion, SUBSCRIPTION_DIRECTION_OUTBOUND, subscriptions);
-            log.info("Found " + subscriptions.size() + " subscriptions after filtering for BL Number " + blVersion.getBlNumber());
+            log.info("Found {} subscriptions after filtering for BL Number {}", subscriptions.size(), blVersion.getBlNumber());
             if (!subscriptions.isEmpty()) {
                 File pdfFile = null;
                 File xmlFile = null;
@@ -142,35 +151,43 @@ public class OutboundServiceImpl implements OutboundService {
                     String bucketName = metaData.getBucket();
                     String fileName = metaData.getFileName();
                     pdfFile = FileUtils.createFileFromBytes(s3WorkspaceService.getContentAsBytes(bucketName, fileName), metaData.getProjections().get("originalFileName"));
-                    xmlFile = FileUtils.getXMLFile(blVersion, metaData, networkParticipantService);
+                    BlCrossReferenceType blCrossReferenceType = FileUtils.getBlCrossReferenceType(blVersion, metaData, networkParticipantService);
+                    xmlFile = FileUtils.getXMLFile(metaData, blCrossReferenceType);
                     zipFile = FileUtils.createZipFile(xmlFile, pdfFile);
                     final String zipFileName = fileName + FILE_SEPARATOR + zipFile.getName();
                     s3WorkspaceService.putObject(bucketName, zipFileName, zipFile);
                     metaData.getProjections().put("fileNameToken.inputFileName", FileUtils.trimFileExtension(metaData.getProjections().get("originalFileName")));
                     subscriptions.forEach(subscription -> processSubscription(metaData, subscription, tokens, zipFileName, blVersion));
+                    archiveWebBL(blVersion, blCrossReferenceType);
                 } catch (Exception e) {
-                    log.error("Unexpected error while processing subscription for Bl with bl number :" + blVersion.getBlNumber(), e);
+                    log.error("Unexpected error while processing subscription for Bl with bl number :{}", blVersion.getBlNumber(), e);
                     prcessingStatus = false;
                 } finally {
                     deleteTempFiles(pdfFile, xmlFile, zipFile);
                     eventLogger.logCloseRunEvent(metaData, Event.SubType.CLOSE_WORKFLOW, null, null, WEBBL_OUTBOUND, LocalDateTime.now(), prcessingStatus, tokens);
                 }
-
             }
         }
+    }
 
+    private void archiveWebBL(BLVersion blVersion, BlCrossReferenceType blCrossReferenceType) {
+        List<BillOfLading> archivedBillsOfLadings = Lists.newArrayList();
+        List<BillOfLading> erroredBillsOfLadings = Lists.newArrayList();
+        WebBLProcessRequest webBLProcessRequest = WebBLProcessRequest.builder().blId(Integer.valueOf(blVersion.getBlInttraReferenceNumber())).webBLFeedId(new Random().nextInt()).build();
+        archiveTask.mapToBillOfLading(webBLProcessRequest, archivedBillsOfLadings, erroredBillsOfLadings, Optional.of(blCrossReferenceType));
+        archiveTask.writeWebBLsToS3(archivedBillsOfLadings, true);
     }
 
     public void processErrorNotifications(MetaData metaData, List<ValidationError> errors) {
         List<Subscription> errorSubscriptions = cacheSubscriptionService.getFTPIdSubscriptions(metaData.getProjections().get("mftId"));
         if (errorSubscriptions != null) {
-            errorSubscriptions = errorSubscriptions.stream().filter(subscription -> subscription.getActions().stream().anyMatch(action -> ActionType.ERROR_EMAIL == action.getActionType())).collect(Collectors.toList());
+            errorSubscriptions = errorSubscriptions.stream().filter(subscription -> subscription.getActions().stream().anyMatch(action -> ActionType.ERROR_EMAIL == action.getActionType())).toList();
             if (!errorSubscriptions.isEmpty()) {
                 List<String> receipients = errorSubscriptions.stream().map(subscription -> subscription.getActions().stream().filter(action -> ActionType.ERROR_EMAIL == action.getActionType()).map(Action::getRefId).collect(Collectors.toList())).flatMap(List::stream).collect(Collectors.toList());
                 EmailResultCollector<EmailSendResult> emailResultCollector = emailSender.sendErrorEmails(receipients, errors, metaData, false);
-                log.info("Successfully sent error emails :" + emailResultCollector.getSucceededEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
+                log.info("Successfully sent error emails :{}", emailResultCollector.getSucceededEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
                 if (emailResultCollector.getFailedEmailList() != null && !emailResultCollector.getFailedEmailList().isEmpty()) {
-                    log.info("Failed error emails :" + emailResultCollector.getFailedEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
+                    log.info("Failed error emails :{}", emailResultCollector.getFailedEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
                 }
             }
         }
@@ -190,7 +207,7 @@ public class OutboundServiceImpl implements OutboundService {
             processEDI(ediActions, subscriptionTokens, subscriptionMetaData);
             processEmail(blVersion, emailActions, subscriptionTokens, metaData);
         } catch (Exception e) {
-            log.error("Subscription processing failed " + subscription.getHashKey(), e);
+            log.error("Subscription processing failed {}", subscription.getHashKey(), e);
             subscriptionProcessingStatus = false;
         } finally {
             eventLogger.logCloseRunEvent(subscriptionMetaData, Event.SubType.CLOSE_WORKFLOW, null, null, WEBBL_OUTBOUND + SUBSCRIPTION, LocalDateTime.now(), subscriptionProcessingStatus, subscriptionTokens);
@@ -200,18 +217,18 @@ public class OutboundServiceImpl implements OutboundService {
     private void processEDI(List<Action> ediActions, Map<String, String> subscriptionTokens, MetaData subscriptionMetaData) {
         if (!ediActions.isEmpty()) {
             subscriptionTokens.putAll(sendForOutbound(subscriptionMetaData, ediActions));
-            subscriptionTokens.put("EDI_actions", ediActions.stream().map(Action::getRefId).collect(Collectors.toList()).toString());
+            subscriptionTokens.put("EDI_actions", ediActions.stream().map(Action::getRefId).toList().toString());
         }
     }
 
     private void processEmail(BLVersion blVersion, List<Action> emailActions, Map<String, String> subscriptionTokens, MetaData metaData) {
         if (!emailActions.isEmpty()) {
             List<String> emails = emailActions.stream().map(Action::getRefId).distinct().collect(Collectors.toList());
-            subscriptionTokens.put("Email_actions", emailActions.stream().map(Action::getRefId).collect(Collectors.toList()).toString());
+            subscriptionTokens.put("Email_actions", emailActions.stream().map(Action::getRefId).toList().toString());
             EmailResultCollector<EmailSendResult> emailResultCollector = emailSender.sendSuccessEmail(emails, blVersion, true, metaData);
-            log.info("Email notifications sent to :" + emailResultCollector.getSucceededEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
+            log.info("Email notifications sent to :{}", emailResultCollector.getSucceededEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
             if (emailResultCollector.getFailedEmailList() != null && !emailResultCollector.getFailedEmailList().isEmpty()) {
-                log.info("Email notifications failed for emails :" + emailResultCollector.getFailedEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
+                log.info("Email notifications failed for emails :{}", emailResultCollector.getFailedEmailList().stream().map(item -> item.getEmailAddress() + ", ").collect(Collectors.joining()));
             }
         }
     }
@@ -260,7 +277,7 @@ public class OutboundServiceImpl implements OutboundService {
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_FORMAT_ID, String.valueOf(ipf.getFormatId()));
                 metaData.getProjections().put(MetaData.Projection.OUTBOUND_INTEGRATION_PROFILE_ID, String.valueOf(ipf.getIntegrationProfileId()));
                 sendToSqs(metaData, sqsUrl, action);
-                log.info("Sent message to distributor " + action.getRefId());
+                log.info("Sent message to distributor {}", action.getRefId());
                 tokenAccumulator.put(EventGenerator.DROP_OFF_QUEUE, sqsUrl);
                 tokenAccumulator.put("integrationProfileFormatId", String.valueOf(action.getRefId()));
                 tokenAccumulator.put("outboundFileName", metaData.getFileName());
@@ -275,7 +292,7 @@ public class OutboundServiceImpl implements OutboundService {
         try {
             String metadataStr = Json.toJsonString(metaData);
             log.debug("Send metadata to SQS.");
-            log.debug("metadata:" + metadataStr);
+            log.debug("metadata:{}", metadataStr);
             if (subscriptionAction.getActionType() == ActionType.SQS) {
                 sqsClient.sendMessage(subscriptionAction.getRefId(), metadataStr);
             } else {
@@ -283,10 +300,8 @@ public class OutboundServiceImpl implements OutboundService {
             }
 
         } catch (Exception ex) {
-            log.error("Sending message to queue failed queue : " + sqsUrl + " message: " + Json.toJsonString(metaData), ex);
+            log.error("Sending message to queue failed queue : {} message: {}", sqsUrl, Json.toJsonString(metaData), ex);
             throw ex;
         }
     }
-
-
 }

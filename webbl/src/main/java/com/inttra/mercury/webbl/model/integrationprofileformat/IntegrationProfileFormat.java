@@ -1,4 +1,4 @@
-package com.inttra.mercury.webbl.networkservices.integrationprofileformat;
+package com.inttra.mercury.webbl.model.integrationprofileformat;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;

@@ -59,6 +59,10 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/participant/integrationProfile/format
   - name: network-participants
     uri: https://api.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://api.inttra.com/network/reference/geography
+  - name: participants-alias
+    uri: https://api.inttra.com/network/participants/aliases
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-pr-workspace
@@ -90,6 +94,21 @@ appianWayConfig:
     initialSize: 5
     minSize: 5
     maxSize: 35
+  inttraDatabase:
+    # the name of the JDBC driver, oracle DB
+    driverClass: oracle.jdbc.driver.OracleDriver
+    # the username
+    user: ${awsps:/inttra2/prod/webbl/inttradb/user}
+    # the password
+    password: ${awsps:/inttra2/prod/webbl/inttradb/password}
+    # the JDBC URL;
+    url: jdbc:oracle:thin:@172.17.2.20:1521/prod.nj.inttra.com
+    # Connection pool Settings
+    initialSize: 5
+    minSize: 5
+    maxSize: 35
+    logValidationErrors: true
+    validationQuery: select 1 from dual
 
 blElasticSearchConfig:
   endpointUrl: https://search-inttra2-pr-es-bk-search-6nhi46jgay2sgapy6yksq732jq.us-east-1.es.amazonaws.com/
@@ -112,3 +131,5 @@ retryConfig:
   thirdRetryGapInMinutes: 60
   fourthRetryGapInMinutes: 120
   lastRetryGapInDays: 1
+
+s3ArchiveBucket: inttra2-pr-s3-webbl-s3archive
