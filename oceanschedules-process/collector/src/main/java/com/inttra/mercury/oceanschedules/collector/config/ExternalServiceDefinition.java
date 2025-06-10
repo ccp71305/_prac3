@@ -19,4 +19,6 @@ public class ExternalServiceDefinition {
     private int retry = 2;
     private List<String> scacs;
     private ThrottlingConfig throttlingConfig;
+    private MscAuthServiceDefinition mscAuthServiceDefinition;
+    private int jobIntervalMinutes;
 }

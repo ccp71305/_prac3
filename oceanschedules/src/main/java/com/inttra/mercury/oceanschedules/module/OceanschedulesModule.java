@@ -14,25 +14,11 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
-import com.inttra.mercury.oceanschedules.client.external.evergreen.EvergreenClient;
-import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
-import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.HapagLloydClient;
-import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
-import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskClient;
-import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
-import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
-import com.inttra.mercury.oceanschedules.client.external.neptune.NeptuneClient;
-import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
-import com.inttra.mercury.oceanschedules.client.external.sealead.SeaLeadClient;
-import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
-import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
-import com.inttra.mercury.oceanschedules.client.external.swire.SwireClient;
-import com.inttra.mercury.oceanschedules.client.external.zim.ZimClient;
+import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskPortPairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.msc.MscPortpairBuilder;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.dynamodb.DynamoSupport;
-import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.dropwizard.core.setup.Environment;
 
 public class OceanschedulesModule  extends AbstractModule {
@@ -98,7 +84,8 @@ public class OceanschedulesModule  extends AbstractModule {
                 });
 
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
-        requestBuilderBinder.addBinding().to(MaerskClient.class);
+        requestBuilderBinder.addBinding().to(MaerskPortPairBuilder.class);
+        requestBuilderBinder.addBinding().to(MscPortpairBuilder.class);
 
         AmazonDynamoDB client = DynamoSupport.newClient(configuration.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);

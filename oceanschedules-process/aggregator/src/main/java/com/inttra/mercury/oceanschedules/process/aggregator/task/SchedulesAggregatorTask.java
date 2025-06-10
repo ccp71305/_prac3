@@ -111,7 +111,6 @@ public class SchedulesAggregatorTask {
             log.error("Unexpected error processing message {}", messageId, e);
             log.info("Processing Failed for scac: {} for date: {} Exception {} ", scac, processDate, e.getMessage());
         } finally {
-            messageRegisterService.releaseMessage(buildMessageKey(scac));
             if (metaData != null && startRunEvent != null) {
                 publishCloseRunEvent(metaData, sqsMessage, startRunEvent, processSuccess, scac);
                 log.info("Published Close Event");

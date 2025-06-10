@@ -14,6 +14,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import io.dropwizard.core.setup.Environment;
 
@@ -30,7 +31,7 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
     protected void configure() {
         bind(OceanSchedulesCollectorConfig.class).toInstance(configuration);
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
-        AmazonS3 s3= AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
+        AmazonS3 s3 = AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
         bind(AmazonS3.class).toInstance(s3);
         ExtendedClientConfiguration extendedClientConfig =
                 new ExtendedClientConfiguration()
@@ -47,13 +48,19 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
 
         if (configuration.getExternalServiceDefinition() != null) {
             bind(ExternalServiceDefinition.class)
-                                .annotatedWith(Names.named(configuration.getExternalServiceDefinition().getName()))
-                               .toInstance(configuration.getExternalServiceDefinition());
+                    .annotatedWith(Names.named(configuration.getExternalServiceDefinition().getName()))
+                    .toInstance(configuration.getExternalServiceDefinition());
 
         }
 
         Multibinder<OceanSchedulesMapper> externalClientBinder = Multibinder.newSetBinder(binder(), OceanSchedulesMapper.class);
-        externalClientBinder.addBinding().to(MaerskClient.class);
+
+        if ("maersk".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(MaerskClient.class);
+        } else if ("msc".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(MscClient.class);
+        }
+
 
     }
 

@@ -27,6 +27,7 @@ import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.Ve
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Comparator;
@@ -109,7 +110,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule = new InttraSchedule();
                         inttraSchedule.setScheduleSource(ScheduleSourceType.API.getScheduleSource());
                         inttraSchedule.setActionType(ActionType.REISSUE);
-                        inttraSchedule.setCreatedDate(LocalDateTime.now());
+                        inttraSchedule.setCreatedDate(LocalDateTime.now(ZoneOffset.UTC));
                         inttraSchedule.setScac(carrier.getScacCode());
                         inttraSchedule.setCarrierName(carrier.getName());
                         inttraSchedule.setNetworkParticipantId(carrier.getId());
@@ -161,7 +162,6 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                             inttraSchedule.setLegs(inttraLegs);
                             inttraSchedule.setScheduleType("transshipment");
                         }
-                        inttraSchedule.setScheduleType("transshipment");
                         setScheduleIdInttraSchedule(inttraSchedule);
                     } catch (Exception e) {
                         log.error("Did not create INTTRA Schedule from Maersk Schedule: {}", transportSchedule, e);

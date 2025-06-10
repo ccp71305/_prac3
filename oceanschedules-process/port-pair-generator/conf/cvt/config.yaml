@@ -27,6 +27,10 @@ logging:
       level: ERROR
     "com.inttra.mercury.oceanschedules.collect":
       level: INFO
+    "com.inttra.mercury.cache.ServiceCache":
+      level: WARN
+    "com.inttra.mercury.cache.local.LocalCacheProvider":
+      level: WARN
   appenders:
   - type: console
     logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"
@@ -80,6 +84,9 @@ portPairGeneratorConfig:
       scacs:
         - MAEU
         - MAEI
+    - name: msc
+      scacs:
+        - MSCU
   dynamoConfig:
     dynamoTable: inttra_int_schedules_pro_staging
     region: us-east-1

@@ -56,47 +56,51 @@ public class ScheduleCollectorProcessor {
 
     public void process() throws ProcessingException {
         try {
-            MDC.put("ID",configuration.getExternalServiceDefinition().getName());
-
+            MDC.put("ID", configuration.getExternalServiceDefinition().getName());
             log.info("Starting process");
-            if(portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
+            if (portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
                 BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
                 log.info("Collecting Portpairs");
                 List<PortPair> portPairs = portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
                 log.info("Total port pairs fetched {} ", portPairs.size());
-                for (PortPair portPair : portPairs) {
-                    boundedBlockingThreadPool.execute(() -> {
-                        processPortPair(portPair);
-                    });
-                }
-                Thread.sleep(120000);
+                processPortpairsAndWaitForCompletion(portPairs, boundedBlockingThreadPool);
                 /*Error Retry Block*/
                 log.info("Starting error retry");
-                List<PortPair> retryPortPairs = portPairReadOnlyDao.collectRetryPortPairs(configuration.getExternalServiceDefinition().getScacs(),configuration.getRetryErrorCodes());
+                List<PortPair> retryPortPairs = portPairReadOnlyDao.collectRetryPortPairs(configuration.getExternalServiceDefinition().getScacs(), configuration.getRetryErrorCodes());
                 log.info("Total port pairs fetched for Error Retry {} ", retryPortPairs.size());
-                for (PortPair retryPortPair : retryPortPairs) {
-                    boundedBlockingThreadPool.execute(() -> {
-                        processPortPair(retryPortPair);
-                    });
-                }
+                processPortpairsAndWaitForCompletion(retryPortPairs, boundedBlockingThreadPool);
                 /*End Error Retry*/
-                Thread.sleep(120000);
                 log.info("Error retry Completed. collector process completed for external service :[{}]", configuration.getExternalServiceDefinition().getName());
-                
-            }else{
-                log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
+
+            } else {
+                log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ", configuration.getExternalServiceDefinition().getName());
             }
         } catch (Exception e) {
             log.error("{} - Failed processing", e);
             throw new ProcessingException(e);
-        }finally {
-            MDC.clear();
         }
 
     }
 
+    private void processPortpairsAndWaitForCompletion(List<PortPair> portPairs, BoundedBlockingThreadPool boundedBlockingThreadPool) throws InterruptedException {
+        if (!portPairs.isEmpty()) {
+            CountDownLatch collectorLatch = new CountDownLatch(portPairs.size());
+            for (PortPair portPair : portPairs) {
+                boundedBlockingThreadPool.execute(() -> {
+                    try {
+                        processPortPair(portPair);
+                    } finally {
+                        collectorLatch.countDown();
+                    }
+                });
+            }
+            collectorLatch.await(); // Blocks until all processPortPair calls are done
+        }
+    }
+
     private void processPortPair(PortPair portPair){
         try {
+            MDC.put("ID",configuration.getExternalServiceDefinition().getName());
             log.info("Processing Port Pair[ id: {} scac:{}, load:{}, destination:{} ]", portPair.getId(), portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
 
             OceanSchedulesMapper mapper = oceanSchedulesMappers.get(portPair.getScac().toUpperCase());

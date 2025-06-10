@@ -104,7 +104,7 @@ public class MaerskClient extends ExternalClient {
 
             if(retryCount<=externalServiceDefinition.getRetry()){
                 tokenBucket.acquireLock();
-                log.info("Sending request to carrier");
+                log.info("Sending request to carrier uri {} with parameters {} ", externalServiceDefinition.getUri(), maerskRequestParameters);
                 String response = externalRequest.apply(
                                 externalServiceDefinition.getUri(),
                                 headers,

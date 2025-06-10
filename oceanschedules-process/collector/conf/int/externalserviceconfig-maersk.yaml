@@ -13,3 +13,4 @@ externalServiceDefinition:
     tokenCount: 1
     interval: 230
     timeUnit: MILLISECONDS
+  jobIntervalMinutes: 10 # How often to run the job in minutes

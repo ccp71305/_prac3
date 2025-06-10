@@ -71,6 +71,7 @@ public class OceanSchedulesCollectorApplication {
     }
 
     private static void startCollectorProcess(OceanSchedulesCollectorConfig oceanSchedulesCollectorConfig, Environment environment, Injector injector) {
+
         ScheduleCollectorJob collectorJob = injector.getInstance(ScheduleCollectorJob.class);
         collectorJob.start();
     }

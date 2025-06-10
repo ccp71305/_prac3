@@ -15,12 +15,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.inttra.mercury.oceanschedules.util.SharedConstants.MAERSK_DEF_KEY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.MAERSK_LOCATION_KEY;
 
 @Singleton
 @Slf4j
-public class MaerskClient implements PortPairRequestBuilder {
+public class MaerskPortPairBuilder implements PortPairRequestBuilder {
     public static final String MAERSK_ORIGIN_PORT = "collectionOriginUNLocationCode";
     public static final String MAERSK_ORIGIN_CITY_NAME = "collectionOriginCityName";
     public static final String MAERSK_ORIGIN_COUNTRY_CODE = "collectionOriginCountryCode";
@@ -35,8 +34,8 @@ public class MaerskClient implements PortPairRequestBuilder {
     private final MaerskLocationClient maerskLocationClient;
     private final ExternalServiceDefinition serviceDefinition;
     @Inject
-    public MaerskClient(@Named(MAERSK_LOCATION_KEY) ExternalServiceDefinition externalServiceDefinition,
-                        MaerskLocationClient maerskLocationClient) {
+    public MaerskPortPairBuilder(@Named(MAERSK_LOCATION_KEY) ExternalServiceDefinition externalServiceDefinition,
+                                 MaerskLocationClient maerskLocationClient) {
         this.maerskLocationClient = maerskLocationClient;
         this.serviceDefinition = externalServiceDefinition;
     }

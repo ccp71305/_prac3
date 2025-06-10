@@ -20,6 +20,9 @@ do
   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-maersk.yaml ]]; then
     cp ${app_dir}/conf/${i}/externalserviceconfig-maersk.yaml ${bld_dir}/externalserviceconfig-maersk.yaml_${i}_conf
   fi
+  if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-msc.yaml ]]; then
+      cp ${app_dir}/conf/${i}/externalserviceconfig-msc.yaml ${bld_dir}/externalserviceconfig-msc.yaml_${i}_conf
+    fi
 done
 
 cd $bld_dir

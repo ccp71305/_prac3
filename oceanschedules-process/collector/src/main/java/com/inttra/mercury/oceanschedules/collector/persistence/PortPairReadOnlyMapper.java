@@ -20,6 +20,7 @@ public interface PortPairReadOnlyMapper {
             " open='(' separator=',' close=')'>" +
             " #{item}" +
             "</foreach>" +
+            "order by processDate asc"+
             "</script>")
     @Results(value = {
             @Result(column = "id", property = "id"),
