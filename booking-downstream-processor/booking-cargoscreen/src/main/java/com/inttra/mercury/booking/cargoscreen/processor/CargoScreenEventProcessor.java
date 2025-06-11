@@ -106,7 +106,7 @@ public class CargoScreenEventProcessor implements Processor<Message> {
     }
 
 
-    private Map<String, String> createTokens(CargoScreeningOutbound cargoScreeningOutbound) {
+    public Map<String, String> createTokens(CargoScreeningOutbound cargoScreeningOutbound) {
         Map<String, String> tokens = new HashMap<>();
         if(cargoScreeningOutbound!=null){
             tokens.put("inttraReferenceNumber", cargoScreeningOutbound.getTransactionHeader().getSourceTxId());
@@ -117,7 +117,7 @@ public class CargoScreenEventProcessor implements Processor<Message> {
     }
 
 
-    private void logEvent(MetaData metaData, String content, Map<String, String>  tokens, boolean status, Exception exception) {
+    public void logEvent(MetaData metaData, String content, Map<String, String>  tokens, boolean status, Exception exception) {
         tokens = Objects.requireNonNullElse(tokens, new HashMap<>());
         tokens.put(EventGenerator.PICK_UP_QUEUE, config.getInboundSqsConfig().getUrl());
         eventLogHandler.logEvent(metaData, content, COMPONENT, status, tokens, exception);
