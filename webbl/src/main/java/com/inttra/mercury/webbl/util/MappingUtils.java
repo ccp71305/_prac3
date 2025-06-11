@@ -17,6 +17,7 @@ import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.TransactionParty;
 import com.inttra.mercury.webbl.model.Transport;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
+import com.inttra.mercury.webbl.model.WebBLTransactionParty;
 import com.inttra.mercury.webbl.model.geography.Geography;
 import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
 import com.inttra.mercury.webbl.model.schema.CarrierType;
@@ -147,7 +148,7 @@ public class MappingUtils {
 
     public static void populateParties(BlCrossReferenceType crossReferenceType, BillOfLading billOfLading, CacheNetworkParticipantService networkParticipantService) {
         if (crossReferenceType.getCarrier() != null) {
-            List<TransactionParty> parties = new ArrayList<>();
+            List<WebBLTransactionParty> parties = new ArrayList<>();
             Optional<NetworkParticipant> carrierParticipant = populateCarrier(crossReferenceType, parties, networkParticipantService);
             carrierParticipant.ifPresent(networkParticipant -> {
                 populateRequestor(crossReferenceType, networkParticipant, parties, networkParticipantService);
@@ -163,24 +164,22 @@ public class MappingUtils {
     }
 
     private static Optional<NetworkParticipant> populateCarrier(BlCrossReferenceType crossReferenceType,
-                                                                List<TransactionParty> parties,
+                                                                List<WebBLTransactionParty> parties,
                                                                 CacheNetworkParticipantService networkParticipantService) {
         CarrierType carrier = crossReferenceType.getCarrier();
         Optional<NetworkParticipant> carrierParticipant = networkParticipantService.getNetworkParticipantBySCACCode(carrier.getScac());
-        TransactionParty carrierParty;
+        WebBLTransactionParty carrierParty;
         if (carrierParticipant.isPresent()) {
-            carrierParty = TransactionParty.builder()
-                    .partyRole(CompanyPartyType.Carrier)
-                    .partyName(carrierParticipant.get().getName())
-                    .partyScac(carrierParticipant.get().getScacCode())
-                    .partyINTTRACompanyId(String.valueOf(carrierParticipant.get().getInttraCompanyId()))
-                    .address(getAddress(carrierParticipant.get()))
-                    .build();
+            carrierParty = new WebBLTransactionParty();
+            carrierParty.setPartyRole(CompanyPartyType.Carrier);
+            carrierParty.setPartyName(carrierParticipant.get().getName());
+            carrierParty.setPartyScac(carrierParticipant.get().getScacCode());
+            carrierParty.setPartyINTTRACompanyId(String.valueOf(carrierParticipant.get().getInttraCompanyId()));
+            carrierParty.setAddressList(carrierParticipant.get().getAddress());
         } else {
-            carrierParty = TransactionParty.builder()
-                    .partyRole(CompanyPartyType.Carrier)
-                    .partyScac(carrier.getScac())
-                    .build();
+            carrierParty = new WebBLTransactionParty();
+            carrierParty.setPartyRole(CompanyPartyType.Carrier);
+            carrierParty.setPartyScac(carrier.getScac());
         }
         if (carrier.getCarrierNotificationRouting() != null) {
             List<Contact> contacts = new ArrayList<>();
@@ -201,7 +200,7 @@ public class MappingUtils {
 
     private static void populateRequestor(BlCrossReferenceType crossReferenceType,
                                           NetworkParticipant carrierNetworkParticipant,
-                                          List<TransactionParty> parties,
+                                          List<WebBLTransactionParty> parties,
                                           CacheNetworkParticipantService networkParticipantService) {
         RequestorType requestor = crossReferenceType.getRequestor();
         if (requestor != null) {
@@ -216,20 +215,19 @@ public class MappingUtils {
                 requestorParticipant = networkParticipantService.getNetworkParticipantByCompanyId(requestor.getCompanyId());
 
             }
-            TransactionParty requestorParty;
+            WebBLTransactionParty requestorParty;
             if (requestorParticipant.isPresent()) {
-                requestorParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Requestor)
-                        .partyName(requestorParticipant.get().getName())
-                        .partyINTTRACompanyId(String.valueOf(requestorParticipant.get().getInttraCompanyId()))
-                        .address(getAddress(requestorParticipant.get()))
-                        .build();
+                requestorParty = new WebBLTransactionParty();
+                requestorParty.setPartyRole(CompanyPartyType.Requestor);
+                requestorParty.setPartyName(requestorParticipant.get().getName());
+                requestorParty.setPartyINTTRACompanyId(String.valueOf(requestorParticipant.get().getInttraCompanyId()));
+                requestorParty.setAddressList(requestorParticipant.get().getAddress());
             } else {
-                requestorParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Requestor)
-                        .partyName(requestor.getCompanyId())
-                        .build();
+                requestorParty =  new WebBLTransactionParty();
+                requestorParty.setPartyRole(CompanyPartyType.Requestor);
+                requestorParty.setPartyName(requestor.getCompanyId());
             }
+
             if (requestor.getRequestorNotificationRouting() != null) {
                 List<Contact> contacts = new ArrayList<>();
                 requestor.getRequestorNotificationRouting().forEach(notification -> {
@@ -248,7 +246,7 @@ public class MappingUtils {
 
     private static void populateShipper(BlCrossReferenceType crossReferenceType,
                                         NetworkParticipant carrierNetworkParticipant,
-                                        List<TransactionParty> parties,
+                                        List<WebBLTransactionParty> parties,
                                         CacheNetworkParticipantService networkParticipantService) {
         ShipperType shipper = crossReferenceType.getShipper();
         if (shipper != null) {
@@ -263,20 +261,18 @@ public class MappingUtils {
                 shipperParticipant = networkParticipantService.getNetworkParticipantByCompanyId(shipper.getCompanyId());
 
             }
-            TransactionParty shipperParty;
+            WebBLTransactionParty shipperParty;
             if (shipperParticipant.isPresent()) {
-                shipperParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Shipper)
-                        .partyName(shipper.getShipperName() != null ? shipper.getShipperName() : shipperParticipant.get().getName())
-                        .partyINTTRACompanyId(String.valueOf(shipperParticipant.get().getInttraCompanyId()))
-                        .address(getAddress(shipperParticipant.get()))
-                        .build();
+                shipperParty = new WebBLTransactionParty();
+                shipperParty.setPartyRole(CompanyPartyType.Shipper);
+                shipperParty.setPartyName(shipper.getShipperName() != null ? shipper.getShipperName() : shipperParticipant.get().getName());
+                shipperParty.setPartyINTTRACompanyId(String.valueOf(shipperParticipant.get().getInttraCompanyId()));
+                shipperParty.setAddressList(shipperParticipant.get().getAddress());
             } else {
-                shipperParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Shipper)
-                        .partyName(shipper.getShipperName())
-                        .partyAlias(shipper.getCompanyId())
-                        .build();
+                shipperParty = new WebBLTransactionParty();
+                shipperParty.setPartyRole(CompanyPartyType.Shipper);
+                shipperParty.setPartyName(shipper.getShipperName());
+                shipperParty.setPartyAlias(shipper.getCompanyId());
             }
 
             parties.add(shipperParty);
@@ -285,7 +281,7 @@ public class MappingUtils {
 
     private static void populateConsignee(BlCrossReferenceType crossReferenceType,
                                           NetworkParticipant carrierNetworkParticipant,
-                                          List<TransactionParty> parties,
+                                          List<WebBLTransactionParty> parties,
                                           CacheNetworkParticipantService networkParticipantService) {
         ConsigneeType consignee = crossReferenceType.getConsignee();
         if (consignee != null) {
@@ -300,20 +296,18 @@ public class MappingUtils {
                 consigneeParticipant = networkParticipantService.getNetworkParticipantByCompanyId(consignee.getCompanyId());
 
             }
-            TransactionParty consigneeParty;
+            WebBLTransactionParty consigneeParty;
             if (consigneeParticipant.isPresent()) {
-                consigneeParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Consignee)
-                        .partyName(consignee.getConsigneeName() != null ? consignee.getConsigneeName() : consigneeParticipant.get().getName())
-                        .partyINTTRACompanyId(String.valueOf(consigneeParticipant.get().getInttraCompanyId()))
-                        .address(getAddress(consigneeParticipant.get()))
-                        .build();
+                consigneeParty  = new WebBLTransactionParty();
+                consigneeParty.setPartyRole(CompanyPartyType.Consignee);
+                consigneeParty.setPartyName(consignee.getConsigneeName() != null ? consignee.getConsigneeName() : consigneeParticipant.get().getName());
+                consigneeParty.setPartyINTTRACompanyId(String.valueOf(consigneeParticipant.get().getInttraCompanyId()));
+                consigneeParty.setAddressList(consigneeParticipant.get().getAddress());
             } else {
-                consigneeParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Consignee)
-                        .partyName(consignee.getConsigneeName())
-                        .partyAlias(consignee.getCompanyId())
-                        .build();
+                consigneeParty = new WebBLTransactionParty();
+                consigneeParty.setPartyRole(CompanyPartyType.Consignee);
+                consigneeParty.setPartyName(consignee.getConsigneeName());
+                consigneeParty.setPartyAlias(consignee.getCompanyId());
             }
 
             parties.add(consigneeParty);
@@ -322,7 +316,7 @@ public class MappingUtils {
 
     private static void populateForwarder(BlCrossReferenceType crossReferenceType,
                                           NetworkParticipant carrierNetworkParticipant,
-                                          List<TransactionParty> parties,
+                                          List<WebBLTransactionParty> parties,
                                           CacheNetworkParticipantService networkParticipantService) {
         ForwarderType forwarder = crossReferenceType.getForwarder();
         if (forwarder != null) {
@@ -337,20 +331,18 @@ public class MappingUtils {
                 forwarderParticipant = networkParticipantService.getNetworkParticipantByCompanyId(forwarder.getCompanyId());
 
             }
-            TransactionParty forwarderParty;
+            WebBLTransactionParty forwarderParty;
             if (forwarderParticipant.isPresent()) {
-                forwarderParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Forwarder)
-                        .partyName(forwarder.getForwarderName() != null ? forwarder.getForwarderName() : forwarderParticipant.get().getName())
-                        .partyINTTRACompanyId(String.valueOf(forwarderParticipant.get().getInttraCompanyId()))
-                        .address(getAddress(forwarderParticipant.get()))
-                        .build();
+                forwarderParty = new WebBLTransactionParty();
+                forwarderParty.setPartyRole(CompanyPartyType.Forwarder);
+                forwarderParty.setPartyName(forwarder.getForwarderName() != null ? forwarder.getForwarderName() : forwarderParticipant.get().getName());
+                forwarderParty.setPartyINTTRACompanyId(String.valueOf(forwarderParticipant.get().getInttraCompanyId()));
+                forwarderParty.setAddressList(forwarderParticipant.get().getAddress());
             } else {
-                forwarderParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.Forwarder)
-                        .partyName(forwarder.getForwarderName())
-                        .partyAlias(forwarder.getCompanyId())
-                        .build();
+                forwarderParty = new WebBLTransactionParty();
+                forwarderParty.setPartyRole(CompanyPartyType.Forwarder);
+                forwarderParty.setPartyName(forwarder.getForwarderName());
+                forwarderParty.setPartyINTTRACompanyId(forwarder.getCompanyId());
             }
 
             parties.add(forwarderParty);
@@ -359,7 +351,7 @@ public class MappingUtils {
 
     private static void populateNotifyParty(BlCrossReferenceType crossReferenceType,
                                             NetworkParticipant carrierNetworkParticipant,
-                                            List<TransactionParty> parties,
+                                            List<WebBLTransactionParty> parties,
                                             CacheNetworkParticipantService networkParticipantService) {
         NotifyType notify = crossReferenceType.getNotify();
         if (notify != null) {
@@ -374,54 +366,22 @@ public class MappingUtils {
                 notifyParticipant = networkParticipantService.getNetworkParticipantByCompanyId(notify.getCompanyId());
 
             }
-            TransactionParty notifyParty;
+            WebBLTransactionParty notifyParty;
             if (notifyParticipant.isPresent()) {
-                notifyParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.BLNotifyParty)
-                        .partyName(notify.getNotifyName() != null ? notify.getNotifyName() : notifyParticipant.get().getName())
-                        .partyINTTRACompanyId(String.valueOf(notifyParticipant.get().getInttraCompanyId()))
-                        .address(getAddress(notifyParticipant.get()))
-                        .build();
+                notifyParty = new WebBLTransactionParty();
+                notifyParty.setPartyRole(CompanyPartyType.BLNotifyParty);
+                notifyParty.setPartyName(notify.getNotifyName() != null ? notify.getNotifyName() : notifyParticipant.get().getName());
+                notifyParty.setPartyINTTRACompanyId(String.valueOf(notifyParticipant.get().getInttraCompanyId()));
+                notifyParty.setAddressList(notifyParticipant.get().getAddress());
             } else {
-                notifyParty = TransactionParty.builder()
-                        .partyRole(CompanyPartyType.BLNotifyParty)
-                        .partyName(notify.getNotifyName())
-                        .partyAlias(notify.getCompanyId())
-                        .build();
+                notifyParty =  new WebBLTransactionParty();
+                notifyParty.setPartyRole(CompanyPartyType.BLNotifyParty);
+                notifyParty.setPartyName(notify.getNotifyName());
+                notifyParty.setPartyAlias(notify.getCompanyId());
             }
 
             parties.add(notifyParty);
         }
-    }
-
-    private static String getAddress(NetworkParticipant participant) {
-        StringBuffer stringBuffer = new StringBuffer();
-        if (participant != null && participant.getAddress() != null) {
-            participant.getAddress().forEach(address -> {
-                if (address.getStreet1() != null) {
-                    stringBuffer.append(address.getStreet1()).append(", ");
-                }
-                if (address.getStreet2() != null) {
-                    stringBuffer.append(address.getStreet1()).append(", ");
-                }
-                if (address.getStreet2() != null) {
-                    stringBuffer.append(address.getStreet1()).append(", ");
-                }
-                if (address.getCity() != null) {
-                    stringBuffer.append(address.getCity()).append(", ");
-                }
-                if (address.getState() != null) {
-                    stringBuffer.append(address.getState()).append(", ");
-                }
-                if (address.getCountry() != null) {
-                    stringBuffer.append(address.getCountry()).append(", ");
-                }
-                if (address.getZip() != null) {
-                    stringBuffer.append(address.getZip()).append(", ");
-                }
-            });
-        }
-        return stringBuffer.toString();
     }
 
     public static void populateReferences(BlCrossReferenceType crossReferenceType, BillOfLading billOfLading) {

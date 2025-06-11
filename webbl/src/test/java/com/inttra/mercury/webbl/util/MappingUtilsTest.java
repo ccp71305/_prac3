@@ -565,39 +565,6 @@ public class MappingUtilsTest {
     }
 
     @Test
-    void getAddress_variousFields() {
-        NetworkParticipant np = new NetworkParticipant();
-        Address addr = new Address();
-        addr.setStreet1("S1");
-        addr.setStreet2("S2");
-        addr.setCity("C");
-        addr.setState("ST");
-        addr.setCountry("CO");
-        addr.setZip("ZP");
-        np.setAddress(List.of(addr));
-        String result = invokeGetAddress(np);
-        assertThat(result).contains("S1").contains("C").contains("ST").contains("CO").contains("ZP");
-    }
-
-    @Test
-    void getAddress_nullAndEmpty() {
-        assertThat(invokeGetAddress(null)).isEmpty();
-        NetworkParticipant np = new NetworkParticipant();
-        np.setAddress(null);
-        assertThat(invokeGetAddress(np)).isEmpty();
-    }
-
-    private String invokeGetAddress(NetworkParticipant np) {
-        try {
-            var m = MappingUtils.class.getDeclaredMethod("getAddress", NetworkParticipant.class);
-            m.setAccessible(true);
-            return (String) m.invoke(null, np);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Test
     void populateReferences_allTypes() {
         BlCrossReferenceType crossRef = new BlCrossReferenceType();
         ReferencesType refs = new ReferencesType();

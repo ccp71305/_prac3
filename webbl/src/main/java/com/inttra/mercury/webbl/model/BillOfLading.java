@@ -22,6 +22,6 @@ public class BillOfLading {
     private Transport transport;
     private LetterOfCredit letterOfCredit;
     private List<Reference> references;
-    private List<TransactionParty> parties;
+    private List<WebBLTransactionParty> parties;
     private List<Equipment> equipments;
 }
