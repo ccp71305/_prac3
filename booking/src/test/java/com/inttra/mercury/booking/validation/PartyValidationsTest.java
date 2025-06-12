@@ -20,7 +20,6 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.ChargeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PaymentTermType;
 import com.inttra.mercury.booking.model.Party;
-import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
@@ -32,9 +31,25 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Booker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Carrier;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Consignee;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.ContractParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.CustomsBroker;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FirstAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Forwarder;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.FreightPayer;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MainNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.MessageRecipient;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.testng.Assert.assertThrows;
+import static org.testng.AssertJUnit.assertEquals;
+import static org.testng.AssertJUnit.assertFalse;
+import static org.testng.AssertJUnit.assertTrue;
 
 public class PartyValidationsTest {
 
@@ -46,7 +61,7 @@ public class PartyValidationsTest {
   public void setUp() throws Exception {
     validations = new PartyValidations();
     bookingRequestContract = new BookingRequestContract();
-    validationContext = Mockito.mock(ValidationContext.class);
+    validationContext = mock(ValidationContext.class);
     when(validationContext.getLocale()).thenCallRealMethod();
   }
 
@@ -119,7 +134,7 @@ public class PartyValidationsTest {
         partyList.add(party);
 
 
-        CancelMessage contract = Mockito.mock(CancelMessage.class);
+        CancelMessage contract = mock(CancelMessage.class);
         when(contract.getBookingStateValue()).thenReturn(BookingState.CANCEL);
         when(contract.getTransactionParties()).thenReturn(partyList);
 
@@ -312,7 +327,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkEmail(errors, Emails, PartyRole.Shipper, "TestShipper", PartyValidations.ERROR_200135);
-    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
+    errors.forEach(x -> x.calcMessage(mock(Contract.class), validationContext));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(errors.get(0).getMessage().contains("Information Contact Email Address"));
@@ -326,7 +341,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkAnyOneContactExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200132);
-    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
+    errors.forEach(x -> x.calcMessage(mock(Contract.class), validationContext));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(
@@ -345,7 +360,7 @@ public class PartyValidationsTest {
 
     List<ValidationError> errors = new ArrayList<>();
     errors = validations.checkAnyOneEmailExists(errors, contact, PartyRole.Shipper, PartyValidations.ERROR_200140);
-    errors.forEach(x -> x.calcMessage(Mockito.mock(Contract.class), validationContext));
+    errors.forEach(x -> x.calcMessage(mock(Contract.class), validationContext));
     Assert.assertNotNull(errors);
     Assert.assertEquals(errors.size(), 1);
     Assert.assertTrue(
@@ -666,6 +681,254 @@ public class PartyValidationsTest {
         Assert.assertNotNull(errors);
         Assert.assertEquals(errors.size(), 1);
         Assert.assertEquals(errors.get(0).getCode(), PartyValidations.ERROR_215054);
+    }
+
+
+    @Test
+    void checkForChargesReturnsEmptyWhenNoCharges() {
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+        TransactionParty party = mock(TransactionParty.class);
+        when(contract.getTransactionParties()).thenReturn(Collections.singletonList(party));
+        when(party.getCharges()).thenReturn(null);
+        assertTrue(validations.checkForCharges(contract, null).isEmpty());
+    }
+
+    @Test
+    void checkForChargesReturnsErrorForInvalidPaymentTerm() {
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+        TransactionParty party = mock(TransactionParty.class);
+        Charge charge = mock(Charge.class);
+        when(charge.getPaymentTerm()).thenReturn(null);
+        when(party.getCharges()).thenReturn(Collections.singletonList(charge));
+        when(contract.getTransactionParties()).thenReturn(Collections.singletonList(party));
+        List<ValidationError> errors = validations.checkForCharges(contract, null);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkForHaulagePartiesReturnsEmptyWhenNoEquipment() {
+        Contract contract = mock(Contract.class);
+        when(contract.calcEquipment()).thenReturn(Collections.emptyList());
+        assertTrue(validations.checkForHaulageParties(contract, null).isEmpty());
+    }
+
+    @Test
+    void checkShipperFreightForwarderExistsAddsErrorIfNonePresent() {
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+        when(contract.getTransactionParties()).thenReturn(Collections.emptyList());
+        List<ValidationError> errors = validations.checkShipperFreightForwarderExists(contract, null);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkShipperFreightForwarderPartyIdReturnsErrorIfNoIds() {
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+        TransactionParty shipper = mock(TransactionParty.class);
+        when(shipper.calcPartyRole()).thenReturn(PartyRole.Shipper);
+        when(shipper.getPartyId()).thenReturn("");
+        when(shipper.getPartyAlias()).thenReturn("");
+        when(contract.getTransactionParties()).thenReturn(Collections.singletonList(shipper));
+        List<ValidationError> errors = validations.checkShipperFreightForwarderPartyId(contract, null);
+        assertFalse(errors.isEmpty());
+    }
+
+  
+    @Test
+    void checkPartyIdentifierExistsAddsErrorIfAllFieldsEmpty() {
+        TransactionParty party = mock(TransactionParty.class);
+        when(party.getPartyAlias()).thenReturn("");
+        when(party.getPartyINTTRACompanyId()).thenReturn("");
+        when(party.getDunsNumber()).thenReturn("");
+        when(party.getPassThroughCode()).thenReturn("");
+        when(party.getPartyName()).thenReturn("");
+        when(party.calcPartyRole()).thenReturn(PartyRole.Consignee);
+        List<ValidationError> errors = validations.checkPartyIdentifierExists(party, new ArrayList<>(), null);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkPhoneAddsErrorForDotOnlyPhone() {
+        List<String> phones = Collections.singletonList("...");
+        List<ValidationError> errors = validations.checkPhone(new ArrayList<>(), phones, PartyRole.Consignee, "name");
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkEmailAddsErrorForLongEmail() {
+        String longEmail = "a".repeat(513) + "@test.com";
+        List<String> emails = Collections.singletonList(longEmail);
+        List<ValidationError> errors = validations.checkEmail(new ArrayList<>(), emails, PartyRole.Consignee, "name", PartyValidations.ERROR_200135);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkAnyOneContactExistsAddsErrorIfNoContactDetails() {
+        Contact contact = mock(Contact.class);
+        when(contact.getName()).thenReturn("name");
+        when(contact.getFaxes()).thenReturn(Collections.emptyList());
+        when(contact.getEmails()).thenReturn(Collections.emptyList());
+        when(contact.getPhones()).thenReturn(Collections.emptyList());
+        List<ValidationError> errors = validations.checkAnyOneContactExists(new ArrayList<>(), contact, PartyRole.Consignee, PartyValidations.ERROR_200132);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkAnyOneEmailExistsAddsErrorIfNoEmails() {
+        Contact contact = mock(Contact.class);
+        when(contact.getName()).thenReturn("name");
+        when(contact.getEmails()).thenReturn(Collections.emptyList());
+        List<ValidationError> errors = validations.checkAnyOneEmailExists(new ArrayList<>(), contact, PartyRole.Consignee, PartyValidations.ERROR_200140);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkMessageRecipientPartyNotificationContactAddsErrorIfNone() {
+        TransactionParty party = mock(TransactionParty.class);
+        when(party.calcPartyRole()).thenReturn(PartyRole.MessageRecipient);
+        when(party.getContacts()).thenReturn(Collections.emptyList());
+        List<ValidationError> errors = validations.checkMessageRecipientPartyNotificationContact(new ArrayList<>(), party);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkContactNameAddsErrorForDotOnlyName() {
+        Contact contact = mock(Contact.class);
+        when(contact.getName()).thenReturn("...");
+        List<ValidationError> errors = validations.checkContactName(new ArrayList<>(), contact, PartyRole.Consignee);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void checkContactNameExistsAddsErrorIfNameMissing() {
+        Contact contact = mock(Contact.class);
+        when(contact.getPhones()).thenReturn(Collections.singletonList("123"));
+        when(contact.getEmails()).thenReturn(Collections.emptyList());
+        when(contact.getFaxes()).thenReturn(Collections.emptyList());
+        when(contact.getName()).thenReturn("");
+        List<ValidationError> errors = validations.checkContactNameExists(new ArrayList<>(), contact, PartyRole.Consignee);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void verifyBookerThrowsIfBookerPartyNull() {
+        assertThrows(ResolutionException.class, () -> validations.verifyBooker(null, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyBookerThrowsIfBookerPartyIdAndAliasNull() {
+        Party booker = mock(Party.class);
+        when(booker.getPartyId()).thenReturn(null);
+        when(booker.getPartyAlias()).thenReturn(null);
+        assertThrows(ResolutionException.class, () -> validations.verifyBooker(booker, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyBookerThrowsIfResolvedPartyNullAndPartyIdPresent() {
+        Party booker = mock(Party.class);
+        when(booker.getPartyId()).thenReturn("id");
+        when(booker.getPartyAlias()).thenReturn(null);
+        assertThrows(ResolutionException.class, () -> validations.verifyBooker(booker, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyBookerThrowsIfResolvedPartyNullAndPartyAliasPresent() {
+        Party booker = mock(Party.class);
+        when(booker.getPartyId()).thenReturn(null);
+        when(booker.getPartyAlias()).thenReturn("alias");
+        assertThrows(ResolutionException.class, () -> validations.verifyBooker(booker, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyCarrierThrowsIfCarrierPartyNull() {
+        assertThrows(ResolutionException.class, () -> validations.verifyCarrier(null, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyCarrierThrowsIfCarrierPartyIdAndAliasNull() {
+        Party carrier = mock(Party.class);
+        when(carrier.getPartyId()).thenReturn(null);
+        when(carrier.getPartyAlias()).thenReturn(null);
+        assertThrows(ResolutionException.class, () -> validations.verifyCarrier(carrier, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyCarrierThrowsIfResolvedPartyNullAndPartyIdPresent() {
+        Party carrier = mock(Party.class);
+        when(carrier.getPartyId()).thenReturn("id");
+        when(carrier.getPartyAlias()).thenReturn(null);
+        assertThrows(ResolutionException.class, () -> validations.verifyCarrier(carrier, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void verifyCarrierThrowsIfResolvedPartyNullAndPartyAliasPresent() {
+        Party carrier = mock(Party.class);
+        when(carrier.getPartyId()).thenReturn(null);
+        when(carrier.getPartyAlias()).thenReturn("alias");
+        assertThrows(ResolutionException.class, () -> validations.verifyCarrier(carrier, null, BookingState.REQUEST));
+    }
+
+    @Test
+    void checkForContactMaxOccuranceAddsErrorIfOverLimit() {
+        Contract contract = mock(Contract.class);
+        TransactionParty party = mock(TransactionParty.class);
+        Contact contact = mock(Contact.class);
+        when(contact.getEmails()).thenReturn(Arrays.asList("a","b","c","d","e","f","g","h","i","j"));
+        when(contact.getPhones()).thenReturn(Collections.emptyList());
+        when(contact.getFaxes()).thenReturn(Collections.emptyList());
+        when(party.getContacts()).thenReturn(Collections.singletonList(contact));
+        when(party.calcPartyRole()).thenReturn(PartyRole.Consignee);
+        when(contract.getTransactionParties()).thenReturn(Collections.singletonList(party));
+        List<ValidationError> errors = validations.checkForContactMaxOccurance(contract, null);
+        assertFalse(errors.isEmpty());
+    }
+
+    @Test
+    void returnsErrorWhenNoShipperOrForwarder() {
+        List<TransactionParty> parties = new ArrayList<>();
+        bookingRequestContract.setParties(parties);
+
+        List<ValidationError> errors = validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
+
+        assertEquals(1, errors.size());
+        assertEquals(PartyValidations.ERROR_200771, errors.get(0).getCode());
+    }
+
+    @Test
+    void noErrorWhenShipperPresent() {
+        TransactionParty shipper = mock(TransactionParty.class);
+        when(shipper.calcPartyRole()).thenReturn(PartyRole.Shipper);
+        List<TransactionParty> parties = Collections.singletonList(shipper);
+        bookingRequestContract.setParties(parties);
+
+        List<ValidationError> errors = validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
+
+        assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void noErrorWhenForwarderPresent() {
+        TransactionParty forwarder = mock(TransactionParty.class);
+        when(forwarder.calcPartyRole()).thenReturn(PartyRole.Forwarder);
+        List<TransactionParty> parties = Collections.singletonList(forwarder);
+        bookingRequestContract.setParties(parties);
+
+        List<ValidationError> errors = validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
+
+        assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void noErrorWhenBothPresent() {
+        TransactionParty shipper = mock(TransactionParty.class);
+        TransactionParty forwarder = mock(TransactionParty.class);
+        when(shipper.calcPartyRole()).thenReturn(PartyRole.Shipper);
+        when(forwarder.calcPartyRole()).thenReturn(PartyRole.Forwarder);
+        List<TransactionParty> parties = Arrays.asList(shipper, forwarder);
+        bookingRequestContract.setParties(parties);
+
+        List<ValidationError> errors = validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
+
+        assertTrue(errors.isEmpty());
     }
 
 }

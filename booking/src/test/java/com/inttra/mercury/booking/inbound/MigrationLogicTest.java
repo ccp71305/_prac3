@@ -1,6 +1,8 @@
 package com.inttra.mercury.booking.inbound;
 
+import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.ParticipantModule;
@@ -89,5 +91,107 @@ public class MigrationLogicTest {
 
         Assertions.assertTrue(result);
     }
+
+    @Test
+    public void isRACMigrated_returnsTrueWhenInttraReferenceIsNullAndStateIsAmendAndNoBookingsFound() {
+        BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+        TransactionParty booker = new TransactionParty();
+        Mockito.when(request.getBooker()).thenReturn(booker);
+        Mockito.when(request.getInttraReference()).thenReturn(null);
+        Mockito.when(request.getChannel()).thenReturn(Channel.WEB);
+        Mockito.when(request.getBookingState()).thenReturn(BookingState.AMEND);
+        Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.AMEND);
+        Mockito.when(request.getShipmentId()).thenReturn("SHIPMENT_ID");
+
+        TransactionParty resolvedBooker = Mockito.mock(TransactionParty.class);
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(resolvedBooker);
+        Mockito.when(resolvedBooker.getPartyId()).thenReturn("PARTY_ID");
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .moduleStatus(Collections.singletonList(ParticipantModule.builder()
+                                .module("Booking")
+                                .migrated(5)
+                                .migratedDate(new Date(System.currentTimeMillis() - 1000))
+                                .id(123)
+                        .build()))
+                .build();
+        Mockito.when(partyLocator.findNetworkParticipant(Mockito.anyString()))
+                .thenReturn(Optional.of(networkParticipant));
+        Mockito.when(bookingLocator.findByBookerIdAndShipmentIdIncludeCoreBooking(Mockito.anyString(), Mockito.anyString()))
+                .thenReturn(Collections.emptyList());
+
+        boolean result = migrationLogic.isRACMigrated(request);
+
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    public void isRACMigrated_returnsFalseWhenInttraReferenceIsNullAndStateIsAmendAndCoreBookingFound() {
+        BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+        TransactionParty booker = new TransactionParty();
+        Mockito.when(request.getBooker()).thenReturn(booker);
+        Mockito.when(request.getInttraReference()).thenReturn(null);
+        Mockito.when(request.getChannel()).thenReturn(Channel.WEB);
+        Mockito.when(request.getBookingState()).thenReturn(BookingState.AMEND);
+        Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.AMEND);
+        Mockito.when(request.getShipmentId()).thenReturn("SHIPMENT_ID");
+
+        TransactionParty resolvedBooker = Mockito.mock(TransactionParty.class);
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(resolvedBooker);
+        Mockito.when(resolvedBooker.getPartyId()).thenReturn("PARTY_ID");
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .moduleStatus(Collections.singletonList(ParticipantModule.builder()
+                        .module("Booking")
+                        .migrated(5)
+                        .migratedDate(new Date(System.currentTimeMillis() - 1000))
+                        .id(123)
+                        .build()))
+                .build();
+        Mockito.when(partyLocator.findNetworkParticipant(Mockito.anyString()))
+                .thenReturn(Optional.of(networkParticipant));
+
+        Booking coreBooking = Mockito.mock(Booking.class);
+        Mockito.when(coreBooking.isCoreBooking()).thenReturn(true);
+        Mockito.when(bookingLocator.findByBookerIdAndShipmentIdIncludeCoreBooking(Mockito.anyString(), Mockito.anyString()))
+                .thenReturn(Collections.singletonList(coreBooking));
+
+        boolean result = migrationLogic.isRACMigrated(request);
+
+        Assertions.assertFalse(result);
+    }
+    @Test
+    public void isRACMigrated_returnsFalseWhenInttraReferenceIsNullAndStateIsAmendAndCoreBookingNotFound() {
+        BookingRequestContract request = Mockito.mock(BookingRequestContract.class);
+        TransactionParty booker = new TransactionParty();
+        Mockito.when(request.getBooker()).thenReturn(booker);
+        Mockito.when(request.getInttraReference()).thenReturn(null);
+        Mockito.when(request.getChannel()).thenReturn(Channel.WEB);
+        Mockito.when(request.getBookingState()).thenReturn(BookingState.AMEND);
+        Mockito.when(request.getBookingStateValue()).thenReturn(BookingState.AMEND);
+        Mockito.when(request.getShipmentId()).thenReturn("SHIPMENT_ID");
+
+        TransactionParty resolvedBooker = Mockito.mock(TransactionParty.class);
+        Mockito.when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(resolvedBooker);
+        Mockito.when(resolvedBooker.getPartyId()).thenReturn("PARTY_ID");
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .moduleStatus(Collections.singletonList(ParticipantModule.builder()
+                        .module("Booking")
+                        .migrated(5)
+                        .migratedDate(new Date(System.currentTimeMillis() - 1000))
+                        .id(123)
+                        .build()))
+                .build();
+        Mockito.when(partyLocator.findNetworkParticipant(Mockito.anyString()))
+                .thenReturn(Optional.of(networkParticipant));
+
+        Booking coreBooking = Mockito.mock(Booking.class);
+        Mockito.when(coreBooking.isCoreBooking()).thenReturn(false);
+        Mockito.when(bookingLocator.findByBookerIdAndShipmentIdIncludeCoreBooking(Mockito.anyString(), Mockito.anyString()))
+                .thenReturn(Collections.singletonList(coreBooking));
+
+        boolean result = migrationLogic.isRACMigrated(request);
+
+        Assertions.assertTrue(result);
+    }
+
 
 }
