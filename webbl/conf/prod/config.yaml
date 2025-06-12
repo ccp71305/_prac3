@@ -74,7 +74,7 @@ appianWayConfig:
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
   parallelism: 3
-  database:
+  networkDataBase:
     # the name of the JDBC driver, mysql in our case
     driverClass: software.aws.rds.jdbc.mysql.Driver
     # the username
