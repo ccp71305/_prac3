@@ -4,70 +4,105 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 import java.util.Set;
 
-public class SpotRateConfigTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SpotRateConfigTest {
 
     @Test
-    public void validationFailsWhenRequiredFieldsAreNull() {
+    void validationFailsWhenRequiredFieldsAreNull() {
         SpotRateConfig config = new SpotRateConfig();
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
 
         Set<ConstraintViolation<SpotRateConfig>> violations = validator.validate(config);
-        Assertions.assertFalse(violations.isEmpty());
+        assertFalse(violations.isEmpty());
     }
 
     @Test
-    public void validationFailsWhenSpotRatesEnabledIsInvalidBoolean() {
+    void validationFailsWhenSpotRatesEnabledIsInvalidBoolean() {
         SpotRateConfig config = new SpotRateConfig();
         config.setSpotRatesEnabled("invalid");
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
 
         Set<ConstraintViolation<SpotRateConfig>> violations = validator.validate(config);
-        Assertions.assertFalse(violations.isEmpty());
-        Assertions.assertFalse(config.isSpotRatesEnabled());
+        assertFalse(violations.isEmpty());
+        assertFalse(config.isSpotRatesEnabled());
     }
 
     @Test
-    public void validationSucceedsWhenAllRequiredFieldsAreValid() {
+    void validationSucceedsWhenAllRequiredFieldsAreValid() {
         SpotRateConfig config = new SpotRateConfig();
         config.setSpotRatesEnabled("true");
         config.setCarrierScacWithIntegration(Map.of("carrier1", "integration1"));
         config.setConnectTimeout(5000);
         config.setReadTimeout(5000);
-        config.setIntegrationConfig(Map.of("carrier1", new SpotRateCarrierConfig()));
+        SpotRateCarrierConfig spotRateCarrierConfig = new SpotRateCarrierConfig();
+        spotRateCarrierConfig.setAuthToken("authToken");
+        spotRateCarrierConfig.setContainerTypesURL("http://example.com/containerTypes");
+        spotRateCarrierConfig.setSpotRatesURL("http://example.com/spotRates");
+        spotRateCarrierConfig.setTermsAndConditionsUrl("http://example.com/terms");
+        config.setIntegrationConfig(Map.of("carrier1", spotRateCarrierConfig));
 
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
 
         Set<ConstraintViolation<SpotRateConfig>> violations = validator.validate(config);
-        Assertions.assertFalse(violations.isEmpty());
+        assertTrue(violations.isEmpty());
     }
 
     @Test
-    public void isSpotRatesEnabledReturnsTrueForValidBooleanString() {
+    void isSpotRatesEnabledReturnsTrueForValidBooleanString() {
         SpotRateConfig config = new SpotRateConfig();
         config.setSpotRatesEnabled("true");
-        Assertions.assertTrue(config.isSpotRatesEnabled());
+        assertTrue(config.isSpotRatesEnabled());
     }
 
     @Test
-    public void isSpotRatesEnabledReturnsFalseForInvalidBooleanString() {
+    void isSpotRatesEnabledReturnsFalseForInvalidBooleanString() {
         SpotRateConfig config = new SpotRateConfig();
         config.setSpotRatesEnabled("invalid");
-        Assertions.assertFalse(config.isSpotRatesEnabled());
+        assertFalse(config.isSpotRatesEnabled());
     }
 
     @Test
-    public void isSpotRatesEnabledReturnsFalseForNullValue() {
+    void isSpotRatesEnabledReturnsFalseForNullValue() {
         SpotRateConfig config = new SpotRateConfig();
         config.setSpotRatesEnabled(null);
-        Assertions.assertFalse(config.isSpotRatesEnabled());
+        assertFalse(config.isSpotRatesEnabled());
+    }
+
+    @Test
+    void gettersAndSettersWorkCorrectly() {
+        SpotRateConfig config = new SpotRateConfig();
+
+        config.setSpotRatesEnabled("true");
+        config.setCarrierScacWithIntegration(Map.of("carrier1", "integration1"));
+        config.setConnectTimeout(3000);
+        config.setReadTimeout(4000);
+        config.setIntegrationConfig(Map.of("carrier1", new SpotRateCarrierConfig()));
+
+        assertEquals("true", config.getSpotRatesEnabled());
+        assertEquals(Map.of("carrier1", "integration1"), config.getCarrierScacWithIntegration());
+        assertEquals(3000, config.getConnectTimeout());
+        assertEquals(4000, config.getReadTimeout());
+        assertEquals(Map.of("carrier1", new SpotRateCarrierConfig()), config.getIntegrationConfig());
+    }
+
+    @Test
+    void toStringReturnsNonNullString() {
+        SpotRateConfig config = new SpotRateConfig();
+        config.setSpotRatesEnabled("true");
+        config.setCarrierScacWithIntegration(Map.of("carrier1", "integration1"));
+
+        assertNotNull(config.toString());
     }
 }

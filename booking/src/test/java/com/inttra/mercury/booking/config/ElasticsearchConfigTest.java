@@ -5,14 +5,19 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-public class ElasticsearchConfigTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ElasticsearchConfigTest {
+
     @Test
-    public void validationFailsWhenEndpointUrlIsNull() {
+    void validationFailsWhenEndpointUrlIsNull() {
         ElasticsearchConfig config = new ElasticsearchConfig();
         config.setEndpointUrl(null);
 
@@ -20,11 +25,11 @@ public class ElasticsearchConfigTest {
         Validator validator = factory.getValidator();
 
         Set<ConstraintViolation<ElasticsearchConfig>> violations = validator.validate(config);
-        Assertions.assertFalse(violations.isEmpty());
+        assertFalse(violations.isEmpty());
     }
 
     @Test
-    public void validationFailsWhenEndpointUrlIsEmpty() {
+    void validationFailsWhenEndpointUrlIsEmpty() {
         ElasticsearchConfig config = new ElasticsearchConfig();
         config.setEndpointUrl("");
 
@@ -32,11 +37,11 @@ public class ElasticsearchConfigTest {
         Validator validator = factory.getValidator();
 
         Set<ConstraintViolation<ElasticsearchConfig>> violations = validator.validate(config);
-        Assertions.assertFalse(violations.isEmpty());
+        assertFalse(violations.isEmpty());
     }
 
     @Test
-    public void validationSucceedsWhenAllRequiredFieldsAreValid() {
+    void validationSucceedsWhenAllRequiredFieldsAreValid() {
         ElasticsearchConfig config = new ElasticsearchConfig();
         config.setEndpointUrl("http://valid-url.com");
         config.setRegion("us-east-1");
@@ -47,20 +52,57 @@ public class ElasticsearchConfigTest {
         Validator validator = factory.getValidator();
 
         Set<ConstraintViolation<ElasticsearchConfig>> violations = validator.validate(config);
-        Assertions.assertTrue(violations.isEmpty());
+        assertTrue(violations.isEmpty());
     }
 
     @Test
-    public void defaultValuesAreSetCorrectly() {
+    void defaultValuesAreSetCorrectly() {
         ElasticsearchConfig config = new ElasticsearchConfig();
 
-        Assertions.assertEquals(3, config.getNumberOfShards());
-        Assertions.assertEquals(1, config.getNumberOfReplicas());
-        Assertions.assertFalse(config.isIndexingEnabled());
-        Assertions.assertEquals(3000, config.getConnTimeoutMillis());
-        Assertions.assertEquals(3000, config.getReadTimeoutMillis());
-        Assertions.assertEquals(3, config.getMaxRetries());
-        Assertions.assertEquals(ElasticsearchSupport.AWS_SERVICE_NAME, config.getService());
+        assertEquals(3, config.getNumberOfShards());
+        assertEquals(1, config.getNumberOfReplicas());
+        assertFalse(config.isIndexingEnabled());
+        assertEquals(3000, config.getConnTimeoutMillis());
+        assertEquals(3000, config.getReadTimeoutMillis());
+        assertEquals(3, config.getMaxRetries());
+        assertEquals(ElasticsearchSupport.AWS_SERVICE_NAME, config.getService());
     }
-    
+
+    @Test
+    void gettersAndSettersWorkCorrectly() {
+        ElasticsearchConfig config = new ElasticsearchConfig();
+
+        config.setEndpointUrl("http://example.com");
+        config.setRegion("us-west-2");
+        config.setService("custom-service");
+        config.setUsername("admin");
+        config.setPassword("secret");
+        config.setNumberOfShards(5);
+        config.setNumberOfReplicas(2);
+        config.setIndexingEnabled(true);
+        config.setConnTimeoutMillis(5000);
+        config.setReadTimeoutMillis(4000);
+        config.setMaxRetries(4);
+
+        assertEquals("http://example.com", config.getEndpointUrl());
+        assertEquals("us-west-2", config.getRegion());
+        assertEquals("custom-service", config.getService());
+        assertEquals("admin", config.getUsername());
+        assertEquals("secret", config.getPassword());
+        assertEquals(5, config.getNumberOfShards());
+        assertEquals(2, config.getNumberOfReplicas());
+        assertTrue(config.isIndexingEnabled());
+        assertEquals(5000, config.getConnTimeoutMillis());
+        assertEquals(4000, config.getReadTimeoutMillis());
+        assertEquals(4, config.getMaxRetries());
+    }
+
+    @Test
+    void toStringReturnsNonNullString() {
+        ElasticsearchConfig config = new ElasticsearchConfig();
+        config.setEndpointUrl("http://example.com");
+        config.setRegion("us-west-2");
+
+        assertNotNull(config.toString());
+    }
 }
