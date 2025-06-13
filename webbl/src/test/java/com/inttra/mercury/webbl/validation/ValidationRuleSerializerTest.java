@@ -5,12 +5,9 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.io.ObjectStreamClass;
-import java.lang.invoke.SerializedLambda;
-import java.lang.reflect.Method;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class ValidationRuleSerializerTest {
 

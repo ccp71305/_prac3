@@ -8,7 +8,6 @@ import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
-import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

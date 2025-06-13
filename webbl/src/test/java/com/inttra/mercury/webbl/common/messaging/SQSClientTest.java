@@ -4,7 +4,10 @@ package com.inttra.mercury.webbl.common.messaging;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
 import org.junit.jupiter.api.Test;
-import static org.mockito.Mockito.*;
+
+import static org.mockito.Mockito.argThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 class SQSClientTest {
 

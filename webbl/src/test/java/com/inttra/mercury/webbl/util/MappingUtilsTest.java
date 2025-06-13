@@ -1,6 +1,5 @@
 package com.inttra.mercury.webbl.util;
 
-import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.webbl.model.BillOfLading;
 import com.inttra.mercury.webbl.model.Date;
 import com.inttra.mercury.webbl.model.NetworkParticipant;

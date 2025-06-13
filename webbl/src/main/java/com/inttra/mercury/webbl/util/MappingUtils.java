@@ -14,7 +14,6 @@ import com.inttra.mercury.webbl.model.Location;
 import com.inttra.mercury.webbl.model.NetworkParticipant;
 import com.inttra.mercury.webbl.model.NotificationEventType;
 import com.inttra.mercury.webbl.model.Reference;
-import com.inttra.mercury.webbl.model.TransactionParty;
 import com.inttra.mercury.webbl.model.Transport;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
 import com.inttra.mercury.webbl.model.WebBLTransactionParty;
