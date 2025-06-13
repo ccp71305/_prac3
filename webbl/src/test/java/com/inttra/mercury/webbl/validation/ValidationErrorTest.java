@@ -1,91 +1,154 @@
 package com.inttra.mercury.webbl.validation;
 
 import com.inttra.mercury.webbl.util.MessageSupport;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.metadata.ConstraintDescriptor;
 import jakarta.ws.rs.core.MultivaluedHashMap;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+
+import java.lang.annotation.Annotation;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class ValidationErrorTest {
 
-    @Test
-    void testBuilderWithCode() {
-        MessageSupport messages = mock(MessageSupport.class);
+    private MessageSupport messages;
 
-        ValidationError error = ValidationError.builder(messages, "TEST_CODE").build();
-
-        assertNotNull(error);
-        assertEquals("TEST_CODE", error.getKey());
-        assertEquals("TEST_CODE", error.getCode());
+    @BeforeEach
+    void setUp() {
+        messages = Mockito.mock(MessageSupport.class);
     }
 
     @Test
-    void testValidationErrorsToResponse() {
-        MessageSupport messages = mock(MessageSupport.class);
-        ValidationError error = ValidationError.builder()
-                .code("TEST_CODE")
-                .message("Test message")
-                .messages(messages)
-                .key("TEST_KEY")
-                .validationType(ValidationType.ERROR.getValidationType())
-                .build();
+    void builder_withConstraintViolation_setsFieldsCorrectly() {
+        ConstraintViolation<?> cv = mockConstraintViolation("javax.validation.constraints.Size", "{javax.validation.constraints.Size.message}");
 
-        MultivaluedHashMap<String, ValidationMessage> response = ValidationError.validationErrorsToResponse(List.of(error));
+        ValidationError.ValidationErrorBuilder builder = ValidationError.builder(messages, cv);
+        ValidationError error = builder.build();
 
-        assertNotNull(response);
-        assertEquals(1, response.size());
-        assertEquals("Test message", response.get("TEST_CODE").get(0).getMessage());
+        assertThat(error.getCode()).isEqualTo("999990");
+        assertThat(error.getConstraintViolation()).isSameAs(cv);
     }
 
     @Test
-    void testExtractErrorsOrWarnings() {
-        ValidationMessage message = ValidationMessage.builder()
-                .message("Test message")
-                .messageType(ValidationType.ERROR.getValidationType())
-                .messageCode("TEST_CODE")
-                .build();
-
-        MultivaluedHashMap<String, ValidationMessage> errorsAndWarnings = new MultivaluedHashMap<>();
-        errorsAndWarnings.add("TEST_CODE", message);
-
-        MultivaluedHashMap<String, String> result = ValidationError.extractErrorsOrWarnings(errorsAndWarnings, ValidationType.ERROR);
-
-        assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("Test message", result.get("TEST_CODE").get(0));
+    void builder_withCode_setsKeyAndCode() {
+        ValidationError error = ValidationError.builder(messages, "SOME_CODE").build();
+        assertThat(error.getKey()).isEqualTo("SOME_CODE");
+        assertThat(error.getCode()).isEqualTo("SOME_CODE");
     }
 
     @Test
-    void testCalcDefaultMessage() {
-        MessageSupport messages = mock(MessageSupport.class);
-        when(messages.resolveMessage(anyString(), any())).thenReturn("Resolved message");
-
-        ValidationError error = ValidationError.builder(messages, "TEST_CODE").build();
-
-        String defaultMessage = error.calcDefaultMessage();
-
-        assertEquals("Resolved message", defaultMessage);
+    void builder_noArgs_buildsWithDefaults() {
+        ValidationError error = ValidationError.builder().messages(messages).key("k").code("c").build();
+        assertThat(error.getKey()).isEqualTo("k");
+        assertThat(error.getCode()).isEqualTo("c");
+        assertThat(error.getValidationType()).isEqualTo(ValidationType.ERROR.getValidationType());
     }
 
     @Test
-    void testSetAndGetMessage() {
-        MessageSupport messages = mock(MessageSupport.class);
-        ValidationError error = ValidationError.builder()
-                .code("TEST_CODE")
-                .message("Test message")
-                .messages(messages)
-                .key("TEST_KEY")
-                .validationType(ValidationType.ERROR.getValidationType())
-                .build();
-        error.setMessage("Test message");
+    void calcCodeForKey_returnsExpectedCodes() {
+        assertThat(callCalcCodeForKey("{javax.validation.constraints.Size.message}")).isEqualTo("999990");
+        assertThat(callCalcCodeForKey("{javax.validation.constraints.Min.message}")).isEqualTo("999990");
+        assertThat(callCalcCodeForKey("{javax.validation.constraints.Max.message}")).isEqualTo("777770");
+        assertThat(callCalcCodeForKey("com.inttra.mercury.booking.util.StringListPattern")).isEqualTo("999990");
+        assertThat(callCalcCodeForKey("other.key")).isEqualTo("other.key");
+    }
 
-        assertEquals("Test message", error.getMessage());
+    @Test
+    void validationErrorsToResponse_mapsErrorsCorrectly() {
+        ValidationError error1 = ValidationError.builder(messages, "CODE1").build();
+        error1.setMessage("msg1");
+        ValidationError error2 = ValidationError.builder(messages, "CODE2").build();
+        error2.setMessage("msg2");
+
+        List<ValidationError> errors = Arrays.asList(error1, error2);
+        MultivaluedHashMap<String, ValidationMessage> map = ValidationError.validationErrorsToResponse(errors);
+
+        assertThat(map.get("CODE1")).hasSize(1);
+        assertThat(map.get("CODE1").get(0).getMessage()).isEqualTo("msg1");
+        assertThat(map.get("CODE2")).hasSize(1);
+        assertThat(map.get("CODE2").get(0).getMessage()).isEqualTo("msg2");
+    }
+
+    @Test
+    void extractErrorsOrWarnings_filtersByValidationType() {
+        ValidationMessage errorMsg = ValidationMessage.builder().message("err").messageType(ValidationType.ERROR.getValidationType()).build();
+        ValidationMessage warnMsg = ValidationMessage.builder().message("warn").messageType(ValidationType.WARNING.getValidationType()).build();
+        ValidationMessage nullTypeMsg = ValidationMessage.builder().message("nullType").messageType(null).build();
+
+        MultivaluedHashMap<String, ValidationMessage> map = new MultivaluedHashMap<>();
+        map.addAll("code", Arrays.asList(errorMsg, warnMsg, nullTypeMsg));
+
+        MultivaluedHashMap<String, String> errors = ValidationError.extractErrorsOrWarnings(map, ValidationType.ERROR);
+        assertThat(errors.get("code")).containsExactlyInAnyOrder("err", "nullType");
+
+        MultivaluedHashMap<String, String> warnings = ValidationError.extractErrorsOrWarnings(map, ValidationType.WARNING);
+        assertThat(warnings.get("code")).containsExactly("warn");
+    }
+
+    @Test
+    void extractErrorsOrWarnings_handlesNullOrEmptyInput() {
+        assertThat(ValidationError.extractErrorsOrWarnings(null, ValidationType.ERROR)).isEmpty();
+        assertThat(ValidationError.extractErrorsOrWarnings(new MultivaluedHashMap<>(), ValidationType.ERROR)).isEmpty();
+    }
+
+    @Test
+    void calcDefaultMessage_callsMessageSupport() {
+        ValidationError error = ValidationError.builder(messages, "CODE").build();
+        error.setMessage("Some message");
+        Mockito.when(messages.resolveMessage(Mockito.any(), Mockito.any())).thenReturn("resolved");
+
+        String result = error.calcDefaultMessage();
+        assertThat(result).isEqualTo("resolved");
+        Mockito.verify(messages).resolveMessage(Mockito.eq("CODE"), Mockito.any());
+    }
+
+    @Test
+    void setMessage_setsMessage() {
+        ValidationError error = ValidationError.builder(messages, "CODE").build();
+        error.setMessage("abc");
+        assertThat(error.getMessage()).isEqualTo("abc");
+    }
+
+    // --- Helpers ---
+
+    private ConstraintViolation<?> mockConstraintViolation(String annotationClassName, String messageTemplate) {
+        ConstraintViolation<?> cv = Mockito.mock(ConstraintViolation.class);
+        ConstraintDescriptor<?> desc = Mockito.mock(ConstraintDescriptor.class);
+
+        // Define a real annotation class dynamically
+        class DummyAnnotation implements Annotation {
+            @Override
+            public Class<? extends Annotation> annotationType() {
+                try {
+                    return (Class<? extends Annotation>) Class.forName(annotationClassName);
+                } catch (ClassNotFoundException e) {
+                    return DummyAnnotation.class;
+                }
+            }
+        }
+        Annotation annotation = new DummyAnnotation();
+
+        doReturn(desc).when(cv).getConstraintDescriptor();
+        doReturn(annotation).when(desc).getAnnotation();
+        doReturn(messageTemplate).when(desc).getMessageTemplate();
+        return cv;
+    }
+
+    private String callCalcCodeForKey(String key) {
+        try {
+            java.lang.reflect.Method m = ValidationError.class.getDeclaredMethod("calcCodeForKey", String.class);
+            m.setAccessible(true);
+            return (String) m.invoke(null, key);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }
