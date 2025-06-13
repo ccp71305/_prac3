@@ -1,7 +1,6 @@
 package com.inttra.mercury.webbl.networkservices.subscription;
 
-
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.webbl.externalwrapper.exception.RecoverableException;
 import com.inttra.mercury.webbl.networkservices.NetworkServicesException;
 import org.junit.jupiter.api.BeforeEach;

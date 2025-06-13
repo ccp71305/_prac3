@@ -1,9 +1,9 @@
 package com.inttra.mercury.webbl.networkservices.subscription;
 
 
-import com.inttra.mercury.subscription.ConditionEvaluator;
-import com.inttra.mercury.subscription.model.ConditionOperator;
-import com.inttra.mercury.subscription.model.Subscription;
+import com.inttra.mercury.condition.ConditionEvaluator;
+import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.webbl.model.BLVersion;
 
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ public class SubscriptionHelper {
     public static List<Subscription> filterSubscriptions(BLVersion version, String direction, List<Subscription> subscriptionsList) {
         List<Subscription> subscriptions = new ArrayList<>();
         Map<String, Object> valuesMap = new HashMap<>();
-        valuesMap.put(ConditionEvaluator.CONDITION_CONTEXT_CODE, SUBSCRIPTION_DIRECTION_OUTBOUND.equalsIgnoreCase(direction) ? "publishWebBL" : "");
+        valuesMap.put(String.format(ConditionEvaluator.SOURCE_VALUES_KEY_FORMAT, ConditionEvaluator.TARGET_TYPE_CONTEXT_CODE_NAME, ConditionEvaluator.TARGET_TYPE_CONTEXT_CODE_NAME), SUBSCRIPTION_DIRECTION_OUTBOUND.equalsIgnoreCase(direction) ? "publishWebBL" : "");
 
         if (subscriptionsList != null) {
             for (Subscription subscription : subscriptionsList) {

@@ -3,7 +3,7 @@ package com.inttra.mercury.webbl.util;
 import com.inttra.mercury.webbl.model.DocumentStatus;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DocumentStatusSerializerTest {
 

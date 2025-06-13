@@ -35,7 +35,6 @@
         <mockito.version>5.14.2</mockito.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
         <assertj.version>3.26.3</assertj.version>
-        <sonar.coverage.exclusions>**/com/inttra/mercury/subscriptionhelper/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -47,17 +46,6 @@
                 <exclusion>
                     <groupId>com.fasterxml.jackson.dataformat</groupId>
                     <artifactId>jackson-dataformat-yaml</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>subscriptionhelper</artifactId>
-            <version>1.0</version>
-            <exclusions>
-                <exclusion>
-                    <artifactId>jackson-databind</artifactId>
-                    <groupId>com.fasterxml.jackson.core</groupId>
                 </exclusion>
             </exclusions>
         </dependency>
