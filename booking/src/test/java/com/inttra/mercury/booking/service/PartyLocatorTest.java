@@ -2,22 +2,27 @@ package com.inttra.mercury.booking.service;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkContact;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
 import com.inttra.mercury.booking.networkservices.alias.model.Alias;
+import com.inttra.mercury.booking.networkservices.alias.model.ReferencedEntityType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.when;
 
 public class PartyLocatorTest {
 
@@ -30,7 +35,7 @@ public class PartyLocatorTest {
         ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
         PartyLocator partyLocator = new PartyLocator(networkService, aliasService);
 
-        Mockito.when(networkService.getByInttraCompanyId(Mockito.eq(carrierId)))
+        when(networkService.getByInttraCompanyId(Mockito.eq(carrierId)))
             .thenReturn(Optional.of(new NetworkParticipant(0, carrierId, carrierId, null)));
 
         BookingRequestContract input = new BookingRequestContract();
@@ -55,7 +60,7 @@ public class PartyLocatorTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
 
         NetworkParticipantServiceImpl networkService = Mockito.mock(NetworkParticipantServiceImpl.class);
-        Mockito.when(networkService.getByInttraCompanyId(Mockito.eq(carrierId))).thenReturn(Optional.empty());
+        when(networkService.getByInttraCompanyId(Mockito.eq(carrierId))).thenReturn(Optional.empty());
 
         BookingRequestContract input = new BookingRequestContract();
         TransactionParty transactionParty = new TransactionParty();
@@ -78,10 +83,10 @@ public class PartyLocatorTest {
         String carrierId = "123456";
 
         ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
-        Mockito.when(aliasService.getByAliasName(any(), anyInt())).thenReturn(Optional.empty());
+        when(aliasService.getByAliasName(any(), anyInt())).thenReturn(Optional.empty());
 
         NetworkParticipantServiceImpl networkService = Mockito.mock(NetworkParticipantServiceImpl.class);
-        Mockito.when(networkService.getByInttraCompanyId(any())).thenReturn(Optional.empty());
+        when(networkService.getByInttraCompanyId(any())).thenReturn(Optional.empty());
 
         BookingRequestContract input = new BookingRequestContract();
 
@@ -106,7 +111,7 @@ public class PartyLocatorTest {
         String carrierScac = TestSupport.genRandomString("SCAC_");
 
         NetworkParticipantServiceImpl networkService = Mockito.mock(NetworkParticipantServiceImpl.class);
-        Mockito.when(networkService.getByScacCode(Mockito.eq(carrierScac)))
+        when(networkService.getByScacCode(Mockito.eq(carrierScac)))
                 .thenReturn(Optional.of(new NetworkParticipant(0, carrierId, carrierId, null)));
 
         BookingRequestContract input = new BookingRequestContract();
@@ -138,13 +143,13 @@ public class PartyLocatorTest {
         ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
         PartyLocator partyLocator = new PartyLocator(networkService, aliasService);
 
-        Mockito.when(networkService.getByInttraCompanyId(Mockito.eq(aliasOwner)))
+        when(networkService.getByInttraCompanyId(Mockito.eq(aliasOwner)))
             .thenReturn(Optional.of(new NetworkParticipant(aliasOwnerId, aliasOwner, aliasOwner, null)));
-        Mockito.when(networkService.getByScacCode(Mockito.eq(carrierAlias))).thenReturn(Optional.empty());
-        Mockito.when(aliasService.getByAliasName(Mockito.eq(carrierAlias), Mockito.eq(aliasOwnerId)))
+        when(networkService.getByScacCode(Mockito.eq(carrierAlias))).thenReturn(Optional.empty());
+        when(aliasService.getByAliasName(Mockito.eq(carrierAlias), Mockito.eq(aliasOwnerId)))
             .thenReturn(Optional.of(Collections.singletonList(Alias.builder().refId(1).build())));
 
-        Mockito.when(networkService.getByNetworkParticipantId(1)).thenReturn(
+        when(networkService.getByNetworkParticipantId(1)).thenReturn(
                 Optional.of(new NetworkParticipant(1, carrierId, carrierId, null))
         );
         TransactionParty transactionParty = new TransactionParty();
@@ -164,7 +169,7 @@ public class PartyLocatorTest {
     @Test
     public void testGetPartyWithNoCarrierId() throws Exception {
         BookingRequestContract input = Mockito.mock(BookingRequestContract.class);
-        Mockito.when(input.getCarrier()).thenReturn(null);
+        when(input.getCarrier()).thenReturn(null);
 
         NetworkParticipantServiceImpl networkService = Mockito.mock(NetworkParticipantServiceImpl.class);
         ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
@@ -174,4 +179,49 @@ public class PartyLocatorTest {
 
         Assert.assertNull(carrier);
     }
+    
+    @Test
+    public void testResolvePartyAlias_emptyParty(){
+
+        NetworkParticipantServiceImpl networkService = Mockito.mock(NetworkParticipantServiceImpl.class);
+        ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
+        PartyLocator partyLocator = new PartyLocator(networkService, aliasService);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
+        transactionParty.setPartyINTTRACompanyId(null);
+        transactionParty.setPartyAlias("ALIAS");
+        NetworkParticipant networkParticipant = new NetworkParticipant(1, "CARRIER_ID", "CARRIER_NAME", null);
+        Alias alias1 = Alias.builder().refId(1).refType(ReferencedEntityType.PARTICIPANT).build();
+        Alias alias2 = Alias.builder().refId(2).refType(ReferencedEntityType.PARTICIPANT).build();
+        when(aliasService.getByAliasName(any(),anyInt())).thenReturn(Optional.of(List.of(alias1, alias2)));
+        
+        when(networkService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.of(networkParticipant));
+        TransactionParty party = partyLocator.resolveParty(transactionParty, TestSupport.genRandomString("Booker_"));
+        Assert.assertTrue(party!=null);
+    }
+
+    @Test
+    public void testResolvePartyCompanyId(){
+
+        NetworkParticipantServiceImpl networkService = Mockito.mock(NetworkParticipantServiceImpl.class);
+        ParticipantsAliasService aliasService = Mockito.mock(ParticipantsAliasService.class);
+        PartyLocator partyLocator = new PartyLocator(networkService, aliasService);
+        TransactionParty transactionParty = new TransactionParty();
+        transactionParty.setRole(PartyRole.Carrier);
+        transactionParty.setPartyINTTRACompanyId("12345");
+        transactionParty.setPartyAlias(null);
+        NetworkParticipant networkParticipant = new NetworkParticipant(1, "CARRIER_ID", "CARRIER_NAME", null);
+        networkParticipant.setContact(NetworkContact.builder().id(123).emailAddress("testemail")
+                        .primaryPhone("testphone")
+                        .fax("testfax")
+                        .firstName("TestFirstName")
+                        .surname("TestSurname")
+                
+                .build());
+
+        when(networkService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.of(networkParticipant));
+        TransactionParty party = partyLocator.resolveParty(transactionParty, TestSupport.genRandomString("Booker_"));
+        Assert.assertTrue(party!=null);
+    }
+    
 }

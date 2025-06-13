@@ -1,0 +1,50 @@
+{
+  "role": "Carrier",
+  "partyINTTRACompanyId": "888999",
+  "partyAlias": "PARTYALIAS_U01kp2",
+  "partyName1": "PARTYNAME_jwGT5iS3",
+  "dunsNumber": "DUNSNUMBER_jxXlxaR",
+  "passThroughCode": "PASSTHROUGHCODE_SeQvh9Tv",
+  "address": {
+    "unstructuredAddress01": "UNSTRUCTUREDADDRESS01_GMlKI0",
+    "unstructuredAddress02": "UNSTRUCTUREDADDRESS02_qUc0sMoX",
+    "unstructuredAddress03": "UNSTRUCTUREDADDRESS03_ELCpA",
+    "unstructuredAddress04": "UNSTRUCTUREDADDRESS04_JyC6Y",
+    "street01": "STREET01_lMX0HjIV",
+    "street02": "STREET02_Hy94vP",
+    "city": "CITY_KUlSt3Ru",
+    "state": "STATE_7p1mJklQb",
+    "postalCode": "POSTALCODE_dQ",
+    "country": {
+      "countryCodeType": "ISO",
+      "countryCodeValue": "DE",
+      "countryName": "TEST_CNTRY_NAME"
+    }
+  },
+  "contacts": [{
+    "name": "NAME_aJgJohC",
+    "contactType": "NotificationContact",
+    "phones": ["_ZQkqz56a", "_6goVWw8Ps"],
+    "faxes": ["_Dy4yK", "_fe9XCb"],
+    "emails": ["_0zDXa1BQ4", "_5MfAzCy"]
+  }, {
+    "name": "NAME_wKiWVCc",
+    "contactType": "NotificationContact",
+    "phones": ["_QQL0I", "_c8bc88y6"],
+    "faxes": ["_vZKzHdCk", "_atvAnkAH"],
+    "emails": ["_74fs6bw2D", "_4P1oCu"]
+  }
+  ],
+  "requestedDocuments": [{
+    "blType": "SeaWayBill",
+    "blStatusType": "Freighted",
+    "quantity": 6459,
+    "houseBillNumber": "HOUSEBILLNUMBER_sU0oCdZOm"
+  }, {
+    "blType": "HouseBill",
+    "blStatusType": "Freighted",
+    "quantity": 2796,
+    "houseBillNumber": "HOUSEBILLNUMBER_VzasXO"
+  }
+  ]
+}

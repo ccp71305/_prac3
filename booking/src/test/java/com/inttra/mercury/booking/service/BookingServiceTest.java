@@ -1,6 +1,12 @@
 package com.inttra.mercury.booking.service;
 
 import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -12,6 +18,8 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.config.BookingConfig;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
+import com.inttra.mercury.booking.dynamodb.ContractTypeConverter;
+import com.inttra.mercury.booking.dynamodb.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.booking.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.inbound.MigrationLogic;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
@@ -33,13 +41,16 @@ import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.Address;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.ContractEnum;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.Party;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.model.request.validation.LocationValidations;
 import com.inttra.mercury.booking.networkservices.geography.model.Country;
@@ -67,6 +78,7 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
+import org.junit.jupiter.api.Assertions;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -76,6 +88,8 @@ import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -95,6 +109,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -240,10 +255,12 @@ public class BookingServiceTest {
 
     BookingReinstatementValidations bookingReinstatementValidations;
 
+    ObjectMapper mapper;
+
     @BeforeMethod
     public void setup() {
         MockitoAnnotations.initMocks(this);
-        partyValidations = Mockito.mock(PartyValidations.class);
+        partyValidations = mock(PartyValidations.class);
         validationPlanFactory = new ValidationPlanFactory(carrierValidations, bookerValidations, inttraValidations,
                 partyValidations, headerLocationValidations, confirmPendingHeaderLocationValidations,
                 confirmPendingPartyValidations, optionalValidations, optionalValidationsService, requestLegValidations,
@@ -254,7 +271,7 @@ public class BookingServiceTest {
         validationService = Mockito.spy(new ValidationService(bookingLocator, locationEnrichment,
                 partyLocator, bookingAuthorizer, validationPlanFactory, partyValidations, referenceDataService, networkParticipantService));
         idGenerator = new IdGenerator(taskIdGenerator, inttraRefConfig, null);
-        EventLogger eventLogger = Mockito.mock(EventLogger.class);
+        EventLogger eventLogger = mock(EventLogger.class);
         bookingReinstatementValidations = Mockito.spy(new BookingReinstatementValidations(bookingLocator));
         bookingReinstatementService = Mockito.spy(new BookingReinstatementService(bookingReinstatementValidations));
         when(migrationLogic.isParticipantMigrated(Mockito.any(), Mockito.any())).thenReturn(true);
@@ -278,7 +295,7 @@ public class BookingServiceTest {
     @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
     public void testHandleNoAction_Request() throws Exception {
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
         BookingRequestContract input = new BookingRequestContract();
         input.setChannel(Channel.WEB);
         bookingService.request(actor, input, null);
@@ -287,7 +304,7 @@ public class BookingServiceTest {
     @Test(expectedExceptions = IllegalArgumentException.class, expectedExceptionsMessageRegExp = "Booking State is Invalid/Missing.")
     public void testHandleNoAction_Confirm() throws Exception {
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
         ConfirmPendingMessage input = new ConfirmPendingMessage();
         input.setChannel(Channel.WEB);
         bookingService.confirm(actor, input, null);
@@ -306,7 +323,7 @@ public class BookingServiceTest {
     @Test(expectedExceptions = Exception.class)
     public void testCreateFromRequestNoChannel() throws Exception {
 
-        User actor = Mockito.mock(User.class);
+        User actor = mock(User.class);
         BookingRequestContract request = (BookingRequestContract) getContract(BookingState.REQUEST, new SimpleParty(), new SimpleParty(), new SimpleParty(), null);
 
         when(partyLocator.resolveParty(Mockito.any(), Mockito.any())).thenReturn(new SimpleParty());
@@ -316,7 +333,7 @@ public class BookingServiceTest {
 
     void testCreate(PartyRole role, BookingState expectedState) throws Exception {
 
-        User actor = Mockito.mock(User.class);
+        User actor = mock(User.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId =
@@ -370,8 +387,8 @@ public class BookingServiceTest {
                         });
         when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
@@ -428,7 +445,7 @@ public class BookingServiceTest {
 
     void testIsIgnored(BookingState currentState, BookingState state) throws Exception {
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
         Contract input;
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
@@ -482,11 +499,11 @@ public class BookingServiceTest {
         when(bookingLocator.findByInttraReferenceNumber(eq(inttraReferenceNumber))).thenReturn(booking);
 
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
         //PartyEnrichment partyEnrichment = Mockito.mock(PartyEnrichment.class);
 
@@ -712,7 +729,7 @@ public class BookingServiceTest {
         Contract input;
         OffsetDateTime now = OffsetDateTime.now();
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
 
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
@@ -788,12 +805,12 @@ public class BookingServiceTest {
                 .build(), null)).thenReturn(requestor);
 
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
@@ -866,7 +883,7 @@ public class BookingServiceTest {
 
     public ValidationContext getContext(BookingState expectedState,LocationType locationType,Integer locationId,String locationIdentifier,Integer countryId, String countryIdentifier) throws Exception {
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId =
@@ -876,8 +893,8 @@ public class BookingServiceTest {
 
         // XXX not correct -- the input needs to track to the proposed state
         Contract input = expectedState.isCarrierStatus()
-                ? Mockito.mock(ConfirmPendingMessage.class)
-                : Mockito.mock(BookingRequestContract.class);
+                ? mock(ConfirmPendingMessage.class)
+                : mock(BookingRequestContract.class);
         when(input.getCarrierId()).thenReturn(carrierId);
         when(input.getBookerId()).thenReturn(bookerId);
         when(input.getBookingStateValue()).thenReturn(expectedState);
@@ -903,10 +920,10 @@ public class BookingServiceTest {
         when(input.getBooker()).thenReturn(booker);
         when(input.getCarrier()).thenReturn(carrier);
 
-        bookingLocator = Mockito.mock(BookingLocator.class);
-        partyLocator = Mockito.mock(PartyLocator.class);
-        bookingDetailDao = Mockito.mock(BookingDetailDao.class);
-        locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        bookingLocator = mock(BookingLocator.class);
+        partyLocator = mock(PartyLocator.class);
+        bookingDetailDao = mock(BookingDetailDao.class);
+        locationEnrichment = mock(LocationEnrichment.class);
         setup();
 
         when(partyLocator.resolveParty(input.getBooker(), INTTRA_ALIAS_OWNER)).thenReturn(booker);
@@ -1004,11 +1021,11 @@ public class BookingServiceTest {
 
         String inttraReferenceNumber = TestSupport.genRandomString("INTTRA_REFERENCE_");
 
-        Booking booking = Mockito.mock(Booking.class);
+        Booking booking = mock(Booking.class);
         when(booking.getInttraReferenceNumber()).thenReturn(inttraReferenceNumber);
         when(booking.calcAllCompanyIdsWithAccess()).thenReturn(CollectionSupport.set("888999"));
 
-        bookingLocator = Mockito.mock(BookingLocator.class);
+        bookingLocator = mock(BookingLocator.class);
         setup();
         when(bookingLocator.findByInttraReferenceNumber(Mockito.eq(inttraReferenceNumber))).thenReturn(booking);
 
@@ -1030,12 +1047,12 @@ public class BookingServiceTest {
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String carrierReferenceNumber = TestSupport.genRandomString("CARRIER_REFERENCE_");
 
-        Booking booking = Mockito.mock(Booking.class);
+        Booking booking = mock(Booking.class);
         when(booking.getCarrierId()).thenReturn(carrierId);
         when(booking.getCarrierReferenceNumber()).thenReturn(carrierReferenceNumber);
         when(booking.calcAllCompanyIdsWithAccess()).thenReturn(CollectionSupport.set("888999"));
 
-        bookingLocator = Mockito.mock(BookingLocator.class);
+        bookingLocator = mock(BookingLocator.class);
         setup();
         when(bookingLocator.findByCarrierIdAndCarrierReferenceNumber(Mockito.eq(carrierId), Mockito.eq(carrierReferenceNumber))).thenReturn(CollectionSupport.list(booking));
 
@@ -1059,7 +1076,7 @@ public class BookingServiceTest {
 
     static <E extends Contract> BookingDetail mockDetailAndPayload(E payload, String inttraReference, BookingState state, String bookerId, String carrierId) {
 
-        BookingDetail detail = Mockito.mock(BookingDetail.class);
+        BookingDetail detail = mock(BookingDetail.class);
         when(detail.getPayload()).thenReturn(payload);
         when(detail.getState()).thenReturn(state);
         when(detail.getInttraReferenceNumber()).thenReturn(inttraReference);
@@ -1166,10 +1183,10 @@ public class BookingServiceTest {
     private void setupSplit(String originalBookingId, String originalInttraReference, String originalCarrierReferenceNumber, String splitCarrierReferenceNumber,
                             TransactionParty carrier, TransactionParty booker) throws Exception {
 
-        Booking original = Mockito.mock(Booking.class);
+        Booking original = mock(Booking.class);
         when(original.getBookingId()).thenReturn(originalBookingId);
 
-        EnrichedAttributes attributes = Mockito.mock(EnrichedAttributes.class);
+        EnrichedAttributes attributes = mock(EnrichedAttributes.class);
 
         BookingRequestContract request = new BookingRequestContract();
         request.addTransactionParty(carrier);
@@ -1203,7 +1220,7 @@ public class BookingServiceTest {
         when(original.getDetails()).thenReturn(CollectionSupport.list(detail0, detail1, detail2));
         when(original.calcState()).thenReturn(BookingState.REQUEST);
 
-        bookingLocator = Mockito.mock(BookingLocator.class);
+        bookingLocator = mock(BookingLocator.class);
         setup();
         if (originalInttraReference != null) {
             when(bookingLocator.getBooking(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(original);
@@ -1517,7 +1534,7 @@ public class BookingServiceTest {
             expectedExceptionsMessageRegExp = "The supplied Item contains a null AttributeValue(?s).*")
     void testDynamoException(){
 
-        User actor = Mockito.mock(User.class);
+        User actor = mock(User.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = TestSupport.genRandomString("SHIPPER_");
@@ -1562,8 +1579,8 @@ public class BookingServiceTest {
 
         when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
@@ -1582,7 +1599,7 @@ public class BookingServiceTest {
     @Test
     void testDynamoRetry2Successful(){
 
-        User actor = Mockito.mock(User.class);
+        User actor = mock(User.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = TestSupport.genRandomString("SHIPPER_");
@@ -1636,8 +1653,8 @@ public class BookingServiceTest {
 
         when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
@@ -1659,7 +1676,7 @@ public class BookingServiceTest {
     @Test
     void testDynamoRetry3Successful(){
 
-        User actor = Mockito.mock(User.class);
+        User actor = mock(User.class);
 
         String carrierId = TestSupport.genRandomString("CARRIER_");
         String bookerId = TestSupport.genRandomString("SHIPPER_");
@@ -1714,8 +1731,8 @@ public class BookingServiceTest {
 
         when(config.getDynamoExceptionMaxRetryCount()).thenReturn(3);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), any(), any())).thenReturn(CollectionSupport.list(tranLocation1));
@@ -1745,7 +1762,7 @@ public class BookingServiceTest {
         Contract input;
         OffsetDateTime now = OffsetDateTime.now();
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
 
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
@@ -1821,12 +1838,12 @@ public class BookingServiceTest {
                 .build(), null)).thenReturn(requestor);
         when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
@@ -1908,7 +1925,7 @@ public class BookingServiceTest {
         ConfirmPendingMessage input;
         OffsetDateTime now = OffsetDateTime.now();
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
 
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
@@ -1985,12 +2002,12 @@ public class BookingServiceTest {
                 .build(), null)).thenReturn(requestor);
         when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
@@ -2050,7 +2067,7 @@ public class BookingServiceTest {
         ConfirmPendingMessage input;
         OffsetDateTime now = OffsetDateTime.now();
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
 
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
@@ -2127,12 +2144,12 @@ public class BookingServiceTest {
                 .build(), null)).thenReturn(requestor);
         when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
@@ -2161,7 +2178,7 @@ public class BookingServiceTest {
         ConfirmPendingMessage input;
         OffsetDateTime now = OffsetDateTime.now();
 
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        InttraPrincipal actor = mock(InttraPrincipal.class);
 
 
         String bookingId = TestSupport.genRandomString("BOOKING_");
@@ -2269,12 +2286,12 @@ public class BookingServiceTest {
                 .build(), null)).thenReturn(requestor);
         when(partyLocator.resolveParty(any(),any(),any())).thenReturn(booker);
 
-        Geography geo = Mockito.mock(Geography.class);
-        Country country = Mockito.mock(Country.class);
+        Geography geo = mock(Geography.class);
+        Country country = mock(Country.class);
 
 
         LocationAdditionalInfo tranLocation1 = new LocationAdditionalInfo(LocationType.GoodsOrigin, geo, country,TestSupport.genRandomString("LOCATIONIDENTIFIER_"),TestSupport.genRandomString("COUNTRYIDENTIFIER_"));
-        LocationEnrichment locationEnrichment = Mockito.mock(LocationEnrichment.class);
+        LocationEnrichment locationEnrichment = mock(LocationEnrichment.class);
         when(locationEnrichment.enrichTransactionLocation(Mockito.eq(input),Mockito.eq(bookerId), eq(carrierId), eq(bookerId))).thenReturn(CollectionSupport.list(tranLocation1));
 
         when(bookingLocator.getBooking(Mockito.eq(carrierId), Mockito.eq(null), Mockito.eq(input)))
@@ -2297,4 +2314,69 @@ public class BookingServiceTest {
         }
     }
 
+    @Test
+    public void testRequest() throws Exception {
+
+        User actor = mock(User.class);
+        BookingRequestContract request = TestSupport.getJsonResource("request.json", BookingRequestContract.class);
+        request.setSpotRateId("123");
+        request.setValueAddedServiceOffers(List.of(ValueAddedServiceOffer.builder()
+                .carrierUniqueResponseId("123")
+                .chargeCode("CD001")
+                .containerDescription("20DC")
+                .containerIsoCode("20DC")
+                .productName("PD001")
+                .variantName("VN001")
+                .variantDescription("VD001")
+                .totalAmount(100D)
+                .subscriptionMode("One-Time")
+                .quantity(5)
+                .currencyCode("USD")
+                .build()));
+
+        request.getReferences().add( BRReference.builder().referenceType(BRReferenceType.ContractNumber).referenceValue("TE4ST").build());
+        when(partyLocator.resolveParty(any(),any())).thenReturn(TestSupport.getJsonResource("booker.json", TransactionParty.class));
+        when(partyLocator.resolveCarrier(any(),any())).thenReturn(TestSupport.getJsonResource("carrier.json", SimpleParty.class));
+        when(actor.getCompanyId()).thenReturn(123456);
+        BookingResult result = bookingService.request(actor, request, null);
+
+        Assert.assertTrue(result!=null);
+        Assert.assertTrue(result.getDisposition()==BookingDisposition.APPLIED);
+    }
+    
+    
+    @Test
+    public void testGetBooking() throws IOException {
+        mapper = new ObjectMapper();
+        SimpleModule simpleModule = new SimpleModule();
+        simpleModule.addDeserializer(OffsetDateTime.class, new OffsetDateTimeTypeConverter());
+        simpleModule.addDeserializer(Contract.class, new JsonDeserializer<Contract>() {
+            @Override
+            public Contract deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
+                return new ContractTypeConverter().unconvert(p.getText());
+            }
+        });
+        mapper.registerModule(simpleModule);
+        User actor = mock(User.class);
+        BookingDetail bookingDetail = new BookingDetail();
+        ConfirmPendingMessage confirmPendingMessage = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        bookingDetail.setPayload(confirmPendingMessage);
+        bookingDetail.setPayloadType(ContractEnum.ConfirmPending);
+        bookingDetail.setInttraReferenceNumber(confirmPendingMessage.getInttraReference());
+        bookingDetail.setState(BookingState.CONFIRM);
+        Booking booking = mock(Booking.class);
+        when(booking.calcAllCompanyIdsWithAccess()).thenReturn(Set.of("1000","888999"));
+        when(booking.getLatestCustomerBookingDetail()).thenReturn(getBookingDetail("request_detail.json"));
+        when(booking.getLatestCarrierBookingDetail()).thenReturn(getBookingDetail("request_detail.json"));
+        when(actor.getCompanyId()).thenReturn(888999);
+        when(bookingLocator.findByInttraReferenceNumber(any())).thenReturn(booking);
+        Booking bookingRes  = bookingService.getBooking(actor,"12345");
+        Assert.assertNotNull(bookingRes);
+    }
+
+    private BookingDetail getBookingDetail(String fileName) throws IOException {
+        String bookingDetailStr = TestSupport.getResourceAsString(fileName);
+        BookingDetail bookingDetail = mapper.readValue(bookingDetailStr, BookingDetail.class);
+        return bookingDetail;
+    }
 }

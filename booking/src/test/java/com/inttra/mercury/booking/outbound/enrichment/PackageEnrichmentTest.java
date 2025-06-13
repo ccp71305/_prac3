@@ -13,6 +13,7 @@ import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
 import org.junit.jupiter.api.Assertions;
 import org.mockito.Mockito;
+import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
@@ -236,5 +237,76 @@ public class PackageEnrichmentTest {
 
         Assertions.assertEquals(PackageTypeCodeType.StandardName.toString(), packageDetails.getTypeCode());
         Assertions.assertEquals("INVALID_VALUE", packageDetails.getTypeValue());
+    }
+
+
+    @Test
+    public void enrichPackageLines_MultiPackageTypes() {
+        Contract contract = Mockito.mock(Contract.class);
+        PackageDetails packageDetails = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.StandardName.toString())
+                .typeValue("VALID_VALUE")
+                .build();
+        PackageDetails packageDetails1 = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.ShortName.toString())
+                .typeValue("VALID_SHORT")
+                .build();
+        PackageDetails packageDetails2 = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.EDI.toString())
+                .typeValue("VALID_EDI")
+                .build();
+        PackageDetails packageDetails3 = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.X12.toString())
+                .typeValue("VALID_X12")
+                .build();
+        PackageDetails packageDetails4 = PackageDetails.builder()
+                .typeCode(PackageTypeCodeType.IMO.toString())
+                .typeValue("VALID_IMO")
+                .build();
+        PackageDetails packageDetails5 = PackageDetails.builder()
+                .typeValue("VALID_VALUE")
+                .build();
+        PackageDetails packageDetails6 = PackageDetails.builder()
+                .typeCode("INVALID_CODE")
+                .typeValue("INVALID_VALUE")
+                .build();
+        Mockito.when(contract.calcPackageDetails()).thenReturn(List.of(
+                packageDetails, packageDetails1, packageDetails2, packageDetails3, packageDetails4, packageDetails5, packageDetails6));
+
+        PackageType packageType = PackageType.builder()
+                .standardName("VALID_VALUE")
+                .build();
+        PackageType packageType1 = PackageType.builder()
+                .shortName("VALID_SHORT")
+                .build();
+        PackageType packageType2 = PackageType.builder()
+                .x12Code("VALID_X12")
+                .build();
+        PackageType packageType3 = PackageType.builder()
+                .imoCode("VALID_IMO")
+                .build();
+        PackageType packageType4 = PackageType.builder()
+                .edifactCode("VALID_EDI")
+                .build();
+        PackageType packageType5 = PackageType.builder()
+                .standardName("INVALID_VALUE")
+                .build();
+
+
+        EnrichedAttributes enrichedAttributes = EnrichedAttributes.builder()
+                .packageTypeList(List.of(
+                        packageType, packageType1, packageType2, packageType3, packageType4, packageType5))
+                .build();
+
+        Subscription subscription = Subscription.builder()
+                .actions(Collections.singletonList(Action.builder().actionType(ActionType.EDI).build()))
+                .build();
+
+        PackageEnrichment packageEnrichment = new PackageEnrichment();
+        try{
+            packageEnrichment.enrichPackageLines(contract, enrichedAttributes, PackageTypeCodeType.EDI, subscription);
+        } catch (Exception e) {
+            Assert.fail("The code threw an unexpected exception: " + e.getMessage());
+        }
     }
 }

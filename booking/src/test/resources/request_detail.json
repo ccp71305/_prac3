@@ -203,7 +203,9 @@
             "countryName": "Georgia"
           },
           "state": "Atlanta",
-          "unstructuredAddress01": "6195 Barfield Road"
+          "unstructuredAddress01": "6195 Barfield Road",
+            "street01": "TEST",
+            "street02": "TEST2"
         },
         "charges": [
 

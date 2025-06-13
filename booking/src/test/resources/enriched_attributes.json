@@ -1,0 +1,256 @@
+"enrichedAttributes": {
+"bookingWithMigratedParties": 1,
+"containerTypeList": [
+{
+"description": "Dry bulk containers",
+"displayCategory": "Dry Bulk",
+"displayFlag": 1,
+"groupCode": "22BU",
+"height": 8.5,
+"id": 93,
+"lastModifiedBy": "Admin",
+"lastModifiedDateUtc": "2018-02-27 16:59:38",
+"length": 20,
+"listHeight": "8ft 6in",
+"listLength": "20ft",
+"listWidth": "8ft",
+"nonStandardType": "9",
+"oogFlag": 0,
+"shortDescription": "20 Dry Bulk (22B0)",
+"spareIndicator": 0,
+"statusCode": "Active",
+"teu": 1,
+"typeCategory": "Not Controlled",
+"typeCode": "22B0",
+"width": 8
+}
+],
+"packageTypeList": [
+
+],
+"transactionLocationInfoList": [
+{
+"country": {
+"id": 1860,
+"identifiers": [
+{
+"id": 5542,
+"type": "ISOAlpha2",
+"value": "BA"
+},
+{
+"id": 5543,
+"type": "ISOAlpha3",
+"value": "BIH"
+},
+{
+"id": 5544,
+"type": "ISONumericUNM49",
+"value": "070"
+}
+],
+"standardName": "BOSNIA AND HERZEGOVINA",
+"status": "active"
+},
+"countryIdentifierValue": "BA",
+"geography": {
+"countryCode": "BA",
+"countryId": 1860,
+"countryName": "BOSNIA AND HERZEGOVINA",
+"locationId": 210918,
+"locationName": "Gracanica",
+"subdivisionName": "Federacija Bosne i Hercegovine",
+"unLocode": "BAC6G"
+},
+"identifierValue": "BAC6G",
+"locationIdentifierType": "UNLOC",
+"locationType": "PlaceOfDelivery"
+},
+{
+"country": {
+"id": 1899,
+"identifiers": [
+{
+"id": 5659,
+"type": "ISOAlpha2",
+"value": "DE"
+},
+{
+"id": 5660,
+"type": "ISOAlpha3",
+"value": "DEU"
+},
+{
+"id": 5661,
+"type": "ISONumericUNM49",
+"value": "276"
+}
+],
+"standardName": "GERMANY",
+"status": "active"
+},
+"countryIdentifierValue": "DE",
+"geography": {
+"countryCode": "DE",
+"countryId": 1899,
+"countryName": "GERMANY",
+"locationId": 231257,
+"locationName": "Neupetershain",
+"subdivisionName": "Brandenburg",
+"unLocode": "DEN22"
+},
+"identifierValue": "DEN22",
+"locationIdentifierType": "UNLOC",
+"locationType": "PlaceOfReceipt"
+},
+{
+"country": {
+"id": 1899,
+"identifiers": [
+{
+"id": 5659,
+"type": "ISOAlpha2",
+"value": "DE"
+},
+{
+"id": 5660,
+"type": "ISOAlpha3",
+"value": "DEU"
+},
+{
+"id": 5661,
+"type": "ISONumericUNM49",
+"value": "276"
+}
+],
+"standardName": "GERMANY",
+"status": "active"
+},
+"countryIdentifierValue": "DE",
+"geography": {
+"countryCode": "DE",
+"countryId": 1899,
+"countryName": "GERMANY",
+"locationId": 231257,
+"locationName": "Neupetershain",
+"subdivisionName": "Brandenburg",
+"unLocode": "DEN22"
+},
+"identifierValue": "DEN22",
+"locationIdentifierType": "UNLOC",
+"locationType": "PlaceOfLoad"
+},
+{
+"country": {
+"id": 1860,
+"identifiers": [
+{
+"id": 5542,
+"type": "ISOAlpha2",
+"value": "BA"
+},
+{
+"id": 5543,
+"type": "ISOAlpha3",
+"value": "BIH"
+},
+{
+"id": 5544,
+"type": "ISONumericUNM49",
+"value": "070"
+}
+],
+"standardName": "BOSNIA AND HERZEGOVINA",
+"status": "active"
+},
+"countryIdentifierValue": "BA",
+"geography": {
+"countryCode": "BA",
+"countryId": 1860,
+"countryName": "BOSNIA AND HERZEGOVINA",
+"locationId": 210918,
+"locationName": "Gracanica",
+"subdivisionName": "Federacija Bosne i Hercegovine",
+"unLocode": "BAC6G"
+},
+"identifierValue": "BAC6G",
+"locationIdentifierType": "UNLOC",
+"locationType": "PlaceOfDischarge"
+}
+],
+"transactionPartyList": [
+{
+"address": {
+"city": "30328",
+"country": {
+"countryName": "Georgia"
+},
+"state": "Atlanta",
+"unstructuredAddress01": "6195 Barfield Road"
+},
+"charges": [
+
+],
+"contacts": [
+
+],
+"partyId": "666666",
+"partyINTTRACompanyId": "666666",
+"partyName1": "Shipper One Alpha",
+"partyRole": "Shipper",
+"requestedDocuments": [
+
+]
+},
+{
+"address": {
+"city": "HAMBURG",
+"country": {
+"countryName": "GERMANY"
+},
+"postalCode": "D-20095",
+"state": "HAMBURG",
+"unstructuredAddress01": "Ballindamm1 25"
+"unstructuredAddress02": "  Ballindamm2 25 lllllll00000000077 00"
+"unstructuredAddress02": "  Ballindamm3 25 lllllll00000000077"
+},
+"charges": [
+
+],
+"contacts": [
+
+],
+"partyId": "800103",
+"partyINTTRACompanyId": "800103",
+"partyName1": "HAPAG-LLOYD",
+"partyRole": "Carrier",
+"partyScac": "HLCU",
+"requestedDocuments": [
+
+]
+},
+{
+"address": {
+"city": "30328",
+"country": {
+"countryName": "Georgia"
+},
+"state": "Atlanta",
+"unstructuredAddress01": "6195 Barfield Road"
+},
+"charges": [
+
+],
+"contacts": [
+
+],
+"partyId": "666666",
+"partyINTTRACompanyId": "666666",
+"partyName1": "Shipper One Alpha",
+"partyRole": "Booker",
+"requestedDocuments": [
+
+]
+}
+]
+}
