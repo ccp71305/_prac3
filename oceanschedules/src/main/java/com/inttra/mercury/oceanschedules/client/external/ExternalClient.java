@@ -187,7 +187,12 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                     T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
                     boolean errorResponse = false;
                     if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
+                        try{
                         schedules = mapCarrierResponseToSchedules(carrierResponse);
+                        } catch (Exception e){
+                            log.error("Error mapping carrier response to schedules for request {}. Exception {}", request, e.getMessage());
+                            schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                        }
                     } else if (errorResponse) {
                         schedules = new ArrayList<>();
                     } else {
