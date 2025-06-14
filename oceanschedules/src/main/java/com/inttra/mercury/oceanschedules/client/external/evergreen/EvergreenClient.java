@@ -136,7 +136,7 @@ public class EvergreenClient extends ExternalClient<String> {
             });
         } catch (Exception e) {
             log.error("Failed to parse evergreen response", e);
-            return null;
+            throw new RuntimeException("Failed to parse evergreen response", e);
         }
         if (evergreenSchedules.isEmpty() || evergreenSchedules == null) {
             return Collections.emptyList();
