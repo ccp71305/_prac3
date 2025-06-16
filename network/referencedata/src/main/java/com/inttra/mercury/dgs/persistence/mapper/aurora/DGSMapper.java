@@ -12,7 +12,7 @@ public interface DGSMapper {
             "dgs.properShippingName, dgs.variant, dgs.technicalName," +
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
             "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM, dgs.technicalNameRequired," +
-            "dgs.variantCode,dgs.variation,dgs.applicableReg" +
+            "dgs.variantCode,dgs.variation,dgs.applicableReg " +
             "FROM DangerousGoods dgs " +
             "join DangerousGoodsVersion dgsv on dgs.imdgVersion = dgsv.imdgVersion " +
             "WHERE (dgs.undgNumber like #{input}  OR dgs.properShippingName like #{input}) " +
@@ -25,7 +25,7 @@ public interface DGSMapper {
     @Select("SELECT dgs.id, dgs.imdgVersion, dgs.undgNumber, dgs.imoClass1, dgs.imoClass2, dgs.imoClass3, " +
             "dgs.properShippingName, dgs.variant, dgs.technicalName, dgs.technicalNameRequired," +
             "dgs.marinePollutant, dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
-            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variantCode,dgs.variation,dgs.applicableReg" +
+            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variantCode,dgs.variation,dgs.applicableReg " +
             "FROM DangerousGoods dgs " +
             "join DangerousGoodsVersion dgsv on dgs.imdgVersion = dgsv.imdgVersion " +
             "WHERE dgs.undgNumber = #{undgNumber} and dgs.variant = #{variant} " +
@@ -35,7 +35,7 @@ public interface DGSMapper {
     @Select("SELECT dgs.id, dgs.imdgVersion, dgs.undgNumber, dgs.imoClass1, dgs.imoClass2, dgs.imoClass3, " +
             "dgs.properShippingName, dgs.variant, dgs.technicalName, dgs.technicalNameRequired," +
             "dgs.marinePollutant,  dgs.emsNumber, dgs.limitedQuantity, dgs.exceptedQuantity, dgs.packingGroup, " +
-            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variantCode,dgs.variation,dgs.applicableReg" +
+            "dgs.segregationGroup,  dgs.flashPoint, dgs.flashpointTemperatureUOM,dgs.variantCode,dgs.variation,dgs.applicableReg " +
             "FROM DangerousGoods dgs " +
             "join DangerousGoodsVersion dgsv on dgs.imdgVersion = dgsv.imdgVersion " +
             "WHERE dgs.undgNumber = #{undgNumber} "+
