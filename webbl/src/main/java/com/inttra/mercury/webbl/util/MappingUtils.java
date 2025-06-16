@@ -41,6 +41,7 @@ import com.inttra.mercury.webbl.model.types.ReferenceType;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -459,7 +460,7 @@ public class MappingUtils {
     public static void populateComments(BlCrossReferenceType crossReferenceType, BillOfLading billOfLading) {
         if (crossReferenceType.getComments() != null) {
             CommentsType commentsType = crossReferenceType.getComments();
-            String comments = commentsType.getComments();
+            String comments = !StringUtils.isEmpty(commentsType.getValue()) ?  commentsType.getValue() : commentsType.getComments();
             billOfLading.setComments(Collections.singletonList(comments));
         } else {
             billOfLading.setComments(null);
