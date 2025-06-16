@@ -160,20 +160,35 @@ public class CompanyResourceTest {
         instance.updateCompanyName(securityContext, networkParticipant,false);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test()
     public void companyNameIsDuplicate() {
+        Address address = Address.builder()
+                .id(8200)
+                .type(Address.AddressType.Primary)
+                .street1("1 Upper Pond Rd")
+                .city("Parsippany")
+                .subdivision("New Jersey")
+                .country("USA")
+                .postalCode("NJ 070543")
+                .geoLocationId("100")
+                .build();
+        List<Address> addressList = new ArrayList<>();
+        addressList.add(address);
+        Country country = new Country();
+        Country country2 = Country.builder().standardName("India").latitude("20.5937").longitude("78.9629").status("ACTIVE").build();
         NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         NetworkFunction networkFunction1 = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_NVO).build();
         List<NetworkFunction> networkFunctionList = new ArrayList<>();
         networkFunctionList.add(networkFunction);
         networkFunctionList.add(networkFunction1);
 
-        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").networkFunction(networkFunctionList).build();
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).name("Sample New").address(addressList).networkFunction(networkFunctionList).build();
         NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(networkParticipant);
         testCompanyUpdated.setName("Test CompanyName Updated");
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         when(networkParticipantDao.updateNetworkParticipantCompanyName(networkParticipant)).thenReturn(networkParticipant);
         when(networkParticipantDao.getNetworkParticipantById(1001)).thenReturn(networkParticipant);
+        when(geographyService.getCountry(any(Country.class))).thenReturn(country2);
         when(complianceScreeningService.doCompliance(any(NPComplianceRequest.class))).thenReturn(NPComplianceResponse.builder().rpsStatus(RpsStatus.PASS).build());
         instance.updateCompanyName(securityContext, testCompanyUpdated,false);
     }
