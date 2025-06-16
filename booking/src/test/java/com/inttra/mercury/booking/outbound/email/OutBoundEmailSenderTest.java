@@ -1151,4 +1151,212 @@ public class OutBoundEmailSenderTest {
         
     }
 
+    @Test
+    public void testValidationErrorEmail_Amend() throws Exception {
+        BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+        String expectedEmailContent = loadExpectedEmailContent("expected_error_email_amend.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ERR001").message("Amend error message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ERR001", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendValidationErrorEmail(amendContract, errorsMap,
+                Collections.singletonList("test@e2open.com"), metadata, format, profile);
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testValidationErrorEmail_Decline() throws Exception {
+        DeclineReplaceMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        String expectedEmailContent = loadExpectedEmailContent("expected_error_email_decline.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ERR002").message("Decline error message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ERR002", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendValidationErrorEmail(declineContract, errorsMap,
+                Collections.singletonList("test@e2open.com"), metadata, format, profile);
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testValidationErrorEmail_Cancel() throws Exception {
+        CancelMessage cancelContract = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
+        String expectedEmailContent = loadExpectedEmailContent("expected_error_email_cancel.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ERR003").message("Cancel error message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ERR003", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendValidationErrorEmail(cancelContract, errorsMap,
+                Collections.singletonList("test@e2open.com"), metadata, format, profile);
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testInternalErrorEmail_Amend() throws Exception {
+        BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+       String expectedEmailContent = loadExpectedEmailContent("expected_internal_error_email_amend.txt");
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+        InternalException exception = new InternalException("Amend internal error");
+
+        outboundEmailSender.sendInternalErrorEmail(amendContract, exception, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testInternalErrorEmail_Decline() throws Exception {
+        DeclineReplaceMessage declineContract = TestSupport.getJsonResource("decline.json", DeclineReplaceMessage.class);
+        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error_email_decline.txt");
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+        InternalException exception = new InternalException("Decline internal error");
+
+        outboundEmailSender.sendInternalErrorEmail(declineContract, exception, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testInternalErrorEmail_Cancel() throws Exception {
+        CancelMessage cancelContract = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
+        String expectedEmailContent = loadExpectedEmailContent("expected_internal_error_email_cancel.txt");
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+        InternalException exception = new InternalException("Cancel internal error");
+
+        outboundEmailSender.sendInternalErrorEmail(cancelContract, exception, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testAlertEmail_Amend() throws Exception {
+        BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
+        String expectedEmailContent = loadExpectedEmailContent("expected_alert_email_amend.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ALERT001").message("Amend alert message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ALERT001", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendAlertEmail(errorsMap, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testAlertEmail_Decline() throws Exception {
+        String expectedEmailContent = loadExpectedEmailContent("expected_alert_email_decline.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ALERT002").message("Decline alert message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ALERT002", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendAlertEmail(errorsMap, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testAlertEmail_Replace() throws Exception {
+        String expectedEmailContent = loadExpectedEmailContent("expected_alert_email_replace.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ALERT003").message("Replace alert message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ALERT003", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendAlertEmail(errorsMap, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testAlertEmail_Cancel() throws Exception {
+        String expectedEmailContent = loadExpectedEmailContent("expected_alert_email_cancel.txt");
+
+        MultivaluedHashMap<String, ValidationMessage> errorsMap = new MultivaluedHashMap<>();
+        ValidationMessage validationMessage = ValidationMessage.builder()
+                .messageCode("ALERT004").message("Cancel alert message").messageType(ValidationType.ERROR.getValidationType()).build();
+        errorsMap.add("ALERT004", validationMessage);
+
+        MetaData metadata = MetaData.builder().build();
+        Format format = mock(Format.class);
+        IntegrationProfile profile = mock(IntegrationProfile.class);
+
+        outboundEmailSender.sendAlertEmail(errorsMap, metadata, format, profile, Collections.singletonList("test@e2open.com"));
+
+        ArgumentCaptor<EmailContent> actual = ArgumentCaptor.forClass(EmailContent.class);
+        verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
+        EmailContent actualEmail = actual.getValue();
+        assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
 }

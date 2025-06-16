@@ -44,6 +44,7 @@ import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Mess
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.SecondAdditionalNotifyParty;
 import static com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole.Shipper;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.assertThrows;
@@ -929,6 +930,174 @@ public class PartyValidationsTest {
         List<ValidationError> errors = validations.checkShipperFreightForwarderExists(bookingRequestContract, validationContext);
 
         assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void testCheckParties_ValidParties() {
+        TransactionParty shipper = TransactionParty.builder()
+                .partyRole(PartyRole.Shipper.toString())
+                .partyName1("Valid Shipper")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST@EMAIL.COM"))
+                        .name("Valid Contact Name")
+                        .phones(List.of("1234567890","0987654321"))
+                        .faxes(List.of("1234567890")).build()))
+                .build();
+
+        TransactionParty consignee = TransactionParty.builder()
+                .partyRole(PartyRole.Consignee.toString())
+                .partyName1("Valid Consignee")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST1@EMAIL.COM"))
+                        .name("Valid Contact Name1")
+                        .phones(List.of("1234567890-1","0987654321"))
+                        .faxes(List.of("1234567890-1")).build(),Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST2@EMAIL.COM"," TEST2A@EMAIL.COM"))
+                        .name("Valid Contact Name2")
+                        .phones(List.of("1234567890-2","0987654321"))
+                        .faxes(List.of("1234567890-2")).build()))
+                .build();
+
+        TransactionParty messageRecipient = TransactionParty.builder()
+                .partyRole(PartyRole.MessageRecipient.toString())
+                .partyName1("Valid Message Recipient")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.NotificationContact)
+                        .emails(List.of("TESTMR@EMAIL.COM"))
+                        .name("Valid Contact NameMR")
+                        .faxes(List.of("1234567890"))
+                        .phones(List.of("0987654321")).build()))
+                .build();
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setParties(List.of(shipper, consignee,messageRecipient));
+
+        List<ValidationError> errors = validations.checkParties(contract, validationContext);
+
+        // Assert
+        assertEquals(0, errors.size());
+    }
+
+
+    @Test
+    void testCheckParties_ValidPartiesWithContact() {
+        TransactionParty shipper = TransactionParty.builder()
+                .partyRole(PartyRole.Shipper.toString())
+                .partyName1("Valid Shipper")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST@EMAIL.COM"))
+                        .name("Valid Contact Name")
+                        .phones(List.of("1234567890","0987654321"))
+                        .faxes(List.of("1234567890")).build()))
+                .build();
+
+        TransactionParty consignee = TransactionParty.builder()
+                .partyRole(PartyRole.Consignee.toString())
+                .partyName1("Valid Consignee")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST1@EMAIL.COM"))
+                        .name("Valid Contact Name1")
+                        .phones(List.of("1234567890-1","0987654321"))
+                        .faxes(List.of("1234567890-1")).build(),Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST2@EMAIL.COM"," TEST2A@EMAIL.COM"))
+                        .name("Valid Contact Name2")
+                        .phones(List.of("1234567890-2","0987654321"))
+                        .faxes(List.of("1234567890-2")).build()))
+                .build();
+
+        TransactionParty messageRecipient = TransactionParty.builder()
+                .partyRole(PartyRole.MessageRecipient.toString())
+                .partyName1("Valid Message Recipient")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.NotificationContact)
+                        .emails(List.of("TESTMR@EMAIL.COM"))
+                        .name("Valid Contact NameMR")
+                        .faxes(List.of("1234567890"))
+                        .phones(List.of("0987654321")).build()))
+                .build();
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setParties(List.of(shipper, consignee,messageRecipient));
+
+        List<ValidationError> errors = validations.checkParties(contract, validationContext);
+
+        // Assert
+        assertEquals(0, errors.size());
+    }
+
+    @Test
+    void testCheckParties_InvalidPartyDetails() {
+        // Arrange
+        TransactionParty shipper = mock(TransactionParty.class);
+        when(shipper.calcPartyRole()).thenReturn(PartyRole.Shipper);
+        when(shipper.getPartyName()).thenReturn("");
+
+        TransactionParty consignee = mock(TransactionParty.class);
+        when(consignee.calcPartyRole()).thenReturn(PartyRole.Consignee);
+        when(consignee.getPartyName()).thenReturn("");
+
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setParties(List.of(shipper, consignee));
+
+        List<ValidationError> errors = validations.checkParties(contract, validationContext);
+
+
+        // Assert
+        assertFalse(errors.isEmpty());
+        assertEquals(2, errors.size());
+    }
+
+    @Test
+    void testCheckParties_InvalidFax() {
+        TransactionParty shipper = TransactionParty.builder()
+                .partyRole(PartyRole.Shipper.toString())
+                .partyName1("Valid Shipper")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST@EMAIL.COM"))
+                        .name("Valid Contact Name")
+                        .phones(List.of("1234567890","0987654321"))
+                        .faxes(List.of("1234567890")).build()))
+                .build();
+
+        TransactionParty consignee = TransactionParty.builder()
+                .partyRole(PartyRole.Consignee.toString())
+                .partyName1("Valid Consignee")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST1@EMAIL.COM"))
+                        .name("Valid Contact Name1")
+                        .phones(List.of("1234567890-1","0987654321"))
+                        .faxes(List.of("1234567890-1")).build(),Contact.builder()
+                        .contactType(ContactType.InformationContact)
+                        .emails(List.of("TEST2@EMAIL.COM"," TEST2A@EMAIL.COM"))
+                        .name("Valid Contact Name2")
+                        .phones(List.of("1234567890-2","0987654321"))
+                        .faxes(List.of(".....")).build()))
+                .build();
+
+        TransactionParty messageRecipient = TransactionParty.builder()
+                .partyRole(PartyRole.MessageRecipient.toString())
+                .partyName1("Valid Message Recipient")
+                .contacts(List.of(Contact.builder()
+                        .contactType(ContactType.NotificationContact)
+                        .emails(List.of("TESTMR@EMAIL.COM"))
+                        .name("Valid Contact NameMR")
+                        .faxes(List.of("1234567890"))
+                        .phones(List.of("0987654321")).build()))
+                .build();
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setParties(List.of(shipper, consignee,messageRecipient));
+
+        List<ValidationError> errors = validations.checkParties(contract, validationContext);
+
+        // Assert
+        assertEquals(1, errors.size());
+        assertEquals(PartyValidations.ERROR_200138, errors.get(0).getCode());
     }
 
 }
