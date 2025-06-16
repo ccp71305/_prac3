@@ -6,6 +6,7 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.inject.Inject;
 import com.inttra.mercury.webbl.externalwrapper.exception.RecoverableException;
+import com.inttra.mercury.webbl.model.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.webbl.networkservices.NetworkServicesException;
 
 import java.util.concurrent.ExecutionException;

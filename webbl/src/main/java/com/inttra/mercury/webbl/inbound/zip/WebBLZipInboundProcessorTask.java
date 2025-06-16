@@ -9,14 +9,11 @@ import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.WebBLConfig;
-import com.inttra.mercury.webbl.exceptions.CodedException;
 import com.inttra.mercury.webbl.model.WebBLResult;
 import com.inttra.mercury.webbl.outbound.services.OutboundService;
 import com.inttra.mercury.webbl.util.Json;
 import com.inttra.mercury.webbl.util.MessageSupport;
 import com.inttra.mercury.webbl.validation.ValidationError;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -79,11 +76,12 @@ public class WebBLZipInboundProcessorTask {
             log.error("Unexpected exception occurred for workflowId {}  :", e);
             return WebBLResult.builder().build();
         } finally {
-            log.info("Message not deleted. Will be retried by a consumer thread after visibility timeout. Filename = {}, Message id = {}, Workflow id = {}",
-                    metaData.getFileName(),
-                    metaData.getMessageId(),
-                    metaData.getWorkflowId());
-
+            if (metaData != null) {
+                log.info("Message not deleted. Will be retried by a consumer thread after visibility timeout. Filename = {}, Message id = {}, Workflow id = {}",
+                        metaData.getFileName(),
+                        metaData.getMessageId(),
+                        metaData.getWorkflowId());
+            }
         }
     }
 
@@ -99,29 +97,6 @@ public class WebBLZipInboundProcessorTask {
                 }
             }
         }
-    }
-
-   /* private <T extends Contract> BookingResult applyService(T message, PartyRole role,
-                                                   BookingServiceFunction<T> service, BookingState validState, MetaData metaData) {
-        Client principal = calcPrincipal(partyLocator, role, message);
-
-        // Take channel value from EDI, or if value empty then fallback on default
-        if (message.getChannel() == null) {
-            message.setChannel(Channel.EDI);
-        }
-        final BookingResult result = service.accept(principal, message, metaData);
-        return result;
-    }*/
-
-    protected <T> T convertFromJson(String json, Class<T> type) {
-        return Json.fromJsonString(json, type);
-    }
-
-    @Data
-    @AllArgsConstructor
-    private static final class CodedExceptionImpl implements CodedException {
-        private String code;
-        private String message;
     }
 }
 

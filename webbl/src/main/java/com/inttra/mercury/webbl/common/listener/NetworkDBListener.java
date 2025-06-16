@@ -12,7 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 @Slf4j
-public class DatabaseListener implements Listener {
+public class NetworkDBListener implements Listener {
     private final ExecutorService executorService;
     private final RetryRequestService retryService;
     private final WebBLPDFInboundProcessorTask processorTask;
@@ -20,8 +20,7 @@ public class DatabaseListener implements Listener {
     private Future<?> lastExecution;
 
     @Inject
-
-    public DatabaseListener(RetryRequestService retryService, WebBLPDFInboundProcessorTask reprocessTask) {
+    public NetworkDBListener(RetryRequestService retryService, WebBLPDFInboundProcessorTask reprocessTask) {
         this.executorService = Executors.newSingleThreadExecutor();
         this.retryService = retryService;
         this.processorTask = reprocessTask;
@@ -29,15 +28,15 @@ public class DatabaseListener implements Listener {
 
     @Override
     public void startup() {
-        log.debug("Listener {} starting.", getClass().getName());
+        log.debug("NetworkDBListener {} starting.", getClass().getName());
         try {
             if (!isStop() && (lastExecution == null || lastExecution.isDone())) {
                 pollAndExecute();
             } else {
-                log.info("Another Job already in progress, skipping current one");
+                log.info("Another Job already in progress, skipping current one for NetworkDBListener");
             }
         } catch (Throwable ex) {
-            log.error("Exception in {} Listener :", getClass().getName(), ex);
+            log.error("Exception in {} NetworkDBListener :", getClass().getName(), ex);
         }
     }
 
@@ -48,11 +47,11 @@ public class DatabaseListener implements Listener {
 
     private void pollAndExecute() {
         List<RetryRequest> retryRequests = retryService.loadRetryRequests();
-        log.info("Number of records found for retry :{}", retryRequests == null ? 0 : retryRequests.size());
+        log.info("Number of records found for Web BL PDF retry :{}", retryRequests == null ? 0 : retryRequests.size());
         if (retryRequests != null && !retryRequests.isEmpty()) {
             lastExecution = executorService.submit(() -> processorTask.reprocess(retryRequests));
         } else {
-            log.debug("No Requests found for processing");
+            log.debug("No Requests found for Web BL PDF re-processing");
         }
     }
 

@@ -17,8 +17,8 @@ public class CacheNetworkParticipantService {
     private static final int CACHE_EXPIRY_IN_MINUTES = 120;
     private static final int CACHE_MAX_SIZE = 1000;
     private final LoadingCache<String, Optional<NetworkParticipant>> networkParticipantCompanyIdCache;
-
     private final LoadingCache<String, Optional<NetworkParticipant>> networkParticipantSCACCodeCache;
+    private final LoadingCache<AliasCacheKey, Optional<NetworkParticipant>> networkParticipantAliasCache;
 
     @Inject
     public CacheNetworkParticipantService(NetworkParticipantService networkParticipantService) {
@@ -26,7 +26,7 @@ public class CacheNetworkParticipantService {
                 .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
                 .maximumSize(CACHE_MAX_SIZE).build(new CacheLoader<String, Optional<NetworkParticipant>>() {
                     public Optional<NetworkParticipant> load(String companyId) {
-                        return networkParticipantService.getNetworkParticipanByCompanyId(companyId);
+                        return networkParticipantService.getNetworkParticipantByCompanyId(companyId);
                     }
                 });
 
@@ -34,7 +34,17 @@ public class CacheNetworkParticipantService {
                 .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
                 .maximumSize(CACHE_MAX_SIZE).build(new CacheLoader<String, Optional<NetworkParticipant>>() {
                     public Optional<NetworkParticipant> load(String scacCode) {
-                        return networkParticipantService.getNetworkParticipanBySCACCode(scacCode);
+                        return networkParticipantService.getNetworkParticipantBySCACCode(scacCode);
+                    }
+                });
+
+        this.networkParticipantAliasCache =  CacheBuilder.newBuilder()
+                .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
+                .maximumSize(CACHE_MAX_SIZE)
+                .build(new CacheLoader<AliasCacheKey, Optional<NetworkParticipant>>() {
+                    @Override
+                    public Optional<NetworkParticipant> load(AliasCacheKey key) {
+                        return networkParticipantService.getNetworkParticipantByAlias(key);
                     }
                 });
     }
@@ -51,6 +61,15 @@ public class CacheNetworkParticipantService {
     public Optional<NetworkParticipant> getNetworkParticipantBySCACCode(String scacCode) {
         try {
             return networkParticipantSCACCodeCache.get(scacCode);
+        } catch (ExecutionException | UncheckedExecutionException e) {
+            if (e.getCause() instanceof RecoverableException) throw new RecoverableException(e.getMessage(), e);
+            throw new NetworkServicesException(e);
+        }
+    }
+
+    public Optional<NetworkParticipant> getNetworkParticipantByAlias(AliasCacheKey cacheKey) {
+        try {
+            return networkParticipantAliasCache.get(cacheKey);
         } catch (ExecutionException | UncheckedExecutionException e) {
             if (e.getCause() instanceof RecoverableException) throw new RecoverableException(e.getMessage(), e);
             throw new NetworkServicesException(e);

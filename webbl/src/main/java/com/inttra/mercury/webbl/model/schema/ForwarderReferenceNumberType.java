@@ -8,12 +8,13 @@
 
 package com.inttra.mercury.webbl.model.schema;
 
-import java.util.ArrayList;
-import java.util.List;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -71,6 +72,10 @@ public class ForwarderReferenceNumberType {
             frn = new ArrayList<String>();
         }
         return this.frn;
+    }
+
+    public void setFrn(List<String> frn) {
+        this.frn = frn;
     }
 
 }

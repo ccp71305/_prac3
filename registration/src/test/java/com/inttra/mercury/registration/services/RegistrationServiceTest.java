@@ -384,7 +384,7 @@ public class RegistrationServiceTest {
   }
 
   @Test
-  public void createCompany() {
+  public void createCompany() throws Exception {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     List<RegistrationStatus> updatedStatuses = new ArrayList<>();
     CompanyDomainWhitelist companyDomainWhitelist = new CompanyDomainWhitelist();
@@ -415,7 +415,7 @@ public class RegistrationServiceTest {
   }
 
   @Test
-  public void testCreateCompany_UserCreation_Skipped_WhenE2ProxyFlagIsEnabled() {
+  public void testCreateCompany_UserCreation_Skipped_WhenE2ProxyFlagIsEnabled() throws Exception {
     // Mock E2Proxy flag to be enabled (true)
     when(uiConfigurationService.getE2ProxyFlagEnabled()).thenReturn(true);
 

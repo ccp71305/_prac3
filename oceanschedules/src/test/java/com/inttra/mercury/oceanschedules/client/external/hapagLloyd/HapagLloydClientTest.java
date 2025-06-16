@@ -208,7 +208,7 @@ public class HapagLloydClientTest {
         assertEquals("ATA", schedule.getServiceName());
         assertEquals("CSAV SHANGHAI", schedule.getVesselName());
         assertEquals("QBEATAW80", schedule.getVoyageNumber());
-        assertEquals(null, schedule.getImoNumber());
+        assertEquals("9999999", schedule.getImoNumber());
         assertEquals("DEHAM", schedule.getOriginUnloc());
         assertNull(schedule.getOriginTerminal());
         assertEquals("USBAL", schedule.getDestinationUnloc());
@@ -232,7 +232,7 @@ public class HapagLloydClientTest {
 
         InttraLeg inttraLeg = schedule.getLegs().get(0);
         assertEquals(1, inttraLeg.getSequence().intValue());
-        assertEquals(null, inttraLeg.getTransportID());
+        assertEquals("9999999", inttraLeg.getTransportID());
         assertEquals("ATA", inttraLeg.getServiceName());
         assertEquals("CSAV SHANGHAI", inttraLeg.getTransportName());
         assertEquals("Liner", inttraLeg.getTransportType());
@@ -248,11 +248,11 @@ public class HapagLloydClientTest {
 
         inttraLeg = schedule.getLegs().get(1);
         assertEquals(2, inttraLeg.getSequence().intValue());
-        assertEquals(null, inttraLeg.getTransportID());
+        assertEquals("9999999", inttraLeg.getTransportID());
         assertEquals(null, inttraLeg.getServiceName());
         assertEquals("BARGE", inttraLeg.getTransportName());
         assertEquals("BARGE", inttraLeg.getTransportType());
-        assertEquals(null, inttraLeg.getConveyanceNumber());
+        assertEquals("TBD", inttraLeg.getConveyanceNumber());
         assertEquals("USORF", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
         assertEquals("2024-08-06 00:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));

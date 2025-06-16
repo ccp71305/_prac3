@@ -1,7 +1,6 @@
 package com.inttra.mercury.webbl.elasticsearch.model;
 
-
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;

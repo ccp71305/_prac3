@@ -34,4 +34,8 @@ public class WebBLConfig extends ApplicationConfiguration {
     @JsonProperty
     @NotNull
     private RetryConfig retryConfig;
+
+    @JsonProperty
+    @NotNull
+    private String s3ArchiveBucket;
 }

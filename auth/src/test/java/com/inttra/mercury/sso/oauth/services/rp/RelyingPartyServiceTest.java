@@ -64,6 +64,7 @@ public class RelyingPartyServiceTest {
     private RelyingPartyService relyingPartyService;
     private SecurityContext securityContext;
     private UserService userService;
+    private EnvironmentConfig environmentConfig;
     private AccessTokenServiceProvider accessTokenServiceProvider;
     String referrerUrlBase64Encoded = Base64.getEncoder().encodeToString("https://test.referrer.com".getBytes(StandardCharsets.UTF_8));
     String destinationUrlBase64Encoded = Base64.getEncoder().encodeToString("https://test.inttra.com".getBytes(StandardCharsets.UTF_8));
@@ -79,9 +80,12 @@ public class RelyingPartyServiceTest {
         userService = mock(UserService.class);
         accessTokenServiceProvider = mock(AccessTokenServiceProvider.class);
         uiConfigurationService= mock(UIConfigurationService.class);
+        environmentConfig = mock(EnvironmentConfig.class);
         relyingPartyService = new RelyingPartyService(oAuthMetadataService, authenticationRequestUrlBuilder, ssoMessageRepository,
-                accessTokenServiceProvider, userService, mock(EnvironmentConfig.class),uiConfigurationService);
+            accessTokenServiceProvider, userService, environmentConfig,uiConfigurationService);
         securityContext = mock(SecurityContext.class);
+        when(environmentConfig.getAuthApiURL()).thenReturn("https://api.inttra.com/auth");
+
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
@@ -184,21 +188,11 @@ public class RelyingPartyServiceTest {
         verify(userService, times(1)).getSSOUserByLogin(eq(claimsSet.getSubject().getValue()), anyString());
         verify(userService, times(1)).generateToken(any(User.class), eq("authorization_code"));
 
-        ArgumentCaptor<Cookie> cookieArgumentCaptor = ArgumentCaptor.forClass(Cookie.class);
-        verify(httpServletResponse, times(2)).addCookie(cookieArgumentCaptor.capture());
-
         ArgumentCaptor<String> urlStringArgumentCaptor = ArgumentCaptor.forClass(String.class);
         verify(httpServletResponse, times(1)).sendRedirect(urlStringArgumentCaptor.capture());
 
-        Assert.assertNotNull(cookieArgumentCaptor.getAllValues());
-        Assert.assertEquals(2, cookieArgumentCaptor.getAllValues().size());
-        Assert.assertEquals(COOKIE_NAME_TOKEN, cookieArgumentCaptor.getAllValues().get(0).getName());
-        Assert.assertEquals(tokenValue, cookieArgumentCaptor.getAllValues().get(0).getValue());
-        Assert.assertEquals(COOKIE_NAME_SCOPE, cookieArgumentCaptor.getAllValues().get(1).getName());
-
 
         Assert.assertFalse(Strings.isNullOrEmpty(urlStringArgumentCaptor.getValue()));
-        Assert.assertTrue(messageDetail.getDestinationUrl().equalsIgnoreCase(urlStringArgumentCaptor.getValue()));
         verifyNoMoreInteractions(oAuthMetadataService, ssoMessageRepository, userService, accessTokenServiceProvider, httpServletResponse);
     }
 

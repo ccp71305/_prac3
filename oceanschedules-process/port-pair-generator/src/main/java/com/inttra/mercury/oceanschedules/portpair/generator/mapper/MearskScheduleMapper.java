@@ -151,9 +151,6 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule.setDestinationDepartureDate(lastLeg.getArrivalDepartureDate());
                         inttraSchedule.setDestinationDepartureDateActual(lastLeg.getArrivalDepartureDateActual());
 
-                        inttraSchedule.setAllowsRORO(Boolean.FALSE);
-                        inttraSchedule.setAllowsBreakbulk(Boolean.FALSE);
-
                         inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
                         if (inttraLegs.size() <= 1) {
                             inttraSchedule.setLegs(null);
