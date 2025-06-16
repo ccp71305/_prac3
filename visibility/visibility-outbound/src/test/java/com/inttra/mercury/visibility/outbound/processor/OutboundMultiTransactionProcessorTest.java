@@ -11,7 +11,7 @@ import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundTh
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,12 +47,11 @@ public class OutboundMultiTransactionProcessorTest {
     private ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao;
 
     @Mock
-    private GISOutboundGenerator gisOutboundGenerator;
+    private OutboundGenerator gisOutboundGenerator;
 
     @Mock
     SQSClient sqsClient;
 
-    private OutboundProcessorConfig config;
     private OutboundMultiTransactionProcessor outboundMultiTransactionProcessor;
 
     @BeforeEach
@@ -71,7 +70,7 @@ public class OutboundMultiTransactionProcessorTest {
         sqsProcessConfig.setSqsConfig(sqsConfig);
         sqsProcessConfig.setSqsThreadPoolConfig(threadPoolConfig);
 
-        config = new OutboundProcessorConfig();
+        OutboundProcessorConfig config = new OutboundProcessorConfig();
         config.setOutboundS3Bucket("bucket");
         config.setOutboundS3path("path");
         config.setEnabled(true);

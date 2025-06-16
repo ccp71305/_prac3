@@ -103,7 +103,7 @@ public abstract class AbstractMatcher {
                         .entrySet()
                         .stream()
                         .map(entry -> createContainerEventOutbound(entry.getKey(), entry.getValue(), containerEvent))
-                        .collect(Collectors.toList());
+                        .toList();
 
         // Send outbound transactions to SQS
         outboundTransactions.forEach(containerEventOutbound -> sendToOutboundSqs(containerEventOutbound, metaData,

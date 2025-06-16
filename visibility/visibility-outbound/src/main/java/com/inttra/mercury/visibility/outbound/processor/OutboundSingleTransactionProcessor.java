@@ -21,7 +21,7 @@ import com.inttra.mercury.visibility.common.processor.exception.ProcessingExcept
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import com.google.common.base.Strings;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,7 +39,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
 
     private final OutboundProcessorConfig config;
     private final SqsMessageHandler sqsMessageHandler;
-    private final GISOutboundGenerator gisOutboundGenerator;
+    private final OutboundGenerator outboundGenerator;
     private final ContainerEventOutboundDao containerEventOutboundDao;
     private final ContainerEventDao containerEventDao;
     private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
@@ -49,7 +49,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
     @Inject
     public OutboundSingleTransactionProcessor(SQSClient sqsClient,
                                               OutboundProcessorConfig config,
-                                              GISOutboundGenerator gisOutboundGenerator,
+                                              OutboundGenerator outboundGenerator,
                                               ContainerEventOutboundDao containerEventOutboundDao, ContainerEventDao containerEventDao,
                                               ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                               IntegrationProfileFormatService integrationProfileFormatService,
@@ -58,7 +58,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
         this.containerEventDao = containerEventDao;
         SqsProcessConfig sqsProcessConfig = config.getSingleTransactionSqsProcessConfig();
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
-        this.gisOutboundGenerator = gisOutboundGenerator;
+        this.outboundGenerator = outboundGenerator;
         this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
         this.integrationProfileFormatService = integrationProfileFormatService;
         this.containerEventOutboundDao = containerEventOutboundDao;
@@ -115,7 +115,7 @@ public class OutboundSingleTransactionProcessor implements StatusEventProcessor<
                     ContainerEventOutboundMetaData containerEventOutboundMetaData = ContainerEventOutboundMetaData.builder()
                             .outboundEvent(containerEventOutbound)
                             .inboundEvent(getInboundContainerEvent(containerEventOutbound.getInboundContainerEventId())).build();
-                    gisOutboundGenerator.createAndSendSingleTransaction(containerEventOutboundMetaData, sqsMessage);
+                    outboundGenerator.createAndSendSingleTransaction(containerEventOutboundMetaData, sqsMessage);
                 } else {
                     boolean incrementResult = containerEventOutboundThresholdDao.incrementTransactionCount(
                             ipf.getIntegrationProfileFormatId(), ipf.getTransactionsPerFile(), ipf.getTimeLimitInMinutes());
