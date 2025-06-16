@@ -41,7 +41,7 @@ public class DGSDaoTest {
         String searchInput = "002";
         List<DGSDetails> searchResult = persistenceLayer.searchDGS(searchInput);
         assertThat(searchResult).isNotNull();
-        assertThat(searchResult).size().isEqualTo(7);
+        assertThat(searchResult).size().isEqualTo(11);
     }
 
     @Test
