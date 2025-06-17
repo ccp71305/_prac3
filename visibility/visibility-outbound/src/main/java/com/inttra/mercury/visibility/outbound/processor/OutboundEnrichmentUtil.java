@@ -65,7 +65,7 @@ public class OutboundEnrichmentUtil {
     }
 
     private VisibilityOutboundTransformerDTO transformToDTO(ContainerEventOutboundMetaData eventMetaData) {
-        VisibilityOutboundTransformerDTO dto = VisibilityOutboundTransformerDTO.builder().build();
+        VisibilityOutboundTransformerDTO dto = new VisibilityOutboundTransformerDTO();
         dto.setEventDateTime(eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime());
         dto.setStatusEventCode(eventMetaData.getInboundEvent().getEnrichedProperties().getStatusEventCode());
         dto.setCarrierNetworkParticipant(eventMetaData.getInboundEvent().getEnrichedProperties().getCarrierNetworkParticipant());
