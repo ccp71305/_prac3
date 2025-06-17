@@ -60,7 +60,7 @@ public class EvergreenClientTest {
     private static final String evergreenResponseString = "[ {\n" +
             "  \"placeOfReceipt\" : {\n" +
             "    \"placeofreceiptLoc\" : \"CNNKG\",\n" +
-            "    \"placeofreceiptDate\" : \"2025-02-25\",\n" +
+            "    \"placeofreceiptDate\" : \"2025-02-25T17:00:00+09:00\",\n" +
             "    \"placeofreceiptType\" : \"POTE\"\n" +
             "  },\n" +
             "  \"placeOfDelivery\" : {\n" +
@@ -68,7 +68,21 @@ public class EvergreenClientTest {
             "    \"placeofdeliveryLoc\" : \"USDAL\",\n" +
             "    \"placeofdeliveryType\" : \"POTE\"\n" +
             "  },\n" +
-            "  \"transitTime\" : \"24\",\n" +
+            "    \"cutOffTimes\": [\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"FCO\",\n" +
+            "        \"cutOffDateTime\": \"2025-06-11T18:00:00+09:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"DCO\",\n" +
+            "        \"cutOffDateTime\": \"2025-06-11T18:00:00+09:00\"\n" +
+            "      },\n" +
+            "      {\n" +
+            "        \"cutOffDateTimeCode\": \"VCO\",\n" +
+            "        \"cutOffDateTime\": \"2025-06-11T18:00:00+09:00\"\n" +
+            "      }\n" +
+            "    ],\n" +
+            "    \"transitTime\": \"24\",\n" +
             "  \"legs\" : [ {\n" +
             "    \"sequenceNumber\" : 1,\n" +
             "    \"transport\" : {\n" +
@@ -87,7 +101,7 @@ public class EvergreenClientTest {
             "        \"locationName\" : \"NANJING, CHINA\",\n" +
             "        \"UNLocationCode\" : \"CNNKG\"\n" +
             "      },\n" +
-            "      \"dateTime\" : \"2025-02-25\"\n" +
+            "      \"dateTime\" : \"2025-02-25T14:00:00+01:00\"\n" +
             "    },\n" +
             "    \"arrival\" : {\n" +
             "      \"facilityTypeCode\" : \"INTE\",\n" +
@@ -95,7 +109,7 @@ public class EvergreenClientTest {
             "        \"locationName\" : \"SHANGHAI\",\n" +
             "        \"UNLocationCode\" : \"CNSHA\"\n" +
             "      },\n" +
-            "      \"dateTime\" : \"2025-03-02\"\n" +
+            "      \"dateTime\" : \"2025-03-02T18:00:00+09:00\"\n" +
             "    }\n" +
             "  }, {\n" +
             "    \"sequenceNumber\" : 2,\n" +
@@ -115,7 +129,7 @@ public class EvergreenClientTest {
             "        \"locationName\" : \"SHANGHAI\",\n" +
             "        \"UNLocationCode\" : \"CNSHA\"\n" +
             "      },\n" +
-            "      \"dateTime\" : \"2025-03-02\"\n" +
+            "      \"dateTime\" : \"2025-03-02T10:00:00+08:00\"\n" +
             "    },\n" +
             "    \"arrival\" : {\n" +
             "      \"facilityTypeCode\" : \"POTE\",\n" +
@@ -123,7 +137,7 @@ public class EvergreenClientTest {
             "        \"locationName\" : \"LOS ANGELES, CA\",\n" +
             "        \"UNLocationCode\" : \"USLAX\"\n" +
             "      },\n" +
-            "      \"dateTime\" : \"2025-03-18\"\n" +
+            "      \"dateTime\" : \"2025-03-18T01:00:00+08:00\"\n" +
             "    }\n" +
             "  }, {\n" +
             "    \"sequenceNumber\" : 3,\n" +
@@ -143,7 +157,7 @@ public class EvergreenClientTest {
             "        \"locationName\" : \"LOS ANGELES, CA\",\n" +
             "        \"UNLocationCode\" : \"USLAX\"\n" +
             "      },\n" +
-            "      \"dateTime\" : \"2025-03-18\"\n" +
+            "      \"dateTime\" : \"2025-03-18T12:30:00+09:00\"\n" +
             "    },\n" +
             "    \"arrival\" : {\n" +
             "      \"facilityTypeCode\" : \"POTE\",\n" +
@@ -151,7 +165,7 @@ public class EvergreenClientTest {
             "        \"locationName\" : \"DALLAS, TX\",\n" +
             "        \"UNLocationCode\" : \"USDAL\"\n" +
             "      },\n" +
-            "      \"dateTime\" : \"2025-03-21\"\n" +
+            "      \"dateTime\" : \"2025-03-21T14:00:00+01:00\"\n" +
             "    }\n" +
             "  } ]\n" +
             "} ]";
@@ -220,7 +234,7 @@ public class EvergreenClientTest {
         assertNull(schedule.getOriginTerminal());
         assertEquals("USDAL", schedule.getDestinationUnloc());
         assertNull(schedule.getDestinationTerminal());
-        assertEquals("2025-02-25 00:00:00", schedule.getOriginDepartureDate().format(scheduleFormatter));
+        assertEquals("2025-02-25 17:00:00", schedule.getOriginDepartureDate().format(scheduleFormatter));
         assertEquals("2025-03-21 00:00:00", schedule.getDestinationArrivalDate().format(scheduleFormatter));
         assertEquals(null, schedule.getTerminalCutoff());
         assertNull(schedule.getTotalDuration());
@@ -242,10 +256,10 @@ public class EvergreenClientTest {
         assertEquals("", inttraLeg.getConveyanceNumber());
         assertEquals("CNNKG", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
-        assertEquals("2025-02-25 00:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
+        assertEquals("2025-02-25 14:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
         assertEquals("CNSHA", inttraLeg.getArrivalUnloc());
         assertEquals(null, inttraLeg.getArrivalTerminal());
-        assertEquals("2025-03-02 00:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
+        assertEquals("2025-03-02 18:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertFalse(inttraLeg.getTransshipmentIndicator());
         assertNull(inttraLeg.getTransitDuration());
 
@@ -258,10 +272,10 @@ public class EvergreenClientTest {
         assertEquals("1158-023E", inttraLeg.getConveyanceNumber());
         assertEquals("CNSHA", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
-        assertEquals("2025-03-02 00:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
+        assertEquals("2025-03-02 10:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
         assertEquals("USLAX", inttraLeg.getArrivalUnloc());
         assertEquals(null, inttraLeg.getArrivalTerminal());
-        assertEquals("2025-03-18 00:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
+        assertEquals("2025-03-18 01:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
         assertNull(inttraLeg.getTransitDuration());
 
@@ -274,10 +288,10 @@ public class EvergreenClientTest {
         assertEquals("", inttraLeg.getConveyanceNumber());
         assertEquals("USLAX", inttraLeg.getDepartureUnloc());
         assertEquals(null, inttraLeg.getDepartureTerminal());
-        assertEquals("2025-03-18 00:00:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
+        assertEquals("2025-03-18 12:30:00", inttraLeg.getDepartureDate().format(scheduleFormatter));
         assertEquals("USDAL", inttraLeg.getArrivalUnloc());
         assertEquals(null, inttraLeg.getArrivalTerminal());
-        assertEquals("2025-03-21 00:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
+        assertEquals("2025-03-21 14:00:00", inttraLeg.getArrivalDate().format(scheduleFormatter));
         assertTrue(inttraLeg.getTransshipmentIndicator());
         assertNull(inttraLeg.getTransitDuration());
     }

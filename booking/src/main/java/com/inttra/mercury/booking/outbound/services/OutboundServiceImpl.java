@@ -803,8 +803,7 @@ public class OutboundServiceImpl implements OutboundService {
                     if (earliestCustomerBookingDetail != null
                             && earliestCustomerBookingDetail.getPayload() != null
                             && StringUtils.isNotBlank(((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID())
-                            && earliestCustomerBookingDetail.getChannel() != Channel.API
-                            && earliestCustomerBookingDetail.getChannel() != Channel.WEB) {
+                            && earliestCustomerBookingDetail.getChannel() == Channel.EDI) {
 
                         String senderId = ((BookingRequestContract) earliestCustomerBookingDetail.getPayload()).getSenderID();
                         log.info("SenderId is {} for subscription {} and workflowId {}", senderId, subscription.getHashKey(), Booking.getWorkflowId(metaData));

@@ -9,5 +9,8 @@ public enum ReferenceType {
     ShipperReferenceNumber,
     FreightForwarderRefNumber,
     INTTRAReferenceNumber,
-    ShipmentID
+    ShipmentID,
+    LatitudeReference,
+    LongitudeReference,
+    SealNumberReference
 }

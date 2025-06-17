@@ -1,0 +1,7 @@
+UPDATE Network.LEGACY_USERS
+SET FORCE_MIGRATION=1, LAST_MODIFIED_BY= 'MIGRATION_ADMIN'
+WHERE LOGIN_NAME not in ('CU2000','CU2100','CA2000','CU1000','fred.moerkerken','CRICUSREF','CU2000osng','carriertest','osqaga1','osqaga2','osqaga3','osqaga4')
+  and MIGRATED = 0
+  and USER_ACCOUNT_STATUS ='ACT'
+  and FORCE_MIGRATION = 0;
+

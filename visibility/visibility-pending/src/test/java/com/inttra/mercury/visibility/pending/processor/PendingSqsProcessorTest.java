@@ -12,6 +12,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventO
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventPending;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
@@ -77,6 +78,8 @@ public class PendingSqsProcessorTest {
     private ContainerEventPendingDao containerEventPendingDao;
     @Mock
     private EventLogHandler eventLogHandler;
+    @Mock
+    IntegrationProfileFormatService integrationProfileFormatService;
 
     private String CE_IN_ID = "CE_IN_ID";
     private String CE_IN_CREATE_DATE = "2021-11-01";
@@ -116,7 +119,8 @@ public class PendingSqsProcessorTest {
                 containerEventOutboundDao,
                 formatService,
                 eventLogHandler,
-                containerEventPendingDao);
+                containerEventPendingDao,
+                integrationProfileFormatService);
 
         sqsMessage = createMessage(LocalDate.of(2021, 1, 1), "aa");
     }

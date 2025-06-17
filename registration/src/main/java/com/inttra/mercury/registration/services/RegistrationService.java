@@ -284,10 +284,11 @@ public class RegistrationService {
 
         }
         catch (Exception ex) {
-            log.error("Company approval failed for registration: " + registrationId, ex);
+            log.error("Company approval failed for registration: {} with exception {}", registrationId, ex.getMessage());
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.FAILED);
             registrationDetailToUpdate.setLogMessage("Company approval failed error: " + ex.getMessage());
-            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, loggedInUser);
+            registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, loggedInUser);
+            throw new BadRequestException(String.join(",",registrationDetailToUpdate.getLogMessage()));
         }
 
         return registrationDetailToUpdate;

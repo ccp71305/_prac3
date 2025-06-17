@@ -12,7 +12,7 @@ import com.inttra.mercury.visibility.common.processor.exception.ProcessingExcept
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import com.inttra.mercury.visibility.outbound.processor.model.OutboundTransactionResults;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -29,19 +29,19 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
     private final SqsMessageHandler sqsMessageHandler;
     private final ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao;
     private final ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao;
-    private final GISOutboundGenerator gisOutboundGenerator;
+    private final OutboundGenerator outboundGenerator;
 
     @Inject
     public OutboundMultiTransactionProcessor(SQSClient sqsClient,
                                              OutboundProcessorConfig config,
                                              ContainerEventOutboundThresholdDao containerEventOutboundThresholdDao,
                                              ContainerEventOutboundThresholdReadOnlyDao containerEventOutboundThresholdReadOnlyDao,
-                                             GISOutboundGenerator gisOutboundGenerator) {
+                                             OutboundGenerator outboundGenerator) {
         this.config = config;
         SqsProcessConfig sqsProcessConfig = config.getMultiTransactionSqsProcessConfig();
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, sqsProcessConfig.getSqsConfig(), sqsProcessConfig.getSqsThreadPoolConfig(), this::process);
         this.containerEventOutboundThresholdDao = containerEventOutboundThresholdDao;
-        this.gisOutboundGenerator = gisOutboundGenerator;
+        this.outboundGenerator = outboundGenerator;
         this.containerEventOutboundThresholdReadOnlyDao = containerEventOutboundThresholdReadOnlyDao;
     }
 
@@ -94,7 +94,7 @@ public class OutboundMultiTransactionProcessor implements StatusEventProcessor<M
                 if (containerEventOutboundThresholdDao.lockThreshold(outboundThreshold.getIntegrationProfileFormatId(), Instant.now().toEpochMilli())) {
                     log.info("Generating outbound file IPF ID: {}", outboundThreshold.getIntegrationProfileFormatId());
                     locked = true;
-                    results = gisOutboundGenerator.createAndSendBatchTransactions(
+                    results = outboundGenerator.createAndSendBatchTransactions(
                             outboundThreshold.getIntegrationProfileFormatId(),
                             outboundThreshold.getTransactionsPerFile(),
                             lastCreationDate);

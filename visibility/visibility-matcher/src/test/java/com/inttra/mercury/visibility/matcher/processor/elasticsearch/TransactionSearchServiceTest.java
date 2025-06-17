@@ -1,5 +1,8 @@
 package com.inttra.mercury.visibility.matcher.processor.elasticsearch;
 
+import com.inttra.mercury.booking.model.Booking;
+import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.visibility.common.booking.BookingService;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.processor.exception.RecoverableException;
@@ -16,6 +19,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
@@ -100,6 +105,10 @@ public class TransactionSearchServiceTest {
         ContainerEvent containerEvent = TestUtil.newContainerEvent();
         String jsonPayload = TestUtil.loadResource("elasticsearchResults/validResult.json");
         int response = 200;
+        Booking booking = new Booking();
+        List<BookingDetail> bookingDetailList = TestUtil.loadBookingDetails("booking_request_details.json",new BookingRequestContract());
+        booking.setDetails(bookingDetailList);
+        doReturn(Optional.of(booking)).when(bookingService).getBookingByInttraRef(anyString());
         doReturn(jestResult).when(jestClient).execute(any());
         doReturn(jsonPayload).when(jestResult).getJsonString();
         doReturn(response).when(jestResult).getResponseCode();

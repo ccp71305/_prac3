@@ -8,6 +8,7 @@ import com.inttra.mercury.registration.model.ExceptionResponse;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.util.JsonSupport;
+import jakarta.ws.rs.BadRequestException;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.core.Response;
@@ -32,14 +33,13 @@ public class CompanyService {
         return client.get(serviceDefinition.getUri() + GENERATE_INTTRACOMPANY_ID_SERVICE_PATH, null, Long.class).orElse(null);
     }
 
-    public void createCompany(CompanyCreationRequest companyCreationRequest) {
+    public void createCompany(CompanyCreationRequest companyCreationRequest) throws Exception {
         {
             Response response = client.post(serviceDefinition.getUri() + CREATE_COMPANY_SERVICE_PATH, companyCreationRequest, Response.class);
-            if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode())
-                {
-                    ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
-                    throw new RuntimeException(String.join(",",errorResponse.getErrorMessages()));
-                }
+            if(response.getStatus() != Response.Status.NO_CONTENT.getStatusCode()){
+                ExceptionResponse errorResponse = response.readEntity(ExceptionResponse.class);
+                throw new Exception(String.join(",",errorResponse.getErrorMessages()));
+            }
             response.close();
         }
     }

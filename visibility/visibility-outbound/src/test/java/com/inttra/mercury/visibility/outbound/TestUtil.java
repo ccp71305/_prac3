@@ -27,6 +27,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.converters.Stat
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
@@ -257,6 +258,7 @@ public class TestUtil {
     public static ContainerEventEnrichedProperties createContainerEventEnrichedProperties(ContainerEventSubmission containerEventSubmission) {
         Map<String, Geography> resolvedLocations = createTransportationLocationGeography(containerEventSubmission.getTransportationDetails().getTransportationLocations());
         return ContainerEventEnrichedProperties.builder()
+                .statusEventCode(StatusEventCode.builder().eventCode("AE").active(true).build())
                 .carrierNetworkParticipant(createNetworkParticipant())
                 .eventLocationGeography(createGeography(null))
                 .isoContainerType(createContainerType())
@@ -294,7 +296,7 @@ public class TestUtil {
         ContainerEventEnrichedProperties containerEventEnrichedProperties = createContainerEventEnrichedProperties(containerEventSubmission);
         return ContainerEvent.builder()
                 .hashKey(hashKey)
-                .containerEventSubmission(createContainerEventSubmission())
+                .containerEventSubmission(containerEventSubmission)
                 .enrichedProperties(containerEventEnrichedProperties)
                 .expiresOn(createJavaDate())
                 .lastModifiedDateUtc(createOffsetDateTime())

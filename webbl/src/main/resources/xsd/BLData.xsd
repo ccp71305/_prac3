@@ -9,6 +9,7 @@
                 <xs:attribute type="xs:string" name="document_status"/>
                 <xs:attribute type="xs:string" name="pdf_file_name"/>
                 <xs:attribute type="xs:string" name="document_sequence_number"/>
+                <xs:attribute type="xs:string" name="hyperlink_address"/>
             </xs:extension>
         </xs:simpleContent>
     </xs:complexType>

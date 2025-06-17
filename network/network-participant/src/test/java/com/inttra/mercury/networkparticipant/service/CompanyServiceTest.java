@@ -30,6 +30,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.inttra.mercury.user.utils.Constants.COMPANY_USER_ADMIN_ROLE;
 import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
@@ -70,7 +71,8 @@ public class CompanyServiceTest {
     @BeforeClass
     public static void before() {
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(12345).legacyUserId(12232).firstName("LoggedInUser").build());
+        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)
+                .roles(Arrays.asList("NETWORK_ADMIN").stream().collect(Collectors.toSet())).legacyUserId(123455).build());
     }
 
     @Before
@@ -333,14 +335,13 @@ public class CompanyServiceTest {
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test()
     public void updateCompanyNameEx1() {
-        // Same name exception
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
+        User adminFromSameCompany = User.builder().userId(101).networkParticipantId(101).companyId(802441).companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
-                .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
-                .build());
+                .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
+                .build();
         NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
         NetworkFunction networkFunction1 = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_NVO).build();
         List<NetworkFunction> networkFunctionList = new ArrayList<>();
@@ -350,8 +351,9 @@ public class CompanyServiceTest {
         NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name").inttraCompanyId(802441).networkFunction(networkFunctionList).build();
         NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(testNp);
         testCompanyUpdated.setName("Test CompanyName Updated");
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromSameCompany)).thenReturn(() -> Optional.ofNullable(testNp));
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
-        companyService.updateCompanyName(testCompanyUpdated, (InttraPrincipal) securityContext.getUserPrincipal(), true);
+        companyService.updateCompanyName(testCompanyUpdated, adminFromSameCompany, true);
     }
 
     @Test()

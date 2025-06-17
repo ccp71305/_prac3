@@ -76,15 +76,15 @@ public class GISTransaction {
             TransportationDateType.ActualDepartureDate, "186"
     );
 
-    private static final Set<ReferenceType> singleReferenceTypes =
+    public static final Set<ReferenceType> SINGLE_REFERENCE_TYPES =
             new HashSet<>(Arrays.asList(ReferenceType.CarrierBookingReference,
                     ReferenceType.ContractPartyReferenceNumber, ReferenceType.ConsigneeReferenceNumber,
                     ReferenceType.ShipperReferenceNumber, ReferenceType.FreightForwarderRefNumber));
 
-    private static final Set<ReferenceType> referenceTypeOrder = new LinkedHashSet<>(singleReferenceTypes);
+    public static final Set<ReferenceType> REFERENCE_TYPE_ORDER = new LinkedHashSet<>(SINGLE_REFERENCE_TYPES);
     static {
-        referenceTypeOrder.add(ReferenceType.BillOfLadingNumber);
-        referenceTypeOrder.add(ReferenceType.PurchaseOrderNumber);
+        REFERENCE_TYPE_ORDER.add(ReferenceType.BillOfLadingNumber);
+        REFERENCE_TYPE_ORDER.add(ReferenceType.PurchaseOrderNumber);
     }
 
     private final ParticipantService participantService;
@@ -347,7 +347,7 @@ public class GISTransaction {
         final int[] maxRefCount = {refCount};
         Set<ReferenceType> singleReferences = new HashSet<>();
         int allowedBLCount = isMultipleBlReferenceAllowed ? 9 : 1;
-        referenceTypeOrder.forEach(referenceType -> {
+        REFERENCE_TYPE_ORDER.forEach(referenceType -> {
             if (referenceMap.containsKey(referenceType)) {
                 Iterator<Reference> references = referenceMap.get(referenceType).iterator();
                 int blRefCounter = 0;

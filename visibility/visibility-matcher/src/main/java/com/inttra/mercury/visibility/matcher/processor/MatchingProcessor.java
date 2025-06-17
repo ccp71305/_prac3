@@ -13,6 +13,7 @@ import com.inttra.mercury.messaging.util.RandomGenerator;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventOutboundDao;
@@ -49,7 +50,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                              ContainerEventOutboundDao containerEventOutboundDao,
                              FormatService formatService,
                              EventLogHandler eventLogHandler,
-                             ContainerEventPendingDao containerEventPendingDao) {
+                             ContainerEventPendingDao containerEventPendingDao,
+                             IntegrationProfileFormatService integrationProfileFormatService) {
         super(sqsClient,
                 transactionSearchService,
                 integrationSubscriptionService,
@@ -59,7 +61,8 @@ public class MatchingProcessor extends AbstractMatcher implements StatusEventPro
                 formatService,
                 config.getOutboundSqsConfig(),
                 eventLogHandler,
-                containerEventPendingDao);
+                containerEventPendingDao,
+                integrationProfileFormatService);
         this.config = config;
         this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
     }

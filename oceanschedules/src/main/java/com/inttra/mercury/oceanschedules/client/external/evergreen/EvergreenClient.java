@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
 
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
@@ -52,7 +53,6 @@ public class EvergreenClient extends ExternalClient<String> {
     public static final String VESSEL = "VESSEL";
 
     private static final DateTimeFormatter INTTRA_INPUT_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final DateTimeFormatter EVERGREEN_RESPONSE_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final String TBD = "TBD";
 
     private static final String AUTHORIZATION = "Authorization";
@@ -61,6 +61,11 @@ public class EvergreenClient extends ExternalClient<String> {
     private static final GenericType<String> responseType = new GenericType<String>() {
     };
     private static final ObjectMapper mapper = new ObjectMapper();
+
+    private static final List<DateTimeFormatter> SUPPORTED_DATE_FORMATTERS = Arrays.asList(
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX"),
+            DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    );
 
     private EvergreenAuthClient evergreenAuthClient;
     private EvergreenAuthServiceDefinition definition;
@@ -103,6 +108,26 @@ public class EvergreenClient extends ExternalClient<String> {
         }
     }
 
+    private static LocalDateTime parseEvergreenResponseDate(String evergreenDate) {
+        if (evergreenDate == null) {
+            return null;
+        }
+        for (DateTimeFormatter formatter : SUPPORTED_DATE_FORMATTERS) {
+            try {
+                // Try parsing as LocalDateTime
+                return LocalDateTime.parse(evergreenDate, formatter);
+            } catch (Exception e) {
+                // Try parsing as LocalDate, then convert to LocalDateTime
+                try {
+                    LocalDate date = LocalDate.parse(evergreenDate, formatter);
+                    return date.atStartOfDay();
+                } catch (Exception ignored) {}
+            }
+        }
+        log.warn("Failed to parse Evergreen date string: {}", evergreenDate);
+        return null;
+    }
+
     @Override
     protected List<InttraSchedule> mapCarrierResponseToSchedules(String evergreenResponse) {
         List<EvergreenResponse> evergreenSchedules;
@@ -111,7 +136,7 @@ public class EvergreenClient extends ExternalClient<String> {
             });
         } catch (Exception e) {
             log.error("Failed to parse evergreen response", e);
-            return null;
+            throw new RuntimeException("Failed to parse evergreen response", e);
         }
         if (evergreenSchedules.isEmpty() || evergreenSchedules == null) {
             return Collections.emptyList();
@@ -139,8 +164,8 @@ public class EvergreenClient extends ExternalClient<String> {
                 .imoNumber(linerLeg.map(InttraLeg::getTransportID).orElse(null))
                 .originUnloc(evergreenResponse.getPlaceOfReceipt().getPlaceofreceiptLoc())
                 .destinationUnloc(evergreenResponse.getPlaceOfDelivery().getPlaceofdeliveryLoc())
-                .originDepartureDate(StringUtils.isNotEmpty(evergreenResponse.getPlaceOfReceipt().getPlaceofreceiptDate()) ? LocalDate.parse(evergreenResponse.getPlaceOfReceipt().getPlaceofreceiptDate(), EVERGREEN_RESPONSE_DATE_FORMATTER).atStartOfDay() : null)
-                .destinationArrivalDate(StringUtils.isNotEmpty(evergreenResponse.getPlaceOfDelivery().getPlaceofdeliveryDate()) ? LocalDate.parse(evergreenResponse.getPlaceOfDelivery().getPlaceofdeliveryDate(), EVERGREEN_RESPONSE_DATE_FORMATTER).atStartOfDay() : null)
+                .originDepartureDate(parseEvergreenResponseDate(evergreenResponse.getPlaceOfReceipt().getPlaceofreceiptDate()))
+                .destinationArrivalDate(parseEvergreenResponseDate(evergreenResponse.getPlaceOfDelivery().getPlaceofdeliveryDate()))
                 .legs(inttraLegs)
                 .build();
 
@@ -169,9 +194,9 @@ public class EvergreenClient extends ExternalClient<String> {
                             .transportName(isLiner ? evergreenLeg.getTransport().getVessel().getName() : evergreenLeg.getTransport().getModeOfTransport())
                             .conveyanceNumber(!isLiner || (isLiner && carrierExportVoyageNumberPresent) ? evergreenLeg.getTransport().getServicePartners().getCarrierExportVoyageNumber() : TBD)
                             .departureUnloc(evergreenLeg.getDeparture().getLocation().getUNLocationCode())
-                            .departureDate(LocalDate.parse(evergreenLeg.getDeparture().getDateTime(), EVERGREEN_RESPONSE_DATE_FORMATTER).atStartOfDay())
+                            .departureDate(parseEvergreenResponseDate(evergreenLeg.getDeparture().getDateTime()))
                             .arrivalUnloc(evergreenLeg.getArrival().getLocation().getUNLocationCode())
-                            .arrivalDate(LocalDate.parse(evergreenLeg.getArrival().getDateTime(), EVERGREEN_RESPONSE_DATE_FORMATTER).atStartOfDay())
+                            .arrivalDate(parseEvergreenResponseDate(evergreenLeg.getArrival().getDateTime()))
                             .transshipmentIndicator(sequence.get() != 1)
                             .build();
                 }).collect(Collectors.toList());
