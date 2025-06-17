@@ -129,7 +129,7 @@ public class CmaClient<T> extends ExternalClient<List<CmaResult>> {
         MultivaluedMap<String, Object> cmaRequest = new MultivaluedHashMap<>();
         cmaRequest.add(CMA_ORIGIN_KEY, inputQueryParam.get(ORIGIN_PORT));
         cmaRequest.add(CMA_DESTINATION_KEY, inputQueryParam.get(DESTINATION_PORT));
-        cmaRequest.add(CMA_SHIPPING_COMPANY, scacToShippingCompany.get((String)inputQueryParam.get(SCACS)));
+        cmaRequest.add(CMA_SHIPPING_COMPANY, scacToShippingCompany.get((String) inputQueryParam.get(SCACS)));
         setCmaRequestDate(cmaRequest, inputQueryParam);
         setCmaSearchRange(cmaRequest, inputQueryParam);
         return cmaRequest;

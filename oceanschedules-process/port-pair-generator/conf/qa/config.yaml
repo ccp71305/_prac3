@@ -87,6 +87,12 @@ portPairGeneratorConfig:
     - name: msc
       scacs:
         - MSCU
+    - name: cma
+      scacs:
+        - CMDU
+        - ANNU
+        - CHNL
+        - APLU
   dynamoConfig:
     dynamoTable: inttra_int_schedules_pro_staging
     region: us-east-1

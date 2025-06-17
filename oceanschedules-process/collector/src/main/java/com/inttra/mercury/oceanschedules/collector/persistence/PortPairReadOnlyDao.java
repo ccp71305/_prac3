@@ -33,7 +33,8 @@ public class PortPairReadOnlyDao {
 
     public boolean isEnabled (String externalServiceName){
 
-        return portPairReadOnlyMapper.isEnabled(externalServiceName);
+         Boolean isEnabled= portPairReadOnlyMapper.isEnabled(externalServiceName);
+         return isEnabled != null? isEnabled : false;
     }
 
     public List<PortPair> collectRetryPortPairs(List<String> scacs,List<String> errorCodes) {

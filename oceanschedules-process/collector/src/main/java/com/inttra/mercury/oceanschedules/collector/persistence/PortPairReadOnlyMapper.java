@@ -38,7 +38,7 @@ public interface PortPairReadOnlyMapper {
     List<PortPair> collectPortPairs(@Param("scacs") List<String> scacs,@Param("currentDate") java.sql.Date currentDate);
 
     @Select("Select enabledFlag from OceanSchedules.ServiceEnablement where externalServiceName=#{externalServiceName}")
-    boolean isEnabled(@Param("externalServiceName") String externalServiceName);
+    Boolean isEnabled(@Param("externalServiceName") String externalServiceName);
 
 
 

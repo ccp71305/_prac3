@@ -19,6 +19,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.CarrierConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedulesPortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.CmaScheduleMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.InttraSchedulesMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MearskScheduleMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MscScheduleMapper;
@@ -73,6 +74,7 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         Multibinder<InttraSchedulesMapper> externalMapperBinder = Multibinder.newSetBinder(binder(), InttraSchedulesMapper.class);
         externalMapperBinder.addBinding().to(MearskScheduleMapper.class);
         externalMapperBinder.addBinding().to(MscScheduleMapper.class);
+        externalMapperBinder.addBinding().to(CmaScheduleMapper.class);
 
     }
 

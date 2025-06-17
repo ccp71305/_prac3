@@ -14,6 +14,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
+import com.inttra.mercury.oceanschedules.client.external.cma.CmaPortpairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskPortPairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.msc.MscPortpairBuilder;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
@@ -86,6 +87,7 @@ public class OceanschedulesModule  extends AbstractModule {
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
         requestBuilderBinder.addBinding().to(MaerskPortPairBuilder.class);
         requestBuilderBinder.addBinding().to(MscPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(CmaPortpairBuilder.class);
 
         AmazonDynamoDB client = DynamoSupport.newClient(configuration.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
