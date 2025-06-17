@@ -1,10 +1,7 @@
 package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
-import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
-import com.inttra.mercury.booking.model.Contract;
-import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.service.BookingLocator;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.extern.slf4j.Slf4j;
