@@ -4,20 +4,20 @@ import com.github.rholder.retry.RetryException;
 import com.github.rholder.retry.Retryer;
 import com.inttra.mercury.booking.externalwrapper.exception.ExternalCallExecutionException;
 import com.inttra.mercury.booking.externalwrapper.exception.RecoverableException;
-import com.inttra.mercury.booking.externalwrapper.hystrix.GenericHystrixCommandWithCallable;
 import com.inttra.mercury.booking.externalwrapper.hystrix.GenericHystrixCommandWithInvocation;
 import com.netflix.hystrix.HystrixCommand;
 import com.netflix.hystrix.exception.HystrixRuntimeException;
-import java.lang.reflect.Method;
-import java.util.Collections;
-import java.util.Optional;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
 import jakarta.ws.rs.core.GenericType;
 import lombok.extern.slf4j.Slf4j;
 import org.aopalliance.intercept.MethodInvocation;
+
+import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
 import static com.inttra.mercury.booking.externalwrapper.Throwables.unwrap;
 
 /**
