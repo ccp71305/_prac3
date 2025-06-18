@@ -1,6 +1,8 @@
 package com.inttra.mercury.visibility.outbound.processor;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.visibility.common.model.Date;
+import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
@@ -27,6 +29,7 @@ import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutbound
 import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundTransformerDTO;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -67,7 +70,7 @@ public class OutboundEnrichmentUtil {
 
     private VisibilityOutboundTransformerDTO transformToDTO(ContainerEventOutboundMetaData eventMetaData) {
         VisibilityOutboundTransformerDTO dto = new VisibilityOutboundTransformerDTO();
-        dto.setEventDateTime(eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime());
+        enrichEventDate(eventMetaData, dto);
         dto.setStatusEventCode(eventMetaData.getInboundEvent().getEnrichedProperties().getStatusEventCode());
         dto.setCarrierNetworkParticipant(eventMetaData.getInboundEvent().getEnrichedProperties().getCarrierNetworkParticipant());
         dto.setCustomerEventLocationGeographyAlias(getScacCode(eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent()));
@@ -78,6 +81,16 @@ public class OutboundEnrichmentUtil {
         enrichTransportationLocation(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
         enrichmentEquipmentDetails(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
         return dto;
+    }
+
+    private static void enrichEventDate(ContainerEventOutboundMetaData eventMetaData, VisibilityOutboundTransformerDTO dto) {
+        Date eventDateTime  = eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime();
+        if (eventDateTime != null && eventDateTime.getDateFormat() != null
+                && !DateFormat.CCYYMMDDHHMMSS.equals(eventDateTime.getDateFormat())) {
+            eventDateTime.setDateValue(DateFormat.CCYYMMDDHHMMSS.toString(eventDateTime.getDateFormat().toLocalDateTime(eventDateTime.getDateValue())));
+            eventDateTime.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
+        }
+        dto.setEventDateTime(eventDateTime);
     }
 
     private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
