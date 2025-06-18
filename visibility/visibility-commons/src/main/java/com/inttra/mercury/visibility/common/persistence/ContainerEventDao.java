@@ -108,6 +108,9 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 	public MetaData removeUnwantedAttributes(MetaData sourceMetaData) {
 		Map<String, String> projections = new HashMap<>();
 		projections.put(MetaData.Projection.XLOG_ID, sourceMetaData.getProjections().getOrDefault(MetaData.Projection.XLOG_ID, ""));
+		projections.put(MetaData.Projection.INFTPFILEPICKUPTIME,
+				sourceMetaData.getProjections().getOrDefault(MetaData.Projection.INFTPFILEPICKUPTIME,
+						new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new java.util.Date())));
 		return new MetaData.Builder(
 				sourceMetaData.getWorkflowId(),
 				sourceMetaData.getParentWorkflowId(),
