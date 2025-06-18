@@ -5,6 +5,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.EquipmentDetail;
+import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationIdentifierType;
 import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
@@ -285,6 +286,10 @@ public class OutboundEnrichmentUtil {
     }
 
     private void enrichLocation(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
+        Location eventLocation = containerEventInbound.getContainerEventSubmission().getEventLocation();
+        if (!StringUtils.isBlank(eventLocation.getName())) {
+            containerEventInbound.getEnrichedProperties().getEventLocationGeography().setLocationName(eventLocation.getName());
+        }
         dto.setEventLocationGeography(containerEventInbound.getEnrichedProperties().getEventLocationGeography());
         Geography resolvedEventLocation = containerEventInbound.getEnrichedProperties().getEventLocationGeography();
         Optional<String> alias = getLocationAlias(containerEventOutbound, resolvedEventLocation.getUnLocode());
