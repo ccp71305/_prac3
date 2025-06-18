@@ -51,6 +51,7 @@ public class ScheduleAggregatorService {
     private static final ObjectMapper API_SCHEDULES_MAPPER = MappingUtils.getObjectMapper();
     private static final String DYNAMO_FILTER_EXPRESSION = "scac = :scacValue";
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
+    private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
 
 
     /**
@@ -119,6 +120,7 @@ public class ScheduleAggregatorService {
      */
     Dataset<InttraSchedule> fetchEDISchedules(String scac, String processDate, SparkSession sparkSession) {
         String ediCurrentPath = getEDICurrentPath(scac, processDate);
+        log.info("Latest EDI Current Path for SCAC {} and Process Date {} is {}", scac, processDate, ediCurrentPath);
         Dataset<SparkPortPairSchedule> ediCurrentDataSet = loadEDISchedulesFromS3(sparkSession, ediCurrentPath);
         log.info("EDI DataSet Size {} ", ediCurrentDataSet.count());
         Dataset<InttraSchedule> ediInttraScheduleDataset = ediCurrentDataSet.map((MapFunction<SparkPortPairSchedule, InttraSchedule>) MappingUtils::mapSparktoInttraSchedule, Encoders.bean(InttraSchedule.class));

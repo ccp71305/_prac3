@@ -1,8 +1,8 @@
 serviceDefinitions:
   - name: auth
     uri: https://api-test.inttra.com
-    clientId: ${awsps:/inttra2/cvt/oceanschedules/admin/authclientid}
-    clientSecret: ${awsps:/inttra2/cvt/oceanschedules/admin/authclientsecret}
+    clientId: /inttra2/cvt/oceanschedules/admin/authclientid
+    clientSecret: /inttra2/cvt/oceanschedules/admin/authclientsecret
   - name: os-loader-process
     uri: https://api-test.inttra.com/oceanschedules/process-maintenance/loader/start
   - name: os-outbound-process
@@ -25,7 +25,7 @@ awsConfig:
 
 s3Config:
   s3WorkspaceBucket: inttra2-cv-osng-workspace
-  carrierCurrentPath: os/current/
+  carrierCurrentPath: os/current
   carrierFullPath: os/aggregator/edi-outbound/full
   carrierDeltaPath: os/aggregator/edi-outbound/delta
   mergedSchedulesPath: os/aggregator/current
