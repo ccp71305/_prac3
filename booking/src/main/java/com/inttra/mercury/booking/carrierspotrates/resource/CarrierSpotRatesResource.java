@@ -12,6 +12,7 @@ import com.inttra.mercury.booking.dynamodb.Audit;
 import com.inttra.mercury.booking.util.Json;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.validator.constraints.NotEmpty;
 
 import jakarta.ws.rs.Consumes;
@@ -26,6 +27,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
 import java.util.List;
 
+@Slf4j
 @Path("/carrier-spot-rates")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -59,6 +61,7 @@ public class CarrierSpotRatesResource {
             });
 
         } catch (Exception illegalArgumentException) {
+            log.error("Exception while getting CarrierSpotRateOffers", illegalArgumentException);
             throw new IllegalArgumentException("Container JSON String is invalid. valid Example: [{\"count\":10,\"isoCode\":\"40DRY\"},{\"count\":10,\"isoCode\":\"20DRY\"}] ");
         }
 

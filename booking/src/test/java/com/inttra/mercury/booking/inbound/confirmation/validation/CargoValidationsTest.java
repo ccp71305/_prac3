@@ -3,11 +3,15 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
+import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -22,6 +26,7 @@ import java.util.List;
 
 
 public class CargoValidationsTest {
+    private static final String ERROR_997016 = "997016";
     private ConfirmPendingMessage confirmPendingMessage;
     private ValidationContext validationContext;
     private CargoValidations cargoValidations;
@@ -158,4 +163,79 @@ public class CargoValidationsTest {
         Assertions.assertEquals(dangerousGoods.getShipmentFlashpoint(), "01.0");
     }
 
+    @Test
+    public void cv_checkReferenceLength_returnsErrorWhenUniqueConsignmentNumberExceedsMaxLength() {
+        PackageDetails packageDetails = new PackageDetails();
+        GoodsReference goodsReference = new GoodsReference();
+        goodsReference.setType(GoodsReferenceType.UniqueConsignmentNumber);
+        goodsReference.setValue("A".repeat(46));
+        packageDetails.getGoodsReferences().add(goodsReference);
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        cargoValidations.checkReferenceLength(packageDetails, errors);
+
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals(ReferenceValidations.ERROR_999990, errors.get(0).getCode());
+    }
+
+    @Test
+    public void cv_checkReferenceLength_returnsErrorWhenCCCNExceedsMaxLength() {
+        PackageDetails packageDetails = new PackageDetails();
+        GoodsReference goodsReference = new GoodsReference();
+        goodsReference.setType(GoodsReferenceType.CanadianCargoControlNumber);
+        goodsReference.setValue("A".repeat(46));
+        packageDetails.getGoodsReferences().add(goodsReference);
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        cargoValidations.checkReferenceLength(packageDetails, errors);
+
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals(ReferenceValidations.ERROR_999990, errors.get(0).getCode());
+    }
+
+
+
+    @Test
+    public void checkReferenceLength_returnsErrorWhenDefaultReferenceExceedsMaxLength() {
+            PackageDetails packageDetails = new PackageDetails();
+            GoodsReference goodsReference = new GoodsReference();
+            goodsReference.setType(GoodsReferenceType.PurchaseOrderNumber);
+            goodsReference.setValue("A".repeat(36));
+            packageDetails.getGoodsReferences().add(goodsReference);
+
+            List<ValidationError> errors = new ArrayList<>();
+
+            cargoValidations.checkReferenceLength(packageDetails, errors);
+
+
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals(ReferenceValidations.ERROR_999990, errors.get(0).getCode());
+    }
+
+    @Test
+    public void checkReferenceLength_returnsNoErrorWhenReferenceLengthsAreValid() {
+        PackageDetails packageDetails = new PackageDetails();
+        GoodsReference goodsReference = new GoodsReference();
+        goodsReference.setType(GoodsReferenceType.PurchaseOrderNumber);
+        goodsReference.setValue("A".repeat(35));
+        GoodsReference goodsReference1 = new GoodsReference();
+        goodsReference1.setType(GoodsReferenceType.UniqueConsignmentNumber);
+        goodsReference1.setValue("A".repeat(45));
+        GoodsReference goodsReference2 = new GoodsReference();
+        goodsReference2.setType(GoodsReferenceType.CanadianCargoControlNumber);
+        goodsReference2.setValue("A".repeat(45));
+        packageDetails.setGoodsReferences(List.of(goodsReference, goodsReference1, goodsReference2));
+        
+
+        List<ValidationError> errors = new ArrayList<>();
+
+        cargoValidations.checkReferenceLength(packageDetails, errors);
+
+        Assertions.assertTrue(errors.isEmpty());
+    }
 }

@@ -21,8 +21,10 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -44,6 +46,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 public class CarrierValidationsTest {
@@ -52,7 +57,8 @@ public class CarrierValidationsTest {
 	private String carrierId;
 	private CarrierValidations carrierValidations;
 	private ValidationContext validationContext;
-
+	private Contract contract;
+	
 	@BeforeEach
 	public void setUp(){
 		optionalValidationsService = Mockito.mock(OptionalValidationsService.class);
@@ -60,7 +66,7 @@ public class CarrierValidationsTest {
 		carrierValidations = new CarrierValidations(optionalValidationsService);
 		validationContext = Mockito.mock(ValidationContext.class);
 		when(validationContext.getLocale()).thenCallRealMethod();
-		
+		contract = Mockito.mock(Contract.class);
 		
 	}
 
@@ -1190,5 +1196,148 @@ public class CarrierValidationsTest {
 		List<ValidationError> errors = carrierValidations.isAmendToAmendStateTransitionAllowed(requestContract, validationContext);
 		Assert.assertNotNull(errors);
 		Assert.assertEquals(errors.size(), 0);
+	}
+
+
+	@Test
+	void testBookingNull_CarrierReferencePresent() {
+		Mockito.when(validationContext.getBooking()).thenReturn(null);
+		Mockito.when(contract.getCarrierReferenceNumber()).thenReturn("CARRIER_REF");
+		Mockito.when(contract.getInttraReference()).thenReturn(null);
+
+		List<ValidationError> errors = carrierValidations.bookingMustExist(contract, validationContext);
+		assertEquals(1, errors.size());
+		assertEquals("CV-1", errors.get(0).getCode());
+	}
+
+	@Test
+	void testBookingNull_InttraReferencePresent() {
+		Mockito.when(validationContext.getBooking()).thenReturn(null);
+		Mockito.when(contract.getCarrierReferenceNumber()).thenReturn(null);
+		Mockito.when(contract.getInttraReference()).thenReturn("INTTRA_REF");
+
+		List<ValidationError> errors = carrierValidations.bookingMustExist(contract, validationContext);
+		assertEquals(1, errors.size());
+		assertEquals("CV-2", errors.get(0).getCode());
+	}
+
+	@Test
+	void testBookingNull_NoReferences() {
+		Mockito.when(validationContext.getBooking()).thenReturn(null);
+		Mockito.when(contract.getCarrierReferenceNumber()).thenReturn(null);
+		Mockito.when(contract.getInttraReference()).thenReturn(null);
+
+		List<ValidationError> errors = carrierValidations.bookingMustExist(contract, validationContext);
+		assertTrue(errors.isEmpty());
+	}
+
+	@Test
+	void testBookingNotNull() {
+		Mockito.when(validationContext.getBooking()).thenReturn(Mockito.mock(Booking.class));
+
+		List<ValidationError> errors = carrierValidations.bookingMustExist(contract, validationContext);
+		assertTrue(errors.isEmpty());
+	}
+
+	@Test
+	void testBookingNotNull_ReturnsError() {
+		Mockito.when(validationContext.getBooking()).thenReturn(Mockito.mock(Booking.class));
+		List<ValidationError> errors = carrierValidations.bookingMustNotExist(contract, validationContext);
+		assertEquals(1, errors.size());
+		assertEquals("CV-2", errors.get(0).getCode());
+	}
+
+	@Test
+	void testBookingNull_ReturnsNoError() {
+		Mockito.when(validationContext.getBooking()).thenReturn(null);
+		List<ValidationError> errors = carrierValidations.bookingMustNotExist(contract, validationContext);
+		assertTrue(errors.isEmpty());
+	}
+
+	@Test
+	void testSmartContainerAllowed_NoRules() {
+		SpecialServices specialServices = new SpecialServices();
+		specialServices.setSmartContainer(true);
+		Equipment equipment = Equipment.builder()
+				.specialServices(specialServices)
+				.build();
+		when(contract.calcEquipment()).thenReturn(Collections.singletonList(equipment));
+		when(optionalValidationsService.getOptionalValidations(any()))
+				.thenReturn(Collections.emptyList());
+		when(validationContext.getCarrier()).thenReturn(TransactionParty.builder()
+						.partyRole(PartyRole.Carrier.toString())
+				.partyINTTRACompanyId("12345")
+				.build());
+
+		List<ValidationError> errors = carrierValidations.smartContainerAllowed(contract, validationContext);
+
+		assertEquals(1, errors.size());
+		assertEquals(CarrierValidations.ERROR_300001, errors.get(0).getCode());
+	}
+
+	@Test
+	void testSmartContainerAllowed_RuleNotActivated() {
+		SpecialServices specialServices = new SpecialServices();
+		specialServices.setSmartContainer(true);
+		Equipment equipment = Equipment.builder()
+				.specialServices(specialServices)
+				.build();
+		when(contract.calcEquipment()).thenReturn(Collections.singletonList(equipment));
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.SMART_CONTAINER_ALLOWED)
+				.build();
+		when(optionalValidationsService.getOptionalValidations(any()))
+				.thenReturn(Collections.singletonList(rule));
+		when(validationContext.isActivated(rule.getConditions(), rule.getConditionOperator(), null))
+				.thenReturn(false);
+		when(validationContext.getCarrier()).thenReturn(TransactionParty.builder()
+				.partyRole(PartyRole.Carrier.toString())
+				.partyINTTRACompanyId("12345")
+				.build());
+		List<ValidationError> errors = carrierValidations.smartContainerAllowed(contract, validationContext);
+
+		assertEquals(1, errors.size());
+		assertEquals(CarrierValidations.ERROR_300001, errors.get(0).getCode());
+	}
+
+	@Test
+	void testSmartContainerAllowed_RuleActivated() {
+		SpecialServices specialServices = new SpecialServices();
+		specialServices.setSmartContainer(true);
+		Equipment equipment = Equipment.builder()
+				.specialServices(specialServices)
+				.build();
+		when(contract.calcEquipment()).thenReturn(Collections.singletonList(equipment));
+
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.SMART_CONTAINER_ALLOWED)
+				.build();
+		when(optionalValidationsService.getOptionalValidations(any()))
+				.thenReturn(Collections.singletonList(rule));
+		when(validationContext.isActivated(rule.getConditions(), rule.getConditionOperator(), null))
+				.thenReturn(true);
+		when(validationContext.getCarrier()).thenReturn(TransactionParty.builder()
+				.partyRole(PartyRole.Carrier.toString())
+				.partyINTTRACompanyId("12345")
+				.build());
+
+		List<ValidationError> errors = carrierValidations.smartContainerAllowed(contract, validationContext);
+
+		assertEquals(0, errors.size());
+	}
+
+	@Test
+	void testSmartContainerNotUsed() {
+		SpecialServices specialServices = new SpecialServices();
+		specialServices.setSmartContainer(false);
+		Equipment equipment = Equipment.builder()
+				.specialServices(specialServices)
+				.build();
+		when(contract.calcEquipment()).thenReturn(Collections.singletonList(equipment));
+
+		List<ValidationError> errors = carrierValidations.smartContainerAllowed(contract, validationContext);
+
+		assertEquals(0, errors.size());
 	}
 }

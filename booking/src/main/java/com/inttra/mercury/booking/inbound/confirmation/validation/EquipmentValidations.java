@@ -313,7 +313,7 @@ public class EquipmentValidations {
         List<ValidationError> errors = new ArrayList<>();
         confirmPendingMessage.calcEquipment().forEach(equipment -> {
             String equipmentSizeCode = equipment.getEquipmentSizeCode() != null ? equipment.getEquipmentSizeCode().getSizeCodeValue() : "";
-            ;
+            
             if (StringUtils.isNotBlank(equipmentSizeCode)) {
                 Optional<ContainerType> containerType = referenceDataService.getContainerGroupType(equipmentSizeCode);
                 if (containerType.isPresent()) {

@@ -1,9 +1,7 @@
-package com.inttra.mercury.booking.networkservices;
+package com.inttra.mercury.booking.networkservices.integrationprofile;
 
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileList;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileRequestParams;
-import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfileService;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.booking.networkservices.Status;
 import com.inttra.mercury.config.ServiceDefinition;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

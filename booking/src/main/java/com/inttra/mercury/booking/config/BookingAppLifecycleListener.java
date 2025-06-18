@@ -4,8 +4,6 @@ package com.inttra.mercury.booking.config;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jetty.util.component.LifeCycle;
-//import org.eclipse.jetty.util.component.LifeCycle;
-//import org.eclipse.jetty.util.component.LifeCycle.Listener;
 
 import java.util.List;
 import java.util.Queue;

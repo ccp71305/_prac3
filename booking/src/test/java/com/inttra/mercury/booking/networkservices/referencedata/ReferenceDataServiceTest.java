@@ -1,84 +1,92 @@
 package com.inttra.mercury.booking.networkservices.referencedata;
 
-import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.TestSupport;
-import com.inttra.mercury.booking.config.LocalCacheModule;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
-import com.inttra.mercury.booking.networkservices.ServiceCache;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
-import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.core.GenericType;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
-import org.mockito.Mockito;
-import org.testng.Assert;
-import org.testng.annotations.Test;
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-public class ReferenceDataServiceTest extends AbstractIntegrationTest {
+public class ReferenceDataServiceTest {
+    
+    private NetworkServiceClient clientMock;
+    
+    private ServiceDefinition packageTypeDefinitionMock;
+    
+    private ServiceDefinition containerTypeDefinitionMock;
 
-    @Test(groups = {"integration"})
-    public void testGetPackageType() throws Exception {
-
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        Optional<PackageType> packageType =
-            referenceDataService.getPackageType(PackageTypeCodeType.EDI, "AE");
-        Assert.assertTrue(packageType.isPresent());
-        Assert.assertEquals(packageType.get().getStandardName(), "Aerosol");
-    }
-
-    @Test(groups = {"integration"})
-    public void testGetPackageTypeNotFound() throws Exception {
-
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        Optional<PackageType> packageType =
-            referenceDataService.getPackageType(PackageTypeCodeType.EDI, "NOT_FOUND");
-        Assert.assertFalse(packageType.isPresent());
-    }
-
-    @Test(groups = {"integration"})
-    public void testGetContainerGroupType() throws Exception {
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        Optional<ContainerType> containerType = referenceDataService.getContainerGroupType("20A0");
-        Assert.assertTrue(containerType.isPresent());
-        Assert.assertEquals(containerType.get().getGroupCode(), "20AS");
-    }
-
-    @Test(groups = {"integration"})
-    public void testGetContainerGroupTypeNotFound() throws Exception {
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        Optional<ContainerType> containerType = referenceDataService.getContainerGroupType("NOT_FOUND");
-        Assert.assertFalse(containerType.isPresent());
+    ReferenceDataService referenceDataService;
+    
+    @BeforeEach
+    public void setUp() {
+        clientMock = mock(NetworkServiceClient.class);
+        packageTypeDefinitionMock = mock(ServiceDefinition.class);
+        containerTypeDefinitionMock = mock(ServiceDefinition.class);
+        
+        when(packageTypeDefinitionMock.getUri()).thenReturn("http://example.com/packageType");
+        when(containerTypeDefinitionMock.getUri()).thenReturn("http://example.com/containerType");
+        referenceDataService = new ReferenceDataServiceImpl(packageTypeDefinitionMock, containerTypeDefinitionMock, clientMock);
     }
     
-    @Test(groups = { "integration"})
-    public void testGetContainersByTypeCategory() throws Exception {
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
-        		CollectionSupport.set(ContainerType.TYPE_CATEGORY_REEFER, 
-        		ContainerType.TYPE_CATEGORY_HYBRID));
-        Assert.assertTrue(containerTypes.size() > 0);
-    	Assert.assertTrue(containerTypes.stream()
-    			.allMatch(x -> ContainerType.TYPE_CATEGORY_REEFER.equals(x.getTypeCategory()) || 
-    					ContainerType.TYPE_CATEGORY_HYBRID.equals(x.getTypeCategory())));
-    }
-    
-    @Test(groups = { "integration"})
-    public void testGetContainersByTypeCategoryNotFound() throws Exception {
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(
-        		CollectionSupport.set(TestSupport.genRandomString("CONTAINER_TYPE_CATEGORY_")));
-        Assert.assertTrue(containerTypes.isEmpty());
+    @Test
+    public void getPackageType_returnsEmptyWhenPackageTypeListIsNull() throws Exception {
+        when(clientMock.get(any(), any(), any(GenericType.class))).thenReturn(Optional.ofNullable(null));
+
+        Optional<PackageType> packageType = referenceDataService.getPackageType(PackageTypeCodeType.EDI, "AE");
+        Assertions.assertFalse(packageType.isPresent());
     }
 
-    @Test(groups = { "integration"})
-    public void testGetDangerousPackageType() {
-        ReferenceDataService referenceDataService = getInstance(ReferenceDataServiceImpl.class);
-        Optional<PackageType> packageTypes = referenceDataService.getDangerousPackageType(PackageTypeCodeType.IMO,
-                "1A1");
-        assertThat(packageTypes).isNotEmpty().get().hasFieldOrPropertyWithValue("standardName","STEEL DRUMS, NON-REMOVABLE HEAD");
+    @Test
+    public void getPackageType_returnsEmptyWhenPackageTypeListIsEmpty() throws Exception {
+        when(clientMock.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(Collections.emptyList()));
+
+        Optional<PackageType> packageType = referenceDataService.getPackageType(PackageTypeCodeType.EDI, "AE");
+        Assertions.assertFalse(packageType.isPresent());
+    }
+
+    @Test
+    public void getPackageType_returnsFirstPackageTypeWhenListIsNotEmpty() throws Exception {
+        PackageType expectedPackageType = new PackageType();
+        when(clientMock.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(Collections.singletonList(expectedPackageType)));
+
+        Optional<PackageType> packageType = referenceDataService.getPackageType(PackageTypeCodeType.EDI, "AE");
+        Assertions.assertTrue(packageType.isPresent());
+        Assertions.assertEquals(packageType.get(), expectedPackageType);
+    }
+
+    @Test
+    public void getContainerGroupType_returnsFirstContainerTypeWhenListIsNotEmpty() throws Exception {
+        ContainerType expectedContainerType = new ContainerType();
+        when(clientMock.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(Collections.singletonList(expectedContainerType)));
+
+        Optional<ContainerType> containerType = referenceDataService.getContainerGroupType("TYPE_CODE");
+        Assertions.assertTrue(containerType.isPresent());
+        Assertions.assertEquals(containerType.get(), expectedContainerType);
+    }
+
+    @Test
+    public void getContainersByTypeCategory_filtersResultsByTypeCategory() throws Exception {
+        ContainerType matchingContainerType = new ContainerType();
+        matchingContainerType.setTypeCategory("MATCHING_CATEGORY");
+        ContainerType nonMatchingContainerType = new ContainerType();
+        nonMatchingContainerType.setTypeCategory("NON_MATCHING_CATEGORY");
+        when(clientMock.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(List.of(matchingContainerType, nonMatchingContainerType)));
+
+        List<ContainerType> containerTypes = referenceDataService.getContainersByTypeCategory(Set.of("MATCHING_CATEGORY"));
+        Assertions.assertEquals(containerTypes.size(), 1);
+        Assertions.assertEquals(containerTypes.get(0), matchingContainerType);
     }
     
 }

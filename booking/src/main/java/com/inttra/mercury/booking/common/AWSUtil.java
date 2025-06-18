@@ -6,7 +6,6 @@ import java.io.IOException;
 
 import static com.amazonaws.retry.RetryUtils.isClockSkewError;
 import static com.amazonaws.retry.RetryUtils.isRetryableServiceException;
-import static com.amazonaws.retry.RetryUtils.isThrottlingException;
 
 /**
  *

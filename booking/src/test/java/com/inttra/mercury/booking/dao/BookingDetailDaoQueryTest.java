@@ -20,30 +20,21 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
-import com.inttra.mercury.booking.outbound.enrichment.EquipmentEnrichment;
-import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
-import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
-import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
-import com.inttra.mercury.booking.outbound.resources.OutboundResource;
-import com.inttra.mercury.booking.outbound.services.EnrichmentService;
-import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
-import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
-import com.inttra.mercury.booking.outbound.services.ServiceHelper;
 import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
 import lombok.SneakyThrows;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
+import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
 
 public class BookingDetailDaoQueryTest {
 
@@ -79,9 +70,9 @@ public class BookingDetailDaoQueryTest {
             @SneakyThrows
             @Override
             protected List<BookingDetail> query(String globalSecondaryIndexName, String hashKey, String sortKey, String queryExpression, DYNAMO_READ_BEHAVIOUR dynamo_read_behaviour) {
-                return Collections.singletonList(getBookingDetail("request_detail.json"));
+                return Arrays.asList(getBookingDetail("request_detail.json"),
+                        getBookingDetail("confirm_detail.json"));
             }
-
         };
 
     }
@@ -182,5 +173,13 @@ public class BookingDetailDaoQueryTest {
         return bookingDetail;
     }
 
+    @Test
+    public void findLatestCarrierAndCustomerVersions_returnsLatestCarrierAndCustomerVersions() {
+        
+        List<BookingDetail> result = bookingDetailDao.findLatestCarrierAndCustomerVersions("validReference");
+
+        Assertions.assertThat(result).isNotNull();
+        Assertions.assertThat(result.size()).isEqualTo(2);
+    }
 
 }

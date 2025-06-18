@@ -132,9 +132,9 @@ public class CarrierSpotRatesService {
     public SpotRates isSpotRateBooking(String inttraReference) {
         try {
             List<SpotRatesToInttraRefDetail> spotRatesToInttraRefDetails = this.spotRatesToInttraRefDao.findByInttraReference(inttraReference);
-            if (spotRatesToInttraRefDetails != null && spotRatesToInttraRefDetails.size() > 0) {
+            if (spotRatesToInttraRefDetails != null && !spotRatesToInttraRefDetails.isEmpty()) {
                 List<SpotRatesDetail> spotRatesDetails = this.spotRatesDao.findBySpotRateId(spotRatesToInttraRefDetails.get(0).getSpotRateId());
-                if (spotRatesDetails != null && spotRatesDetails.size() > 0) {
+                if (spotRatesDetails != null && !spotRatesDetails.isEmpty()) {
                     SpotRates spotRates = spotRatesDetails.get(0).getSpotRates();
 
                     for (ScheduleRate scheduleRate : spotRates.getScheduleRates()) {

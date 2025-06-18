@@ -16,7 +16,7 @@ import io.swagger.models.properties.Property;
 
 public class BookingModelConverter implements ModelConverter {
 	
-	private static final Logger logger = LoggerFactory.getLogger(BookingModelConverter.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(BookingModelConverter.class);
 
 	@Override
 	public Property resolveProperty(Type type, ModelConverterContext context, Annotation[] annotations,
@@ -30,7 +30,7 @@ public class BookingModelConverter implements ModelConverter {
 
 	@Override
 	public Model resolve(Type type, ModelConverterContext context, Iterator<ModelConverter> chain) {
-		logger.debug(type.getTypeName());
+		LOGGER.debug(type.getTypeName());
 		if (type.getTypeName().equals(SearchResponse.class.getTypeName())) {
 			return SearchResponse.getModel(context);
 		} else if (type.getTypeName().equals(FieldSortSpec.class.getTypeName())) {
