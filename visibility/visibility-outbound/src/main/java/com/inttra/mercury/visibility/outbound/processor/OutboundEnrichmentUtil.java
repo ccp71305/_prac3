@@ -70,7 +70,7 @@ public class OutboundEnrichmentUtil {
 
     private VisibilityOutboundTransformerDTO transformToDTO(ContainerEventOutboundMetaData eventMetaData) {
         VisibilityOutboundTransformerDTO dto = new VisibilityOutboundTransformerDTO();
-        enrichEventDate(eventMetaData, dto);
+        dto.setEventDateTime(enrichDate(eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime()));
         dto.setStatusEventCode(eventMetaData.getInboundEvent().getEnrichedProperties().getStatusEventCode());
         dto.setCarrierNetworkParticipant(eventMetaData.getInboundEvent().getEnrichedProperties().getCarrierNetworkParticipant());
         dto.setCustomerEventLocationGeographyAlias(getScacCode(eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent()));
@@ -83,14 +83,13 @@ public class OutboundEnrichmentUtil {
         return dto;
     }
 
-    private static void enrichEventDate(ContainerEventOutboundMetaData eventMetaData, VisibilityOutboundTransformerDTO dto) {
-        Date eventDateTime  = eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime();
-        if (eventDateTime != null && eventDateTime.getDateFormat() != null
-                && !DateFormat.CCYYMMDDHHMMSS.equals(eventDateTime.getDateFormat())) {
-            eventDateTime.setDateValue(DateFormat.CCYYMMDDHHMMSS.toString(eventDateTime.getDateFormat().toLocalDateTime(eventDateTime.getDateValue())));
-            eventDateTime.setDateFormat(DateFormat.CCYYMMDDHHMMSS);
+    private static Date enrichDate(Date dateTime) {
+        if (dateTime != null && dateTime.getDateFormat() != null
+                && !DateFormat.CCYYMMDDHHMM.equals(dateTime.getDateFormat())) {
+            dateTime.setDateValue(DateFormat.CCYYMMDDHHMM.toString(dateTime.getDateFormat().toLocalDateTime(dateTime.getDateValue())));
+            dateTime.setDateFormat(DateFormat.CCYYMMDDHHMM);
         }
-        dto.setEventDateTime(eventDateTime);
+        return dateTime;
     }
 
     private static boolean shouldProcessLocationType(ContainerEventOutbound containerEventOutbound,
@@ -342,6 +341,10 @@ public class OutboundEnrichmentUtil {
                     Set<TransportationDate> transportationDates = Objects.requireNonNullElse(transportationLocation.getTransportationDates(), new HashSet<TransportationDate>())
                             .stream()
                             .filter(transportationDate -> !transportationDate.isIgnoreForOutbound())
+                            .map(transportationDate -> {
+                                transportationDate.setDateTime(enrichDate(transportationDate.getDateTime()));
+                                return transportationDate;
+                            })
                             .collect(Collectors.toSet());
                     location.setTransportationDates(transportationDates);
                     transportationLocations.add(location);
