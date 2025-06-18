@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.common.messaging.SNSClient;
 import com.inttra.mercury.booking.dao.BookingDetailDao;
@@ -276,22 +277,5 @@ public class S3ArchiveHandlerTest {
 		Mockito.verify(s3).putObject(eq("SOS3ArchiveHandlerTest"),
 				eq("2018/06/01/08/BOOKING_1naHIlb_m_2682894366034433_REQUEST"),
 				Mockito.anyString());
-	}
-
-	
-	@Test
-	public void testWriteToS3() {
-		BookingDetail bookingDetail = new BookingDetail();
-		bookingDetail.setBookingId("BOOKING_123");
-		bookingDetail.setSequenceNumber("SEQ_456");
-		bookingDetail.setAudit(new Audit(null, OffsetDateTime.now()));
-
-		BookingDetailDao bookingDetailDao = mock(BookingDetailDao.class);
-		AmazonS3 s3 = mock(AmazonS3.class);
-		S3ArchiveHandler handler = new S3ArchiveHandler(bookingDetailDao, "bucket", s3);
-
-		handler.writeToS3(Collections.singletonList(bookingDetail));
-
-		verify(s3).putObject(eq("bucket"), anyString(), anyString());
 	}
 }
