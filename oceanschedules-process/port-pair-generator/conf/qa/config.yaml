@@ -94,7 +94,7 @@ portPairGeneratorConfig:
         - CHNL
         - APLU
   dynamoConfig:
-    dynamoTable: inttra_int_schedules_pro_staging
+    dynamoTable: inttra2_qa_schedules_pro_staging
     region: us-east-1
   esConfiguration:
     endpointUrl: https://search-inttra2-qa-es-osng-vmjrp74pzh4pty4kcx7rb5u2ue.us-east-1.es.amazonaws.com
