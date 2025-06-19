@@ -61,7 +61,7 @@
     </#if>
           - itemName: partnerConnections
             itemLabel: ${langBundle['header.label.partnerConnectionLabel']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/partnerConnections/{ts}
+            itemLinkUrl: ${environmentConfig.myAdminPortalURL}/manage-partners
   </#if>
   <#if roles?contains("3008") || roles?contains("3006") || roles?contains("3007") || roles?contains("3010") || roles?contains("3003") || roles?contains("3000") || roles?contains("3002") || roles?contains("3001")>
       - itemName: search
