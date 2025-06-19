@@ -58,7 +58,7 @@ public class MscScheduleMapper implements InttraSchedulesMapper {
                     .collect(Collectors.toSet());
         }
 
-        return Set.of();
+        return  Collections.emptySet();
     }
 
 

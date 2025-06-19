@@ -63,9 +63,9 @@ public class EnrichmentService {
         if (inttraSchedule.getLegs() != null) {
             if (inttraSchedule.getLegs().size() <= 1) {
                 inttraSchedule.setLegs(null);
-                inttraSchedule.setScheduleType("direct");
+                inttraSchedule.setScheduleType(SharedUtil.DIRECT);
             } else {
-                inttraSchedule.setScheduleType("transshipment");
+                inttraSchedule.setScheduleType(SharedUtil.TRANSSHIPMENT);
             }
         }
         //PortType Mapping

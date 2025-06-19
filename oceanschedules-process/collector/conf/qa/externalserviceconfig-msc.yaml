@@ -16,12 +16,12 @@ externalServiceDefinition:
     host: login.microsoftonline.com
     tokenUrl: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/v2.0/token
     payloadAud: https://login.microsoftonline.com/088e9b00-ffd0-458e-bfa1-acf4c596d3cb/oauth2/token
-    clientId: ${awsps:/inttra/int/oceanschedules/msc/clientid}
-    scope: ${awsps:/inttra/int/oceanschedules/msc/scope}
+    clientId: ${awsps:/inttra2/qa/oceanschedules/msc/clientid}
+    scope: ${awsps:/inttra2/qa/oceanschedules/msc/scope}
     clientAssertionType: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
     grantType: client_credentials
     expirationTime: 120
-    publicCertificateHashKey: ${awsps:/inttra/int/oceanschedules/msc/publiccertificatehashkey}
-    privateCertificate: ${awsps:/inttra/int/oceanschedules/msc/privatecertificatekey}
+    publicCertificateHashKey: ${awsps:/inttra2/qa/oceanschedules/msc/publiccertificatehashkey}
+    privateCertificate: ${awsps:/inttra2/qa/oceanschedules/msc/privatecertificatekey}
 
 

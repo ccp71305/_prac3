@@ -93,6 +93,9 @@ portPairGeneratorConfig:
         - ANNU
         - CHNL
         - APLU
+    - name: zim
+      scacs:
+        - ZIMU
   dynamoConfig:
     dynamoTable: inttra_int_schedules_pro_staging
     region: us-east-1

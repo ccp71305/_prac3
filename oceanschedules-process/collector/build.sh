@@ -26,6 +26,9 @@ do
    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-cma.yaml ]]; then
         cp ${app_dir}/conf/${i}/externalserviceconfig-cma.yaml ${bld_dir}/externalserviceconfig-cma.yaml_${i}_conf
     fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-zim.yaml ]]; then
+        cp ${app_dir}/conf/${i}/externalserviceconfig-zim.yaml ${bld_dir}/externalserviceconfig-zim.yaml_${i}_conf
+    fi
 done
 
 cd $bld_dir

@@ -23,7 +23,9 @@ public class SharedUtil {
     public static final String FEEDER = "Feeder";
     public static final String TRUCK = "Truck";
     public static final String TERMINAL = "TERMINAL";
-
+    public static final String UNSPECIFIED = "unspecified";
+    public static final String DIRECT = "direct";
+    public static final String TRANSSHIPMENT = "transshipment";
 
     public static final String SCHEDULE_REQUEST_DATE_PATTERN = "yyyy-MM-dd";
     public static final DateTimeFormatter SCHEDULE_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(SCHEDULE_REQUEST_DATE_PATTERN);

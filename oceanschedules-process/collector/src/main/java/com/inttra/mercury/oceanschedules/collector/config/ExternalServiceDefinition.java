@@ -20,5 +20,6 @@ public class ExternalServiceDefinition {
     private List<String> scacs;
     private ThrottlingConfig throttlingConfig;
     private MscAuthServiceDefinition mscAuthServiceDefinition;
+    private ZimAuthServiceDefinition zimAuthServiceDefinition;
     private int jobIntervalMinutes;
 }
