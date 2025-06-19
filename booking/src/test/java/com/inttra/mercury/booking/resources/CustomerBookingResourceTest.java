@@ -1,13 +1,17 @@
 package com.inttra.mercury.booking.resources;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelRequest;
+import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Common.Types.ContactType;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
@@ -132,5 +136,130 @@ class CustomerBookingResourceTest {
         doThrow(new DBRecordNotFoundException("Not found")).when(bookingService).delete("12345");
 
         assertThrows(NotFoundException.class, () -> customerBookingResource.delete(securityContext, "12345"));
+    }
+    
+    @Test
+    void testAmendWithInvalidState() {
+        BookingRequestContract contract = mock(BookingRequestContract.class);
+        when(contract.getBookingState()).thenReturn(BookingState.CANCEL);
+        
+        assertThrows(IllegalArgumentException.class, () -> customerBookingResource.amend(securityContext, "12345", contract));
+    }
+
+    @Test
+    void testRequest_setBooker_EmptyParticipant() {
+       BookingRequestContract contract = new BookingRequestContract();
+       contract.setBookingState(BookingState.REQUEST);
+        TransactionParty booker = TransactionParty.builder()
+                .partyINTTRACompanyId("12345")
+                .partyRole("Booker")
+                .partyName1("Test Booker")
+                .build();
+
+       InttraPrincipal principal1 = new InttraPrincipal();
+       principal1.setNetworkParticipantId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        when(partyLocator.resolveParty(any(), any()))
+                .thenReturn(booker);
+        when(principal.getNetworkParticipantId()).thenReturn(12345);
+        when(participantService.getByInttraCompanyId("12345"))
+                .thenReturn(Optional.empty());
+        assertThrows(IllegalArgumentException.class, () ->
+                customerBookingResource.request(securityContext, contract));
+       
+    }
+
+    @Test
+    void testRequest_setBooker_EmptyParty() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        TransactionParty booker = TransactionParty.builder()
+                .partyINTTRACompanyId("12345")
+                .partyRole("Booker")
+                .partyName1("Test Booker")
+                .build();
+
+        InttraPrincipal principal1 = new InttraPrincipal();
+        principal1.setNetworkParticipantId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        when(partyLocator.resolveParty(any(), any()))
+                .thenReturn(null);
+        
+        assertThrows(IllegalArgumentException.class, () -> 
+            customerBookingResource.request(securityContext, contract));
+
+    }
+
+    @Test
+    void testRequest_setBooker_EmptyIdentifier() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        TransactionParty booker = TransactionParty.builder()
+                .partyRole("Booker")
+                .partyName1("Test Booker")
+                .build();
+
+        InttraPrincipal principal1 = new InttraPrincipal();
+        principal1.setNetworkParticipantId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        when(partyLocator.resolveParty(any(), any()))
+                .thenReturn(booker);
+        when(principal.getNetworkParticipantId()).thenReturn(12345);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                customerBookingResource.request(securityContext, contract));
+    }
+
+    @Test
+    void testRequest_setBooker() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        TransactionParty booker = TransactionParty.builder()
+                .partyINTTRACompanyId("12345")
+                .partyRole("Booker")
+                .partyName1("Test Booker")
+                .contacts(List.of(Contact.builder()
+                        .name("John Doe")
+                        .emails(List.of("test@email.com"))
+                                .faxes(List.of("123-456-7890"))
+                        .phones(List.of("123-456-7890"))
+                                .contactType(ContactType.NotificationContact)
+                        .build()))
+                .build();
+
+        User principal1 = new User();
+        principal1.setPrimaryPhone("123-456-7890");
+        principal1.setFirstName("John");
+        principal1.setSurName("Doe");
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(partyLocator.resolveParty(any(), any()))
+                .thenReturn(booker);
+        when(principal.getNetworkParticipantId()).thenReturn(12345);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                                .name1("Test Company")
+                                .name2("Test Company 2")
+                        .address(Collections.singletonList(Address.builder()
+                                .city("Test City")
+                                .postalCode("12345")
+                                .country("US")
+                                .street1("123 Test St")
+                                .street2("Suite 100")
+                                .street3("Building A")
+                                .subdivision("Test State")
+                                .build()))
+                        .build()));
+        when(bookingService.request(principal1, contract, null)).thenReturn(new BookingResult());
+        Response response = customerBookingResource.request(securityContext, contract);
+        assertNotNull(response);
+        verify(bookingService).request(principal1, contract, null);
+
     }
 }
