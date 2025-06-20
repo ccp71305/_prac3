@@ -35,6 +35,7 @@
         <mockito.version>5.14.2</mockito.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
         <assertj.version>3.26.3</assertj.version>
+        <sonar.exclusions>**/model/**,**/*Config.*,**/*Application.*</sonar.exclusions>
     </properties>
 
     <dependencies>
