@@ -63,6 +63,7 @@ public class MappingUtils {
         inttraSchedule.setScheduleSource(ScheduleSourceType.EDI.getScheduleSource());
         inttraSchedule.setInterchangeTimestamp(sparkPortPairSchedule.getInterchangeTimestamp());
         inttraSchedule.setCreatedDate(LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(),DATE_TIME_FORMATTER));
+        inttraSchedule.setConveyanceReferenceNumber(sparkPortPairSchedule.getConveyanceReferenceNumber());
         return inttraSchedule;
     }
 
@@ -85,11 +86,15 @@ public class MappingUtils {
         schedule.setNetworkParticipantId(inttraSchedule.getNetworkParticipantId());
         schedule.setCarrierId(inttraSchedule.getCarrierId());
         schedule.setCompanyName(inttraSchedule.getCarrierName());
-        schedule.setConveyanceReferenceNumber(StringUtils.stripToEmpty(inttraSchedule.getScac()) +
-                StringUtils.stripToEmpty(inttraSchedule.getVesselName()) +
-                StringUtils.stripToEmpty(inttraSchedule.getVoyageNumber()) +
-                StringUtils.stripToEmpty(inttraSchedule.getOriginUnloc()) +
-                StringUtils.stripToEmpty(inttraSchedule.getDestinationUnloc()));
+        if(inttraSchedule.getConveyanceReferenceNumber() != null && StringUtils.isNotEmpty(inttraSchedule.getConveyanceReferenceNumber())) {
+            schedule.setConveyanceReferenceNumber(inttraSchedule.getConveyanceReferenceNumber());
+        } else {
+            schedule.setConveyanceReferenceNumber(StringUtils.stripToEmpty(inttraSchedule.getScac()) +
+                    StringUtils.stripToEmpty(inttraSchedule.getVesselName()) +
+                    StringUtils.stripToEmpty(inttraSchedule.getVoyageNumber()) +
+                    StringUtils.stripToEmpty(inttraSchedule.getOriginUnloc()) +
+                    StringUtils.stripToEmpty(inttraSchedule.getDestinationUnloc()));
+        }
         schedule.setVesselOwner(inttraSchedule.getVesselOwner());
         schedule.setLloydsNumber(inttraSchedule.getImoNumber());
         schedule.setValidLloydsNumber(checkLloydsCodeValid(schedule.getLloydsNumber()));

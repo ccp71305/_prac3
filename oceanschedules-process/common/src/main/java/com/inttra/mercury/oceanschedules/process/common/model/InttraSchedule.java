@@ -86,6 +86,7 @@ public class InttraSchedule {
     private String vesselOwner;
     private String alternateVoyageNumber;
     private String interchangeTimestamp;
+    private String conveyanceReferenceNumber;
 
 
 
