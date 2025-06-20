@@ -13,4 +13,5 @@ public class Constants {
 
     public static final String INTTRA_DOMAIN = ".inttra.com";
     public static final String INTTRA_E2OPEN_DOMAIN = ".inttra.e2open.com";
+    public static final String LOGIN_WITH_DOMAIN_SYNC_URL_PATTERN = "%s/login?syncdomain=trueauthorization=%s&redirectUrl=%s";
 }
