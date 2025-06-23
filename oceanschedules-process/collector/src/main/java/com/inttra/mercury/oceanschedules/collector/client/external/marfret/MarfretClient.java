@@ -113,6 +113,7 @@ public class MarfretClient extends ExternalClient {
                                 externalServiceDefinition.getUri(),
                                 getHeaders(),
                                 marfretRequestParameters,
+                                null,
                                 RESPONSE_TYPE)
                         .orElse(null);
 

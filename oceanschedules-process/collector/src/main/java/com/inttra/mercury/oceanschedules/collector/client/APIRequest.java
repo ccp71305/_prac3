@@ -14,5 +14,7 @@ public interface APIRequest<T>  {
      * @param response - Response type
      * @return Returns a class of the given response type
      */
-    public Optional<T> apply(String url, MultivaluedMap<String, Object> headers, MultivaluedMap<String, Object> params, GenericType<T> response);
+    public Optional<T> apply(String url, MultivaluedMap<String, Object> headers, MultivaluedMap<String, Object> params, String Payload,GenericType<T> response);
+
+
 }

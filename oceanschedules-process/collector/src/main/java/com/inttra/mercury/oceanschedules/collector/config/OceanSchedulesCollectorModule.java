@@ -17,6 +17,7 @@ import com.inttra.mercury.oceanschedules.collector.client.external.cma.CmaClient
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.zim.ZimClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import io.dropwizard.core.setup.Environment;
@@ -68,6 +69,8 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
             externalClientBinder.addBinding().to(ZimClient.class);
         } else if ("marfret".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(MarfretClient.class);
+        }else if ("swire".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(SwireClient.class);
         }
 
 

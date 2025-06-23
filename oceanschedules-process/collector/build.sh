@@ -32,6 +32,9 @@ do
     if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ]]; then
           cp ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ${bld_dir}/externalserviceconfig-marfret.yaml_${i}_conf
     fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ]]; then
+          cp ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ${bld_dir}/externalserviceconfig-swire.yaml_${i}_conf
+    fi
 done
 
 cd $bld_dir

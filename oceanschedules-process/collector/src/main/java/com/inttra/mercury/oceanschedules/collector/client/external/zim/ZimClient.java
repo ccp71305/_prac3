@@ -137,6 +137,7 @@ public class ZimClient extends ExternalClient {
                                 externalServiceDefinition.getUri(),
                                 getHeaders(),
                                 mscRequestParameters,
+                                null,
                                 RESPONSE_TYPE)
                         .orElse(null);
 

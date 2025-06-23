@@ -99,6 +99,9 @@ portPairGeneratorConfig:
     - name: marfret
       scacs:
         - MFUS
+    - name: swire
+      scacs:
+        - CHVW
   dynamoConfig:
     dynamoTable: inttra2_cv_schedules_pro_staging
     region: us-east-1

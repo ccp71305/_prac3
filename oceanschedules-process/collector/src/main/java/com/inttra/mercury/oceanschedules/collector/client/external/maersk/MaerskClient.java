@@ -109,6 +109,7 @@ public class MaerskClient extends ExternalClient {
                                 externalServiceDefinition.getUri(),
                                 headers,
                                 maerskRequestParameters,
+                                null,
                                 RESPONSE_TYPE)
                         .orElse(null);
 

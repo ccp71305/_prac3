@@ -113,6 +113,7 @@ public class CmaClient  extends ExternalClient {
                                     externalServiceDefinition.getUri(),
                                     headers,
                                     cmaRequestParameters,
+                                    null,
                                     RESPONSE_TYPE)
                             .orElse(null);
 

@@ -30,6 +30,9 @@ public class SharedUtil {
     public static final String SCHEDULE_REQUEST_DATE_PATTERN = "yyyy-MM-dd";
     public static final DateTimeFormatter SCHEDULE_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern(SCHEDULE_REQUEST_DATE_PATTERN);
     public static final String SLASH = "/";
+    public static final String PAST_RANGE = "pastRange";
+    public static final String FUTURE_RANGE = "futureRange";
+    public static final String MAINLINE = "Mainline";
 
     public static String joinWithSlash(String source, String appendedValue) {
         if (!source.endsWith(SLASH)) {
