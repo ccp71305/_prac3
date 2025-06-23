@@ -57,6 +57,7 @@ public class MappingUtils {
         inttraSchedule.setDestinationDepartureDate(sparkPortPairSchedule.getDestinationPortDepartureDate() != null ? LocalDateTime.parse(sparkPortPairSchedule.getDestinationPortDepartureDate(), DATE_TIME_FORMATTER) : null);
         inttraSchedule.setDestinationDepartureDateActual(sparkPortPairSchedule.getDestinationPortActualDepartureIndicator());
         inttraSchedule.setShortenedScheduleId(sparkPortPairSchedule.getShortenedScheduleId());
+        inttraSchedule.setHashString(sparkPortPairSchedule.getHashString());
         inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
         inttraSchedule.setVesselOwner(sparkPortPairSchedule.getVesselOwner());
         inttraSchedule.setAlternateVoyageNumber(sparkPortPairSchedule.getAlternateVoyageNumber());
