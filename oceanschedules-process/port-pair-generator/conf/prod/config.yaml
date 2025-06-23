@@ -96,6 +96,9 @@ portPairGeneratorConfig:
     - name: zim
       scacs:
         - ZIMU
+    - name: marfret
+      scacs:
+        - MFUS
   dynamoConfig:
     dynamoTable: inttra2_pr_schedules_pro_staging
     region: us-east-1

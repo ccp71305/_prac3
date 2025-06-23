@@ -11,6 +11,7 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.part
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.*;
+import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -18,6 +19,8 @@ import java.util.List;
 
 public class EnrichmentService {
     public static final String LINER = "Liner";
+    private static final String ORIGIN = "ORIGIN";
+    private static final String DESTINATION = "DESTINATION";
 
     private final NetworkParticipantClient networkParticipantClient;
     private final GeographyClient geographyClient;
@@ -32,9 +35,51 @@ public class EnrichmentService {
         this.countryClient = countryClient;
     }
 
+    /**
+     * Maps location details (city name, subdivision, country) based on UN location code
+     *
+     * @param schedule      The InttraSchedule to update
+     * @param unLocationCode The UN location code to look up
+     * @param errorMessage  Error message if location can't be found
+     * @param locationType  Location type (ORIGIN or DESTINATION)
+     */
+    private void mapLocationDetails(InttraSchedule schedule, String unLocationCode, String errorMessage, String locationType) {
+        Geography locationGeography = getGeographyFromUnLocationCode(unLocationCode, errorMessage);
 
+        if (ORIGIN.equals(locationType)) {
+            schedule.setOriginCityName(locationGeography.getLocationName());
+            schedule.setOriginSubdivision(locationGeography.getSubdivisionName());
+            schedule.setOriginCountry(locationGeography.getCountryName());
+        } else if (DESTINATION.equals(locationType)) {
+            schedule.setDestinationCityName(locationGeography.getLocationName());
+            schedule.setDestinationSubdivision(locationGeography.getSubdivisionName());
+            schedule.setDestinationCountry(locationGeography.getCountryName());
+        }
+    }
 
-    public  void enrichInttraSchedule(InttraSchedule inttraSchedule) {
+    /**
+     * Maps location details for an InttraLeg
+     *
+     * @param leg            The InttraLeg to update
+     * @param unLocationCode The UN location code to look up
+     * @param errorMessage   Error message if location can't be found
+     * @param locationType   Location type (ORIGIN or DESTINATION)
+     */
+    private void mapLegLocationDetails(InttraLeg leg, String unLocationCode, String errorMessage, String locationType) {
+        Geography locationGeography = getGeographyFromUnLocationCode(unLocationCode, errorMessage);
+
+        if (ORIGIN.equals(locationType)) {
+            leg.setDepartureCityName(locationGeography.getLocationName());
+            leg.setDepartureSubdivision(locationGeography.getSubdivisionName());
+            leg.setDepartureCountry(locationGeography.getCountryName());
+        } else if (DESTINATION.equals(locationType)) {
+            leg.setArrivalCityName(locationGeography.getLocationName());
+            leg.setArrivalSubdivision(locationGeography.getSubdivisionName());
+            leg.setArrivalCountry(locationGeography.getCountryName());
+        }
+    }
+
+    public void enrichInttraSchedule(InttraSchedule inttraSchedule) {
 
 
 
@@ -49,14 +94,14 @@ public class EnrichmentService {
         inttraSchedule.setNetworkParticipantId(carrier.getId());
         inttraSchedule.setCarrierId(carrier.getCarrierId());
 
-        Geography originLocationGeography = getGeographyFromUnLocationCode(inttraSchedule.getOriginUnloc(), "Could not find Origin Location From MSC Response");
-        inttraSchedule.setOriginCityName(originLocationGeography.getLocationName());
-        inttraSchedule.setOriginSubdivision(originLocationGeography.getSubdivisionName());
-        inttraSchedule.setOriginCountry(originLocationGeography.getCountryName());
-        Geography destinationLocationGeography = getGeographyFromUnLocationCode(inttraSchedule.getDestinationUnloc(), "Could not find Destination Location From MSC response");
-        inttraSchedule.setDestinationCityName(destinationLocationGeography.getLocationName());
-        inttraSchedule.setDestinationSubdivision(destinationLocationGeography.getSubdivisionName());
-        inttraSchedule.setDestinationCountry(destinationLocationGeography.getCountryName());
+        // Map origin location details
+        mapLocationDetails(inttraSchedule, inttraSchedule.getOriginUnloc(),
+                "Could not find Origin Location From Carrier Response", ORIGIN);
+
+        // Map destination location details
+        mapLocationDetails(inttraSchedule, inttraSchedule.getDestinationUnloc(),
+                "Could not find Destination Location From Carrier response", DESTINATION);
+
         inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
 
 
@@ -86,6 +131,13 @@ public class EnrichmentService {
             } else {
                 inttraSchedule.setDestinationPortType(PortType.PLACE_OF_DELIVERY);
             }
+            legs.forEach( leg -> {
+                mapLegLocationDetails(leg, leg.getDepartureUnloc(),
+                        "Could not find Departure Location From Carrier Response for leg " + leg.getSequence(), ORIGIN);
+                mapLegLocationDetails(leg, leg.getArrivalUnloc(),
+                        "Could not find Arrival Location From Carrier Response for leg " + leg.getSequence(), DESTINATION);
+                leg.setTransitDuration(SharedUtil.durationInDays(leg.getDepartureDepartureDate(), leg.getArrivalArrivalDate()));
+            });
         }
         setScheduleIdInttraSchedule(inttraSchedule);
 

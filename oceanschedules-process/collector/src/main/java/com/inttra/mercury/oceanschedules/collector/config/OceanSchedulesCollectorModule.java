@@ -15,6 +15,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.zim.ZimClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
@@ -63,9 +64,13 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
             externalClientBinder.addBinding().to(MscClient.class);
         } else if ("cma".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(CmaClient.class);
-        } else if ("zim".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName()))
+        } else if ("zim".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())){
             externalClientBinder.addBinding().to(ZimClient.class);
+        } else if ("marfret".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(MarfretClient.class);
+        }
+
+
     }
 
-
-}
+ }
