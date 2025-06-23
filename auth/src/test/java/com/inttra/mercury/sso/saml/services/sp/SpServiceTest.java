@@ -1,7 +1,9 @@
 package com.inttra.mercury.sso.saml.services.sp;
 
+import com.google.common.base.Strings;
 import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
@@ -49,6 +51,8 @@ import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Optional;
@@ -65,12 +69,14 @@ import static com.inttra.mercury.sso.saml.SamlTestHelper.INTTRA_SP_METADATA_FILE
 import static com.inttra.mercury.sso.saml.SamlTestHelper.getIdpMetadata;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.getSpMetadata;
 import static com.inttra.mercury.sso.saml.SamlTestHelper.validateSamlRedirect;
+import static com.inttra.mercury.utils.misc.Constants.LOGIN_WITH_DOMAIN_SYNC_URL_PATTERN;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_SCOPE;
 import static com.inttra.mercury.utils.sso.Constants.COOKIE_NAME_TOKEN;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -82,6 +88,7 @@ public class SpServiceTest {
     private SamlConfig samlConfig;
     private SpService spService;
     private AuthKeyManager keyManager;
+    private EnvironmentConfig environmentConfig = mock(EnvironmentConfig.class);
     private DecoderService mockDecoderService = mock(DecoderService.class);
     private SAMLMessageDecoder mockMessageDecoder = mock(SAMLMessageDecoder.class);
     private EncoderService encoderService = new EncoderService();
@@ -98,6 +105,7 @@ public class SpServiceTest {
     private UIConfigurationService uiConfigurationService = mock(UIConfigurationService.class);
 
     private UrlMappingService urlMappingService = mock (UrlMappingService.class);
+    private Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
 
     @Before
     public void setUp() throws Exception {
@@ -116,14 +124,14 @@ public class SpServiceTest {
         when(userService.getSSOUserByLogin("test@test.com", "E2OPEN")).thenReturn(user);
         when(userService.getSSOUserByLogin("ofacFailedUser@test.com", "E2OPEN")).thenReturn(ofacFaileduser);
         when(userService.getScope(Mockito.any())).thenReturn("SCOPES");
-        Token token = Token.builder().accessToken(UUID.randomUUID().toString()).build();
         when(mockTokenService.generateToken(any(User.class), anyString(), anyString(), anyString())).thenReturn(token);
         when(entityAuthProviderMappingCache.getValue(anyString())).thenReturn(Optional.of("E2OPEN"));
         when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
+        when(environmentConfig.getAuthApiURL()).thenReturn("https://auth.inttra.com/auth");
 
-        spService = new SpService(samlConfig, keyManager, mockDecoderService, encoderService,
+        spService = new SpService(samlConfig, environmentConfig, keyManager, mockDecoderService, encoderService,
                 mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
-                hostEvaluationService, entityAuthProviderMappingCache,uiConfigurationService,urlMappingService);
+                hostEvaluationService, entityAuthProviderMappingCache, uiConfigurationService, urlMappingService);
     }
 
     @Test
@@ -176,11 +184,12 @@ public class SpServiceTest {
 
         // mock methods
         when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
-        when(request.getCookies()).thenReturn(new Cookie[] { SamlTestHelper.getAuthCookie()});
         doAnswer((Answer) invocation -> {
             String redirectUrl = invocation.getArgument(0);
             Assert.assertNotNull(redirectUrl);
-            Assert.assertEquals(relayState, redirectUrl);
+            String destinationEncodedUrl = (URLEncoder.encode(Base64.getEncoder().encodeToString(relayState.getBytes(StandardCharsets.UTF_8))));
+            String expectedRedirectUrl = String.format(LOGIN_WITH_DOMAIN_SYNC_URL_PATTERN, environmentConfig.getAuthApiURL(), token.getAccessToken(), Strings.nullToEmpty(destinationEncodedUrl));
+            Assert.assertEquals(expectedRedirectUrl, redirectUrl);
             return redirectUrl;
         }).when(response).sendRedirect(anyString());
         doAnswer((Answer) invocation -> {
@@ -194,12 +203,10 @@ public class SpServiceTest {
         when(response.getOutputStream()).thenReturn(testServletStream);
         spService.processResponseMessage(request, response);
 
-        ArgumentCaptor<Cookie> cookieArgumentCaptor = ArgumentCaptor.forClass(Cookie.class);
-        verify(response, times(4)).addCookie(cookieArgumentCaptor.capture());
-        Assert.assertNotNull(cookieArgumentCaptor.getAllValues());
-        Assert.assertEquals(4, cookieArgumentCaptor.getAllValues().size());
-        Assert.assertEquals(COOKIE_NAME_TOKEN, cookieArgumentCaptor.getAllValues().get(0).getName());
-        Assert.assertEquals(COOKIE_NAME_SCOPE, cookieArgumentCaptor.getAllValues().get(1).getName());
+        verify(entityAuthProviderMappingCache, times(1)).getValue(E2OPEN_SP_ENTITY_ID);
+        verify(userService, times(1)).getSSOUserByLogin(eq("test@test.com"), anyString());
+        verify(userService, times(1)).getScope(any(User.class));
+        verify(mockTokenService, times(1)).generateToken(any(User.class), anyString(), anyString(), anyString());
     }
 
     @Test(expected = SecurityException.class)
