@@ -29,7 +29,6 @@ import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutbound
 import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundTransformerDTO;
 import org.apache.commons.lang3.StringUtils;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -60,8 +59,8 @@ public class OutboundEnrichmentUtil {
         VisibilityOutboundContractWrapper wrapper = VisibilityOutboundContractWrapper.builder().contract(contract).build();
         if (events != null && !events.isEmpty()) {
             List<VisibilityOutboundTransformerDTO> transformedEvents = events.stream()
-                .map(this::transformToDTO)
-                .toList();
+                    .map(this::transformToDTO)
+                    .toList();
             contract.setEvents(transformedEvents);
         }
 
@@ -160,7 +159,7 @@ public class OutboundEnrichmentUtil {
     private void enrichReferences(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
         List<Reference> references = new ArrayList<>();
         Integer maxRefCount = (StatusEventFormat.ANSI == containerEventOutbound.getGisOutboundDetails().getOutboundFormat()) ? 29 : 30;
-        addVesselCoordinatesReferences(containerEventInbound, maxRefCount, references);
+        maxRefCount = addVesselCoordinatesReferences(containerEventInbound, maxRefCount, references);
         addReferences(containerEventOutbound, containerEventInbound, references, maxRefCount);
         if (references.size() <= 9) {
             dto.setReferences(references);
@@ -170,7 +169,7 @@ public class OutboundEnrichmentUtil {
         }
     }
 
-    private void addVesselCoordinatesReferences(ContainerEvent containerEventInbound, Integer maxRefCount, List<Reference> references) {
+    private Integer addVesselCoordinatesReferences(ContainerEvent containerEventInbound, Integer maxRefCount, List<Reference> references) {
         // Add Vessel Coordinates (Latitude and Longitude)
         if (containerEventInbound.getContainerEventSubmission().getTransportationDetails() != null &&
                 containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails() != null &&
@@ -185,6 +184,7 @@ public class OutboundEnrichmentUtil {
                 maxRefCount--;
             }
         }
+        return maxRefCount;
     }
 
     private void addReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, List<Reference> references, Integer maxRefCount) {
@@ -204,8 +204,8 @@ public class OutboundEnrichmentUtil {
                 Boolean.parseBoolean(preferences != null ? containerEventOutbound.getSubscription().getPreferences().getOrDefault(ContainerEventPreferences.includeMultipleBLReferences.name(), "false") : "false");
         Map<ReferenceType, Set<Reference>> referenceMap = populateReferences(containerEventInbound, includedReferences, useMatchedReferences);
 
-        populateReferences(references, referenceMap, includeMultipleBLReferences, maxRefCount);
-        addSealNumberReferences(containerEventOutbound, containerEventInbound, references, maxRefCount);
+        maxRefCount = populateReferences(references, referenceMap, includeMultipleBLReferences, maxRefCount);
+        maxRefCount = addSealNumberReferences(containerEventOutbound, containerEventInbound, references, maxRefCount);
     }
 
     private Set<ReferenceType> getIncludedReferences(ContainerEventOutbound containerEventOutbound) {
@@ -241,8 +241,8 @@ public class OutboundEnrichmentUtil {
         return references;
     }
 
-    private void populateReferences(List<Reference> references, Map<ReferenceType, Set<Reference>> referenceMap,
-                                    boolean isMultipleBlReferenceAllowed, Integer refCount) {
+    private Integer populateReferences(List<Reference> references, Map<ReferenceType, Set<Reference>> referenceMap,
+                                       boolean isMultipleBlReferenceAllowed, Integer refCount) {
         final int[] maxRefCount = {refCount};
         Set<ReferenceType> singleReferences = new HashSet<>();
         int allowedBLCount = isMultipleBlReferenceAllowed ? 9 : 1;
@@ -283,10 +283,10 @@ public class OutboundEnrichmentUtil {
 
 
         });
-        refCount = maxRefCount[0];
+        return maxRefCount[0];
     }
 
-    private void addSealNumberReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, List<Reference> references, Integer maxRefCount) {
+    private Integer addSealNumberReferences(ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound, List<Reference> references, Integer maxRefCount) {
         Map<String, String> preferences = containerEventOutbound.getSubscription().getPreferences();
         if (containerEventInbound.getContainerEventSubmission().getEquipmentDetails().getSealNumbers() != null &&
                 Boolean.parseBoolean(preferences != null ? preferences.getOrDefault(ContainerEventPreferences.includeSealNumbers.name(), "false") : "false")) {
@@ -295,6 +295,8 @@ public class OutboundEnrichmentUtil {
                 references.add(Reference.builder().referenceType(ReferenceType.SealNumberReference).referenceValue(sealNumbers.next()).build());
             }
         }
+
+        return maxRefCount;
     }
 
     private void enrichLocation(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {

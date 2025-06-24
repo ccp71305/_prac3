@@ -13,10 +13,11 @@ import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutbound
 import com.inttra.mercury.visibility.outbound.processor.model.VisibilityOutboundTransformerDTO;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
@@ -145,5 +146,29 @@ class OutboundEnrichmentUtilTest {
         assertThat(dto.getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLatitude()).isEqualTo("123");
         assertThat(dto.getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude()).isEqualTo("456");
         verifyNoInteractions(mockGeographyResolutionService);
+    }
+
+    @Test
+    void testReferences() {
+        ContainerEvent containerEvent = TestUtil.loadEvent();
+        ParticipantService mockParticipantService = mock(ParticipantService.class);
+        GeographyResolutionService mockGeographyResolutionService = mock(GeographyResolutionService.class);
+        OutboundEnrichmentUtil util = new OutboundEnrichmentUtil(mockParticipantService, mockGeographyResolutionService);
+        ContainerEventOutbound outboundEvent = TestUtil.createContainerEventOutbound();
+
+        List<ContainerEventOutboundMetaData> events = new ArrayList<>();
+        ContainerEventOutboundMetaData metaData = ContainerEventOutboundMetaData.builder()
+                .outboundEvent(outboundEvent)
+                .inboundEvent(containerEvent)
+                .build();
+        events.add(metaData);
+        VisibilityOutboundContractWrapper wrapper = util.enrichForTransformerOutbound(events);
+        assertThat(wrapper).isNotNull()
+                .extracting("contract").isNotNull()
+                .extracting("events").asList().first().satisfies(event -> {
+                    assertThat(event).extracting("references").asList().hasSize(9);
+                    assertThat(event).extracting("additionalReferences").asList().hasSize(21);
+                });
+
     }
 }
