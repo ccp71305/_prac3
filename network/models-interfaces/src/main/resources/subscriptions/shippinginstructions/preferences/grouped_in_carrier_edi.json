@@ -118,5 +118,11 @@
     "attDisplayName": "EORI Identification Code",
     "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_EORI_IDENTIFICATION_CODE",
     "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_EORI_IDENTIFICATION_CODE"
+  },
+  {
+    "attName": "party_tax_id",
+    "attDisplayName": "Party Tax ID",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PARTY_TAX_ID",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PARTY_TAX_ID"
   }
 ]
