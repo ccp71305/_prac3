@@ -4,6 +4,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutbound;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventOutboundMetaData;
 import com.inttra.mercury.visibility.common.model.containerEvent.VesselCoordinates;
+import com.inttra.mercury.visibility.common.model.containerEvent.VesselDetail;
 import com.inttra.mercury.visibility.common.networkservices.geography.GeographyResolutionService;
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Alias;
 import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.inttra.mercury.visibility.outbound.processor.OutboundEnrichmentUtil.DEFAULT_VOYAGE_NUMBER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.anyString;
@@ -170,5 +172,51 @@ class OutboundEnrichmentUtilTest {
                     assertThat(event).extracting("additionalReferences").asList().hasSize(21);
                 });
 
+    }
+
+    @Test
+    void testEmptyTransportation() {
+        ContainerEvent containerEvent = TestUtil.loadEvent();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setVoyageNumber(null);
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setTransportationLocations(null);
+        VesselDetail vesselDetail = VesselDetail.builder().vesselOperator("CA20").build();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setVesselDetails(vesselDetail);
+        ParticipantService mockParticipantService = mock(ParticipantService.class);
+        GeographyResolutionService mockGeographyResolutionService = mock(GeographyResolutionService.class);
+        OutboundEnrichmentUtil util = new OutboundEnrichmentUtil(mockParticipantService, mockGeographyResolutionService);
+        ContainerEventOutbound outboundEvent = TestUtil.createContainerEventOutbound();
+
+        List<ContainerEventOutboundMetaData> events = new ArrayList<>();
+        ContainerEventOutboundMetaData metaData = ContainerEventOutboundMetaData.builder()
+                .outboundEvent(outboundEvent)
+                .inboundEvent(containerEvent)
+                .build();
+        events.add(metaData);
+        VisibilityOutboundContractWrapper wrapper = util.enrichForTransformerOutbound(events);
+        assertThat(wrapper).isNotNull()
+                .extracting("contract").isNotNull()
+                .extracting("events").asList().first().satisfies(event -> {
+                    assertThat(event).extracting("transportationDetails").isNotNull();
+                    assertThat(event).extracting("transportationDetails.vesselDetails").isNotNull();
+                    assertThat(event).extracting("transportationDetails.vesselDetails.vesselOperator").isEqualTo("CA20");
+                    assertThat(event).extracting("transportationDetails.voyageNumber").isEqualTo(DEFAULT_VOYAGE_NUMBER);
+                    assertThat(event).extracting("transportationDetails.transportationLocations").isNull();
+                });
+
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setVoyageNumber("ASANGEL1205");
+        vesselDetail = VesselDetail.builder().vesselName("PACIFICPRC").imoNumber("7248306").vesselOperator("CA20").build();
+        containerEvent.getContainerEventSubmission().getTransportationDetails().setVesselDetails(vesselDetail);
+        wrapper = util.enrichForTransformerOutbound(events);
+        assertThat(wrapper).isNotNull()
+                .extracting("contract").isNotNull()
+                .extracting("events").asList().first().satisfies(event -> {
+                    assertThat(event).extracting("transportationDetails").isNotNull();
+                    assertThat(event).extracting("transportationDetails.vesselDetails").isNotNull();
+                    assertThat(event).extracting("transportationDetails.vesselDetails.vesselOperator").isEqualTo("CA20");
+                    assertThat(event).extracting("transportationDetails.vesselDetails.imoNumber").isEqualTo("7248306");
+                    assertThat(event).extracting("transportationDetails.vesselDetails.vesselName").isEqualTo("PACIFICPRC");
+                    assertThat(event).extracting("transportationDetails.voyageNumber").isEqualTo("ASANGEL1205");
+                    assertThat(event).extracting("transportationDetails.transportationLocations").isNull();
+                });
     }
 }
