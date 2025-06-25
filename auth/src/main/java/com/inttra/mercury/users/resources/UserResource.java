@@ -25,8 +25,11 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.utils.misc.AuthHelper;
 import com.inttra.mercury.utils.misc.Constants;
 import jakarta.annotation.security.RolesAllowed;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.ForbiddenException;
@@ -51,15 +54,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
+import java.net.URI;
+import java.net.URLDecoder;
 import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.users.providers.inttra.UserService.IDP_PROVIDER_INTTRA;
@@ -909,6 +907,30 @@ public class UserResource {
             }
             return userService.createCurrentUser(buildInttraCurrentUser(sessionKey, loggedInUser));
         }
+    }
+
+
+    @GET
+    @Timed
+    @Path("/redirectToInttraworks")
+    public Response redirectToInttraworks(@Context SecurityContext securityContext, @Context HttpServletRequest httpRequest,
+                                          @Context HttpServletResponse httpResponse, @QueryParam("iwToken") String iwToken, @QueryParam("redirectUrl") String encodedRedirectUrl) {
+
+        verifyLoggedInUser(securityContext);
+        User loggedInUser = (User) securityContext.getUserPrincipal();
+        if (loggedInUser.getLegacyUserId() == null) {
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
+        }
+        try {
+            String redirectUrl = new String(Base64.getDecoder().decode(URLDecoder.decode(encodedRedirectUrl)));
+            httpResponse.addCookie(AuthHelper.buildInttraWorksCookie(iwToken));
+            return Response.status(Response.Status.FOUND).location(new URI(redirectUrl)).build();
+        } catch (Exception e) {
+            log.error("Error while redirecting to InttraWorks", e);
+            throw new WebApplicationException(Response.Status.INTERNAL_SERVER_ERROR);
+        }
+
+
     }
 
     private void verifyLoggedInUser(SecurityContext securityContext) {
