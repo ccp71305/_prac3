@@ -12,8 +12,9 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:son
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
 
+mv ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
+mv ${app_dir}/suppressions.xml ${bld_dir}/suppressions.xml
 sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
 for i in int qa cvt prod
