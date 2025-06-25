@@ -13,6 +13,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.LocationType;
 import com.inttra.mercury.visibility.common.model.containerEvent.Reference;
 import com.inttra.mercury.visibility.common.model.containerEvent.ReferenceType;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDate;
+import com.inttra.mercury.visibility.common.model.containerEvent.TransportationDetail;
 import com.inttra.mercury.visibility.common.model.containerEvent.TransportationLocation;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventEnvelopeCode;
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
@@ -322,19 +323,25 @@ public class OutboundEnrichmentUtil {
     }
 
     private void enrichTransportationLocation(VisibilityOutboundTransformerDTO dto, ContainerEventOutbound containerEventOutbound, ContainerEvent containerEventInbound) {
-        if (containerEventInbound.getContainerEventSubmission().getTransportationDetails() == null ||
-                containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations() == null ||
-                containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations().isEmpty()) {
-            return;
+
+        TransportationDetail transportationDetail = containerEventInbound.getContainerEventSubmission().getTransportationDetails();
+        if (transportationDetail == null) {
+            return ;
         }
-        dto.setTransportationDetails(containerEventInbound.getContainerEventSubmission().getTransportationDetails());
+
+        dto.setTransportationDetails(transportationDetail);
         if (dto.getTransportationDetails() != null && StringUtils.isBlank(dto.getTransportationDetails().getVoyageNumber())) {
             dto.getTransportationDetails().setVoyageNumber(DEFAULT_VOYAGE_NUMBER);
         }
 
+        if (transportationDetail.getTransportationLocations() == null || transportationDetail.getTransportationLocations().isEmpty()) {
+            return;
+        }
+
+
         Map<LocationType, Integer> locationTypeCounter = new EnumMap<>(LocationType.class);
         List<TransportationLocation> transportationLocations = new ArrayList<>();
-        containerEventInbound.getContainerEventSubmission().getTransportationDetails().getTransportationLocations()
+        transportationDetail.getTransportationLocations()
                 .stream()
                 .filter(transportationLocation -> shouldProcessLocationType(containerEventOutbound, transportationLocation, locationTypeCounter))
                 .forEach(transportationLocation -> {
