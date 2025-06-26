@@ -1,0 +1,3 @@
+UPDATE Network.DangerousGoods set variation='Bicyclo(2.2.1)hepta-2,5-diene, stabilized.' , properShippingName = 'BICYCLO(2.2.1)HEPTA-2,5-DIENE, STABILIZED' where undgNumber = '2251' and variant = '2200' and imdgVersion='42-24';
+
+UPDATE Network.DangerousGoods set properShippingName = 'BICYCLO(2.2.1)-HEPTA-2,5-DIENE, STABILIZED (2,5-NORBORNADIENE, STABILIZED)' where undgNumber = '2251' and applicableReg = 'IMDG' and imdgVersion = '42-24';
