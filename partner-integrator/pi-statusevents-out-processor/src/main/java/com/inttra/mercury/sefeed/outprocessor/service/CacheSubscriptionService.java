@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 public class CacheSubscriptionService {
     private static final int CACHE_EXPIRY_IN_MINUTES = 15;
     private static final int CACHE_MAX_SIZE = 1000;
-    private final LoadingCache<Integer, List<Subscription>> subscriptionCache;
+    final LoadingCache<Integer, List<Subscription>> subscriptionCache;
 
     @Inject
     public CacheSubscriptionService(SubscriptionService subscriptionService) {

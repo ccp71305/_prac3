@@ -49,7 +49,7 @@ public class WebBLInjector extends AbstractModule {
         bind(AmazonS3.class).toInstance(s3);
         bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.defaultClient());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.defaultClient());
-        bindJestClient(config.getBlElasticSearchConfig());
+        install(new JestModule(config.getBlElasticSearchConfig()));
         bind(AuthClient.class).asEagerSingleton();
         bind(Clock.class).toInstance(Clock.systemUTC());
         bind(EmailSenderConfig.class).toInstance(config.getEmailSenderConfig());
@@ -100,10 +100,5 @@ public class WebBLInjector extends AbstractModule {
     @Singleton
     protected EmailTemplatesLoader createEmailTemplateLoader() {
         return new EmailTemplatesLoader(Arrays.asList("SuccessTemplate.json", "ErrorTemplate.json"));
-    }
-
-
-    private void bindJestClient(ESConfiguration esConfiguration) {
-        install(new JestModule(esConfiguration));
     }
 }

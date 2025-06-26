@@ -24,18 +24,22 @@ import com.inttra.mercury.webbl.util.Json;
 import com.inttra.mercury.webbl.validation.ValidationError;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatException;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -348,5 +352,56 @@ class OutboundServiceImplTest {
         MetaData metaData = mock(MetaData.class);
        assertThat(service.reprocessOutbound(new BLVersion(), metaData, Collections.emptyList())).isNotNull().isEmpty();
         assertThat(service.reprocessEmail("123", "456", 123,"test@gmail.com")).isNull();
+    }
+
+    @Test
+    void processOutbound_shouldSubmitRunnableToExecutor() {
+        BLVersion blVersion = mock(BLVersion.class);
+        MetaData metaData = mock(MetaData.class);
+        List<ValidationError> errors = List.of();
+
+        doReturn(CompletableFuture.completedFuture("Dummy")).when(executorService).submit(any(Runnable.class));
+        service.processOutbound(blVersion, metaData, errors);
+        verify(executorService).submit(any(Runnable.class));
+    }
+
+    @Test
+    void processError_shouldSubmitRunnableToExecutor() {
+        MetaData metaData = mock(MetaData.class);
+        List<ValidationError> errors = List.of();
+
+        doReturn(CompletableFuture.completedFuture("Dummy")).when(executorService).submit(any(Runnable.class));
+        service.processError(metaData, errors);
+        verify(executorService).submit(any(Runnable.class));
+    }
+
+    @Test
+    void processError_shouldInvokeProcessErrorNotifications() {
+        MetaData metaData = mock(MetaData.class);
+        List<ValidationError> errors = List.of();
+        ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+
+        service.processError(metaData, errors);
+
+        verify(executorService).submit(runnableCaptor.capture());
+        Runnable capturedRunnable = runnableCaptor.getValue();
+        assertNotNull(capturedRunnable);
+
+        capturedRunnable.run();
+    }
+
+    @Test
+    void processOutbound_shouldInvokeProcessErrorNotifications() {
+        MetaData metaData = mock(MetaData.class);
+        List<ValidationError> errors = List.of();
+        ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+
+        service.processOutbound(new BLVersion(), metaData, new ArrayList<>());
+
+        verify(executorService).submit(runnableCaptor.capture());
+        Runnable capturedRunnable = runnableCaptor.getValue();
+        assertNotNull(capturedRunnable);
+
+        capturedRunnable.run();
     }
 }
