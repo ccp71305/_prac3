@@ -26,12 +26,13 @@ import com.inttra.mercury.visibility.common.model.containerEvent.TransportationL
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,6 +47,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.only;
@@ -54,7 +56,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class OutboundProcessorTest {
     @Captor
     ArgumentCaptor<String> xmlCaptor;
@@ -82,13 +84,13 @@ public class OutboundProcessorTest {
         return new Booking(bookingDetailList);
     }
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         Subscription subscription = Json.fromJsonString(TestUtil.loadResource("subscription_2.json"), Subscription.class);
         List<Subscription> listSubscriptions = new ArrayList<>();
         listSubscriptions.add(subscription);
-        when(subscriptionService.getSubscriptionsByHashKeys(any())).thenReturn(new HashSet<>(listSubscriptions));
-        when(cacheSubscriptionService.getSubscriptions(any())).thenReturn(listSubscriptions);
+        lenient().when(subscriptionService.getSubscriptionsByHashKeys(any())).thenReturn(new HashSet<>(listSubscriptions));
+        lenient().when(cacheSubscriptionService.getSubscriptions(any())).thenReturn(listSubscriptions);
         PISEFeedHandler feedHandler = new PISEFeedHandler(bookingDao);
         outboundProcessor = new OutboundProcessor(sqsClient, dao, cacheSubscriptionService, subscriptionService, appianwayIntegrator, feedHandler, eventLogger, configuration);
     }

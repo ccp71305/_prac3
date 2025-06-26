@@ -5,9 +5,9 @@ import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
 import org.apache.commons.io.IOUtils;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,7 +15,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
 public class SubscriptionHelperTest {
     @Test
     public void shouldMatchSubscriptions() throws Exception {
@@ -26,7 +28,7 @@ public class SubscriptionHelperTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_1.json");
 
         List<Subscription> lst = subscriptionHelper.filterSubscriptions(containerEvent, listSubscriptions);
-        Assert.assertEquals(1, lst.size());
+        assertEquals(1, lst.size());
     }
 
     @Test
@@ -40,7 +42,7 @@ public class SubscriptionHelperTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_1.json");
 
         List<Subscription> lst = subscriptionHelper.filterSubscriptions(containerEvent, listSubscriptions);
-        Assert.assertEquals(lst.size(), 2);
+        assertEquals(lst.size(), 2);
     }
 
     @Test
@@ -52,7 +54,7 @@ public class SubscriptionHelperTest {
         ContainerEvent containerEvent = TestUtil.loadContainerEventFromFile("container_2.json");
 
         List<Subscription> lst = subscriptionHelper.filterSubscriptions(containerEvent, listSubscriptions);
-        Assert.assertEquals(lst.size(), 0);
+        assertEquals(lst.size(), 0);
     }
 
     private static String loadResource(String resourceName) {

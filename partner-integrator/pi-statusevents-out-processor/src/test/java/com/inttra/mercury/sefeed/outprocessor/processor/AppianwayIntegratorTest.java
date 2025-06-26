@@ -15,10 +15,11 @@ import com.inttra.mercury.sefeed.outprocessor.config.WatermillPublisherConfig;
 import com.inttra.mercury.common.Subscription.Subscription;
 import com.inttra.mercury.visibility.common.TestUtil;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,7 +35,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class AppianwayIntegratorTest {
 
     @Mock
@@ -49,7 +50,7 @@ public class AppianwayIntegratorTest {
     private AppianwayIntegrator appianwayIntegrator;
 
 
-    @Before
+    @BeforeEach
     public void setUp() {
         SEFeedApplicationConfig configuration = new SEFeedApplicationConfig();
         S3Config  s3Config = new S3Config();
@@ -67,7 +68,7 @@ public class AppianwayIntegratorTest {
 
         when(workspaceService.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
         when(integrationProfileFormatService.getIntegrationProfileFormat(anyString())).thenReturn(ipf);
-        doNothing().when(sqsClient).sendMessage(anyString(),anyString());
+        doNothing().when(sqsClient).sendMessage(any(),anyString());
         when(dxRouteService.findDXRoutes(any())).thenReturn(Collections.singletonList("123"));
         appianwayIntegrator = new AppianwayIntegrator(configuration, sqsClient, workspaceService, integrationProfileFormatService, dxRouteService);
     }
