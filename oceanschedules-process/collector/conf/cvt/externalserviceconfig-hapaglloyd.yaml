@@ -1,0 +1,17 @@
+externalServiceDefinition:
+  name: hapaglloyd
+  uri: https://api.hlag.com/external/v0/point-to-point-routes
+  queryParams:
+  method: GET
+  headers:
+    X-IBM-Client-Id: ${awsps:/inttra2/cvt/oceanschedules/hapagLloyd/xIbmClientId}
+    X-IBM-Client-Secret: ${awsps:/inttra2/cvt/oceanschedules/hapagLloyd/xIbmClientSecret}
+  retry: 2
+  scacs:
+    - HLCU
+  throttlingConfig:
+    tokenCount: 1
+    interval: 2000
+    timeUnit: MILLISECONDS
+  jobIntervalMinutes: 10 # How often to run the job in minutes
+

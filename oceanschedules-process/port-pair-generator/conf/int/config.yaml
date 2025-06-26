@@ -102,6 +102,9 @@ portPairGeneratorConfig:
     - name: swire
       scacs:
         - CHVW
+    - name: hapaglloyd
+      scacs:
+        - HLCU
   dynamoConfig:
     dynamoTable: inttra_int_schedules_pro_staging
     region: us-east-1

@@ -14,6 +14,7 @@ import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.client.external.cma.CmaClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.hapaglloyd.HapagLyodClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
@@ -71,6 +72,8 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
             externalClientBinder.addBinding().to(MarfretClient.class);
         }else if ("swire".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(SwireClient.class);
+        }else if ("hapaglloyd".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(HapagLyodClient.class);
         }
 
 

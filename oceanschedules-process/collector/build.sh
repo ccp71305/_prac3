@@ -30,10 +30,13 @@ do
         cp ${app_dir}/conf/${i}/externalserviceconfig-zim.yaml ${bld_dir}/externalserviceconfig-zim.yaml_${i}_conf
     fi
     if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ]]; then
-          cp ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ${bld_dir}/externalserviceconfig-marfret.yaml_${i}_conf
+        cp ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ${bld_dir}/externalserviceconfig-marfret.yaml_${i}_conf
     fi
     if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ]]; then
-          cp ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ${bld_dir}/externalserviceconfig-swire.yaml_${i}_conf
+        cp ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ${bld_dir}/externalserviceconfig-swire.yaml_${i}_conf
+    fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-hapaglloyd.yaml ]]; then
+         cp ${app_dir}/conf/${i}/externalserviceconfig-hapaglloyd.yaml ${bld_dir}/externalserviceconfig-hapaglloyd.yaml_${i}_conf
     fi
 done
 

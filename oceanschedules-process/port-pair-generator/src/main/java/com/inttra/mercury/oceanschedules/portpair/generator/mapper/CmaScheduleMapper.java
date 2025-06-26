@@ -30,7 +30,7 @@ public class CmaScheduleMapper implements  InttraSchedulesMapper{
     private static final DateTimeFormatter CMA_RESPONSE_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
     public static final String CMA_TERMINAL_FACILITY = "Shipping Terminal";
 
-    private final CarrierConfig mscCarrierConfig;
+    private final CarrierConfig hapagCarrierConfig;
     private final EnrichmentService enrichmentService;
 
     private static final ImmutableMap<String, String> shippingCompanyToScac =
@@ -42,15 +42,15 @@ public class CmaScheduleMapper implements  InttraSchedulesMapper{
 
     @Inject
     public CmaScheduleMapper(PortPairGeneratorConfig config, APIClient client,
-                             @Named("cma") CarrierConfig mscCarrierConfig, EnrichmentService enrichmentService) {
+                             @Named("cma") CarrierConfig hapagCarrierConfig, EnrichmentService enrichmentService) {
 
-        this.mscCarrierConfig = mscCarrierConfig;
+        this.hapagCarrierConfig = hapagCarrierConfig;
         this.enrichmentService = enrichmentService;
     }
 
     @Override
     public List<String> getScacCodes() {
-        return mscCarrierConfig.getScacs();
+        return hapagCarrierConfig.getScacs();
     }
 
     @Override
