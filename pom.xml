@@ -24,6 +24,9 @@
     <profiles>
         <profile>
             <id>mercury-commons</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
             <properties>
                 <lombok.version>1.18.30</lombok.version>
                 <mockito.version>2.27.0</mockito.version>
