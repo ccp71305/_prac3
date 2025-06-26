@@ -104,6 +104,7 @@ public class ScheduleAggregatorService {
                 .drop("row_num")
                 .as(Encoders.bean(InttraSchedule.class)).map((MapFunction<InttraSchedule, SparkPortPairSchedule>) MappingUtils::mapInttraScheduleToSparkSchedule,
                         Encoders.bean(SparkPortPairSchedule.class));
+        log.info("Full Schedule count after deduplication for SCAC {} and Process Date {} is {}", scac, processDate, fullSchedule.count());
         String fullSchedulePath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(), scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getCarrierFullPath());
         fullSchedule.write().mode(SaveMode.Overwrite).json(fullSchedulePath);
         return fullSchedule;
@@ -363,6 +364,7 @@ public class ScheduleAggregatorService {
     public void generateDeltaSchedules(SparkSession sparkSession, String scac, String processDate, Dataset<SparkPortPairSchedule> currentPortPair) {
 
         Dataset<SparkPortPairSchedule> previousPortPair = getPreviousFullSchedule(sparkSession, scac, processDate);
+        log.info("Previous Port Pair Schedule count for SCAC {} and Process Date {} is {}", scac, processDate, previousPortPair.count());
         Dataset<DeltaSchedule> deltaSchedules;
         if (previousPortPair == null || previousPortPair.isEmpty()) {
             log.info("No previous schedule found for SCAC: {} and Process Date: {}", scac, processDate);
@@ -446,7 +448,7 @@ public class ScheduleAggregatorService {
                     functions.col("deltaFlag")
             ).as(Encoders.bean(DeltaSchedule.class));
         }
-
+        log.info("Delta Schedules count for SCAC {} and Process Date {} is {}", scac, processDate, deltaSchedules.count());
         String deltaSchedulePath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(), scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getCarrierDeltaPath());
         deltaSchedules.write().mode(SaveMode.Overwrite).json(deltaSchedulePath);
         log.info("Delta Schedules written to path {} ", deltaSchedulePath);
