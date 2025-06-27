@@ -41,7 +41,7 @@ public class DiffGeneratorTest {
      }
 
      @Test
-     public void testDiffGenerator() throws IOException {
+     public void testDiffGenerator() {
 
          BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
          BookingRequestContract req2 = TestSupport.getJsonResource("payload_2.json", BookingRequestContract.class);

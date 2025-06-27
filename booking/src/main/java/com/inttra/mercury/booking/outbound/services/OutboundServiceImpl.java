@@ -48,6 +48,7 @@ import com.inttra.mercury.booking.networkservices.participant.model.ParticipantH
 import com.inttra.mercury.booking.networkservices.subscription.SubscriptionService;
 import com.inttra.mercury.booking.networkservices.subscription.model.Action;
 import com.inttra.mercury.booking.networkservices.subscription.model.ActionType;
+import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceBasedEnhancements;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.booking.networkservices.webhook.WebHookService;
 import com.inttra.mercury.booking.outbound.custom.CustomizationHandler;
@@ -839,6 +840,8 @@ public class OutboundServiceImpl implements OutboundService {
 
     private Map<String, Object> checkSubscriptionPreferences(Subscription subscription, Contract copyOfContract, String workflowId) {
         Map<String, Object> vars = Collections.EMPTY_MAP;
+        List<String> includeEnhancements =
+                subscription.getPreferenceMultiSelectValues(BK_INCLUDE_BOOKINGENHANCEMENTS);
         if (subscription != null && copyOfContract != null && !subscription.getEDIActions().isEmpty()) {
             if (!subscription.isPreferenceEnabled(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING)) {
                 vars = serviceHelper.processSubscriptionPreference(INCLUDE_SEAWAYBILL_AND_HOUSEBILLOFLADING, copyOfContract);
@@ -851,11 +854,12 @@ public class OutboundServiceImpl implements OutboundService {
             if (!subscription.isPreferenceEnabled(INCLUDE_LATEST_DGS_IN_EDI)) {
                 vars = serviceHelper.processSubscriptionPreference(INCLUDE_LATEST_DGS_IN_EDI, copyOfContract);
             }else{
+                if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.DGS_VARIANT.getCode())){
+                   serviceHelper.excludeDGSVariant(copyOfContract);
+                }
                 vars = ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
             }
 
-            List<String> includeEnhancements =
-                    subscription.getPreferenceMultiSelectValues(BK_INCLUDE_BOOKINGENHANCEMENTS);
             log.info("includeEnhancements preference for workflowId {} is {}",workflowId,includeEnhancements);
             serviceHelper.processPreference(includeEnhancements, copyOfContract,workflowId);
 
