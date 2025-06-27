@@ -50,10 +50,12 @@ public class EnrichmentService {
             schedule.setOriginCityName(locationGeography.getLocationName());
             schedule.setOriginSubdivision(locationGeography.getSubdivisionName());
             schedule.setOriginCountry(locationGeography.getCountryName());
+            schedule.setOriginLocationId(locationGeography.getLocationId());
         } else if (DESTINATION.equals(locationType)) {
             schedule.setDestinationCityName(locationGeography.getLocationName());
             schedule.setDestinationSubdivision(locationGeography.getSubdivisionName());
             schedule.setDestinationCountry(locationGeography.getCountryName());
+            schedule.setDestinationLocationId(locationGeography.getLocationId());
         }
     }
 
