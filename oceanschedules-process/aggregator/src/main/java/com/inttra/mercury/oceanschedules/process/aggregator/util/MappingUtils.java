@@ -65,6 +65,7 @@ public class MappingUtils {
         inttraSchedule.setInterchangeTimestamp(sparkPortPairSchedule.getInterchangeTimestamp());
         inttraSchedule.setCreatedDate(LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(),DATE_TIME_FORMATTER));
         inttraSchedule.setConveyanceReferenceNumber(sparkPortPairSchedule.getConveyanceReferenceNumber());
+        inttraSchedule.setOriginDepartureDateActual(sparkPortPairSchedule.getLoadPortActualDepartureIndicator());
         return inttraSchedule;
     }
 
