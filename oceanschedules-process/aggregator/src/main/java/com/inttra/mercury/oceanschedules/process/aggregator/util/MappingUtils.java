@@ -40,7 +40,7 @@ public class MappingUtils {
         inttraSchedule.setVesselName(sparkPortPairSchedule.getVesselName());
         inttraSchedule.setVoyageNumber(sparkPortPairSchedule.getVoyageNumber());
         inttraSchedule.setServiceName(sparkPortPairSchedule.getServiceName());
-        inttraSchedule.setLoadPortType(sparkPortPairSchedule.getLoadPortType() != null ? PortType.fromAttribute(sparkPortPairSchedule.getLoadPortType()) : null);
+        inttraSchedule.setOriginPortType(sparkPortPairSchedule.getLoadPortType() != null ? PortType.fromAttribute(sparkPortPairSchedule.getLoadPortType()) : null);
         inttraSchedule.setOriginUnloc(sparkPortPairSchedule.getLoadPortUnLocCode());
         inttraSchedule.setOriginLocationId(sparkPortPairSchedule.getLoadPortLocationId());
         inttraSchedule.setOriginCityName(sparkPortPairSchedule.getLoadPortName());
@@ -62,6 +62,7 @@ public class MappingUtils {
         inttraSchedule.setVesselOwner(sparkPortPairSchedule.getVesselOwner());
         inttraSchedule.setAlternateVoyageNumber(sparkPortPairSchedule.getAlternateVoyageNumber());
         inttraSchedule.setScheduleSource(ScheduleSourceType.EDI.getScheduleSource());
+        inttraSchedule.setScheduleType(SharedUtil.UNSPECIFIED);
         inttraSchedule.setInterchangeTimestamp(sparkPortPairSchedule.getInterchangeTimestamp());
         inttraSchedule.setCreatedDate(LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(),DATE_TIME_FORMATTER));
         inttraSchedule.setConveyanceReferenceNumber(sparkPortPairSchedule.getConveyanceReferenceNumber());
@@ -107,7 +108,7 @@ public class MappingUtils {
         schedule.setAllowsRORO(inttraSchedule.getAllowsRORO());
         schedule.setAllowsBreakbulk(inttraSchedule.getAllowsBreakbulk());
 
-        schedule.setLoadPortType(inttraSchedule.getLoadPortType() != null ? inttraSchedule.getLoadPortType().getAttribute() : PortType.PORT_OF_LOAD.getAttribute());
+        schedule.setLoadPortType(inttraSchedule.getOriginPortType() != null ? inttraSchedule.getOriginPortType().getAttribute() : null);
         schedule.setLoadPortUnLocCode(inttraSchedule.getOriginUnloc());
         schedule.setLoadPortLocationId(inttraSchedule.getOriginLocationId());
         schedule.setLoadPortName(inttraSchedule.getOriginCityName());
@@ -116,7 +117,7 @@ public class MappingUtils {
         schedule.setLoadPortArrivalDate(inttraSchedule.getOriginArrivalDate() != null ? inttraSchedule.getOriginArrivalDate().format(DATE_TIME_FORMATTER) : null);
         schedule.setLoadPortActualArrivalIndicator(toBooleanDefaultIfNull(inttraSchedule.getOriginArrivalDateActual(), false));
 
-        schedule.setDestinationPortType(inttraSchedule.getDestinationPortType() != null ? inttraSchedule.getDestinationPortType().getAttribute() : PortType.PORT_OF_DISCHARGE.getAttribute());
+        schedule.setDestinationPortType(inttraSchedule.getDestinationPortType() != null ? inttraSchedule.getDestinationPortType().getAttribute() : null);
         schedule.setDestinationPortUnLocCode(inttraSchedule.getDestinationUnloc());
         schedule.setDestinationPortLocationId(inttraSchedule.getDestinationLocationId());
         schedule.setDestinationPortName(inttraSchedule.getDestinationCityName());

@@ -119,27 +119,40 @@ public class EnrichmentService {
 
         List<InttraLeg> legs = inttraSchedule.getLegs();
         if (legs != null && !legs.isEmpty()) {
-            InttraLeg firstLeg = legs.get(0);
-            InttraLeg lastLeg = legs.get(legs.size() - 1);
-            if (firstLeg.getTransportType().equalsIgnoreCase(LINER)) {
+            String summaryOriginUnloc = inttraSchedule.getOriginUnloc();
+            String summaryDestinationUnloc = inttraSchedule.getDestinationUnloc();
+
+            InttraLeg firstLinerLeg = legs.stream()
+                    .filter(leg -> LINER.equalsIgnoreCase(leg.getTransportType()))
+                    .findFirst()
+                    .orElse(null);
+
+            InttraLeg lastLinerLeg = legs.stream()
+                    .filter(leg -> LINER.equalsIgnoreCase(leg.getTransportType()))
+                    .reduce((first, second) -> second)
+                    .orElse(null);
+
+            if (firstLinerLeg != null && summaryOriginUnloc.equalsIgnoreCase(firstLinerLeg.getDepartureUnloc())) {
                 inttraSchedule.setOriginPortType(PortType.PORT_OF_LOAD);
             } else {
                 inttraSchedule.setOriginPortType(PortType.PLACE_OF_RECEIPT);
-
             }
-
-            if (lastLeg.getTransportType().equalsIgnoreCase(LINER)) {
+            if (lastLinerLeg != null && summaryDestinationUnloc.equalsIgnoreCase(lastLinerLeg.getArrivalUnloc())) {
                 inttraSchedule.setDestinationPortType(PortType.PORT_OF_DISCHARGE);
             } else {
                 inttraSchedule.setDestinationPortType(PortType.PLACE_OF_DELIVERY);
             }
-            legs.forEach( leg -> {
+
+            legs.forEach(leg -> {
                 mapLegLocationDetails(leg, leg.getDepartureUnloc(),
                         "Could not find Departure Location From Carrier Response for leg " + leg.getSequence(), ORIGIN);
                 mapLegLocationDetails(leg, leg.getArrivalUnloc(),
                         "Could not find Arrival Location From Carrier Response for leg " + leg.getSequence(), DESTINATION);
                 leg.setTransitDuration(SharedUtil.durationInDays(leg.getDepartureDepartureDate(), leg.getArrivalArrivalDate()));
             });
+        } else {
+            inttraSchedule.setOriginPortType(PortType.PLACE_OF_RECEIPT);
+            inttraSchedule.setDestinationPortType(PortType.PLACE_OF_DELIVERY);
         }
         setScheduleIdInttraSchedule(inttraSchedule);
 

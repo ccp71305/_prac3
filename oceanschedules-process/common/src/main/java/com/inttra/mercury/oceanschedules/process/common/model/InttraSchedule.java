@@ -31,7 +31,6 @@ public class InttraSchedule {
     private String originUnloc;
     private Integer originLocationId;
     private PortType originPortType;
-    private PortType loadPortType;
     private String originCountry;
     private String originCityName;
     private String originSubdivision;
@@ -39,7 +38,6 @@ public class InttraSchedule {
     private String destinationUnloc;
     private Integer destinationLocationId;
     private PortType destinationPortType;
-
     private String destinationCountry;
     private String destinationSubdivision;
     private String destinationCityName;
