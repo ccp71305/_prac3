@@ -38,6 +38,9 @@ do
     if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-hapaglloyd.yaml ]]; then
          cp ${app_dir}/conf/${i}/externalserviceconfig-hapaglloyd.yaml ${bld_dir}/externalserviceconfig-hapaglloyd.yaml_${i}_conf
     fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-sealead.yaml ]]; then
+          cp ${app_dir}/conf/${i}/externalserviceconfig-sealead.yaml ${bld_dir}/externalserviceconfig-sealead.yaml_${i}_conf
+    fi
 done
 
 cd $bld_dir

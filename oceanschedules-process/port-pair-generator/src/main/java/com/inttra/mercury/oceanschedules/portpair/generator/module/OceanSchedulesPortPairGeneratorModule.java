@@ -80,8 +80,7 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         externalMapperBinder.addBinding().to(MarfretScheduleMapper.class);
         externalMapperBinder.addBinding().to(SwireScheduleMapper.class);
         externalMapperBinder.addBinding().to(HapagLloydScheduleMapper.class);
-
-
+        externalMapperBinder.addBinding().to(SealeadScheduleMapper.class);
 
     }
 

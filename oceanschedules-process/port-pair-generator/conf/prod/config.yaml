@@ -105,6 +105,9 @@ portPairGeneratorConfig:
     - name: hapaglloyd
       scacs:
         - HLCU
+    - name: sealead
+      scacs:
+        - SJHH
   dynamoConfig:
     dynamoTable: inttra2_pr_schedules_pro_staging
     region: us-east-1
