@@ -56,4 +56,23 @@ public class InttraSchedule implements Serializable {
     private Long shortenedScheduleId;
     private String hashString;
 
+    //Additional EDI fields
+
+    private Integer networkParticipantId;
+    private String actionType;
+    private Integer originLocationId;
+    private String originPortType;
+    private Integer destinationLocationId;
+    private String destinationPortType;
+    private Boolean originDepartureDateActual;
+    private String originArrivalDate;
+    private Boolean originArrivalDateActual;
+    private Boolean destinationArrivalDateActual;
+    private String destinationDepartureDate;
+    private Boolean destinationDepartureDateActual;
+    private String vesselOwner;
+    private String alternateVoyageNumber;
+    private String interchangeTimestamp;
+    private String conveyanceReferenceNumber;
+
 }
