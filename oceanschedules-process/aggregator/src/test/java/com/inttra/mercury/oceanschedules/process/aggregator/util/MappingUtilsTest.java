@@ -67,7 +67,7 @@ public class MappingUtilsTest {
         assertEquals("Vessel", inttra.getVesselName());
         assertEquals("VY123", inttra.getVoyageNumber());
         assertEquals("Service", inttra.getServiceName());
-        assertEquals(PortType.PORT_OF_LOAD, inttra.getLoadPortType());
+        assertEquals(PortType.PORT_OF_LOAD, inttra.getOriginPortType());
         assertEquals("LOC1", inttra.getOriginUnloc());
         assertEquals(Integer.valueOf(10), inttra.getOriginLocationId());
         assertEquals("LoadPort", inttra.getOriginCityName());
@@ -101,7 +101,7 @@ public class MappingUtilsTest {
         assertNull(inttra.getVesselName());
         assertNull(inttra.getVoyageNumber());
         assertNull(inttra.getServiceName());
-        assertNull(inttra.getLoadPortType());
+        assertNull(inttra.getOriginPortType());
         assertNull(inttra.getOriginUnloc());
         assertNull(inttra.getOriginLocationId());
         assertNull(inttra.getOriginCityName());
@@ -136,7 +136,7 @@ public class MappingUtilsTest {
         inttra.setServiceName("Service");
         inttra.setAllowsRORO(true);
         inttra.setAllowsBreakbulk(false);
-        inttra.setLoadPortType(PortType.PORT_OF_LOAD);
+        inttra.setOriginPortType(PortType.PORT_OF_LOAD);
         inttra.setOriginUnloc("LOC1");
         inttra.setOriginLocationId(10);
         inttra.setOriginCityName("LoadPort");
