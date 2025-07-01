@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
-@DynamoDBTable(tableName = "schedules_pro_staging_null_test")
+@DynamoDBTable(tableName = "schedules_pro_staging")
 @Data
 @Builder
 @AllArgsConstructor

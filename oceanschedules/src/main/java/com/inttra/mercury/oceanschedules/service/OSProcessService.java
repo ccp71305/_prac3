@@ -196,7 +196,7 @@ public class OSProcessService {
         if (scacCodes == null || scacCodes.isEmpty()) {
             combinedScacCodes.forEach(scac -> validatedScac.put(scac, true));
         } else {
-            scacCodes.forEach(scac -> validatedScac.put(scac, scacCodeIsValid(scac, ediDataScacCodes)));
+            scacCodes.forEach(scac -> validatedScac.put(scac, scacCodeIsValid(scac, combinedScacCodes)));
         }
         return validatedScac;
     }
