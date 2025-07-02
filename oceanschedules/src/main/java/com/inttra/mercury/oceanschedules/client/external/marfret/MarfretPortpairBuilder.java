@@ -15,8 +15,6 @@ public class MarfretPortpairBuilder implements PortPairRequestBuilder {
         Map<String, Object> requestPayload = new HashMap<>();
         requestPayload.put("originPort", portPair.getLoadPortUnCode());
         requestPayload.put("destinationPort", portPair.getDestinationPortUnCode());
-        requestPayload.put("scac", "MFUS");
-        requestPayload.put("weeksOut", "6");
         return requestPayload;
     }
 

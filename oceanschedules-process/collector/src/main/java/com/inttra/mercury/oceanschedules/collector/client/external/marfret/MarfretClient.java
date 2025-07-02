@@ -29,10 +29,13 @@ import java.util.Map;
 @Slf4j
 public class MarfretClient extends ExternalClient {
     public static final String SERVICE_CONFIG_NAME = "marfret";
+    public static final String PIN = "pin";
+    public static final String WEEKSOUT = "weeksout";
+    public static final String SCAC = "scac";
 
-    public static final String PAST_RANGE = "pastRange";
-    public static final String FUTURE_RANGE = "futureRange";
-    public static final List<String[]> MARFRET_DATE_TYPE_VALUES = List.of(new String[]{"49", PAST_RANGE}, new String[]{"49", FUTURE_RANGE});
+    public static final String PAST_DATE = "pastDate";
+    public static final String FUTURE_DATE = "futureDate";
+    public static final List<String[]> MARFRET_DATE_TYPE_VALUES = List.of(new String[]{"36", PAST_DATE}, new String[]{"36", FUTURE_DATE});
     public static final String MARFRET_REQUEST_SEARCH_DATE = "searchDate";
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
@@ -71,13 +74,15 @@ public class MarfretClient extends ExternalClient {
         for (String[] dateTypeValue : MARFRET_DATE_TYPE_VALUES) {
             try {
                 String searchDate = null;
-                if (dateTypeValue[1].equals(PAST_RANGE)) {
+                if (dateTypeValue[1].equals(PAST_DATE)) {
                     searchDate = currentDate.minusDays(Long.parseLong(dateTypeValue[0])).format(MARFRET_REQUEST_DATE_FORMATTER);
-                } else if (dateTypeValue[1].equals(FUTURE_RANGE)) {
+                } else if (dateTypeValue[1].equals(FUTURE_DATE)) {
                     searchDate = currentDate.format(MARFRET_REQUEST_DATE_FORMATTER);
                 }
-                marfretRequestMap.putSingle("pin", externalServiceDefinition.getQueryParams().get("pin"));
+                marfretRequestMap.putSingle(PIN, externalServiceDefinition.getQueryParams().get("pin"));
+                marfretRequestMap.putSingle(SCAC, "MFUS");
                 marfretRequestMap.putSingle(MARFRET_REQUEST_SEARCH_DATE, searchDate);
+                marfretRequestMap.putSingle(WEEKSOUT, "6");
                 String carrierPayload = ObjectMapperUtil.toJsonString(marfretRequestMap);
                 log.info("Carrier Payload {} ", carrierPayload);
                 ExternalAPIResponse externalAPIResponse = processRequest(0, marfretRequestMap, portPair.getScac(), portPair.getId(), dateTypeValue[1], portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
@@ -89,7 +94,7 @@ public class MarfretClient extends ExternalClient {
             } catch (Exception e) {
                 status = "ERROR";
                 errorMessage += " Carrier call for Date " + marfretRequestMap.get(MARFRET_REQUEST_SEARCH_DATE) + " failed with error " + e.getMessage() + ".";
-                log.error("Port Pair processing failed for id {} , date {}, Exception {}", portPair.getId(), marfretRequest.get(MARFRET_REQUEST_SEARCH_DATE), e.getMessage());
+                log.error("Port Pair processing failed for id {} , date {}, Exception {}", portPair.getId(), marfretRequestMap.get(MARFRET_REQUEST_SEARCH_DATE), e.getMessage());
                 if (e instanceof ExternalAPIException) {
                     ExternalAPIException eae = (ExternalAPIException) e;
                     responseHttpStatusCode = String.valueOf(eae.getHttpStatusCode());
