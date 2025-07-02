@@ -294,7 +294,9 @@ public class CarrierService {
         if (portPair == null) {
             throw new WebApplicationException(PORT_PAIR_IS_REQUIRED, Response.Status.BAD_REQUEST);
         }
-        validateScac(portPair.getScac());
+        /*Removing the scac validation since fo API only carriers ,
+         first time portpair addition will fail if validated agaisnt elastic or schedules_pro_staging dynaomo table*/
+       // validateScac(portPair.getScac());
         validateUnLocCode(portPair.getLoadPortUnCode());
         validateUnLocCode(portPair.getDestinationPortUnCode());
         if (portPair.getLoadPortUnCode().equalsIgnoreCase(portPair.getDestinationPortUnCode())) {

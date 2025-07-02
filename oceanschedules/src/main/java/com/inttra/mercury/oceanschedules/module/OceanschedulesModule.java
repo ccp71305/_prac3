@@ -18,6 +18,7 @@ import com.inttra.mercury.oceanschedules.client.external.cma.CmaPortpairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.HapagLloydPortpairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskPortPairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.msc.MscPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.neptune.NeptunePortpairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.swire.SwirePortpairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.zim.ZimPortpairBuilder;
 import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretPortpairBuilder;
@@ -98,6 +99,7 @@ public class OceanschedulesModule  extends AbstractModule {
         requestBuilderBinder.addBinding().to(SwirePortpairBuilder.class);
         requestBuilderBinder.addBinding().to(HapagLloydPortpairBuilder.class);
         requestBuilderBinder.addBinding().to(SeaLeadPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(NeptunePortpairBuilder.class);
         AmazonDynamoDB client = DynamoSupport.newClient(configuration.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 

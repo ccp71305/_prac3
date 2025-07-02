@@ -18,6 +18,7 @@ import com.inttra.mercury.oceanschedules.collector.client.external.hapaglloyd.Ha
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.neptune.NeptuneClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.sealead.SealeadClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.zim.ZimClient;
@@ -77,9 +78,9 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
             externalClientBinder.addBinding().to(HapagLyodClient.class);
         } else if ("sealead".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
              externalClientBinder.addBinding().to(SealeadClient.class);
+        }else if("neptune".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName()))
+            externalClientBinder.addBinding().to(NeptuneClient.class);
         }
 
-
-    }
 
  }

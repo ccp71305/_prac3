@@ -108,6 +108,9 @@ portPairGeneratorConfig:
     - name: sealead
       scacs:
         - SJHH
+    - name: neptune
+      scacs:
+        - NPDT
   dynamoConfig:
     dynamoTable: inttra2_cv_schedules_pro_staging
     region: us-east-1
