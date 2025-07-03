@@ -34,6 +34,7 @@ import java.util.*;
 
 @Slf4j
 public class ScheduleAggregatorService {
+    public static final String SPARK_PORTPAIRSCHEDULE_CREATED_DATE_FIELD = "createdDate";
     private final OceanSchedulesAggregatorConfig oceanSchedulesAggregatorConfig;
     private final OSMaintenanceService osMaintenanceService;
     private final S3WorkspaceService s3WorkspaceService;
@@ -445,6 +446,7 @@ public class ScheduleAggregatorService {
                     functions.col("validLloydsNumber"),
                     functions.col("allowsRORO"),
                     functions.col("allowsBreakbulk"),
+                    functions.col(SPARK_PORTPAIRSCHEDULE_CREATED_DATE_FIELD),
                     functions.col("deltaFlag")
             ).as(Encoders.bean(DeltaSchedule.class));
         }

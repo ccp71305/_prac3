@@ -5,12 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.JavaRDD;
@@ -33,6 +34,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.apache.spark.sql.functions.current_timestamp;
+import static org.apache.spark.sql.functions.date_format;
 import static org.apache.spark.sql.functions.not;
 
 /**
@@ -189,13 +192,13 @@ public class StagedPortPairProcessor {
         }
         return text.iterator();
     };
-    private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+    private final OceanSchedulesStagingConfig oceanSchedulesStagingConfig;
     private final S3WorkspaceService s3WorkspaceService;
 
     @Inject
-    public StagedPortPairProcessor(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+    public StagedPortPairProcessor(OceanSchedulesStagingConfig oceanSchedulesStagingConfig,
                                    S3WorkspaceService s3WorkspaceService) {
-        this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
+        this.oceanSchedulesStagingConfig = oceanSchedulesStagingConfig;
         this.s3WorkspaceService = s3WorkspaceService;
     }
 
@@ -211,11 +214,11 @@ public class StagedPortPairProcessor {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             log.info("OS Staging - Started");
-            final String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
-            final String stagingFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingPath();
-            final String stagingTempFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingTempPath();
-            final String stagingArchiveFolder = oceanSchedulesLoaderConfig.getS3Config().getS3StagingArchivePath();
-            final String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
+            final String s3WorkspaceBucket = oceanSchedulesStagingConfig.getS3Config().getS3WorkspaceBucket();
+            final String stagingFolder = oceanSchedulesStagingConfig.getS3Config().getS3StagingPath();
+            final String stagingTempFolder = oceanSchedulesStagingConfig.getS3Config().getS3StagingTempPath();
+            final String stagingArchiveFolder = oceanSchedulesStagingConfig.getS3Config().getS3StagingArchivePath();
+            final String currentFolder = oceanSchedulesStagingConfig.getS3Config().getS3CurrentPath();
 
             final String carrierStagingFolder = concatenateByS3PathDelimiter(stagingFolder, scac);
             final String carrierStagingTempFolder = concatenateByS3PathDelimiter(stagingTempFolder, scac);
@@ -287,6 +290,7 @@ public class StagedPortPairProcessor {
 
                 long countOfValidPortPair = valid_pp.count();
                 log.info(String.format("Found %d valid port pairs", countOfValidPortPair));
+
                 saveToS3(valid_pp, destinationBucket, s3CarrierDestinationFolder, processDate);
             }
         }
@@ -299,16 +303,16 @@ public class StagedPortPairProcessor {
                 .setMaster(SparkConfigDefaultValues.SPARK_MASTER.getDefaultValue());
 
         //conf.set(SparkConfigKeys.SPARK_DEBUG_MAXTOSTRINGFIELDS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDebugMaxToStringFields());
-        conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
-        conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
-        conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
-        conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
-        conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorInstance());
-        conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorCores());
-        if (!Strings.isNullOrEmpty(oceanSchedulesLoaderConfig.getSparkConfig().getTempDir())) {
-            conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getTempDir());
+        conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getDriverMaxResultSize());
+        conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getDriverMemory());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getExecutorMemory());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getHadoopFsS3aFastUpload());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getHadoopValidateOutputSpecs());
+        conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getKryoserializerBuffer());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getExecutorInstance());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getExecutorCores());
+        if (!Strings.isNullOrEmpty(oceanSchedulesStagingConfig.getSparkConfig().getTempDir())) {
+            conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getTempDir());
         }
 
         // Non yaml configurable
@@ -415,19 +419,22 @@ public class StagedPortPairProcessor {
                           String destinationFolder,
                           String processDate) {
 
+
+        Dataset<Row> finalDatasetWithCreatedDate =  dataset.withColumn("createdDate", date_format(current_timestamp(), SharedUtil.OS_PRO_CREATED_DATE_FORMAT));
         // Changed suffix from random file name ( UUID.randomUUID().toString() )
         // to fixed file name - should eliminate the need to remove previous output files
         // since they should be overwritten
+
         log.info("Exporting to S3.");
         String suffix = FILE_NAME_SUFFIX;
 
         String sparkOutputFilename = createOutputName(destinationFolder, processDate, suffix);
         String localFilename = concatenateByS3PathDelimiter(
-                oceanSchedulesLoaderConfig.getSparkConfig().getTempDir(),
+                oceanSchedulesStagingConfig.getSparkConfig().getTempDir(),
                 sparkOutputFilename);
 
-        int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
-        Dataset sparkPortPairDataset = dataset.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
+        int partitionCount = oceanSchedulesStagingConfig.getSparkConfig().getOutputPartitionCount();
+        Dataset sparkPortPairDataset = finalDatasetWithCreatedDate.mapPartitions(mapPartitionToSparkPortPairSchedule, Encoders.STRING());
         JavaRDD outputDataset = sparkPortPairDataset.javaRDD().repartition(partitionCount);
 
         log.info("Exporting to local folder: {}", localFilename);

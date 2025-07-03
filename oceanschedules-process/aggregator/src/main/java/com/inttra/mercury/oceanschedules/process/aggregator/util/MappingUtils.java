@@ -64,9 +64,10 @@ public class MappingUtils {
         inttraSchedule.setScheduleSource(ScheduleSourceType.EDI.getScheduleSource());
         inttraSchedule.setScheduleType(SharedUtil.UNSPECIFIED);
         inttraSchedule.setInterchangeTimestamp(sparkPortPairSchedule.getInterchangeTimestamp());
-        inttraSchedule.setCreatedDate(LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(),DATE_TIME_FORMATTER));
         inttraSchedule.setConveyanceReferenceNumber(sparkPortPairSchedule.getConveyanceReferenceNumber());
         inttraSchedule.setOriginDepartureDateActual(sparkPortPairSchedule.getLoadPortActualDepartureIndicator());
+        inttraSchedule.setCreatedDate(StringUtils.isNotEmpty(sparkPortPairSchedule.getCreatedDate())?LocalDateTime.parse(sparkPortPairSchedule.getCreatedDate(),DATE_TIME_FORMATTER):
+                StringUtils.isNotEmpty(sparkPortPairSchedule.getInterchangeTimestamp()) ? LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(), DATE_TIME_FORMATTER) : null);
         return inttraSchedule;
     }
 
@@ -83,6 +84,7 @@ public class MappingUtils {
         } else {
             schedule.setInterchangeTimestamp(endOfDay);
         }
+        schedule.setCreatedDate(inttraSchedule.getCreatedDate()!=null? inttraSchedule.getCreatedDate().format(DATE_TIME_FORMATTER) : null);
         schedule.setActionType(inttraSchedule.getActionType() != null ? String.valueOf(inttraSchedule.getActionType().getAttribute()) : ActionType.REISSUE.getAttribute());
         schedule.setDocumentTimestamp(endOfDay);
         schedule.setScacCode(inttraSchedule.getScac());

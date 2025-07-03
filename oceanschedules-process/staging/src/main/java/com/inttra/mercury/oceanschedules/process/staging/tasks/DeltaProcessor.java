@@ -8,10 +8,9 @@ import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSched
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigDefaultValues;
 import com.inttra.mercury.oceanschedules.process.common.spark.SparkConfigKeys;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.spark.SparkConf;
-import org.apache.spark.api.java.JavaRDD;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.Encoders;
@@ -22,9 +21,7 @@ import org.apache.spark.sql.types.StructType;
 import org.apache.spark.storage.StorageLevel;
 
 import java.io.File;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -96,14 +93,14 @@ public class DeltaProcessor {
             "where curdata <> prvdata " +
             "and rnum = 1 ";
 
-    private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+    private final OceanSchedulesStagingConfig oceanSchedulesStagingConfig;
     private final S3WorkspaceService s3WorkspaceService;
     private final static String BACK_SLASH = "/";
 
     @Inject
-    public DeltaProcessor(OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+    public DeltaProcessor(OceanSchedulesStagingConfig oceanSchedulesStagingConfig,
                           S3WorkspaceService s3WorkspaceService) {
-        this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
+        this.oceanSchedulesStagingConfig = oceanSchedulesStagingConfig;
         this.s3WorkspaceService = s3WorkspaceService;
     }
 
@@ -119,16 +116,16 @@ public class DeltaProcessor {
                 throw new IllegalArgumentException("SCAC code cannot be null or empty");
             }
             log.info("OS Delta - Started");
-            String s3WorkspaceBucket = oceanSchedulesLoaderConfig.getS3Config().getS3WorkspaceBucket();
+            String s3WorkspaceBucket = oceanSchedulesStagingConfig.getS3Config().getS3WorkspaceBucket();
 
-            String currentFolder = oceanSchedulesLoaderConfig.getS3Config().getS3CurrentPath();
+            String currentFolder = oceanSchedulesStagingConfig.getS3Config().getS3CurrentPath();
             List<String> carrierCurrentFolders = getCarrierCurrentAndPreviousFolder(s3WorkspaceBucket, currentFolder, scac, processDate);
             if (carrierCurrentFolders == null) {
                 log.info("OS Delta - Completed Successfully - no files generated");
                 return;
             }
 
-            String deltaFolder = oceanSchedulesLoaderConfig.getS3Config().getS3DeltaPath();
+            String deltaFolder = oceanSchedulesStagingConfig.getS3Config().getS3DeltaPath();
             compareCurrent(s3WorkspaceBucket, carrierCurrentFolders, deltaFolder, scac, processDate);
 
             log.info("OS Delta - Completed Successfully");
@@ -154,16 +151,16 @@ public class DeltaProcessor {
                 .setAppName(appName)
                 .setMaster(SparkConfigDefaultValues.SPARK_MASTER.getDefaultValue());
 
-        conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMaxResultSize());
-        conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getDriverMemory());
-        conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorMemory());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopFsS3aFastUpload());
-        conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getHadoopValidateOutputSpecs());
-        conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getKryoserializerBuffer());
-        conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorInstance());
-        conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getExecutorCores());
-        if (!Strings.isNullOrEmpty(oceanSchedulesLoaderConfig.getSparkConfig().getTempDir())) {
-            conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), oceanSchedulesLoaderConfig.getSparkConfig().getTempDir());
+        conf.set(SparkConfigKeys.SPARK_DRIVER_MAXRESULTSIZE.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getDriverMaxResultSize());
+        conf.set(SparkConfigKeys.SPARK_DRIVER_MEMORY.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getDriverMemory());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_MEMORY.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getExecutorMemory());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_FS_S3A_FAST_UPLOAD.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getHadoopFsS3aFastUpload());
+        conf.set(SparkConfigKeys.SPARK_HADOOP_VALIDATEOUTPUTSPECS.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getHadoopValidateOutputSpecs());
+        conf.set(SparkConfigKeys.SPARK_KRYOSERIALIZER_BUFFER.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getKryoserializerBuffer());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_INSTANCE.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getExecutorInstance());
+        conf.set(SparkConfigKeys.SPARK_EXECUTOR_CORES.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getExecutorCores());
+        if (!Strings.isNullOrEmpty(oceanSchedulesStagingConfig.getSparkConfig().getTempDir())) {
+            conf.set(SparkConfigKeys.SPARK_LOCAL_TEMP.getKey(), oceanSchedulesStagingConfig.getSparkConfig().getTempDir());
         }
 
         // Non yaml configurable
@@ -217,13 +214,13 @@ public class DeltaProcessor {
                           String scac,
                           String processDate) {
 
-        String localFilename = concatenateByS3PathDelimiter(oceanSchedulesLoaderConfig.getSparkConfig().getTempDir(), deltaFolder);
+        String localFilename = concatenateByS3PathDelimiter(oceanSchedulesStagingConfig.getSparkConfig().getTempDir(), deltaFolder);
         localFilename = concatenateByS3PathDelimiter(localFilename, scac);
         localFilename = concatenateByS3PathDelimiter(localFilename, processDate);
         localFilename += S3WorkspaceService.S3_PATH_DELIMITER;
         log.info("Exporting to local folder: {}", localFilename);
 
-        int partitionCount = oceanSchedulesLoaderConfig.getSparkConfig().getOutputPartitionCount();
+        int partitionCount = oceanSchedulesStagingConfig.getSparkConfig().getOutputPartitionCount();
         Dataset exportDataset = deltaDataset.repartition(partitionCount);
         exportDataset.write().mode(SaveMode.Overwrite).format("json").save(localFilename);
 

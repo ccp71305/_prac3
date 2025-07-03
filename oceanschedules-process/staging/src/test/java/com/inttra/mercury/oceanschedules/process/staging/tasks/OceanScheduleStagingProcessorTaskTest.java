@@ -11,7 +11,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -30,7 +30,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     private OSMaintenanceService osMaintenanceService;
 
     @Mocked
-    private OceanSchedulesLoaderConfig config;
+    private OceanSchedulesStagingConfig config;
 
     @Mocked
     private StagedPortPairProcessor stagedPortPairProcessor;

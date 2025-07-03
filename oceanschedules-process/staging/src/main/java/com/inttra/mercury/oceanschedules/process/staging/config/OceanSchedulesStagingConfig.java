@@ -8,10 +8,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
-//TODO: rename OceanSchedulesLoaderConfig to OceanSchedulesStagingConfig
 @Setter
 @Getter
-public class OceanSchedulesLoaderConfig {
+public class OceanSchedulesStagingConfig {
 
     @Valid
     @NotNull

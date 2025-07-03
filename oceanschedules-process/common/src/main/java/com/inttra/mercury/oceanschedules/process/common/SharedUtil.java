@@ -14,7 +14,7 @@ public class SharedUtil {
     public static final int LLOYDS_CHARACTER_LIMIT = 7;
     public static final int LLOYDS_CHARACTER_LIMIT_INDEX = LLOYDS_CHARACTER_LIMIT-1;
     public static final String DEFAULT_LLOYDS_NUMBER = "9999999";
-
+    public static final String OS_PRO_CREATED_DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
     public static final String EDI = "EDI";
     public static final String API = "API";
     public static final String LINER = "Liner";

@@ -55,5 +55,6 @@ public class SparkPortPairSchedule implements Serializable {
     private Boolean validLloydsNumber;
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
+    private String createdDate;
 }
 

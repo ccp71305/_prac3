@@ -8,7 +8,7 @@ import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
 import mockit.Expectations;
 import mockit.Mock;
@@ -134,7 +134,7 @@ public class OceanSchedulesStagingProcessorTest {
     @Test(expected = CreationException.class)
     public void guiceFailure(@Mocked ObjectMapper mapper,
                              @Mocked AuthUtil authUtil,
-                             @Mocked OceanSchedulesLoaderConfig config,
+                             @Mocked OceanSchedulesStagingConfig config,
                              @Mocked Validation validation,
                              @Mocked ValidatorFactory factory,
                              @Mocked Validator validator) throws Exception {
@@ -169,7 +169,7 @@ public class OceanSchedulesStagingProcessorTest {
                           @Mocked AuthUtil authUtil,
                           @Mocked OceanSchedulesStagingProcessorModule module,
                           @Mocked SQSListener listener,
-                          @Mocked OceanSchedulesLoaderConfig config,
+                          @Mocked OceanSchedulesStagingConfig config,
                           @Mocked Validation validation,
                           @Mocked ValidatorFactory factory,
                           @Mocked Validator validator) throws Exception {

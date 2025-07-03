@@ -361,6 +361,7 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
         sparkPortPairSchedule.setAllowsRORO(allowsRoroBb?row.getAs("allowsRORO"):null);
         sparkPortPairSchedule.setAllowsBreakbulk(allowsRoroBb?row.getAs("allowsBreakbulk"):null);
+        sparkPortPairSchedule.setCreatedDate(row.getAs("createdDate"));
         return sparkPortPairSchedule;
     }
 
