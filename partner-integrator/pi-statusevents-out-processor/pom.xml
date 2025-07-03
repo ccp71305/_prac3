@@ -23,6 +23,8 @@
         <mockito.version>5.14.2</mockito.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
         <assertj.version>3.26.3</assertj.version>
+        <sonar.exclusions>**/model/**,**/*Config.*,**/*Application.*</sonar.exclusions>
+        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
     </properties>
 
     <repositories>
@@ -163,8 +165,14 @@
                 </executions>
             </plugin>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>${maven-surefire-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>test</phase>
+                    </execution>
+                </executions>
                 <configuration>
                     <argLine>${surefireArgLine}</argLine>
                 </configuration>
