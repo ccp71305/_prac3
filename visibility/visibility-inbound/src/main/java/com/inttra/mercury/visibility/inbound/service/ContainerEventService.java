@@ -28,19 +28,21 @@ public class ContainerEventService {
     private final ContainerEventValidator containerEventValidator;
     private final ContainerEventDao containerEventDao;
     private EventLogHandler eventLogHandler;
+    private Clock clock;
 
     @Inject
     public ContainerEventService(ContainerEventValidator containerEventValidator,
                                  ContainerEventDao containerEventDao,
-                                 EventLogHandler eventLogHandler) {
+                                 EventLogHandler eventLogHandler, Clock clock) {
         this.containerEventValidator = containerEventValidator;
         this.containerEventDao = containerEventDao;
         this.eventLogHandler = eventLogHandler;
+        this.clock = clock;
     }
 
     public ContainerEvent validateAndPersist(ContainerEventSubmission containerEventSubmission, MetaData sourceMetaData) {
         ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
-        MetaData strippedMetaData = containerEventDao.removeUnwantedAttributes(sourceMetaData);
+        MetaData strippedMetaData = containerEventDao.removeUnwantedAttributes(sourceMetaData, clock);
         containerEvent.setMetaData(strippedMetaData);
         containerEvent = containerEventDao.save(containerEvent);
         log.info("Created Container Event {}, Create Timestamp: {}", containerEvent.getHashKey(), containerEvent.getCreatedDate());

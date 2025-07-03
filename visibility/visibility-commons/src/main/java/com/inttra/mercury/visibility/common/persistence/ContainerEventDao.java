@@ -19,6 +19,8 @@ import jakarta.inject.Inject;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.HashMap;
@@ -31,6 +33,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, DynamoHashKey<String>> {
 	public static final long DAYS_BEFORE_EXPIRING = 400;
 	public static final long MIN_TIMEOUT_MILLI = 200;
+	private static final String DATE_TIME_PATTERN = "yyyy-MM-dd HH:mm:ss.SS";
+	private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
 
 	@Inject
 	public ContainerEventDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
@@ -105,12 +109,12 @@ public class ContainerEventDao extends DynamoDBCrudRepository<ContainerEvent, Dy
 				: containerEvents.get(0);
 	}
 
-	public MetaData removeUnwantedAttributes(MetaData sourceMetaData) {
+	public MetaData removeUnwantedAttributes(MetaData sourceMetaData, Clock clock) {
 		Map<String, String> projections = new HashMap<>();
 		projections.put(MetaData.Projection.XLOG_ID, sourceMetaData.getProjections().getOrDefault(MetaData.Projection.XLOG_ID, ""));
 		projections.put(MetaData.Projection.INFTPFILEPICKUPTIME,
 				sourceMetaData.getProjections().getOrDefault(MetaData.Projection.INFTPFILEPICKUPTIME,
-						new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS").format(new java.util.Date())));
+						ZonedDateTime.now(clock).format(FORMATTER)));
 		return new MetaData.Builder(
 				sourceMetaData.getWorkflowId(),
 				sourceMetaData.getParentWorkflowId(),

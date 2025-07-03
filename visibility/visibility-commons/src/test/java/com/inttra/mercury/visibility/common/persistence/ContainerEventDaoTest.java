@@ -58,6 +58,8 @@ public class ContainerEventDaoTest {
 
     private ContainerEventDao containerEventDao;
 
+    private final Clock clock = Clock.systemUTC();
+
     @BeforeEach
     public void setup() {
         containerEventDao = new ContainerEventDao(dynamoDBMapper, dynamoDBMapperConfig);
@@ -254,7 +256,7 @@ public class ContainerEventDaoTest {
 
     @Test
     public void testRemoveUnwantedAttributes() {
-        MetaData metaData = dao.removeUnwantedAttributes(getDefaultMetaData());
+        MetaData metaData = dao.removeUnwantedAttributes(getDefaultMetaData(), clock);
         assertThat(metaData).isNotNull();
         Map<String, String> projections = metaData.getProjections();
         assertThat(projections).isNotNull().containsKey(MetaData.Projection.XLOG_ID);

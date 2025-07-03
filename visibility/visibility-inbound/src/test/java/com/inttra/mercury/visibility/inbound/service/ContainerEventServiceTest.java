@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
@@ -45,9 +46,11 @@ public class ContainerEventServiceTest {
 
     private ContainerEventService containerEventService;
 
+    private final Clock clock = Clock.systemDefaultZone();
+
     @BeforeEach
     public void setup() {
-        containerEventService = new ContainerEventService(containerEventValidator, containerEventDao, eventLogHandler);
+        containerEventService = new ContainerEventService(containerEventValidator, containerEventDao, eventLogHandler, clock);
     }
 
     @Test
@@ -102,7 +105,7 @@ public class ContainerEventServiceTest {
         assertThrows(Exception.class, ()->containerEventService.createContainerEvent(containerEventSubmission));
 
         doReturn(new ContainerEvent()).when(containerEventValidator).validate(containerEventSubmission);
-        doReturn(getDefaultMetaData()).when(containerEventDao).removeUnwantedAttributes(any(MetaData.class));
+        doReturn(getDefaultMetaData()).when(containerEventDao).removeUnwantedAttributes(any(MetaData.class), any(Clock.class));
         doReturn(new ContainerEvent()).when(containerEventDao).save(any(ContainerEvent.class));
         doNothing().when(eventLogHandler).logEvent(any(MetaData.class), anyString(), anyString(), anyBoolean(), anyMap(), eq(null));
         assertNotNull(containerEventService.createContainerEvent(containerEventSubmission));
