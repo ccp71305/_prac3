@@ -67,6 +67,8 @@
       - itemName: search
         itemLabel: ${langBundle['header.label.search']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/search/companies/{ts}
+  </#if>
+  <#if roles?contains("3000") || roles?contains("3002") || roles?contains("3001")>
       - itemName: tools
         itemLabel: ${langBundle['header.label.toolsLabel']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/tools
