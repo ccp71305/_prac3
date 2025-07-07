@@ -289,6 +289,7 @@ public class ServiceHelper {
                             //ION-12080
                             dangerousGoods1.setVariantDescription(null);
                             dangerousGoods1.setApplicableReg(null);
+                            dangerousGoods1.setVariant(null);
                         });
                     }
                 });
@@ -381,6 +382,7 @@ public class ServiceHelper {
                             dangerousGoods1.setUndgNumberVariant(null);
                             dangerousGoods1.setVariantDescription(null);
                             dangerousGoods1.setApplicableReg(null);
+                            dangerousGoods1.setVariant(null);
                         });
                     }
                 });
