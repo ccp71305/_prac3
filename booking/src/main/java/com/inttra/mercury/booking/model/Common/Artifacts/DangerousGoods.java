@@ -60,7 +60,7 @@ public class DangerousGoods {
     @ApiModelProperty(required = true, value = "UN Number")
     private String undgNumber;
 
-    @ApiModelProperty(value = "UNDG Number Variant")
+    @ApiModelProperty(value = "CVL UNDG Number Variant")
     private String undgNumberVariant;
 
     @Size(max = 5, message = ERROR_999990)
@@ -197,5 +197,8 @@ public class DangerousGoods {
 
     @ApiModelProperty(value = "CVL or IMDG")
     private String applicableReg;
+
+    @ApiModelProperty(value = "CVL or IMDG variant info")
+    private String variant;
     
 }
