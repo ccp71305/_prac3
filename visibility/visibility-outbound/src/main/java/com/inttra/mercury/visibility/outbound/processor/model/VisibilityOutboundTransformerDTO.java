@@ -29,6 +29,7 @@ public class VisibilityOutboundTransformerDTO {
     private List<Reference> references = new ArrayList<>();
     private List<Reference> additionalReferences = new ArrayList<>();
     private TransportationDetail transportationDetails = TransportationDetail.builder().build();
+    private boolean isTransportationDetailsPresent;
     private EquipmentDetail equipmentDetails;
     private List<String> comments = new ArrayList<>();
 }

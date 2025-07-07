@@ -181,7 +181,7 @@ public class OutboundEnrichmentUtil {
             }
 
             if (!StringUtils.isBlank(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude())) {
-                references.add(Reference.builder().referenceType(ReferenceType.LongitudeReference).referenceValue(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLatitude()).build());
+                references.add(Reference.builder().referenceType(ReferenceType.LongitudeReference).referenceValue(containerEventInbound.getContainerEventSubmission().getTransportationDetails().getVesselDetails().getLastKnownCoordinates().getLongitude()).build());
                 maxRefCount--;
             }
         }
@@ -330,6 +330,9 @@ public class OutboundEnrichmentUtil {
         }
 
         dto.setTransportationDetails(transportationDetail);
+        dto.setTransportationDetailsPresent(transportationDetail.getVesselDetails() != null && transportationDetail.getVoyageNumber() != null && transportationDetail.getTransportationLocations() != null
+                && !transportationDetail.getTransportationLocations().isEmpty());
+
         if (dto.getTransportationDetails() != null && StringUtils.isBlank(dto.getTransportationDetails().getVoyageNumber())) {
             dto.getTransportationDetails().setVoyageNumber(DEFAULT_VOYAGE_NUMBER);
         }
