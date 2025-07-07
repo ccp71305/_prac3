@@ -115,7 +115,8 @@ public class StagedPortPairProcessor {
 
     private static final String SQL_REMOVE_INVALID_DATE_RANGES = " select * " +
             " from " + VALID_LOCATIONS_VIEW +
-            " where datediff(destinationPortArrivalDate, loadPortDepartureDate) <= 90";
+            " where datediff(destinationPortArrivalDate, loadPortDepartureDate) <= 90" +
+            " and destinationPortArrivalDate > date_add(current_date(), -7)";
     private static final String VALID_DATES_VIEW = "validDates";
 
     private static final String SQL_REMOVE_MATCHING_LOCATIONS = " select * " +
@@ -273,7 +274,7 @@ public class StagedPortPairProcessor {
 
                 // Get port pairs within valid date range
                 Dataset<Row> validDateRange = createDatasetFromSQL(sparkSession, SQL_REMOVE_INVALID_DATE_RANGES, VALID_DATES_VIEW);
-                logDifferenceCount(validLocations, validDateRange, "Count of port pairs with invalid date range (transit time > 90)");
+                logDifferenceCount(validLocations, validDateRange, "Count of port pairs with invalid date range (transit time > 90) or destinationPortArrivalDate is before current date -7 days");
 
                 // Get port pairs that do not have the same origin and destination
                 Dataset<Row> validOriginDeparture = createDatasetFromSQL(sparkSession, SQL_REMOVE_MATCHING_LOCATIONS, VALID_PORTS_VIEW);
