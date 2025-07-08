@@ -44,6 +44,9 @@ do
    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-neptune.yaml ]]; then
             cp ${app_dir}/conf/${i}/externalserviceconfig-neptune.yaml ${bld_dir}/externalserviceconfig-neptune.yaml_${i}_conf
    fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-hmm.yaml ]]; then
+            cp ${app_dir}/conf/${i}/externalserviceconfig-hmm.yaml ${bld_dir}/externalserviceconfig-hmm.yaml_${i}_conf
+   fi
 
 done
 

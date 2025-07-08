@@ -15,6 +15,7 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.client.external.cma.CmaClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.hapaglloyd.HapagLyodClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.hmm.HmmClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.marfret.MarfretClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
@@ -77,10 +78,11 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
         }else if ("hapaglloyd".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(HapagLyodClient.class);
         } else if ("sealead".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
-             externalClientBinder.addBinding().to(SealeadClient.class);
-        }else if("neptune".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName()))
+            externalClientBinder.addBinding().to(SealeadClient.class);
+        }else if ("neptune".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(NeptuneClient.class);
+        }else if ("hmm".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(HmmClient.class);
         }
-
-
+    }
  }

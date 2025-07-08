@@ -111,6 +111,9 @@ portPairGeneratorConfig:
     - name: neptune
       scacs:
         - NPDT
+    - name: hmm
+      scacs:
+        - HDMU
   dynamoConfig:
     dynamoTable: inttra_int_schedules_pro_staging
     region: us-east-1
