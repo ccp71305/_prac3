@@ -22,4 +22,5 @@ public class ExternalServiceDefinition {
     private MscAuthServiceDefinition mscAuthServiceDefinition;
     private ZimAuthServiceDefinition zimAuthServiceDefinition;
     private int jobIntervalMinutes;
+    private EvergreenAuthServiceDefinition evergreenAuthServiceDefinition;
 }

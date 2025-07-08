@@ -1,0 +1,17 @@
+externalServiceDefinition:
+  name: evergreen
+  uri: https://qaews.switch-hub.com/server/sol/route/commercial/v1/point-to-point-routes
+  method: GET
+  queryParams:
+  headers:
+  retry: 1
+  scacs:
+    - EGLV
+  throttlingConfig:
+    tokenCount: 1
+    interval: 2000
+    timeUnit: MILLISECONDS
+  jobIntervalMinutes: 10 # How often to run the job in minutes
+  evergreenAuthServiceDefinition:
+    tokenUrl: https://qaews.switch-hub.com/server/sol/eauth/oauth2/v1.0/token?grant_type=client_credentials&scope=DCSA_CS
+    authorization: ${awsps:/inttra/int/oceanschedules/evergreen/authorization}

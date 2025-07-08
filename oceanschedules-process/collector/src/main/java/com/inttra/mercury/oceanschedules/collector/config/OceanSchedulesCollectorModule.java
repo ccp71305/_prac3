@@ -23,6 +23,7 @@ import com.inttra.mercury.oceanschedules.collector.client.external.neptune.Neptu
 import com.inttra.mercury.oceanschedules.collector.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.sealead.SealeadClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.zim.ZimClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.evergreen.EvergreenClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import io.dropwizard.core.setup.Environment;
 
@@ -83,6 +84,8 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
             externalClientBinder.addBinding().to(NeptuneClient.class);
         }else if ("hmm".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(HmmClient.class);
+        }else if ("evergreen".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(EvergreenClient.class);
         }
     }
  }

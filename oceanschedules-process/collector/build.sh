@@ -47,7 +47,9 @@ do
    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-hmm.yaml ]]; then
             cp ${app_dir}/conf/${i}/externalserviceconfig-hmm.yaml ${bld_dir}/externalserviceconfig-hmm.yaml_${i}_conf
    fi
-
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-evergreen.yaml ]]; then
+            cp ${app_dir}/conf/${i}/externalserviceconfig-evergreen.yaml ${bld_dir}/externalserviceconfig-evergreen.yaml_${i}_conf
+   fi
 done
 
 cd $bld_dir

@@ -114,6 +114,9 @@ portPairGeneratorConfig:
     - name: hmm
       scacs:
         - HDMU
+    - name: evergreen
+      scacs:
+        - EGLV
   dynamoConfig:
     dynamoTable: inttra2_qa_schedules_pro_staging
     region: us-east-1
