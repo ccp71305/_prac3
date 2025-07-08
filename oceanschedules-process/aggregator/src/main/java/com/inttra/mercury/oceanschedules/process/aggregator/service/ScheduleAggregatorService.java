@@ -234,9 +234,10 @@ public class ScheduleAggregatorService {
             return inttraScheduleList.iterator();
         });
 
-        log.info("Flattened API Schedules RDD  Count {} time take {} ", flattenedRDD.count(), (System.currentTimeMillis() - startTime));
-
+        log.info("Flattened API Schedules RDD  Count before De-duplication : {} . Time taken : {} milliseconds ", flattenedRDD.count(), (System.currentTimeMillis() - startTime));
         apiDataset = sparkSession.createDataset(flattenedRDD.rdd(), Encoders.bean(InttraSchedule.class));
+        apiDataset= apiDataset.dropDuplicates();
+        log.info("API Schedules  Count after De-duplication:  {} . Time taken : {} milliseconds ", apiDataset.count(), (System.currentTimeMillis() - startTime));
         apiDataset.persist();
         return apiDataset;
     }
