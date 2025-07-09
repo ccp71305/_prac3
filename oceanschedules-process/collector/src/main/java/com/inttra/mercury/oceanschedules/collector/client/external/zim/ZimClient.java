@@ -44,7 +44,6 @@ public class ZimClient extends ExternalClient {
     public static final String ZIM_REQUEST_TO_DATE = "toDate";
     private final ZimAuthClient zimAuthClient;
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
 
@@ -54,8 +53,6 @@ public class ZimClient extends ExternalClient {
                      PortPairDao portPairDao, ZimAuthClient mscAuthClient) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
         this.zimAuthClient = mscAuthClient;
 
     }

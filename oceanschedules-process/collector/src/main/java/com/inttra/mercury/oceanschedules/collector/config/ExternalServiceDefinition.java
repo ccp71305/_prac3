@@ -18,7 +18,6 @@ public class ExternalServiceDefinition {
     private Map<String, String> headers;
     private int retry = 2;
     private List<String> scacs;
-    private ThrottlingConfig throttlingConfig;
     private MscAuthServiceDefinition mscAuthServiceDefinition;
     private ZimAuthServiceDefinition zimAuthServiceDefinition;
     private int jobIntervalMinutes;

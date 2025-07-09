@@ -42,7 +42,6 @@ public class MscClient extends ExternalClient {
 
     private final MscAuthClient mscAuthClient;
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
 
@@ -52,8 +51,6 @@ public class MscClient extends ExternalClient {
                      PortPairDao portPairDao, MscAuthClient mscAuthClient) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
         this.mscAuthClient = mscAuthClient;
 
     }

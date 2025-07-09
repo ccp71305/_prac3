@@ -33,7 +33,6 @@ public class HapagLyodClient  extends ExternalClient {
     };
 
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     public static final String SEARCHBYDEPARTUREDATE = "departureDateTime:gte";
 
 
@@ -43,9 +42,6 @@ public class HapagLyodClient  extends ExternalClient {
                      PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
-
     }
 
     @Override

@@ -29,7 +29,6 @@ import java.util.Map;
 @Slf4j
 public class SwireClient  extends ExternalClient {
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     public static final String SERVICE_CONFIG_NAME = "swire";
 
     public static final List<String[]> SWIRE_DATE_TYPE_VALUES = List.of(new String[]{"56", SharedUtil.PAST_RANGE}, new String[]{"56", SharedUtil.FUTURE_RANGE});
@@ -42,9 +41,6 @@ public class SwireClient  extends ExternalClient {
                      PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
-
     }
 
     @Override

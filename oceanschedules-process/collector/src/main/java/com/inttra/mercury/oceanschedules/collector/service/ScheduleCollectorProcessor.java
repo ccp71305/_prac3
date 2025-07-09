@@ -6,16 +6,19 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorConfig;
+import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import com.inttra.mercury.oceanschedules.process.common.model.ServiceEnablement;
 import com.inttra.mercury.oceanschedules.process.common.threading.BoundedBlockingThreadPool;
 import com.inttra.mercury.oceanschedules.process.common.threading.model.ThreadPoolConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.ProcessingException;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.MDC;
 
 import java.util.HashMap;
@@ -58,7 +61,17 @@ public class ScheduleCollectorProcessor {
         try {
             MDC.put("ID", configuration.getExternalServiceDefinition().getName());
             log.info("Starting process");
-            if (portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
+            ServiceEnablement serviceEnablement = portPairReadOnlyDao.getServiceEnablement(configuration.getExternalServiceDefinition().getName());
+            if(serviceEnablement == null ){
+                log.error("Service Enablement not found for external service :[{}]", configuration.getExternalServiceDefinition().getName());
+                throw new ProcessingException("Service Enablement entry not found for external service :[" + configuration.getExternalServiceDefinition().getName() + "]");
+            }
+            validateServiceEnablement(serviceEnablement);
+            /*Get the ExternalClient for the scac (It will be same External Carrier client  for all the scacs for a carrier )*/
+            OceanSchedulesMapper oceanSchedulesMapper = oceanSchedulesMappers.get(configuration.getExternalServiceDefinition().getScacs().get(0));
+            ThrottlingConfig throttlingConfig = ThrottlingConfig.builder().timeUnit(serviceEnablement.getTokenIntervalUnit()).tokenCount(serviceEnablement.getTokenCount()).interval(serviceEnablement.getTokenInterval()).build();
+            oceanSchedulesMapper.initializeTokenBucket(throttlingConfig);
+            if (serviceEnablement.isEnabledFlag()) {
                 BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
                 log.info("Collecting Portpairs");
                 List<PortPair> portPairs = portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
@@ -79,6 +92,20 @@ public class ScheduleCollectorProcessor {
             log.error("{} - Failed processing", e);
             throw new ProcessingException(e);
         }
+
+    }
+
+    private void validateServiceEnablement(ServiceEnablement serviceEnablement) {
+        if (StringUtils.isEmpty(serviceEnablement.getTokenIntervalUnit()) || serviceEnablement.getTokenInterval() == null || serviceEnablement.getTokenCount() == null) {
+            log.error("Throttling configuration is not set for external service :[{}] ", configuration.getExternalServiceDefinition().getName());
+            throw new ProcessingException("Throttling configuration is not set for external service :[" + configuration.getExternalServiceDefinition().getName() + "]");
+        }
+        try {
+            TimeUnit.valueOf(serviceEnablement.getTokenIntervalUnit());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ProcessingException("Invalid token interval unit [" + serviceEnablement.getTokenIntervalUnit() + "] for external service :[" + configuration.getExternalServiceDefinition().getName() + "]");
+        }
+
 
     }
 

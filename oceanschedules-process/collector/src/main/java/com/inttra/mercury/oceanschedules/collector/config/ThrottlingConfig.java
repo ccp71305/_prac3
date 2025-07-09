@@ -1,9 +1,11 @@
 package com.inttra.mercury.oceanschedules.collector.config;
 
 
+import lombok.Builder;
 import lombok.Data;
 
 @Data
+@Builder
 public class ThrottlingConfig {
 
 

@@ -37,7 +37,6 @@ public class HmmClient extends ExternalClient {
     private static final DateTimeFormatter HMM_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
 
@@ -47,9 +46,6 @@ public class HmmClient extends ExternalClient {
                          PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
-
     }
 
     @Override

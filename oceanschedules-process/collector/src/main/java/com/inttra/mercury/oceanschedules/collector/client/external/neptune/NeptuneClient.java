@@ -29,7 +29,6 @@ import java.util.List;
 @Slf4j
 public class NeptuneClient extends ExternalClient {
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     public static final String SERVICE_CONFIG_NAME = "neptune";
 
     public static final List<String[]> NEPTUNE_DATE_TYPE_VALUES = List.of(new String[]{"56", SharedUtil.PAST_RANGE}, new String[]{"56", SharedUtil.FUTURE_RANGE});
@@ -42,9 +41,6 @@ public class NeptuneClient extends ExternalClient {
                          PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
-
     }
 
     @Override

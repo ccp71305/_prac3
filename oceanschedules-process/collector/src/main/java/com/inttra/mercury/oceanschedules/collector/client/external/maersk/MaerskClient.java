@@ -43,15 +43,12 @@ public class MaerskClient extends ExternalClient {
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     @Inject
     public MaerskClient(@Named(SERVICE_CONFIG_NAME) ExternalServiceDefinition externalServiceDefinition,
                         APIClient client,
                         PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao=portPairDao;
-        TokenBucket tokenBucket=new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket=tokenBucket;
 
     }
 

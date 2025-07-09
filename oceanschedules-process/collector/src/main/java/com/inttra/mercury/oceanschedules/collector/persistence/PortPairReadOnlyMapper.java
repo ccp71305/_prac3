@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.collector.persistence;
 
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import com.inttra.mercury.oceanschedules.process.common.model.ServiceEnablement;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Result;
 import org.apache.ibatis.annotations.Results;
@@ -70,4 +71,6 @@ public interface PortPairReadOnlyMapper {
             @Result(column = "responseStatus", property = "responseStatus")
     })
     List<PortPair> collectRetryPortPairs(@Param("scacs") List<String> scacs,@Param("errorCodes") List<String> errorCodes);
+    @Select("Select id,externalServiceName,application,enabledFlag,description,createdDate,createdBy,lastModifiedDate,lastModifiedBy,tokenCount,tokenInterval,tokenIntervalUnit from OceanSchedules.ServiceEnablement where externalServiceName=#{externalServiceName}")
+    ServiceEnablement getServiceEnablement(String externalServiceName);
 }

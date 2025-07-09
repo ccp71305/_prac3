@@ -31,7 +31,6 @@ import java.util.Map;
 public class EvergreenClient extends ExternalClient {
 
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
     private final EvergreenAuthClient evergreenAuthClient;
     private static final String AUTHORIZATION = "Authorization";
 
@@ -50,8 +49,6 @@ public class EvergreenClient extends ExternalClient {
     public EvergreenClient(@Named(SERVICE_CONFIG_NAME) ExternalServiceDefinition externalServiceDefinition, APIClient client, PortPairDao portPairDao, EvergreenAuthClient evergreenAuthClient) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
         this.evergreenAuthClient = evergreenAuthClient;
     }
 

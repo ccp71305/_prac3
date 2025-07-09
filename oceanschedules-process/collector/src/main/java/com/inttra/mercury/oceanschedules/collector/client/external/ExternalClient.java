@@ -3,6 +3,8 @@ package com.inttra.mercury.oceanschedules.collector.client.external;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.APIRequest;
+import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
+import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
 import lombok.extern.slf4j.Slf4j;
@@ -17,6 +19,8 @@ public abstract class ExternalClient implements OceanSchedulesMapper {
     protected final APIClient client;
     protected final APIRequest<String> externalRequest;
     protected final MultivaluedMap<String, Object> headers;
+    protected TokenBucket tokenBucket;
+
     @Inject
     public ExternalClient(ExternalServiceDefinition externalServiceDefinition,
                           APIClient client) {
@@ -38,6 +42,11 @@ public abstract class ExternalClient implements OceanSchedulesMapper {
             throw new IllegalArgumentException(String.format("Invalid method type %s was given for External Service Config %s", method, externalServiceDefinition.getName()));
         }
     }
-
+    @Override
+    public void initializeTokenBucket(ThrottlingConfig throttlingConfig) {
+        TokenBucket tokenBucket = new TokenBucket(throttlingConfig);
+        log.info("TokenBucket initialized for service {} with config {}", externalServiceDefinition.getName(), throttlingConfig);
+        this.tokenBucket = tokenBucket;
+    }
     protected abstract ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac,int portPairId,String dateTypeIndicator,String originUnloc,String destinationUnloc);
 }

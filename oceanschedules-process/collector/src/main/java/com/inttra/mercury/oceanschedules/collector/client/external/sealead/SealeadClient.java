@@ -37,7 +37,6 @@ public class SealeadClient extends ExternalClient {
     private static final String dateFormatter = "T00:00:00'";
 
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
 
     public static final String SEALEAD_FILTER = "$filter";
     public static final String SEALEAD_FORMAT = "$format";
@@ -56,8 +55,7 @@ public class SealeadClient extends ExternalClient {
                          PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
+
     }
 
     @Override

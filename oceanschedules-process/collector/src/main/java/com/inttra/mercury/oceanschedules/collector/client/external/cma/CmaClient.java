@@ -7,8 +7,10 @@ import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
+import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.collector.exceptions.ExternalAPIException;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairDao;
+import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
@@ -43,16 +45,14 @@ public class CmaClient  extends ExternalClient {
     private static final DateTimeFormatter CMA_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
 
     @Inject
     public CmaClient(@Named(SERVICE_CONFIG_NAME) ExternalServiceDefinition externalServiceDefinition,
                      APIClient client,
-                     PortPairDao portPairDao) {
+                     PortPairDao portPairDao, PortPairReadOnlyDao portPairReadOnlyDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
+
 
     }
 
@@ -100,6 +100,8 @@ public class CmaClient  extends ExternalClient {
         return carrierAPIResponses;
 
     }
+
+
 
     @Override
     protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> cmaRequestParameters, String scac, int portPairId, String dateTypeIndicator, String originUnloc, String destinationUnloc) {

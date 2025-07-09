@@ -42,7 +42,6 @@ public class MarfretClient extends ExternalClient {
 
     private static final DateTimeFormatter MARFRET_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private final PortPairDao portPairDao;
-    private final TokenBucket tokenBucket;
 
     @Inject
     public MarfretClient(@Named(SERVICE_CONFIG_NAME) ExternalServiceDefinition externalServiceDefinition,
@@ -50,8 +49,7 @@ public class MarfretClient extends ExternalClient {
                          PortPairDao portPairDao) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        TokenBucket tokenBucket = new TokenBucket(externalServiceDefinition.getThrottlingConfig());
-        this.tokenBucket = tokenBucket;
+
     }
 
     @Override

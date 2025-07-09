@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.collector.persistence;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import com.inttra.mercury.oceanschedules.process.common.model.ServiceEnablement;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -35,6 +36,13 @@ public class PortPairReadOnlyDao {
 
          Boolean isEnabled= portPairReadOnlyMapper.isEnabled(externalServiceName);
          return isEnabled != null? isEnabled : false;
+    }
+
+
+    public ServiceEnablement getServiceEnablement (String externalServiceName){
+
+        ServiceEnablement serviceEnablement = portPairReadOnlyMapper.getServiceEnablement(externalServiceName);
+        return serviceEnablement;
     }
 
     public List<PortPair> collectRetryPortPairs(List<String> scacs,List<String> errorCodes) {
