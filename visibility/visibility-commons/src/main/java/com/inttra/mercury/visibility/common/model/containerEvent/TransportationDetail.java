@@ -32,4 +32,7 @@ public class TransportationDetail {
     @Valid
     @ApiModelProperty(value = "List of unique ports include with this transportation plan.")
     private List<TransportationLocation> transportationLocations;
+
+    @ApiModelProperty(hidden = true)
+    private boolean transportationDetailsPresent;
 }

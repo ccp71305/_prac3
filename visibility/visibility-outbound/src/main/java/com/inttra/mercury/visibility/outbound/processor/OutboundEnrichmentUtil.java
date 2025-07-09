@@ -330,8 +330,9 @@ public class OutboundEnrichmentUtil {
         }
 
         dto.setTransportationDetails(transportationDetail);
-        dto.setTransportationDetailsPresent(transportationDetail.getVesselDetails() != null && transportationDetail.getVoyageNumber() != null && transportationDetail.getTransportationLocations() != null
-                && !transportationDetail.getTransportationLocations().isEmpty());
+        dto.getTransportationDetails().setTransportationDetailsPresent(transportationDetail.getVesselDetails() != null ||
+                transportationDetail.getVoyageNumber() != null || (transportationDetail.getTransportationLocations() != null
+                && !transportationDetail.getTransportationLocations().isEmpty()));
 
         if (dto.getTransportationDetails() != null && StringUtils.isBlank(dto.getTransportationDetails().getVoyageNumber())) {
             dto.getTransportationDetails().setVoyageNumber(DEFAULT_VOYAGE_NUMBER);
