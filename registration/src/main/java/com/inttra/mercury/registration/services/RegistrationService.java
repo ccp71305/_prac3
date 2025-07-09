@@ -11,6 +11,7 @@ import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
+import com.inttra.mercury.registration.networkservices.blacklist.BlackListService;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.Address;
@@ -45,6 +46,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_APPROVED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_CREATED;
+import static com.inttra.mercury.registration.model.Constants.BLACKLISTED_EMAIL_ERROR;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPLIANCE_CHECK;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_EMAIL_SENT_ERROR;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED;
@@ -63,6 +65,7 @@ public class RegistrationService {
     private EmailSender emailSender;
     private UserService userService;
 
+    private BlackListService blackListService;
     private DomainWhitelistService domainWhitelistService;
     private UIConfigurationService uiConfigurationService;
 
@@ -88,6 +91,7 @@ public class RegistrationService {
                                RegistrationDetailService registrationDetailService,
                                EmailSender emailSender,
                                UserService userService,
+                               BlackListService blackListService,
                                DomainWhitelistService domainWhitelistService,
                                UIConfigurationService uiConfigurationService) {
         this.executorService = executorService;
@@ -96,6 +100,7 @@ public class RegistrationService {
         this.registrationDetailService = registrationDetailService;
         this.emailSender = emailSender;
         this.userService = userService;
+        this.blackListService = blackListService;
         this.domainWhitelistService = domainWhitelistService;
         this.uiConfigurationService = uiConfigurationService;
     }
@@ -210,6 +215,8 @@ public class RegistrationService {
 
     public RegistrationDetail approve(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
         RegistrationDetail persistedRegistrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
+
+        // Check if the registration is in a valid state for OFAC
         if(!RegistrationStatus.OFAC_PASSED.equals(persistedRegistrationDetail.getRegistrationStatus())) {
             throw new IllegalStateException("Company can only be approved when compliance check status is passed for registrationId: " + registrationId);
         }
@@ -220,6 +227,19 @@ public class RegistrationService {
                 .build();
 
         try {
+            /**
+             * BlackList Email Check
+             */
+
+            // Validate if email is not Blacklisted
+             boolean isEmailBlacklisted = blackListService.isEmailBlackListed(persistedRegistrationDetail.getBusinessEmail());
+             if (isEmailBlacklisted) {
+                 log.error("Email: {} provided is blacklisted for registrationId: {}", persistedRegistrationDetail.getBusinessEmail(), registrationId);
+                 registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.EMAIL_BLACKLISTED);
+                 registrationDetailToUpdate.setLogMessage(String.format(BLACKLISTED_EMAIL_ERROR, persistedRegistrationDetail.getBusinessEmail()));
+                 throw new BadRequestException(String.format("Email: %s is blacklisted for registrationId: %s", persistedRegistrationDetail.getBusinessEmail(), registrationId));
+             }
+
 
             /**
              * Company Creation
@@ -388,7 +408,6 @@ public class RegistrationService {
 
         //1. Send Welcome email
         persistedRegistration = sendEmail(principal, persistedRegistration, EmailType.WLC);
-
         // 1. create inttra companyId:
         persistedRegistration = assignInttraCompanyIdToRegistration(principal, persistedRegistration);
 

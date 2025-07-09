@@ -8,6 +8,7 @@ import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.exceptions.VersionMismatchException;
+import com.inttra.mercury.registration.networkservices.blacklist.BlackListService;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
@@ -20,6 +21,7 @@ import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigu
 import com.inttra.mercury.registration.networkservices.user.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
+import jakarta.ws.rs.BadRequestException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -60,6 +62,7 @@ public class RegistrationServiceTest {
   private EmailSender emailSender;
   private UserService userService;
 
+  private BlackListService blackListService;
   private DomainWhitelistService domainWhitelistService;
   private UIConfigurationService uiConfigurationService;
 
@@ -72,10 +75,11 @@ public class RegistrationServiceTest {
     registrationDetailService = mock(RegistrationDetailService.class);
     emailSender = mock(EmailSender.class);
     userService = mock(UserService.class);
+    blackListService = mock(BlackListService.class);
     domainWhitelistService = mock(DomainWhitelistService.class);
     uiConfigurationService = mock(UIConfigurationService.class);
     registrationService = new RegistrationService(executorService, companyService,
-            companyComplianceService, registrationDetailService, emailSender, userService,domainWhitelistService,uiConfigurationService);
+            companyComplianceService, registrationDetailService, emailSender, userService,blackListService,domainWhitelistService,uiConfigurationService);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -167,7 +171,7 @@ public class RegistrationServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(3, registrationDetailList.size());
 
-    verify(registrationDetailService, times(14)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(15)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(2)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
 
@@ -179,7 +183,7 @@ public class RegistrationServiceTest {
     Assert.assertNotNull(registrationDetailList);
     Assert.assertEquals(2, registrationDetailList.size());
 
-    verify(registrationDetailService, times(12)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(13)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(1)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
   }
@@ -192,7 +196,7 @@ public class RegistrationServiceTest {
     Assert.assertEquals(RegistrationStatus.SUBMITTED, registrationDetailList.get(0).getRegistrationStatus());
     Assert.assertEquals("100320", registrationDetailList.get(0).getAssignedToUserId());
 
-    verify(registrationDetailService, times(12)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(13)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(1)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
   }
@@ -205,7 +209,7 @@ public class RegistrationServiceTest {
     Assert.assertEquals(RegistrationStatus.SUBMITTED, registrationDetailList.get(0).getRegistrationStatus());
     Assert.assertTrue(Strings.isNullOrEmpty(registrationDetailList.get(0).getAssignedToUserId()));
 
-    verify(registrationDetailService, times(12)).getIndexed(any(RegistrationStatus.class), eq(60));
+    verify(registrationDetailService, times(13)).getIndexed(any(RegistrationStatus.class), eq(60));
     verify(registrationDetailService, times(1)).findAll(anyList());
     verifyNoMoreInteractions(registrationDetailService);
   }
@@ -532,5 +536,26 @@ public class RegistrationServiceTest {
     registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
   }
 
+  @Test(expected = BadRequestException.class)
+  public void testBlacklistedEmailThrowsBadRequestException() {
+    // Arrange
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail persistedRegistrationDetail = RegistrationDetail.builder()
+        .registrationId("reg-123")
+        .businessEmail("blacklisted@e2open.com")
+        .registrationStatus(RegistrationStatus.OFAC_PASSED)
+        .version(1)
+        .build();
+
+    // Mock the registration detail service to return the persisted registration detail
+    when(registrationDetailService.validateAndGet(eq("reg-123"), eq(1), anyString()))
+        .thenReturn(persistedRegistrationDetail);
+
+    // Mock blacklist service to return true for the email
+    when(blackListService.isEmailBlackListed("blacklisted@e2open.com")).thenReturn(true);
+
+    // Act & Assert: approve should throw BadRequestException due to blacklisted email
+    registrationService.approve(inttraPrincipal, "reg-123", 1);
+  }
 
 }

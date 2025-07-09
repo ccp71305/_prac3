@@ -13,7 +13,7 @@ public class Constants {
     public static final String LOG_MESSAGE_COMPANY_APPROVED = "Company Approval Completed";
     public static final String LOG_MESSAGE_USER_CREATION_FAILED = "User Creation Failed. Error: ";
     public static final String LOG_MESSAGE_USER_CREATION_COMPLETED = "User Creation Completed. UserId: ";
-
+    public static final String BLACKLISTED_EMAIL_ERROR = "Provided Email : %s address is blacklisted ";
     public static final String REG_STATUS_SUBMITTED_ON_INDEX_NAME = "REGISTRATION_STATUS_SUBMITTED_ON_INDEX";
 
     public static final int DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN = 60;
