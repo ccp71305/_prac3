@@ -53,6 +53,7 @@ public class ScheduleAggregatorService {
     private static final String DYNAMO_FILTER_EXPRESSION = "scac = :scacValue";
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
     private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
+    public static final int S3_FILE_NUM_PARTITIONS = 2;
 
 
     /**
@@ -107,7 +108,7 @@ public class ScheduleAggregatorService {
                         Encoders.bean(SparkPortPairSchedule.class));
         log.info("Full Schedule count after deduplication for SCAC {} and Process Date {} is {}", scac, processDate, fullSchedule.count());
         String fullSchedulePath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(), scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getCarrierFullPath());
-        fullSchedule.write().mode(SaveMode.Overwrite).json(fullSchedulePath);
+        fullSchedule.repartition(S3_FILE_NUM_PARTITIONS).write().mode(SaveMode.Overwrite).json(fullSchedulePath);
         return fullSchedule;
     }
 
@@ -277,7 +278,7 @@ public class ScheduleAggregatorService {
         Dataset<Row> formattedDataset = SparkMappingUtils.formatInttraScheduleDates(sparkSession, finalDataset);
         log.info("------ Final  Dataset Count-----------------------{}", formattedDataset.count());
         String mergedSchedulesPath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(),scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getMergedSchedulesPath());
-        formattedDataset.write().mode(SaveMode.Overwrite).json(mergedSchedulesPath);
+        formattedDataset.repartition(S3_FILE_NUM_PARTITIONS).write().mode(SaveMode.Overwrite).json(mergedSchedulesPath);
         log.info("Merged Schedules written to path {} ", mergedSchedulesPath);
         return finalDataset;
     }
@@ -453,7 +454,7 @@ public class ScheduleAggregatorService {
         }
         log.info("Delta Schedules count for SCAC {} and Process Date {} is {}", scac, processDate, deltaSchedules.count());
         String deltaSchedulePath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(), scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getCarrierDeltaPath());
-        deltaSchedules.write().mode(SaveMode.Overwrite).json(deltaSchedulePath);
+        deltaSchedules.repartition(S3_FILE_NUM_PARTITIONS).write().mode(SaveMode.Overwrite).json(deltaSchedulePath);
         log.info("Delta Schedules written to path {} ", deltaSchedulePath);
     }
 
