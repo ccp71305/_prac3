@@ -78,7 +78,7 @@ public class MappingUtils {
         schedule.setShortenedScheduleId(inttraSchedule.getShortenedScheduleId());
         schedule.setHashString(inttraSchedule.getHashString());
         if (StringUtils.isNotEmpty(inttraSchedule.getInterchangeTimestamp())) {
-            schedule.setInterchangeTimestamp(endOfDay);
+            schedule.setInterchangeTimestamp(inttraSchedule.getInterchangeTimestamp());
         } else if (inttraSchedule.getScheduleSource() != null && inttraSchedule.getScheduleSource().equalsIgnoreCase(ScheduleSourceType.API.getScheduleSource())) {
             schedule.setInterchangeTimestamp(inttraSchedule.getCreatedDate().format(DATE_TIME_FORMATTER));
         } else {
