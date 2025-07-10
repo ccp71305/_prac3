@@ -86,9 +86,9 @@ database:
     useSSL: true
     requireSSL: true
   # Connection pool Settings
-  initialSize: 5
-  minSize: 5
-  maxSize: 5
+  initialSize: 1
+  minSize: 1
+  maxSize: 2
 
 readOnlyDatabase:
   # the name of the JDBC driver, mysql in our case
@@ -104,9 +104,9 @@ readOnlyDatabase:
     useSSL: true
     requireSSL: true
   # Connection pool Settings
-  initialSize: 5
-  minSize: 5
-  maxSize: 5
+  initialSize: 1
+  minSize: 1
+  maxSize: 2
 
 retryErrorCodes:
   - 403
