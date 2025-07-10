@@ -1,9 +1,12 @@
 package com.inttra.mercury.webbl;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.name.Names;
 import com.inttra.mercury.InttraServer;
+import com.inttra.mercury.condition.Condition;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.email.module.EmailSenderModule;
@@ -18,6 +21,7 @@ import com.inttra.mercury.webbl.config.OutboundServiceModule;
 import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.config.WebBLInjector;
 import com.inttra.mercury.webbl.config.WebBLLifecycleListener;
+import com.inttra.mercury.webbl.model.subscription.ConditionDeserializer;
 import com.inttra.mercury.webbl.persistence.RetryRequestMapper;
 import com.inttra.mercury.webbl.persistence.WebBLMapper;
 import com.inttra.mercury.webbl.resource.WebBLResource;
@@ -86,5 +90,14 @@ public class WebBLApplication {
                 injector.getInstance(Key.get(Queue.class, Names.named(InboundServiceModule.ZIP_PROCESSOR))),
                 injector.getInstance(Key.get(ExecutorService.class, Names.named(InboundServiceModule.PDF_PROCESSOR))),
                 injector.getInstance(Key.get(Queue.class, Names.named(InboundServiceModule.PDF_PROCESSOR)))));
+
+        SimpleModule module = new SimpleModule();
+        module.addDeserializer(Condition.class, new ConditionDeserializer());
+        environment.getObjectMapper()
+                .configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true)
+                .configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE, true)
+                .configure(DeserializationFeature.ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT, true)
+                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+                .registerModule(module);
     }
 }
