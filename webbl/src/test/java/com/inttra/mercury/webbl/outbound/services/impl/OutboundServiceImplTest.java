@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
@@ -294,15 +295,15 @@ class OutboundServiceImplTest {
     @Test
     void archiveWebBL_shouldCallArchiveTask() throws Exception {
         doNothing().when(archiveTask).mapToBillOfLading(any(), anyList(), anyList(), any());
-        doNothing().when(archiveTask).writeWebBLsToS3(anyList(), eq(true));
+        doNothing().when(archiveTask).writeWebBLsToS3(anyList(), eq(true), any(Optional.class));
         BLVersion blVersion = mock(BLVersion.class);
         when(blVersion.getBlInttraReferenceNumber()).thenReturn("123");
-        var method = OutboundServiceImpl.class.getDeclaredMethod("archiveWebBL", BLVersion.class, com.inttra.mercury.webbl.model.schema.BlCrossReferenceType.class);
+        var method = OutboundServiceImpl.class.getDeclaredMethod("archiveWebBL", BLVersion.class, com.inttra.mercury.webbl.model.schema.BlCrossReferenceType.class, String.class);
         method.setAccessible(true);
         BlCrossReferenceType crossReferenceType = new BlCrossReferenceType();
-        method.invoke(service, blVersion, crossReferenceType);
+        method.invoke(service, blVersion, crossReferenceType, "123");
         verify(archiveTask).mapToBillOfLading(any(), anyList(), anyList(), any());
-        verify(archiveTask).writeWebBLsToS3(anyList(), eq(true));
+        verify(archiveTask).writeWebBLsToS3(anyList(), eq(true), any(Optional.class));
     }
 
     @Test

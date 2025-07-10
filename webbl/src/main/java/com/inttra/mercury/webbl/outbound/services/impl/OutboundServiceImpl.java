@@ -167,7 +167,7 @@ public class OutboundServiceImpl implements OutboundService {
                             FileUtils.trimFileExtension(metaData.getProjections().get("originalFileName")));
                     subscriptions.forEach(subscription -> processSubscription(metaData, subscription, tokens,
                             zipFileName, blVersion));
-                    archiveWebBL(blVersion, blCrossReferenceType);
+                    archiveWebBL(blVersion, blCrossReferenceType, metaData.getWorkflowId());
                 } catch (Exception e) {
                     log.error("Unexpected error while processing subscription for Bl with bl number :{}",
                             blVersion.getBlNumber(), e);
@@ -181,7 +181,7 @@ public class OutboundServiceImpl implements OutboundService {
         }
     }
 
-    private void archiveWebBL(BLVersion blVersion, BlCrossReferenceType blCrossReferenceType) {
+    private void archiveWebBL(BLVersion blVersion, BlCrossReferenceType blCrossReferenceType, String workflowId) {
         List<BillOfLading> archivedBillsOfLadings = Lists.newArrayList();
         List<BillOfLading> erroredBillsOfLadings = Lists.newArrayList();
         WebBLProcessRequest webBLProcessRequest = WebBLProcessRequest.builder()
@@ -189,7 +189,7 @@ public class OutboundServiceImpl implements OutboundService {
                 .build();
         archiveTask.mapToBillOfLading(webBLProcessRequest, archivedBillsOfLadings, erroredBillsOfLadings,
                 Optional.of(blCrossReferenceType));
-        archiveTask.writeWebBLsToS3(archivedBillsOfLadings, true);
+        archiveTask.writeWebBLsToS3(archivedBillsOfLadings, true, Optional.ofNullable(workflowId));
     }
 
     public void processErrorNotifications(MetaData metaData, List<ValidationError> errors) {
