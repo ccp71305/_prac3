@@ -111,21 +111,21 @@ class WebBLArchiveTaskTest {
         doReturn(mock(PutObjectResult.class)).when(s3WorkspaceService).putObject(anyString(), anyString(), anyString());
         doReturn("bucket").when(config).getS3ArchiveBucket();
 
-        archiveTask.writeWebBLsToS3(successList, true);
+        archiveTask.writeWebBLsToS3(successList, true, Optional.empty());
         verify(s3WorkspaceService, times(1)).putObject(anyString(), anyString(), anyString());
-        archiveTask.writeWebBLsToS3(successList, true);
+        archiveTask.writeWebBLsToS3(successList, true, Optional.empty());
         verify(webBLService, never()).updateWebBLProcessRequests(anyList(), anyString());
 
         doNothing().when(webBLService).updateWebBLProcessRequests(anyList(), anyString());
-        archiveTask.writeWebBLsToS3(successList, false);
+        archiveTask.writeWebBLsToS3(successList, false, Optional.empty());
         verify(webBLService, times(1)).updateWebBLProcessRequests(anyList(), anyString());
 
         clearInvocations(webBLService);
         doThrow(new RuntimeException("test")).when(s3WorkspaceService).putObject(anyString(), anyString(), anyString());
-        archiveTask.writeWebBLsToS3(successList, true);
+        archiveTask.writeWebBLsToS3(successList, true, Optional.empty());
         verify(webBLService, never()).updateWebBLProcessRequests(anyList(), anyString());
 
-        archiveTask.writeWebBLsToS3(successList, false);
+        archiveTask.writeWebBLsToS3(successList, false, Optional.empty());
         verify(webBLService, times(1)).updateWebBLProcessRequests(anyList(), anyString());
 
     }

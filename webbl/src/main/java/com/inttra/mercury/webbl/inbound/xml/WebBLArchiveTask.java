@@ -67,7 +67,7 @@ public class WebBLArchiveTask {
                 request.forEach(webBLProcessRequest -> {
                     mapToBillOfLading(webBLProcessRequest, archivedBillsOfLadings, erroredBillsOfLadings, Optional.empty());
                 });
-                writeWebBLsToS3(archivedBillsOfLadings, IS_PDF_INBOUND_FALSE);
+                writeWebBLsToS3(archivedBillsOfLadings, IS_PDF_INBOUND_FALSE, Optional.empty());
 
                 if (!erroredBillsOfLadings.isEmpty()) {
                     webBLService.updateWebBLProcessRequests(MappingUtils.transformToWebBLProcessRequests(erroredBillsOfLadings), ProcessRequest.ERROR.name());
@@ -117,11 +117,11 @@ public class WebBLArchiveTask {
         }
     }
 
-    public void writeWebBLsToS3(List<BillOfLading> archivedBillsOfLadings, boolean isPdfInbound) {
+    public void writeWebBLsToS3(List<BillOfLading> archivedBillsOfLadings, boolean isPdfInbound, Optional<String> optionalWorkFlowId) {
         if (!archivedBillsOfLadings.isEmpty()) {
             for (BillOfLading billOfLading : archivedBillsOfLadings) {
                 Map<String, String> tokens = new HashMap<>();
-                String workFlowId = UUID.randomUUID().toString();
+                String workFlowId = optionalWorkFlowId.orElse(UUID.randomUUID().toString());
                 String fileName = FileUtils.calcKey(OffsetDateTime.now(), billOfLading.getBlId(), workFlowId);
                 String bucketName = config.getS3ArchiveBucket();
                 try {
