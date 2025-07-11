@@ -57,6 +57,8 @@ serviceDefinitions:
     uri: https://api-test.inttra.com/network/user/create
   - name: ui-configuration
     uri: https://api-test.inttra.com/network/ui-configuration
+  - name: blacklist
+    uri: https://api-test.inttra.com/network/blacklist-email/find
   - name: domain-whitelist
     uri: https://api-test.inttra.com/network/participant/domainwhitelist
 
