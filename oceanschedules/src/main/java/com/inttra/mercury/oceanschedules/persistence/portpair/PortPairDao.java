@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.persistence.portpair;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
+import com.inttra.mercury.oceanschedules.persistence.serviceenablement.ServiceEnablement;
 
 import java.util.Collections;
 import java.util.List;
@@ -61,4 +62,21 @@ public class PortPairDao {
         Set<String> scacs = portPairMapper.selectUniqueScacsFromPortpair();
         return scacs;
     }
+
+    public List<ServiceEnablement> getAllServiceEnablements() {
+        return portPairMapper.getServiceEnablements();
+    }
+
+    public ServiceEnablement addServiceEnablement(ServiceEnablement serviceEnablement) {
+        int insertCount=   portPairMapper.addServiceEnablement(serviceEnablement);
+        return serviceEnablement;
+    }
+
+    public ServiceEnablement updateServiceEnablement(ServiceEnablement serviceEnablement) {
+
+        int updateCount=   portPairMapper.updateServiceEnablement(serviceEnablement);
+        return serviceEnablement;
+    }
+
+
 }

@@ -1,6 +1,7 @@
 package com.inttra.mercury.oceanschedules.persistence.portpair;
 
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
+import com.inttra.mercury.oceanschedules.persistence.serviceenablement.ServiceEnablement;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
@@ -80,4 +81,15 @@ public interface PortPairMapper {
     int delete(@Param("id") Integer id);
     @Select("SELECT  distinct (scac) FROM OceanSchedules.CarrierPortPair ")
     Set<String> selectUniqueScacsFromPortpair();
+
+   @Select("SELECT id,externalServiceName,application,enabledFlag,description,createdDate,createdBy,lastModifiedDate,lastModifiedBy,tokenCount,tokenInterval, tokenIntervalUnit " +
+            "FROM OceanSchedules.ServiceEnablement ")
+    List<ServiceEnablement> getServiceEnablements();
+    @Insert("INSERT INTO OceanSchedules.ServiceEnablement (id,externalServiceName,application,enabledFlag,description,createdDate,createdBy,lastModifiedDate,lastModifiedBy,tokenCount,tokenInterval, tokenIntervalUnit) " +
+            " VALUES (null, #{externalServiceName}, #{application}, #{enabledFlag}, #{description}, #{createdDate}, #{createdBy}, #{lastModifiedDate}, #{lastModifiedBy}, #{tokenCount}, #{tokenInterval}, #{tokenIntervalUnit}) ")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int addServiceEnablement(ServiceEnablement serviceEnablement);
+    @Update("UPDATE OceanSchedules.ServiceEnablement SET externalServiceName = #{externalServiceName}, application = #{application} , enabledFlag = #{enabledFlag} , description = #{description} , lastModifiedDate = #{lastModifiedDate} ,lastModifiedBy = #{lastModifiedBy} ,tokenCount = #{tokenCount},tokenInterval= #{tokenInterval} ,tokenIntervalUnit= #{tokenIntervalUnit} " +
+            " WHERE id = #{id}")
+    int updateServiceEnablement(ServiceEnablement serviceEnablement);
 }
