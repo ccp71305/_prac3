@@ -1,13 +1,10 @@
 package com.inttra.mercury.oceanschedules.process.aggregator.service;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
-import com.amazonaws.services.dynamodbv2.model.ScanRequest;
-import com.amazonaws.services.dynamodbv2.model.ScanResult;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.aggregator.config.OceanSchedulesAggregatorConfig;
+import com.inttra.mercury.oceanschedules.process.aggregator.dynamo.DynamoSparkService;
 import com.inttra.mercury.oceanschedules.process.aggregator.util.MappingUtils;
 import com.inttra.mercury.oceanschedules.process.aggregator.util.SparkUtils;
 import com.inttra.mercury.oceanschedules.process.aggregator.util.s3Utils;
@@ -38,21 +35,19 @@ public class ScheduleAggregatorService {
     private final OceanSchedulesAggregatorConfig oceanSchedulesAggregatorConfig;
     private final OSMaintenanceService osMaintenanceService;
     private final S3WorkspaceService s3WorkspaceService;
-
+    private final DynamoSparkService dynamoSparkService;
     @Inject
     ScheduleAggregatorService(OceanSchedulesAggregatorConfig oceanSchedulesAggregatorConfig, OSMaintenanceService osMaintenanceService,
-                              S3WorkspaceService s3WorkspaceService) {
+                              S3WorkspaceService s3WorkspaceService,DynamoSparkService dynamoSparkService) {
         this.oceanSchedulesAggregatorConfig = oceanSchedulesAggregatorConfig;
         this.osMaintenanceService = osMaintenanceService;
         this.s3WorkspaceService = s3WorkspaceService;
+        this.dynamoSparkService = dynamoSparkService;
     }
 
 
-    private static final String ATTRIBUTE_SCAC_VALUE = ":scacValue";
     private static final ObjectMapper API_SCHEDULES_MAPPER = MappingUtils.getObjectMapper();
-    private static final String DYNAMO_FILTER_EXPRESSION = "scac = :scacValue";
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
-    private static final String FILE_NAME_SUFFIX = "most_recent_port_pair";
     public static final int S3_FILE_NUM_PARTITIONS = 2;
 
 
@@ -160,62 +155,19 @@ public class ScheduleAggregatorService {
      */
     private JavaRDD<Map<String, AttributeValue>> loadAPISchedules(String scac, JavaSparkContext jsc) {
         long startTime = System.currentTimeMillis();
-        log.info("Starting API Schedule fetch from dynamo");
-        JavaRDD<Map<String, AttributeValue>> apiSchedulesRDD = fetchAPISchedulesDynamo(jsc, scac);
-        long apiFetchTime = System.currentTimeMillis() - startTime;
-        apiSchedulesRDD.persist(StorageLevel.MEMORY_AND_DISK());
-        log.info("API Schedule fetch from dynamo completed in  {}", apiFetchTime);
-        return apiSchedulesRDD;
-    }
-
-
-    /**
-     * Performs a parallel scan on DynamoDB to fetch API schedules for a given SCAC.
-     *
-     * @param sc   the Java Spark context
-     * @param scac the SCAC code
-     * @return an RDD of DynamoDB items
-     */
-    private JavaRDD<Map<String, AttributeValue>> fetchAPISchedulesDynamo(JavaSparkContext sc, String scac) {
-        final Map<String, AttributeValue> attributeValues = Map.of(ATTRIBUTE_SCAC_VALUE, new AttributeValue(scac));
-        final String tableName = oceanSchedulesAggregatorConfig.getSparkConfig().getApiSchedulesTable();
-        final Integer totalSegments = oceanSchedulesAggregatorConfig.getAwsConfig().getDynamoSegments();
-        final String region = oceanSchedulesAggregatorConfig.getAwsConfig().getRegion();
-
-        // Prepare the list of segments and parallelize them
-        List<Integer> segments = new ArrayList<>();
-        for (int i = 0; i < totalSegments; i++) {
-            segments.add(i);
+        if(dynamoSparkService.isAPISchedulesExistingForScac(scac)) {
+            log.info("Starting API Schedule fetch from dynamo");
+            JavaRDD<Map<String, AttributeValue>> apiSchedulesRDD = dynamoSparkService.fetchAPISchedulesDynamo(jsc, scac);
+            long apiFetchTime = System.currentTimeMillis() - startTime;
+            apiSchedulesRDD.persist(StorageLevel.MEMORY_AND_DISK());
+            log.info("API Schedule fetch from dynamo completed in  {}", apiFetchTime);
+            return apiSchedulesRDD;
+        }else{
+            log.info("No API Schedules found for scac  {} ", scac);
+            return jsc.emptyRDD();
         }
-        JavaRDD<Integer> segmentRDD = sc.parallelize(segments);
-        return segmentRDD.flatMap((Integer segment) -> {
-            List<Map<String, AttributeValue>> segmentResults = new ArrayList<>();
-            Map<String, AttributeValue> lastEvaluatedKey = null;
-            AmazonDynamoDB dynamoDBClient = null;
-
-            try {
-                dynamoDBClient = AmazonDynamoDBClientBuilder.standard().withRegion(region).build();
-                do {
-                    ScanRequest scanRequest = new ScanRequest()
-                            .withTableName(tableName)
-                            .withFilterExpression(DYNAMO_FILTER_EXPRESSION)
-                            .withExpressionAttributeValues(attributeValues)
-                            .withSegment(segment)
-                            .withTotalSegments(totalSegments)
-                            .withExclusiveStartKey(lastEvaluatedKey);
-
-                    ScanResult scanResult = dynamoDBClient.scan(scanRequest);
-                    segmentResults.addAll(scanResult.getItems());
-                    lastEvaluatedKey = scanResult.getLastEvaluatedKey();
-                } while (lastEvaluatedKey != null && !lastEvaluatedKey.isEmpty());
-            } finally {
-                if (dynamoDBClient != null) {
-                    dynamoDBClient.shutdown();
-                }
-            }
-            return segmentResults.iterator();
-        });
     }
+
 
     /**
      * Converts an RDD of DynamoDB items to a Dataset of InttraSchedule objects.
