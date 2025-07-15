@@ -72,9 +72,7 @@ public class MappingUtils {
     }
 
     public static @NotNull SparkPortPairSchedule mapInttraScheduleToSparkSchedule(InttraSchedule inttraSchedule) {
-        String endOfDay = LocalDateTime.of(LocalDateTime.now(ZoneId.of("UTC")).toLocalDate(), LocalTime.MAX).format(DATE_TIME_FORMATTER);
         SparkPortPairSchedule schedule = new SparkPortPairSchedule();
-
         schedule.setShortenedScheduleId(inttraSchedule.getShortenedScheduleId());
         schedule.setHashString(inttraSchedule.getHashString());
         if (StringUtils.isNotEmpty(inttraSchedule.getInterchangeTimestamp())) {
@@ -82,11 +80,12 @@ public class MappingUtils {
         } else if (inttraSchedule.getScheduleSource() != null && inttraSchedule.getScheduleSource().equalsIgnoreCase(ScheduleSourceType.API.getScheduleSource())) {
             schedule.setInterchangeTimestamp(inttraSchedule.getCreatedDate().format(DATE_TIME_FORMATTER));
         } else {
+            String endOfDay = LocalDateTime.of(LocalDateTime.now(ZoneId.of("UTC")).toLocalDate(), LocalTime.MAX).format(DATE_TIME_FORMATTER);
             schedule.setInterchangeTimestamp(endOfDay);
         }
+        schedule.setDocumentTimestamp(inttraSchedule.getCreatedDate()!=null? inttraSchedule.getCreatedDate().format(DATE_TIME_FORMATTER) : null);
         schedule.setCreatedDate(inttraSchedule.getCreatedDate()!=null? inttraSchedule.getCreatedDate().format(DATE_TIME_FORMATTER) : null);
         schedule.setActionType(inttraSchedule.getActionType() != null ? String.valueOf(inttraSchedule.getActionType().getAttribute()) : ActionType.REISSUE.getAttribute());
-        schedule.setDocumentTimestamp(endOfDay);
         schedule.setScacCode(inttraSchedule.getScac());
         schedule.setNetworkParticipantId(inttraSchedule.getNetworkParticipantId());
         schedule.setCarrierId(inttraSchedule.getCarrierId());
