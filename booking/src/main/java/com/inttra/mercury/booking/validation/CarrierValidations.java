@@ -195,7 +195,7 @@ public class CarrierValidations {
         return Collections.emptyList();
     }
 
-private static int getContainerTypeIndex(BookingRequestContract contract, String containerCode) {
+    private static int getContainerTypeIndex(BookingRequestContract contract, String containerCode) {
     List<Equipment> equipmentList = contract.calcEquipment();
     for (int i = 0; i < equipmentList.size(); i++) {
         Equipment equipment = equipmentList.get(i);

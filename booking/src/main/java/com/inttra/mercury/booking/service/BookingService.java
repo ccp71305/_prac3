@@ -502,6 +502,9 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in confirm.", context.getValidationErrors(),
                     contract, attributes);
         }
+
+        supplementNatureOfCargo(contract);
+        
         String fromState = null;
         Booking booking = context.getBooking();
         BookingResult bookingResult;
@@ -556,6 +559,9 @@ public class BookingService {
             throw new BookingValidationException("Validation errors in pending.", context.getValidationErrors(),
                     contract, attributes);
         }
+
+        supplementNatureOfCargo(contract);
+        
         String fromState = null;
         Booking booking = context.getBooking();
         BookingResult bookingResult;
@@ -654,6 +660,7 @@ public class BookingService {
                         contract.getBookingStateValue(),
                         contract,
                         attributes);
+        supplementNatureOfCargo(contract);
         String fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
         BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
 
@@ -750,6 +757,8 @@ public class BookingService {
         if(!carrierBookingNumberReference.isPresent()) {
             contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
         }
+        
+        supplementNatureOfCargo(contract);
 
         BookingResult bookingResult = create(contract, attributes, metaData, context, BookingState.REQUEST);
         valueAddedServicesLog(contract, bookingResult);
@@ -759,6 +768,24 @@ public class BookingService {
             saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;
+    }
+
+    private void supplementNatureOfCargo(Contract contract) {
+        if(!contract.isCargoRoRoIndicator() || !contract.isCargoBreakBulkIndicator()) {
+            contract.calcEquipment().stream().forEach(
+                    equipment -> {
+                        if (equipment.getEquipmentSizeCode() != null && equipment.getEquipmentSizeCode().getSizeCodeType() != null
+                                && StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeValue())) {
+                            if (equipment.getEquipmentSizeCode().getSizeCodeValue().equalsIgnoreCase("BRBU")) {
+                                contract.setCargoBreakBulkIndicator(true);
+                            }
+                            if (equipment.getEquipmentSizeCode().getSizeCodeValue().equalsIgnoreCase("RORO")) {
+                                contract.setCargoRoRoIndicator(true);
+                            }
+                        }
+                    }
+            );
+        }
     }
 
     private void valueAddedServicesLog(BookingRequestContract contract, BookingResult bookingResult) {
