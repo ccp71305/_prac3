@@ -60,6 +60,7 @@ public class CarrierValidations {
     static final String ERROR_300004 = "300004";
     static final String ERROR_300005 = "300005";
     static final String ERROR_300006 = "300006";
+    static final String ERROR_300007 = "300007";
 
     private static final MessageSupport messages = new MessageSupport("CarrierValidations");
 
@@ -116,7 +117,7 @@ public class CarrierValidations {
             List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
             if (!rules.isEmpty()) {
                 List<OptionalValidation> smbnRules = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(SMBN_RULENAME)).collect(Collectors.toList());
-                if (smbnRules.size() > 0 && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator(),null))) {
+                if (!smbnRules.isEmpty() && smbnRules.stream().anyMatch(x -> context.isActivated(x.getConditions(), x.getConditionOperator(),null))) {
                     return Collections.emptyList();
                 }
             }
@@ -171,21 +172,43 @@ public class CarrierValidations {
     }
 
     public List<ValidationError> isRoRoAllowed(BookingRequestContract contract, ValidationContext context) {
-        if (contract.isCargoRoRoIndicator()) {
-            return getValidationErrors(context, RORO_ALLOWED, ERROR_300003);
+        if (!contract.isCargoRoRoIndicator()) {
+            int containerIndex = getContainerTypeIndex(contract, "RORO");
+            if (containerIndex != -1) {
+                return getValidationErrors(context, RORO_ALLOWED, ERROR_300003,containerIndex,"RORO");
+            }
+        }else{
+            return getValidationErrors(context, RORO_ALLOWED, ERROR_300003,-1,null);
         }
         return Collections.emptyList();
     }
 
     public List<ValidationError> isBreakbulkAllowed(BookingRequestContract contract, ValidationContext context) {
-        if (contract.isCargoBreakBulkIndicator()) {
-            return getValidationErrors(context, BREAKBULK_ALLOWED, ERROR_300004);
+        if (!contract.isCargoBreakBulkIndicator()) {
+            int containerIndex = getContainerTypeIndex(contract,"BRBU");
+            if(containerIndex != -1) {
+                return getValidationErrors(context, BREAKBULK_ALLOWED, ERROR_300004,containerIndex,"BRBU");
+            }
+        }else{
+            return getValidationErrors(context, BREAKBULK_ALLOWED, ERROR_300004,-1,null);
         }
         return Collections.emptyList();
     }
 
+private static int getContainerTypeIndex(BookingRequestContract contract, String containerCode) {
+    List<Equipment> equipmentList = contract.calcEquipment();
+    for (int i = 0; i < equipmentList.size(); i++) {
+        Equipment equipment = equipmentList.get(i);
+        if (equipment != null && equipment.getEquipmentSizeCode() != null &&
+            containerCode.equalsIgnoreCase(equipment.getEquipmentSizeCode().getSizeCodeValue())) {
+            return i;
+        }
+    }
+    return -1;
+}
+
     @NotNull
-    private List<ValidationError> getValidationErrors(ValidationContext context, String roroBreakBulkOV, String errorCode) {
+    private List<ValidationError> getValidationErrors(ValidationContext context, String roroBreakBulkOV, String errorCode,int containerIndex, String containerType) {
         List<OptionalValidation> rules = optionalValidationsService.getOptionalValidations(context.getCarrier().getPartyId());
         if (!rules.isEmpty()) {
             Optional<OptionalValidation> roroRule = rules.stream().filter(ov -> ov.getRuleName().equalsIgnoreCase(roroBreakBulkOV)).findFirst();
@@ -194,7 +217,12 @@ public class CarrierValidations {
                 return Collections.emptyList();
             }
         }
-        return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
+        if(containerIndex != -1){
+             return Collections.singletonList(ValidationError.builder(messages, ERROR_300007).name(context.getCarrier().getPartyName())
+             .equipmentSizeCodeType(containerType).equipmentLineNumber(containerIndex+1).build());
+        }else {
+            return Collections.singletonList(ValidationError.builder(messages, errorCode).name(context.getCarrier().getPartyName()).build());
+        }
     }
 
     public List<ValidationError> outOfGaugeWithinConstraints(BookingRequestContract contract, ValidationContext context) {
@@ -213,7 +241,7 @@ public class CarrierValidations {
                     if(channelCondition != null) {
                         conditions.remove(channelCondition);
                     }
-                    List<Equipment> equipmentList = context.getEquipment(contract);
+                    List<Equipment> equipmentList = ValidationContext.getEquipment(contract);
                     int equipmentLineItemNumber = 0;
                     for(Equipment equipment : equipmentList){
                         ++equipmentLineItemNumber;
