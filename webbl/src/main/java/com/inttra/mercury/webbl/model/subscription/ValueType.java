@@ -8,7 +8,7 @@ public enum ValueType {
     @Getter
     private String description;
 
-    private ValueType(String description){
+    ValueType(String description) {
         this.description = description;
     }
 }

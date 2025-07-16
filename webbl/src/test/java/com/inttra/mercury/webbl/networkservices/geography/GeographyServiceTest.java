@@ -30,12 +30,12 @@ class GeographyServiceTest {
     GeographyService geographyService;
 
     @Test
-    public void testGetByLocationCode(){
+    public void testGetByLocationCode() {
         geographyService = new GeographyService(serviceDefinition, client);
         doReturn("url").when(serviceDefinition).getUri();
         Geography geography = Geography.builder().countryCode("US").countryName("USA").locationName("test").build();
         doReturn(Optional.of(List.of(geography))).when(client).get(anyString(), eq(null), any(GenericType.class));
-        Optional<Geography> result =  geographyService.getByLocationCode("USNYC");
+        Optional<Geography> result = geographyService.getByLocationCode("USNYC");
         assertThat(result).isPresent().contains(geography);
         verify(client, times(1)).get(anyString(), eq(null), any(GenericType.class));
     }

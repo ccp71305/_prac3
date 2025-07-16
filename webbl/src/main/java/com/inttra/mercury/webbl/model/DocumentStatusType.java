@@ -13,6 +13,7 @@ public enum DocumentStatusType {
     DocumentStatusType(int i) {
         this.type = i;
     }
+
     public static DocumentStatusType fromValue(int value) {
         for (DocumentStatusType type : DocumentStatusType.values()) {
             if (type.getType() == value) {

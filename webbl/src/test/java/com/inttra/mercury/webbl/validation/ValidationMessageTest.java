@@ -1,6 +1,7 @@
 package com.inttra.mercury.webbl.validation;
 
 import org.junit.jupiter.api.Test;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ValidationMessageTest {

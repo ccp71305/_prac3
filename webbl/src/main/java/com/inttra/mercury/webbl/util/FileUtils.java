@@ -474,7 +474,7 @@ public class FileUtils {
 
 
     private static String ensureNamespace(String xml) {
-        String nameSpace= "http://tempuri.org/BLData.xsd";
+        String nameSpace = "http://tempuri.org/BLData.xsd";
         if (!xml.contains("xmlns=")) {
             return xml.replaceFirst("<bl_cross_reference", "<bl_cross_reference xmlns=\"" + nameSpace + "\"");
         } else {

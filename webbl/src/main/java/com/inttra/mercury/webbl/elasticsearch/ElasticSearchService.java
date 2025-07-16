@@ -65,7 +65,7 @@ public class ElasticSearchService {
                 }
             }
         } catch (Throwable e) {
-            log.error("Elastic search look up failed with error :",e);
+            log.error("Elastic search look up failed with error :", e);
         }
         return Optional.empty();
     }

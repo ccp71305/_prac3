@@ -1,4 +1,5 @@
 package com.inttra.mercury.webbl.outbound.services.impl;
+
 import com.inttra.mercury.email.model.EmailSendResult;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.messaging.logging.EventLogger;
@@ -351,8 +352,8 @@ class OutboundServiceImplTest {
     @Test
     void testReprocess() throws Exception {
         MetaData metaData = mock(MetaData.class);
-       assertThat(service.reprocessOutbound(new BLVersion(), metaData, Collections.emptyList())).isNotNull().isEmpty();
-        assertThat(service.reprocessEmail("123", "456", 123,"test@gmail.com")).isNull();
+        assertThat(service.reprocessOutbound(new BLVersion(), metaData, Collections.emptyList())).isNotNull().isEmpty();
+        assertThat(service.reprocessEmail("123", "456", 123, "test@gmail.com")).isNull();
     }
 
     @Test

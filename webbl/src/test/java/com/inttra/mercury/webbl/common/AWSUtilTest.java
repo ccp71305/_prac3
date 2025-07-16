@@ -12,7 +12,8 @@ public class AWSUtilTest {
 
     @Test
     void testIsRetryable_withRetryableServiceException() {
-        SdkClientException ex = new SdkClientException("Retryable") {};
+        SdkClientException ex = new SdkClientException("Retryable") {
+        };
         // Simulate isRetryableServiceException returning true by using a subclass if possible
         // Here, we assume the static method will return false, so this is just a basic test
         assertThat(AWSUtil.isRetryable(ex)).isFalse();
@@ -20,7 +21,8 @@ public class AWSUtilTest {
 
     @Test
     void testIsRetryable_withClockSkewError() {
-        SdkClientException ex = new SdkClientException("ClockSkew") {};
+        SdkClientException ex = new SdkClientException("ClockSkew") {
+        };
         // As above, we can't easily simulate static AWS SDK methods, so just basic coverage
         assertThat(AWSUtil.isRetryable(ex)).isFalse();
     }

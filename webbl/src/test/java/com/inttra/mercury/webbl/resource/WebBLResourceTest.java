@@ -140,8 +140,8 @@ class WebBLResourceTest {
         assertThat(result.getExpiresOn()).isEqualTo(v2.getExpiresOn());
 
         version = null;
-         result = (BLVersion) method.invoke(resource, version);
-         assertThat(result).isNull();
+        result = (BLVersion) method.invoke(resource, version);
+        assertThat(result).isNull();
     }
 
 

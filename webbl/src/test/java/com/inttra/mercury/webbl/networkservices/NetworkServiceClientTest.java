@@ -147,7 +147,7 @@ public class NetworkServiceClientTest {
         doReturn(webTarget).when(webTarget).queryParam(any(), any());
         assertThat(networkServiceClient.get(url, params, genericType)).isNotNull().isEqualTo(Optional.of("Sample Response"));
 
-        params.put("test", List.of(1,2,3));
+        params.put("test", List.of(1, 2, 3));
         assertThat(networkServiceClient.get(url, params, genericType)).isNotNull().isEqualTo(Optional.of("Sample Response"));
 
         assertThat(networkServiceClient.get("url", params, String.class)).isNotNull().isEqualTo(Optional.empty());

@@ -77,9 +77,9 @@ public class WebBLArchiveTask {
     }
 
     public void mapToBillOfLading(WebBLProcessRequest webBLProcessRequest,
-                                   List<BillOfLading> archivedBillsOfLadings,
-                                   List<BillOfLading> erroredBillsOfLadings,
-                                   Optional<BlCrossReferenceType> providedCrossReferenceType) {
+                                  List<BillOfLading> archivedBillsOfLadings,
+                                  List<BillOfLading> erroredBillsOfLadings,
+                                  Optional<BlCrossReferenceType> providedCrossReferenceType) {
         String workFlowId = UUID.randomUUID().toString();
         boolean isProcessingStatus = false;
         Map<String, String> tokens = new HashMap<>();

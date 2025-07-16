@@ -38,7 +38,7 @@ public class CacheNetworkParticipantService {
                     }
                 });
 
-        this.networkParticipantAliasCache =  CacheBuilder.newBuilder()
+        this.networkParticipantAliasCache = CacheBuilder.newBuilder()
                 .expireAfterWrite(CACHE_EXPIRY_IN_MINUTES, TimeUnit.MINUTES)
                 .maximumSize(CACHE_MAX_SIZE)
                 .build(new CacheLoader<AliasCacheKey, Optional<NetworkParticipant>>() {

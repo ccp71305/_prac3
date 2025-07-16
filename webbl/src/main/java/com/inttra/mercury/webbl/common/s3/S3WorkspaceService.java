@@ -21,7 +21,7 @@ import java.nio.charset.Charset;
 import java.util.stream.Collectors;
 
 @Singleton
-public class   S3WorkspaceService implements WorkspaceService {
+public class S3WorkspaceService implements WorkspaceService {
 
     private final AmazonS3 s3Client;
 
