@@ -45,7 +45,7 @@ public class DynamoService {
         dynamoValuesMap.put("scac", new AttributeValue(externalAPIResponse.getScac()));
         dynamoValuesMap.put("portPairIndicator", new AttributeValue(portPairIndicator));
         dynamoValuesMap.put("scheduleSource", new AttributeValue(ScheduleSourceType.API.getScheduleSource()));
-        dynamoValuesMap.put("scheduleJson", new AttributeValue(objectMapper.writeValueAsString(inttraSchedules)));
+        dynamoValuesMap.put("scheduleJson", new AttributeValue(objectMapper.writer().without(com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT).writeValueAsString(inttraSchedules)));
         long unixTimestamp = Instant.now().getEpochSecond();
         dynamoValuesMap.put("lastUpdated", new AttributeValue().withN(String.valueOf(unixTimestamp)));
         long expiryTimeStamp = Instant.now().plusSeconds(400L * 24 * 60 * 60).getEpochSecond();
