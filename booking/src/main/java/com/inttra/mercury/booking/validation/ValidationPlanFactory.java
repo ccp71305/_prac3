@@ -233,6 +233,8 @@ public class ValidationPlanFactory {
 	public ValidationPlan newValidationPlan(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
 		List<ValidationRule<ConfirmPendingMessage>> rules = new ArrayList<>();
 		rules.add(ValidationSupport::mustBeJsr303Valid);
+		rules.add(carrierValidations::isBreakbulkAllowed);
+		rules.add(carrierValidations::isRoRoAllowed);
 		rules.add(confirmPendingEquipmentValidations::checkForMaxContainerCount);
 		rules.add(confirmPendingHeaderLocationValidations::executeHeaderLocationRules);
 		rules.add(confirmPendingPartyValidations::executeConfirmPendingPartyValidations);
