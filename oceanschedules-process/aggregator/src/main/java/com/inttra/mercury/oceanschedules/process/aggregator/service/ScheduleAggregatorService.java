@@ -189,7 +189,7 @@ public class ScheduleAggregatorService {
 
         log.info("Flattened API Schedules RDD  Count before De-duplication : {} . Time taken : {} milliseconds ", flattenedRDD.count(), (System.currentTimeMillis() - startTime));
         apiDataset = sparkSession.createDataset(flattenedRDD.rdd(), Encoders.bean(InttraSchedule.class));
-        apiDataset= apiDataset.dropDuplicates();
+        apiDataset= apiDataset.dropDuplicates( "actionType","allowsBreakbulk","allowsRORO","alternateVoyageNumber","bkCutoff","carrierId","carrierName","conveyanceReferenceNumber","destinationArrivalDate","destinationArrivalDateActual","destinationCityName","destinationCountry","destinationDepartureDate","destinationDepartureDateActual","destinationLocationId","destinationPortType","destinationSubdivision","destinationTerminal","destinationUnloc","estimatedTerminalCutoff","hashString","hazBkCutoff","imoNumber","interchangeTimestamp","legs","networkParticipantId","originArrivalDate","originArrivalDateActual","originCityName","originCountry","originDepartureDate","originDepartureDateActual","originLocationId","originPortType","originSubdivision","originTerminal","originUnloc","reeferCutoff","scac","scheduleSource","scheduleType","serviceName","shortenedScheduleId","siCutoff","terminalCutoff","totalDuration","vesselName","vesselOwner","vgmCutoff","voyageNumber");
         log.info("API Schedules  Count after De-duplication:  {} . Time taken : {} milliseconds ", apiDataset.count(), (System.currentTimeMillis() - startTime));
         apiDataset.persist();
         return apiDataset;
