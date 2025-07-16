@@ -8,9 +8,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.oceanschedules.client.ExternalCommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
-import com.inttra.mercury.oceanschedules.client.external.neptune.NeptuneClient;
-import com.inttra.mercury.oceanschedules.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
@@ -48,7 +45,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
-import static com.inttra.mercury.oceanschedules.client.external.neptune.NeptuneClient.NEPTUNE_SCAC;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DESTINATION_PORT;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_DESTINATION_UNLOC_SET;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_ORIGIN_UNLOC_SET;
@@ -407,14 +403,6 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
     }
 
     private <P> Object getCarrierPayload(MultivaluedMap<String, P> payload) {
-        if (payload.get(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD) != null) {
-            return payload.getFirst(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD);
-        } else if (payload.get(HmmClient.HMM_SCAC+HmmClient.PAYLOAD) != null) {
-            return payload.getFirst(HmmClient.HMM_SCAC+HmmClient.PAYLOAD);
-        } else if (payload.get(NEPTUNE_SCAC+ NeptuneClient.PAYLOAD) != null) {
-            return payload.getFirst(NEPTUNE_SCAC+NeptuneClient.PAYLOAD);
-        }
-        // Other future POST Carrier requests with custom payload comes here.
         return payload;
     }
 
