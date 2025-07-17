@@ -1,5 +1,6 @@
 package com.inttra.mercury.booking.validation;
 
+import com.amazonaws.services.dynamodbv2.xspec.B;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.carrierrule.model.Condition;
@@ -9,6 +10,7 @@ import com.inttra.mercury.booking.carrierrule.model.OptionalValidation;
 import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.carrierrule.service.OptionalValidationsService;
+import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -22,6 +24,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.OutOfGaugeDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SpecialServices;
@@ -613,6 +616,7 @@ public class CarrierValidationsTest {
 		BookingRequestContract contract = new BookingRequestContract();
 
 		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.REQUEST);
 
 		OptionalValidation roroRule = OptionalValidation.builder()
 				.ruleName(CarrierValidations.RORO_ALLOWED)
@@ -636,6 +640,7 @@ public class CarrierValidationsTest {
 		BookingRequestContract contract = new BookingRequestContract();
 
 		contract.setCargoBreakBulkIndicator(true);
+		contract.setBookingState(BookingState.REQUEST);
 
 		OptionalValidation bbRule = OptionalValidation.builder()
 				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
@@ -658,6 +663,7 @@ public class CarrierValidationsTest {
 		BookingRequestContract contract = new BookingRequestContract();
 
 		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.REQUEST);
 
 		OptionalValidation rule = OptionalValidation.builder()
 				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
@@ -681,6 +687,7 @@ public class CarrierValidationsTest {
 		BookingRequestContract contract = new BookingRequestContract();
 
 		contract.setCargoBreakBulkIndicator(true);
+		contract.setBookingState(BookingState.REQUEST);
 
 		OptionalValidation rule = OptionalValidation.builder()
 				.ruleName(CarrierValidations.RORO_ALLOWED)
@@ -1339,5 +1346,258 @@ public class CarrierValidationsTest {
 		List<ValidationError> errors = carrierValidations.smartContainerAllowed(contract, validationContext);
 
 		assertEquals(0, errors.size());
+	}
+
+	@Test
+	public void testRoRoIndicatorForConfirm(){
+
+		ConfirmPendingMessage contract = new ConfirmPendingMessage();
+
+		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.CONFIRM);
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+	}
+
+	@Test
+	public void testRoRoIndicatorForCancel(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.CANCEL);
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+	}
+
+	@Test
+	public void testRoRoContainerForWebConfirm(){
+
+		ConfirmPendingMessage contract = new ConfirmPendingMessage();
+
+		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.CONFIRM);
+		contract.setChannel(Channel.WEB);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300008);
+		
+	}
+
+	@Test
+	public void testRoRoContainerForEDIConfirm(){
+
+		ConfirmPendingMessage contract = new ConfirmPendingMessage();
+
+		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.CONFIRM);
+		contract.setChannel(Channel.EDI);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+
+	}
+
+	@Test
+	public void testRoRoContainerForRequest(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setBookingState(BookingState.REQUEST);
+		contract.setChannel(Channel.WEB);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300007);
+
+	}
+
+	@Test
+	public void testRoRoContainerForAmend(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setBookingState(BookingState.AMEND);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 1);
+		Assert.assertEquals(errors.get(0).getCode(), CarrierValidations.ERROR_300007);
+
+	}
+
+	@Test
+	public void testRoRoContainerForAmend_OVEnabled(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setBookingState(BookingState.AMEND);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.RORO_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+
+	}
+
+	@Test
+	public void testRoRoContainerForCancel(){
+
+		BookingRequestContract contract = new BookingRequestContract();
+
+		contract.setBookingState(BookingState.CANCEL);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
+
+	}
+
+
+	@Test
+	public void testRoRoContainerForDecline(){
+
+		ConfirmPendingMessage contract = new ConfirmPendingMessage();
+
+		contract.setCargoRoRoIndicator(true);
+		contract.setBookingState(BookingState.DECLINE);
+		Equipment equipment = Equipment.builder()
+				.equipmentSizeCode(EquipmentSizeCode.builder().sizeCodeType("ISO").sizeCodeValue("RORO").build())
+				.build();
+		contract.setEquipments(List.of(equipment));
+
+		//roro not enabled
+		OptionalValidation rule = OptionalValidation.builder()
+				.ruleName(CarrierValidations.BREAKBULK_ALLOWED)
+				.conditionOperator(ConditionOperator.OR)
+				.conditions(Collections.emptyList())
+				.build();
+
+		TransactionParty carrier = TransactionParty.builder().partyINTTRACompanyId("888999").partyName1("TEST11").partyRole(PartyRole.Carrier.toString()).build();
+		Mockito.when(optionalValidationsService.getOptionalValidations(carrier.getPartyINTTRACompanyId())).thenReturn(Collections.singletonList(rule));
+		Mockito.when(validationContext.getCarrier()).thenReturn(carrier);
+
+		List<ValidationError> errors = carrierValidations.isRoRoAllowed(contract, validationContext);
+
+		Assert.assertEquals(errors.size(), 0);
 	}
 }

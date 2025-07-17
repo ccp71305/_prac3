@@ -2,7 +2,9 @@ package com.inttra.mercury.booking.validation;
 
 import com.google.inject.Inject;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Types.DimensionType;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.util.MessageSupport;
 import lombok.Getter;
@@ -11,6 +13,7 @@ import lombok.NoArgsConstructor;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @NoArgsConstructor
 public class ValidationHelper {
@@ -144,4 +147,41 @@ public class ValidationHelper {
         //return (double) Math.round(metre);
         return metre;
     }
+
+    public static boolean isActiveCarrierStatus(Contract contract) {
+        return switch (contract.getBookingStateValue()) {
+            case CONFIRM, PENDING -> true;
+            default -> false;
+        };
+    }
+
+    public static boolean isCarrierStatus(Contract contract) {
+        return switch (contract.getBookingStateValue()) {
+            case CONFIRM, PENDING,DECLINE,REPLACE -> true;
+            default -> false;
+        };
+    }
+
+    public static boolean isActiveCustomerStatus(Contract contract) {
+        return switch (contract.getBookingStateValue()) {
+            case REQUEST, AMEND -> true;
+            default -> false;
+        };
+    }
+
+
+    public static int findContainerIndex(Contract contract, String containerCode) {
+        List<Equipment> equipmentList = contract.calcEquipment();
+        for (int i = 0; i < equipmentList.size(); i++) {
+            Equipment equipment = equipmentList.get(i);
+            if (equipment != null && containerCode.equalsIgnoreCase(
+                    Optional.ofNullable(equipment.getEquipmentSizeCode())
+                            .map(sizeCode -> sizeCode.getSizeCodeValue())
+                            .orElse(""))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    
 }
