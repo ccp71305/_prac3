@@ -136,12 +136,16 @@ public class OSProcessService {
 
     private List<Map> startProcessByMetaData(MetaData metaData, String snsTopic) {
         final Set<String> ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
+        final Set<String> apiScacCodes = carrierService.getCarrierScacCodesByApiData();
+        final Set<String> combinedScacCodes = new HashSet<>();
+        combinedScacCodes.addAll(ediDataScacCodes);
+        combinedScacCodes.addAll(apiScacCodes);
         List<Map> result = new ArrayList<>();
         String scac = getScacFromMetaData(metaData);
         if (Strings.isNullOrEmpty(scac)) {
             log.error("SCAC code is null within MetaData {}", metaData);
             result.add(ImmutableMap.of(EMPTY_SCAC, createNewProcessStatus(EMPTY_SCAC_FAILURE)));
-        } else if (!scacCodeIsValid(scac, ediDataScacCodes)) {
+        } else if (!scacCodeIsValid(scac, combinedScacCodes)) {
             log.error("SCAC code is invalid within MetaData {}", metaData);
             result.add(ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE)));
         } else {
