@@ -74,6 +74,7 @@ public class SealeadScheduleMapper implements InttraSchedulesMapper {
         inttraSchedule.setSiCutoff(parseDate(DESTINATION_DATE_TYPE, formatDate(results.map(Results::getSiCutoff).orElse(null)), SEALEAD_RESPONSE_DATE_FORMATTER));
         inttraSchedule.setTerminalCutoff(parseDate(DESTINATION_DATE_TYPE, formatDate(results.map(Results::getTerminalCutoff).orElse(null)), SEALEAD_RESPONSE_DATE_FORMATTER));
         inttraSchedule.setVgmCutoff(parseDate(DESTINATION_DATE_TYPE, formatDate(results.map(Results::getVgmCutoff).orElse(null)), SEALEAD_RESPONSE_DATE_FORMATTER));
+        enrichmentService.enrichInttraSchedule(inttraSchedule);
         return inttraSchedule;
     }
     private InttraSchedule createInttraScheduleForDirectSchedules(Results result){
