@@ -319,12 +319,12 @@ public class ScheduleAggregatorService {
     public void generateDeltaSchedules(SparkSession sparkSession, String scac, String processDate, Dataset<SparkPortPairSchedule> currentPortPair) {
 
         Dataset<SparkPortPairSchedule> previousPortPair = getPreviousFullSchedule(sparkSession, scac, processDate);
-        log.info("Previous Port Pair Schedule count for SCAC {} and Process Date {} is {}", scac, processDate, previousPortPair.count());
         Dataset<DeltaSchedule> deltaSchedules;
         if (previousPortPair == null || previousPortPair.isEmpty()) {
             log.info("No previous schedule found for SCAC: {} and Process Date: {}", scac, processDate);
             deltaSchedules = currentPortPair.withColumn("deltaFlag", functions.lit("I")).as(Encoders.bean(DeltaSchedule.class));
         } else {
+            log.info("Previous Port Pair Schedule count for SCAC {} and Process Date {} is {}", scac, processDate, previousPortPair.count());
             // Add version column to each dataset
             Dataset<Row> currentWithVers = currentPortPair.withColumn("vers", functions.lit(1));
             Dataset<Row> previousWithVers = previousPortPair.withColumn("vers", functions.lit(2));
