@@ -157,19 +157,26 @@ public class CompanyService {
 
     @Transactional
     public Identifier<NetworkParticipantIdentifierType> createOrUpdateNetworkIdentifier(InttraPrincipal inttraPrincipal, int networkParticipantId, Identifier<NetworkParticipantIdentifierType> identifier) {
-        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-        if(networkParticipant == null) {
+        NetworkParticipant npBefore = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if (npBefore == null) {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
         }
 
-        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, networkParticipant);
+        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, npBefore);
 
         /**
          * Only Update Government Tax Id to Oracle.
          * Remaining fields are only applicable to Networks as of March 2023.
          */
-        if(NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
-            inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), networkParticipant.getInttraCompanyId());
+        if (NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
+            inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), npBefore.getInttraCompanyId());
+        }
+
+        NetworkParticipant npAfter = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+
+        // Write audit trails for identifier changes
+        if (npAfter != null) {
+            auditTrailService.addAuditTrails(npBefore.getAuditTrailsOnUpdate(inttraPrincipal, npAfter));
         }
 
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());

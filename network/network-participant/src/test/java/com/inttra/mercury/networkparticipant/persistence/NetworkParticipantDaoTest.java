@@ -213,6 +213,18 @@ public class NetworkParticipantDaoTest {
     }
 
     @Test
+    public void upsertNetworkIdentifier() throws Exception {
+        Identifier<NetworkParticipantIdentifierType> identifier =
+                Identifier.<NetworkParticipantIdentifierType>builder()
+                        .parentId(125)
+                        .type(NetworkParticipantIdentifierType.scacCode)
+                        .value("MSCU")
+                        .effectiveFromUtc(Date.from(Instant.now()))
+                        .build();
+        persistenceLayer.upsertNetworkIdentifier(identifier);
+    }
+
+    @Test
     public void updateNetworkParticipantWithGlobalId() throws Exception {
         NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
         networkParticipant.setGlobalId("12345");
@@ -287,5 +299,38 @@ public class NetworkParticipantDaoTest {
         persistenceLayer.upsertNetworkParticipant(networkParticipant);
         networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant.getId());
         assertEquals("Inactive" , networkParticipant.getStatus());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void addNetworkParticipant_withScacForNonCarrier_shouldFail() throws Exception {
+        NetworkParticipant participant = buildNetworkParticipant("NonCarrier SCAC");
+        // Remove carrier function, keep SCAC
+        participant.setNetworkFunction(Collections.emptyList());
+        participant.getIdentifier().stream()
+            .filter(i -> i.getType() == NetworkParticipantIdentifierType.scacCode)
+            .forEach(i -> i.setValue("AB12"));
+        persistenceLayer.addNetworkParticipant(participant);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void addNetworkParticipant_withScacTooLong_shouldFail() throws Exception {
+        NetworkParticipant participant = buildNetworkParticipant("Long SCAC");
+        participant.getIdentifier().stream()
+            .filter(i -> i.getType() == NetworkParticipantIdentifierType.scacCode)
+            .forEach(i -> i.setValue("A".repeat(36)));
+        participant.setNetworkFunction(Collections.singletonList(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build()));
+        persistenceLayer.addNetworkParticipant(participant);
+    }
+
+    @Test
+    public void addNetworkParticipant_scacConvertedToUppercase() throws Exception {
+        NetworkParticipant participant = buildNetworkParticipant("Lowercase SCAC");
+        participant.getIdentifier().stream()
+            .filter(i -> i.getType() == NetworkParticipantIdentifierType.scacCode)
+            .forEach(i -> i.setValue("ab12"));
+        participant.setNetworkFunction(Collections.singletonList(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build()));
+        NetworkParticipant np = persistenceLayer.addNetworkParticipant(participant);
+        npIds.add(np.getId());
+        assertTrue(np.getIdentifier().stream().anyMatch(i -> i.getType() == NetworkParticipantIdentifierType.scacCode && i.getValue().equals("AB12")));
     }
 }

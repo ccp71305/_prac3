@@ -24,6 +24,8 @@ public class CompanyCreationRequest {
 
     private String governmentId;
 
+    private String scacCode;
+
     private String address1;
 
     private String address2;

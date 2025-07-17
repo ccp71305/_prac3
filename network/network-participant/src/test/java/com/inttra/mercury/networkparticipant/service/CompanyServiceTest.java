@@ -94,10 +94,22 @@ public class CompanyServiceTest {
                 .build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, identifier);
-        verify(mercuryCompanyService, times(1)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(testNp));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void createOrUpdateNetworkIdentifier_networkParticipantNotFound() {
+        when(mercuryCompanyService.getNetworkParticipantById(999)).thenReturn(null);
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(999)
+                .type(NetworkParticipantIdentifierType.scacCode)
+                .value("SOME_SCAC")
+                .build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 999, identifier);
     }
 
     @Test
@@ -269,7 +281,7 @@ public class CompanyServiceTest {
                 .build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, identifier);
-        verify(mercuryCompanyService, times(1)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.governmentTaxId));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(testNp));
         verify(inttraCompanyService, times(1)).updateGovernmentTaxId(eq(inttraPrincipal), eq(identifier.getValue()), eq(802441));
