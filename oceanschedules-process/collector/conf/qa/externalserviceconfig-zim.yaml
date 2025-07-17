@@ -7,10 +7,6 @@ externalServiceDefinition:
   retry: 1
   scacs:
    - ZIMU
-  throttlingConfig:
-    tokenCount: 1
-    interval: 2000
-    timeUnit: MILLISECONDS
   jobIntervalMinutes: 10 # How often to run the job in minutes
   zimAuthServiceDefinition:
     tokenUrl: https://apigw.zim.com/authorize/v1/
