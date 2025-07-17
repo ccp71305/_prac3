@@ -31,6 +31,8 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.ReferenceType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
@@ -618,7 +620,8 @@ public class OutboundServiceImpl implements OutboundService {
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
                 log.info("End Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 partyNameAddressFormatter.formatPartyAddressGeneralComments(inputContract);
-
+                removeClosingDateForCustomerTxn(inputContract);
+                
                 for (Subscription subscription : resultSubscriptionList) {
                     Event subscriptionEvent = eventLogger.logStartRunEvent(metaData, "-subscription");
                     boolean subscriptionProcessingStatus = true;
@@ -790,6 +793,29 @@ public class OutboundServiceImpl implements OutboundService {
             return actionsPerformed;
         }
         return actionsPerformed;
+    }
+
+    private static void removeClosingDateForCustomerTxn(Contract inputContract) {
+        try {
+            if (inputContract.getBookingStateValue() == BookingState.AMEND
+                    || inputContract.getBookingStateValue() == BookingState.REQUEST) {
+
+                inputContract.calcTrasnportLegs().forEach(transportLeg -> {
+                    if (transportLeg.getStartLocation() != null && transportLeg.getStartLocation().getLocationDates() != null) {
+                        boolean hasClosingDate = transportLeg.getStartLocation().getLocationDates().stream()
+                                .anyMatch(locationDate -> locationDate.getType() == LocationDateType.ClosingDate);
+                        if (hasClosingDate) { // not very common
+                            List<LocationDate> filteredDates = transportLeg.getStartLocation().getLocationDates().stream()
+                                    .filter(locationDate -> locationDate.getType() != LocationDateType.ClosingDate)
+                                    .collect(Collectors.toList());
+                            transportLeg.getStartLocation().setLocationDates(filteredDates);
+                        }
+                    }
+                });
+            }
+        }catch (Exception e){
+            log.error("Error while removing closing date for customer txn in contract {} ", inputContract.getInttraReference(), e);
+        }
     }
 
     public void applySenderOnlyOBPreference(Booking booking, List<Subscription> resultSubscriptionList,MetaData metaData) {
