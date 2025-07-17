@@ -64,7 +64,8 @@ public class PortPairSchedule implements Serializable {
     private Boolean validLloydsNumber;
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
-
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createdDate;
     /**
      * @return String with a shortened list of fields identifying this por-pair
      */

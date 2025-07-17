@@ -26,7 +26,7 @@ logging:
     "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
       level: ERROR
     "com.inttra.mercury.oceanschedules.collect":
-      level: DEBUG
+      level: INFO
   appenders:
   - type: console
     logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"
@@ -86,9 +86,9 @@ database:
     useSSL: true
     requireSSL: true
   # Connection pool Settings
-  initialSize: 5
-  minSize: 5
-  maxSize: 5
+  initialSize: 1
+  minSize: 1
+  maxSize: 3
 
 
 # Database settings.
@@ -106,9 +106,9 @@ readOnlyDatabase:
     useSSL: true
     requireSSL: true
   # Connection pool Settings
-  initialSize: 5
-  minSize: 5
-  maxSize: 5
+  initialSize: 1
+  minSize: 1
+  maxSize: 3
 
 retryErrorCodes:
   - 403

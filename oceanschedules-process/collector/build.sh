@@ -17,9 +17,39 @@ do
   if [[ -f ${app_dir}/conf/${i}/config.yaml ]]; then
     cp ${app_dir}/conf/${i}/config.yaml ${bld_dir}/config.yaml_${i}_conf
   fi
-  if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-mearsk.yaml ]]; then
-    cp ${app_dir}/conf/${i}/externalserviceconfig-mearsk.yaml ${bld_dir}/externalserviceconfig-mearsk.yaml_${i}_conf
+  if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-maersk.yaml ]]; then
+    cp ${app_dir}/conf/${i}/externalserviceconfig-maersk.yaml ${bld_dir}/externalserviceconfig-maersk.yaml_${i}_conf
   fi
+  if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-msc.yaml ]]; then
+      cp ${app_dir}/conf/${i}/externalserviceconfig-msc.yaml ${bld_dir}/externalserviceconfig-msc.yaml_${i}_conf
+  fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-cma.yaml ]]; then
+        cp ${app_dir}/conf/${i}/externalserviceconfig-cma.yaml ${bld_dir}/externalserviceconfig-cma.yaml_${i}_conf
+    fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-zim.yaml ]]; then
+        cp ${app_dir}/conf/${i}/externalserviceconfig-zim.yaml ${bld_dir}/externalserviceconfig-zim.yaml_${i}_conf
+    fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ]]; then
+        cp ${app_dir}/conf/${i}/externalserviceconfig-marfret.yaml ${bld_dir}/externalserviceconfig-marfret.yaml_${i}_conf
+    fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ]]; then
+        cp ${app_dir}/conf/${i}/externalserviceconfig-swire.yaml ${bld_dir}/externalserviceconfig-swire.yaml_${i}_conf
+    fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-hapaglloyd.yaml ]]; then
+         cp ${app_dir}/conf/${i}/externalserviceconfig-hapaglloyd.yaml ${bld_dir}/externalserviceconfig-hapaglloyd.yaml_${i}_conf
+    fi
+    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-sealead.yaml ]]; then
+          cp ${app_dir}/conf/${i}/externalserviceconfig-sealead.yaml ${bld_dir}/externalserviceconfig-sealead.yaml_${i}_conf
+    fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-neptune.yaml ]]; then
+            cp ${app_dir}/conf/${i}/externalserviceconfig-neptune.yaml ${bld_dir}/externalserviceconfig-neptune.yaml_${i}_conf
+   fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-hmm.yaml ]]; then
+            cp ${app_dir}/conf/${i}/externalserviceconfig-hmm.yaml ${bld_dir}/externalserviceconfig-hmm.yaml_${i}_conf
+   fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-evergreen.yaml ]]; then
+            cp ${app_dir}/conf/${i}/externalserviceconfig-evergreen.yaml ${bld_dir}/externalserviceconfig-evergreen.yaml_${i}_conf
+   fi
 done
 
 cd $bld_dir

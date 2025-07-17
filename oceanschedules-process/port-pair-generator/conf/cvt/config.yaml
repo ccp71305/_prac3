@@ -27,6 +27,10 @@ logging:
       level: ERROR
     "com.inttra.mercury.oceanschedules.collect":
       level: INFO
+    "com.inttra.mercury.cache.ServiceCache":
+      level: WARN
+    "com.inttra.mercury.cache.local.LocalCacheProvider":
+      level: WARN
   appenders:
   - type: console
     logFormat: "%-5p\t[%d{yyyy-MM-dd HH:mm:ss.SSS}]\t[id:%X{ID}]\t%X{USER} %X{COMPANY}\t%c{0}:\t%msg%n"
@@ -65,8 +69,7 @@ portPairGeneratorConfig:
     dlqUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_cv_sqs_os_port_pair_generator_dlq
     messagesPerRead: 10
     waitInSeconds: 10
-    noMessageWaitIntervalInSeconds: 120
-    noMessageRetryCount: 5
+    noMessageRetryCount: 0
 
   inboundPortPairThreadPoolConfig:
     threadCount: 8
@@ -81,6 +84,42 @@ portPairGeneratorConfig:
       scacs:
         - MAEU
         - MAEI
+    - name: msc
+      scacs:
+        - MSCU
+    - name: cma
+      scacs:
+        - CMDU
+        - ANNU
+        - CHNL
+        - APLU
+    - name: zim
+      scacs:
+        - ZIMU
+    - name: marfret
+      scacs:
+        - MFUS
+    - name: swire
+      scacs:
+        - CHVW
+    - name: hapaglloyd
+      scacs:
+        - HLCU
+    - name: sealead
+      scacs:
+        - SJHH
+    - name: neptune
+      scacs:
+        - NPDT
+    - name: hmm
+      scacs:
+        - HDMU
+    - name: evergreen
+      scacs:
+        - EGLV
+  dynamoConfig:
+    dynamoTable: inttra2_cv_schedules_pro_staging
+    region: us-east-1
   esConfiguration:
     endpointUrl: https://search-inttra2-cv-es-osng-7sbn3vk5ele3cg4byl33l7jmsu.us-east-1.es.amazonaws.com
     region: us-east-1

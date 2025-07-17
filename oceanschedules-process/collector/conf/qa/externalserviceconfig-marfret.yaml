@@ -1,0 +1,15 @@
+externalServiceDefinition:
+  name: marfret
+  uri: https://marfret-api.locussoftware.com/Odyssey/seam/resource/rest/schedules
+  method: GET
+  queryParams:
+    pin: ${awsps:/inttra2/qa/oceanschedules/marfret/pin}
+  headers:
+  retry: 1
+  scacs:
+    - MFUS
+  throttlingConfig:
+    tokenCount: 1
+    interval: 230
+    timeUnit: MILLISECONDS
+  jobIntervalMinutes: 10 # How often to run the job in minutes

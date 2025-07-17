@@ -361,12 +361,13 @@ public class ExportService implements Serializable {
         sparkPortPairSchedule.setDeltaFlag(row.getAs("deltaFlag"));
         sparkPortPairSchedule.setAllowsRORO(allowsRoroBb?row.getAs("allowsRORO"):null);
         sparkPortPairSchedule.setAllowsBreakbulk(allowsRoroBb?row.getAs("allowsBreakbulk"):null);
+        sparkPortPairSchedule.setCreatedDate(row.getAs("createdDate"));
         return sparkPortPairSchedule;
     }
 
 
     private JavaRDD<Row> getJavaRdd(String bucket, String folder, String scac, String processDate, SparkSession spark) {
-        String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH + MOST_RECENT_PORT_PAIR + BACK_SLASH + STAR;
+        String fileName = bucket + BACK_SLASH + folder + BACK_SLASH + scac + BACK_SLASH + processDate + BACK_SLASH  + STAR;
         Dataset<Row> outboundPortPairs = spark.read().schema(SPARK_PORT_PAIR_STRUCT).format("org.apache.spark.sql.execution.datasources.json.JsonFileFormat").json(S3A_PREFIX + fileName);
         return removeCharacters(outboundPortPairs, REMOVE_INVALID_CHAR_REGEX).javaRDD();
     }

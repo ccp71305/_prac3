@@ -13,7 +13,17 @@ import com.google.inject.multibindings.Multibinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
+import com.inttra.mercury.oceanschedules.collector.client.external.cma.CmaClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.hapaglloyd.HapagLyodClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.hmm.HmmClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.maersk.MaerskClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.marfret.MarfretClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.neptune.NeptuneClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.swire.SwireClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.sealead.SealeadClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.zim.ZimClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.evergreen.EvergreenClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import io.dropwizard.core.setup.Environment;
 
@@ -30,7 +40,7 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
     protected void configure() {
         bind(OceanSchedulesCollectorConfig.class).toInstance(configuration);
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
-        AmazonS3 s3= AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
+        AmazonS3 s3 = AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
         bind(AmazonS3.class).toInstance(s3);
         ExtendedClientConfiguration extendedClientConfig =
                 new ExtendedClientConfiguration()
@@ -47,14 +57,35 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
 
         if (configuration.getExternalServiceDefinition() != null) {
             bind(ExternalServiceDefinition.class)
-                                .annotatedWith(Names.named(configuration.getExternalServiceDefinition().getName()))
-                               .toInstance(configuration.getExternalServiceDefinition());
+                    .annotatedWith(Names.named(configuration.getExternalServiceDefinition().getName()))
+                    .toInstance(configuration.getExternalServiceDefinition());
 
         }
 
         Multibinder<OceanSchedulesMapper> externalClientBinder = Multibinder.newSetBinder(binder(), OceanSchedulesMapper.class);
-        externalClientBinder.addBinding().to(MaerskClient.class);
 
+        if ("maersk".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(MaerskClient.class);
+        } else if ("msc".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(MscClient.class);
+        } else if ("cma".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(CmaClient.class);
+        } else if ("zim".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())){
+            externalClientBinder.addBinding().to(ZimClient.class);
+        } else if ("marfret".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(MarfretClient.class);
+        }else if ("swire".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(SwireClient.class);
+        }else if ("hapaglloyd".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(HapagLyodClient.class);
+        } else if ("sealead".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(SealeadClient.class);
+        }else if ("neptune".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(NeptuneClient.class);
+        }else if ("hmm".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(HmmClient.class);
+        }else if ("evergreen".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+            externalClientBinder.addBinding().to(EvergreenClient.class);
+        }
     }
-
  }

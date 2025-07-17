@@ -3,18 +3,13 @@ package com.inttra.mercury.oceanschedules.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
-import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveRequest;
-import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveResult;
-import com.amazonaws.services.dynamodbv2.model.TableDescription;
-import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
-import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.UpdateTableResult;
-import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
+import com.amazonaws.services.dynamodbv2.model.*;
+import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.google.common.util.concurrent.Uninterruptibles;
 import com.inttra.mercury.dynamo.respository.TimeToLive;
 import com.inttra.mercury.dynamo.respository.command.AbstractDynamoCommand;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
+import com.inttra.mercury.oceanschedules.dynamodb.SchedulesProStaging;
 import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
@@ -40,6 +35,8 @@ public class DynamoTableCommand extends AbstractDynamoCommand<OceanSchedulesConf
                     // TODO : Add more command below such as index, tables etc.
                     createTableAndWaitUntilActive(client, dynamoDBMapper, RealTimeCache.class, config.getDynamoDbConfig().isSseEnabled());
                     updateTimeToLiveIfNotExists(RealTimeCache.class, dynamoDBMapper, dynamoDBMapperConfig, client);
+                    createOnDemandTableAndWaitUntilActive(client, dynamoDBMapper, SchedulesProStaging.class, config.getDynamoDbConfig().isSseEnabled());
+                    updateTimeToLiveIfNotExists(SchedulesProStaging.class, dynamoDBMapper, dynamoDBMapperConfig, client);
 
                 },
                 config.getDynamoDbConfig()
@@ -140,5 +137,24 @@ public class DynamoTableCommand extends AbstractDynamoCommand<OceanSchedulesConf
         request.setTableName(tableName);
         DescribeTimeToLiveResult result = client.describeTimeToLive(request);
         return result.getTimeToLiveDescription().getTimeToLiveStatus().equalsIgnoreCase("ENABLED");
+    }
+
+
+    protected void createOnDemandTableAndWaitUntilActive(AmazonDynamoDB client, DynamoDBMapper dynamoDBMapper, Class clazz,boolean sseEnabled) throws InterruptedException {
+        CreateTableRequest createTableRequest = dynamoDBMapper
+                .generateCreateTableRequest(clazz).withSSESpecification((new SSESpecification()).withEnabled(sseEnabled))
+                .withBillingMode(BillingMode.PAY_PER_REQUEST);
+        if (createTableRequest.getGlobalSecondaryIndexes() != null) {
+            createTableRequest.getGlobalSecondaryIndexes().forEach((gsi) -> gsi.setProvisionedThroughput(null));
+        }
+
+        boolean created = TableUtils.createTableIfNotExists(client, createTableRequest);
+        if (created) {
+            TableUtils.waitUntilActive(client, createTableRequest.getTableName());
+        } else {
+            log.info("Table already exists for {} ", clazz.getName());
+        }
+
+        log.info("Processed resources: {}", createTableRequest);
     }
 }

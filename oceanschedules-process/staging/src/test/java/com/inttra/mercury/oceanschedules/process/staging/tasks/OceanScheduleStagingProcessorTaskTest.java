@@ -11,7 +11,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import mockit.Expectations;
 import mockit.Mocked;
 import mockit.Verifications;
@@ -30,7 +30,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     private OSMaintenanceService osMaintenanceService;
 
     @Mocked
-    private OceanSchedulesLoaderConfig config;
+    private OceanSchedulesStagingConfig config;
 
     @Mocked
     private StagedPortPairProcessor stagedPortPairProcessor;
@@ -38,8 +38,6 @@ public class OceanScheduleStagingProcessorTaskTest {
     @Mocked
     private EventLogger eventLogger;
 
-    @Mocked
-    private DeltaProcessor deltaProcessor;
 
     @Mocked
     private ExceptionEventHandler exceptionEventHandler;
@@ -53,7 +51,7 @@ public class OceanScheduleStagingProcessorTaskTest {
 
     @Before
     public void setup() {
-        task = new OceanScheduleStagingProcessorTask(osMaintenanceService, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, deltaProcessor, messageRegisterService);
+        task = new OceanScheduleStagingProcessorTask(osMaintenanceService, config, stagedPortPairProcessor, eventLogger, exceptionEventHandler, messageRegisterService);
     }
 
 
@@ -234,7 +232,7 @@ public class OceanScheduleStagingProcessorTaskTest {
     /**
      * Failed delta processing
      */
-    @Test
+   /* @Test
     public void failedDeltaProcess() throws Exception {
         Message message = buildSqsMessage(buildSnsMessage(buildMetaData("rootWorkflowId", buildProjection("scac", "scac"))));
         List<Message> messages = Arrays.asList(message);
@@ -262,7 +260,7 @@ public class OceanScheduleStagingProcessorTaskTest {
         new Verifications() {{
             new ExceptionEvent(message, errorMessage);
         }};
-    }
+    }*/
 
     /**
      * Failed send loader sqs
@@ -278,8 +276,7 @@ public class OceanScheduleStagingProcessorTaskTest {
             eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
             eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
             stagedPortPairProcessor.process(anyString, anyString);
-            deltaProcessor.process(anyString, anyString);
-            osMaintenanceService.startOceanScheduleLoaderProcess((MetaData)any);
+            osMaintenanceService.startOceanScheduleAggregatorProcess((MetaData)any);
             result = new IOException(errorMessage);
             eventLogger.logCloseRunEvent(
                     (MetaData)any,
@@ -312,9 +309,7 @@ public class OceanScheduleStagingProcessorTaskTest {
             eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
             eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
             stagedPortPairProcessor.process(anyString, anyString);
-            deltaProcessor.process(anyString, anyString);
-            osMaintenanceService.startOceanScheduleLoaderProcess((MetaData)any);
-            osMaintenanceService.startOceanScheduleOutboundProcess((MetaData)any);
+            osMaintenanceService.startOceanScheduleAggregatorProcess((MetaData)any);
             result = new IOException(errorMessage);
             eventLogger.logCloseRunEvent(
                     (MetaData)any,
@@ -346,9 +341,7 @@ public class OceanScheduleStagingProcessorTaskTest {
             eventLogger.logStartWorkflowEvent((MetaData)any, anyString, anyString, anyBoolean);
             eventLogger.logStartRunEvent((MetaData)any,anyString,anyString,anyString,anyString);
             stagedPortPairProcessor.process(anyString, anyString);
-            deltaProcessor.process(anyString, anyString);
-            osMaintenanceService.startOceanScheduleLoaderProcess((MetaData)any);
-            osMaintenanceService.startOceanScheduleOutboundProcess((MetaData)any);
+            osMaintenanceService.startOceanScheduleAggregatorProcess((MetaData)any);
             eventLogger.logCloseRunEvent(
                     (MetaData)any,
                     (Event)any,

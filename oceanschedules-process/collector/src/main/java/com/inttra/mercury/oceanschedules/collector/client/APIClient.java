@@ -53,6 +53,7 @@ public class APIClient {
 
     public <T, P> Optional<T> post(final String url,
                                    final MultivaluedMap<String, Object> headers,
+                                   final MultivaluedMap<String, P> params,
                                    final P payload,
                                    final GenericType<T> response) {
         T result = sendRequest(url, headers, null, (request) -> request.post(Entity.entity(payload, APPLICATION_JSON), response));
@@ -70,6 +71,7 @@ public class APIClient {
     public <T, P> Optional<T> get(final String url,
                                   final MultivaluedMap<String, Object> headers,
                                   final MultivaluedMap<String, P> params,
+                                  final String payload,
                                   final GenericType<T> response) {
         T result = sendRequest(url, headers, params, (request) -> request.get(response));
         return Optional.ofNullable(result);

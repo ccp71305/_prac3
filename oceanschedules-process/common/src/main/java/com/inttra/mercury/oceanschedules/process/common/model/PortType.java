@@ -18,4 +18,13 @@ public enum PortType {
     public String getAttribute() {
         return attribute;
     }
+
+    public static PortType fromAttribute(String attribute) {
+        for (PortType portType : PortType.values()) {
+            if (portType.getAttribute().equalsIgnoreCase(attribute)) {
+                return portType;
+            }
+        }
+        throw new IllegalArgumentException("No matching PortType found for attribute: " + attribute);
+    }
 }

@@ -13,6 +13,10 @@ public class ExternalAPIResponse {
 
     private String scac;
     private String carrierAPIResponse;
+    private int portPairId;
+    private String dateIndicator;
+    private String originUnLoc;
+    private String destinationUnLoc;
 
 
 }

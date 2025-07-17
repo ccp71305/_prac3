@@ -14,25 +14,20 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.module.JestModule;
 import com.inttra.mercury.oceanschedules.client.external.ExternalClient;
 import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
-import com.inttra.mercury.oceanschedules.client.external.cma.CmaClient;
-import com.inttra.mercury.oceanschedules.client.external.evergreen.EvergreenClient;
-import com.inttra.mercury.oceanschedules.client.external.hamburgsud.HamburgSudClient;
-import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.HapagLloydClient;
-import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
-import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskClient;
-import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretClient;
-import com.inttra.mercury.oceanschedules.client.external.msc.MscClient;
-import com.inttra.mercury.oceanschedules.client.external.neptune.NeptuneClient;
-import com.inttra.mercury.oceanschedules.client.external.one.OneClient;
-import com.inttra.mercury.oceanschedules.client.external.sealead.SeaLeadClient;
-import com.inttra.mercury.oceanschedules.client.external.spil.SpilClient;
-import com.inttra.mercury.oceanschedules.client.external.wecclines.WeccClient;
-import com.inttra.mercury.oceanschedules.client.external.swire.SwireClient;
-import com.inttra.mercury.oceanschedules.client.external.zim.ZimClient;
+import com.inttra.mercury.oceanschedules.client.external.cma.CmaPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.evergreen.EvergreenPortPairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.hapagLloyd.HapagLloydPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.hmm.HmmPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.maersk.MaerskPortPairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.msc.MscPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.neptune.NeptunePortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.swire.SwirePortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.zim.ZimPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.marfret.MarfretPortpairBuilder;
+import com.inttra.mercury.oceanschedules.client.external.sealead.SeaLeadPortpairBuilder;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.dynamodb.DynamoSupport;
-import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.dropwizard.core.setup.Environment;
 
 public class OceanschedulesModule  extends AbstractModule {
@@ -66,7 +61,7 @@ public class OceanschedulesModule  extends AbstractModule {
                             .toInstance(externalServiceDefinition);
                     // Configurations may be different per environment. Only add what has been defined in config file.
                     // NOTE: MaerskClient not added to list as it will not be used for runtime API calls.
-                    if (SharedConstants.CMA_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
+                  /*  if (SharedConstants.CMA_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(CmaClient.class);
                     } else if (SharedConstants.SPIL_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(SpilClient.class);
@@ -94,12 +89,21 @@ public class OceanschedulesModule  extends AbstractModule {
                         externalClientBinder.addBinding().to(EvergreenClient.class);
                     }else if (SharedConstants.NEPTUNE_DEF_KEY.equalsIgnoreCase(externalServiceDefinition.getName())) {
                         externalClientBinder.addBinding().to(NeptuneClient.class);
-                    }
+                    }*/
                 });
 
         Multibinder<PortPairRequestBuilder> requestBuilderBinder = Multibinder.newSetBinder(binder(), PortPairRequestBuilder.class);
-        requestBuilderBinder.addBinding().to(MaerskClient.class);
-
+        requestBuilderBinder.addBinding().to(MaerskPortPairBuilder.class);
+        requestBuilderBinder.addBinding().to(MscPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(CmaPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(ZimPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(MarfretPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(SwirePortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(HapagLloydPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(SeaLeadPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(NeptunePortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(HmmPortpairBuilder.class);
+        requestBuilderBinder.addBinding().to(EvergreenPortPairBuilder.class);
         AmazonDynamoDB client = DynamoSupport.newClient(configuration.getDynamoDbConfig());
         bind(AmazonDynamoDB.class).toInstance(client);
 

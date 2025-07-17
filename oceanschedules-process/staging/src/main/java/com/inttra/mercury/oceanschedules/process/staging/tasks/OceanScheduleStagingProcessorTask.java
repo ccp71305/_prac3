@@ -15,7 +15,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.osprocessmaintenance.OSMaintenanceService;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 
@@ -34,9 +34,8 @@ public class OceanScheduleStagingProcessorTask {
 
     private final static ObjectMapper OBJECT_MAPPER = ObjectMapperUtil.getDefaultMapper();
     private final OSMaintenanceService osMaintenanceService;
-    private final OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig;
+    private final OceanSchedulesStagingConfig oceanSchedulesStagingConfig;
     private final StagedPortPairProcessor stagedPortPairProcessor;
-    private final DeltaProcessor deltaProcessor;
     private final EventLogger eventLogger;
     private final ExceptionEventHandler exceptionEventHandler;
     private final MessageRegisterService messageRegisterService;
@@ -50,18 +49,16 @@ public class OceanScheduleStagingProcessorTask {
 
     @Inject
     public OceanScheduleStagingProcessorTask(OSMaintenanceService osMaintenanceService,
-                                             OceanSchedulesLoaderConfig oceanSchedulesLoaderConfig,
+                                             OceanSchedulesStagingConfig oceanSchedulesStagingConfig,
                                              StagedPortPairProcessor stagedPortPairProcessor,
                                              EventLogger eventLogger,
                                              ExceptionEventHandler exceptionEventHandler,
-                                             DeltaProcessor deltaProcessor,
                                              MessageRegisterService messageRegisterService) {
         this.osMaintenanceService = osMaintenanceService;
-        this.oceanSchedulesLoaderConfig = oceanSchedulesLoaderConfig;
+        this.oceanSchedulesStagingConfig = oceanSchedulesStagingConfig;
         this.stagedPortPairProcessor = stagedPortPairProcessor;
         this.eventLogger = eventLogger;
         this.exceptionEventHandler = exceptionEventHandler;
-        this.deltaProcessor = deltaProcessor;
         this.messageRegisterService = messageRegisterService;
     }
 
@@ -92,9 +89,7 @@ public class OceanScheduleStagingProcessorTask {
                     startRunEvent = publishStartRunEvent(metaData, sqsMessage, runId);
                     log.info("Published Start Event");
                     stagedPortPairProcessor.process(scac, processDate);
-                    deltaProcessor.process(scac, processDate);
-                    sendOsLoaderMessage(scac, metaData);
-                    sendOsOutboundMessage(scac, metaData);
+                    sendOsAggregatorMessage(scac, metaData);
                 } else {
                     log.info("Another process is already processing SCAC Code {}. Ignoring this SQS message", scac);
                 }
@@ -142,13 +137,18 @@ public class OceanScheduleStagingProcessorTask {
         log.info("Submitted message to OS Outbound for scac {}", scac);
     }
 
+
+    private void sendOsAggregatorMessage(String scac, MetaData stagingMetaData) {
+        osMaintenanceService.startOceanScheduleAggregatorProcess(stagingMetaData);
+        log.info("Submitted message to OS Aggregator for scac {}", scac);
+    }
     private Event publishStartRunEvent(final MetaData metaData, final Message message, final String runId) {
         return eventLogger.logStartRunEvent(
                 metaData,
                 runId,
                 message.getBody(),
-                oceanSchedulesLoaderConfig.getAwsConfig().getInQueueUrl(),
-                oceanSchedulesLoaderConfig.getAwsConfig().getComponentName()
+                oceanSchedulesStagingConfig.getAwsConfig().getInQueueUrl(),
+                oceanSchedulesStagingConfig.getAwsConfig().getComponentName()
         );
     }
 
@@ -173,7 +173,7 @@ public class OceanScheduleStagingProcessorTask {
                 startRunEvent,
                 startRunEvent.getRunId(),
                 message.getBody(),
-                oceanSchedulesLoaderConfig.getAwsConfig().getComponentName(),
+                oceanSchedulesStagingConfig.getAwsConfig().getComponentName(),
                 result,
                 tokens
         );
@@ -183,7 +183,7 @@ public class OceanScheduleStagingProcessorTask {
         eventLogger.logStartWorkflowEvent(
                 metaData,
                 message.getBody(),
-                oceanSchedulesLoaderConfig.getAwsConfig().getComponentName(),
+                oceanSchedulesStagingConfig.getAwsConfig().getComponentName(),
                 result
         );
     }

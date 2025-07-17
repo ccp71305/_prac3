@@ -1,0 +1,15 @@
+externalServiceDefinition:
+  name: hmm
+  uri: http://apigw.hmm21.com/gateway/ptpSchedule/v1/port-to-port-schedule
+  method: POST
+  queryParams:
+  headers:
+    x-Gateway-APIKey: ${awsps:/inttra2/cvt/oceanschedules/hmm/xGatewayApiKey}
+  retry: 1
+  scacs:
+    - HDMU
+  throttlingConfig:
+    tokenCount: 1
+    interval: 2000
+    timeUnit: MILLISECONDS
+  jobIntervalMinutes: 10 # How often to run the job in minutes

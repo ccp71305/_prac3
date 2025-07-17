@@ -1,0 +1,23 @@
+externalServiceDefinition:
+  name: zim
+  uri: https://apigw.zim.com/vesselSchedule/v2/pointToPoint
+  method: GET
+  queryParams:
+  headers:
+  retry: 1
+  scacs:
+   - ZIMU
+  throttlingConfig:
+    tokenCount: 1
+    interval: 2000
+    timeUnit: MILLISECONDS
+  jobIntervalMinutes: 10 # How often to run the job in minutes
+  zimAuthServiceDefinition:
+    tokenUrl: https://apigw.zim.com/authorize/v1/
+    grant_type: client_credentials
+    scope: Vessel Schedule
+    client_id: ${awsps:/inttra2/qa/oceanschedules/zim/clientId}
+    client_secret: ${awsps:/inttra2/qa/oceanschedules/zim/clientSecret}
+    OCP_APIM_SUBSCRIPTION_KEY: ${awsps:/inttra2/qa/oceanschedules/zim/ocpApimSubscriptionKey}
+
+

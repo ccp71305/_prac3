@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.geog
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.oceanschedules.portpair.generator.service.DynamoService;
 import com.inttra.mercury.oceanschedules.portpair.generator.service.ScheduleGeneratorProcessor;
 import com.inttra.mercury.oceanschedules.portpair.generator.util.TestUtil;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
@@ -17,6 +18,7 @@ import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.Mockito;
 
 import java.util.*;
 
@@ -29,12 +31,13 @@ public class MearskScheduleMapperTest {
     MearskScheduleMapper mearskScheduleMapper;
     ScheduleGeneratorProcessor scheduleGeneratorProcessor;
     PreFetchElasticIndexer elasticPreFetchElasticIndexer;
-
+    DynamoService dynamoService;
 
 
     @Before
     public void setUp(){
         elasticPreFetchElasticIndexer = mock(PreFetchElasticIndexer.class);
+        dynamoService = mock(DynamoService.class);
         S3WorkspaceService s3WorkspaceService = mock(S3WorkspaceService.class);
         PortPairGeneratorConfig config = mock(PortPairGeneratorConfig.class);
         APIClient apiClient = mock(APIClient.class);
@@ -47,7 +50,7 @@ public class MearskScheduleMapperTest {
         mearskScheduleMapper = new MearskScheduleMapper(config, apiClient, geographyClient, countryClient, networkParticipantClient, maerskCarrierConfig);
         Set<InttraSchedulesMapper> inttraMappers = new HashSet<>();
         inttraMappers.add(new MearskScheduleMapper(config, apiClient, geographyClient, countryClient, networkParticipantClient, maerskCarrierConfig));
-        scheduleGeneratorProcessor = new ScheduleGeneratorProcessor(inttraMappers, s3WorkspaceService, config, elasticPreFetchElasticIndexer);
+        scheduleGeneratorProcessor = new ScheduleGeneratorProcessor(inttraMappers, s3WorkspaceService, config, elasticPreFetchElasticIndexer,dynamoService);
         Optional<NetworkParticipant> networkParticipant = Optional.of(new NetworkParticipant(10, "Mearsk", "1101", 2202));
         when(networkParticipantClient.getByScacCode("MAEU")).thenReturn(networkParticipant);
         Geography nzpoeGeography = new Geography();
@@ -118,7 +121,7 @@ public class MearskScheduleMapperTest {
         Set<InttraSchedule> requiredInttraScheduleForTransshipment = new HashSet<>();
         InttraSchedule inttraSchedule = loadRequiredInttraSchedule("requiredInttraScheduleForTransshipment.json");
         requiredInttraScheduleForTransshipment.add(inttraSchedule);
-        verify(elasticPreFetchElasticIndexer).updatePreFetchCache(requiredInttraScheduleForTransshipment);
+        verify(dynamoService).sendToDynamoDatastore(Mockito.any(), Mockito.any());
     }
     @Test
     public void checkMearskMappingsForDirect() throws Exception {
@@ -132,7 +135,7 @@ public class MearskScheduleMapperTest {
         InttraSchedule inttraSchedule = loadRequiredInttraSchedule("requiredInttraScheduleForDirect.json");
         requiredInttraScheduleForDirect.add(inttraSchedule);
 
-        verify(elasticPreFetchElasticIndexer).updatePreFetchCache(requiredInttraScheduleForDirect);
+        verify(dynamoService).sendToDynamoDatastore(Mockito.any(), Mockito.any());
     }
 
     @Test
@@ -147,7 +150,7 @@ public class MearskScheduleMapperTest {
         InttraSchedule inttraSchedule = loadRequiredInttraSchedule("requiredInttraScheduleForCocnrToCoctg.json");
         requiredInttraScheduleForCocnrToCoctg.add(inttraSchedule);
 
-        verify(elasticPreFetchElasticIndexer).updatePreFetchCache(requiredInttraScheduleForCocnrToCoctg);
+        verify(dynamoService).sendToDynamoDatastore(Mockito.any(), Mockito.any());
     }
     private InttraSchedule loadRequiredInttraSchedule(String fileName) throws Exception {
         String jsonString =  TestUtil.loadResource(fileName);

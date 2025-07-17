@@ -211,7 +211,7 @@ public class ElasticSearchUtilTest {
         }};
 
         try {
-            elasticSearchUtil.deleteExpiredIndices(scac, false, processDatetime);
+            elasticSearchUtil.deleteExpiredIndices(scac,  processDatetime);
         } catch (Exception e) {
             assertTrue(e.getMessage().contains(error));
         }
@@ -232,7 +232,7 @@ public class ElasticSearchUtilTest {
         }};
 
         try {
-            elasticSearchUtil.deleteExpiredIndices(scac, false, processDatetime);
+            elasticSearchUtil.deleteExpiredIndices(scac,  processDatetime);
         } catch (Exception e) {
             fail("Exception should not be thrown");
         }
@@ -270,7 +270,7 @@ public class ElasticSearchUtilTest {
         }};
 
         try {
-            elasticSearchUtil.deleteExpiredIndices(scac, false, processDatetime);
+            elasticSearchUtil.deleteExpiredIndices(scac,  processDatetime);
         } catch (Exception e) {
             assertTrue(e.getMessage().contains(error));
         }

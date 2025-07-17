@@ -10,6 +10,8 @@ import java.util.Map;
 
 @Slf4j
 public class SharedUtil {
+
+
     public static final String EDI = "EDI";
     public static final String API = "API";
     public static final String LINER = "Liner";

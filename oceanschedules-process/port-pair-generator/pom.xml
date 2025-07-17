@@ -18,6 +18,8 @@
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven.compiler.version>3.13.0</maven.compiler.version>
+        <os.aws.java.sdk.version>1.12.558</os.aws.java.sdk.version>
+
     </properties>
 
     <dependencies>
@@ -40,6 +42,11 @@
             <groupId>com.github.rholder</groupId>
             <artifactId>guava-retrying</artifactId>
             <version>2.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-dynamodb</artifactId>
+            <version>${os.aws.java.sdk.version}</version>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>

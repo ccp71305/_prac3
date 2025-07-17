@@ -9,6 +9,7 @@ import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollecto
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorModule;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairMapper;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyMapper;
+import com.inttra.mercury.oceanschedules.collector.service.ScheduleCollectorJob;
 import com.inttra.mercury.oceanschedules.collector.service.ScheduleCollectorProcessor;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,7 @@ public class OceanSchedulesCollectorApplication {
         moduleGenerators.add((c, e) -> (new OceanSchedulesCollectorModule(c, e)));
         return moduleGenerators;
     }
+
     /**
      * Main entry point to the service application.
      *
@@ -41,38 +43,37 @@ public class OceanSchedulesCollectorApplication {
 
         List<Class<?>> myBatisMapperClasses = new ArrayList<>(Arrays.asList(
                 DatabaseHealthCheckMapper.class,
-                 PortPairMapper.class
+                PortPairMapper.class
         ));
         List<Class<?>> myBatisMapperReadOnlyClasses = new ArrayList<>(Arrays.asList(
                 PortPairReadOnlyMapper.class
         ));
 
-        CollectorServer server =  CollectorServer.<OceanSchedulesCollectorConfig>collectorServerBuilder()
+        CollectorServer server = CollectorServer.<OceanSchedulesCollectorConfig>collectorServerBuilder()
                 .configurationClass(OceanSchedulesCollectorConfig.class)
                 .moduleGenerators(getModuleGenerators())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                .name("mySql-PortPair")
-                .jdbcHelper(JdbcHelper.MySQL)
-                .dataSourceFactory(c.getDataSourceFactory())
-                .environment(e)
-                .mybatisMapperClasses(myBatisMapperClasses)
-                .build())
+                        .name("mySql-PortPair")
+                        .jdbcHelper(JdbcHelper.MySQL)
+                        .dataSourceFactory(c.getDataSourceFactory())
+                        .environment(e)
+                        .mybatisMapperClasses(myBatisMapperClasses)
+                        .build())
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                         .name("mySql-PortPair-readonly")
                         .jdbcHelper(JdbcHelper.MySQL)
                         .dataSourceFactory(c.getReadOnlyDatabase())
                         .environment(e)
                         .mybatisMapperClasses(myBatisMapperReadOnlyClasses)
-                .build()).postSetupHook(OceanSchedulesCollectorApplication::startCollectorProcess)
-        .build();
+                        .build()).postSetupHook(OceanSchedulesCollectorApplication::startCollectorProcess)
+                .build();
         server.run(args);
     }
 
     private static void startCollectorProcess(OceanSchedulesCollectorConfig oceanSchedulesCollectorConfig, Environment environment, Injector injector) {
-        ScheduleCollectorProcessor processor = injector.getInstance(ScheduleCollectorProcessor.class);
-        processor.process();
-        log.info("Processing completed.Shutting down OS Collector.");
-        System.exit(0);
+
+        ScheduleCollectorJob collectorJob = injector.getInstance(ScheduleCollectorJob.class);
+        collectorJob.start();
     }
 
 

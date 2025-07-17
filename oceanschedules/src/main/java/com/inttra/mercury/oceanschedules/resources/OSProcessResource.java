@@ -232,4 +232,41 @@ public class OSProcessResource {
     }
 
 
+    @POST
+    @Path("/aggregator/start")
+    @RolesAllowed({"OCEANSCHEDULE_ADMIN_USER", "NETWORK_ADMIN"})
+    @Timed
+    public Response startAggregator(@Context SecurityContext sc, @Context UriInfo uriInfo,MetaData metaData) {
+        List<Map> result;
+        Response.StatusType returnStatus;
+        List<String> scacs = getScacCodes(uriInfo);
+
+        // scacs == null: ERROR - User sent query parameter which was not 'scacs'
+        // metadata == null & scacs == 0:  ERROR - User sent no data
+        // metadata == null & scacs > 0: Valid - User sent one or more scac codes
+        // metadata != null & scacs > 0: ERROR - User sent both scacs and metadata
+        // metadata != null & scacs == 0: Valid - User sent metadata
+        if (scacs == null) {
+            returnStatus = Response.Status.BAD_REQUEST;
+            result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide 'scacs' query parameter"));
+        } else if (metaData == null) {
+            if (scacs.size() == 0) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Missing input. Must provide metadata object in body or at least one value in 'scacs' query parameter."));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startAggregator(scacs);
+            }
+        } else {
+            if (scacs.size() > 0) {
+                returnStatus = Response.Status.BAD_REQUEST;
+                result = ImmutableList.of(ImmutableMap.of("ERROR", "Invalid input. Can only provide metadata object in body or at least one value in 'scacs' query parameter."));
+            } else {
+                returnStatus = Response.Status.OK;
+                result = osProcessService.startAggregator(metaData);
+            }
+        }
+        return Response.status(returnStatus).entity(result).build();
+    }
+
 }

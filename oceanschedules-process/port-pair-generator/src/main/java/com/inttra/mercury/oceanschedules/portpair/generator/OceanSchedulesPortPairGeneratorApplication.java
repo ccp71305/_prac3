@@ -36,32 +36,10 @@ public class OceanSchedulesPortPairGeneratorApplication {
 
         server.run(args);
         startListeners(server);
-        deleteOldPrefetchIndexes(server);
-        try {
-             mergeS3Files(server);
-        }catch (Exception e){
-            log.error("Exception in merging files ", e);
-        }
-        System.exit(0);
     }
 
-    private static void deleteOldPrefetchIndexes(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {
-        try {
-            Injector injector = server.getInjector();
-            PrefetchElasticService prefetchService = injector.getInstance(PrefetchElasticService.class);
-            prefetchService.deleteOldPrefetchIndexes();
 
-        } catch (Exception e) {
-            log.error("Exception in deleting prefetch indexes", e);
-        }
-    }
 
-    private static void mergeS3Files(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) {
-        Injector injector = server.getInjector();
-        S3MergeService s3MergeService= injector.getInstance(S3MergeService.class);
-        s3MergeService.mergeFiles();
-
-    }
 
     private static void startListeners(InttraServer<OceanSchedulesPortPairGeneratorConfig> server) throws Exception {
         Injector injector = server.getInjector();
@@ -70,7 +48,6 @@ public class OceanSchedulesPortPairGeneratorApplication {
         );
         ListenerExecutor listenerExecutor = new ListenerExecutor(listeners);
         listenerExecutor.startListening();
-        listenerExecutor.waitForCompletion();
     }
 
 }

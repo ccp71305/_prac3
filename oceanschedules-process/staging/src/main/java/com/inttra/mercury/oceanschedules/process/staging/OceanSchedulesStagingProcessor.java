@@ -7,7 +7,7 @@ import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.oceanschedules.process.common.listener.Listener;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.auth.AuthUtil;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import com.inttra.mercury.oceanschedules.process.staging.module.OceanSchedulesStagingProcessorModule;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.log4j.LogManager;
@@ -37,23 +37,23 @@ import java.util.Set;
 @Slf4j
 public class OceanSchedulesStagingProcessor {
 
-    private static OceanSchedulesLoaderConfig loadConfig(String configPath) throws IOException {
+    private static OceanSchedulesStagingConfig loadConfig(String configPath) throws IOException {
         log.info("Mapping YAML to Config Object");
         if (Files.exists(Paths.get(configPath))) {
             final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-            return mapper.readValue(new File(configPath), OceanSchedulesLoaderConfig.class);
+            return mapper.readValue(new File(configPath), OceanSchedulesStagingConfig.class);
         } else {
             throw new FileNotFoundException("Could not find file :" + configPath);
         }
     }
 
-    private static void validateConfig(OceanSchedulesLoaderConfig osLoaderConfig, String configFile) {
+    private static void validateConfig(OceanSchedulesStagingConfig osLoaderConfig, String configFile) {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
-        Set<ConstraintViolation<OceanSchedulesLoaderConfig>> allViolations = validator.validate(osLoaderConfig);
+        Set<ConstraintViolation<OceanSchedulesStagingConfig>> allViolations = validator.validate(osLoaderConfig);
         if (allViolations.size() != 0) {
             StringBuilder errorMessages = new StringBuilder();
-            for (ConstraintViolation<OceanSchedulesLoaderConfig> violation : allViolations) {
+            for (ConstraintViolation<OceanSchedulesStagingConfig> violation : allViolations) {
                 errorMessages.append(violation.getPropertyPath().toString());
                 errorMessages.append(" -> ");
                 errorMessages.append(violation.getMessage());
@@ -74,7 +74,7 @@ public class OceanSchedulesStagingProcessor {
         }
         //loadLog4jProperties();
         String configFile = args[0];
-        OceanSchedulesLoaderConfig osLoaderConfig = loadConfig(configFile);
+        OceanSchedulesStagingConfig osLoaderConfig = loadConfig(configFile);
         validateConfig(osLoaderConfig, configFile);
         AuthUtil.setClientIdAndClientSecret(osLoaderConfig.getServiceDefinitions(), AuthUtil.DEFAULT_AUTH_SERVICE_NAME);
         Listener sqsListener = null;

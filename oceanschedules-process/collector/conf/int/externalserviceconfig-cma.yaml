@@ -1,0 +1,15 @@
+externalServiceDefinition:
+  name: cma
+  uri: https://apis.cma-cgm.net/vesseloperation/route/v2/routings
+  method: GET
+  headers:
+     KeyId: c420e42f-8f19-44e0-96aa-d12b2ad80417
+  retry: 1
+  scacs:
+     - CMDU
+     - ANNU
+     - APLU
+     - CHNL
+  jobIntervalMinutes: 10 # How often to run the job in minutes
+
+
