@@ -97,7 +97,7 @@ public class HmmClient extends ExternalClient {
 
     @Override
     public List<ExternalAPIResponse> invokeExternalApi(PortPair portPair) {
-        {
+
             String requestPayload = portPair.getRequestPayload();
             List<ExternalAPIResponse> carrierAPIResponses = new ArrayList<>();
             HmmRequest hmmRequest = ObjectMapperUtil.fromJsonString(requestPayload, HmmRequest.class);
@@ -146,5 +146,5 @@ public class HmmClient extends ExternalClient {
             return carrierAPIResponses;
 
         }
-    }
+
 }

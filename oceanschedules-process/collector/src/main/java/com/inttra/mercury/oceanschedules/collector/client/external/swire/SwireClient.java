@@ -94,7 +94,7 @@ public class SwireClient  extends ExternalClient {
 
     @Override
     public List<ExternalAPIResponse> invokeExternalApi(PortPair portPair) {
-        {
+
             String requestPayload = portPair.getRequestPayload();
             List<ExternalAPIResponse> carrierAPIResponses = new ArrayList<>();
             SwireRequest swireRequest = ObjectMapperUtil.fromJsonString(requestPayload, SwireRequest.class);
@@ -144,5 +144,5 @@ public class SwireClient  extends ExternalClient {
             return carrierAPIResponses;
 
         }
-    }
+
 }

@@ -94,7 +94,7 @@ public class NeptuneClient extends ExternalClient {
 
     @Override
     public List<ExternalAPIResponse> invokeExternalApi(PortPair portPair) {
-        {
+
             String requestPayload = portPair.getRequestPayload();
             List<ExternalAPIResponse> carrierAPIResponses = new ArrayList<>();
             NeptuneRequest neptuneRequest = ObjectMapperUtil.fromJsonString(requestPayload, NeptuneRequest.class);
@@ -144,5 +144,5 @@ public class NeptuneClient extends ExternalClient {
             return carrierAPIResponses;
 
         }
-    }
+
 }
