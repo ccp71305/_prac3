@@ -43,6 +43,7 @@ import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.rapidreservation.model.RapidReservation;
 import com.inttra.mercury.booking.rapidreservation.service.RapidReservationService;
 import com.inttra.mercury.booking.util.BackwardCompatibilityUtil;
+import com.inttra.mercury.booking.util.BookingServiceUtil;
 import com.inttra.mercury.booking.util.IdGenerator;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.util.MessageSupport;
@@ -51,12 +52,12 @@ import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
 import com.inttra.mercury.util.CollectionSupport;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.validation.constraints.Size;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+
 import java.lang.reflect.Field;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -503,7 +504,7 @@ public class BookingService {
                     contract, attributes);
         }
 
-        supplementNatureOfCargo(contract);
+        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
         
         String fromState = null;
         Booking booking = context.getBooking();
@@ -560,7 +561,7 @@ public class BookingService {
                     contract, attributes);
         }
 
-        supplementNatureOfCargo(contract);
+        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
         
         String fromState = null;
         Booking booking = context.getBooking();
@@ -616,7 +617,7 @@ public class BookingService {
         }
         String fromState = null;
         Booking booking = context.getBooking();
-	BookingResult bookingResult;
+	    BookingResult bookingResult;
         if (booking != null) {
             BookingState state = booking.calcState();
             if (state == BookingState.DECLINE
@@ -660,7 +661,7 @@ public class BookingService {
                         contract.getBookingStateValue(),
                         contract,
                         attributes);
-        supplementNatureOfCargo(contract);
+        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
         String fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
         BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
 
@@ -757,8 +758,8 @@ public class BookingService {
         if(!carrierBookingNumberReference.isPresent()) {
             contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
         }
-        
-        supplementNatureOfCargo(contract);
+
+        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
 
         BookingResult bookingResult = create(contract, attributes, metaData, context, BookingState.REQUEST);
         valueAddedServicesLog(contract, bookingResult);
@@ -768,24 +769,6 @@ public class BookingService {
             saveContractNumberIfSpotRateBooking(bookingResult);
         }
         return bookingResult;
-    }
-
-    private void supplementNatureOfCargo(Contract contract) {
-        if(!contract.isCargoRoRoIndicator() || !contract.isCargoBreakBulkIndicator()) {
-            contract.calcEquipment().stream().forEach(
-                    equipment -> {
-                        if (equipment.getEquipmentSizeCode() != null && equipment.getEquipmentSizeCode().getSizeCodeType() != null
-                                && StringUtils.isNotBlank(equipment.getEquipmentSizeCode().getSizeCodeValue())) {
-                            if (equipment.getEquipmentSizeCode().getSizeCodeValue().equalsIgnoreCase("BRBU")) {
-                                contract.setCargoBreakBulkIndicator(true);
-                            }
-                            if (equipment.getEquipmentSizeCode().getSizeCodeValue().equalsIgnoreCase("RORO")) {
-                                contract.setCargoRoRoIndicator(true);
-                            }
-                        }
-                    }
-            );
-        }
     }
 
     private void valueAddedServicesLog(BookingRequestContract contract, BookingResult bookingResult) {
