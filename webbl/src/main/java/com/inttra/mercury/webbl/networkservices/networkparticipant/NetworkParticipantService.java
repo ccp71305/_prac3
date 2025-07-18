@@ -54,7 +54,8 @@ public class NetworkParticipantService {
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>(1);
         params.putSingle("participantId", key.getOwnerId());
         Optional<List<ParticipantAlias>> aliases = client.get(networkParticipantAliasServiceDefinition.getUri() + key.getAlias(), params,
-                new GenericType<Optional<List<ParticipantAlias>>>() {}).orElse(Optional.of(Collections.emptyList()));
+                new GenericType<Optional<List<ParticipantAlias>>>() {
+                }).orElse(Optional.of(Collections.emptyList()));
 
         aliases.flatMap(participantAliases -> participantAliases.stream().filter(ParticipantAlias::isActive).findFirst())
                 .ifPresent(participant -> networkParticipant.set(getNetworkParticipantByCompanyId(String.valueOf(participant.getRefInttraCompanyId()))));

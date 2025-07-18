@@ -9,9 +9,9 @@ class DocumentStatusSerializerTest {
 
     @Test
     public void testSerialize() {
-       DocumentStatus status = DocumentStatus.NEW;
-       String json = Json.toJsonString(status);
-       assertEquals("{\"type\":1,\"documentStatusType\":\"NEW\"}", json);
+        DocumentStatus status = DocumentStatus.NEW;
+        String json = Json.toJsonString(status);
+        assertEquals("{\"type\":1,\"documentStatusType\":\"NEW\"}", json);
     }
 
 }

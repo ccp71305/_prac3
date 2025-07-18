@@ -21,7 +21,8 @@ public enum ReferenceType {
     VehicleIdentificationNumber(17, "Vehicle Identification Number"),
     TariffNumber(18, "Tariff Number"),
     INTTRASINumber(19, "INTTRA SI Number"),
-    OtherReferenceNumber(20, "Other Reference Number"),;
+    OtherReferenceNumber(20, "Other Reference Number"),
+    ;
 
     @Getter
     private final int id;

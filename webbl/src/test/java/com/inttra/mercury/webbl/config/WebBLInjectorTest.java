@@ -39,8 +39,17 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionHandler;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyInt;
+import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class WebBLInjectorTest {
 
@@ -172,7 +181,7 @@ class WebBLInjectorTest {
             snsBuilder.when(AmazonSNSClientBuilder::defaultClient).thenReturn(mockSNS);
 
             WebBLInjector moduleInjector = spy(new WebBLInjector(config, environment));
-           assertThrows(Exception.class, ()-> Guice.createInjector(moduleInjector));
+            assertThrows(Exception.class, () -> Guice.createInjector(moduleInjector));
 
             verify(config).getServiceDefinitions();
             verify(serviceDefinition, never()).getName();
@@ -232,7 +241,7 @@ class WebBLInjectorTest {
         }
 
         @Override
-        public void configure(){
+        public void configure() {
             super.configure();
             bind(Client.class).toInstance(Mockito.mock(Client.class));
             bind(RetryRequestMapper.class).toInstance(Mockito.mock(RetryRequestMapper.class));

@@ -46,7 +46,8 @@ class WebBLZipInboundProcessorTaskTest {
         MetaData metaData = MetaData.parseJson("{\"bucket\":\"bucket\",\"fileName\":\"file.txt\",\"messageId\":\"msgid\",\"workflowId\":\"workflowid\"}");
         message.setBody(Json.toJsonString(metaData));
 
-        WebBLResult result = task.execute(message, m -> {});
+        WebBLResult result = task.execute(message, m -> {
+        });
 
         assertThat(result).isNotNull();
     }
@@ -56,7 +57,8 @@ class WebBLZipInboundProcessorTaskTest {
         Message message = new Message();
         message.setBody("not a json");
 
-        WebBLResult result = task.execute(message, m -> {});
+        WebBLResult result = task.execute(message, m -> {
+        });
 
         assertThat(result).isNotNull();
     }
@@ -68,7 +70,8 @@ class WebBLZipInboundProcessorTaskTest {
         doReturn(ft).when(executorService).submit(any(Runnable.class));
 
         List<Message> messages = List.of(new Message());
-        Consumer<Message> callback = m -> {};
+        Consumer<Message> callback = m -> {
+        };
 
         Future<?> result = task.process(messages, callback);
 
@@ -79,8 +82,10 @@ class WebBLZipInboundProcessorTaskTest {
     @Test
     void executeList_withNullOrEmpty_doesNothing() {
         // Should not throw
-        task.execute((List<Message>) null, m -> {});
-        task.execute(List.of(), m -> {});
+        task.execute((List<Message>) null, m -> {
+        });
+        task.execute(List.of(), m -> {
+        });
     }
 
     @Test
@@ -89,7 +94,8 @@ class WebBLZipInboundProcessorTaskTest {
         WebBLZipInboundProcessorTask spyTask = spy(task);
         doReturn(WebBLResult.builder().build()).when(spyTask).execute(any(Message.class), any());
 
-        spyTask.execute(List.of(msg), m -> {});
+        spyTask.execute(List.of(msg), m -> {
+        });
 
         verify(spyTask).execute(any(Message.class), any());
     }

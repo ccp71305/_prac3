@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,13 +16,19 @@ class JsonTest {
 
     static class Dummy {
         public String foo;
-        public Dummy() {}
-        public Dummy(String foo) { this.foo = foo; }
+
+        public Dummy() {
+        }
+
+        public Dummy(String foo) {
+            this.foo = foo;
+        }
+
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
             if (!(o instanceof Dummy)) return false;
-            return foo != null ? foo.equals(((Dummy) o).foo) : ((Dummy) o).foo == null;
+            return Objects.equals(foo, ((Dummy) o).foo);
         }
     }
 
@@ -48,7 +55,7 @@ class JsonTest {
     void toJsonString_throwsRuntimeException_onError() {
         Object obj = new Object() {
             // Jackson can't serialize this due to circular reference
-            public Object self = this;
+            public final Object self = this;
         };
         assertThatThrownBy(() -> Json.toJsonString(obj)).isInstanceOf(RuntimeException.class);
     }
@@ -56,7 +63,7 @@ class JsonTest {
     @Test
     void toJsonStringPretty_throwsRuntimeException_onError() {
         Object obj = new Object() {
-            public Object self = this;
+            public final Object self = this;
         };
         assertThatThrownBy(() -> Json.toJsonStringPretty(obj)).isInstanceOf(RuntimeException.class);
     }
@@ -85,22 +92,26 @@ class JsonTest {
     @Test
     void fromJsonArrayString_valid() {
         String json = "[{\"foo\":\"a\"},{\"foo\":\"b\"}]";
-        List<Dummy> list = Json.fromJsonArrayString(json, new TypeReference<List<Dummy>>() {});
+        List<Dummy> list = Json.fromJsonArrayString(json, new TypeReference<List<Dummy>>() {
+        });
         assertThat(list).hasSize(2);
         assertThat(list.get(0).foo).isEqualTo("a");
     }
 
     @Test
     void fromJsonArrayString_nullOrEmpty_throws() {
-        assertThatThrownBy(() -> Json.fromJsonArrayString(null, new TypeReference<List<Dummy>>() {}))
+        assertThatThrownBy(() -> Json.fromJsonArrayString(null, new TypeReference<List<Dummy>>() {
+        }))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> Json.fromJsonArrayString("", new TypeReference<List<Dummy>>() {}))
+        assertThatThrownBy(() -> Json.fromJsonArrayString("", new TypeReference<List<Dummy>>() {
+        }))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void fromJsonArrayString_invalidJson_throwsUncheckedIOException() {
-        assertThatThrownBy(() -> Json.fromJsonArrayString("[foo]", new TypeReference<List<Dummy>>() {}))
+        assertThatThrownBy(() -> Json.fromJsonArrayString("[foo]", new TypeReference<List<Dummy>>() {
+        }))
                 .isInstanceOf(UncheckedIOException.class);
     }
 

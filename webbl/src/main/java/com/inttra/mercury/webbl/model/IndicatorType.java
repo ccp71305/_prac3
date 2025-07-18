@@ -10,6 +10,7 @@ public enum IndicatorType {
 
     @Getter
     private final int value;
+
     IndicatorType(int value) {
         this.value = value;
     }

@@ -106,7 +106,7 @@ class NetworkParticipantServiceTest {
         when(client.get(eq("http://alias/ALIAS"), any(MultivaluedHashMap.class), any(GenericType.class)))
                 .thenReturn(Optional.of(Optional.of(List.of(alias))));
 
-        Optional<NetworkParticipant> result = service.getNetworkParticipantByAlias( AliasCacheKey.builder().alias("ALIAS").ownerId("OWNER").build());
+        Optional<NetworkParticipant> result = service.getNetworkParticipantByAlias(AliasCacheKey.builder().alias("ALIAS").ownerId("OWNER").build());
 
         assertThat(result).isEmpty();
     }

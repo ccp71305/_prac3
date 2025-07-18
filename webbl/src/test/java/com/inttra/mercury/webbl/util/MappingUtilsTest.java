@@ -1,10 +1,13 @@
 package com.inttra.mercury.webbl.util;
 
+import com.inttra.mercury.webbl.model.BLDocumentDetails;
 import com.inttra.mercury.webbl.model.BillOfLading;
 import com.inttra.mercury.webbl.model.Date;
 import com.inttra.mercury.webbl.model.NetworkParticipant;
+import com.inttra.mercury.webbl.model.NotificationType;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
+import com.inttra.mercury.webbl.model.WebBLTransactionParty;
 import com.inttra.mercury.webbl.model.geography.Geography;
 import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
 import com.inttra.mercury.webbl.model.schema.CarrierBookingNumberType;
@@ -27,12 +30,15 @@ import com.inttra.mercury.webbl.model.schema.RequestorType;
 import com.inttra.mercury.webbl.model.schema.SailingType;
 import com.inttra.mercury.webbl.model.schema.ShipperReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ShipperType;
+import com.inttra.mercury.webbl.model.types.CompanyPartyType;
 import com.inttra.mercury.webbl.model.types.ReferenceType;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -636,5 +642,219 @@ public class MappingUtilsTest {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Test
+    void getControlType_validDocumentDetails_returnsControlType() {
+        // Arrange
+        BLDocumentDetails documentDetails = new BLDocumentDetails();
+        documentDetails.setSequenceNumber("123");
+        documentDetails.setBlStatus("NEGOTIABLE");
+        documentDetails.setUrl("http://example.com");
+        documentDetails.setBlNumber("BL123");
+
+        // Act
+        ControlType controlType = MappingUtils.getControlType(documentDetails);
+
+        // Assert
+        assertThat(controlType).isNotNull();
+        assertThat(controlType.getDocumentSequenceNumber()).isEqualTo("123");
+        assertThat(controlType.getDocumentStatus()).isEqualTo("NEGOTIABLE");
+        assertThat(controlType.getHyperlinkAddress()).isEqualTo("http://example.com");
+        assertThat(controlType.getPdfFileName()).isEqualTo("");
+
+        // Test branch where URL is blank
+        documentDetails.setUrl("");
+        controlType = MappingUtils.getControlType(documentDetails);
+        assertThat(controlType.getHyperlinkAddress()).isEqualTo("");
+        assertThat(controlType.getPdfFileName()).isEqualTo("BL123.pdf");
+    }
+
+    @Test
+    void getDocumentType_validBLDocumentDetails_returnsDocumentType() {
+        // Arrange
+        BLDocumentDetails documentDetails = new BLDocumentDetails();
+        documentDetails.setBlNumber("DOC123");
+        documentDetails.setBlCreationDate(new java.util.Date());
+        documentDetails.setBlDocumentStatus("NEGOTIABLE");
+        documentDetails.setRatedStatus("Y");
+        documentDetails.setCopyStatus("N");
+        documentDetails.setStockRequired("N");
+
+        // Act
+        DocumentType documentType = MappingUtils.getDocumentType(documentDetails);
+
+        // Assert
+        assertThat(documentType).isNotNull();
+        assertThat(documentType.getDocumentNumber()).isEqualTo("DOC123");
+        assertThat(documentType.getCreateDateTime()).isNotNull();
+        assertThat(documentType.getDocumentType()).isEqualTo("NEGOTIABLE");
+        assertThat(documentType.getRatedIndicator()).isEqualTo("Y");
+        assertThat(documentType.getCopyIndicator()).isEqualTo("N");
+        assertThat(documentType.getStockRequired()).isEqualTo("N");
+    }
+
+    @Test
+    void getDocumentType_nullCreationDate_setsCreateDateTimeNull() {
+        // Arrange
+        BLDocumentDetails documentDetails = mock(BLDocumentDetails.class);
+        when(documentDetails.getBlNumber()).thenReturn("DOC123");
+        when(documentDetails.getBlCreationDate()).thenReturn(null);
+        when(documentDetails.getBlDocumentStatus()).thenReturn("NEGOTIABLE");
+        when(documentDetails.getRatedStatus()).thenReturn("Y");
+        when(documentDetails.getCopyStatus()).thenReturn("N");
+        when(documentDetails.getStockRequired()).thenReturn("N");
+
+        // Act
+        DocumentType documentType = MappingUtils.getDocumentType(documentDetails);
+
+        // Assert
+        assertThat(documentType).isNotNull();
+        assertThat(documentType.getDocumentNumber()).isEqualTo("DOC123");
+        assertThat(documentType.getCreateDateTime()).isNull();
+        assertThat(documentType.getDocumentType()).isEqualTo("NEGOTIABLE");
+        assertThat(documentType.getRatedIndicator()).isEqualTo("Y");
+        assertThat(documentType.getCopyIndicator()).isEqualTo("N");
+        assertThat(documentType.getStockRequired()).isEqualTo("N");
+    }
+
+    @Test
+    void getReferencesType() {
+        // Arrange
+        Reference bookingRef = new Reference();
+        bookingRef.setReferenceType(ReferenceType.BookingNumber);
+        bookingRef.setReferenceValue("BOOK123");
+
+        Reference shipperRef = new Reference();
+        shipperRef.setReferenceType(ReferenceType.ShipperReferenceNumber);
+        shipperRef.setReferenceValue("SHIP123");
+
+        Reference forwarderRef = new Reference();
+        forwarderRef.setReferenceType(ReferenceType.FreightForwarderRefNumber);
+        forwarderRef.setReferenceValue("FWD123");
+
+        Reference inttraRef = new Reference();
+        inttraRef.setReferenceType(ReferenceType.INTTRASINumber);
+        inttraRef.setReferenceValue("INTTRA123");
+
+        Reference otherRef = new Reference();
+        otherRef.setReferenceType(ReferenceType.OtherReferenceNumber);
+        otherRef.setReferenceValue("OTHER123");
+
+        List<Reference> references = List.of(bookingRef, shipperRef, forwarderRef, inttraRef, otherRef);
+
+        // Act
+        ReferencesType result = MappingUtils.getReferencesType(references);
+
+        // Assert
+        assertThat(result).isNotNull();
+        assertThat(result.getCarrierBookingNumber().getCbn()).containsExactly("BOOK123");
+        assertThat(result.getShipperReferenceNumber().getSrn()).containsExactly("SHIP123");
+        assertThat(result.getForwarderReferenceNumber().getFrn()).containsExactly("FWD123");
+        assertThat(result.getINTTRAShippingInstructionId().getSiId()).containsExactly("INTTRA123");
+        assertThat(result.getOtherReferenceNumber().getOrn()).containsExactly("OTHER123");
+
+        // Test null and empty list branches
+        assertThat(MappingUtils.getReferencesType(null)).isNull();
+        assertThat(MappingUtils.getReferencesType(Collections.emptyList())).isNull();
+    }
+
+    @Test
+    void testPopulateParties() {
+        // Arrange
+        List<WebBLTransactionParty> parties = new ArrayList<>();
+        WebBLTransactionParty requestorParty = new WebBLTransactionParty();
+        requestorParty.setPartyRole(CompanyPartyType.Requestor);
+        requestorParty.setPartyINTTRACompanyId("802440");
+        parties.add(requestorParty);
+
+        WebBLTransactionParty shipperParty = new WebBLTransactionParty();
+        shipperParty.setPartyRole(CompanyPartyType.Shipper);
+        shipperParty.setPartyINTTRACompanyId("802439");
+        parties.add(shipperParty);
+
+        WebBLTransactionParty notifyParty = new WebBLTransactionParty();
+        notifyParty.setPartyRole(CompanyPartyType.BLNotifyParty);
+        notifyParty.setPartyINTTRACompanyId("802438");
+        parties.add(notifyParty);
+
+        WebBLTransactionParty forwarderParty = new WebBLTransactionParty();
+        forwarderParty.setPartyRole(CompanyPartyType.Forwarder);
+        forwarderParty.setPartyINTTRACompanyId("802437");
+        parties.add(forwarderParty);
+
+        WebBLTransactionParty consigneeParty = new WebBLTransactionParty();
+        consigneeParty.setPartyRole(CompanyPartyType.Consignee);
+        consigneeParty.setPartyINTTRACompanyId("802436");
+        parties.add(consigneeParty);
+
+        WebBLTransactionParty carrierParty = new WebBLTransactionParty();
+        carrierParty.setPartyRole(CompanyPartyType.Carrier);
+        carrierParty.setPartyINTTRACompanyId("802435");
+        parties.add(carrierParty);
+
+        List<NotificationType> emailNotifications = new ArrayList<>();
+        NotificationType carrierNotification = new NotificationType();
+        carrierNotification.setNotificationType("Carrier Approval");
+        carrierNotification.setEmailAddress("1@carrier-approval.com");
+        emailNotifications.add(carrierNotification);
+        NotificationType carrierNotification1 = new NotificationType();
+        carrierNotification1.setNotificationType("Carrier ChangeRequest");
+        carrierNotification1.setEmailAddress("1@carrier-cr.com");
+        emailNotifications.add(carrierNotification1);
+        NotificationType carrierNotification2 = new NotificationType();
+        carrierNotification2.setNotificationType("Carrier Error");
+        carrierNotification2.setEmailAddress("1@carrier-error.com");
+        emailNotifications.add(carrierNotification2);
+        NotificationType carrierNotification3 = new NotificationType();
+        carrierNotification3.setNotificationType("Carrier Workflow");
+        carrierNotification3.setEmailAddress("1@carrier-error.com");
+        emailNotifications.add(carrierNotification3);
+
+        NotificationType requestorNotification = new NotificationType();
+        requestorNotification.setNotificationType("Requestor Arrival");
+        requestorNotification.setEmailAddress("requestor@arrival.com");
+        emailNotifications.add(requestorNotification);
+        NotificationType requestorNotification1 = new NotificationType();
+        requestorNotification1.setNotificationType("Requestor Workflow");
+        requestorNotification.setEmailAddress("requestor@workflow.com");
+        emailNotifications.add(requestorNotification1);
+
+        BlCrossReferenceType crossReferenceType = new BlCrossReferenceType();
+
+        // Act
+        MappingUtils.populateParties(parties, emailNotifications, crossReferenceType);
+
+        // Assert
+        assertThat(crossReferenceType).extracting("requestor").isNotNull().extracting("requestorNotificationRouting")
+                .asInstanceOf(InstanceOfAssertFactories.list(RequestorNotificationRoutingType.class))
+                .hasSize(2);
+        assertThat(crossReferenceType).extracting("carrier").isNotNull().extracting("carrierNotificationRouting")
+                .asInstanceOf(InstanceOfAssertFactories.list(CarrierNotificationRoutingType.class))
+                .hasSize(4);
+        assertThat(crossReferenceType).extracting("shipper").isNotNull();
+        assertThat(crossReferenceType).extracting("forwarder").isNotNull();
+        assertThat(crossReferenceType).extracting("consignee").isNotNull();
+        assertThat(crossReferenceType).extracting("notify").isNotNull();
+
+        consigneeParty.setPartyINTTRACompanyId(null);
+        consigneeParty.setPartyName("ConsigneeName");
+        forwarderParty.setPartyINTTRACompanyId(null);
+        forwarderParty.setPartyName("ForwarderName");
+        notifyParty.setPartyINTTRACompanyId(null);
+        notifyParty.setPartyName("NotifyName");
+        shipperParty.setPartyINTTRACompanyId(null);
+        shipperParty.setPartyName("ShipperName");
+        requestorParty.setPartyINTTRACompanyId(null);
+        requestorParty.setPartyName("RequestorName");
+        MappingUtils.populateParties(parties, emailNotifications, crossReferenceType);
+
+        assertThat(crossReferenceType).extracting("consignee").extracting("companyId").isEqualTo("ConsigneeName");
+        assertThat(crossReferenceType).extracting("forwarder").extracting("companyId").isEqualTo("ForwarderName");
+        assertThat(crossReferenceType).extracting("shipper").extracting("companyId").isEqualTo("ShipperName");
+        assertThat(crossReferenceType).extracting("notify").extracting("companyId").isEqualTo("NotifyName");
+        assertThat(crossReferenceType).extracting("requestor").extracting("companyId").isEqualTo("RequestorName");
+
+
     }
 }

@@ -63,7 +63,7 @@ class ElasticSearchServiceTest {
 
         assertThat(result).isPresent();
         assertThat(result.get()).extracting("carrierBookingNumbers").isEqualTo(List.of("OCBN"));
-        assertThat(result.get()) .extracting("blReferenceNumbers").isEqualTo(List.of("BL"));
+        assertThat(result.get()).extracting("blReferenceNumbers").isEqualTo(List.of("BL"));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.inttra.mercury.webbl.util;
 
+import com.inttra.mercury.webbl.model.BLDocumentDetails;
 import com.inttra.mercury.webbl.model.BillOfLading;
 import com.inttra.mercury.webbl.model.Contact;
 import com.inttra.mercury.webbl.model.Control;
@@ -13,24 +14,32 @@ import com.inttra.mercury.webbl.model.LetterOfCredit;
 import com.inttra.mercury.webbl.model.Location;
 import com.inttra.mercury.webbl.model.NetworkParticipant;
 import com.inttra.mercury.webbl.model.NotificationEventType;
+import com.inttra.mercury.webbl.model.NotificationType;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.Transport;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
 import com.inttra.mercury.webbl.model.WebBLTransactionParty;
 import com.inttra.mercury.webbl.model.geography.Geography;
 import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
+import com.inttra.mercury.webbl.model.schema.CarrierBookingNumberType;
+import com.inttra.mercury.webbl.model.schema.CarrierNotificationRoutingType;
 import com.inttra.mercury.webbl.model.schema.CarrierType;
 import com.inttra.mercury.webbl.model.schema.CommentsType;
 import com.inttra.mercury.webbl.model.schema.ConsigneeType;
 import com.inttra.mercury.webbl.model.schema.ControlType;
 import com.inttra.mercury.webbl.model.schema.DocumentType;
 import com.inttra.mercury.webbl.model.schema.EquipmentType;
+import com.inttra.mercury.webbl.model.schema.ForwarderReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ForwarderType;
+import com.inttra.mercury.webbl.model.schema.INTTRAShippingInstructionIdType;
 import com.inttra.mercury.webbl.model.schema.LetterOfCreditType;
 import com.inttra.mercury.webbl.model.schema.NotifyType;
+import com.inttra.mercury.webbl.model.schema.OtherReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ReferencesType;
+import com.inttra.mercury.webbl.model.schema.RequestorNotificationRoutingType;
 import com.inttra.mercury.webbl.model.schema.RequestorType;
 import com.inttra.mercury.webbl.model.schema.SailingType;
+import com.inttra.mercury.webbl.model.schema.ShipperReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ShipperType;
 import com.inttra.mercury.webbl.model.types.CompanyPartyType;
 import com.inttra.mercury.webbl.model.types.CountryCodeType;
@@ -46,12 +55,21 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class MappingUtils {
 
     public static final String ID_TYPE_CARRIER = "CARRIER";
     public static final String ID_TYPE_INTTRA = "INTTRA";
+    public static final String CARRIER = "Carrier";
+    public static final String REQUESTOR = "Requestor";
+    public static final String APPROVAL = "Approval";
+    public static final String CHANGE_REQUEST = "ChangeRequest";
+    public static final String ERROR = "Error";
+    public static final String WORKFLOW = "Workflow";
+    public static final String ARRIVAL = "Arrival";
 
     public static void populateSailing(BlCrossReferenceType crossReferenceType, BillOfLading billOfLading, CacheGeographyService geographyService) {
         if (crossReferenceType.getSailing() == null) {
@@ -101,7 +119,7 @@ public class MappingUtils {
     private static Location buildFallbackLocation(String locationCode, LocationType locationType) {
         return Location.builder()
                 .locationType(locationType)
-                .identifierType(LocationIdentifierType.PartnerAlias)
+                .identifierType(LocationIdentifierType.LocationName)
                 .identifierValue(locationCode)
                 .build();
     }
@@ -167,7 +185,11 @@ public class MappingUtils {
                                                                 List<WebBLTransactionParty> parties,
                                                                 CacheNetworkParticipantService networkParticipantService) {
         CarrierType carrier = crossReferenceType.getCarrier();
-        Optional<NetworkParticipant> carrierParticipant = networkParticipantService.getNetworkParticipantBySCACCode(carrier.getScac());
+        // When the XML is not present (UI use case), SCAC code is populated as companyId,
+        // so a second try to load the carrier by company Id is made
+        Optional<NetworkParticipant> carrierParticipant = networkParticipantService.getNetworkParticipantBySCACCode(carrier.getScac()).
+                or(() -> networkParticipantService.getNetworkParticipantByCompanyId(carrier.getScac()));
+
         WebBLTransactionParty carrierParty;
         if (carrierParticipant.isPresent()) {
             carrierParty = new WebBLTransactionParty();
@@ -223,7 +245,7 @@ public class MappingUtils {
                 requestorParty.setPartyINTTRACompanyId(String.valueOf(requestorParticipant.get().getInttraCompanyId()));
                 requestorParty.setAddressList(requestorParticipant.get().getAddress());
             } else {
-                requestorParty =  new WebBLTransactionParty();
+                requestorParty = new WebBLTransactionParty();
                 requestorParty.setPartyRole(CompanyPartyType.Requestor);
                 requestorParty.setPartyName(requestor.getCompanyId());
             }
@@ -298,7 +320,7 @@ public class MappingUtils {
             }
             WebBLTransactionParty consigneeParty;
             if (consigneeParticipant.isPresent()) {
-                consigneeParty  = new WebBLTransactionParty();
+                consigneeParty = new WebBLTransactionParty();
                 consigneeParty.setPartyRole(CompanyPartyType.Consignee);
                 consigneeParty.setPartyName(consignee.getConsigneeName() != null ? consignee.getConsigneeName() : consigneeParticipant.get().getName());
                 consigneeParty.setPartyINTTRACompanyId(String.valueOf(consigneeParticipant.get().getInttraCompanyId()));
@@ -374,7 +396,7 @@ public class MappingUtils {
                 notifyParty.setPartyINTTRACompanyId(String.valueOf(notifyParticipant.get().getInttraCompanyId()));
                 notifyParty.setAddressList(notifyParticipant.get().getAddress());
             } else {
-                notifyParty =  new WebBLTransactionParty();
+                notifyParty = new WebBLTransactionParty();
                 notifyParty.setPartyRole(CompanyPartyType.BLNotifyParty);
                 notifyParty.setPartyName(notify.getNotifyName());
                 notifyParty.setPartyAlias(notify.getCompanyId());
@@ -447,8 +469,8 @@ public class MappingUtils {
                     .documentNumber(documentType.getDocumentNumber())
                     .createdDateTime(getDate(documentType.getCreateDateTime()))
                     .documentType(com.inttra.mercury.webbl.model.DocumentType.valueOf(documentType.getDocumentType()))
-                    .ratedIndicator(IndicatorType.valueOf(documentType.getRatedIndicator()))
-                    .copyIndicator(IndicatorType.valueOf(documentType.getCopyIndicator()))
+                    .ratedIndicator(documentType.getRatedIndicator() != null ? IndicatorType.valueOf(documentType.getRatedIndicator()) : null)
+                    .copyIndicator(documentType.getCopyIndicator() != null ? IndicatorType.valueOf(documentType.getCopyIndicator()) : null)
                     .stockRequiredIndicator(IndicatorType.valueOf(documentType.getStockRequired()))
                     .build();
             billOfLading.setDocument(document);
@@ -460,7 +482,7 @@ public class MappingUtils {
     public static void populateComments(BlCrossReferenceType crossReferenceType, BillOfLading billOfLading) {
         if (crossReferenceType.getComments() != null) {
             CommentsType commentsType = crossReferenceType.getComments();
-            String comments = !StringUtils.isEmpty(commentsType.getValue()) ?  commentsType.getValue() : commentsType.getComments();
+            String comments = !StringUtils.isEmpty(commentsType.getValue()) ? commentsType.getValue() : commentsType.getComments();
             billOfLading.setComments(Collections.singletonList(comments));
         } else {
             billOfLading.setComments(null);
@@ -496,5 +518,219 @@ public class MappingUtils {
             date = Date.builder().dateValue(dateString).dateFormat(DateFormat.CCYYMMDD).build();
         }
         return date;
+    }
+
+    public static ControlType getControlType(BLDocumentDetails documentDetails) {
+        ControlType controlType = new ControlType();
+        controlType.setDocumentSequenceNumber(documentDetails.getSequenceNumber());
+        controlType.setDocumentStatus(documentDetails.getBlStatus());
+        if (!StringUtils.isBlank(documentDetails.getUrl())) {
+            controlType.setHyperlinkAddress(documentDetails.getUrl());
+            controlType.setPdfFileName("");
+        } else {
+            controlType.setPdfFileName(documentDetails.getBlNumber() + ".pdf");
+            controlType.setHyperlinkAddress("");
+        }
+
+        return controlType;
+    }
+
+    public static DocumentType getDocumentType(BLDocumentDetails documentDetails) {
+        DocumentType documentType = new DocumentType();
+        documentType.setDocumentNumber(documentDetails.getBlNumber());
+        if (documentDetails.getBlCreationDate() != null) {
+            documentType.setCreateDateTime(new java.text.SimpleDateFormat("yyyyMMddHHmmss").format(documentDetails.getBlCreationDate()));
+        }
+        documentType.setDocumentType(documentDetails.getBlDocumentStatus());
+        documentType.setRatedIndicator(documentDetails.getRatedStatus());
+        documentType.setCopyIndicator(documentDetails.getCopyStatus());
+        documentType.setStockRequired(documentDetails.getStockRequired());
+
+        return documentType;
+    }
+
+    public static ReferencesType getReferencesType(List<Reference> references) {
+        ReferencesType referencesType = null;
+        if (references != null && !references.isEmpty()) {
+            Map<ReferenceType, List<Reference>> referenceTypeListMap = references.stream().collect(Collectors.groupingBy(Reference::getReferenceType));
+            if (referenceTypeListMap.isEmpty()) {
+                return referencesType;
+            }
+
+            referencesType = new ReferencesType();
+            for (ReferenceType key : referenceTypeListMap.keySet()) {
+                List<Reference> referenceList = referenceTypeListMap.get(key);
+                if (referenceList != null && !referenceList.isEmpty()) {
+                    switch (key) {
+                        case BookingNumber:
+                            CarrierBookingNumberType carrierBookingNumberType = new CarrierBookingNumberType();
+                            carrierBookingNumberType.setCbn(referenceList.stream().map(Reference::getReferenceValue).toList());
+                            referencesType.setCarrierBookingNumber(carrierBookingNumberType);
+                            break;
+                        case ShipperReferenceNumber:
+                            ShipperReferenceNumberType shipperReferenceNumberType = new ShipperReferenceNumberType();
+                            shipperReferenceNumberType.setSrn(referenceList.stream().map(Reference::getReferenceValue).toList());
+                            referencesType.setShipperReferenceNumber(shipperReferenceNumberType);
+                            break;
+                        case FreightForwarderRefNumber:
+                            ForwarderReferenceNumberType forwarderReferenceNumberType = new ForwarderReferenceNumberType();
+                            forwarderReferenceNumberType.setFrn(referenceList.stream().map(Reference::getReferenceValue).toList());
+                            referencesType.setForwarderReferenceNumber(forwarderReferenceNumberType);
+                            break;
+                        case INTTRASINumber:
+                            INTTRAShippingInstructionIdType inttraShippingInstructionIdType = new INTTRAShippingInstructionIdType();
+                            inttraShippingInstructionIdType.setSiId(referenceList.stream().map(Reference::getReferenceValue).toList());
+                            referencesType.setINTTRAShippingInstructionId(inttraShippingInstructionIdType);
+                            break;
+                        case OtherReferenceNumber: {
+                            OtherReferenceNumberType otherReferenceNumberType = new OtherReferenceNumberType();
+                            otherReferenceNumberType.setOrn(referenceList.stream().map(Reference::getReferenceValue).toList());
+                            referencesType.setOtherReferenceNumber(otherReferenceNumberType);
+                            break;
+                        }
+                        default: {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        return referencesType;
+    }
+
+    public static void populateParties(final List<WebBLTransactionParty> parties, final List<NotificationType> emailNotifications, final BlCrossReferenceType crossReferenceType) {
+        if (crossReferenceType != null && parties != null && !parties.isEmpty()) {
+            Map<String, List<NotificationType>> groupedNotifications;
+            if (emailNotifications != null) {
+                groupedNotifications = emailNotifications.stream()
+                        .filter(n -> n.getNotificationType() != null)
+                        .collect(Collectors.groupingBy(n -> {
+                            if (n.getNotificationType().startsWith(CARRIER)) {
+                                return CARRIER;
+                            } else {
+                                return REQUESTOR;
+                            }
+                        }));
+            } else {
+                groupedNotifications = Collections.emptyMap();
+            }
+
+            parties.forEach(party -> {
+                if (party.getPartyRole() == CompanyPartyType.Requestor) {
+                    populateRequestor(crossReferenceType, party, groupedNotifications);
+                } else if (party.getPartyRole() == CompanyPartyType.Shipper) {
+                    populateShipper(crossReferenceType, party);
+                } else if (party.getPartyRole() == CompanyPartyType.BLNotifyParty) {
+                    populateNotifyParty(crossReferenceType, party);
+                } else if (party.getPartyRole() == CompanyPartyType.Forwarder) {
+                    populateForwarder(crossReferenceType, party);
+                } else if (party.getPartyRole() == CompanyPartyType.Consignee) {
+                    populateConsignee(crossReferenceType, party);
+                } else if (party.getPartyRole() == CompanyPartyType.Carrier) {
+                    populateCarrier(crossReferenceType, party, groupedNotifications);
+                }
+            });
+        }
+    }
+
+    private static void populateCarrier(final BlCrossReferenceType crossReferenceType, final WebBLTransactionParty party, final Map<String, List<NotificationType>> groupedNotifications) {
+        CarrierType carrierType = new CarrierType();
+        if (party.getPartyINTTRACompanyId() != null) {
+            carrierType.setScac(party.getPartyINTTRACompanyId());
+        }
+
+        List<NotificationType> carrierNotifications = groupedNotifications.getOrDefault(CARRIER, new ArrayList<>());
+        if (carrierNotifications != null && !carrierNotifications.isEmpty()) {
+            carrierType.setCarrierNotificationRouting(new ArrayList<>());
+            carrierNotifications.forEach(notification -> {
+                CarrierNotificationRoutingType notificationRoutingType = new CarrierNotificationRoutingType();
+                if (notification.getNotificationType().contains(APPROVAL)) {
+                    notificationRoutingType.setType(APPROVAL.toUpperCase());
+                } else if (notification.getNotificationType().contains(CHANGE_REQUEST)) {
+                    notificationRoutingType.setType(CHANGE_REQUEST.toUpperCase());
+                } else if (notification.getNotificationType().contains(ERROR)) {
+                    notificationRoutingType.setType(ERROR.toUpperCase());
+                } else if (notification.getNotificationType().contains(WORKFLOW)) {
+                    notificationRoutingType.setType(WORKFLOW.toUpperCase());
+                }
+                notificationRoutingType.setCarrierEmail(notification.getEmailAddress());
+                carrierType.getCarrierNotificationRouting().add(notificationRoutingType);
+            });
+        }
+        crossReferenceType.setCarrier(carrierType);
+    }
+
+    private static void populateConsignee(final BlCrossReferenceType crossReferenceType, final WebBLTransactionParty party) {
+        ConsigneeType consigneeType = new ConsigneeType();
+        if (party.getPartyINTTRACompanyId() != null) {
+            consigneeType.setIdType(ID_TYPE_INTTRA);
+            consigneeType.setCompanyId(party.getPartyINTTRACompanyId());
+        } else {
+            consigneeType.setIdType(ID_TYPE_CARRIER);
+            consigneeType.setCompanyId(party.getPartyName());
+        }
+        crossReferenceType.setConsignee(consigneeType);
+    }
+
+    private static void populateForwarder(final BlCrossReferenceType crossReferenceType, final WebBLTransactionParty party) {
+        ForwarderType forwarderType = new ForwarderType();
+        if (party.getPartyINTTRACompanyId() != null) {
+            forwarderType.setIdType(ID_TYPE_INTTRA);
+            forwarderType.setCompanyId(party.getPartyINTTRACompanyId());
+        } else {
+            forwarderType.setIdType(ID_TYPE_CARRIER);
+            forwarderType.setCompanyId(party.getPartyName());
+        }
+        crossReferenceType.setForwarder(forwarderType);
+    }
+
+    private static void populateNotifyParty(final BlCrossReferenceType crossReferenceType, final WebBLTransactionParty party) {
+        NotifyType notifyType = new NotifyType();
+        if (party.getPartyINTTRACompanyId() != null) {
+            notifyType.setIdType(ID_TYPE_INTTRA);
+            notifyType.setCompanyId(party.getPartyINTTRACompanyId());
+        } else {
+            notifyType.setIdType(ID_TYPE_CARRIER);
+            notifyType.setCompanyId(party.getPartyName());
+        }
+        crossReferenceType.setNotify(notifyType);
+    }
+
+    private static void populateShipper(final BlCrossReferenceType crossReferenceType, final WebBLTransactionParty party) {
+        ShipperType shipperType = new ShipperType();
+        if (party.getPartyINTTRACompanyId() != null) {
+            shipperType.setIdType(ID_TYPE_INTTRA);
+            shipperType.setCompanyId(party.getPartyINTTRACompanyId());
+        } else {
+            shipperType.setIdType(ID_TYPE_CARRIER);
+            shipperType.setCompanyId(party.getPartyName());
+        }
+        crossReferenceType.setShipper(shipperType);
+    }
+
+    private static void populateRequestor(final BlCrossReferenceType crossReferenceType, final WebBLTransactionParty party, final Map<String, List<NotificationType>> groupedNotifications) {
+        RequestorType requestorType = new RequestorType();
+        if (party.getPartyINTTRACompanyId() != null) {
+            requestorType.setIdType(ID_TYPE_INTTRA);
+            requestorType.setCompanyId(party.getPartyINTTRACompanyId());
+        } else {
+            requestorType.setIdType(ID_TYPE_CARRIER);
+            requestorType.setCompanyId(party.getPartyName());
+        }
+        List<NotificationType> requestorNotifications = groupedNotifications.getOrDefault(REQUESTOR, new ArrayList<>());
+        if (requestorNotifications != null && !requestorNotifications.isEmpty()) {
+            requestorType.setRequestorNotificationRouting(new ArrayList<>());
+            requestorNotifications.forEach(notification -> {
+                RequestorNotificationRoutingType notificationRoutingType = new RequestorNotificationRoutingType();
+                if (notification.getNotificationType().contains(ARRIVAL)) {
+                    notificationRoutingType.setType(ARRIVAL.toUpperCase());
+                } else if (notification.getNotificationType().contains(WORKFLOW)) {
+                    notificationRoutingType.setType(WORKFLOW.toUpperCase());
+                }
+                notificationRoutingType.setRequestorEmail(notification.getEmailAddress());
+                requestorType.getRequestorNotificationRouting().add(notificationRoutingType);
+            });
+        }
+        crossReferenceType.setRequestor(requestorType);
     }
 }

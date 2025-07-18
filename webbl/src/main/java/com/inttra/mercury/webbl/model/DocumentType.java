@@ -13,6 +13,7 @@ public enum DocumentType {
     DocumentType(int i) {
         this.type = i;
     }
+
     public static DocumentType fromValue(int value) {
         for (DocumentType type : DocumentType.values()) {
             if (type.getType() == value) {

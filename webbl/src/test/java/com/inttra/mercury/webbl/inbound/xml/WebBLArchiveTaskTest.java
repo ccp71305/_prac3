@@ -67,7 +67,7 @@ class WebBLArchiveTaskTest {
                 config
         );
     }
-    
+
     @Test
     void process() throws Exception {
         WebBLProcessRequest webBLProcessRequest = WebBLProcessRequest.builder().webBLFeedId(123).blId(456).build();
@@ -131,11 +131,11 @@ class WebBLArchiveTaskTest {
     }
 
     private static NetworkParticipant getNetworkParticipant(String name, Integer companyId) {
-       return NetworkParticipant.builder().id(1).name(name).inttraCompanyId(companyId).build();
+        return NetworkParticipant.builder().id(1).name(name).inttraCompanyId(companyId).build();
     }
 
     private BlCrossReferenceType initializeMocks() throws Exception {
-        String xmlContent =  TestUtil.loadResource("EGLV_000240.xml");
+        String xmlContent = TestUtil.loadResource("EGLV_000240.xml");
         BlCrossReferenceType blCrossReferenceType = FileUtils.unmarshalBlCrossReferenceType(xmlContent);
         doReturn(Optional.of(getNetworkParticipant("carrier", 1))).
                 when(networkParticipantService)

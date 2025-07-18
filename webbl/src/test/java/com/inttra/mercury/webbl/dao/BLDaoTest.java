@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BLDaoTest {
 
     @Test
-    public void testLoadBL(){
+    public void testLoadBL() {
         BLDaoWrapper wrapper = new BLDaoWrapper();
         assertThat(wrapper).isNotNull();
         assertThat(wrapper).isInstanceOf(BLDaoWrapper.class);
@@ -37,7 +37,7 @@ class BLDaoTest {
 
         @Override
         protected List<BLVersion> query(String hashKey, String queryExpression) {
-            return  List.of(BLVersion.builder().build());
+            return List.of(BLVersion.builder().build());
         }
     }
 }
