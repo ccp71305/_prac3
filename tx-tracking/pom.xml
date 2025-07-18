@@ -3,7 +3,6 @@
          xmlns="http://maven.apache.org/POM/4.0.0"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>com.inttra.mercury</groupId>
     <artifactId>tx-tracking</artifactId>
     <version>1.0</version>
     <packaging>jar</packaging>
@@ -16,8 +15,8 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <mercury.commons.version>1.R.01.013</mercury.commons.version>
-        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.017</mercury.commons.version>
+        <mercury.emailsender.version>1.R.01.017</mercury.emailsender.version>
         <junit4.version>4.13.2</junit4.version>
         <snakeyaml.version>2.2</snakeyaml.version>
         <maven.compiler.version>3.13.0</maven.compiler.version>
