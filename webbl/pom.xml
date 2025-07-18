@@ -15,9 +15,9 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.01.013</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.017</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.017</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.017</mercury.emailsender.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.version>3.13.0</maven.compiler.version>
         <swagger.version>2.2.20</swagger.version>
