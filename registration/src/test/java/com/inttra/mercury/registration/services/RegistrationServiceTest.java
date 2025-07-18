@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
+import com.inttra.mercury.registration.model.CompanyRole;
 import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.networkservices.blacklist.BlackListService;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
@@ -163,6 +164,45 @@ public class RegistrationServiceTest {
 
   }
 
+  @Test(expected = BadRequestException.class)
+  public void register_shouldThrowBadRequestExceptionForScacCodeOnNonCarrierRole() {
+    RegistrationDetail request = RegistrationDetail.builder()
+      .companyRole(CompanyRole.Freight_Forwarder) // Not a carrier role
+      .scacCode("SCAC123")
+      .companyName("Test Forwarder")
+      .registrationId("reg-001")
+      .build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.register(inttraPrincipal, request);
+  }
+
+  @Test
+  public void register_shouldAllowScacCodeForCarrierRole() {
+    RegistrationDetail request = RegistrationDetail.builder()
+      .companyRole(CompanyRole.Carrier_NVO) // Carrier role
+      .scacCode("SCAC456")
+      .companyName("Test Carrier")
+      .registrationId("reg-002")
+      .build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+    Answer<RegistrationDetail> registrationDetailAnswer = new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
+        argument.setVersion(1);
+        argument.setHashKey(UUID.randomUUID().toString());
+        return argument;
+      }
+    };
+    when(registrationDetailService.save(any(RegistrationDetail.class))).thenAnswer(registrationDetailAnswer);
+
+    RegistrationDetail response = registrationService.register(inttraPrincipal, request);
+
+    assertNotNull(response);
+    assertEquals(RegistrationStatus.SUBMITTED, response.getRegistrationStatus());
+    assertEquals("SCAC456", response.getScacCode());
+  }
 
   @Test
   public void getAllRegistrationRecords() {
@@ -557,5 +597,98 @@ public class RegistrationServiceTest {
     // Act & Assert: approve should throw BadRequestException due to blacklisted email
     registrationService.approve(inttraPrincipal, "reg-123", 1);
   }
+
+  @Test
+  public void updateRegistration_shouldTrimScacCode() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("reg-200")
+            .companyRole(CompanyRole.Carrier_NVO)
+            .scacCode("  AB12  ")
+            .version(1)
+            .build();
+
+    when(registrationDetailService.validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class)))
+      .thenAnswer(invocation -> {
+        RegistrationDetail arg = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals("AB12", arg.getScacCode());
+        return arg;
+      });
+
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test
+  public void updateRegistration_shouldRemoveScacCodeForNonCarrierRole() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("reg-201")
+            .companyRole(CompanyRole.Freight_Forwarder)
+            .scacCode("SCAC789")
+            .version(1)
+            .build();
+
+    when(registrationDetailService.validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class)))
+      .thenAnswer(invocation -> {
+        RegistrationDetail arg = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertNull(arg.getScacCode());
+        return arg;
+      });
+
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test
+  public void updateRegistration_shouldAllowScacCodeForCarrierRole() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("reg-202")
+            .companyRole(CompanyRole.Carrier_VO)
+            .scacCode("SCAC999")
+            .version(1)
+            .build();
+
+    when(registrationDetailService.validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class)))
+      .thenAnswer(invocation -> {
+        RegistrationDetail arg = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertEquals("SCAC999", arg.getScacCode());
+        return arg;
+      });
+
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test
+  public void updateRegistration_shouldHandleNullScacCode() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("reg-203")
+            .companyRole(CompanyRole.Carrier_VO)
+            .scacCode(null)
+            .version(1)
+            .build();
+
+    when(registrationDetailService.validateAndOverride(any(RegistrationDetail.class), any(InttraPrincipal.class)))
+      .thenAnswer(invocation -> {
+        RegistrationDetail arg = invocation.getArgument(0, RegistrationDetail.class);
+        Assert.assertNull(arg.getScacCode());
+        return arg;
+      });
+
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void updateRegistration_shouldThrowExceptionForEmptyRegistrationId() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("")
+            .companyRole(CompanyRole.Carrier_VO)
+            .scacCode("SCAC123")
+            .version(1)
+            .build();
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
 
 }

@@ -7,6 +7,7 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.Audit;
+import com.inttra.mercury.registration.model.CompanyRole;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
@@ -159,12 +160,24 @@ public class RegistrationService {
 
     public RegistrationDetail register(InttraPrincipal loggedInUser, RegistrationDetail registrationDetail) {
         log.info("Registration Started for company: {}", registrationDetail.getCompanyName());
+        // Trim SCAC code before any logic
+        if (!Strings.isNullOrEmpty(registrationDetail.getScacCode())) {
+            registrationDetail.setScacCode(registrationDetail.getScacCode().trim());
+        }
         // Supplement registration message
         registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
         registrationDetail.setAudit(new Audit(loggedInUser));
         registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
         registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
         registrationDetail.setSubmittedOn(OffsetDateTime.now(Clock.systemUTC()));
+
+        if (!(registrationDetail.getCompanyRole() == CompanyRole.Carrier_NVO ||
+                registrationDetail.getCompanyRole() == CompanyRole.Carrier_VO) &&
+                !Strings.isNullOrEmpty(registrationDetail.getScacCode())) {
+            String errorMsg = "SCAC code is not allowed for non-carrier roles.";
+            log.error("{} for company: {}, registrationId: {}", errorMsg, registrationDetail.getCompanyName(), registrationDetail.getRegistrationId());
+            throw new BadRequestException(errorMsg);
+        }
 
         RegistrationDetail savedRegistration = null;
         try {
@@ -187,6 +200,18 @@ public class RegistrationService {
         }
         if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
             throw new IllegalArgumentException("RegistrationId cannot be empty");
+        }
+        // Trim SCAC code before any logic
+        if (!Strings.isNullOrEmpty(registrationDetailToBeUpdated.getScacCode())) {
+            registrationDetailToBeUpdated.setScacCode(registrationDetailToBeUpdated.getScacCode().trim());
+        }
+
+        // Remove SCAC code if company role is changed to non-carrier
+        if (!(registrationDetailToBeUpdated.getCompanyRole() == CompanyRole.Carrier_NVO ||
+                registrationDetailToBeUpdated.getCompanyRole() == CompanyRole.Carrier_VO) &&
+                !Strings.isNullOrEmpty(registrationDetailToBeUpdated.getScacCode())) {
+            log.info("Removing SCAC code '{}' as company role is updated to non-carrier for registrationId: {}", registrationDetailToBeUpdated.getScacCode(), registrationDetailToBeUpdated.getRegistrationId());
+            registrationDetailToBeUpdated.setScacCode(null);
         }
 
         RegistrationDetail updatedRegistration = registrationDetailService.validateAndOverride(registrationDetailToBeUpdated, loggedInUser);
@@ -424,7 +449,7 @@ public class RegistrationService {
         if(!Strings.isNullOrEmpty(prefferedLanguageCode) && prefferedLanguageCode.length() > 2) {
             prefferedLanguageCode = prefferedLanguageCode.substring(prefferedLanguageCode.length() - 2);
         }
-        return CompanyCreationRequest.builder()
+        CompanyCreationRequest.CompanyCreationRequestBuilder builder = CompanyCreationRequest.builder()
                 .registrationId(persistedRegistrationDetail.getRegistrationId())
                 .companyName(persistedRegistrationDetail.getCompanyName())
                 .inttraCompanyId(persistedRegistrationDetail.getInttraCompanyId())
@@ -441,8 +466,15 @@ public class RegistrationService {
                 .lastName(persistedRegistrationDetail.getLastName())
                 .telephoneNumber(persistedRegistrationDetail.getPhoneNumber())
                 .position(persistedRegistrationDetail.getJobFunction())
-                .preferredLanguage(prefferedLanguageCode)
-                .build();
+                .preferredLanguage(prefferedLanguageCode);
+
+        // Only set scacCode for carrier roles
+        if (persistedRegistrationDetail.getCompanyRole() == CompanyRole.Carrier_NVO ||
+            persistedRegistrationDetail.getCompanyRole() == CompanyRole.Carrier_VO) {
+            builder.scacCode(persistedRegistrationDetail.getScacCode());
+        }
+
+        return builder.build();
     }
 
 
