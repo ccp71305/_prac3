@@ -17,17 +17,18 @@ public class BookingServiceUtil {
                         String sizeCodeValue = equipment.getEquipmentSizeCode().getSizeCodeValue();
                         if ("BRBU".equalsIgnoreCase(sizeCodeValue)) {
                             contract.setCargoBreakBulkIndicator(true);
-                            setServiceTypeIfWebChannel(contract, equipment, "RRBU");
+                            setEquipmentCustomValues(contract, equipment, "RRBU");
                         } else if ("RORO".equalsIgnoreCase(sizeCodeValue)) {
                             contract.setCargoRoRoIndicator(true);
-                            setServiceTypeIfWebChannel(contract, equipment, "RRBU");
+                            setEquipmentCustomValues(contract, equipment, "RRBU");
                         }
                     });
     }
 
-    public static void setServiceTypeIfWebChannel(Contract contract, Equipment equipment, String serviceType) {
+    public static void setEquipmentCustomValues(Contract contract, Equipment equipment, String serviceType) {
         if (Channel.WEB == contract.getChannel()) {
             equipment.setServiceType(serviceType);
+            equipment.getEquipmentSizeCode().setSizeCodeType("MutuallyDefined");
         }
     }
 }
