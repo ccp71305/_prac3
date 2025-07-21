@@ -24,7 +24,7 @@ public class SupplementationUtil {
 
     public static final String RORO_CONTAINER_TYPE = "RORO";
     public static final String BREAKBULK_CONTAINER_TYPE = "BRBU";
-    public static final String RORO_BB_SERVICE_TYPE = "MutuallyDefined";
+    public static final String RORO_BB_AGENCY_CODE = "MutuallyDefined";
 
     public static void supplementOutboundContract(Contract copyOfContract, Booking booking) {
 
@@ -213,9 +213,9 @@ public class SupplementationUtil {
                     return StringUtils.isNotBlank(sizeCodeValue)
                             && (RORO_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue) || BREAKBULK_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue))
                             && (StringUtils.isBlank(equipment.getServiceType())
-                            || !RORO_BB_SERVICE_TYPE.equals(equipment.getServiceType()));
+                            || !RORO_BB_AGENCY_CODE.equals(equipment.getServiceType()));
                 })
-                .forEach(equipment -> equipment.setServiceType(RORO_BB_SERVICE_TYPE));
+                .forEach(equipment -> equipment.setServiceType(RORO_BB_AGENCY_CODE));
         
     }
 }
