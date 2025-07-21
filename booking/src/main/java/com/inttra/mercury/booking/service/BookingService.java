@@ -504,7 +504,7 @@ public class BookingService {
                     contract, attributes);
         }
 
-        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
+        BookingServiceUtil.supplementNatureOfCargo(contract);
         
         String fromState = null;
         Booking booking = context.getBooking();
@@ -561,7 +561,7 @@ public class BookingService {
                     contract, attributes);
         }
 
-        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
+        BookingServiceUtil.supplementNatureOfCargo(contract);
         
         String fromState = null;
         Booking booking = context.getBooking();
@@ -661,7 +661,7 @@ public class BookingService {
                         contract.getBookingStateValue(),
                         contract,
                         attributes);
-        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
+        BookingServiceUtil.supplementNatureOfCargo(contract);
         String fromState = booking.calcState()!=null?booking.calcState().getDisplayCode():null;
         BookingResult bookingResult = update(contract, attributes, metaData, context, to.get());
 
@@ -759,7 +759,7 @@ public class BookingService {
             contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
         }
 
-        BookingServiceUtil.supplementNatureOfCargoAndServiceType(contract);
+        BookingServiceUtil.supplementNatureOfCargo(contract);
 
         BookingResult bookingResult = create(contract, attributes, metaData, context, BookingState.REQUEST);
         valueAddedServicesLog(contract, bookingResult);

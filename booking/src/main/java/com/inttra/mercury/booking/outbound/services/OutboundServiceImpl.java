@@ -614,7 +614,7 @@ public class OutboundServiceImpl implements OutboundService {
 
             //check sender only OB preference
             applySenderOnlyOBPreference(booking, resultSubscriptionList,metaData);
-
+            SupplementationUtil.supplementEquipmentResponsibleAgencyCode(inputContract);
             if (resultSubscriptionList != null && !resultSubscriptionList.isEmpty()) {
                 log.info("Begin Supplement OB for workflowId {}",Booking.getWorkflowId(metaData));
                 SupplementationUtil.supplementOutboundContract(inputContract, booking);
