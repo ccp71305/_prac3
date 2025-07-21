@@ -18,6 +18,7 @@ import com.inttra.mercury.registration.networkservices.company.model.NPComplianc
 import com.inttra.mercury.registration.networkservices.company.model.NPComplianceResponse;
 import com.inttra.mercury.registration.networkservices.company.model.RpsStatus;
 import com.inttra.mercury.registration.networkservices.domainwhitelist.DomainWhitelistService;
+import com.inttra.mercury.registration.networkservices.networkparticipant.NetworkParticipantService;
 import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import com.inttra.mercury.registration.networkservices.user.UserService;
 import com.inttra.mercury.util.JsonSupport;
@@ -66,6 +67,7 @@ public class RegistrationServiceTest {
   private BlackListService blackListService;
   private DomainWhitelistService domainWhitelistService;
   private UIConfigurationService uiConfigurationService;
+  private NetworkParticipantService networkParticipantService;
 
   @Before
   public void setUp() throws Exception {
@@ -79,8 +81,9 @@ public class RegistrationServiceTest {
     blackListService = mock(BlackListService.class);
     domainWhitelistService = mock(DomainWhitelistService.class);
     uiConfigurationService = mock(UIConfigurationService.class);
+    networkParticipantService = mock(NetworkParticipantService.class);
     registrationService = new RegistrationService(executorService, companyService,
-            companyComplianceService, registrationDetailService, emailSender, userService,blackListService,domainWhitelistService,uiConfigurationService);
+            companyComplianceService, registrationDetailService, emailSender, userService,blackListService,domainWhitelistService,uiConfigurationService, networkParticipantService);
     securityContext = mock(SecurityContext.class);
     when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100320).companyId(1000).companyName("Inttra")
             .firstName("Test").surName("User")
@@ -685,6 +688,54 @@ public class RegistrationServiceTest {
             .registrationId("")
             .companyRole(CompanyRole.Carrier_VO)
             .scacCode("SCAC123")
+            .version(1)
+            .build();
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test(expected = BadRequestException.class)
+  public void register_shouldThrowBadRequestExceptionForScacCodeWithSpaces() {
+    RegistrationDetail request = RegistrationDetail.builder()
+      .companyRole(CompanyRole.Carrier_NVO)
+      .scacCode("AB 12")
+      .companyName("Test Carrier")
+      .registrationId("reg-003")
+      .build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.register(inttraPrincipal, request);
+  }
+
+  @Test(expected = BadRequestException.class)
+  public void register_shouldThrowBadRequestExceptionForScacCodeWithNonAlphanumeric() {
+    RegistrationDetail request = RegistrationDetail.builder()
+      .companyRole(CompanyRole.Carrier_NVO)
+      .scacCode("AB@12")
+      .companyName("Test Carrier")
+      .registrationId("reg-004")
+      .build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    registrationService.register(inttraPrincipal, request);
+  }
+
+  @Test(expected = BadRequestException.class)
+  public void update_shouldThrowBadRequestExceptionForScacCodeWithSpaces() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("reg-300")
+            .companyRole(CompanyRole.Carrier_NVO)
+            .scacCode("A B12")
+            .version(1)
+            .build();
+    registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);
+  }
+
+  @Test(expected = BadRequestException.class)
+  public void update_shouldThrowBadRequestExceptionForScacCodeWithNonAlphanumeric() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    RegistrationDetail registrationDetailToBeUpdated = RegistrationDetail.builder()
+            .registrationId("reg-301")
+            .companyRole(CompanyRole.Carrier_NVO)
+            .scacCode("AB#12")
             .version(1)
             .build();
     registrationService.update(inttraPrincipal, registrationDetailToBeUpdated, false);

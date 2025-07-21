@@ -651,4 +651,26 @@ public class MercuryCompanyServiceTest {
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     mercuryCompanyService.createNetworkParticipant(inttraPrincipal, null);
   }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_containsSpaces() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .networkFunction(functions)
+            .build();
+
+    // SCAC code with spaces should throw an exception
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MU ESH");
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+  }
 }

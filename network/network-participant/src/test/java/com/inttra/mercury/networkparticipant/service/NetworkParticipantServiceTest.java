@@ -12,6 +12,8 @@ import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
 import com.inttra.mercury.networkparticipant.model.GLVParticipantModule;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantAttribute;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
@@ -28,6 +30,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
@@ -354,6 +357,130 @@ public class NetworkParticipantServiceTest {
         verify(networkParticipantDao, times(1)).getParticipantAttributeById(eq(100));
         verify(networkParticipantDao, times(1)).deleteParticipantAttribute(eq(100));
         verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    private NetworkParticipant buildCarrierParticipantWithScac(String scac) {
+        NetworkFunction carrierFunction = NetworkFunction.builder()
+                .functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .active(true)
+                .build();
+        return NetworkParticipant.builder()
+                .id(101)
+                .inttraCompanyId(1001)
+                .status("Active")
+                .networkFunction(Collections.singletonList(carrierFunction))
+                .identifier(Collections.singletonList(
+                        Identifier.<NetworkParticipantIdentifierType>builder()
+                                .type(NetworkParticipantIdentifierType.scacCode)
+                                .value(scac)
+                                .build()
+                ))
+                .build();
+    }
+
+    private NetworkParticipant buildNonCarrierParticipantWithScac(String scac) {
+        return NetworkParticipant.builder()
+                .id(102)
+                .inttraCompanyId(1002)
+                .status("Active")
+                .networkFunction(Collections.emptyList())
+                .identifier(Collections.singletonList(
+                        Identifier.<NetworkParticipantIdentifierType>builder()
+                                .type(NetworkParticipantIdentifierType.scacCode)
+                                .value(scac)
+                                .build()
+                ))
+                .build();
+    }
+
+    @Test
+    public void upsertNetworkParticipant_shouldTrimAndUppercaseScac() {
+        NetworkParticipant participant = buildCarrierParticipantWithScac(" ab12 ");
+
+        Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
+
+        assertThat(result.getIdentifier().get(0).getValue()).isEqualTo("AB12");
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void upsertNetworkParticipant_shouldThrowIfScacHasSpaces() {
+        NetworkParticipant participant = buildCarrierParticipantWithScac("A B12");
+
+        networkParticipantService.upsertNetworkParticipant(participant);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void upsertNetworkParticipant_shouldThrowIfScacTooLong() {
+        String longScac = "A".repeat(36);
+        NetworkParticipant participant = buildCarrierParticipantWithScac(longScac);
+
+        networkParticipantService.upsertNetworkParticipant(participant);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void upsertNetworkParticipant_shouldThrowIfScacForNonCarrier() {
+        NetworkParticipant participant = buildNonCarrierParticipantWithScac("AB12");
+
+        networkParticipantService.upsertNetworkParticipant(participant);
+    }
+
+    @Test
+    public void upsertNetworkParticipant_shouldAllowScacForCarrier() {
+        NetworkParticipant participant = buildCarrierParticipantWithScac("ab12");
+
+        Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
+
+        assertThat(result.getIdentifier().get(0).getValue()).isEqualTo("AB12");
+    }
+
+    @Test
+    public void upsertNetworkParticipant_shouldHandleNoScacCode() {
+        NetworkParticipant participant = NetworkParticipant.builder()
+                .id(103)
+                .inttraCompanyId(1003)
+                .status("Active")
+                .networkFunction(Collections.emptyList())
+                .identifier(Collections.singletonList(
+                        Identifier.<NetworkParticipantIdentifierType>builder()
+                                .type(NetworkParticipantIdentifierType.inttraCompanyId)
+                                .value("1003")
+                                .build()
+                ))
+                .build();
+
+        Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
+
+        assertThat(result.getIdentifier().get(0).getType()).isEqualTo(NetworkParticipantIdentifierType.inttraCompanyId);
+    }
+
+    @Test
+    public void upsertNetworkParticipant_shouldHandleMultipleIdentifiers() {
+        NetworkParticipant participant = NetworkParticipant.builder()
+                .id(104)
+                .inttraCompanyId(1004)
+                .status("Active")
+                .networkFunction(Collections.singletonList(
+                        NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build()
+                ))
+                .identifier(Arrays.asList(
+                        Identifier.<NetworkParticipantIdentifierType>builder()
+                                .type(NetworkParticipantIdentifierType.inttraCompanyId)
+                                .value("1004")
+                                .build(),
+                        Identifier.<NetworkParticipantIdentifierType>builder()
+                                .type(NetworkParticipantIdentifierType.scacCode)
+                                .value(" cd34 ")
+                                .build()
+                ))
+                .build();
+
+        Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
+
+        assertThat(result.getIdentifier().get(1).getValue()).isEqualTo("CD34");
     }
 
 

@@ -152,6 +152,11 @@ public class MercuryCompanyService {
                 && !Strings.isNullOrEmpty(companyCreationRequest.getScacCode())) {
             // Trim leading/trailing spaces before validation and assignment
             String trimmedScac = companyCreationRequest.getScacCode().trim();
+            if (trimmedScac.contains(" ")) {
+                log.error("company creation- scacCode '{}' contains spaces for companyId '{}'",
+                        trimmedScac, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC Code must not contain spaces.");
+            }
             String upperCaseValue = trimmedScac.toUpperCase();
             if (checkIfIdentifierValueExists(upperCaseValue, NetworkParticipantIdentifierType.scacCode)) {
                 log.error("company creation- Duplicate or null SCAC code '{}' for companyId '{}'",
@@ -418,6 +423,11 @@ public class MercuryCompanyService {
 
             // Trim leading/trailing spaces before validation
             String trimmedValue = identifier.getValue().trim();
+            if (trimmedValue.contains(" ")) {
+                log.error("SCAC code '{}' contains spaces for companyId '{}'",
+                        trimmedValue, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC Code must not contain spaces.");
+            }
             // Check SCAC code length
             if (trimmedValue.length() > MAX_LENGTH_SCAC_CODE) {
                 log.error("SCAC code '{}' exceeds max length {} for companyId '{}'",

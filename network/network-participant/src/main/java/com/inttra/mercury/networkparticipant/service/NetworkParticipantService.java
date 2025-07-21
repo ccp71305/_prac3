@@ -192,7 +192,48 @@ public class NetworkParticipantService {
     }
 
     public NetworkParticipant upsertNetworkParticipant(NetworkParticipant participant) {
+        if (participant.getIdentifier() != null) {
+            for (Identifier<NetworkParticipantIdentifierType> identifier : participant.getIdentifier()) {
+                if (NetworkParticipantIdentifierType.scacCode.equals(identifier.getType())) {
+                    validateAndNormalizeScacCode(identifier, participant);
+                }
+            }
+        }
         return networkParticipantDao.upsertNetworkParticipant(participant);
+    }
+
+    /**
+     * Validates and normalizes the SCAC code identifier for a participant.
+     * - Ensures only carrier roles can have SCAC codes.
+     * - Trims and uppercases the value.
+     * - Checks for spaces and length constraints.
+     * Throws IllegalArgumentException if validation fails.
+     */
+    private void validateAndNormalizeScacCode(Identifier<NetworkParticipantIdentifierType> identifier, NetworkParticipant participant) {
+        // Validate carrier functions
+        if (!(participant.hasCarrierFunctions())) {
+            log.error("Attempted to add SCAC code '{}' for non-carrier companyId '{}'",
+                    identifier.getValue(), participant.getInttraCompanyId());
+            throw new IllegalArgumentException("SCAC code is not allowed for non-carrier roles.");
+        }
+        // Trim leading/trailing spaces before validation
+        String trimmedValue = identifier.getValue() != null ? identifier.getValue().trim() : null;
+        if (trimmedValue != null && trimmedValue.contains(" ")) {
+            log.error("SCAC code '{}' contains spaces for companyId '{}'",
+                    trimmedValue, participant.getInttraCompanyId());
+            throw new IllegalArgumentException("SCAC Code must not contain spaces.");
+        }
+        // Validate SCAC code length
+        if (trimmedValue != null && trimmedValue.length() > 35) {
+            log.error("SCAC code '{}' exceeds max length 35 for companyId '{}'",
+                    trimmedValue, participant.getInttraCompanyId());
+            throw new IllegalArgumentException("SCAC Code cannot exceed 35 characters.");
+        }
+        // Convert to uppercase
+        if (trimmedValue != null) {
+            String upperCaseValue = trimmedValue.toUpperCase();
+            identifier.setValue(upperCaseValue);
+        }
     }
 
     public static int getGlobalParentId(NetworkParticipant participant) {
