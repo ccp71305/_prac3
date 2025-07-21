@@ -21,7 +21,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class SupplementationUtil {
-    
+
+    public static final String RORO_CONTAINER_TYPE = "RORO";
+    public static final String BREAKBULK_CONTAINER_TYPE = "BRBU";
+    public static final String RORO_BB_SERVICE_TYPE = "MutuallyDefined";
+
     public static void supplementOutboundContract(Contract copyOfContract, Booking booking) {
 
         if (booking == null) return;
@@ -197,5 +201,21 @@ public class SupplementationUtil {
                 declineReplaceMessage.addTransactionParty(booking.calcBooker());
             }
         }
+    }
+    
+    public static void supplementEquipmentResponsibleAgencyCode(Contract contract){
+
+        contract.calcEquipment().stream()
+                .filter(equipment -> {
+                    String sizeCodeValue = equipment.getEquipmentSizeCode() != null
+                            ? equipment.getEquipmentSizeCode().getSizeCodeValue()
+                            : null;
+                    return StringUtils.isNotBlank(sizeCodeValue)
+                            && (RORO_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue) || BREAKBULK_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue))
+                            && (StringUtils.isBlank(equipment.getServiceType())
+                            || !RORO_BB_SERVICE_TYPE.equals(equipment.getServiceType()));
+                })
+                .forEach(equipment -> equipment.setServiceType(RORO_BB_SERVICE_TYPE));
+        
     }
 }
