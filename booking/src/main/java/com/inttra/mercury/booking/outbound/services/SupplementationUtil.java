@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.apache.commons.lang3.StringUtils;
 
@@ -212,10 +213,10 @@ public class SupplementationUtil {
                             : null;
                     return StringUtils.isNotBlank(sizeCodeValue)
                             && (RORO_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue) || BREAKBULK_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue))
-                            && (StringUtils.isBlank(equipment.getServiceType())
-                            || !RORO_BB_AGENCY_CODE.equals(equipment.getServiceType()));
+                            && (equipment.getEquipmentSizeCode().getSizeCodeType() == null
+                            || EquipmentSizeCodeType.MutuallyDefined != equipment.getEquipmentSizeCode().getSizeCodeType());
                 })
-                .forEach(equipment -> equipment.setServiceType(RORO_BB_AGENCY_CODE));
+                .forEach(equipment -> equipment.getEquipmentSizeCode().setSizeCodeType(RORO_BB_AGENCY_CODE));
         
     }
 }
