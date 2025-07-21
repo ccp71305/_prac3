@@ -191,7 +191,7 @@ public interface WebBLMapper {
             "        WHEN SUBSCRIPTION_FORMAT_ID = 100 THEN 'Carrier Approval'",
             "        WHEN SUBSCRIPTION_FORMAT_ID = 101 THEN 'Carrier ChangeRequest'",
             "        WHEN SUBSCRIPTION_FORMAT_ID = 102 THEN 'Carrier Error'",
-            "        WHEN SUBSCRIPTION_FORMAT_ID = 98 THEN 'Carrier Approval'",
+            "        WHEN SUBSCRIPTION_FORMAT_ID = 98 THEN 'Carrier Workflow'",
             "        WHEN SUBSCRIPTION_FORMAT_ID = 97 THEN 'Requestor Arrival'",
             "        WHEN SUBSCRIPTION_FORMAT_ID = 99 THEN 'Requestor Workflow'",
             "        ELSE CAST(SUBSCRIPTION_FORMAT_ID AS VARCHAR2(50))",
