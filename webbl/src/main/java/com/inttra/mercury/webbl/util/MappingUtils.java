@@ -139,7 +139,7 @@ public class MappingUtils {
             LetterOfCredit letterOfCredit = LetterOfCredit.builder()
                     .number(letterOfCreditType.getNumber())
                     .issueDate(getDate(letterOfCreditType.getDateOfIssue()))
-                    .expiryDate(getDate(letterOfCreditType.getDateOfIssue()))
+                    .expiryDate(getDate(letterOfCreditType.getDateOfExpiration()))
                     .build();
             billOfLading.setLetterOfCredit(letterOfCredit);
         } else {
@@ -516,6 +516,23 @@ public class MappingUtils {
             date = Date.builder().dateValue(dateString).dateFormat(DateFormat.CCYYMMDDHHMMSS).build();
         } else if (dateString != null && dateString.length() == 8) {
             date = Date.builder().dateValue(dateString).dateFormat(DateFormat.CCYYMMDD).build();
+        } else if (dateString != null && dateString.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\.\\d{3}")) {
+            String datePart = dateString.substring(0, 10).replace("-", "");
+            String timePart = dateString.substring(11, 23).replace(":", "").replace(".", "");
+            if (timePart.equals("000000000")) {
+                date = Date.builder().dateValue(datePart).dateFormat(DateFormat.CCYYMMDD).build();
+            } else {
+                date = Date.builder().dateValue(datePart + timePart.substring(0, 6)).dateFormat(DateFormat.CCYYMMDDHHMMSS).build();
+            }
+        }
+        else if (dateString != null && dateString.matches("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}")) {
+            String datePart = dateString.substring(0, 10).replace("-", "");
+            String timePart = dateString.substring(11).replace(":", "").replace(".", "");
+            if (timePart.equals("000000")) {
+                date = Date.builder().dateValue(datePart).dateFormat(DateFormat.CCYYMMDD).build();
+            } else {
+                date = Date.builder().dateValue(datePart + timePart).dateFormat(DateFormat.CCYYMMDDHHMMSS).build();
+            }
         }
         return date;
     }
