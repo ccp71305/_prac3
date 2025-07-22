@@ -17,6 +17,7 @@ import com.inttra.mercury.registration.networkservices.company.CompanyCompliance
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.Address;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.networkparticipant.NetworkParticipantService;
 import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.registration.networkservices.company.model.Contacts;
@@ -69,6 +70,7 @@ public class RegistrationService {
     private BlackListService blackListService;
     private DomainWhitelistService domainWhitelistService;
     private UIConfigurationService uiConfigurationService;
+    private NetworkParticipantService networkParticipantService;
 
     private final List<EmailType> declinedEmailTypeList = Arrays.asList(EmailType.DNR, EmailType.DDA, EmailType.DUA);
 
@@ -94,7 +96,8 @@ public class RegistrationService {
                                UserService userService,
                                BlackListService blackListService,
                                DomainWhitelistService domainWhitelistService,
-                               UIConfigurationService uiConfigurationService) {
+                               UIConfigurationService uiConfigurationService,
+                               NetworkParticipantService networkParticipantService) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
@@ -104,6 +107,7 @@ public class RegistrationService {
         this.blackListService = blackListService;
         this.domainWhitelistService = domainWhitelistService;
         this.uiConfigurationService = uiConfigurationService;
+        this.networkParticipantService = networkParticipantService;
     }
 
 
@@ -158,12 +162,48 @@ public class RegistrationService {
         return registrationDetailService.get(registrationId);
     }
 
+    /**
+     * Normalizes and validates the SCAC code in the given RegistrationDetail.
+     * - Trims leading/trailing spaces.
+     * - Checks for spaces inside the code (not allowed).
+     * - Checks for non-alphanumeric characters (not allowed).
+     * - Converts to uppercase.
+     * - Checks if the SCAC code is already taken via networkParticipantService.
+     * Throws BadRequestException if any validation fails.
+     */
+    private void normalizeAndValidateScacCode(RegistrationDetail registrationDetail) {
+        if (!Strings.isNullOrEmpty(registrationDetail.getScacCode())) {
+            String trimmedValue = registrationDetail.getScacCode().trim();
+            // Check for spaces inside the SCAC code
+            if (trimmedValue.contains(" ")) {
+                log.error("SCAC code '{}' contains spaces for companyId '{}'",
+                        trimmedValue, registrationDetail.getCompanyName());
+                throw new BadRequestException("SCAC Code must not contain spaces.");
+            }
+            // Check for non-alphanumeric characters
+            if (!trimmedValue.matches("^[a-zA-Z0-9]+$")) {
+                log.error("SCAC code '{}' is not alphanumeric for companyId '{}'",
+                        trimmedValue, registrationDetail.getCompanyName());
+                throw new BadRequestException("SCAC Code must be alphanumeric.");
+            }
+            // Convert SCAC code to uppercase
+            String upperCaseValue = trimmedValue.toUpperCase();
+            registrationDetail.setScacCode(upperCaseValue);
+            // Check if SCAC code is already taken
+            if(networkParticipantService.checkIfScacCodeExists(registrationDetail.getScacCode())) {
+                log.error("SCAC code '{}' is already taken for company.", registrationDetail.getScacCode());
+                throw new BadRequestException("SCAC code is already taken");
+            }
+        }
+    }
+
     public RegistrationDetail register(InttraPrincipal loggedInUser, RegistrationDetail registrationDetail) {
         log.info("Registration Started for company: {}", registrationDetail.getCompanyName());
-        // Trim SCAC code before any logic
-        if (!Strings.isNullOrEmpty(registrationDetail.getScacCode())) {
-            registrationDetail.setScacCode(registrationDetail.getScacCode().trim());
-        }
+        // Normalize and validate SCAC code:
+        // - Trims, checks for spaces, checks for alphanumeric, converts to uppercase, and checks for uniqueness.
+        //if the SCAC code is already taken, it will throw BadRequestException
+        normalizeAndValidateScacCode(registrationDetail);
+
         // Supplement registration message
         registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
         registrationDetail.setAudit(new Audit(loggedInUser));
@@ -201,10 +241,8 @@ public class RegistrationService {
         if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
             throw new IllegalArgumentException("RegistrationId cannot be empty");
         }
-        // Trim SCAC code before any logic
-        if (!Strings.isNullOrEmpty(registrationDetailToBeUpdated.getScacCode())) {
-            registrationDetailToBeUpdated.setScacCode(registrationDetailToBeUpdated.getScacCode().trim());
-        }
+        // Trim and validate SCAC code before any logic
+        normalizeAndValidateScacCode(registrationDetailToBeUpdated);
 
         // Remove SCAC code if company role is changed to non-carrier
         if (!(registrationDetailToBeUpdated.getCompanyRole() == CompanyRole.Carrier_NVO ||

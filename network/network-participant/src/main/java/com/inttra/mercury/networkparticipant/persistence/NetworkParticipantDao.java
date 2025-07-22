@@ -186,28 +186,6 @@ public class NetworkParticipantDao {
     private void upsertIdentifiers(NetworkParticipant networkParticipant) {
         if (networkParticipant.getIdentifier() != null) {
             for (Identifier<NetworkParticipantIdentifierType> identifier : networkParticipant.getIdentifier()) {
-                // SCAC code specific validations
-                if (NetworkParticipantIdentifierType.scacCode.equals(identifier.getType())) {
-                    // Validate carrier functions
-                    if (!(networkParticipant.hasCarrierFunctions())) {
-                        log.severe(String.format("Attempted to add SCAC code '%s' for non-carrier companyId '%s'",
-                                identifier.getValue(), networkParticipant.getInttraCompanyId()));
-                        throw new IllegalArgumentException("SCAC code is not allowed for non-carrier roles.");
-                    }
-                    // Trim leading/trailing spaces before validation
-                    String trimmedValue = identifier.getValue() != null ? identifier.getValue().trim() : null;
-                    // Validate SCAC code length
-                    if (trimmedValue != null && trimmedValue.length() > 35) {
-                        log.severe(String.format("SCAC code '%s' exceeds max length 35 for companyId '%s'",
-                                trimmedValue, networkParticipant.getInttraCompanyId()));
-                        throw new IllegalArgumentException("SCAC Code cannot exceed 35 characters.");
-                    }
-                    // Convert to uppercase
-                    if (trimmedValue != null) {
-                        String upperCaseValue = trimmedValue.toUpperCase();
-                        identifier.setValue(upperCaseValue);
-                    }
-                }
                 identifier.setParentId(networkParticipant.getId());
                 identifier.setLastModifiedBy(networkParticipant.getLastModifiedBy());
                 identifier.setLastModifiedDateUtc(new Date());
