@@ -31,6 +31,7 @@ import com.inttra.mercury.webbl.model.schema.SailingType;
 import com.inttra.mercury.webbl.model.schema.ShipperReferenceNumberType;
 import com.inttra.mercury.webbl.model.schema.ShipperType;
 import com.inttra.mercury.webbl.model.types.CompanyPartyType;
+import com.inttra.mercury.webbl.model.types.DateFormat;
 import com.inttra.mercury.webbl.model.types.ReferenceType;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey;
@@ -108,17 +109,33 @@ public class MappingUtilsTest {
 
     @Test
     void populateLetterOfCredit_setsFields() {
-        BlCrossReferenceType crossRef = mock(BlCrossReferenceType.class);
-        LetterOfCreditType lcType = mock(LetterOfCreditType.class);
-        when(lcType.getNumber()).thenReturn("LC123");
-        when(lcType.getDateOfIssue()).thenReturn("20240101");
-        when(crossRef.getLetterOfCredit()).thenReturn(lcType);
+        BlCrossReferenceType crossRef = new BlCrossReferenceType();
+        LetterOfCreditType lcType = new LetterOfCreditType();
+        lcType.setNumber("LC123");
+        lcType.setDateOfIssue("20240101");
+        lcType.setDateOfExpiration("20240101121212");
+        crossRef.setLetterOfCredit(lcType);
         BillOfLading bl = new BillOfLading();
 
         MappingUtils.populateLetterOfCredit(crossRef, bl);
 
         assertThat(bl.getLetterOfCredit()).isNotNull();
         assertThat(bl.getLetterOfCredit().getNumber()).isEqualTo("LC123");
+        assertThat(bl.getLetterOfCredit().getIssueDate()).isEqualTo(Date.builder().dateValue("20240101").dateFormat(DateFormat.CCYYMMDD).build());
+        assertThat(bl.getLetterOfCredit().getExpiryDate()).isEqualTo(Date.builder().dateValue("20240101121212").dateFormat(DateFormat.CCYYMMDDHHMMSS).build());
+
+        lcType.setDateOfIssue("2025-07-22 00:00:00.000");
+        lcType.setDateOfExpiration("2025-07-22 16:06:00");
+        MappingUtils.populateLetterOfCredit(crossRef, bl);
+        assertThat(bl.getLetterOfCredit().getIssueDate()).isEqualTo(Date.builder().dateValue("20250722").dateFormat(DateFormat.CCYYMMDD).build());
+        assertThat(bl.getLetterOfCredit().getExpiryDate()).isEqualTo(Date.builder().dateValue("20250722160600").dateFormat(DateFormat.CCYYMMDDHHMMSS).build());
+
+        lcType.setDateOfIssue("2025-07-22 12:12:12.000");
+        lcType.setDateOfExpiration("2025-07-22 00:00:00");
+        MappingUtils.populateLetterOfCredit(crossRef, bl);
+        assertThat(bl.getLetterOfCredit().getIssueDate()).isEqualTo(Date.builder().dateValue("20250722121212").dateFormat(DateFormat.CCYYMMDDHHMMSS).build());
+        assertThat(bl.getLetterOfCredit().getExpiryDate()).isEqualTo(Date.builder().dateValue("20250722").dateFormat(DateFormat.CCYYMMDD).build());
+
     }
 
     @Test
