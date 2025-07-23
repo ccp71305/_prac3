@@ -1,9 +1,12 @@
 package com.inttra.mercury.webbl.util;
 
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.webbl.model.BLDocumentDetails;
 import com.inttra.mercury.webbl.model.BillOfLading;
+import com.inttra.mercury.webbl.model.Control;
 import com.inttra.mercury.webbl.model.Date;
 import com.inttra.mercury.webbl.model.NetworkParticipant;
+import com.inttra.mercury.webbl.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.webbl.model.NotificationType;
 import com.inttra.mercury.webbl.model.Reference;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
@@ -178,25 +181,37 @@ public class MappingUtilsTest {
 
     @Test
     void populateParties_withCarrier_addsParty() {
-        BlCrossReferenceType crossRef = mock(BlCrossReferenceType.class);
-        CarrierType carrier = mock(CarrierType.class);
-        when(carrier.getScac()).thenReturn("SCAC");
-        when(crossRef.getCarrier()).thenReturn(carrier);
+        BlCrossReferenceType crossRef = new BlCrossReferenceType();
+        CarrierType carrier = new CarrierType();
+        carrier.setScac("CA20");
+        crossRef.setCarrier(carrier);
 
-        NetworkParticipant npObj = mock(NetworkParticipant.class);
-        when(npObj.getName()).thenReturn("CarrierName");
-        when(npObj.getScacCode()).thenReturn("SCAC");
-        when(npObj.getInttraCompanyId()).thenReturn(123);
-        when(npObj.getAddress()).thenReturn(Collections.emptyList());
+        NetworkParticipant npObj = new NetworkParticipant();
+        npObj.setName("CarrierName");
+        List<Identifier<NetworkParticipantIdentifierType>> identifier = new ArrayList<>();
+        Identifier scacType = new Identifier();
+        scacType.setType(NetworkParticipantIdentifierType.scacCode);
+        scacType.setValue("CA20");
+        identifier.add(scacType);
+        npObj.setIdentifier(identifier);
+        npObj.setInttraCompanyId(123);
+        npObj.setAddress(Collections.emptyList());
 
         CacheNetworkParticipantService np = mock(CacheNetworkParticipantService.class);
-        when(np.getNetworkParticipantBySCACCode("SCAC")).thenReturn(Optional.of(npObj));
+        when(np.getNetworkParticipantBySCACCode("CA20")).thenReturn(Optional.of(npObj));
 
         BillOfLading bl = new BillOfLading();
+        bl.setControl(new Control());
         MappingUtils.populateParties(crossRef, bl, np);
 
         assertThat(bl.getParties()).isNotEmpty();
         assertThat(bl.getParties().get(0).getPartyName()).isEqualTo("CarrierName");
+        assertThat(bl.getControl().getSenderId()).isEqualTo("CA20");
+
+        bl.getControl().setSenderId("MSCU");
+        MappingUtils.populateParties(crossRef, bl, np);
+        // Should not overwrite the senderId if Present
+        assertThat(bl.getControl().getSenderId()).isEqualTo("MSCU");
     }
 
     @Test
