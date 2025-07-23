@@ -169,6 +169,9 @@ public class MappingUtils {
             List<WebBLTransactionParty> parties = new ArrayList<>();
             Optional<NetworkParticipant> carrierParticipant = populateCarrier(crossReferenceType, parties, networkParticipantService);
             carrierParticipant.ifPresent(networkParticipant -> {
+                if (billOfLading.getControl() != null && billOfLading.getControl().getSenderId() == null) {
+                    billOfLading.getControl().setSenderId(carrierParticipant.get().getScacCode());
+                }
                 populateRequestor(crossReferenceType, networkParticipant, parties, networkParticipantService);
                 populateShipper(crossReferenceType, networkParticipant, parties, networkParticipantService);
                 populateConsignee(crossReferenceType, networkParticipant, parties, networkParticipantService);
