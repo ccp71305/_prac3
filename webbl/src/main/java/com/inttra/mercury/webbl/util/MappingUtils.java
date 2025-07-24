@@ -474,7 +474,7 @@ public class MappingUtils {
                     .documentType(com.inttra.mercury.webbl.model.DocumentType.valueOf(documentType.getDocumentType()))
                     .ratedIndicator(documentType.getRatedIndicator() != null ? IndicatorType.valueOf(documentType.getRatedIndicator()) : null)
                     .copyIndicator(documentType.getCopyIndicator() != null ? IndicatorType.valueOf(documentType.getCopyIndicator()) : null)
-                    .stockRequiredIndicator(IndicatorType.valueOf(documentType.getStockRequired()))
+                    .stockRequiredIndicator(documentType.getStockRequired() != null ? IndicatorType.valueOf(documentType.getStockRequired()) : null)
                     .build();
             billOfLading.setDocument(document);
         } else {
