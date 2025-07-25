@@ -30,9 +30,9 @@ import java.util.Map;
 public class SealeadClient extends ExternalClient {
 
     public static final String PAST_DATE = "pastDate";
-    public static final String FUTURE_DATE = "futureDate";
+    public static final String CURRENT_DATE = "currentDate";
     public static final String SERVICE_CONFIG_NAME = "sealead";
-    public static final List<String[]> SEALEAD_DATE_TYPE_VALUES = List.of(new String[]{"56", PAST_DATE}, new String[]{"56", FUTURE_DATE});
+    public static final List<String[]> SEALEAD_DATE_TYPE_VALUES = List.of(new String[]{"56", PAST_DATE}, new String[]{"56", CURRENT_DATE});
     public static final DateTimeFormatter SEALEAD_REQUEST_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final String dateFormatter = "T00:00:00'";
 
@@ -80,7 +80,7 @@ public class SealeadClient extends ExternalClient {
                 String Origindeparturedate = null;
                 if (dateTypeValue[1].equals(PAST_DATE)) {
                     Origindeparturedate = currentDate.minusDays(Long.parseLong(dateTypeValue[0])).format(SEALEAD_REQUEST_DATE_FORMAT);
-                } else if (dateTypeValue[1].equals(FUTURE_DATE)) {
+                } else if (dateTypeValue[1].equals(CURRENT_DATE)) {
                     Origindeparturedate = currentDate.format(SEALEAD_REQUEST_DATE_FORMAT);
                 }
 

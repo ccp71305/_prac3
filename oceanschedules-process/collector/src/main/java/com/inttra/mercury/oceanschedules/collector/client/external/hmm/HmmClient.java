@@ -30,10 +30,10 @@ public class HmmClient extends ExternalClient {
 
     public static final String SERVICE_CONFIG_NAME = "hmm";
     public static final String PAST_DATE = "pastDate";
-    public static final String FUTURE_DATE = "futureDate";
+    public static final String CURRENT_DATE = "currentDate";
 
     public static String HMM_WEEK_TERM = "weekTerm";
-    public static final List<String[]> HMM_DATE_TYPE_VALUES  = List.of(new String[]{"28", PAST_DATE}, new String[]{"0", FUTURE_DATE});
+    public static final List<String[]> HMM_DATE_TYPE_VALUES  = List.of(new String[]{"28", PAST_DATE}, new String[]{"0", CURRENT_DATE});
     private static final DateTimeFormatter HMM_REQUEST_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final PortPairDao portPairDao;
@@ -112,7 +112,7 @@ public class HmmClient extends ExternalClient {
                     HMM_WEEK_TERM ="4";
                     if(dateTypeValue[1].equals(PAST_DATE)) {
                         periodDate = currentDate.minusDays(Long.parseLong(dateTypeValue[0])).format(HMM_REQUEST_DATE_FORMATTER);
-                    } else if(dateTypeValue[1].equals(FUTURE_DATE)) {
+                    } else if(dateTypeValue[1].equals(CURRENT_DATE)) {
                         periodDate = currentDate.format(HMM_REQUEST_DATE_FORMATTER);
                     }
                     hmmRequest.setPeriodDate(periodDate);
