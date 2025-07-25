@@ -36,7 +36,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -45,8 +44,7 @@ public class ContainerEventInboundErrorReportService {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final MatchQueryBuilder CE_COMPONENT_SEARCH = QueryBuilders.matchQuery("component", "ce-");
     private static final MatchQueryBuilder VISIBILITY_COMPONENT_SEARCH = QueryBuilders.matchQuery("component", "visibility-");
-    private static final BoolQueryBuilder FAILED_EVENT_CONTENT_EXIST_STATUS = QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("eventContent.exitStatus", "success"));
-    private static final BoolQueryBuilder FAILED_EVENT_EXIST_STATUS = QueryBuilders.boolQuery().mustNot(QueryBuilders.matchQuery("status", "success"));
+    private static final MatchQueryBuilder EVENT_CONTENT_EXIST_STATUS_SUCCESS = QueryBuilders.matchQuery("eventContent.exitStatus", "success");
     private static final DateTimeFormatter ES_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SS");
     private final RestHighLevelClient restHighLevelClient;
     private final ESTrackingConfig esTrackingConfig;
@@ -69,12 +67,23 @@ public class ContainerEventInboundErrorReportService {
         MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("tokens.scac", scacCode);
         BoolQueryBuilder componentSearch = QueryBuilders.boolQuery()
                 .should(CE_COMPONENT_SEARCH)
-                .should(VISIBILITY_COMPONENT_SEARCH);
-        BoolQueryBuilder failedExitStatusSearch =
+                .should(VISIBILITY_COMPONENT_SEARCH)
+                .minimumShouldMatch(1);
+        BoolQueryBuilder excludeConditions =
                 QueryBuilders.boolQuery()
-                        .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
+                        .mustNot(EVENT_CONTENT_EXIST_STATUS_SUCCESS)
+                        .mustNot(QueryBuilders.termsQuery("component.keyword",
+                                "visibility-inbound-consumer",
+                                "visibility-outbound",
+                                "visibility-matcher",
+                                "visibility-wm-inbound-processor"))
+                        .mustNot(QueryBuilders.boolQuery()
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*Internal server error*"))
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*NetworkServicesException*"))
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*RecoverableException*"))
+                                .minimumShouldMatch(1))
                         .minimumShouldMatch(1);
-        BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, failedExitStatusSearch);
+        BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, excludeConditions);
 
         return getInboundErrors(reportQuery);
     }
@@ -90,14 +99,25 @@ public class ContainerEventInboundErrorReportService {
         MatchQueryBuilder customerMatch = QueryBuilders.matchQuery("eventContent.projections.ediId", ediId);
         BoolQueryBuilder componentSearch = QueryBuilders.boolQuery()
                 .should(CE_COMPONENT_SEARCH)
-                .should(VISIBILITY_COMPONENT_SEARCH);
-        BoolQueryBuilder failedExitStatusSearch =
+                .should(VISIBILITY_COMPONENT_SEARCH)
+                .minimumShouldMatch(1);
+        BoolQueryBuilder excludeConditions =
                 QueryBuilders.boolQuery()
-                        .should(FAILED_EVENT_CONTENT_EXIST_STATUS)
-                        .should(QueryBuilders.boolQuery().mustNot(QueryBuilders.existsQuery("tokens.scac")))
-                        .minimumShouldMatch(2);
+                        .mustNot(EVENT_CONTENT_EXIST_STATUS_SUCCESS)
+                        .mustNot(QueryBuilders.termsQuery("component.keyword",
+                                "visibility-inbound-consumer",
+                                "visibility-outbound",
+                                "visibility-matcher",
+                                "visibility-wm-inbound-processor"))
+                        .mustNot(QueryBuilders.boolQuery()
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*Internal server error*"))
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*NetworkServicesException*"))
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*RecoverableException*"))
+                                .minimumShouldMatch(1))
+                        .mustNot(QueryBuilders.existsQuery("eventContent.projections.targetId")) // Exclude outbound transformer events
+                        .minimumShouldMatch(1);
 
-        BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, failedExitStatusSearch);
+        BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, excludeConditions);
 
         return getInboundErrors(reportQuery);
     }
@@ -110,7 +130,7 @@ public class ContainerEventInboundErrorReportService {
         RangeQueryBuilder startDateRange = QueryBuilders.rangeQuery("startTimestamp")
                 .from(startDatetime.format(ES_DATE_TIME_FORMAT), true)
                 .to(endDatetime.format(ES_DATE_TIME_FORMAT), false);
-         return QueryBuilders.boolQuery()
+        return QueryBuilders.boolQuery()
                 .must(startDateRange)
                 .must(customerMatch)
                 .must(componentSearch)
@@ -124,7 +144,7 @@ public class ContainerEventInboundErrorReportService {
                 .size(esTrackingConfig.getMaxResultSize())
                 .sort("timestamp", SortOrder.ASC);
 
-        log.debug("Search request: {}", searchSourceBuilder.toString());
+        log.debug("Search request: {}", searchSourceBuilder);
 
         SearchRequest searchRequest = new SearchRequest()
                 .source(searchSourceBuilder)
@@ -139,14 +159,14 @@ public class ContainerEventInboundErrorReportService {
         SearchResponse response = restHighLevelClient.search(searchRequest, RequestOptions.DEFAULT);
         SearchHit[] searchHits = response.getHits().getHits();
         String scrollId = response.getScrollId();
-        log.debug("total hits: " + response.getHits().totalHits);
+        log.debug("total hits: {}", response.getHits().totalHits);
 
         int counter = 1;
         while (searchHits != null && searchHits.length > 0 && ++counter <= esTrackingConfig.getMaxResults()) {
             errors.addAll(Arrays.stream(searchHits)
                     .filter(this::hasAnnotations)
                     .flatMap(this::getErrorReportRows)
-                    .collect(Collectors.toList())
+                    .toList()
             );
             scrollRequest = new SearchScrollRequest(scrollId);
             scrollRequest.scroll(scroll);
@@ -160,7 +180,7 @@ public class ContainerEventInboundErrorReportService {
         ClearScrollRequest clearScrollRequest = new ClearScrollRequest();
         clearScrollRequest.addScrollId(scrollId);
         ClearScrollResponse clearScrollResponse = restHighLevelClient.clearScroll(clearScrollRequest, RequestOptions.DEFAULT);
-        log.debug(String.format("Cleared scroll status %s", clearScrollResponse.isSucceeded()));
+        log.debug("Cleared scroll status {}", clearScrollResponse.isSucceeded());
         return errors;
     }
 
@@ -243,7 +263,7 @@ public class ContainerEventInboundErrorReportService {
             return datetime.substring(0,4) + "-" + datetime.substring(4,6) + "-" + datetime.substring(6);
         } else if (datetime.length() == 12) {
             return datetime.substring(0,4) + "-" + datetime.substring(4,6) + "-" + datetime.substring(6,8) + " " +
-                   datetime.substring(8,10) + ":" + datetime.substring(10) ;
+                    datetime.substring(8,10) + ":" + datetime.substring(10) ;
         } else if (datetime.length() == 14) {
             return datetime.substring(0,4) + "-" + datetime.substring(4,6) + "-" + datetime.substring(6,8) + " " +
                     datetime.substring(8,10) + ":" + datetime.substring(10,12) + ":" + datetime.substring(12);

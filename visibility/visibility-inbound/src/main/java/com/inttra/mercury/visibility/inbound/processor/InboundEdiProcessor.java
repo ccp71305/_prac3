@@ -2,6 +2,8 @@ package com.inttra.mercury.visibility.inbound.processor;
 
 import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughputExceededException;
 import com.amazonaws.services.sqs.model.Message;
+import com.fasterxml.jackson.core.JacksonException;
+import com.fasterxml.jackson.core.JsonParseException;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.cache.local.WithLocalCache;
@@ -204,7 +206,18 @@ public class InboundEdiProcessor implements StatusEventProcessor<Message> {
             throw new IOException("Missing S3 Key");
         }
         String ediAsJson = s3WorkspaceService.getEncodedContent(bucket, key);
-        return JsonSupport.fromJson(ediAsJson, EdiContainerEvent.class);
+        EdiContainerEvent containerEvent;
+        try {
+            containerEvent = JsonSupport.fromJson(ediAsJson, EdiContainerEvent.class);
+        } catch (Exception e) {
+            if (e.getCause() instanceof JacksonException) {
+                log.error("Failed to parse EDI JSON from S3 Bucket: {}, Key: {}", bucket, key, e);
+                throw new WebApplicationException("Invalid Input File, Failed to transform EDI to INTTRA canonical", e);
+            } else {
+                throw e;
+            }
+        }
+        return containerEvent;
     }
 
     @WithLocalCache(cacheName = "CE_SUBSCRIPTION_CUSTOMIZATIONS_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 30, enableMetrics = true)
