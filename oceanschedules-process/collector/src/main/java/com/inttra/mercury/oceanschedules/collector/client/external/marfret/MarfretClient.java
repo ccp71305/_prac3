@@ -34,8 +34,8 @@ public class MarfretClient extends ExternalClient {
     public static final String SCAC = "scac";
 
     public static final String PAST_DATE = "pastDate";
-    public static final String FUTURE_DATE = "futureDate";
-    public static final List<String[]> MARFRET_DATE_TYPE_VALUES = List.of(new String[]{"36", PAST_DATE}, new String[]{"36", FUTURE_DATE});
+    public static final String CURRENT_DATE = "currentDate";
+    public static final List<String[]> MARFRET_DATE_TYPE_VALUES = List.of(new String[]{"36", PAST_DATE}, new String[]{"36", CURRENT_DATE});
     public static final String MARFRET_REQUEST_SEARCH_DATE = "searchDate";
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
     };
@@ -74,7 +74,7 @@ public class MarfretClient extends ExternalClient {
                 String searchDate = null;
                 if (dateTypeValue[1].equals(PAST_DATE)) {
                     searchDate = currentDate.minusDays(Long.parseLong(dateTypeValue[0])).format(MARFRET_REQUEST_DATE_FORMATTER);
-                } else if (dateTypeValue[1].equals(FUTURE_DATE)) {
+                } else if (dateTypeValue[1].equals(CURRENT_DATE)) {
                     searchDate = currentDate.format(MARFRET_REQUEST_DATE_FORMATTER);
                 }
                 marfretRequestMap.putSingle(PIN, externalServiceDefinition.getQueryParams().get("pin"));
