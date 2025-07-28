@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -176,9 +177,9 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
                                 .transportName(transportName)
                                 .conveyanceNumber(StringUtils.isNotBlank(hlLeg.getUniversalExportVoyageReference()) ? hlLeg.getUniversalExportVoyageReference() : TBD)
                                 .departureUnloc(hlLeg.getDeparture().getLocation().getUNLocationCode())
-                                .departureDepartureDate(setDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(), hlLeg.getDeparture().getDateTime()))
+                                .departureDepartureDate(getDateTime(hlLeg.getDeparture().getLocation().getUNLocationCode(), hlLeg.getDeparture().getDateTime()))
                                 .arrivalUnloc(hlLeg.getArrival().getLocation().getUNLocationCode())
-                                .arrivalArrivalDate(setDateTime(hlLeg.getArrival().getLocation().getUNLocationCode(), hlLeg.getArrival().getDateTime()))
+                                .arrivalArrivalDate(getDateTime(hlLeg.getArrival().getLocation().getUNLocationCode(), hlLeg.getArrival().getDateTime()))
                                 .transshipmentIndicator(sequence.get() != 1)
                                 .build();
                     } catch (Exception e) {
@@ -189,14 +190,14 @@ public class HapagLloydScheduleMapper implements InttraSchedulesMapper {
 
     }
 
-    public LocalDateTime setDateTime(String unLocationCode, String hlResponseDataTime) throws Exception {
+    public LocalDateTime getDateTime(String unLocationCode, String hlResponseDataTime) throws Exception {
         LocalDateTime localDateTime = null;
         try {
             if (ISO_OFFSET_DATE_TIME_PATTERN.matcher(hlResponseDataTime).matches()) {
                 localDateTime = LocalDateTime.parse(hlResponseDataTime, ISO_OFFSET_DATE_TIME_FORMATTER);
             } else if (ISO_UTC_DATE_TIME_PATTERN.matcher(hlResponseDataTime).matches()) {
-                log.error("Hapag Lloyd response datetime is without tomezone info. Need TimeZone API Integration");
-                throw new Exception("Invalid dateTime format. HL Response date without timezone info: " + hlResponseDataTime);
+                log.warn("Hapag Lloyd response datetime is without timezone info. Assuming the time is in UTC for unlocode: {}", unLocationCode);
+                localDateTime = OffsetDateTime.parse(hlResponseDataTime).toLocalDateTime();
             } else {
                 throw new Exception("Invalid dateTime format");
             }
