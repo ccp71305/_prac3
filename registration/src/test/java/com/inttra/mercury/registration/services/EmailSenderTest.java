@@ -61,8 +61,8 @@ public class EmailSenderTest {
     RegistrationConfig registrationConfig = RegistrationConfig.builder()
             .emailSenderConfig(emailSenderConfig)
             .environmentConfig(EnvironmentConfig.builder()
-                    .shipmentPortalURL("https://ship.inttra.com")
-                    .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                    .shipmentPortalURL("https://ship.inttra.e2open.com")
+                    .myAdminHarmonizedPortalURL("https://my-admin.inttra.e2open.com")
                     .build())
             .build();
 
