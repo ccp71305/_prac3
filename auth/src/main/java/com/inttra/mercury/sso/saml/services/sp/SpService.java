@@ -174,6 +174,7 @@ public class SpService extends SamlService {
     public void sendAuthNRequest(@Context HttpServletResponse response,
                                  String referrerUrlBase64Encoded,
                                  String destinationUrlBase64Encoded) throws Exception {
+        log.info("SpService : Parameters referrerUrlBase64Encoded {}  destinationUrlBase64Encoded {} ",referrerUrlBase64Encoded,destinationUrlBase64Encoded);
         String referrerUrl = new String(base64Decoder.decode(referrerUrlBase64Encoded));
         String destinationUrl = new String(base64Decoder.decode(destinationUrlBase64Encoded));
         log.info("SpService : sendAuthNRequest referrerUrl {}  destinationUrl {} ",referrerUrl,destinationUrl);
