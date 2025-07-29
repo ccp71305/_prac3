@@ -99,6 +99,15 @@ metrics:
       host: https://app.datadoghq.com/api/  # Optional with UDP Transport
       tags:
         - pisi_in:prod                      # Optional. Defaults to (empty)
+      includes: # Optional. Defaults to (all).
+        - jvm.memory.heap.max
+        - jvm.memory.heap.used
+        - jvm.memory.total.max
+        - jvm.memory.total.used
+        - jvm.threads.*
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
       transport:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
