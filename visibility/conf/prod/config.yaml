@@ -110,7 +110,7 @@ metrics:
         type: http
         apiKey: 6e7a9baece7a210a6b377b816338620a
       includes:
-        - .*inbound.resource.*      # Resource File List
+        - .*.resource.*      # Resource File List
         - .*cache.*                 # Cache List
         - .*jvm.memory.heap.*       # JVM Heap Memory
         - .*jvm.memory.total.*      # JVM Total Memory
