@@ -758,6 +758,8 @@ Container Number:  {{#if identifierValue ~}}
                             FCL/FCL
                          {{~ else equals 'FCLLCL' serviceType ~}}
                             FCL/LCL
+                         {{~ else equals 'RRBU' serviceType ~}}
+                            RRBU  
                          {{~/equals }}
    {{~/if ~}}
 {{~#if haulage.arrangement }}
