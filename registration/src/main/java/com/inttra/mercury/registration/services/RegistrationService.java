@@ -71,6 +71,7 @@ public class RegistrationService {
     private DomainWhitelistService domainWhitelistService;
     private UIConfigurationService uiConfigurationService;
     private NetworkParticipantService networkParticipantService;
+    public static final int MAX_LENGTH_SCAC_CODE = 35;
 
     private final List<EmailType> declinedEmailTypeList = Arrays.asList(EmailType.DNR, EmailType.DDA, EmailType.DUA);
 
@@ -176,13 +177,19 @@ public class RegistrationService {
             String trimmedValue = registrationDetail.getScacCode().trim();
             // Check for spaces inside the SCAC code
             if (trimmedValue.contains(" ")) {
-                log.error("SCAC code '{}' contains spaces for companyId '{}'",
+                log.error("SCAC code '{}' contains spaces for company '{}'",
                         trimmedValue, registrationDetail.getCompanyName());
                 throw new BadRequestException("SCAC Code must not contain spaces.");
             }
+
+            if (trimmedValue.length() > MAX_LENGTH_SCAC_CODE) {
+                log.error("SCAC code '{}' exceeds max length {} for company '{}'",
+                        trimmedValue, MAX_LENGTH_SCAC_CODE, registrationDetail.getCompanyName());
+                throw new BadRequestException("SCAC Code size must be between 0 and 35");
+            }
             // Check for non-alphanumeric characters
             if (!trimmedValue.matches("^[a-zA-Z0-9]+$")) {
-                log.error("SCAC code '{}' is not alphanumeric for companyId '{}'",
+                log.error("SCAC code '{}' is not alphanumeric for company '{}'",
                         trimmedValue, registrationDetail.getCompanyName());
                 throw new BadRequestException("SCAC Code must be alphanumeric.");
             }
