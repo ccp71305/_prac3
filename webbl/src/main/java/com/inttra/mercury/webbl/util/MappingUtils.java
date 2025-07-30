@@ -52,6 +52,7 @@ import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import org.apache.commons.lang3.StringUtils;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -70,6 +71,7 @@ public class MappingUtils {
     public static final String ERROR = "Error";
     public static final String WORKFLOW = "Workflow";
     public static final String ARRIVAL = "Arrival";
+    public static final SimpleDateFormat CCYYMMDDHHMMSS_FORMAT = new SimpleDateFormat("yyyyMMddHHmmss");
 
     public static void populateSailing(BlCrossReferenceType crossReferenceType, BillOfLading billOfLading, CacheGeographyService geographyService) {
         if (crossReferenceType.getSailing() == null) {
@@ -559,7 +561,9 @@ public class MappingUtils {
         DocumentType documentType = new DocumentType();
         documentType.setDocumentNumber(documentDetails.getBlNumber());
         if (documentDetails.getBlCreationDate() != null) {
-            documentType.setCreateDateTime(new java.text.SimpleDateFormat("yyyyMMddHHmmss").format(documentDetails.getBlCreationDate()));
+            documentType.setCreateDateTime(CCYYMMDDHHMMSS_FORMAT.format(documentDetails.getBlCreationDate()));
+        } else {
+            documentType.setCreateDateTime(CCYYMMDDHHMMSS_FORMAT.format(new java.util.Date()));
         }
         documentType.setDocumentType(documentDetails.getBlDocumentStatus());
         documentType.setRatedIndicator(documentDetails.getRatedStatus());
