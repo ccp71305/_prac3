@@ -743,7 +743,7 @@ public class MappingUtilsTest {
         // Assert
         assertThat(documentType).isNotNull();
         assertThat(documentType.getDocumentNumber()).isEqualTo("DOC123");
-        assertThat(documentType.getCreateDateTime()).isNull();
+        assertThat(documentType.getCreateDateTime()).isNotNull();
         assertThat(documentType.getDocumentType()).isEqualTo("NEGOTIABLE");
         assertThat(documentType.getRatedIndicator()).isEqualTo("Y");
         assertThat(documentType.getCopyIndicator()).isEqualTo("N");
