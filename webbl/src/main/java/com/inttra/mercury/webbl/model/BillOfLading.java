@@ -16,6 +16,7 @@ public class BillOfLading {
     @JsonIgnore
     private String blFeedId;
     private String blId;
+    private Date archiveDate;
     private Control control;
     private List<String> comments;
     private Document document;

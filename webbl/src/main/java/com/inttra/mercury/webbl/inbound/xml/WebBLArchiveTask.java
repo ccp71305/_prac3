@@ -9,9 +9,11 @@ import com.inttra.mercury.webbl.common.s3.S3WorkspaceService;
 import com.inttra.mercury.webbl.config.WebBLConfig;
 import com.inttra.mercury.webbl.inbound.service.WebBLService;
 import com.inttra.mercury.webbl.model.BillOfLading;
+import com.inttra.mercury.webbl.model.Date;
 import com.inttra.mercury.webbl.model.ProcessRequest;
 import com.inttra.mercury.webbl.model.WebBLProcessRequest;
 import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
+import com.inttra.mercury.webbl.model.types.DateFormat;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.util.FileUtils;
@@ -20,8 +22,10 @@ import com.inttra.mercury.webbl.util.MappingUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -122,7 +126,10 @@ public class WebBLArchiveTask {
             for (BillOfLading billOfLading : archivedBillsOfLadings) {
                 Map<String, String> tokens = new HashMap<>();
                 String workFlowId = optionalWorkFlowId.orElse(UUID.randomUUID().toString());
-                String fileName = FileUtils.calcKey(OffsetDateTime.now(), billOfLading.getBlId(), workFlowId);
+                OffsetDateTime now = OffsetDateTime.now();
+                String fileName = FileUtils.calcKey(now, billOfLading.getBlId(), workFlowId);
+                Date archiveDate = Date.builder().dateFormat(DateFormat.CCYYMMDDHHMMSS).dateValue(MappingUtils.CCYYMMDDHHMMSS_FORMAT.format(java.util.Date.from(now.toInstant()))).build();
+                billOfLading.setArchiveDate(archiveDate);
                 String bucketName = config.getS3ArchiveBucket();
                 try {
                     s3WorkspaceService.putObject(bucketName, fileName, Json.toJsonString(billOfLading));
