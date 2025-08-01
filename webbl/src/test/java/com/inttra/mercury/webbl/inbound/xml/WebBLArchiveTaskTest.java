@@ -14,14 +14,18 @@ import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
 import com.inttra.mercury.webbl.util.FileUtils;
+import com.inttra.mercury.webbl.util.Json;
+import com.inttra.mercury.webbl.util.MappingUtils;
 import com.inttra.mercury.webbl.util.TestUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -103,6 +107,7 @@ class WebBLArchiveTaskTest {
 
     @Test
     void writeWebBLsToS3() throws Exception {
+        ArgumentCaptor<String> jsonString = ArgumentCaptor.forClass(String.class);
         List<BillOfLading> successList = new ArrayList<>();
         List<BillOfLading> failedList = new ArrayList<>();
         BlCrossReferenceType blCrossReferenceType = initializeMocks();
@@ -111,8 +116,12 @@ class WebBLArchiveTaskTest {
         doReturn(mock(PutObjectResult.class)).when(s3WorkspaceService).putObject(anyString(), anyString(), anyString());
         doReturn("bucket").when(config).getS3ArchiveBucket();
 
+        String dateString = MappingUtils.CCYYMMDDHHMMSS_FORMAT.format(new Date()).substring(0,12);
         archiveTask.writeWebBLsToS3(successList, true, Optional.empty());
-        verify(s3WorkspaceService, times(1)).putObject(anyString(), anyString(), anyString());
+        verify(s3WorkspaceService, times(1)).putObject(anyString(), anyString(), jsonString.capture());
+        String generatedJson = jsonString.getValue().trim();
+        assertThat(generatedJson).isNotNull().contains("\"archiveDate\":{\"dateValue\":\""+dateString);
+
         archiveTask.writeWebBLsToS3(successList, true, Optional.empty());
         verify(webBLService, never()).updateWebBLProcessRequests(anyList(), anyString());
 
