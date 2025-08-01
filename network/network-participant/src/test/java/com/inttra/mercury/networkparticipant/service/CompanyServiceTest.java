@@ -1,5 +1,6 @@
 package com.inttra.mercury.networkparticipant.service;
 
+import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.compliance.services.ComplianceScreeningService;
@@ -86,7 +87,8 @@ public class CompanyServiceTest {
      */
     @Test
     public void createOrUpdateNetworkIdentifier_scac() {
-        NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441)
+            .identifier(new ArrayList<>()).build();
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
         Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
                 .type(NetworkParticipantIdentifierType.scacCode)
@@ -97,6 +99,32 @@ public class CompanyServiceTest {
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
         verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(testNp));
+        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
+    }
+    /**
+     * Test: Identifier already exists, value changes (audit previousValue)
+     */
+    @Test
+    public void createOrUpdateNetworkIdentifier_updateExistingIdentifier() {
+        Identifier<NetworkParticipantIdentifierType> oldIdentifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
+            .type(NetworkParticipantIdentifierType.scacCode)
+            .value("OLD_SCAC")
+            .build();
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
+        identifiers.add(oldIdentifier);
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441)
+            .identifier(identifiers).build();
+        when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
+        Identifier<NetworkParticipantIdentifierType> newIdentifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
+            .type(NetworkParticipantIdentifierType.scacCode)
+            .value("NEW_SCAC")
+            .build();
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, newIdentifier);
+        verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
+        verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(newIdentifier), eq(testNp));
+        verify(auditTrailService, times(1)).addAuditTrail(any(AuditTrail.class));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
     }
 

@@ -162,6 +162,15 @@ public class CompanyService {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
         }
 
+        // Get previous value for the specific identifier type
+        Identifier<NetworkParticipantIdentifierType> prevIdentifier = null;
+        if (npBefore.getIdentifier() != null) {
+            prevIdentifier = npBefore.getIdentifier().stream()
+                .filter(id -> id.getType().equals(identifier.getType()))
+                .findFirst()
+                .orElse(null);
+        }
+
         mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, npBefore);
 
         /**
@@ -174,9 +183,30 @@ public class CompanyService {
 
         NetworkParticipant npAfter = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
 
-        // Write audit trails for identifier changes
-        if (npAfter != null) {
-            auditTrailService.addAuditTrails(npBefore.getAuditTrailsOnUpdate(inttraPrincipal, npAfter));
+        // Get new value for the specific identifier type
+        Identifier<NetworkParticipantIdentifierType> newIdentifier = null;
+        if (npAfter.getIdentifier() != null) {
+            newIdentifier = npAfter.getIdentifier().stream()
+                .filter(id -> id.getType().equals(identifier.getType()))
+                .findFirst()
+                .orElse(null);
+        }
+
+        // Write audit trail only for the updated identifier
+        if (newIdentifier != null || prevIdentifier != null) {
+            AuditTrail auditTrail = AuditTrail.builder()
+                .type(NetworkParticipant.class)
+                .displayName("Network Participant")
+                .entityId(String.valueOf(networkParticipantId))
+                .attributeName(identifier.getType().name())
+                .previousValue(prevIdentifier != null ? prevIdentifier.getValue() : null)
+                .newValue(newIdentifier != null ? newIdentifier.getValue() : null)
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new java.util.Date())
+                .previousEntity(npBefore)
+                .build();
+            auditTrailService.addAuditTrail(auditTrail);
         }
 
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
