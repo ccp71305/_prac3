@@ -34,6 +34,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.atLeastOnce;
@@ -84,7 +85,7 @@ class SchedulesAggregatorTaskTest {
         lenient().when(sparkConfig.getApiSchedulesTable()).thenReturn("table");
         lenient().when(awsConfig.getDynamoSegments()).thenReturn(1);
         lenient().when(awsConfig.getRegion()).thenReturn("us-east-1");
-        lenient().when(messageRegisterService.blockMessage(any())).thenReturn(true);
+        lenient().when(messageRegisterService.blockMessage(any(),anyInt())).thenReturn(true);
         task = new SchedulesAggregatorTask(config, messageRegisterService, eventLogger, scheduleAggregatorService);
     }
 
