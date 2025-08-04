@@ -48,7 +48,7 @@ public class ScheduleAggregatorService {
 
     private static final ObjectMapper API_SCHEDULES_MAPPER = MappingUtils.getObjectMapper();
     private static final StructType SPARK_PORT_PAIR_STRUCT = Encoders.bean(SparkPortPairSchedule.class).schema();
-    public static final int S3_FILE_NUM_PARTITIONS = 2;
+    public static final int S3_FILE_NUM_PARTITIONS = 10;
 
 
     /**

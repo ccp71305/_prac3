@@ -77,4 +77,14 @@ public class MessageRegisterService {
 
     }
 
+
+    public boolean blockMessage(String messageKey,int timeToBlock) {
+        RegisterRequest registerRequest = new RegisterRequest(messageKey, timeToBlock);
+        Map<String, String> result = networkServiceClient.post(messageRegisterDefinition.getUri(), registerRequest, new GenericType<Map<String, String>>(){});
+        log.info("Message Register Response: {}", result);
+        return !(result == null ||
+                result.isEmpty() ||
+                Strings.isNullOrEmpty(result.get(RESPONSE_KEY)) ||
+                !RegisterResponseEnum.CREATED.name().equalsIgnoreCase(result.get(RESPONSE_KEY)));
+    }
 }
