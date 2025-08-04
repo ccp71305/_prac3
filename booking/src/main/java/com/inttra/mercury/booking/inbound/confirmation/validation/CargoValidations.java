@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.util.MessageSupport;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -18,13 +19,13 @@ import java.util.List;
 
 import static com.inttra.mercury.booking.model.request.validation.CargoValidations.checkDgsContacts;
 
+@Slf4j
 public class CargoValidations {
 
     private final ReferenceDataService referenceDataService;
     private static final String ERROR_215094 = "215094";
     private static final String ERROR_215079 = "215079";
     private static final String ERROR_999990 = "999990";
-    private static final String ERROR_221110 = "221110";
     private static final String ERROR_221111 = "221111";
     private static final String ERROR_215147 = "215147";
     private static final String ERROR_215331 = "215331";
@@ -76,6 +77,7 @@ public class CargoValidations {
                     isError = true;
                 }
             } catch (Exception ex) {
+                log.error("Error parsing weight value", ex);
                 isError = true;
             }
             if (isError) {

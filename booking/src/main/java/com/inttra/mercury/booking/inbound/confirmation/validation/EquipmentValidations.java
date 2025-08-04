@@ -131,7 +131,7 @@ public class EquipmentValidations {
                                 .orElse(""))
                             .build());
                     }
-                    if (validationErrorList.size() == 0  && validationHelper.checkForDecimalPointWithZeroDigit(weightValue)) {
+                    if (validationErrorList.isEmpty()  && validationHelper.checkForDecimalPointWithZeroDigit(weightValue)) {
                         equipment.getNetWeight().setWeightValue("0".concat(weightValue));
                     }
                 }
@@ -143,7 +143,8 @@ public class EquipmentValidations {
     public List<ValidationError> checkForHaulageArrangementcode(ConfirmPendingMessage confirmPendingMessage, ValidationContext context) {
         List<ValidationError> validationErrorList = new ArrayList<>();
         Set<String> haulageArrangementCodeSet = confirmPendingMessage.calcEquipment().stream().map(x -> {
-            return Optional.ofNullable(x.getHaulage()).map(EquipmentHaulage::getArrangement).orElse("");}).collect(Collectors.toSet());
+            return Optional.ofNullable(x.getHaulage()).map(EquipmentHaulage::getArrangement).orElse("");
+        }).collect(Collectors.toSet());
         if(haulageArrangementCodeSet.size() > 1) {
             validationErrorList.add(ValidationError.builder(messages, ERROR_206590).build());
         }
@@ -194,7 +195,7 @@ public class EquipmentValidations {
                                                                         int equipmentNumber) {
         TransactionParty haulageParty = haulagePoint != null && haulagePoint.getHaulageParty() !=null ? haulagePoint.getHaulageParty() : null;
         if(haulageParty !=null && PartyRole.ReeferSubcontractor.equals(haulageParty.calcPartyRole()) &&
-            haulagePoint.getDates() != null && haulagePoint.getDates().size() > 0) {
+            haulagePoint.getDates() != null && !haulagePoint.getDates().isEmpty()) {
             return Arrays.asList(ValidationError.builder(messages, ERROR_215343)
                 .actualLength(equipmentNumber)
                 .equipmentSizeCodeType(equipmentSizeCode)

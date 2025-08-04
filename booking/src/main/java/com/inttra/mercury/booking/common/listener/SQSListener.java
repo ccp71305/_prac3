@@ -10,8 +10,6 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.UnaryOperator;
 
 /**
  * Listener Implementation - fetches AWS SQS messages.
@@ -19,7 +17,7 @@ import java.util.function.UnaryOperator;
  * messages in batches. The max is 10 messages in a poll.
  */
 public class SQSListener implements Listener {
-    private static final Logger logger = LoggerFactory.getLogger(SQSListener.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(SQSListener.class);
     private final SQSClient sqs;
     private final int waitTimeSeconds;
     private final BiConsumer<List<Message>, Consumer<Message>> taskProcessor;
@@ -98,7 +96,7 @@ public class SQSListener implements Listener {
      */
     @Override
     public void startup() {
-        logger.info("Listener " + getClass().getName() + " starting.");
+        LOGGER.info("Listener " + getClass().getName() + " starting.");
         while (!isStop()) {
             try {
                 while (!isStop()) {
@@ -108,11 +106,11 @@ public class SQSListener implements Listener {
             } catch (com.amazonaws.AbortedException | InterruptedException ex) {
                 Thread.currentThread().interrupt();
                 interrupted = true;
-                logger.error("Abort Exception in SQS Listener :", ex);
+                LOGGER.error("Abort Exception in SQS Listener :", ex);
             } catch (Throwable ex) {
-                logger.error("Exception in SQS Listener :", ex);
+                LOGGER.error("Exception in SQS Listener :", ex);
             }
         }
-        logger.info("Listener " + getClass().getName() + " has been shut down.");
+        LOGGER.info("Listener " + getClass().getName() + " has been shut down.");
     }
 }

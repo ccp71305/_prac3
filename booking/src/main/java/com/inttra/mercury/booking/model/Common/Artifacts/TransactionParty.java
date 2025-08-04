@@ -235,9 +235,9 @@ public class TransactionParty implements Party {
         protected String dunsNumber;
         protected String passThroughCode;
         protected Address address;
-        protected List<Contact> contacts = new ArrayList<>();;
-        protected List<Document> requestedDocuments = new ArrayList<>();;
-        protected List<Charge> charges = new ArrayList<>();;
+        protected List<Contact> contacts = new ArrayList<>();
+        protected List<Document> requestedDocuments = new ArrayList<>();
+        protected List<Charge> charges = new ArrayList<>();
         protected String partyResolvedAlias;
         protected String partyScac;
 

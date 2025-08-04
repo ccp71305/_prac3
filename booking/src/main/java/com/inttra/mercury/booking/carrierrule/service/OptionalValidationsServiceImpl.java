@@ -20,13 +20,13 @@ import java.util.stream.Collectors;
 public class OptionalValidationsServiceImpl implements OptionalValidationsService{
     private final NetworkServiceClient client;
     private final ServiceDefinition serviceDefinition;
-    private static final String networkServiceKey = "optionalvalidations";
+    private static final String NETWORK_SERVICE_KEY = "optionalvalidations";
     
-    private static final String moduleType = "booking";
+    private static final String MODULE_TYPE = "booking";
     
     
     @Inject
-    public OptionalValidationsServiceImpl(@Named(networkServiceKey) final ServiceDefinition serviceDefinition,
+    public OptionalValidationsServiceImpl(@Named(NETWORK_SERVICE_KEY) final ServiceDefinition serviceDefinition,
                                       final NetworkServiceClient client) {
         this.client = client;
         this.serviceDefinition = serviceDefinition;
@@ -34,7 +34,7 @@ public class OptionalValidationsServiceImpl implements OptionalValidationsServic
     
     @ExternalCall
     public List<OptionalValidation> getOptionalValidations(String inttraCompanyId) {
-        String serviceUri = serviceDefinition.getUri() + "/" + moduleType + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
+        String serviceUri = serviceDefinition.getUri() + "/" + MODULE_TYPE + (inttraCompanyId != null ? ("/" + inttraCompanyId) : "");
         final MultivaluedMap<String, Integer> params = new MultivaluedHashMap<>();
         
         Optional<List<OptionalValidation>> optionalValidations = client.get(serviceUri,params,new GenericType<List<OptionalValidation>>(){});

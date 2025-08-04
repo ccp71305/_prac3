@@ -450,8 +450,7 @@ public class LocalCacheModule extends AbstractModule {
                 DGSDetails dgsDetails = null;
                 if (tokens != null && tokens.length >1) {
                      dgsDetails = dgsService.getDGSDetailsByUndgNumberAndVariant(tokens[0], tokens[1]);
-                }
-                else if (tokens != null && tokens.length >0) {
+                } else if (tokens != null && tokens.length >0) {
                     dgsDetails = dgsService.getDGSDetailsByUndgNumberAndVariant(tokens[0], null);
                 }
                 if (dgsDetails == null) {

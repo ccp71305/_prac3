@@ -104,8 +104,7 @@ public class NonInttraBookingValidator {
                             }).collect(Collectors.toList());
 
                 } catch (Exception ex) {
-                    ex.printStackTrace();
-                    log.error("Exception during Json translation to IndexedBooking after positive search ES search with Carrier Id and CBN");
+                    log.error("Exception during Json translation to IndexedBooking after positive search ES search with Carrier Id and CBN",ex);
                 }
                 return indexedBookings;
             }
@@ -167,7 +166,7 @@ public class NonInttraBookingValidator {
 
         List<OptionalValidation> carrierOVs = this.optionalValidationsService.getOptionalValidations(resolvedParty.getPartyId());
         Optional<OptionalValidation> optionalValidation = Optional.empty();
-        if (carrierOVs != null && carrierOVs.size() > 0) {
+        if (carrierOVs != null && !carrierOVs.isEmpty()) {
             optionalValidation = carrierOVs
                 .stream()
                 .filter(ov -> ov.getRuleName().equalsIgnoreCase(STAND_ALONE_BOOKING_MIGRATED))
@@ -196,7 +195,9 @@ public class NonInttraBookingValidator {
         } else {
             boolean coreBookingFound = indexedBookings.stream()
                     .anyMatch(ib -> ib.isCoreBooking());
-            if (coreBookingFound) log.info("A corebooking was found matching the carrier id and CBN.");
+            if (coreBookingFound){
+                log.info("A corebooking was found matching the carrier id and CBN.");
+            }
 
             return coreBookingFound;
         }

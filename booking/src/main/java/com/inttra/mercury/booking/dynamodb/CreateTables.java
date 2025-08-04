@@ -44,9 +44,9 @@ import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
 
 public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
-    private static final Logger logger = LoggerFactory.getLogger(CreateTables.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(CreateTables.class);
 
-    private static final Long lowerThroughPutCapacity = 5L;
+    private static final Long LOWER_THROUGHPUT_CAPACITY = 5L;
 
     public CreateTables() {
         super("create-tables", "Create all of the booking DynamoDB tables");
@@ -69,14 +69,14 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
 
             // Override default configs to lower limits for Unique Id table
             if (table == UniqueId.class || table == SequenceId.class) {
-                dynamoDbConfig.setWriteCapacityUnits(lowerThroughPutCapacity);
-                dynamoDbConfig.setReadCapacityUnits(lowerThroughPutCapacity);
+                dynamoDbConfig.setWriteCapacityUnits(LOWER_THROUGHPUT_CAPACITY);
+                dynamoDbConfig.setReadCapacityUnits(LOWER_THROUGHPUT_CAPACITY);
             }
 
         	DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
             if (createTableIfNotExists(client, mapper, table, dynamoDbConfig)) {
                 String tableName = tableMapper.describeTable().getTableName();
-                logger.info(String.format("Created %s", tableName));
+                LOGGER.info(String.format("Created %s", tableName));
                 waitUntilActive(client,tableName);
                 try {
                     if (Expires.class.isAssignableFrom(table)) {
@@ -87,17 +87,17 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
                         timeToLiveSpecification.setEnabled(true);
                         updateTimeToLiveRequest.setTimeToLiveSpecification(timeToLiveSpecification);
                         client.updateTimeToLive(updateTimeToLiveRequest);
-                        logger.info(String.format("Set TTL on table %s", tableName));
+                        LOGGER.info(String.format("Set TTL on table %s", tableName));
                     }
                 } catch (Exception e) {
-                    logger.warn(String.format("Unable to set TTL on table %s", tableName));
+                    LOGGER.warn(String.format("Unable to set TTL on table %s", tableName));
                 }
             } else {
-                logger.warn(String.format("Table for class %s already exists, skipping", table));
+                LOGGER.warn(String.format("Table for class %s already exists, skipping", table));
             }
         }
 
-        logger.info("Created tables");
+        LOGGER.info("Created tables");
     }
     
     private boolean createTableIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, DynamoDbConfig dynamoDbConfig) {
@@ -165,7 +165,7 @@ public class CreateTables extends ConfiguredCommand<BookingConfig> {
     			
     			client.updateTable(updateTableRequest);
     			
-    			logger.info(String.format("Created global secondary index %s on table %s", me.getKey(), tableName));
+    			LOGGER.info(String.format("Created global secondary index %s on table %s", me.getKey(), tableName));
     			
     			didUpdate = true;
     		}

@@ -126,8 +126,7 @@ public class HaulagePoint {
     public HaulageDate calcDate(HaulageDateType haulageDateType) {
     	if (dates != null) {
     		return dates.stream().filter(x -> x.getDateType().equals(haulageDateType)).findFirst().orElse(null);
-    	}
-    	else {
+    	} else {
     		return null;
     	}
     }

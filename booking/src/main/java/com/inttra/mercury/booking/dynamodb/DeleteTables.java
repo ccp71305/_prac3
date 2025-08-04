@@ -23,7 +23,7 @@ import java.util.List;
 
 public class DeleteTables extends ConfiguredCommand<BookingConfig> {
 
-    private static final Logger logger = LoggerFactory.getLogger(DeleteTables.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DeleteTables.class);
 
     public DeleteTables() {
         super("delete-tables", "Delete all of the booking DynamoDB tables");
@@ -45,13 +45,13 @@ public class DeleteTables extends ConfiguredCommand<BookingConfig> {
             try {
                 String tableName = tableMapper.describeTable().getTableName();
                 tableMapper.deleteTableIfExists();
-                logger.info(String.format("Deleted table %s", tableName));
+                LOGGER.info(String.format("Deleted table %s", tableName));
             } catch (ResourceNotFoundException e) {
-                logger.warn(String.format("Table for class %s not found, skipping", table));
+                LOGGER.warn(String.format("Table for class %s not found, skipping", table));
             }
         }
 
-        logger.info("Deleted tables");
+        LOGGER.info("Deleted tables");
     }
 
 }

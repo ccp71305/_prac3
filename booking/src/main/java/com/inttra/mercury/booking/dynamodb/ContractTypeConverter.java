@@ -36,23 +36,19 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
     		    // data is compressed.
                 String[] arr = parts[0].split("\\|");
                 clazz = Class.forName(arr[1]);
-                Integer dataSize = Integer.parseInt(arr[0]);
                 byte[] tmpCompressedByteArr = Base64.getDecoder().decode(parts[1]);
                 dataStr = new String(GZip.decompress(tmpCompressedByteArr), CHARSET_UTF8);
-            }
-            else{
+            } else{
                 clazz = Class.forName(parts[0]);
                 dataStr = parts[1];
             }
-
 
 			if (DeclineMessage.class == clazz) {
 				clazz = DeclineReplaceMessage.class;
 			}
 				
     		return (Contract)om.readValue(dataStr, clazz);
-    	}
-    	catch (Exception e) {
+    	} catch (Exception e) {
     		throw new IllegalArgumentException(e);
     	}
     }
@@ -68,8 +64,7 @@ public class ContractTypeConverter implements DynamoDBTypeConverter<String, Cont
                 return String.format("%s|%s:%s", contractByteArr.length, contract.getClass().getName(), contractStr);
             }
     		return String.format("%s:%s", contract.getClass().getName(), contractStr);
-    	}
-    	catch (Exception e) {
+    	} catch (Exception e) {
     		throw new IllegalArgumentException(e);
     	}
     }

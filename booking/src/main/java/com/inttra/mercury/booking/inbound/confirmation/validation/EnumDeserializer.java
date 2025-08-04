@@ -39,8 +39,7 @@ public class EnumDeserializer extends StdDeserializer {
                 //resolved Enum based on groupcode
                 input = node.get("groupCode").textValue();
                 return SegregationGroup.forValues(null, input, null);
-            }
-            catch (Exception e){
+            } catch (Exception e){
                 log.error("Exception while deserializing segregation code",e);
             }
         }else {

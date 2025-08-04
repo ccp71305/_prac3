@@ -32,13 +32,17 @@ public class DGSApiValidations {
                 // execute all DGS cargo rules 
                 factory.getDgsRuleList().forEach(rule -> {
                     ValidationError error = rule.evaluateDGSRule(dangerousGoods);
-                    if (error != null) errors.add(error);
+                    if (error != null) {
+                        errors.add(error);
+                    }
                 });
 
                 // execute all DGS equipment rules 
                 factory.getDgsEquipmentRuleList().forEach(equipmentRule -> {
                     ValidationError error = equipmentRule.evaluateDGSEquipmentRule(dangerousGoods, equipmentList);
-                    if (error != null) errors.add(error);
+                    if (error != null) {
+                        errors.add(error);
+                    }
                 });
                 
             });

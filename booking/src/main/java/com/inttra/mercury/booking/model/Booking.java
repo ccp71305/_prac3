@@ -80,8 +80,7 @@ public class Booking {
 
 	public TransactionParty calcBooker() {
 		if (details != null && !details.isEmpty()) {
-			TransactionParty booker = null;
-			return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Booker);
+            return details.get(0).getEnrichedAttributes().getResolvedParty(PartyRole.Booker);
 		}
 		throw new IllegalStateException("Cannot find Booker on a valid Booking!");
 	}
@@ -260,8 +259,7 @@ public class Booking {
 		Audit a = CollectionSupport.lastOrNull(details, BookingDetail::getAudit);
 		if (a != null) {
 			return a.getCreatedBy();
-		}
-		else {
+		} else {
 			return null;
 		}
 	}
@@ -303,8 +301,7 @@ public class Booking {
 		List<String> referenceValues = calcReferenceValues(referenceFilter, contractFilter);
 		if (referenceValues.isEmpty()) {
 			return null;
-		}
-		else {
+		} else {
 			return referenceValues.get(referenceValues.size() - 1);
 		}
 	}
@@ -341,8 +338,7 @@ public class Booking {
 		if (mainCarriageLegs != null && !mainCarriageLegs.isEmpty()) {
 			Optional<TransportLeg> mainCarriageLeg = Optional.of(mainCarriageLegs.get(mainCarriageLegs.size() - 1));
 			return mainCarriageLeg.map(TransportLeg::getEndLocation).orElse(null);
-		}
-		else {
+		} else {
 			return null;
 		}
 	}  
@@ -428,8 +424,7 @@ public class Booking {
 			.collect(Collectors.toList());
 			if (raLocations != null && !raLocations.isEmpty()) {
 				return raLocations.get(raLocations.size() - 1);
-			}
-			else {
+			} else {
 				return null;
 			}
 		case PENDING:
@@ -437,8 +432,7 @@ public class Booking {
 			List<TransportLeg> legs = calcTransportLegs();
 			if (legs != null && !legs.isEmpty()) {
 				return legs.get(0).getStartLocation();
-			}
-			else {
+			} else {
 				return calcPlaceOfReceipt(BookingState.REQUEST);
 			}
 		case CANCEL:
@@ -450,8 +444,7 @@ public class Booking {
 			.collect(Collectors.toList());
 			if (cdrLocations != null && !cdrLocations.isEmpty()) {
 				return cdrLocations.get(cdrLocations.size() - 1);
-			}
-			else {
+			} else {
 				return null;
 			}
 		default:
@@ -481,8 +474,7 @@ public class Booking {
 			.collect(Collectors.toList());
 			if (raLocations != null && !raLocations.isEmpty()) {
 				return raLocations.get(raLocations.size() - 1);
-			}
-			else {
+			} else {
 				return null;
 			}
 		case PENDING:
@@ -490,8 +482,7 @@ public class Booking {
 			List<TransportLeg> legs = calcTransportLegs();
 			if (legs != null && !legs.isEmpty()) {
 				return legs.get(legs.size() - 1).getEndLocation();
-			}
-			else {
+			} else {
 				return calcPlaceOfDelivery(BookingState.REQUEST);
 			}
 		case CANCEL:
@@ -503,8 +494,7 @@ public class Booking {
 			.collect(Collectors.toList());
 			if (cdrLocations != null && !cdrLocations.isEmpty()) {
 				return cdrLocations.get(cdrLocations.size() - 1);
-			}
-			else {
+			} else {
 				return null;
 			}
 		default:
@@ -717,8 +707,7 @@ public class Booking {
 				x.getLocationType() == location.getLocationType())
 				.findFirst()
 				.orElse(null);
-		}
-		else {
+		} else {
 			return null;
 		}
 	}
@@ -883,11 +872,10 @@ public class Booking {
 	}
 	
 	public boolean isEquivalent(Contract contract) {
-		if (details.size() > 0) {
+		if (!details.isEmpty()) {
 			BookingDetail last = details.get(details.size() - 1);
 			return last.getState() == contract.getBookingStateValue() && last.isEquivalent(contract);
-		}
-		else {
+		} else {
 			return false;
 		}
 	}
@@ -916,8 +904,8 @@ public class Booking {
             if(latestCustomerContract != null) {
                 return latestCustomerContract.calcPackageDetails().stream().anyMatch(PackageDetails::hasDangerousGoods);
             }
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
+			log.error("Error while checking dangerous goods in booking contract", ex);
             return false;
         }
         return false;
