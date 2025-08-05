@@ -33,9 +33,9 @@ public class BookingServiceUtil {
                     .map(pack -> pack.getOutOfGaugeDetails())
                     .filter(oog-> oog != null
                             && oog.getNumberOfTransportableUnits()<=0
-                            && oog.getLength() != null && String.valueOf(oog.getLength().getValue())!=null && oog.getLength().getType() != null 
-                            && oog.getWidth() != null && String.valueOf(oog.getWidth().getValue())!=null && oog.getWidth().getType() != null
-                            && oog.getHeight() != null && String.valueOf(oog.getHeight().getValue())!=null && oog.getHeight().getType() !=null)
+                            && oog.getLength() != null && oog.getLength().getValue()!=null && oog.getLength().getType() != null 
+                            && oog.getWidth() != null && oog.getWidth().getValue()!=null && oog.getWidth().getType() != null 
+                            && oog.getHeight() != null && oog.getHeight().getValue()!=null && oog.getHeight().getType() !=null) 
                     .forEach(oog -> oog.setNumberOfTransportableUnits(1));
         }
 

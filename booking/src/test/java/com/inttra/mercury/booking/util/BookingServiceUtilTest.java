@@ -170,7 +170,36 @@ class BookingServiceUtilTest {
         verify(oogDetails, never()).setNumberOfTransportableUnits(1);
     }
 
-    private Dimension getDimension(double value, DimensionType type) {
+    @Test
+    void setsTransportableUnitsNullValue() {
+        Contract contract = new BookingRequestContract();
+        OutOfGaugeDetails oogDetails = new OutOfGaugeDetails();
+        oogDetails.setHeight(getDimension(null, DimensionType.Centimeter));
+        oogDetails.setWidth(getDimension(null, DimensionType.Centimeter));
+        oogDetails.setLength(getDimension(null, DimensionType.Centimeter));
+
+        PackageDetails packageDetails1 = new PackageDetails();
+        packageDetails1.setOutOfGaugeDetails(oogDetails);
+
+        PackageDetails packageDetails2 = new PackageDetails();
+        OutOfGaugeDetails oogDetails1 = new OutOfGaugeDetails();
+        oogDetails1.setHeight(getDimension(30.0, DimensionType.Centimeter));
+        oogDetails1.setWidth(getDimension(20.0, DimensionType.Centimeter));
+        oogDetails1.setLength(getDimension(10.0, DimensionType.Centimeter));
+        oogDetails1.setNumberOfTransportableUnits(-1);
+
+        packageDetails2.setOutOfGaugeDetails(oogDetails1);
+
+        contract.setCargoRoRoIndicator(true);
+        contract.setPackageDetails(List.of(packageDetails1, packageDetails2));
+        BookingServiceUtil.supplementNatureOfCargo(contract);
+
+        Assertions.assertEquals(0, contract.calcPackageDetails().get(0).getOutOfGaugeDetails().getNumberOfTransportableUnits());
+        Assertions.assertEquals(1, contract.calcPackageDetails().get(1).getOutOfGaugeDetails().getNumberOfTransportableUnits());
+    }
+    
+
+    private Dimension getDimension(Double value, DimensionType type) {
         Dimension dimension = new Dimension();
         dimension.setType(type);
         dimension.setValue(value);
