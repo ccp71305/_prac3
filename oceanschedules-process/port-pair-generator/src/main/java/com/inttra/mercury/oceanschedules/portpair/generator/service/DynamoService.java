@@ -51,10 +51,28 @@ public class DynamoService {
         long expiryTimeStamp = Instant.now().plusSeconds(400L * 24 * 60 * 60).getEpochSecond();
         dynamoValuesMap.put("expiresOn", new AttributeValue().withN(String.valueOf(expiryTimeStamp)));
         PutItemRequest putItemRequest = new PutItemRequest().withTableName(config.getDynamoConfig().getDynamoTable()).withItem(dynamoValuesMap);
-        PutItemResult putItemResult = dynamoClient.putItem(putItemRequest);
-        log.info("Dynamo upsert completed for scac: {}, portPairIndicator: {}, result: {}",
-                 externalAPIResponse.getScac(), portPairIndicator, putItemResult.getSdkHttpMetadata().getHttpStatusCode());
 
+        int maxRetries = 3;
+        for (int attempt = 1; attempt <= maxRetries; attempt++) {
+            try {
+                PutItemResult putItemResult = dynamoClient.putItem(putItemRequest);
+                log.info("Dynamo upsert completed for scac: {}, portPairIndicator: {}, result: {}",
+                        externalAPIResponse.getScac(), portPairIndicator, putItemResult.getSdkHttpMetadata().getHttpStatusCode());
+                break;
+            } catch (Exception e) {
+                log.warn("PutItem attempt {} failed: {}", attempt, e.getMessage());
+                if (attempt == maxRetries) {
+                    log.error("PutItem for {} failed after {} attempts", externalAPIResponse.getScac() + "-" + portPairIndicator, maxRetries, e);
+                    throw e;
+                }
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw new RuntimeException("Retry interrupted", ie);
+                }
+            }
+        }
 
     }
 }
