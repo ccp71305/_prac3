@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.aggregator.config.SparkConfig;
 import com.inttra.mercury.oceanschedules.process.aggregator.service.ScheduleAggregatorService;
 import com.inttra.mercury.oceanschedules.process.aggregator.util.MappingUtils;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SNSNotification;
@@ -67,6 +68,8 @@ class SchedulesAggregatorTaskTest {
     private SchedulesAggregatorTask task;
     @Mock
     private EventLogger eventLogger;
+    @Mock
+    private ExceptionEventHandler exceptionEventHandler;
 
     @Mock
     private ScheduleAggregatorService scheduleAggregatorService;
@@ -86,7 +89,7 @@ class SchedulesAggregatorTaskTest {
         lenient().when(awsConfig.getDynamoSegments()).thenReturn(1);
         lenient().when(awsConfig.getRegion()).thenReturn("us-east-1");
         lenient().when(messageRegisterService.blockMessage(any(),anyInt())).thenReturn(true);
-        task = new SchedulesAggregatorTask(config, messageRegisterService, eventLogger, scheduleAggregatorService);
+        task = new SchedulesAggregatorTask(config, messageRegisterService, eventLogger, scheduleAggregatorService,exceptionEventHandler);
     }
 
     @Test

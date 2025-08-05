@@ -8,6 +8,8 @@ import com.google.inject.Inject;
 import com.inttra.mercury.oceanschedules.process.aggregator.config.OceanSchedulesAggregatorConfig;
 import com.inttra.mercury.oceanschedules.process.aggregator.service.ScheduleAggregatorService;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
+import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.model.Event;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
@@ -30,6 +32,7 @@ public class SchedulesAggregatorTask {
     private final OceanSchedulesAggregatorConfig oceanSchedulesAggregatorConfig;
     private final MessageRegisterService messageRegisterService;
     private final ScheduleAggregatorService scheduleAggregatorService;
+    private final ExceptionEventHandler exceptionEventHandler;
     private final EventLogger eventLogger;
     private final static String SUCCESS = "success";
     private final static String FAILURE = "failure";
@@ -42,11 +45,12 @@ public class SchedulesAggregatorTask {
      * @param oceanSchedulesAggregatorConfig the aggregator configuration
      */
     @Inject
-    public SchedulesAggregatorTask(OceanSchedulesAggregatorConfig oceanSchedulesAggregatorConfig, MessageRegisterService messageRegisterService, EventLogger eventLogger, ScheduleAggregatorService scheduleAggregatorService) {
+    public SchedulesAggregatorTask(OceanSchedulesAggregatorConfig oceanSchedulesAggregatorConfig, MessageRegisterService messageRegisterService, EventLogger eventLogger, ScheduleAggregatorService scheduleAggregatorService, ExceptionEventHandler exceptionEventHandler) {
         this.oceanSchedulesAggregatorConfig = oceanSchedulesAggregatorConfig;
         this.messageRegisterService = messageRegisterService;
         this.eventLogger = eventLogger;
         this.scheduleAggregatorService = scheduleAggregatorService;
+        this.exceptionEventHandler = exceptionEventHandler;
     }
 
     /**
@@ -109,12 +113,18 @@ public class SchedulesAggregatorTask {
         } catch (Exception e) {
             processSuccess = false;
             log.error("Unexpected error processing message {}", messageId, e);
-            log.info("Processing Failed for scac: {} for date: {} Exception {} ", scac, processDate, e.getMessage());
+            log.error("Processing Failed for scac: {} for date: {} Exception {} ", scac, processDate, e.getMessage());
+            try {
+                exceptionEventHandler.handle(new ExceptionEvent(sqsMessage, e.getMessage()));
+            }catch (Exception ex){
+                log.error("Failed to handle exception event for message {}: {}", sqsMessage, ex.getMessage(), ex);
+            }
         } finally {
             if (metaData != null && startRunEvent != null) {
                 publishCloseRunEvent(metaData, sqsMessage, startRunEvent, processSuccess, scac);
                 log.info("Published Close Event");
             }
+            log.info("Aggregator process completed for scac {} processDate {} status {} ", scac, processDate, processSuccess ? "SUCCESS" : "FAILURE");
             ThreadContext.clearAll();
         }
     }
@@ -126,7 +136,7 @@ public class SchedulesAggregatorTask {
         } else {
             status = FAILURE;
         }
-        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("scac", scac).put("osProcess", "aggegatorProcess").put("osComponent", "aggregator").put("osStagingStatus", status).build();
+        final Map<String, String> tokens = new ImmutableMap.Builder<String, String>().put("scac", scac).put("osProcess", "aggregatorProcess").put("osComponent", "aggregator").put("osStagingStatus", status).build();
         eventLogger.logCloseRunEvent(metaData, startRunEvent, startRunEvent.getRunId(), message.getBody(), oceanSchedulesAggregatorConfig.getAwsConfig().getComponentName(), result, tokens);
     }
 
