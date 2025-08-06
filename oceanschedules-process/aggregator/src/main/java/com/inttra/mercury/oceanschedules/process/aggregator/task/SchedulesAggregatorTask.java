@@ -76,12 +76,14 @@ public class SchedulesAggregatorTask {
      */
     private void processMessage(Message sqsMessage) {
         log.info("Processing SQS Message: {}", sqsMessage);
+        long startTime = System.currentTimeMillis();
         String messageId = sqsMessage.getMessageId();
         String scac = null;
         MetaData metaData = null;
         Event startRunEvent = null;
         boolean processSuccess = false;
         String processDate = ObjectMapperUtil.LOCAL_DATE_FORMATTER.format(ZonedDateTime.now(ZoneId.of("UTC")));
+        boolean processedByThisInstance =false;
         try {
             String runId = UUID.randomUUID().toString();
             metaData = getMetaData(sqsMessage);
@@ -100,6 +102,7 @@ public class SchedulesAggregatorTask {
             /** Entire message register blocking is dependent on dynamodb TTL , which aws doesn't guarantee to be immediate.
              * So the block can remain for long even after success or failure run.  */
             if (canProcess(scac)) {
+                processedByThisInstance =true;
                 startRunEvent = publishStartRunEvent(metaData, sqsMessage, runId);
 
                 scheduleAggregatorService.processSchedules(scac, processDate, metaData);
@@ -124,7 +127,12 @@ public class SchedulesAggregatorTask {
                 publishCloseRunEvent(metaData, sqsMessage, startRunEvent, processSuccess, scac);
                 log.info("Published Close Event");
             }
-            log.info("Aggregator process completed for scac {} processDate {} status {} ", scac, processDate, processSuccess ? "SUCCESS" : "FAILURE");
+            long endTime = System.currentTimeMillis();
+            if(processedByThisInstance) {
+                log.info("Aggregator process completed for scac {} processDate {} status {} time taken {} minutes", scac, processDate, processSuccess ? "SUCCESS" : "FAILURE", (endTime - startTime) / 60000);
+            }else{
+                log.info("Aggregator process skipped by this instance for scac by  {} processDate {} ", scac, processDate);
+            }
             ThreadContext.clearAll();
         }
     }
