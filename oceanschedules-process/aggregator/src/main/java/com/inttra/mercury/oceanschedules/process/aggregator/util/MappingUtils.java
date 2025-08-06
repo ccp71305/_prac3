@@ -44,17 +44,17 @@ public class MappingUtils {
         inttraSchedule.setOriginUnloc(sparkPortPairSchedule.getLoadPortUnLocCode());
         inttraSchedule.setOriginLocationId(sparkPortPairSchedule.getLoadPortLocationId());
         inttraSchedule.setOriginCityName(sparkPortPairSchedule.getLoadPortName());
-        inttraSchedule.setOriginDepartureDate(sparkPortPairSchedule.getLoadPortDepartureDate() != null ? LocalDateTime.parse(sparkPortPairSchedule.getLoadPortDepartureDate(), DATE_TIME_FORMATTER) : null);
+        inttraSchedule.setOriginDepartureDate(StringUtils.isNotBlank(sparkPortPairSchedule.getLoadPortDepartureDate()) ? LocalDateTime.parse(sparkPortPairSchedule.getLoadPortDepartureDate(), DATE_TIME_FORMATTER) : null);
         inttraSchedule.setOriginArrivalDateActual(sparkPortPairSchedule.getLoadPortActualArrivalIndicator());
-        inttraSchedule.setOriginArrivalDate(sparkPortPairSchedule.getLoadPortArrivalDate() != null ? LocalDateTime.parse(sparkPortPairSchedule.getLoadPortArrivalDate(), DATE_TIME_FORMATTER) : null);
+        inttraSchedule.setOriginArrivalDate(StringUtils.isNotBlank(sparkPortPairSchedule.getLoadPortArrivalDate()) ? LocalDateTime.parse(sparkPortPairSchedule.getLoadPortArrivalDate(), DATE_TIME_FORMATTER) : null);
         inttraSchedule.setOriginArrivalDateActual(sparkPortPairSchedule.getLoadPortActualArrivalIndicator());
         inttraSchedule.setDestinationPortType(sparkPortPairSchedule.getDestinationPortType() != null ? PortType.fromAttribute(sparkPortPairSchedule.getDestinationPortType()) : null);
         inttraSchedule.setDestinationUnloc(sparkPortPairSchedule.getDestinationPortUnLocCode());
         inttraSchedule.setDestinationLocationId(sparkPortPairSchedule.getDestinationPortLocationId());
         inttraSchedule.setDestinationCityName(sparkPortPairSchedule.getDestinationPortName());
-        inttraSchedule.setDestinationArrivalDate(sparkPortPairSchedule.getDestinationPortArrivalDate() != null ? LocalDateTime.parse(sparkPortPairSchedule.getDestinationPortArrivalDate(), DATE_TIME_FORMATTER) : null);
+        inttraSchedule.setDestinationArrivalDate(StringUtils.isNotBlank(sparkPortPairSchedule.getDestinationPortArrivalDate()) ? LocalDateTime.parse(sparkPortPairSchedule.getDestinationPortArrivalDate(), DATE_TIME_FORMATTER) : null);
         inttraSchedule.setDestinationArrivalDateActual(sparkPortPairSchedule.getDestinationPortActualArrivalIndicator());
-        inttraSchedule.setDestinationDepartureDate(sparkPortPairSchedule.getDestinationPortDepartureDate() != null ? LocalDateTime.parse(sparkPortPairSchedule.getDestinationPortDepartureDate(), DATE_TIME_FORMATTER) : null);
+        inttraSchedule.setDestinationDepartureDate(StringUtils.isNotBlank(sparkPortPairSchedule.getDestinationPortDepartureDate()) ? LocalDateTime.parse(sparkPortPairSchedule.getDestinationPortDepartureDate(), DATE_TIME_FORMATTER) : null);
         inttraSchedule.setDestinationDepartureDateActual(sparkPortPairSchedule.getDestinationPortActualDepartureIndicator());
         inttraSchedule.setShortenedScheduleId(sparkPortPairSchedule.getShortenedScheduleId());
         inttraSchedule.setHashString(sparkPortPairSchedule.getHashString());
@@ -66,8 +66,8 @@ public class MappingUtils {
         inttraSchedule.setInterchangeTimestamp(sparkPortPairSchedule.getInterchangeTimestamp());
         inttraSchedule.setConveyanceReferenceNumber(sparkPortPairSchedule.getConveyanceReferenceNumber());
         inttraSchedule.setOriginDepartureDateActual(sparkPortPairSchedule.getLoadPortActualDepartureIndicator());
-        inttraSchedule.setCreatedDate(StringUtils.isNotEmpty(sparkPortPairSchedule.getCreatedDate())?LocalDateTime.parse(sparkPortPairSchedule.getCreatedDate(),DATE_TIME_FORMATTER):
-                StringUtils.isNotEmpty(sparkPortPairSchedule.getInterchangeTimestamp()) ? LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(), DATE_TIME_FORMATTER) : null);
+        inttraSchedule.setCreatedDate(StringUtils.isNotBlank(sparkPortPairSchedule.getCreatedDate())?LocalDateTime.parse(sparkPortPairSchedule.getCreatedDate(),DATE_TIME_FORMATTER):
+                StringUtils.isNotBlank(sparkPortPairSchedule.getInterchangeTimestamp()) ? LocalDateTime.parse(sparkPortPairSchedule.getInterchangeTimestamp(), DATE_TIME_FORMATTER) : null);
         return inttraSchedule;
     }
 
@@ -75,7 +75,7 @@ public class MappingUtils {
         SparkPortPairSchedule schedule = new SparkPortPairSchedule();
         schedule.setShortenedScheduleId(inttraSchedule.getShortenedScheduleId());
         schedule.setHashString(inttraSchedule.getHashString());
-        if (StringUtils.isNotEmpty(inttraSchedule.getInterchangeTimestamp())) {
+        if (StringUtils.isNotBlank(inttraSchedule.getInterchangeTimestamp())) {
             schedule.setInterchangeTimestamp(inttraSchedule.getInterchangeTimestamp());
         } else if (inttraSchedule.getScheduleSource() != null && inttraSchedule.getScheduleSource().equalsIgnoreCase(ScheduleSourceType.API.getScheduleSource())) {
             schedule.setInterchangeTimestamp(inttraSchedule.getCreatedDate().format(DATE_TIME_FORMATTER));
@@ -90,7 +90,7 @@ public class MappingUtils {
         schedule.setNetworkParticipantId(inttraSchedule.getNetworkParticipantId());
         schedule.setCarrierId(inttraSchedule.getCarrierId());
         schedule.setCompanyName(inttraSchedule.getCarrierName());
-        if(inttraSchedule.getConveyanceReferenceNumber() != null && StringUtils.isNotEmpty(inttraSchedule.getConveyanceReferenceNumber())) {
+        if(inttraSchedule.getConveyanceReferenceNumber() != null && StringUtils.isNotBlank(inttraSchedule.getConveyanceReferenceNumber())) {
             schedule.setConveyanceReferenceNumber(inttraSchedule.getConveyanceReferenceNumber());
         } else {
             schedule.setConveyanceReferenceNumber(StringUtils.stripToEmpty(inttraSchedule.getScac()) +
