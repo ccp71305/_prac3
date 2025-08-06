@@ -24,19 +24,27 @@ public class InttraLeg implements Serializable {
     private String transportName;       // Vessel name
     private String conveyanceNumber;    // Voyage Number
     private String departureUnloc;
+    private Integer departureLocationId;
+    private String departurePortType;
     private String departureCityName;
     private String departureCountry;
     private String departureSubdivision;
     private String departureTerminal;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime departureDate;
+    private String departureDepartureDate;
+    private Boolean departureDepartureDateActual;
+    private String departureArrivalDate;
+    private Boolean departureArrivalDateActual;
     private String arrivalUnloc;
+    private Integer arrivalLocationId;
+    private String arrivalPortType;
     private String arrivalCityName;
     private String arrivalCountry;
     private String arrivalSubdivision;
     private String arrivalTerminal;
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime arrivalDate;
+    private String arrivalArrivalDate;
+    private Boolean arrivalArrivalDateActual;
+    private String arrivalDepartureDate;
+    private Boolean arrivalDepartureDateActual;
     private Boolean transshipmentIndicator;
     private Integer transitDuration;    // in days
 }

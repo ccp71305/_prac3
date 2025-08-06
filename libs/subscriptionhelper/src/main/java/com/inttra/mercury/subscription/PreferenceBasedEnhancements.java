@@ -3,7 +3,8 @@ package com.inttra.mercury.subscription;
 public enum PreferenceBasedEnhancements {
 
     CUSTOMS_BROKER("CustomsBroker"),
-    SHIPMENT_IDENTIFYING_NUMBER("ShipmentIdentifyingNumber");
+    SHIPMENT_IDENTIFYING_NUMBER("ShipmentIdentifyingNumber"),
+    DGS_VARIANT("DGS CVL Code");
 
     String code;
 

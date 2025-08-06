@@ -18,12 +18,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -141,12 +136,16 @@ public class OSProcessService {
 
     private List<Map> startProcessByMetaData(MetaData metaData, String snsTopic) {
         final Set<String> ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
+        final Set<String> apiScacCodes = carrierService.getCarrierScacCodesByApiData();
+        final Set<String> combinedScacCodes = new HashSet<>();
+        combinedScacCodes.addAll(ediDataScacCodes);
+        combinedScacCodes.addAll(apiScacCodes);
         List<Map> result = new ArrayList<>();
         String scac = getScacFromMetaData(metaData);
         if (Strings.isNullOrEmpty(scac)) {
             log.error("SCAC code is null within MetaData {}", metaData);
             result.add(ImmutableMap.of(EMPTY_SCAC, createNewProcessStatus(EMPTY_SCAC_FAILURE)));
-        } else if (!scacCodeIsValid(scac, ediDataScacCodes)) {
+        } else if (!scacCodeIsValid(scac, combinedScacCodes)) {
             log.error("SCAC code is invalid within MetaData {}", metaData);
             result.add(ImmutableMap.of(scac, createNewProcessStatus(INVALID_SCAC_FAILURE)));
         } else {
@@ -193,11 +192,15 @@ public class OSProcessService {
      */
     private Map<String, Boolean> validateOrGetScacCodeList(List<String> scacCodes) {
         final Set<String> ediDataScacCodes = carrierService.getCarrierScacCodesByEdiData();
+        final Set<String> apiScacCodes = carrierService.getCarrierScacCodesByApiData();
+        Set<String> combinedScacCodes= new HashSet<>();
+        combinedScacCodes.addAll(ediDataScacCodes);
+        combinedScacCodes.addAll(apiScacCodes);
         final Map<String, Boolean> validatedScac = new HashMap<>();
         if (scacCodes == null || scacCodes.isEmpty()) {
-            ediDataScacCodes.forEach(scac -> validatedScac.put(scac, true));
+            combinedScacCodes.forEach(scac -> validatedScac.put(scac, true));
         } else {
-            scacCodes.forEach(scac -> validatedScac.put(scac, scacCodeIsValid(scac, ediDataScacCodes)));
+            scacCodes.forEach(scac -> validatedScac.put(scac, scacCodeIsValid(scac, combinedScacCodes)));
         }
         return validatedScac;
     }
@@ -283,5 +286,36 @@ public class OSProcessService {
 
     private CutoffOffset.OSProcessStatus createNewProcessStatus(String message) {
         return new CutoffOffset.OSProcessStatus(message, ZonedDateTime.now(ZoneId.of("UTC")).format(DATE_TIME_FORMATTER));
+    }
+
+    public List<Map> startAggregator(List<String> scacCodes) {
+        String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesAggregatorArn();
+        return startProcessByScac(scacCodes, snsTopic);
+    }
+
+
+    public List<Map> startAggregator(MetaData metaData) {
+        String snsTopic = oceanSchedulesConfig.getSNSConfig().getOceanSchedulesAggregatorArn();
+        return startAggregatorProcessByMetaData(metaData, snsTopic);
+    }
+
+
+    private List<Map> startAggregatorProcessByMetaData(MetaData metaData, String snsTopic) {
+        List<Map> result = new ArrayList<>();
+        String scac = getScacFromMetaData(metaData);
+        if (Strings.isNullOrEmpty(scac)) {
+            log.error("SCAC code is null within MetaData {}", metaData);
+            result.add(ImmutableMap.of(EMPTY_SCAC, createNewProcessStatus(EMPTY_SCAC_FAILURE)));
+        } else {
+            try {
+                sendSnsMessageByMetaData(metaData, snsTopic);
+                log.info("Submitted SCAC code {} to SNS {}", scac, snsTopic);
+                result.add(ImmutableMap.of(scac, createNewProcessStatus(SUCCESS)));
+            } catch (Exception ex) {
+                log.error("Error while submitting Aggregator message to SNS for carrier {}", scac, ex);
+                result.add(ImmutableMap.of(scac, createNewProcessStatus(FAILURE)));
+            }
+        }
+        return result;
     }
 }

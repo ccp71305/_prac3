@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import org.apache.commons.lang3.StringUtils;
 
@@ -21,7 +22,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class SupplementationUtil {
-    
+
+    public static final String RORO_CONTAINER_TYPE = "RORO";
+    public static final String BREAKBULK_CONTAINER_TYPE = "BRBU";
+    public static final String RORO_BB_AGENCY_CODE = "MutuallyDefined";
+
     public static void supplementOutboundContract(Contract copyOfContract, Booking booking) {
 
         if (booking == null) return;
@@ -197,5 +202,21 @@ public class SupplementationUtil {
                 declineReplaceMessage.addTransactionParty(booking.calcBooker());
             }
         }
+    }
+    
+    public static void supplementEquipmentResponsibleAgencyCode(Contract contract){
+
+        contract.calcEquipment().stream()
+                .filter(equipment -> {
+                    String sizeCodeValue = equipment.getEquipmentSizeCode() != null
+                            ? equipment.getEquipmentSizeCode().getSizeCodeValue()
+                            : null;
+                    return StringUtils.isNotBlank(sizeCodeValue)
+                            && (RORO_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue) || BREAKBULK_CONTAINER_TYPE.equalsIgnoreCase(sizeCodeValue))
+                            && (equipment.getEquipmentSizeCode().getSizeCodeType() == null
+                            || EquipmentSizeCodeType.MutuallyDefined != equipment.getEquipmentSizeCode().getSizeCodeType());
+                })
+                .forEach(equipment -> equipment.getEquipmentSizeCode().setSizeCodeType(RORO_BB_AGENCY_CODE));
+        
     }
 }

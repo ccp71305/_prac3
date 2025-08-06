@@ -57,6 +57,8 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/user/create
   - name: ui-configuration
     uri: https://api-beta.inttra.com/network/ui-configuration
+  - name: blacklist
+    uri: https://api-beta.inttra.com/network/blacklist-email/find
   - name: domain-whitelist
     uri: https://api-beta.inttra.com/network/participant/domainwhitelist
 
@@ -69,6 +71,6 @@ emailSenderConfig:
   sourceEmail: INTTRA Registration <no-reply@registration-beta.inttra.com>
 
 environmentConfig:
-  shipmentPortalURL: https://beta.inttra.com
-  myAdminPortalURL: https://myadmin-beta.inttra.com
-  myAdminHarmonizedPortalURL: https://my-admin-beta.inttra.com
+  shipmentPortalURL: https://beta.inttra.e2open.com
+  myAdminPortalURL: https://myadmin-beta.inttra.e2open.com
+  myAdminHarmonizedPortalURL: https://my-admin-beta.inttra.e2open.com

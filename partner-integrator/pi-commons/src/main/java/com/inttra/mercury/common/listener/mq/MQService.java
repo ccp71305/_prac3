@@ -35,6 +35,12 @@ public class MQService {
         log.info("Queue opened - " + configuration.getQueueName());
     }
 
+    // Package-private constructor for testing purposes
+    MQService(MQQueueManager mqMgr, MQQueue queue) {
+        this.mqMgr = mqMgr;
+        this.queue = queue;
+    }
+
     private MQQueueManager getMQManager(String hostName, String channel, int port,
                                         String userId, String password, String queueMgrName)
             throws Exception {
@@ -79,4 +85,3 @@ public class MQService {
         mqMgr.close();
     }
 }
-

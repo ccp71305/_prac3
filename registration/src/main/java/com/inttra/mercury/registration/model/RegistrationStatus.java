@@ -13,6 +13,7 @@ public enum RegistrationStatus {
     FAILED(false),
     UPDATED(false),
     DECLINED(true),
+    EMAIL_BLACKLISTED(false),
     DOMAIN_WHITELISTED(false),
     DOMAIN_WHITELIST_FAILED(false);
     private boolean terminal;

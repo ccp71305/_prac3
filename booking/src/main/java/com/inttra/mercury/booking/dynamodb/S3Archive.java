@@ -21,7 +21,7 @@ import java.util.List;
 
 public class S3Archive extends ConfiguredCommand<BookingConfig> {
 
-	private static final Logger logger = LoggerFactory.getLogger(S3Archive.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(S3Archive.class);
 
 	public S3Archive() {
 		super("s3archive", "Archive (or re-archive) all details for a given booking to S3");
@@ -50,7 +50,7 @@ public class S3Archive extends ConfiguredCommand<BookingConfig> {
 		
 		String inttraReferenceNumber = namespace.get("inttraReferenceNumber");
 		String s3ArchiveBucket = bookingConfig.getS3ArchiveBucket();
-		logger.info(String.format("Archiving payloads for booking %s to s3://%s", inttraReferenceNumber, s3ArchiveBucket));
+		LOGGER.info(String.format("Archiving payloads for booking %s to s3://%s", inttraReferenceNumber, s3ArchiveBucket));
 
 		List<BookingDetail> details = bookingDetailDao.findByInttraReferenceNumber(inttraReferenceNumber);
 

@@ -8,8 +8,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.inttra.mercury.oceanschedules.client.ExternalCommonClient;
 import com.inttra.mercury.oceanschedules.client.external.elasticsearch.ElasticSearchClient;
-import com.inttra.mercury.oceanschedules.client.external.hmm.HmmClient;
-import com.inttra.mercury.oceanschedules.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.dynamodb.RealTimeCache;
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
@@ -185,7 +183,12 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
                     T carrierResponse = getCarrierResponse(request, responseType, carrierResponseHeaders);
                     boolean errorResponse = false;
                     if (carrierResponse != null && !(errorResponse = ErrorResponse.class.isAssignableFrom(carrierResponse.getClass()))) {
+                        try{
                         schedules = mapCarrierResponseToSchedules(carrierResponse);
+                        } catch (Exception e){
+                            log.error("Error mapping carrier response to schedules for request {}. Exception {}", request, e.getMessage());
+                            schedules = elasticSearchClient.getSchedulesForExternalApiFailure(request);
+                        }
                     } else if (errorResponse) {
                         schedules = new ArrayList<>();
                     } else {
@@ -400,11 +403,6 @@ public abstract class ExternalClient<T> extends ExternalCommonClient implements 
     }
 
     private <P> Object getCarrierPayload(MultivaluedMap<String, P> payload) {
-        if (payload.get(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD) != null) {
-            return payload.getFirst(SwireClient.SWIRE_SCAC+SwireClient.PAYLOAD);
-        } else if (payload.get(HmmClient.HMM_SCAC+HmmClient.PAYLOAD) != null) {
-            return payload.getFirst(HmmClient.HMM_SCAC+HmmClient.PAYLOAD);
-        } // Other future POST Carrier requests with custom payload comes here.
         return payload;
     }
 

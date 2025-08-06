@@ -6,6 +6,7 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
@@ -78,6 +79,7 @@ import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.bui
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.marshallToString;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.randomSAMLId;
 import static com.inttra.mercury.sso.saml.services.common.SAMLMessageBuilder.signXmlObject;
+import static com.inttra.mercury.utils.misc.Constants.LOGIN_WITH_DOMAIN_SYNC_URL_PATTERN;
 
 @Slf4j
 public class SpService extends SamlService {
@@ -92,8 +94,8 @@ public class SpService extends SamlService {
     private static final List<String> ACCEPTED_OFAC_STATUSES = Arrays.asList("USER_APPROVED", "USER_ACTIVATED");
     private static final String USER_STATUS_ACTIVE = "ACTIVE";
 
-
     private SamlConfig samlConfig;
+    private EnvironmentConfig environmentConfig;
     private AuthKeyManager keyManager;
     private MetadataManager metadataManager;
     private UserService userService;
@@ -106,7 +108,7 @@ public class SpService extends SamlService {
     private UrlMappingService urlMappingService;
 
     @Inject
-    public SpService(SamlConfig samlConfig, AuthKeyManager keyManager, DecoderService decoderService,
+    public SpService(SamlConfig samlConfig, EnvironmentConfig environmentConfig, AuthKeyManager keyManager, DecoderService decoderService,
                      EncoderService encoderService, SecurityPolicyResolver securityPolicyResolver,
                      MetadataManager metadataManager, TokenService tokenService,
                      SamlMessageStorageService samlMessageStorageService, UserService userService,
@@ -119,6 +121,7 @@ public class SpService extends SamlService {
                 hostEvaluationService, entityIdAuthProviderNamesCache);
         this.metadataManager = metadataManager;
         this.samlConfig = samlConfig;
+        this.environmentConfig = environmentConfig;
         this.keyManager = keyManager;
         this.customSecurityValidationRules.add(new AuthNResponseValidationRule(samlMessageStorageService));
         this.userService = userService;
@@ -171,6 +174,7 @@ public class SpService extends SamlService {
     public void sendAuthNRequest(@Context HttpServletResponse response,
                                  String referrerUrlBase64Encoded,
                                  String destinationUrlBase64Encoded) throws Exception {
+        log.info("SpService : Parameters referrerUrlBase64Encoded {}  destinationUrlBase64Encoded {} ",referrerUrlBase64Encoded,destinationUrlBase64Encoded);
         String referrerUrl = new String(base64Decoder.decode(referrerUrlBase64Encoded));
         String destinationUrl = new String(base64Decoder.decode(destinationUrlBase64Encoded));
         log.info("SpService : sendAuthNRequest referrerUrl {}  destinationUrl {} ",referrerUrl,destinationUrl);
@@ -216,11 +220,6 @@ public class SpService extends SamlService {
             throw new SecurityException("User not found or not active for the given userId: " + userId);
         }
         Token userToken = getToken(samlUser);
-        httpResponse.addCookie(SSOHelper.getTokenCookie(userToken.getAccessToken(),uiConfigurationService.getDomainSwitchFlag()));
-        httpResponse.addCookie(SSOHelper.getScopeCookie(userToken.getScope(),uiConfigurationService.getDomainSwitchFlag()));
-        httpResponse.addCookie(SSOHelper.getDomainSwitchCookie(uiConfigurationService.getDomainSwitchFlag()));
-        httpResponse.addCookie(SSOHelper.getDomainSwitchCookieOldDomain(uiConfigurationService.getDomainSwitchFlag()));
-
         log.info("SpService processResponseMessage redirecting.");
         redirectWithCookie(messageContext.getRelayState(), httpResponse,httpRequest.getRequestURL().toString(),userToken);
     }
@@ -267,38 +266,12 @@ public class SpService extends SamlService {
     private void redirectWithCookie(String redirectUrl, HttpServletResponse response, String requestUrl, Token token) {
         try {
             log.info("redirectWithCookie: redirectUrl {} ",redirectUrl);
-            // redirect to destination page.
-            if(redirectUrl.contains("/sso?appName") && uiConfigurationService.getDomainSwitchFlag()) {
-                log.info("SSO Url detected. {} .Domain Switch enabled Proceeding to map the url for domain change", redirectUrl);
-                MultiValueMap queryParams =
-                        UriComponentsBuilder.fromUriString(redirectUrl).build().getQueryParams();
-                JSONObject params = new JSONObject();
-                params.put("appName",queryParams.getFirst("appName"));
-                if(queryParams.getFirst("func") !=null && StringUtils.isNotEmpty(queryParams.getFirst("func").toString())){
-                    params.put("func",queryParams.getFirst("func"));
-                }
-                if(queryParams.getFirst("pathParam") !=null && StringUtils.isNotEmpty(queryParams.getFirst("pathParam").toString())){
-                    params.put("pathParam",queryParams.getFirst("pathParam"));
-                }
-                if(queryParams.getFirst("hashParam") !=null && StringUtils.isNotEmpty(queryParams.getFirst("hashParam").toString())){
-                    params.put("hashParam",queryParams.getFirst("hashParam"));
-                }
-                String paramsStrings = params.toJSONString();
-                String base64EncodedParams = Base64.getEncoder().encodeToString(paramsStrings.getBytes(StandardCharsets.UTF_8));
-                redirectUrl = urlMappingService.getMappedUrl(base64EncodedParams);
-                log.info("redirectWithCookie: mapped redirectUrl {} ", redirectUrl);
-                if (!requestUrl.contains(Constants.COOKIE_DOMAIN_E2OPEN)) {
-                    String baseAuthUrl = requestUrl.substring(0, requestUrl.indexOf("/saml")).replace(Constants.COOKIE_DOMAIN, Constants.COOKIE_DOMAIN_E2OPEN);
-                    String domainSyncRedirectURL = String.format(baseAuthUrl + "/login" + "?syncdomain=false&authorization=%s&redirectUrl=%s", token.getAccessToken(),
-                            Strings.nullToEmpty(URLEncoder.encode(Base64.getEncoder().encodeToString(redirectUrl.getBytes(StandardCharsets.UTF_8)))));
-                    log.info("redirectWithCookie: domainSyncRedirectURL  {} ", domainSyncRedirectURL);
-                    redirectUrl = domainSyncRedirectURL;
-                }
-            }
-
+            String destinationEncodedUrl = !Strings.isNullOrEmpty(redirectUrl) ? (URLEncoder.encode(Base64.getEncoder().encodeToString(redirectUrl.getBytes(StandardCharsets.UTF_8)))) : null;
+            String loginWithCookieUrl = String.format(LOGIN_WITH_DOMAIN_SYNC_URL_PATTERN, environmentConfig.getAuthApiURL(), token.getAccessToken(), Strings.nullToEmpty(destinationEncodedUrl));
+            log.info("redirectWithCookie: loginWithCookieUrl {} ",loginWithCookieUrl);
             VelocityEngine velocityEngine = VelocityFactory.getEngine();
             VelocityContext context = new VelocityContext();
-            context.put(PARAM_REDIRECT_URL, redirectUrl);
+            context.put(PARAM_REDIRECT_URL, loginWithCookieUrl);
 
             HTTPOutTransport outTransport = new CustomHttpServletResponseAdapter(response, false);
             HTTPTransportUtils.addNoCacheHeaders(outTransport);

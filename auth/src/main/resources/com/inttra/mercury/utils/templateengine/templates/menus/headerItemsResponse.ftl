@@ -61,12 +61,14 @@
     </#if>
           - itemName: partnerConnections
             itemLabel: ${langBundle['header.label.partnerConnectionLabel']}
-            itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/companyAccount/partnerConnections/{ts}
+            itemLinkUrl: ${environmentConfig.myAdminPortalURL}/manage-partners
   </#if>
   <#if roles?contains("3008") || roles?contains("3006") || roles?contains("3007") || roles?contains("3010") || roles?contains("3003") || roles?contains("3000") || roles?contains("3002") || roles?contains("3001")>
       - itemName: search
         itemLabel: ${langBundle['header.label.search']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/search/companies/{ts}
+  </#if>
+  <#if roles?contains("3000") || roles?contains("3002") || roles?contains("3001")>
       - itemName: tools
         itemLabel: ${langBundle['header.label.toolsLabel']}
         itemLinkUrl: ${environmentConfig.shipmentPortalURL}/admin/adminView#/adminAccount/tools
@@ -77,7 +79,7 @@
     childItems:
       - itemName: liveChat
         itemLabel: ${langBundle['header.label.live.chat']}
-        itemLinkUrl: https://e2open.secure.force.com/liveagent
+        itemLinkUrl: https://e2open.my.salesforce-sites.com/liveagent
       - itemName: customerService
         itemLabel: ${langBundle['header.label.customer.service.center']}
         itemLinkUrl: https://www.inttra.com/contact-us

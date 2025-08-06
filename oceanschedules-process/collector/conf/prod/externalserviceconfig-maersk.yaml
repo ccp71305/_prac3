@@ -1,0 +1,12 @@
+externalServiceDefinition:
+  name: maersk
+  uri: https://api.maersk.com/products/ocean-products
+  method: GET
+  queryParams:
+  headers:
+    Consumer-Key: 0Nrul4oPKTEzfF7Iztuzv2ovKFaVnzAw
+  retry: 1
+  scacs:
+    - MAEU
+    - MAEI
+  jobIntervalMinutes: 10 # How often to run the job in minutes

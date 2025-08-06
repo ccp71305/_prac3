@@ -16,5 +16,6 @@ public class PortPairGeneratorConfig {
     private String stagingPath;
     private List<CarrierConfig> carrierConfigs;
     private ESConfiguration esConfiguration;
+    private DynamoConfig dynamoConfig;
 
 }

@@ -57,6 +57,8 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/user/create
   - name: ui-configuration
     uri: https://api.inttra.com/network/ui-configuration
+  - name: blacklist
+    uri: https://api.inttra.com/network/blacklist-email/find
   - name: domain-whitelist
     uri: https://api.inttra.com/network/participant/domainwhitelist
 
@@ -69,6 +71,6 @@ emailSenderConfig:
   sourceEmail: INTTRA Registration <no-reply@registration.inttra.com>
 
 environmentConfig:
-  shipmentPortalURL: https://ship.inttra.com
-  myAdminPortalURL: https://myadmin.inttra.com
-  myAdminHarmonizedPortalURL: https://my-admin.inttra.com
+  shipmentPortalURL: https://ship.inttra.e2open.com
+  myAdminPortalURL: https://myadmin.inttra.e2open.com
+  myAdminHarmonizedPortalURL: https://my-admin.inttra.e2open.com

@@ -1,0 +1,14 @@
+externalServiceDefinition:
+  name: swire
+  uri: https://ssapi.swiredigital.com/swire/experience/api/v1/schedule/live-schedule
+  method: POST
+  queryParams:
+  headers:
+    client_id: ${awsps:/inttra2/prod/oceanschedules/swire/clientId}
+    client_secret: ${awsps:/inttra2/prod/oceanschedules/swire/clientSecret}
+  retry: 1
+  scacs:
+    - CHVW
+  jobIntervalMinutes: 10 # How often to run the job in minutes
+
+

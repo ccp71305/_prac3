@@ -14,6 +14,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MatchedBooking {
+    private String bookerEDIId;
     private String bookingNumber;
     private boolean nonInttraBooking;
     private Set<TransactionParty> bookingParties;

@@ -1,6 +1,7 @@
 package com.inttra.mercury.webbl.model;
 
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.webbl.model.types.LocationIdentifierType;
 import com.inttra.mercury.webbl.model.types.LocationType;
 import lombok.AllArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.List;
 @AllArgsConstructor
 @EqualsAndHashCode
 @DynamoDBDocument
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Location {
 
     private LocationType locationType;

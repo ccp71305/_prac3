@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
@@ -64,21 +65,16 @@ public class SubscriptionServiceTest {
 
     }
 
+    
+
     @Test
-    public void testGetSubscriptionsByEDIId(){
-
+    public void testGetByEdiId() {
         Subscription subscription = Subscription.builder().hashKey("5555").name("test")
-                .inttraCompanyId(112233).build();
-        List<Subscription> subscriptions = new ArrayList<>();
-        subscriptions.add(subscription);
-        doReturn(Optional.ofNullable(subscriptions)).when(client).get(any(),any(),any(GenericType.class));
-
-        List<Subscription> subscriptionsList = subscriptionService.getSubscriptions();
-
-        Assertions.assertTrue(subscriptionsList!=null);
-        Assertions.assertTrue(subscriptionsList.size()==1);
-
+                .ediId("10").build();
+        String ediId = "10";
+        List<Subscription> subscriptions = List.of(new Subscription());
+        Optional<List<Subscription>> optSubscriptions = Optional.of(subscriptions);
+        doReturn(optSubscriptions).when(client).get(any(),any(),any(GenericType.class));
+        assertEquals(subscriptions, subscriptionService.getSubscriptionsByEdiId(ediId));
     }
-
-
 }

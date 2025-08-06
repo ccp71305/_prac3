@@ -24,7 +24,10 @@
                 Sub Risk 2:  {{ imoCode2 }}<br/>
                 {{~/if~}}
                 {{~#if undgNumberVariant }}
-                Variant:  {{ undgNumberVariant }}<br/>
+                Variant Code:  {{ undgNumberVariant }}<br/>
+                {{~/if~}}
+                {{~#if variantDescription }}
+                Variant Description:  {{ variantDescription }}<br/>
                 {{~/if~}}
                 {{~#if marinePollutant }}
                 {{ marinePollutant.description }}<br/>

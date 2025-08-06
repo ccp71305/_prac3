@@ -80,6 +80,17 @@ public class AuthHelper {
         return cookie;
     }
 
+
+    public static Cookie buildInttraWorksCookie(String iwToken) {
+        Cookie cookie = new Cookie("INTTRASESSIONKEY", iwToken);
+      //Inttraworks cookie is set for inttra.com domains irrespective of the domain switch/e2proxy flag.
+        cookie.setDomain(".inttra.com");
+        cookie.setPath(COOKIE_PATH);
+        cookie.setMaxAge(COOKIE_EXPIRY_IN_SECONDS);
+        cookie.setVersion(0);
+        return cookie;
+    }
+
     public static Cookie buildDomainSwitchCookie(boolean switchValue, String domain) {
         Cookie cookie = new Cookie(COOKIE_NAME_DOMAIN_SWITCH, String.valueOf(switchValue));  // Adding leading and trailing space due to double quotes.
         cookie.setDomain(domain);

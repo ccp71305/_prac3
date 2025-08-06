@@ -24,7 +24,7 @@ import com.inttra.mercury.visibility.common.processor.exception.ProcessingExcept
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.outbound.config.OutboundProcessorConfig;
 import com.inttra.mercury.visibility.outbound.config.SqsProcessConfig;
-import com.inttra.mercury.visibility.outbound.processor.gis.GISOutboundGenerator;
+import com.inttra.mercury.visibility.outbound.processor.gis.OutboundGenerator;
 import jakarta.ws.rs.WebApplicationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,7 +58,7 @@ public class OutboundSingleTransactionProcessorTest {
     @Mock
     private SqsMessageHandler sqsMessageHandler;
     @Mock
-    private GISOutboundGenerator gisOutboundGenerator;
+    private OutboundGenerator gisOutboundGenerator;
     @Mock
     private ContainerEventOutboundDao containerEventOutboundDao;
     @Mock

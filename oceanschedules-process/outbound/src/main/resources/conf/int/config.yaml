@@ -1,9 +1,9 @@
 s3Config:
   s3Bucket: inttra-int-osng-workspace
-  s3InputPath: os/current
+  s3InputPath: os/aggregator/edi-outbound/full
   s3OutputBucket: inttra-int-osng-workspace
   s3OutputPath: os/outbound
-  s3DeltaPath: os/delta
+  s3DeltaPath: os/aggregator/edi-outbound/delta
   s3TransformerBucket: inttra-int-workspace
   s3LogPath: os/logs/outbound
   s3BridgeBucket: inttra-int-outbound-delivery

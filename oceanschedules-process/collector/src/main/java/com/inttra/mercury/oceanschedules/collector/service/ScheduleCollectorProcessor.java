@@ -6,16 +6,21 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorConfig;
+import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.PortPair;
+import com.inttra.mercury.oceanschedules.process.common.model.ServiceEnablement;
 import com.inttra.mercury.oceanschedules.process.common.threading.BoundedBlockingThreadPool;
 import com.inttra.mercury.oceanschedules.process.common.threading.model.ThreadPoolConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.ProcessingException;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.MDC;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,32 +59,34 @@ public class ScheduleCollectorProcessor {
 
     public void process() throws ProcessingException {
         try {
-            if(portPairReadOnlyDao.isEnabled(configuration.getExternalServiceDefinition().getName())) {
+            MDC.put("ID", configuration.getExternalServiceDefinition().getName());
+            log.info("Starting process");
+            ServiceEnablement serviceEnablement = portPairReadOnlyDao.getServiceEnablement(configuration.getExternalServiceDefinition().getName());
+            if(serviceEnablement == null ){
+                log.error("Service Enablement not found for external service :[{}]", configuration.getExternalServiceDefinition().getName());
+                throw new ProcessingException("Service Enablement entry not found for external service :[" + configuration.getExternalServiceDefinition().getName() + "]");
+            }
+            validateServiceEnablement(serviceEnablement);
+            /*Get the ExternalClient for the scac (It will be same External Carrier client  for all the scacs for a carrier )*/
+            OceanSchedulesMapper oceanSchedulesMapper = oceanSchedulesMappers.get(configuration.getExternalServiceDefinition().getScacs().get(0));
+            ThrottlingConfig throttlingConfig = ThrottlingConfig.builder().timeUnit(serviceEnablement.getTokenIntervalUnit()).tokenCount(serviceEnablement.getTokenCount()).interval(serviceEnablement.getTokenInterval()).build();
+            oceanSchedulesMapper.initializeTokenBucket(throttlingConfig);
+            if (serviceEnablement.isEnabledFlag()) {
                 BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
+                log.info("Collecting Portpairs");
                 List<PortPair> portPairs = portPairReadOnlyDao.collectPortPairs(configuration.getExternalServiceDefinition().getScacs());
                 log.info("Total port pairs fetched {} ", portPairs.size());
-                for (PortPair portPair : portPairs) {
-                    boundedBlockingThreadPool.execute(() -> {
-                        processPortPair(portPair);
-                    });
-                }
-                Thread.sleep(120000);
+                processPortpairsAndWaitForCompletion(portPairs, boundedBlockingThreadPool);
                 /*Error Retry Block*/
                 log.info("Starting error retry");
-                List<PortPair> retryPortPairs = portPairReadOnlyDao.collectRetryPortPairs(configuration.getExternalServiceDefinition().getScacs(),configuration.getRetryErrorCodes());
+                List<PortPair> retryPortPairs = portPairReadOnlyDao.collectRetryPortPairs(configuration.getExternalServiceDefinition().getScacs(), configuration.getRetryErrorCodes());
                 log.info("Total port pairs fetched for Error Retry {} ", retryPortPairs.size());
-                for (PortPair retryPortPair : retryPortPairs) {
-                    boundedBlockingThreadPool.execute(() -> {
-                        processPortPair(retryPortPair);
-                    });
-                }
+                processPortpairsAndWaitForCompletion(retryPortPairs, boundedBlockingThreadPool);
                 /*End Error Retry*/
-                Thread.sleep(120000);
-                log.info("Error retry Completed. Proceeding to shutdown OS Collector");
-                
-                shutdownAndAwaitTermination(boundedBlockingThreadPool);
-            }else{
-                log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ",configuration.getExternalServiceDefinition().getName());
+                log.info("Error retry Completed. collector process completed for external service :[{}]", configuration.getExternalServiceDefinition().getName());
+
+            } else {
+                log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ", configuration.getExternalServiceDefinition().getName());
             }
         } catch (Exception e) {
             log.error("{} - Failed processing", e);
@@ -88,8 +95,39 @@ public class ScheduleCollectorProcessor {
 
     }
 
+    private void validateServiceEnablement(ServiceEnablement serviceEnablement) {
+        if (StringUtils.isEmpty(serviceEnablement.getTokenIntervalUnit()) || serviceEnablement.getTokenInterval() == null || serviceEnablement.getTokenCount() == null) {
+            log.error("Throttling configuration is not set for external service :[{}] ", configuration.getExternalServiceDefinition().getName());
+            throw new ProcessingException("Throttling configuration is not set for external service :[" + configuration.getExternalServiceDefinition().getName() + "]");
+        }
+        try {
+            TimeUnit.valueOf(serviceEnablement.getTokenIntervalUnit());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ProcessingException("Invalid token interval unit [" + serviceEnablement.getTokenIntervalUnit() + "] for external service :[" + configuration.getExternalServiceDefinition().getName() + "]");
+        }
+
+
+    }
+
+    private void processPortpairsAndWaitForCompletion(List<PortPair> portPairs, BoundedBlockingThreadPool boundedBlockingThreadPool) throws InterruptedException {
+        if (!portPairs.isEmpty()) {
+            CountDownLatch collectorLatch = new CountDownLatch(portPairs.size());
+            for (PortPair portPair : portPairs) {
+                boundedBlockingThreadPool.execute(() -> {
+                    try {
+                        processPortPair(portPair);
+                    } finally {
+                        collectorLatch.countDown();
+                    }
+                });
+            }
+            collectorLatch.await(); // Blocks until all processPortPair calls are done
+        }
+    }
+
     private void processPortPair(PortPair portPair){
         try {
+            MDC.put("ID",configuration.getExternalServiceDefinition().getName());
             log.info("Processing Port Pair[ id: {} scac:{}, load:{}, destination:{} ]", portPair.getId(), portPair.getScac(), portPair.getLoadPortUnCode(), portPair.getDestinationPortUnCode());
 
             OceanSchedulesMapper mapper = oceanSchedulesMappers.get(portPair.getScac().toUpperCase());

@@ -1346,7 +1346,8 @@
                 {{~/if ~}}
                 {{~#if serviceType }}
                     Service Arrangement: &nbsp; {{#equals 'FCLFCL' serviceType }}FCL/FCL
-                    {{~ else equals 'FCLLCL' serviceType }}FCL/LCL{{/equals }}<br/>
+                    {{~ else equals 'FCLLCL' serviceType }}FCL/LCL
+                    {{~ else equals 'RRBU' serviceType }}RRBU{{/equals }}<br/>
                 {{~/if ~}}
                 {{~#if haulage.arrangement }}
                     Haulage Arrangement: &nbsp; {{#equals 'CarrierCarrier' haulage.arrangement }}Carrier haulage at Origin, Carrier haulage at Destination (CC)

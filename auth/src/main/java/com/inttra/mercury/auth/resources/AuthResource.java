@@ -265,34 +265,43 @@ public class AuthResource {
                                         @HeaderParam("sudoCompanyId") String sudoCompanyId,
                                         @HeaderParam("sudoModule") String sudoModule,
                                         @HeaderParam("rootPath") String rootPath,
-                                        @HeaderParam("iv-user") String e2ProxyLoginName,@HeaderParam("e2ProxyLoginName") String e2ProxyLoginFromFilter) {
-
+                                        @HeaderParam("iv-user") String e2ProxyLoginName,@HeaderParam("e2ProxyLoginName") String e2ProxyLoginFromFilter,
+                                        @Context HttpServletRequest httpRequest) {
+        //Added to exclude .inttra.com calls from e2proxy header validation.
 
         if (!Strings.isNullOrEmpty(access_token)) {
             Token token = tokenService.validateToken(access_token);
+
             if (uiConfigurationService.getE2ProxyEnabled()) {
-                log.info("iv-user header {} e2ProxyLoginFromFilter header {} ",e2ProxyLoginName,e2ProxyLoginFromFilter);
-                if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
-                    if ((StringUtils.isEmpty(e2ProxyLoginName) || "null" .equals(e2ProxyLoginName) || "(null)" .equals(e2ProxyLoginName))
-                            && (StringUtils.isNotEmpty(e2ProxyLoginFromFilter) && !"null" .equals(e2ProxyLoginFromFilter) || !"(null)" .equals(e2ProxyLoginFromFilter))) {
-                        //principal call originating from Authentication filter. iv-user header will be empty
-                        log.info("Ignoring iv-user header and checking with e2ProxyLoginName header value   {} ", e2ProxyLoginFromFilter);
-                        e2ProxyLoginName = e2ProxyLoginFromFilter;
-                    }
-                    // User request, originating from UI. Validate e2Proxy credentials
-                    if (StringUtils.isEmpty(e2ProxyLoginName)) {
-                        log.error("e2Proxy loginName not available for request token {} .", access_token);
-                        throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                    } else {
-                        User user = userService.getUserById(token.getUserId());
-                        if (user != null && !user.getLoginName().equals(e2ProxyLoginName)) {
-                            log.error("User mismatch . e2Proxy User {} , inttra user {} ",e2ProxyLoginName,user.getLoginName());
-                            //e2Proxy loginName does not belong to the token.
+                String primaryDomain = AuthHelper.getDomain(httpRequest);
+                //Check e2proxyHeaders only if request domain is inttra.e2open.com , bypass for inttra.com
+                if (!primaryDomain.equalsIgnoreCase(ACCEPTED_DOMAINS.get(0))) {
+                    log.info("iv-user header {} e2ProxyLoginFromFilter header {} ", e2ProxyLoginName, e2ProxyLoginFromFilter);
+                    if (!(token.getUserId() == 0) && (token.getGrantType().equals(PASSWORD) || token.getGrantType().equals(AUTHORIZATION_CODE))) {
+                        if ((StringUtils.isEmpty(e2ProxyLoginName) || "null".equals(e2ProxyLoginName) || "(null)".equals(e2ProxyLoginName))
+                                && (StringUtils.isNotEmpty(e2ProxyLoginFromFilter) && !"null".equals(e2ProxyLoginFromFilter) || !"(null)".equals(e2ProxyLoginFromFilter))) {
+                            //principal call originating from Authentication filter. iv-user header will be empty
+                            log.info("Ignoring iv-user header and checking with e2ProxyLoginName header value   {} ", e2ProxyLoginFromFilter);
+                            e2ProxyLoginName = e2ProxyLoginFromFilter;
+                        }
+                        // User request, originating from UI. Validate e2Proxy credentials
+                        if (StringUtils.isEmpty(e2ProxyLoginName)) {
+                            log.error("e2Proxy loginName not available for request token {} .", access_token);
                             throw new WebApplicationException(Response.Status.UNAUTHORIZED);
-                        }else{
-                            log.info("e2Proxy loginName {} matches with token {} ",e2ProxyLoginName,access_token);
+                        } else {
+                            User user = userService.getUserById(token.getUserId());
+                            if (user != null && !user.getLoginName().equals(e2ProxyLoginName)) {
+                                log.error("User mismatch . e2Proxy User {} , inttra user {} ", e2ProxyLoginName, user.getLoginName());
+                                //e2Proxy loginName does not belong to the token.
+                                throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+                            } else {
+                                log.info("e2Proxy loginName {} matches with token {} ", e2ProxyLoginName, access_token);
+                            }
                         }
                     }
+                } else {
+                    log.info("e2proxy Enabled but skipping e2Proxy header validation for domain {}", primaryDomain);
+
                 }
             }
             if (!Strings.isNullOrEmpty(rootPath)) {

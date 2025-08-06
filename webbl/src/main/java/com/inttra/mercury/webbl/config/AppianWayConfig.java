@@ -47,6 +47,12 @@ public class AppianWayConfig {
     @NotNull
     @Getter
     @Setter
-    private DataSourceFactory database;
+    private DataSourceFactory networkDataBase;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    private DataSourceFactory inttraDatabase;
 
 }

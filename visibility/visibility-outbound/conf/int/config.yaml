@@ -169,7 +169,9 @@ securityResources:
 
 outboundProcessorConfig:
   enabled: true
-  outboundS3Bucket: inttra-int-gis-delivery
+  outboundS3Bucket: inttra-int-workspace
+  outboundTransformerQueue: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_transformer_ce
+  outboundS3BucketGIS: inttra-int-gis-delivery
   outboundS3path: app/ob/315_IFTSTA_STAGE
   singleTransactionSqsProcessConfig:
     sqsThreadPoolConfig:

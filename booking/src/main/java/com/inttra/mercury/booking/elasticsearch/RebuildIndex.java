@@ -23,7 +23,7 @@ import java.util.List;
 
 public class RebuildIndex extends EnvironmentCommand<BookingConfig> {
 
-	private static final Logger logger = LoggerFactory.getLogger(CreateIndex.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(CreateIndex.class);
 
 	public RebuildIndex(Application application) {
 		super(application, "rebuild-index", "Rebuild the booking Elasticsearch index from DynamoDB");
@@ -57,7 +57,7 @@ public class RebuildIndex extends EnvironmentCommand<BookingConfig> {
     				indexer.index(booking);
         			count++;
     			} catch (Exception e) {
-    				logger.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
+    				LOGGER.error(String.format("Unable to reindex booking %s: %s", booking.getBookingId(), e.getMessage()), e);
         			failed++;
     			}
     			details.clear();
@@ -70,13 +70,13 @@ public class RebuildIndex extends EnvironmentCommand<BookingConfig> {
 				indexer.index(booking);
 				count++;
 			} catch (Exception e) {
-				logger.error(String.format("Unable to reindex booking %s: %s", booking.getInttraReferenceNumber(), e.getMessage()), e);
+				LOGGER.error(String.format("Unable to reindex booking %s: %s", booking.getInttraReferenceNumber(), e.getMessage()), e);
     			failed++;
 			}
 			details.clear();
     	}
     	
-    	logger.info(String.format("Reindexed %d bookings from %d details; %d failed to reindex", count, results.size(), failed));
+    	LOGGER.info(String.format("Reindexed %d bookings from %d details; %d failed to reindex", count, results.size(), failed));
     	
     }
 }

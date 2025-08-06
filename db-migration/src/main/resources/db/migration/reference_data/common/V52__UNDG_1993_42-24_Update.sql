@@ -1,0 +1,1 @@
+update Network.DangerousGoods set applicableReg='CVL' where undgNumber = '1993' and imdgVersion = '42-24' and variant in ('d','e','f','g','h','i','j','k','l');

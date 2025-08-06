@@ -18,6 +18,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventS
 import com.inttra.mercury.visibility.common.model.containerEvent.Location;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
@@ -89,6 +90,8 @@ public class MatchingProcessorTest {
     EventLogHandler eventLogHandler;
     @Mock
     ProcessingConstants processingConstants;
+    @Mock
+    IntegrationProfileFormatService integrationProfileFormatService;
 
     private SQSConfig sqsConfig;
     private MatcherProcessorConfig config;
@@ -134,7 +137,8 @@ public class MatchingProcessorTest {
                 containerEventOutboundDao,
                 formatService,
                 eventLogHandler,
-                containerEventPendingDao);
+                containerEventPendingDao,
+                integrationProfileFormatService);
     }
 
     @Test

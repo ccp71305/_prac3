@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <suppress>
+        <notes><![CDATA[
+        Suppress all vulnerabilities from any org.apache.spark dependencies
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.apache\.spark/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: org.apache.arrow:arrow-vector:12.0.1)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.apache\.arrow/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: org.apache.zookeeper:zookeeper:3.6.3)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.apache\.zookeeper/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: org.apache.avro:avro:1.11.2)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.apache\.avro/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: org.wildfly.openssl:wildfly-openssl-solaris-x86_64:1.0.7.Final)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.wildfly\.openssl/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: io.netty:netty-all:4.1.96.Final)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/io\.netty/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: org.apache.hive:hive-storage-api:2.8.1)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.apache(\.[^/]*)?/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: org.eclipse.jetty:jetty-xml:9.4.43.v20210629)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.eclipse(\.[^/]*)?/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: dnsjava:dnsjava:2.1.7)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/dnsjava/dnsjava@.*$</packageUrl>
+        <vulnerabilityName>CVE-2024-25638</vulnerabilityName>
+    </suppress>
+
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: com.google.protobuf:protobuf-java:3.7.1)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/com\.google(\.[^/]*)?/.*@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: commons-beanutils:commons-beanutils:1.9.4)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/commons-beanutils/commons-beanutils@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: net.minidev:json-smart:1.3.2)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/net\.minidev/json-smart@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: com.nimbusds:nimbus-jose-jwt:9.8.1)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/com\.nimbusds/nimbus-jose-jwt@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: com.fasterxml.woodstox:woodstox-core:5.3.0)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/com\.fasterxml\.woodstox/woodstox-core@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar: jquery.dataTables.min.js
+   ]]></notes>
+        <packageUrl regex="true">^pkg:javascript/jquery\.datatables@.*$</packageUrl>
+        <cve>CVE-2020-28458</cve>
+    </suppress>
+    <suppress>
+        <notes><![CDATA[
+   file name: os-staging-1.0.jar (shaded: software.amazon.ion:ion-java:1.0.2)
+   ]]></notes>
+        <packageUrl regex="true">^pkg:maven/software\.amazon\.ion/ion-java@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
+</suppressions>

@@ -5,6 +5,7 @@ import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.inject.Inject;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.oceanschedules.client.external.PortPairBuilderFactory;
 import com.inttra.mercury.oceanschedules.client.external.PortPairRequestBuilder;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.GeographyClient;
@@ -13,7 +14,9 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.config.ElasticSearchConfig;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairDao;
+import com.inttra.mercury.oceanschedules.persistence.portpair.SchedulesProStagingDao;
 import com.inttra.mercury.oceanschedules.persistence.portpair.model.PortPair;
+import com.inttra.mercury.oceanschedules.persistence.serviceenablement.ServiceEnablement;
 import com.inttra.mercury.oceanschedules.util.s3.S3Service;
 import io.searchbox.client.JestClient;
 import io.searchbox.client.JestResult;
@@ -25,6 +28,8 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.io.IOException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +66,7 @@ public class CarrierService {
     private final JestClient jestClient;
     private final PortPairDao portPairDao;
     private final PortPairBuilderFactory portPairBuilderFactory;
+    private final SchedulesProStagingDao schedulesProStagingDao;
 
     @Inject
     public CarrierService(NetworkParticipantClient networkParticipantClient,
@@ -69,7 +75,8 @@ public class CarrierService {
                           OceanSchedulesConfig oceanSchedulesConfig,
                           JestClient jestClient,
                           PortPairDao portPairDao,
-                          PortPairBuilderFactory portPairBuilderFactory) {
+                          PortPairBuilderFactory portPairBuilderFactory,
+                          SchedulesProStagingDao schedulesProStagingDao) {
         this.networkParticipantClient = networkParticipantClient;
         this.geographyClient = geographyClient;
         this.s3Service = s3Service;
@@ -77,6 +84,7 @@ public class CarrierService {
         this.jestClient = jestClient;
         this.portPairDao = portPairDao;
         this.portPairBuilderFactory = portPairBuilderFactory;
+        this.schedulesProStagingDao = schedulesProStagingDao;
     }
 
 
@@ -290,7 +298,9 @@ public class CarrierService {
         if (portPair == null) {
             throw new WebApplicationException(PORT_PAIR_IS_REQUIRED, Response.Status.BAD_REQUEST);
         }
-        validateScac(portPair.getScac());
+        /*Removing the scac validation since fo API only carriers ,
+         first time portpair addition will fail if validated agaisnt elastic or schedules_pro_staging dynaomo table*/
+       // validateScac(portPair.getScac());
         validateUnLocCode(portPair.getLoadPortUnCode());
         validateUnLocCode(portPair.getDestinationPortUnCode());
         if (portPair.getLoadPortUnCode().equalsIgnoreCase(portPair.getDestinationPortUnCode())) {
@@ -362,5 +372,42 @@ public class CarrierService {
             throw new NotFoundException(String.format("Port Pair Id %s is invalid", portPairId));
         }
         return optPortPair.get();
+    }
+
+    public Set<String> getCarrierScacCodesByApiData() {
+        Set<String> scacCodes = portPairDao.getScacsFromPortpair();
+        Set<String> validAPIScacs = schedulesProStagingDao.getExistingAPICarrierScacCodes(scacCodes);
+        return validAPIScacs;
+
+    }
+
+    public List<ServiceEnablement> getAllServiceEnablements() {
+        return portPairDao.getAllServiceEnablements();
+    }
+
+    public ServiceEnablement addServiceEnablement(ServiceEnablement serviceEnablement, InttraPrincipal user) {
+        LocalDateTime now = LocalDateTime.now();
+        serviceEnablement.setCreatedBy(user.getName());
+        serviceEnablement.setLastModifiedBy(user.getName());
+        serviceEnablement.setCreatedDate(now);
+        serviceEnablement.setLastModifiedDate(now);
+        try {
+            return portPairDao.addServiceEnablement(serviceEnablement);
+        }catch (Exception e) {
+            log.error("Error adding service enablement: {}", e.getMessage(), e);
+            if(e.getMessage() !=null && e.getMessage().contains("Duplicate entry")) {
+                throw new WebApplicationException("ServiceEnablement record already exist for externalServiceName : "+serviceEnablement.getExternalServiceName(), Response.Status.INTERNAL_SERVER_ERROR);
+            }
+            throw new WebApplicationException("Failed to add service enablement" +e.getMessage(), Response.Status.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public ServiceEnablement updateServiceEnablement(ServiceEnablement serviceEnablement, InttraPrincipal user) {
+
+        LocalDateTime now = LocalDateTime.now();
+        serviceEnablement.setLastModifiedBy(user.getName());
+        serviceEnablement.setLastModifiedDate(now);
+
+        return portPairDao.updateServiceEnablement(serviceEnablement);
     }
 }

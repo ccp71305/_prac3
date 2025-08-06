@@ -73,6 +73,10 @@ public class RegistrationDetail implements TimeToLive, DynamoHashKey<String> {
     private CompanyRole companyRole;
 
     @DynamoDBAttribute
+    @Projections(type = {DASHBOARD, EXPORT})
+    private String scacCode;
+
+    @DynamoDBAttribute
     @NotEmpty()
     @Size(max = 40)
     @Projections(type = {DASHBOARD, EXPORT})

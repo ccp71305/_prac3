@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.common.model.containerEvent;
 
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.AllArgsConstructor;
@@ -32,4 +33,8 @@ public class TransportationDetail {
     @Valid
     @ApiModelProperty(value = "List of unique ports include with this transportation plan.")
     private List<TransportationLocation> transportationLocations;
+
+    @ApiModelProperty(hidden = true)
+    @DynamoDBIgnore
+    private boolean transportationDetailsPresent;
 }

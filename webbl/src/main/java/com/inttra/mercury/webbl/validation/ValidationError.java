@@ -11,8 +11,6 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.validator.internal.engine.ConstraintViolationImpl;
-import org.hibernate.validator.internal.engine.path.PathImpl;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -119,49 +117,6 @@ public class ValidationError implements CodedException {
             });
         }
         return outMap;
-    }
-
-    String calcFriendlyName(ValidationContext context) {
-        if (constraintViolation != null) {
-            String propertyName = ((PathImpl) constraintViolation.getPropertyPath()).getLeafNode().getName();
-            return friendlyNames.getString(propertyName, context.getLocale(), propertyName);
-        } else {
-            return null;
-        }
-    }
-
-    String calcFieldName() {
-        if (constraintViolation != null) {
-            return ((PathImpl) constraintViolation.getPropertyPath()).getLeafNode().getName();
-        } else {
-            return null;
-        }
-    }
-
-    String calcExpectedValues() {
-        if (constraintViolation != null) {
-            Object value = ((ConstraintViolationImpl) constraintViolation).getExpressionVariables().get("expectedValues");
-            if (value != null) {
-                return value.toString();
-            } else {
-                return null;
-            }
-        } else {
-            return null;
-        }
-    }
-
-    String calcListInvalidValue() {
-        if (constraintViolation != null) {
-            Object value = ((ConstraintViolationImpl) constraintViolation).getExpressionVariables().get("invalidValue");
-            if (value != null) {
-                return MessageSupport.FunctionMapperImpl.trunc(value.toString());
-            } else {
-                return null;
-            }
-        } else {
-            return null;
-        }
     }
 
     public String calcDefaultMessage() {

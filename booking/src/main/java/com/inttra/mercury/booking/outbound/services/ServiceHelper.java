@@ -4,8 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.common.base.Stopwatch;
-import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
-import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
 import com.inttra.mercury.booking.model.BookingRequestContract;
@@ -13,23 +11,22 @@ import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.MarinePollutantType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceBasedEnhancements;
+import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
 import com.inttra.mercury.booking.outbound.custom.model.SpecialCharCustomization;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.Json;
-import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceBasedEnhancements;
-
-
-
+import jakarta.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.javers.common.collections.Arrays;
 
-import jakarta.inject.Inject;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
@@ -289,6 +286,10 @@ public class ServiceHelper {
                                     Arrays.asList(DGS_INHALANT_UI_VALUES).contains(dangerousGoods1.getInhalantHazard())) {
                                 dangerousGoods1.setInhalantHazard("true");
                             }
+                            //ION-12080
+                            dangerousGoods1.setVariantDescription(null);
+                            dangerousGoods1.setApplicableReg(null);
+                            dangerousGoods1.setVariant(null);
                         });
                     }
                 });
@@ -367,5 +368,26 @@ public class ServiceHelper {
                 }
             }
         }
+
+    public void excludeDGSVariant(Contract copyOfContract) {
+        if (copyOfContract instanceof BookingRequestContract) {
+            BookingRequestContract contract = (BookingRequestContract) copyOfContract;
+            List<PackageDetails> packageDetails = contract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetails1 -> {
+
+                    List<DangerousGoods> dangerousGoods = packageDetails1.getDangerousGoods();
+                    if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
+                        dangerousGoods.forEach(dangerousGoods1 -> {
+                            dangerousGoods1.setUndgNumberVariant(null);
+                            dangerousGoods1.setVariantDescription(null);
+                            dangerousGoods1.setApplicableReg(null);
+                            dangerousGoods1.setVariant(null);
+                        });
+                    }
+                });
+            }
+        }
+    }
 }
 

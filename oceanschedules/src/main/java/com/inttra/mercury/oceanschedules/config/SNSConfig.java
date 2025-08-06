@@ -10,4 +10,6 @@ public class SNSConfig {
     private String oceanSchedulesLoaderArn;
     private String oceanSchedulesOutboundArn;
     private String oceanSchedulesStagingArn;
+    private String oceanSchedulesAggregatorArn;
+
 }

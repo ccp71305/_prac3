@@ -213,6 +213,18 @@ public class NetworkParticipantDaoTest {
     }
 
     @Test
+    public void upsertNetworkIdentifier() throws Exception {
+        Identifier<NetworkParticipantIdentifierType> identifier =
+                Identifier.<NetworkParticipantIdentifierType>builder()
+                        .parentId(125)
+                        .type(NetworkParticipantIdentifierType.scacCode)
+                        .value("MSCU")
+                        .effectiveFromUtc(Date.from(Instant.now()))
+                        .build();
+        persistenceLayer.upsertNetworkIdentifier(identifier);
+    }
+
+    @Test
     public void updateNetworkParticipantWithGlobalId() throws Exception {
         NetworkParticipant networkParticipant = addNetworkParticipant("Sample Corporation");
         networkParticipant.setGlobalId("12345");

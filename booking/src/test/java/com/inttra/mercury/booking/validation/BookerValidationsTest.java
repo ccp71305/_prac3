@@ -7,7 +7,9 @@ import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.CancelMessage;
+import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
+import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SimpleParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
@@ -22,7 +24,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 public class BookerValidationsTest {
-
+    private static final String ERROR_666660 = "666660";
     @Test
     public void testCarrierReferenceNumberMustMatch() throws Exception {
 
@@ -253,6 +255,70 @@ public class BookerValidationsTest {
         Assert.assertNotNull(errorList);
         Assert.assertEquals(errorList.size(), 1);
         Assert.assertEquals(errorList.get(0).getKey(), BookerValidations.ERROR_000200);
+    }
 
+
+    @Test
+    public void testCheckShipmentIdExists_NoErrors() {
+        // Mock dependencies
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+        BookerValidations validations = new BookerValidations(bookingLocator);
+
+        Contract contract = Mockito.mock(Contract.class);
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+
+        // Set up contract with EDI channel and valid shipment ID
+        Mockito.when(contract.getChannel()).thenReturn(Channel.EDI);
+        Mockito.when(contract.getShipmentId()).thenReturn("VALID_SHIPMENT_ID");
+
+        // Call the method
+        List<ValidationError> errors = validations.checkShipmentIdExists(contract, context);
+
+        // Assert no errors
+        Assert.assertNotNull(errors);
+        Assert.assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    public void testCheckShipmentIdExists_MissingShipmentId() {
+        // Mock dependencies
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+        BookerValidations validations = new BookerValidations(bookingLocator);
+
+        Contract contract = Mockito.mock(Contract.class);
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+
+        // Set up contract with EDI channel and missing shipment ID
+        Mockito.when(contract.getChannel()).thenReturn(Channel.EDI);
+        Mockito.when(contract.getShipmentId()).thenReturn(null);
+
+        // Call the method
+        List<ValidationError> errors = validations.checkShipmentIdExists(contract, context);
+
+        // Assert one error
+        Assert.assertNotNull(errors);
+        Assert.assertEquals(errors.size(), 1);
+        Assert.assertEquals(errors.get(0).getCode(), BookerValidationsTest.ERROR_666660);
+        Assert.assertEquals(errors.get(0).getInvalidFieldName(), BookerValidations.SHIPMENT_ID);
+    }
+
+    @Test
+    public void testCheckShipmentIdExists_NonEDIChannel() {
+        // Mock dependencies
+        BookingLocator bookingLocator = Mockito.mock(BookingLocator.class);
+        BookerValidations validations = new BookerValidations(bookingLocator);
+
+        Contract contract = Mockito.mock(Contract.class);
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+
+        // Set up contract with non-EDI channel
+        Mockito.when(contract.getChannel()).thenReturn(Channel.API);
+
+        // Call the method
+        List<ValidationError> errors = validations.checkShipmentIdExists(contract, context);
+
+        // Assert no errors
+        Assert.assertNotNull(errors);
+        Assert.assertTrue(errors.isEmpty());
     }
 }

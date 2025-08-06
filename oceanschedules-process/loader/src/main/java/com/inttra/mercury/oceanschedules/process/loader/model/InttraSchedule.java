@@ -1,6 +1,5 @@
 package com.inttra.mercury.oceanschedules.process.loader.model;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -51,6 +50,29 @@ public class InttraSchedule implements Serializable {
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
 
-    /*InttraLegs are removed since Loader dosent populate legs*/
+    private List<InttraLeg> legs;
+    private String scheduleSource;
+    private String createdDate;
+    private Long shortenedScheduleId;
+    private String hashString;
+
+    //Additional EDI fields
+
+    private Integer networkParticipantId;
+    private String actionType;
+    private Integer originLocationId;
+    private String originPortType;
+    private Integer destinationLocationId;
+    private String destinationPortType;
+    private Boolean originDepartureDateActual;
+    private String originArrivalDate;
+    private Boolean originArrivalDateActual;
+    private Boolean destinationArrivalDateActual;
+    private String destinationDepartureDate;
+    private Boolean destinationDepartureDateActual;
+    private String vesselOwner;
+    private String alternateVoyageNumber;
+    private String interchangeTimestamp;
+    private String conveyanceReferenceNumber;
 
 }

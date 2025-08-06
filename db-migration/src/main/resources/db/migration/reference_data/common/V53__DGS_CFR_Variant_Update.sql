@@ -1,0 +1,1 @@
+update Network.DangerousGoods set variant = 'a' where undgNumber in (3077,3082) and variant is null and imdgVersion = '42-24';

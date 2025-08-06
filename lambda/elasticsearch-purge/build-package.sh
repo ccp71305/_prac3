@@ -20,4 +20,5 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile pac
 cd ${app_dir}/target
 echo -e \ "release info: ${rel_name}" > releaseinfo.txt
 mv ${app}-1.0-deployment_package.zip /app/${rel_name}.zip
+mv ${app_dir}/suppressions.xml /app/suppressions.xml
 mv releaseinfo.txt /app/${app}-latest.txt

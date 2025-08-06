@@ -7,14 +7,17 @@ import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.registration.exceptions.SendEmailException;
 import com.inttra.mercury.registration.model.AssignUserRequest;
 import com.inttra.mercury.registration.model.Audit;
+import com.inttra.mercury.registration.model.CompanyRole;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
+import com.inttra.mercury.registration.networkservices.blacklist.BlackListService;
 import com.inttra.mercury.registration.networkservices.company.CompanyComplianceService;
 import com.inttra.mercury.registration.networkservices.company.CompanyService;
 import com.inttra.mercury.registration.networkservices.company.model.Address;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyCreationRequest;
+import com.inttra.mercury.registration.networkservices.networkparticipant.NetworkParticipantService;
 import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import com.inttra.mercury.registration.networkservices.company.model.CompanyDomainWhitelist;
 import com.inttra.mercury.registration.networkservices.company.model.Contacts;
@@ -45,6 +48,7 @@ import java.util.stream.Collectors;
 import static com.inttra.mercury.registration.model.Constants.DYNAMODB_MAX_NUMBER_OF_DAYS_OLDER_THAN;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_APPROVED;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPANY_CREATED;
+import static com.inttra.mercury.registration.model.Constants.BLACKLISTED_EMAIL_ERROR;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_COMPLIANCE_CHECK;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_EMAIL_SENT_ERROR;
 import static com.inttra.mercury.registration.model.Constants.LOG_MESSAGE_INTTRACOMPANY_ID_ASSIGNED;
@@ -63,8 +67,11 @@ public class RegistrationService {
     private EmailSender emailSender;
     private UserService userService;
 
+    private BlackListService blackListService;
     private DomainWhitelistService domainWhitelistService;
     private UIConfigurationService uiConfigurationService;
+    private NetworkParticipantService networkParticipantService;
+    public static final int MAX_LENGTH_SCAC_CODE = 35;
 
     private final List<EmailType> declinedEmailTypeList = Arrays.asList(EmailType.DNR, EmailType.DDA, EmailType.DUA);
 
@@ -88,16 +95,20 @@ public class RegistrationService {
                                RegistrationDetailService registrationDetailService,
                                EmailSender emailSender,
                                UserService userService,
+                               BlackListService blackListService,
                                DomainWhitelistService domainWhitelistService,
-                               UIConfigurationService uiConfigurationService) {
+                               UIConfigurationService uiConfigurationService,
+                               NetworkParticipantService networkParticipantService) {
         this.executorService = executorService;
         this.companyService = companyService;
         this.companyComplianceService = companyComplianceService;
         this.registrationDetailService = registrationDetailService;
         this.emailSender = emailSender;
         this.userService = userService;
+        this.blackListService = blackListService;
         this.domainWhitelistService = domainWhitelistService;
         this.uiConfigurationService = uiConfigurationService;
+        this.networkParticipantService = networkParticipantService;
     }
 
 
@@ -152,14 +163,68 @@ public class RegistrationService {
         return registrationDetailService.get(registrationId);
     }
 
+    /**
+     * Normalizes and validates the SCAC code in the given RegistrationDetail.
+     * - Trims leading/trailing spaces.
+     * - Checks for spaces inside the code (not allowed).
+     * - Checks for non-alphanumeric characters (not allowed).
+     * - Converts to uppercase.
+     * - Checks if the SCAC code is already taken via networkParticipantService.
+     * Throws BadRequestException if any validation fails.
+     */
+    private void normalizeAndValidateScacCode(RegistrationDetail registrationDetail) {
+        if (!Strings.isNullOrEmpty(registrationDetail.getScacCode())) {
+            String trimmedValue = registrationDetail.getScacCode().trim();
+            // Check for spaces inside the SCAC code
+            if (trimmedValue.contains(" ")) {
+                log.error("SCAC code '{}' contains spaces for company '{}'",
+                        trimmedValue, registrationDetail.getCompanyName());
+                throw new BadRequestException("SCAC Code must not contain spaces.");
+            }
+
+            if (trimmedValue.length() > MAX_LENGTH_SCAC_CODE) {
+                log.error("SCAC code '{}' exceeds max length {} for company '{}'",
+                        trimmedValue, MAX_LENGTH_SCAC_CODE, registrationDetail.getCompanyName());
+                throw new BadRequestException("SCAC Code size must be between 0 and 35");
+            }
+            // Check for non-alphanumeric characters
+            if (!trimmedValue.matches("^[a-zA-Z0-9]+$")) {
+                log.error("SCAC code '{}' is not alphanumeric for company '{}'",
+                        trimmedValue, registrationDetail.getCompanyName());
+                throw new BadRequestException("SCAC Code must be alphanumeric.");
+            }
+            // Convert SCAC code to uppercase
+            String upperCaseValue = trimmedValue.toUpperCase();
+            registrationDetail.setScacCode(upperCaseValue);
+            // Check if SCAC code is already taken
+            if(networkParticipantService.checkIfScacCodeExists(registrationDetail.getScacCode())) {
+                log.error("SCAC code '{}' is already taken for company.", registrationDetail.getScacCode());
+                throw new BadRequestException("SCAC code is already taken");
+            }
+        }
+    }
+
     public RegistrationDetail register(InttraPrincipal loggedInUser, RegistrationDetail registrationDetail) {
         log.info("Registration Started for company: {}", registrationDetail.getCompanyName());
+        // Normalize and validate SCAC code:
+        // - Trims, checks for spaces, checks for alphanumeric, converts to uppercase, and checks for uniqueness.
+        //if the SCAC code is already taken, it will throw BadRequestException
+        normalizeAndValidateScacCode(registrationDetail);
+
         // Supplement registration message
         registrationDetail.setRegistrationStatus(RegistrationStatus.SUBMITTED);
         registrationDetail.setAudit(new Audit(loggedInUser));
         registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
         registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
         registrationDetail.setSubmittedOn(OffsetDateTime.now(Clock.systemUTC()));
+
+        if (!(registrationDetail.getCompanyRole() == CompanyRole.Carrier_NVO ||
+                registrationDetail.getCompanyRole() == CompanyRole.Carrier_VO) &&
+                !Strings.isNullOrEmpty(registrationDetail.getScacCode())) {
+            String errorMsg = "SCAC code is not allowed for non-carrier roles.";
+            log.error("{} for company: {}, registrationId: {}", errorMsg, registrationDetail.getCompanyName(), registrationDetail.getRegistrationId());
+            throw new BadRequestException(errorMsg);
+        }
 
         RegistrationDetail savedRegistration = null;
         try {
@@ -182,6 +247,16 @@ public class RegistrationService {
         }
         if(Strings.isNullOrEmpty(registrationDetailToBeUpdated.getRegistrationId())) {
             throw new IllegalArgumentException("RegistrationId cannot be empty");
+        }
+        // Trim and validate SCAC code before any logic
+        normalizeAndValidateScacCode(registrationDetailToBeUpdated);
+
+        // Remove SCAC code if company role is changed to non-carrier
+        if (!(registrationDetailToBeUpdated.getCompanyRole() == CompanyRole.Carrier_NVO ||
+                registrationDetailToBeUpdated.getCompanyRole() == CompanyRole.Carrier_VO) &&
+                !Strings.isNullOrEmpty(registrationDetailToBeUpdated.getScacCode())) {
+            log.info("Removing SCAC code '{}' as company role is updated to non-carrier for registrationId: {}", registrationDetailToBeUpdated.getScacCode(), registrationDetailToBeUpdated.getRegistrationId());
+            registrationDetailToBeUpdated.setScacCode(null);
         }
 
         RegistrationDetail updatedRegistration = registrationDetailService.validateAndOverride(registrationDetailToBeUpdated, loggedInUser);
@@ -210,6 +285,8 @@ public class RegistrationService {
 
     public RegistrationDetail approve(InttraPrincipal loggedInUser, String registrationId, Integer versionNumber) {
         RegistrationDetail persistedRegistrationDetail = registrationDetailService.validateAndGet(registrationId, versionNumber, loggedInUser.getId());
+
+        // Check if the registration is in a valid state for OFAC
         if(!RegistrationStatus.OFAC_PASSED.equals(persistedRegistrationDetail.getRegistrationStatus())) {
             throw new IllegalStateException("Company can only be approved when compliance check status is passed for registrationId: " + registrationId);
         }
@@ -220,6 +297,19 @@ public class RegistrationService {
                 .build();
 
         try {
+            /**
+             * BlackList Email Check
+             */
+
+            // Validate if email is not Blacklisted
+             boolean isEmailBlacklisted = blackListService.isEmailBlackListed(persistedRegistrationDetail.getBusinessEmail());
+             if (isEmailBlacklisted) {
+                 log.error("Email: {} provided is blacklisted for registrationId: {}", persistedRegistrationDetail.getBusinessEmail(), registrationId);
+                 registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.EMAIL_BLACKLISTED);
+                 registrationDetailToUpdate.setLogMessage(String.format(BLACKLISTED_EMAIL_ERROR, persistedRegistrationDetail.getBusinessEmail()));
+                 throw new BadRequestException(String.format("Email: %s is blacklisted for registrationId: %s", persistedRegistrationDetail.getBusinessEmail(), registrationId));
+             }
+
 
             /**
              * Company Creation
@@ -284,10 +374,11 @@ public class RegistrationService {
 
         }
         catch (Exception ex) {
-            log.error("Company approval failed for registration: " + registrationId, ex);
+            log.error("Company approval failed for registration: {} with exception {}", registrationId, ex.getMessage());
             registrationDetailToUpdate.setRegistrationStatus(RegistrationStatus.FAILED);
             registrationDetailToUpdate.setLogMessage("Company approval failed error: " + ex.getMessage());
-            registrationDetailToUpdate = registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, loggedInUser);
+            registrationDetailService.supplementAndUpdate(registrationDetailToUpdate, loggedInUser);
+            throw new BadRequestException(String.join(",",registrationDetailToUpdate.getLogMessage()));
         }
 
         return registrationDetailToUpdate;
@@ -387,7 +478,6 @@ public class RegistrationService {
 
         //1. Send Welcome email
         persistedRegistration = sendEmail(principal, persistedRegistration, EmailType.WLC);
-
         // 1. create inttra companyId:
         persistedRegistration = assignInttraCompanyIdToRegistration(principal, persistedRegistration);
 
@@ -404,7 +494,7 @@ public class RegistrationService {
         if(!Strings.isNullOrEmpty(prefferedLanguageCode) && prefferedLanguageCode.length() > 2) {
             prefferedLanguageCode = prefferedLanguageCode.substring(prefferedLanguageCode.length() - 2);
         }
-        return CompanyCreationRequest.builder()
+        CompanyCreationRequest.CompanyCreationRequestBuilder builder = CompanyCreationRequest.builder()
                 .registrationId(persistedRegistrationDetail.getRegistrationId())
                 .companyName(persistedRegistrationDetail.getCompanyName())
                 .inttraCompanyId(persistedRegistrationDetail.getInttraCompanyId())
@@ -421,8 +511,15 @@ public class RegistrationService {
                 .lastName(persistedRegistrationDetail.getLastName())
                 .telephoneNumber(persistedRegistrationDetail.getPhoneNumber())
                 .position(persistedRegistrationDetail.getJobFunction())
-                .preferredLanguage(prefferedLanguageCode)
-                .build();
+                .preferredLanguage(prefferedLanguageCode);
+
+        // Only set scacCode for carrier roles
+        if (persistedRegistrationDetail.getCompanyRole() == CompanyRole.Carrier_NVO ||
+            persistedRegistrationDetail.getCompanyRole() == CompanyRole.Carrier_VO) {
+            builder.scacCode(persistedRegistrationDetail.getScacCode());
+        }
+
+        return builder.build();
     }
 
 

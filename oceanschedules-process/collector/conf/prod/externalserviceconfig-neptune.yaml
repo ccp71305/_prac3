@@ -1,0 +1,13 @@
+externalServiceDefinition:
+  name: neptune
+  uri: https://erp-npdl.solverminds.net/vdsmgr/api/svm/getscheduleinfo
+  method: POST
+  queryParams:
+  headers:
+    Token: ${awsps:/inttra2/prod/oceanschedules/neptune/token}
+  retry: 1
+  scacs:
+    - NPDT
+  jobIntervalMinutes: 10 # How often to run the job in minutes
+
+

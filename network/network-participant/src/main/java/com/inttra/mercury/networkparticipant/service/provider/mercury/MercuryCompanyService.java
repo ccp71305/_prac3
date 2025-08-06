@@ -47,6 +47,7 @@ public class MercuryCompanyService {
     public static final String BRAZIL_COUNTRY_CODE = "BR";
     public static final String INDIA_GST_REGULAR_EXPRESSION = "\\d{2}[A-Z]{5}\\d{4}[A-Z]{1}[A-Z\\d]{1}[Z]{1}[A-Z\\d]{1}";
     public static final int MAX_LENGTH_GOVERNMENT_TAX_ID = 35;
+    public static final int MAX_LENGTH_SCAC_CODE = 35;
 
     @Inject
     public MercuryCompanyService(NetworkParticipantDao networkParticipantDao,
@@ -145,6 +146,29 @@ public class MercuryCompanyService {
                 .value(companyCreationRequest.getInttraCompanyId())
                 .effectiveFromUtc(new Date())
                 .build()));
+
+        // Only for carrier roles, set SCAC code after validation
+        if ((companyCreationRequest.getCompanyRole() == CompanyRole.Carrier_VO || companyCreationRequest.getCompanyRole() == CompanyRole.Carrier_NVO)
+                && !Strings.isNullOrEmpty(companyCreationRequest.getScacCode())) {
+            // Trim leading/trailing spaces before validation and assignment
+            String trimmedScac = companyCreationRequest.getScacCode().trim();
+            if (trimmedScac.contains(" ")) {
+                log.error("company creation- scacCode '{}' contains spaces for companyId '{}'",
+                        trimmedScac, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC Code must not contain spaces.");
+            }
+            String upperCaseValue = trimmedScac.toUpperCase();
+            if (checkIfIdentifierValueExists(upperCaseValue, NetworkParticipantIdentifierType.scacCode)) {
+                log.error("company creation- Duplicate or null SCAC code '{}' for companyId '{}'",
+                        upperCaseValue, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("Duplicate values are not allowed.");
+            }
+            networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
+                    .type(NetworkParticipantIdentifierType.scacCode)
+                    .value(upperCaseValue)
+                    .effectiveFromUtc(new Date())
+                    .build()));
+        }
 
         //Build Tax ID Idendifiers
         if(!Strings.isNullOrEmpty(companyCreationRequest.getGovernmentId())) {
@@ -338,6 +362,7 @@ public class MercuryCompanyService {
                     case inttraCompanyId:
                     case externalCompanyId:
                     case scacCode:
+                        validateSCACCode(identifier, networkParticipant);
                     default:
                         break;
 
@@ -379,6 +404,57 @@ public class MercuryCompanyService {
             }
         }
     }
+
+    private void validateSCACCode(Identifier<NetworkParticipantIdentifierType> identifier, NetworkParticipant networkParticipant) {
+        if (identifier != null && NetworkParticipantIdentifierType.scacCode.equals(identifier.getType())) {
+            // Check if company is active
+            if(networkParticipant.getStatus() == null || !"active".equalsIgnoreCase(networkParticipant.getStatus())) {
+                log.error("Attempted to add SCAC code '{}' for inactive companyId '{}'",
+                        identifier.getValue(), networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC code cannot be added for inactive companies.");
+            }
+
+            // Check if company has carrier functions
+            if (!(networkParticipant.hasCarrierFunctions())) {
+                log.error("Attempted to add SCAC code '{}' for non-carrier companyId '{}'",
+                        identifier.getValue(), networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC code is not allowed for non-carrier roles.");
+            }
+
+            // Trim leading/trailing spaces before validation
+            String trimmedValue = identifier.getValue().trim();
+            if (trimmedValue.contains(" ")) {
+                log.error("SCAC code '{}' contains spaces for companyId '{}'",
+                        trimmedValue, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC Code must not contain spaces.");
+            }
+            // Check SCAC code length
+            if (trimmedValue.length() > MAX_LENGTH_SCAC_CODE) {
+                log.error("SCAC code '{}' exceeds max length {} for companyId '{}'",
+                        trimmedValue, MAX_LENGTH_SCAC_CODE, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC Code cannot exceed 35 characters.");
+            }
+
+            // Check if SCAC code is alphanumeric
+            if (!trimmedValue.matches("^[a-zA-Z0-9]+$")) {
+                log.error("SCAC code '{}' is not alphanumeric for companyId '{}'",
+                        trimmedValue, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("SCAC Code must be alphanumeric.");
+            }
+
+            // Convert SCAC code to uppercase
+            String upperCaseValue = trimmedValue.toUpperCase();
+            identifier.setValue(upperCaseValue);
+
+            // Check for duplicate or null SCAC code
+            if (checkIfIdentifierValueExists(upperCaseValue, identifier.getType())) {
+                log.error("Duplicate or null SCAC code '{}' for companyId '{}'",
+                        upperCaseValue, networkParticipant.getInttraCompanyId());
+                throw new IllegalArgumentException("Duplicate values are not allowed.");
+            }
+        }
+    }
+
     public boolean checkIfIdentifierValueExists(String value, NetworkParticipantIdentifierType networkParticipantIdentifierType){
         return 0 < networkParticipantDao.getIdentifierCount(value, networkParticipantIdentifierType.name());
     }

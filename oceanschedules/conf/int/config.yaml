@@ -89,6 +89,7 @@ snsConfig:
   oceanSchedulesLoaderArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_loader
   oceanSchedulesOutboundArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_outbound
   oceanSchedulesStagingArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_staging
+  oceanSchedulesAggregatorArn: arn:aws:sns:us-east-1:081020446316:inttra_int_sns_start_osng_aggregator
 
 elasticSearchConfig:
   endpointUrl: https://search-inttra-int-es-osng-hexrya7ovva6z5prjhy5e5cp6e.us-east-1.es.amazonaws.com
@@ -111,68 +112,6 @@ externalServiceDefinitions:
     queryParams:
     headers:
     scacs:
-  - name: cma
-    uri: https://apis.cma-cgm.net/vesseloperation/route/v2/routings
-    method: GET
-    queryParams:
-    headers:
-      KeyId: c420e42f-8f19-44e0-96aa-d12b2ad80417
-    retry: 1
-    scacs:
-      - CMDU
-      - ANNU
-      - APLU
-      - CHNL
-    cacheExpiryMinutes: 10
-    useCacheControlHeader: true
-  - name: spil
-    uri: http://api.spil.co.id:6492/spilapi/api/services.json
-    method: POST
-    queryParams:
-    headers:
-      Authorization: '5422031a52353002aae49d9ae744930b031742b1 : 7110eda4d09e062aa5e4a390b0a572ac0d2c0220'
-    retry: 1
-    scacs:
-      - SPNU
-  - name: wecc
-    uri: http://odyssey.weclines.com/Odyssey/seam/resource/rest/schedules
-    queryParams:
-      pin: D6FE5D3B-BC75-4CD9-9487-219FC43E1DA2
-    method: GET
-    headers:
-    retry: 1
-    scacs:
-      - WECC
-    cacheExpiryMinutes: 10
-  - name: msc
-    uri: https://api.tech.msc.com/msc/ovconnectsch/routes/v1/sailingRoutes
-    method: GET
-    queryParams:
-    headers:
-    retry: 1
-    scacs:
-      - MSCU
-    cacheExpiryMinutes: 10
-  - name: one
-    uri: https://apis-test.one-line.com/v1/vessel/schedules
-    method: GET
-    queryParams:
-    headers:
-    retry: 1
-    scacs:
-      - ONEY
-    cacheExpiryMinutes: 10
-  - name: maersk-os
-    uri: https://api.maersk.com/products/ocean-products
-    method: GET
-    queryParams:
-    headers:
-      Consumer-Key: ltHMpp0lykdfdHOR1oxGMtDBs3w7TmkX
-    retry: 1
-    scacs:
-      - MAEU
-      - MAEI
-    cacheExpiryMinutes: 10
   - name: maersk-location
     uri: https://api.maersk.com/reference-data/locations
     method: GET
@@ -184,76 +123,7 @@ externalServiceDefinitions:
       - MAEU
       - MAEI
     cacheExpiryMinutes: 10
-  - name: mf
-    uri: https://marfret-uat-api.dr.locussoftware.com/Odyssey/seam/resource/rest/schedules
-    queryParams:
-      pin: c116946e-2b91-4594-b654-a1c1454625e1
-    method: GET
-    headers:
-    retry: 1
-    scacs:
-      - MFUS
-    cacheExpiryMinutes: 10
-  - name: swire
-    uri: https://msapi-stage.swiredigital-s3-staging.com/swire/experience/api/v1/schedule/live-schedule
-    method: POST
-    queryParams:
-    headers:
-      client_id: ${awsps:/inttra/int/oceanschedules/swire/clientId}
-      client_secret: ${awsps:/inttra/int/oceanschedules/swire/clientSecret}
-    retry: 1
-    scacs:
-      - CHVW
-    cacheExpiryMinutes: 10
-  - name: zim
-    uri: https://apigw.zim.com/vesselSchedule/v2/pointToPoint
-    method: GET
-    queryParams:
-    headers:
-    retry: 1
-    scacs:
-      - ZIMU
-    cacheExpiryMinutes: 10
-  - name: sealead
-    uri: https://prd.fullsteam.online/sap/opu/odata/sap/ZTM_GWA_INTTRA_SRV/ScheduleSet
-    queryParams:
-    method: GET
-    headers:
-      Authorization: ${awsps:/inttra/int/oceanschedules/sealead/authorization}
-    retry: 1
-    scacs:
-      - SJHH
-    cacheExpiryMinutes: 10
-  - name: hapagLloyd
-    uri: https://api.hlag.com/external/v0/point-to-point-routes
-    queryParams:
-    method: GET
-    headers:
-      X-IBM-Client-Id: ${awsps:/inttra/int/oceanschedules/hapagLloyd/xIbmClientId}
-      X-IBM-Client-Secret: ${awsps:/inttra/int/oceanschedules/hapagLloyd/xIbmClientSecret}
-    retry: 2
-    scacs:
-      - HLCU
-    cacheExpiryMinutes: 10
-  - name: hmm
-    uri: http://apigw.hmm21.com/gateway/ptpSchedule/v1/port-to-port-schedule
-    method: POST
-    queryParams:
-    headers:
-      x-Gateway-APIKey: ${awsps:/inttra/int/oceanschedules/hmm/xGatewayApiKey}
-    retry: 1
-    scacs:
-      - HDMU
-    cacheExpiryMinutes: 10
-  - name: evergreen
-    uri: https://qaews.switch-hub.com/server/sol/route/commercial/v1/point-to-point-routes
-    method: GET
-    queryParams:
-    headers:
-    retry: 1
-    scacs:
-      - EGLV
-    cacheExpiryMinutes: 10
+
 
 mscAuthServiceDefinitions:
   host: login.microsoftonline.com

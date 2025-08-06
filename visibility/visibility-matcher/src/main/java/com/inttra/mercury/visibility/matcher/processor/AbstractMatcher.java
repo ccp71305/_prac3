@@ -15,6 +15,7 @@ import com.inttra.mercury.visibility.common.model.containerEvent.converters.Stat
 import com.inttra.mercury.visibility.common.model.containerEvent.converters.StatusEventFormat;
 import com.inttra.mercury.visibility.common.networkservices.format.FormatService;
 import com.inttra.mercury.visibility.common.networkservices.format.model.Format;
+import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.IntegrationProfileFormatService;
 import com.inttra.mercury.visibility.common.networkservices.integrationprofileformat.model.IntegrationProfileFormat;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
@@ -47,7 +48,9 @@ public abstract class AbstractMatcher {
     protected final SQSConfig outboundSQS;
     protected final EventLogHandler eventLogHandler;
     protected final ContainerEventPendingDao containerEventPendingDao;
+    protected final IntegrationProfileFormatService integrationProfileFormatService;
     public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
+
 
     @Inject
     public AbstractMatcher(SQSClient sqsClient,
@@ -59,7 +62,7 @@ public abstract class AbstractMatcher {
                            FormatService formatService,
                            SQSConfig outboundSQS,
                            EventLogHandler eventLogHandler,
-                           ContainerEventPendingDao containerEventPendingDao) {
+                           ContainerEventPendingDao containerEventPendingDao, IntegrationProfileFormatService integrationProfileFormatService) {
         this.sqsClient = sqsClient;
         this.transactionSearchService = transactionSearchService;
         this.integrationSubscriptionService = integrationSubscriptionService;
@@ -70,6 +73,7 @@ public abstract class AbstractMatcher {
         this.outboundSQS = outboundSQS;
         this.eventLogHandler = eventLogHandler;
         this.containerEventPendingDao = containerEventPendingDao;
+        this.integrationProfileFormatService = integrationProfileFormatService;
     }
 
     abstract protected String getMetadataComponentName();
@@ -89,7 +93,7 @@ public abstract class AbstractMatcher {
         subscriptions = filterSubscriptionsForPremiumVisibility(containerEvent, subscriptions);
         log.debug("Subscriptions for Container Event id : {} before filtering {}", containerEvent.getHashKey(),
                 subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " " + subscription.getHashKey()).collect(Collectors.toSet()));
-        subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, subscriptions);
+        subscriptions = SubscriptionHelper.filterSubscriptions(containerEvent, subscriptions, integrationProfileFormatService);
         log.debug("Subscriptions for Container Event id : {} after filtering {}", containerEvent.getHashKey(),
                 subscriptions.stream().map(subscription -> subscription.getInttraCompanyId() + " " + subscription.getHashKey()).collect(Collectors.toSet()));
 
@@ -99,7 +103,7 @@ public abstract class AbstractMatcher {
                         .entrySet()
                         .stream()
                         .map(entry -> createContainerEventOutbound(entry.getKey(), entry.getValue(), containerEvent))
-                        .collect(Collectors.toList());
+                        .toList();
 
         // Send outbound transactions to SQS
         outboundTransactions.forEach(containerEventOutbound -> sendToOutboundSqs(containerEventOutbound, metaData,

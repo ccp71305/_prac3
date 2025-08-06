@@ -8,6 +8,7 @@ import com.inttra.mercury.oceanschedules.process.loader.config.OceanSchedulesLoa
 import com.inttra.mercury.oceanschedules.process.loader.config.SparkConfig;
 
 import com.inttra.mercury.oceanschedules.process.loader.model.ElasticSearchOSRecord;
+import com.inttra.mercury.oceanschedules.process.loader.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.loader.util.ElasticSearchUtil;
 import com.inttra.mercury.oceanschedules.process.loader.util.SparkUtil;
 import java.io.IOException;
@@ -29,7 +30,6 @@ import org.apache.spark.sql.Row;
 import org.apache.spark.sql.SparkSession;
 import org.elasticsearch.spark.rdd.api.java.JavaEsSpark;
 
-import static com.inttra.mercury.oceanschedules.process.common.listener.SQSListener.logger;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
@@ -72,6 +72,8 @@ public class TransshipmentAndUploadTaskTest {
 
     @Mocked
     JavaRDD<ElasticSearchOSRecord> osRecordJavaRDD;
+    @Mocked
+    Dataset<InttraSchedule> scheduleDataset;
 
     @Mocked
     JavaEsSpark javaEsSpark;
@@ -200,7 +202,7 @@ public class TransshipmentAndUploadTaskTest {
             result = indexName;
             s3WorkspaceService.listSubFolders(anyString, anyString);
             result = new ArrayList<>(List.of("folder-1", "folder-2"));
-            SparkUtil.createPortPairDataset(sparkSession, anyString);
+            SparkUtil.createInttraScheduleDataset(sparkSession, anyString);
             result = new IOException(mockedError);
         }};
 
@@ -224,10 +226,9 @@ public class TransshipmentAndUploadTaskTest {
             result = indexName;
             s3WorkspaceService.listSubFolders(anyString, anyString);
             result = new ArrayList<>(List.of("folder-1", "folder-2"));
-            SparkUtil.createPortPairDataset(sparkSession, anyString);
+            SparkUtil.createInttraScheduleDataset(sparkSession, anyString);
             result = dataset;
-            SparkUtil.mapDirectPortPairDatasetToJavaRDD(dataset);
-            result = osRecordJavaRDD;
+            result = scheduleDataset;
             JavaEsSpark.saveToEs(osRecordJavaRDD, anyString);
             result = new IOException(mockedError);
         }};
@@ -251,10 +252,9 @@ public class TransshipmentAndUploadTaskTest {
             result = indexName;
             s3WorkspaceService.listSubFolders(anyString, anyString);
             result = new ArrayList<>(List.of("folder-1", "folder-2"));
-            SparkUtil.createPortPairDataset(sparkSession, anyString);
+            SparkUtil.createInttraScheduleDataset(sparkSession, anyString);
             result = dataset;
-            SparkUtil.mapDirectPortPairDatasetToJavaRDD(dataset);
-            result = osRecordJavaRDD;
+            result = scheduleDataset;
             JavaEsSpark.saveToEs(osRecordJavaRDD, anyString);
             result = null;
         }};

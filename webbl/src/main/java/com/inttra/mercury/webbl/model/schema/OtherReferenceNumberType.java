@@ -8,12 +8,13 @@
 
 package com.inttra.mercury.webbl.model.schema;
 
-import java.util.ArrayList;
-import java.util.List;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -73,4 +74,7 @@ public class OtherReferenceNumberType {
         return this.orn;
     }
 
+    public void setOrn(List<String> orn) {
+        this.orn = orn;
+    }
 }

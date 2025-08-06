@@ -2,6 +2,7 @@ package com.inttra.mercury.visibility.outbound;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.visibility.common.model.Date;
 import com.inttra.mercury.visibility.common.model.DateFormat;
 import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
@@ -27,20 +28,25 @@ import com.inttra.mercury.visibility.common.model.containerEvent.converters.Stat
 import com.inttra.mercury.visibility.common.networkservices.geography.model.Geography;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.networkservices.referencedata.model.ContainerType;
+import com.inttra.mercury.visibility.common.networkservices.referencedata.model.StatusEventCode;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Action;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ActionType;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.ContainerEventPreferences;
 import com.inttra.mercury.visibility.common.networkservices.subscription.model.Subscription;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -257,6 +263,7 @@ public class TestUtil {
     public static ContainerEventEnrichedProperties createContainerEventEnrichedProperties(ContainerEventSubmission containerEventSubmission) {
         Map<String, Geography> resolvedLocations = createTransportationLocationGeography(containerEventSubmission.getTransportationDetails().getTransportationLocations());
         return ContainerEventEnrichedProperties.builder()
+                .statusEventCode(StatusEventCode.builder().eventCode("AE").active(true).build())
                 .carrierNetworkParticipant(createNetworkParticipant())
                 .eventLocationGeography(createGeography(null))
                 .isoContainerType(createContainerType())
@@ -294,12 +301,18 @@ public class TestUtil {
         ContainerEventEnrichedProperties containerEventEnrichedProperties = createContainerEventEnrichedProperties(containerEventSubmission);
         return ContainerEvent.builder()
                 .hashKey(hashKey)
-                .containerEventSubmission(createContainerEventSubmission())
+                .containerEventSubmission(containerEventSubmission)
                 .enrichedProperties(containerEventEnrichedProperties)
                 .expiresOn(createJavaDate())
                 .lastModifiedDateUtc(createOffsetDateTime())
                 .build();
     }
 
-
+    public static ContainerEvent loadEvent() {
+        try(InputStream inputStream = Objects.requireNonNull(TestUtil.class.getClassLoader().getResourceAsStream("awsContainerEventModel/containerEvent.json"))) {
+            return Json.fromJsonString(new String(inputStream.readAllBytes()), ContainerEvent.class);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load container event from JSON", e);
+        }
+    }
 }

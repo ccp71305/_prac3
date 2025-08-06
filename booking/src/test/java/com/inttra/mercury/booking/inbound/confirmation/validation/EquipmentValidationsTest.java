@@ -2,17 +2,25 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.AirFlow;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulageDate;
 import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.ReeferHandling;
+import com.inttra.mercury.booking.model.Common.Artifacts.Temperature;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.Weight;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Atmosphere;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.AirFlowType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentSizeCodeType;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.GasType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -23,7 +31,6 @@ import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import org.junit.jupiter.api.Assertions;
-import org.mockito.Mockito;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -31,11 +38,16 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static org.assertj.core.api.Assertions.*;
+import static com.inttra.mercury.booking.model.INTTRACommon.Types.EquipmentReferenceType.PurchaseOrderNumber;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class EquipmentValidationsTest {
 
@@ -49,7 +61,7 @@ public class EquipmentValidationsTest {
     @BeforeMethod
     public void setUp() throws Exception {
         confirmPendingMessage = new ConfirmPendingMessage();
-        referenceDataService = Mockito.mock(ReferenceDataService.class);
+        referenceDataService = mock(ReferenceDataService.class);
         DateValidations dateValidations = new DateValidations();
         validationHelper = new ValidationHelper(dateValidations);
         equipmentValidations = new EquipmentValidations(referenceDataService, validationHelper);
@@ -142,8 +154,8 @@ public class EquipmentValidationsTest {
         ContainerType containerType = ContainerType.builder().groupCode(TestSupport.genRandomString("GRP_CODE_"))
             .id(TestSupport.getRandomNumber()).build();
 
-        Mockito.when(referenceDataService.getContainerGroupType("22B0")).thenReturn(Optional.of(containerType));
-        Mockito.when(referenceDataService.getContainerGroupType("22B1")).thenReturn(Optional.empty());
+        when(referenceDataService.getContainerGroupType("22B0")).thenReturn(Optional.of(containerType));
+        when(referenceDataService.getContainerGroupType("22B1")).thenReturn(Optional.empty());
         rules.add(equipmentValidations::checkEquipmentCodes);
         new ValidationPlan(rules).execute(confirmPendingMessage,validationContext);
 
@@ -527,4 +539,230 @@ public class EquipmentValidationsTest {
         assertThat(validationContext.getValidationErrors().get(0)).hasFieldOrPropertyWithValue("key", "228008");
     }
 
+    @Test
+    public void reeferValidations_addsErrorWhenReeferContainerHasNoTemperatureOrNar() {
+
+        List<Equipment> equipments = getEquipments(1);
+        equipments.get(0).setTemperature(null);
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Reefer").build()));
+
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("200614");
+    }
+
+    @Test
+    public void reeferValidations_addsErrorWhenNonControlledContainerHasTemperatureOrNar() {
+        List<Equipment> equipments = getEquipments(1);
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Other").build()));
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("200615");
+    }
+
+    @Test
+    public void reeferValidations_addsErrorWhenActiveReeferHasInvalidFlagsWithoutTemperature() {
+
+      
+        List<Equipment> equipments = getEquipments(1);
+        equipments.get(0).setTemperature(null);
+        ReeferHandling reeferHandling = new ReeferHandling();
+        reeferHandling.setHumidity(true);
+        equipments.get(0).setReeferHandling(reeferHandling);
+        confirmPendingMessage.setEquipments(equipments);
+        
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Hybrid").build()));
+
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("215235");
+    }
+
+    @Test
+    public void reeferValidations_addsErrorWhenNonActiveReeferHasTemperature() {
+        List<Equipment> equipments = getEquipments(1);
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        equipments.get(0).setNonActiveReefer(true);
+        confirmPendingMessage.setEquipments(equipments);
+        
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Hybrid").build()));
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("200616");
+    }
+
+    @Test
+    public void reeferValidations_doesNotAddErrorForValidReeferContainer() {
+        List<Equipment> equipments = getEquipments(1);
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Reefer").build()));
+
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isEmpty();
+    }
+
+
+    @Test
+    public void reeferValidations_addsErrorWhenDecimalCheckForAirflow() {
+        List<Equipment> equipments = getEquipments(1);
+        AirFlow airFlow = new AirFlow();
+        airFlow.setType(AirFlowType.CBM);
+        airFlow.setValue(2.222D);
+        equipments.get(0).setAirFlow(airFlow);
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Hybrid").build()));
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("215184");
+    }
+
+    @Test
+    public void reeferValidations_addsErrorWhenPositiveCheckForAirflow() {
+        List<Equipment> equipments = getEquipments(1);
+        AirFlow airFlow = new AirFlow();
+        airFlow.setType(AirFlowType.CBM);
+        airFlow.setValue(-2.222D);
+        equipments.get(0).setAirFlow(airFlow);
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Hybrid").build()));
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("215184");
+    }
+
+    @Test
+    public void reeferValidations_addsErrorWhenPositiveCheckForHumidity() {
+        List<Equipment> equipments = getEquipments(1);
+        Atmosphere atmosphere = new Atmosphere();
+        atmosphere.setGasType(GasType.HUMIDITY);
+        atmosphere.setSettingValue("-2.222");
+        equipments.get(0).setAtmosphere(Collections.singletonList(atmosphere));
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Hybrid").build()));
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("215184");
+    }
+
+    @Test
+    public void reeferValidations_addsErrorWhenDecimalCheckForHumidity() {
+        List<Equipment> equipments = getEquipments(1);
+        Atmosphere atmosphere = new Atmosphere();
+        atmosphere.setGasType(GasType.HUMIDITY);
+        atmosphere.setSettingValue("2.2222");
+        equipments.get(0).setAtmosphere(Collections.singletonList(atmosphere));
+        equipments.get(0).setTemperature(Temperature.builder().value("5.0").build());
+        confirmPendingMessage.setEquipments(equipments);
+
+        when(referenceDataService.getContainerGroupType(any())).thenReturn(Optional.of(ContainerType.builder().typeCategory("Hybrid").build()));
+        List<ValidationError> errors = equipmentValidations.reeferValidations(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("215184");
+    }
+    
+    @Test
+    public void checkReferenceLength_addsErrorWhenReferenceValueExceedsMaxLength() {
+        
+        List<Equipment> equipments = getEquipments(1);
+        EquipmentReference equipmentReference = new EquipmentReference();
+        equipmentReference.setEquipmentReferenceType(EquipmentReferenceType.UniqueConsignmentNumber.toString());
+        equipmentReference.setEquipmentReferenceValue("A".repeat(46));
+        equipments.get(0).setReferences(Collections.singletonList(equipmentReference));
+        confirmPendingMessage.setEquipments(equipments);
+        
+        List<ValidationError> errors = equipmentValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("999990");
+    }
+
+    @Test
+    public void checkReferenceLength_doesNotAddErrorWhenReferenceValueIsWithinMaxLength() {
+        List<Equipment> equipments = getEquipments(1);
+        EquipmentReference equipmentReference = new EquipmentReference();
+        equipmentReference.setEquipmentReferenceType(EquipmentReferenceType.CanadianCargoControlNumber.toString());
+        equipmentReference.setEquipmentReferenceValue("A".repeat(45));
+        equipments.get(0).setReferences(Collections.singletonList(equipmentReference));
+        confirmPendingMessage.setEquipments(equipments);
+
+        List<ValidationError> errors = equipmentValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isEmpty();
+    }
+
+    @Test
+    public void checkReferenceLength_addsErrorForDefaultReferenceTypeExceedingMaxLength() {
+        List<Equipment> equipments = getEquipments(1);
+        EquipmentReference equipmentReference = new EquipmentReference();
+        equipmentReference.setEquipmentReferenceType(PurchaseOrderNumber.toString());
+        equipmentReference.setEquipmentReferenceValue("A".repeat(36));
+        equipments.get(0).setReferences(Collections.singletonList(equipmentReference));
+        confirmPendingMessage.setEquipments(equipments);
+
+        List<ValidationError> errors = equipmentValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isNotEmpty();
+        assertThat(errors).extracting(ValidationError::getCode).containsExactly("999990");
+    }
+
+    @Test
+    public void checkReferenceLength_doesNotAddErrorForDefaultReferenceTypeWithinMaxLength() {
+        List<Equipment> equipments = getEquipments(1);
+        EquipmentReference equipmentReference = new EquipmentReference();
+        equipmentReference.setEquipmentReferenceType("Invalid");
+        equipmentReference.setEquipmentReferenceValue("A".repeat(35));
+        equipments.get(0).setReferences(Collections.singletonList(equipmentReference));
+        confirmPendingMessage.setEquipments(equipments);
+
+        List<ValidationError> errors = equipmentValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isEmpty();
+    }
+
+    @Test
+    public void checkReferenceLength_handlesNullReferencesGracefully() {
+        List<Equipment> equipments = getEquipments(1);
+        equipments.get(0).setReferences(null);
+        confirmPendingMessage.setEquipments(equipments);
+
+        List<ValidationError> errors = equipmentValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isEmpty();
+    }
+
+    @Test
+    public void checkReferenceLength_handlesEmptyReferencesGracefully() {
+        List<Equipment> equipments = getEquipments(1);
+        EquipmentReference equipmentReference = new EquipmentReference();
+        equipmentReference.setEquipmentReferenceType("Invalid");
+        equipmentReference.setEquipmentReferenceValue("A".repeat(36));
+        equipments.get(0).setReferences(Collections.emptyList());
+        confirmPendingMessage.setEquipments(equipments);
+        List<ValidationError> errors = equipmentValidations.checkReferenceLength(confirmPendingMessage, validationContext);
+
+        assertThat(errors).isEmpty();
+    }
+    
 }

@@ -395,6 +395,11 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
 
         List<Action> actionList = subscription.getEDIIDActions();
 
+        if (!actionList.isEmpty() && subscription.getModuleType().name().equalsIgnoreCase("ShippingInstruction")) {
+            List<String> ediResults = processShippingInstruction("EDI", actionList);
+            return ediResults;
+        }
+
         if (!actionList.isEmpty()) {
             // call dao method and get information related
             // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
@@ -415,6 +420,11 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     private List<String> getAPERAKEDIRelatedInformation(Subscription subscription) {
         List<Action> actionList = subscription.getAPERAKEDIIDActions();
 
+        if (!actionList.isEmpty() && subscription.getModuleType().name().equalsIgnoreCase("ShippingInstruction")) {
+            List<String> aperakEdiResults = processShippingInstruction("APERAK_EDI", actionList);
+            return aperakEdiResults;
+        }
+
         if (!actionList.isEmpty()) {
             // call dao method and get information related
             // IPF ID(664) MFT ID(sasas) EDI ID(ss) Format Description(APERAK_D99B_OUT) MAP(sss)
@@ -431,5 +441,16 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
         }
         return Collections.emptyList();
 
+    }
+    private List<String> processShippingInstruction(String actionType, List<Action> actionList) {
+        List<String> result = new ArrayList<>();
+        for (Action action : actionList) {
+            if (action.getActionType().name().equalsIgnoreCase(actionType)) {
+                String edi = action.getEdiId();
+                String envelope = action.getEnvelope();
+                result.add(SubscriptionHelper.getSIAction(edi, envelope));
+            }
+        }
+        return result;
     }
 }

@@ -22,7 +22,7 @@ import com.inttra.mercury.oceanschedules.process.common.listener.SQSListener;
 import com.inttra.mercury.oceanschedules.process.common.messaging.MessageSender;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SNSClient;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesLoaderConfig;
+import com.inttra.mercury.oceanschedules.process.staging.config.OceanSchedulesStagingConfig;
 import com.inttra.mercury.oceanschedules.process.staging.tasks.OceanScheduleStagingProcessorTask;
 
 import jakarta.ws.rs.client.Client;
@@ -34,9 +34,9 @@ import java.time.Clock;
  */
 public class OceanSchedulesStagingProcessorModule extends AbstractModule {
 
-    private final OceanSchedulesLoaderConfig configuration;
+    private final OceanSchedulesStagingConfig configuration;
 
-    public OceanSchedulesStagingProcessorModule(OceanSchedulesLoaderConfig config) {
+    public OceanSchedulesStagingProcessorModule(OceanSchedulesStagingConfig config) {
         this.configuration = config;
     }
 
@@ -46,7 +46,7 @@ public class OceanSchedulesStagingProcessorModule extends AbstractModule {
         bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
 
-        bind(OceanSchedulesLoaderConfig.class).toInstance(configuration);
+        bind(OceanSchedulesStagingConfig.class).toInstance(configuration);
         Client client = ClientBuilder.newClient();
         bind(Client.class).toInstance(client);
         bind(EventHandlerConfig.class).toInstance(configuration.getEventHandlerConfig());

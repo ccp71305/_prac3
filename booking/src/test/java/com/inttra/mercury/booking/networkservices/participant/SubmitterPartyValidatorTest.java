@@ -13,6 +13,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
 import com.inttra.mercury.booking.networkservices.partnerships.PartnershipService;
 import com.inttra.mercury.booking.validation.ValidationContext;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -170,6 +172,81 @@ public class SubmitterPartyValidatorTest {
     public List<ParticipantHierarchy> getParticipantHeirarchies(){
 
         return Collections.singletonList( ParticipantHierarchy.builder().childInttraCompanyId(222223).build());
+    }
+
+    @Test
+    public void testSubmitterPartyInPartnershipRelation_ActorSameAsBooker() {
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setCompanyId(222222);
+        Mockito.when(context.getActor()).thenReturn(inttraPrincipal);
+
+        Map<PartyRole, TransactionParty> partyMap = new HashMap<>();
+        partyMap.put(PartyRole.Booker, TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyINTTRACompanyId("222222").build());
+        Mockito.when(context.getResolvedParties()).thenReturn(partyMap);
+
+        boolean result = submitterPartyValidator.submitterPartyInPartnershipRelation(context);
+
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    public void testSubmitterPartyInPartnershipRelation_ActorNotBooker_WithPartnership() {
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setCompanyId(222223);
+        Mockito.when(context.getActor()).thenReturn(inttraPrincipal);
+
+        Mockito.when(partnershipService.getPartnershipParticipants(Mockito.anyInt()))
+                .thenReturn(Collections.singletonList(NetworkParticipant.builder().inttraCompanyId("222222").build()));
+        Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.ofNullable(NetworkParticipant.builder().id(111).inttraCompanyId("222223").globalParentId(98765).build()));
+        Map<PartyRole, TransactionParty> partyMap = new HashMap<>();
+        partyMap.put(PartyRole.Booker, TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyINTTRACompanyId("222222").build());
+        Mockito.when(context.getResolvedParties()).thenReturn(partyMap);
+
+        boolean result = submitterPartyValidator.submitterPartyInPartnershipRelation(context);
+
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    public void testSubmitterPartyInPartnershipRelation_ActorNotBooker_NoPartnership() {
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setCompanyId(222223);
+        Mockito.when(context.getActor()).thenReturn(inttraPrincipal);
+
+        Mockito.when(partnershipService.getPartnershipParticipants(Mockito.anyInt()))
+                .thenReturn(Collections.emptyList());
+
+        Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.ofNullable(NetworkParticipant.builder().id(111).inttraCompanyId("222223").globalParentId(98765).build()));
+
+        Map<PartyRole, TransactionParty> partyMap = new HashMap<>();
+        partyMap.put(PartyRole.Booker, TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyINTTRACompanyId("222222").build());
+        Mockito.when(context.getResolvedParties()).thenReturn(partyMap);
+
+        boolean result = submitterPartyValidator.submitterPartyInPartnershipRelation(context);
+
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    public void testSubmitterPartyInPartnershipRelation_WebApplicationException() {
+        ValidationContext context = Mockito.mock(ValidationContext.class);
+        InttraPrincipal inttraPrincipal = new InttraPrincipal();
+        inttraPrincipal.setCompanyId(222223);
+        Mockito.when(context.getActor()).thenReturn(inttraPrincipal);
+
+        Mockito.when(partnershipService.getPartnershipParticipants(Mockito.anyInt()))
+                .thenThrow(new WebApplicationException(Response.Status.NOT_FOUND));
+        Mockito.when(networkParticipantService.getByInttraCompanyId(Mockito.anyString())).thenReturn(Optional.ofNullable(NetworkParticipant.builder().id(111).inttraCompanyId("222223").globalParentId(98765).build()));
+        Map<PartyRole, TransactionParty> partyMap = new HashMap<>();
+        partyMap.put(PartyRole.Booker, TransactionParty.builder().partyRole(PartyRole.Booker.toString()).partyINTTRACompanyId("222222").build());
+        Mockito.when(context.getResolvedParties()).thenReturn(partyMap);
+
+        boolean result = submitterPartyValidator.submitterPartyInPartnershipRelation(context);
+
+        Assertions.assertFalse(result);
     }
 
 }

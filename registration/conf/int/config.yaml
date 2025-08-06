@@ -57,6 +57,8 @@ serviceDefinitions:
     uri: https://api-alpha.inttra.com/network/user/create
   - name: ui-configuration
     uri: https://api-alpha.inttra.com/network/ui-configuration
+  - name: blacklist
+    uri: https://api-alpha.inttra.com/network/blacklist-email/find
   - name: domain-whitelist
     uri: https://api-alpha.inttra.com/network/participant/domainwhitelist
 dynamoDbConfig:
@@ -68,7 +70,7 @@ emailSenderConfig:
   sourceEmail: INTTRA Registration <no-reply@registration-alpha.inttra.com>
 
 environmentConfig:
-  shipmentPortalURL: https://alpha.inttra.com
-  myAdminPortalURL: https://myadmin-alpha.inttra.com
-  myAdminHarmonizedPortalURL: https://my-admin-alpha.inttra.com
+  shipmentPortalURL: https://alpha.inttra.e2open.com
+  myAdminPortalURL: https://myadmin-alpha.inttra.e2open.com
+  myAdminHarmonizedPortalURL: https://my-admin-alpha.inttra.e2open.com
 

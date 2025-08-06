@@ -50,7 +50,6 @@ public class CompanyService {
     private static final String COMPANY_NAME_EXISTS_MSG = "Company name already exists.";
     private static final String EMAIL_VALIDATION_REGX = "^(.+)@(.+)(\\..+)$";
     private static final String PRIMARY_VALIDATION_REGX_FOR_STR = "^(\\+){0,1}([0-9- ()]){1,35}$";
-    private static final String COMPANY_IS_CARRIER_MSG = "Carrier company name can not update.";
     private static final String COMPANY_NOT_FOUND_MSG = "Company is not found for given id.";
     private static final String COMPANY_NAME_NOT_VALID_MSG = "Company's current & updated name is same. Please give another new name for Company.";
     private static final String COMPANY_NAME_LENGTH_NOT_VALID_MSG = "Updated company name length is more than 80 character. Please give another name for Company.";
@@ -158,19 +157,56 @@ public class CompanyService {
 
     @Transactional
     public Identifier<NetworkParticipantIdentifierType> createOrUpdateNetworkIdentifier(InttraPrincipal inttraPrincipal, int networkParticipantId, Identifier<NetworkParticipantIdentifierType> identifier) {
-        NetworkParticipant networkParticipant = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
-        if(networkParticipant == null) {
+        NetworkParticipant npBefore = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+        if (npBefore == null) {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
         }
 
-        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, networkParticipant);
+        // Get previous value for the specific identifier type
+        Identifier<NetworkParticipantIdentifierType> prevIdentifier = null;
+        if (npBefore.getIdentifier() != null) {
+            prevIdentifier = npBefore.getIdentifier().stream()
+                .filter(id -> id.getType().equals(identifier.getType()))
+                .findFirst()
+                .orElse(null);
+        }
+
+        mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, npBefore);
 
         /**
          * Only Update Government Tax Id to Oracle.
          * Remaining fields are only applicable to Networks as of March 2023.
          */
-        if(NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
-            inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), networkParticipant.getInttraCompanyId());
+        if (NetworkParticipantIdentifierType.governmentTaxId.equals(identifier.getType())) {
+            inttraCompanyService.updateGovernmentTaxId(inttraPrincipal, identifier.getValue(), npBefore.getInttraCompanyId());
+        }
+
+        NetworkParticipant npAfter = mercuryCompanyService.getNetworkParticipantById(networkParticipantId);
+
+        // Get new value for the specific identifier type
+        Identifier<NetworkParticipantIdentifierType> newIdentifier = null;
+        if (npAfter.getIdentifier() != null) {
+            newIdentifier = npAfter.getIdentifier().stream()
+                .filter(id -> id.getType().equals(identifier.getType()))
+                .findFirst()
+                .orElse(null);
+        }
+
+        // Write audit trail only for the updated identifier
+        if (newIdentifier != null || prevIdentifier != null) {
+            AuditTrail auditTrail = AuditTrail.builder()
+                .type(NetworkParticipant.class)
+                .displayName("Network Participant")
+                .entityId(String.valueOf(networkParticipantId))
+                .attributeName(identifier.getType().name())
+                .previousValue(prevIdentifier != null ? prevIdentifier.getValue() : null)
+                .newValue(newIdentifier != null ? newIdentifier.getValue() : null)
+                .createdById(inttraPrincipal.getId())
+                .createdByName(inttraPrincipal.getName())
+                .createdDate(new java.util.Date())
+                .previousEntity(npBefore)
+                .build();
+            auditTrailService.addAuditTrail(auditTrail);
         }
 
         return mercuryCompanyService.getIdentifier(networkParticipantId, identifier.getType());
@@ -576,21 +612,9 @@ public class CompanyService {
         NetworkParticipant np = mercuryCompanyService.getNetworkParticipantById(networkParticipant.getId());
         if (np == null) {
             throw new WebApplicationException(COMPANY_NOT_FOUND_MSG, Response.Status.BAD_REQUEST);
-        } else if (isCarrierCompany(np) && !networkParticipant.hasSameName(np)) {
-            // Name updates are not supported for Carriers.
-            throw new WebApplicationException(COMPANY_IS_CARRIER_MSG, Response.Status.BAD_REQUEST);
         } else if (networkParticipant.getName().length() > 80) {
             throw new WebApplicationException(COMPANY_NAME_LENGTH_NOT_VALID_MSG, Response.Status.BAD_REQUEST);
         }
-    }
-
-    private boolean isCarrierCompany(NetworkParticipant np) {
-        List<NetworkFunctionCodeType> companyFunctionCodeTypes = (np.getNetworkFunction() != null) ?
-                np.getNetworkFunction().stream().map(NetworkFunction::getFunctionCode).collect(Collectors.toList()) :
-                Collections.emptyList();
-        return Stream.of(NetworkFunctionCodeType.Carrier_VO, NetworkFunctionCodeType.Carrier_NVO)
-                .anyMatch(allowedFunctionType -> CollectionSupport.collectionHas(companyFunctionCodeTypes,
-                                                                                 allowedFunctionType));
     }
 
     private void validateCompanyAddress(Address address, NetworkParticipant np) {

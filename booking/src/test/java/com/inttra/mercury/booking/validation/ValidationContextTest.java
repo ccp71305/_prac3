@@ -11,6 +11,7 @@ import com.inttra.mercury.booking.carrierrule.model.TargetType;
 import com.inttra.mercury.booking.carrierrule.model.ValueType;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.Channel;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
 import com.inttra.mercury.booking.model.Party;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
@@ -29,11 +30,19 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class ValidationContextTest {
 	
@@ -838,5 +847,116 @@ public class ValidationContextTest {
 
 		Assert.assertTrue(context.isActivated(conditions1, ConditionOperator.AND,null));
 		
+	}
+
+	@Test
+	void testIsActivated_GlobalParentId_Valid() {
+
+		NetworkParticipant networkParticipant = NetworkParticipant.builder()
+				.inttraCompanyId("999999")
+				.globalParentId(123)
+				.build();
+
+
+		Set<TransactionParty> resolvedParties = CollectionSupport.set(
+				SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build());
+		Set<LocationAdditionalInfo> resolvedLocations = CollectionSupport.set(
+				new LocationAdditionalInfo(LocationType.PlaceOfReceipt,
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+								Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+								null),
+						"CNWLD",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_")));
+
+		Condition condition = Condition.builder().targetType(TargetType.BOOKER)
+				.valueType(ValueType.GLOBAL_PARENT_ID)
+				.operator(Operator.IN)
+				.values(List.of("123"))
+				.build();
+
+		Booking booking = Mockito.mock(Booking.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		when(networkParticipantService.getByInttraCompanyId(anyString())).thenReturn(Optional.of(networkParticipant));
+		ValidationContext validationContext = new ValidationContext(actor, booking, resolvedParties, Collections.emptySet(), resolvedLocations, booking.getChannel(), Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+
+		boolean result = validationContext.isActivated(Collections.singletonList(condition), ConditionOperator.AND,null);
+		assertTrue(result);
+	}
+
+	@Test
+	void testIsActivated_GlobalParentId_NotPresent() {
+		Set<TransactionParty> resolvedParties = CollectionSupport.set(
+				SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build());
+		Set<LocationAdditionalInfo> resolvedLocations = CollectionSupport.set(
+				new LocationAdditionalInfo(LocationType.PlaceOfReceipt,
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+								Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+								null),
+						"CNWLD",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_")));
+		
+		Condition condition = Condition.builder().targetType(TargetType.BOOKER)
+				.valueType(ValueType.GLOBAL_PARENT_ID)
+				.operator(Operator.IN)
+				.values(List.of("123"))
+				.build();
+
+		Booking booking = Mockito.mock(Booking.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		when(networkParticipantService.getByInttraCompanyId(anyString())).thenReturn(Optional.empty());
+		ValidationContext validationContext = new ValidationContext(actor, booking, resolvedParties, Collections.emptySet(), resolvedLocations, booking.getChannel(), Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+
+		boolean result = validationContext.isActivated(Collections.singletonList(condition), ConditionOperator.AND,null);
+		assertFalse(result);
+	} 
+
+	@Test
+	void testIsActivated_GlobalParentId_NullGlobalParentId() {
+
+		Set<TransactionParty> resolvedParties = CollectionSupport.set(
+				SimpleParty.builder()
+						.partyRole(PartyRole.Booker)
+						.partyId("999999")
+						.partyName1(TestSupport.genRandomString("BOOKER_"))
+						.build());
+		Set<LocationAdditionalInfo> resolvedLocations = CollectionSupport.set(
+				new LocationAdditionalInfo(LocationType.PlaceOfReceipt,
+						new Geography(222349, TestSupport.genRandomString("GEO_"), null, 1890, null, "CNWLD", "CN"),
+						new Country(1890, TestSupport.genRandomString("COUNTRY_"),
+								Collections.singletonList(CountryIdentifier.builder().type(CountryIdentifierType.ISOAlpha2).value("CN").build()),
+								null),
+						"CNWLD",
+						TestSupport.genRandomString("COUNTRYIDENTIFIER_")));
+		Booking booking = Mockito.mock(Booking.class);
+		InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+		NetworkParticipantService networkParticipantService = Mockito.mock(NetworkParticipantService.class);
+		ValidationContext validationContext = new ValidationContext(actor, booking, resolvedParties, Collections.emptySet(), resolvedLocations, booking.getChannel(), Collections.emptySet(), Collections.emptySet(), networkParticipantService);
+		
+		
+		Condition condition = Condition.builder().targetType(TargetType.BOOKER)
+				.valueType(ValueType.GLOBAL_PARENT_ID)
+				.operator(Operator.IN)
+				.values(List.of("123"))
+				.build();
+
+		NetworkParticipantService mockNetworkParticipantService = mock(NetworkParticipantService.class);
+		NetworkParticipant mockParticipant = mock(NetworkParticipant.class);
+		when(mockParticipant.getGlobalParentId()).thenReturn(null);
+		when(mockNetworkParticipantService.getByInttraCompanyId(anyString())).thenReturn(Optional.of(mockParticipant));
+
+		boolean result = validationContext.isActivated(Collections.singletonList(condition), ConditionOperator.AND,null);
+		assertFalse(result);
 	}
 }

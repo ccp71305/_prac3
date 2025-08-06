@@ -9,6 +9,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -29,6 +30,10 @@ public class CompanyCreationRequest {
     private CompanyRole companyRole;
 
     private String governmentId;
+
+    @Size(max = 35, message = "SCAC Code cannot exceed 35 characters")
+    @Pattern(regexp = "^[a-zA-Z0-9]+$", message = "SCAC Code must be alphanumeric")
+    private String scacCode;
 
     @NotEmpty(message = "Address Address1 is required.")
     @Size(max = 40, message = "addresss1 cannot exceed 40 characters")

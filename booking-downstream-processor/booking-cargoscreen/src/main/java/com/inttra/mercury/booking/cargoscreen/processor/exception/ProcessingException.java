@@ -6,10 +6,6 @@ public class ProcessingException extends RuntimeException {
         super(message);
     }
 
-    public ProcessingException(String message, Throwable cause) {
-        super(message, cause);
-    }
-
     public ProcessingException(Throwable cause) {
         super(cause);
     }

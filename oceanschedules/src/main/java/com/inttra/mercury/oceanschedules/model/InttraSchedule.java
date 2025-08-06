@@ -55,6 +55,9 @@ public class InttraSchedule {
     private String scheduleType;
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
+    private String scheduleSource;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createdDate;
     private List<InttraLeg> legs;
 
 }

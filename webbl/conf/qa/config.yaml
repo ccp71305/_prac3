@@ -59,6 +59,10 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/integrationProfile/format
   - name: network-participants
     uri: https://api-beta.inttra.com/network/reference/participants
+  - name: geography
+    uri: https://api-beta.inttra.com/network/reference/geography
+  - name: participants-alias
+    uri: https://api-beta.inttra.com/network/participants/aliases
 
 appianWayConfig:
   s3WorkSpaceLocation: inttra2-qa-workspace
@@ -70,7 +74,7 @@ appianWayConfig:
   waitTimeSeconds: 20
   maxNumberOfMessages: 1
   parallelism: 3
-  database:
+  networkDataBase:
     # the name of the JDBC driver, mysql in our case
     driverClass: software.aws.rds.jdbc.mysql.Driver
     # the username
@@ -90,6 +94,21 @@ appianWayConfig:
     initialSize: 5
     minSize: 5
     maxSize: 35
+  inttraDatabase:
+    # the name of the JDBC driver, oracle DB
+    driverClass: oracle.jdbc.driver.OracleDriver
+    # the username
+    user: ${awsps:/inttra2/qa/webbl/inttradb/user}
+    # the password
+    password: ${awsps:/inttra2/qa/webbl/inttradb/password}
+    # the JDBC URL;
+    url: jdbc:oracle:thin:@10.1.37.22:1521/qa.nj.inttra.com
+    # Connection pool Settings
+    initialSize: 5
+    minSize: 5
+    maxSize: 35
+    logValidationErrors: true
+    validationQuery: select 1 from dual
 
 blElasticSearchConfig:
   endpointUrl: https://search-inttra2-qa-es-bk-search-pp2qouzowny5ofoszywwqmmkkm.us-east-1.es.amazonaws.com/
@@ -112,3 +131,5 @@ retryConfig:
   thirdRetryGapInMinutes: 10
   fourthRetryGapInMinutes: 10
   lastRetryGapInDays: 1
+
+s3ArchiveBucket: inttra2-qa-s3-webbl-s3archive

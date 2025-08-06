@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.outbound.custom;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
@@ -1537,6 +1536,71 @@ public class EdiCustomizationsTest {
         Assert.assertTrue(plor.getIdentifierType()==LocationIdentifierType.UNLOC);
         Assert.assertTrue(plor.getCity().equalsIgnoreCase("NEW YORK"));
 
+    }
+
+    private Leg buildLeg(TransportStageType stage, String countryName) {
+        return Leg.builder()
+                .stage(stage)
+                .startLocation(Location.builder()
+                        .country(Country.builder().countryName(countryName).build())
+                        .build())
+                .build();
+    }
+
+    @Test
+    public void testDariGoldCustomization_NoMainCarriage() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setTransportLegs(new LinkedList<>(Collections.singletonList(
+                buildLeg(TransportStageType.PreCarriage, "USA")
+        )));
+
+        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        // Assert no changes or specific expected behavior
+        assertThat(contract.getTransportLegs().size()).isEqualTo(1);
+    }
+
+    @Test
+    public void testDariGoldCustomization_OneMainCarriage() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setTransportLegs(new LinkedList<>(Collections.singletonList(
+                buildLeg(TransportStageType.MainCarriage, "USA")
+        )));
+
+        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        // Assert expected behavior for one main carriage
+        assertThat(contract.getTransportLegs().size()).isEqualTo(1);
+        assertThat(contract.getTransportLegs().get(0).getStage()).isEqualTo(TransportStageType.MainCarriage);
+    }
+
+    @Test
+    public void testDariGoldCustomization_MultipleMainCarriage() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setTransportLegs(new LinkedList<>(Arrays.asList(
+                buildLeg(TransportStageType.MainCarriage, "USA"),
+                buildLeg(TransportStageType.MainCarriage, "CAN")
+        )));
+
+        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        // Assert expected behavior for multiple main carriage legs
+        assertThat(contract.getTransportLegs().stream().filter(l -> l.getStage() == TransportStageType.MainCarriage).count()).isGreaterThanOrEqualTo(1);
+    }
+
+    @Test
+    public void testDariGoldCustomization_NullOrEmptyLegs() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        contract.setTransportLegs(null);
+
+        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        // Should handle null gracefully
+        assertThat(contract.getTransportLegs()).isNull();
     }
 
 }

@@ -14,5 +14,5 @@ for f in *_${ENV}_conf; do mv $f ${f/_${ENV}_conf/}; done
 ls -l; rm -f *_conf
 
 # ${RELEASE_NAME} would be replaced at build time
-exec java -Xms256m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar server ./config.yaml ./externalserviceconfig-mearsk.yaml
+exec java -Xms256m -Xmx${JVM_Xmx} -jar ${RELEASE_NAME}.jar server ./config.yaml ./externalserviceconfig-${CONFIG_ENV}.yaml
 

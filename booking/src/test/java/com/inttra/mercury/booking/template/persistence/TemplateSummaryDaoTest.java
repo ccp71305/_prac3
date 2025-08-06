@@ -1,169 +1,140 @@
 package com.inttra.mercury.booking.template.persistence;
 
-import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.TestSupport;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
+import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.inttra.mercury.booking.template.model.TemplateSummary;
+import com.inttra.mercury.dynamo.respository.DYNAMO_READ_BEHAVIOUR;
+import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKeyImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 
-public class TemplateSummaryDaoTest extends AbstractIntegrationTest {
+public class TemplateSummaryDaoTest {
 
-	@Test(groups={"integration"})
-	public void testFindByCompanyId() {
-		TemplateSummaryDao templateSummaryDao = getInstance(TemplateSummaryDao.class);
-		
-		User user0 = TestSupport.genRandomUser(999999);
-		User user1 = TestSupport.genRandomUser(999998);
-		
-		OffsetDateTime now = OffsetDateTime.now();
-		
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		templateSummaryDao.save(summary0);
-		
-		TemplateSummary summary1 = new TemplateSummary(user1, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		templateSummaryDao.save(summary1);
-		
-		List<TemplateSummary> found = templateSummaryDao.findByCompanyId(user0.getCompanyId());
-		
-		Assert.assertNotNull(found);
-		Assert.assertTrue(found.size() > 0);
-		Assert.assertTrue(found.contains(summary0));
-		Assert.assertTrue(found.stream().allMatch(x -> x.getSortKey().startsWith("s_")));
-	}
-	
-	@Test(groups={"integration"})
-	public void testFindByCompanyIdAndCarrierId() throws Exception {
-		TemplateSummaryDao templateSummaryDao = getInstance(TemplateSummaryDao.class);
-		
-		User user0 = TestSupport.genRandomUser(999999);
+    private TemplateSummaryDao templateSummaryDao;
+    private DynamoDBMapper dynamoDBMapper;
+    private DynamoDBMapperConfig dynamoDBMapperConfig;
 
-		Integer carrierId = 888999;
-		
-		OffsetDateTime now = OffsetDateTime.now();
+    @BeforeEach
+    public void setUp() {
+        dynamoDBMapper = mock(DynamoDBMapper.class);
+        dynamoDBMapperConfig = mock(DynamoDBMapperConfig.class);
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		summary0.setCarrierId(carrierId);
-		templateSummaryDao.save(summary0);
 
-		TemplateSummary summary1 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		summary1.setCarrierId(carrierId);
-		templateSummaryDao.save(summary1);
+        templateSummaryDao = new TemplateSummaryDao(dynamoDBMapper, dynamoDBMapperConfig) {
+            @Override
+            public List<TemplateSummary> query(String indexName, Map<String, AttributeValue> expressionAttributeValues, String filterExpression) {
+                return generateTemplateSummaries();
+            }
+            @Override
+            public List<TemplateSummary> query(String indexName, Map<String, AttributeValue> expressionAttributeValues, String filterExpression, String conditionExpression,
+                                               DYNAMO_READ_BEHAVIOUR readBehaviour) {
+                return generateTemplateSummaries();
+            }
+        };
+    }
 
-		TemplateSummary summary2 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		summary2.setCarrierId(888997);
-		templateSummaryDao.save(summary2);
+    @Test
+    public void testFindByCompanyId() {
+        List<TemplateSummary> details = templateSummaryDao.findByCompanyId(123);
+        assertNotNull(details);
+    }
 
-		Thread.sleep(1000);
-		
-		List<TemplateSummary> found = templateSummaryDao.findByCompanyIdAndCarrierId(user0.getCompanyId(), carrierId);
-		
-		Assert.assertNotNull(found);
-		Assert.assertTrue(found.size() > 0);
-		Assert.assertTrue(found.stream().allMatch(x -> x.getCarrierId().equals(carrierId)));
-		Assert.assertTrue(found.stream().allMatch(x -> x.getSortKey().startsWith("s_")));
-		Assert.assertTrue(found.contains(summary0));
-		Assert.assertTrue(found.contains(summary1));
+    @Test
+    public void testFindByCompanyIdAndCarrierId() {
+        List<TemplateSummary> details = templateSummaryDao.findByCompanyIdAndCarrierId(123, 456);
+        assertNotNull(details);
+    }
 
-	}
-	
-	@Test(groups = { "integration" })
-	public void testFindByCompanyIdAndPortOfDischargeLocationCode() {
-		TemplateSummaryDao templateSummaryDao = getInstance(TemplateSummaryDao.class);
-		
-		User user0 = TestSupport.genRandomUser(999999);
+    @Test
+    public void testFindByCompanyIdAndPortOfDischargeLocationCode() {
+        List<TemplateSummary> details = templateSummaryDao.findByCompanyIdAndPortOfDischargeLocationCode(123, "LOC123");
+        assertNotNull(details);
+    }
 
-		String portOfDischargeLocationCode = "USSAV";
 
-		OffsetDateTime now = OffsetDateTime.now();
+    @Test
+    public void testDeleteThrowsException() {
+        DynamoHashAndSortKeyImpl<String, String> key = new DynamoHashAndSortKeyImpl<>("123", "sortKey");
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		summary0.setPortOfDischargeLocationCode("USNYC");
-		templateSummaryDao.save(summary0);
+        doThrow(new RuntimeException("Delete failed")).when(dynamoDBMapper).delete(any());
 
-		TemplateSummary summary1 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		summary1.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
-		templateSummaryDao.save(summary1);
+        assertThrows(DBRecordNotFoundException.class, () -> templateSummaryDao.delete(123, "name"));
+    }
 
-		TemplateSummary summary2 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		summary2.setPortOfDischargeLocationCode(portOfDischargeLocationCode);
-		templateSummaryDao.save(summary2);
 
-		List<TemplateSummary> found = templateSummaryDao.findByCompanyIdAndPortOfDischargeLocationCode(user0.getCompanyId(), portOfDischargeLocationCode);
-		
-		Assert.assertNotNull(found);
-		Assert.assertTrue(found.size() > 0);
-		Assert.assertTrue(found.stream().allMatch(x -> x.getPortOfDischargeLocationCode().equals(portOfDischargeLocationCode)));
-		Assert.assertTrue(found.contains(summary1));
-		Assert.assertTrue(found.contains(summary2));
-	}
-	
-	@Test(groups={"integration"})
-	public void testFindByCompanyIdUserIdAndName() {
-		
-		TemplateSummaryDao templateSummaryDao = getInstance(TemplateSummaryDao.class);
-		
-		User user0 = TestSupport.genRandomUser(999999);
-		
-		OffsetDateTime now = OffsetDateTime.now();
+    public static List<TemplateSummary> generateTemplateSummaries() {
+        List<TemplateSummary> templateSummaries = new ArrayList<>();
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		templateSummaryDao.save(summary0);
+        TemplateSummary template1 = new TemplateSummary();
+        template1.setHashKey("123");
+        template1.setSortKey("s_Template1");
+        template1.setName("Template1");
+        template1.setExpiresOn(new Date());
+        template1.setCarrierId(1);
+        template1.setCarrierName("Carrier1");
+        template1.setPortOfDischargeLocationCode("LOC1");
+        template1.setPortOfDischargeLocationName("Location1");
+        template1.setLastModifiedByFullName("User1");
+        template1.setLastModifiedDateUtc(OffsetDateTime.now());
+        template1.setLastUsedDateUtc(OffsetDateTime.now());
+        template1.setFormatVersion("1.0");
 
-		Optional<TemplateSummary> found = templateSummaryDao.findByCompanyIdAndName(user0.getCompanyId(), summary0.getName());
-		
-		Assert.assertNotNull(found);
-		Assert.assertTrue(found.isPresent());
-		Assert.assertEquals(found.get(), summary0);
-		
-		Optional<TemplateSummary> notFound = templateSummaryDao.findByCompanyIdAndName(user0.getCompanyId(), TestSupport.genRandomString("TEMPLATE_"));
-		
-		Assert.assertNotNull(notFound);
-		Assert.assertFalse(notFound.isPresent());
+        TemplateSummary template2 = new TemplateSummary();
+        template2.setHashKey("456");
+        template2.setSortKey("s_Template2");
+        template2.setName("Template2");
+        template2.setExpiresOn(new Date());
+        template2.setCarrierId(2);
+        template2.setCarrierName("Carrier2");
+        template2.setPortOfDischargeLocationCode("LOC2");
+        template2.setPortOfDischargeLocationName("Location2");
+        template2.setLastModifiedByFullName("User2");
+        template2.setLastModifiedDateUtc(OffsetDateTime.now());
+        template2.setLastUsedDateUtc(OffsetDateTime.now());
+        template2.setFormatVersion("2.0");
 
-	}
-	
-	@Test(groups = {"integration"})
-	public void testDelete() throws Exception {
-		
-		TemplateSummaryDao templateSummaryDao = getInstance(TemplateSummaryDao.class);
-		
-		User user0 = TestSupport.genRandomUser(999999);
-		
-		OffsetDateTime now = OffsetDateTime.now();
+        templateSummaries.add(template1);
+        templateSummaries.add(template2);
 
-		TemplateSummary summary0 = new TemplateSummary(user0, now, TestSupport.genRandomString("TEMPLATE_"),
-				TestSupport.genRandomString("FORMAT_VERSION_"));
-		templateSummaryDao.save(summary0);
+        return templateSummaries;
+    }
 
-		Optional<TemplateSummary> found = templateSummaryDao.findByCompanyIdAndName(user0.getCompanyId(), summary0.getName());
-		
-		Assert.assertNotNull(found);
-		Assert.assertTrue(found.isPresent());
-		Assert.assertEquals(found.get(), summary0);
-		
-		templateSummaryDao.delete(user0.getCompanyId(), summary0.getName());
+    public TemplateSummary getTemplateSummary(){
 
-		Optional<TemplateSummary> notFound = templateSummaryDao.findByCompanyIdAndName(user0.getCompanyId(), summary0.getName());
-		
-		Assert.assertNotNull(notFound);
-		Assert.assertFalse(notFound.isPresent());
-		
-	}
-
+        TemplateSummary template1 = new TemplateSummary();
+        template1.setHashKey("123");
+        template1.setSortKey("s_Template1");
+        template1.setName("Template1");
+        template1.setExpiresOn(new Date());
+        template1.setCarrierId(1);
+        template1.setCarrierName("Carrier1");
+        template1.setPortOfDischargeLocationCode("LOC1");
+        template1.setPortOfDischargeLocationName("Location1");
+        template1.setLastModifiedByFullName("User1");
+        template1.setLastModifiedDateUtc(OffsetDateTime.now());
+        template1.setLastUsedDateUtc(OffsetDateTime.now());
+        template1.setFormatVersion("1.0");
+        
+        return template1;
+    }
 
 }

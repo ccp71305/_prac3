@@ -2,9 +2,11 @@ package com.inttra.mercury.booking.inbound.confirmation.validation;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.BookingState;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.Date;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
+import com.inttra.mercury.booking.model.INTTRACommon.Types.BookingResponseType;
 import com.inttra.mercury.booking.validation.DateValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -12,6 +14,7 @@ import com.inttra.mercury.booking.validation.ValidationHelper;
 import com.inttra.mercury.booking.validation.ValidationPlan;
 import com.inttra.mercury.booking.validation.ValidationRule;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -207,5 +210,82 @@ public class HeaderValidationsTest {
     private void verifyContact() {
         new ValidationPlan(rules).execute(confirmPendingMessage, validationContext);
         Assertions.assertTrue(validationContext.getValidationErrors().isEmpty());
+    }
+
+    @Test
+    public void checkCOMForCTA_returnsErrorWhenNameExistsWithoutContactInformation() {
+        Contact contact = new Contact();
+        contact.setName("John Doe");
+        confirmPendingMessage.setTransactionContact(contact);
+
+        List<ValidationError> errors = headerValidations.checkCOMForCTA(confirmPendingMessage, validationContext);
+
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals(HeaderValidations.ERROR_228007, errors.get(0).getKey());
+    }
+
+    @Test
+    public void checkCOMForCTA_returnsNoErrorWhenNameAndContactInformationExist() {
+        Contact contact = new Contact();
+        contact.setName("John Doe");
+        contact.setEmails(Collections.singletonList("john.doe@example.com"));
+        confirmPendingMessage.setTransactionContact(contact);
+
+        List<ValidationError> errors = headerValidations.checkCOMForCTA(confirmPendingMessage, validationContext);
+
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    public void checkCOMForCTA_returnsNoErrorWhenContactIsNull() {
+        confirmPendingMessage.setTransactionContact(null);
+
+        List<ValidationError> errors = headerValidations.checkCOMForCTA(confirmPendingMessage, validationContext);
+
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    public void checkCOMForCTA_returnsNoErrorWhenNameIsNull() {
+        Contact contact = new Contact();
+        contact.setEmails(Collections.singletonList("john.doe@example.com"));
+        confirmPendingMessage.setTransactionContact(contact);
+
+        List<ValidationError> errors = headerValidations.checkCOMForCTA(confirmPendingMessage, validationContext);
+
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    public void checkResponseType_returnsErrorWhenBookingStateIsConfirmAndResponseTypeIsNull() {
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+        confirmPendingMessage.setBookingResponseType(null);
+
+        List<ValidationError> errors = headerValidations.checkResponseType(confirmPendingMessage, validationContext);
+
+        Assertions.assertNotNull(errors);
+        Assertions.assertEquals(1, errors.size());
+        Assertions.assertEquals(HeaderValidations.ERROR_224018, errors.get(0).getKey());
+    }
+
+    @Test
+    public void checkResponseType_returnsNoErrorWhenBookingStateIsConfirmAndResponseTypeIsNotNull() {
+        confirmPendingMessage.setBookingState(BookingState.CONFIRM);
+        confirmPendingMessage.setBookingResponseType(BookingResponseType.Accepted);
+
+        List<ValidationError> errors = headerValidations.checkResponseType(confirmPendingMessage, validationContext);
+
+        Assertions.assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    public void checkResponseType_returnsNoErrorWhenBookingStateIsNotConfirm() {
+        confirmPendingMessage.setBookingState(BookingState.PENDING);
+        confirmPendingMessage.setBookingResponseType(null);
+
+        List<ValidationError> errors = headerValidations.checkResponseType(confirmPendingMessage, validationContext);
+
+        Assertions.assertTrue(errors.isEmpty());
     }
 }

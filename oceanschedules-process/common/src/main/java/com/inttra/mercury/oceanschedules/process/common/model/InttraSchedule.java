@@ -23,6 +23,7 @@ public class InttraSchedule {
     private String carrierName;
     private Integer carrierId;
     private Integer networkParticipantId;
+    private ActionType actionType;
     private String serviceName;
     private String vesselName;
     private String voyageNumber;
@@ -75,6 +76,16 @@ public class InttraSchedule {
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
     private List<InttraLeg> legs;
+    private String scheduleSource;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createdDate;
+    private Long shortenedScheduleId;
+    private String hashString;
+    private String vesselOwner;
+    private String alternateVoyageNumber;
+    private String interchangeTimestamp;
+    private String conveyanceReferenceNumber;
+
 
 
 }

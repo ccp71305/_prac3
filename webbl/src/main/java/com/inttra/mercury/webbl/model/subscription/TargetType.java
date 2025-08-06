@@ -1,6 +1,9 @@
 package com.inttra.mercury.webbl.model.subscription;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
+
 
 public enum TargetType {
 
@@ -15,10 +18,18 @@ public enum TargetType {
         this.supportedValueTypes = supportedTypes;
     }
 
-    public static TargetType convertEnum(String description) {
-        for (TargetType v : values()) {
-            if (v.getDescription().equalsIgnoreCase(description)) return v;
+    @JsonValue
+    public String getDescription() {
+        return description;
+    }
+
+    @JsonCreator
+    public static TargetType fromDescription(String description) {
+        for (TargetType targetType : values()) {
+            if (targetType.getDescription().equalsIgnoreCase(description) || targetType.name().equalsIgnoreCase(description)) {
+                return targetType;
+            }
         }
-        throw new IllegalArgumentException();
+        throw new IllegalArgumentException("Unknown TargetType: " + description);
     }
 }

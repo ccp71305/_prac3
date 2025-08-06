@@ -2,6 +2,8 @@ package com.inttra.mercury.oceanschedules.portpair.generator.module;
 
 import com.amazon.sqs.javamessaging.AmazonSQSExtendedClient;
 import com.amazon.sqs.javamessaging.ExtendedClientConfiguration;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
+import com.amazonaws.services.dynamodbv2.AmazonDynamoDBClientBuilder;
 import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.sns.AmazonSNS;
@@ -19,6 +21,9 @@ import com.inttra.mercury.oceanschedules.portpair.generator.config.OceanSchedule
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.InttraSchedulesMapper;
 import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MearskScheduleMapper;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MscScheduleMapper;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.MarfretScheduleMapper;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.*;
 import com.inttra.mercury.oceanschedules.portpair.generator.service.ScheduleGeneratorProcessor;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
 import com.inttra.mercury.oceanschedules.process.common.listener.SqsThreadPoolListener;
@@ -42,6 +47,11 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         bind(PortPairGeneratorConfig.class).toInstance(configuration.getPortPairGeneratorConfig());
         bind(AmazonSNS.class).toInstance(AmazonSNSClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.sns_publish).build());
         AmazonS3 s3= AmazonS3ClientBuilder.standard().withClientConfiguration(AWSClientConfiguration.s3_read_put_copy).build();
+        AmazonDynamoDB dynamoDBClient = AmazonDynamoDBClientBuilder.standard()
+                .withRegion(configuration.getPortPairGeneratorConfig().getDynamoConfig().getRegion())
+                .build();
+        bind(AmazonDynamoDB.class).toInstance(dynamoDBClient);
+
         bind(AmazonS3.class).toInstance(s3);
         ExtendedClientConfiguration extendedClientConfig =
                 new ExtendedClientConfiguration()
@@ -64,6 +74,16 @@ public class OceanSchedulesPortPairGeneratorModule extends AbstractModule {
         }
         Multibinder<InttraSchedulesMapper> externalMapperBinder = Multibinder.newSetBinder(binder(), InttraSchedulesMapper.class);
         externalMapperBinder.addBinding().to(MearskScheduleMapper.class);
+        externalMapperBinder.addBinding().to(MscScheduleMapper.class);
+        externalMapperBinder.addBinding().to(CmaScheduleMapper.class);
+        externalMapperBinder.addBinding().to(ZimScheduleMapper.class);
+        externalMapperBinder.addBinding().to(MarfretScheduleMapper.class);
+        externalMapperBinder.addBinding().to(SwireScheduleMapper.class);
+        externalMapperBinder.addBinding().to(HapagLloydScheduleMapper.class);
+        externalMapperBinder.addBinding().to(SealeadScheduleMapper.class);
+        externalMapperBinder.addBinding().to(NeptuneScheduleMapper.class);
+        externalMapperBinder.addBinding().to(HmmScheduleMapper.class);
+        externalMapperBinder.addBinding().to(EvergreenScheduleMapper.class);
     }
 
     @Provides

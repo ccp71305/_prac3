@@ -1,170 +1,131 @@
 package com.inttra.mercury.booking.networkservices.participant;
 
-import com.inttra.mercury.booking.AbstractIntegrationTest;
-import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
-import com.inttra.mercury.booking.networkservices.alias.ParticipantsAliasService;
-import com.inttra.mercury.booking.networkservices.alias.model.Alias;
-import com.inttra.mercury.booking.networkservices.connections.ConnectionsService;
-import com.inttra.mercury.booking.networkservices.connections.model.ConnectionType;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import com.inttra.mercury.booking.networkservices.NetworkServiceClient;
+import com.inttra.mercury.booking.networkservices.participant.model.ParticipantHierarchy;
+import com.inttra.mercury.config.ServiceDefinition;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.GenericType;
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-public class NetworkParticipantServiceTest extends AbstractIntegrationTest {
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-    @Test(groups = {"integration"})
-    public void testGetNetworkParticipantByInttraCompanyId() throws Exception {
+public class NetworkParticipantServiceTest {
+    @Mock
+    static NetworkServiceClient client;
+    
+    @Mock
+    static ServiceDefinition serviceDefinition;
+    
+    static NetworkParticipantService service ;
+    
+    @BeforeAll
+    public static void setUp() {
+        client = mock(NetworkServiceClient.class);
+        serviceDefinition = mock(ServiceDefinition.class);
+        service = new NetworkParticipantServiceImpl(serviceDefinition, client);
+    }
+    
+    @Test
+    public void getNetworkParticipants_returnsEmptyListWhenNoParticipantsFound() {
+        NetworkParticipantQuery query = mock(NetworkParticipantQuery.class);
+        when(query.toMap()).thenReturn(Collections.emptyMap());
+        when(client.get(any(), any(), any(GenericType.class))).thenReturn(Optional.empty());
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
+        
+        List<NetworkParticipant> result = service.getNetworkParticipants(query);
 
-        Optional<NetworkParticipant> networkParticipant = client.getByInttraCompanyId("800000");
-
-        Assert.assertTrue(networkParticipant.isPresent());
-        Assert.assertEquals(networkParticipant.get().getInttraCompanyId(), "800000");
+        Assertions.assertThat(result).isEmpty();
     }
 
-    @Test(groups = {"integration"})
-    public void testGetNetworkParticipantByIdNotFound() throws Exception {
+    @Test
+    public void getByNetworkParticipantId_returnsEmptyOptionalWhenNotFound() {
+        when(client.get(anyString(), isNull(), eq(NetworkParticipant.class))).thenThrow(new NotFoundException());
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
+        Optional<NetworkParticipant> result = service.getByNetworkParticipantId(123);
 
-        Optional<NetworkParticipant> networkParticipant =
-            client.getByInttraCompanyId(TestSupport.genRandomNumericString(111111111,222222222));
-
-        Assert.assertFalse(networkParticipant.isPresent());
+        Assertions.assertThat(result).isEmpty();
     }
 
-    @Test(groups = {"integration"})
-    public void testGetNetworkParticipantByScac() throws Exception {
+    @Test
+    public void getByNetworkParticipantId_returnsParticipantWhenFound() {
+        NetworkParticipant mockParticipant = mock(NetworkParticipant.class);
+        when(client.get(anyString(), isNull(), eq(NetworkParticipant.class))).thenReturn(Optional.of(mockParticipant));
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
+        Optional<NetworkParticipant> result = service.getByNetworkParticipantId(123);
 
-        Optional<NetworkParticipant> networkParticipant = client.getByScacCode("MAEU");
-
-        Assert.assertTrue(networkParticipant.isPresent());
-        Assert.assertEquals(networkParticipant.get().getInttraCompanyId(), "800000");
+        Assertions.assertThat(result).contains(mockParticipant);
     }
 
-    @Test(groups = {"integration"})
-    public void testGetAliasNotFound() throws Exception {
+    @Test
+    public void getByScacCode_returnsEmptyOptionalWhenNoParticipantsFound() {
+        when(client.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(Collections.emptyList()));
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
+        Optional<NetworkParticipant> result = service.getByScacCode("SCAC123");
 
-        Optional<NetworkParticipant> aliasOwner = client.getByInttraCompanyId("1000");
-
-        Assert.assertTrue(aliasOwner.isPresent());
-
-        ParticipantsAliasService participantsAliasService = getInstance(ParticipantsAliasService.class);
-
-        Optional<List<Alias>> alias = participantsAliasService.getByAliasName(TestSupport.genRandomString("NOT_FOUND_"), aliasOwner.get().getId());
-
-        Assert.assertFalse(alias.isPresent());
+        Assertions.assertThat(result).isEmpty();
     }
 
-    @Test(groups = {"integration"})
-    public void testGetNetworkParticpant() throws Exception {
+    @Test
+    public void getByScacCode_throwsExceptionWhenMultipleParticipantsFound() {
+        List<NetworkParticipant> participants = List.of(mock(NetworkParticipant.class), mock(NetworkParticipant.class));
+        when(client.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(participants));
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
-
-        // inttra ID 1000 is always guaranteed to exist
-        Optional<NetworkParticipant> networkParticipant0 = client.getByInttraCompanyId("1000");
-
-        client.getByNetworkParticipantId(networkParticipant0.get().getId());
-
-        Optional<NetworkParticipant> networkParticipant1 =
-            client.getByNetworkParticipantId(networkParticipant0.get().getId());
-
-        Assert.assertTrue(networkParticipant1.isPresent());
-        Assert.assertEquals(networkParticipant1, networkParticipant0);
+        Assertions.assertThatThrownBy(() -> service.getByScacCode("SCAC123"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Found multiple NetworkParticipant objects");
     }
 
-    @Test(groups = {"integration"})
-    public void testVerifyConnections() throws Exception {
+    @Test
+    public void getOrganizations_returnsEmptyListWhenNoOrganizationFound() {
+        when(client.get(anyString(), any(), any(GenericType.class))).thenReturn(Optional.empty());
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
+        List<NetworkParticipant> result = service.getOrganizations("INTTRA123");
 
-        Optional<NetworkParticipant> beluga = client.getByInttraCompanyId("888999");
-        Assert.assertTrue(beluga.isPresent());
-
-        Optional<NetworkParticipant> cormorant = client.getByInttraCompanyId("999999");
-        Assert.assertTrue(cormorant.isPresent());
-
-        ConnectionsService connectionsService = getInstance(ConnectionsService.class);
-
-        boolean results =
-            connectionsService.verify(cormorant.get().getId(),
-                ConnectionType.CARRIER, beluga.get().getId());
-
-        Assert.assertTrue(results);
+        Assertions.assertThat(result).isEmpty();
     }
 
-    @Test(groups = {"integration"})
-    public void testGetNetworkParticipantsByParentId() throws Exception {
+    @Test
+    public void getOrganizations_returnsOrganizationAndChildrenWhenFound() {
+        NetworkParticipant parent = mock(NetworkParticipant.class);
+        when(parent.getId()).thenReturn(1);
+        List<NetworkParticipant> children = List.of(mock(NetworkParticipant.class));
+        when(client.get(any(), any(), eq(NetworkParticipant.class))).thenReturn(Optional.of(parent));
+        when(client.get(any(), any(), any(GenericType.class))).thenReturn(Optional.of(children));
 
-        NetworkParticipantServiceImpl client = getInstance(NetworkParticipantServiceImpl.class);
-        List<NetworkParticipant> children = client.getParticipantsByParentId(190);
+        List<NetworkParticipant> result = service.getOrganizations("INTTRA123");
 
-        Assert.assertNotNull(children);
-        Assert.assertFalse(children.isEmpty());
+        Assertions.assertThat(result.size()==2).isTrue();
     }
 
-    @Test(groups = {"integration"})
-    public void testGetOrganizations() {
+    @Test
+    public void getAllChildren_returnsEmptyOptionalWhenNoChildrenFound() {
+        when(client.get(anyString(), isNull(), any(GenericType.class))).thenReturn(Optional.empty());
 
-        NetworkParticipantServiceImpl serviceImpl = getInstance(NetworkParticipantServiceImpl.class);
+        Optional<List<ParticipantHierarchy>> result = service.getAllChildren("INTTRA123");
 
-        List<NetworkParticipant> children = serviceImpl.getOrganizations("999997");
-
-        Assert.assertNotNull(children);
-        Assert.assertEquals(children.size(), 5);
-        Assert.assertEquals(children.get(0).getInttraCompanyId(), "999997");
-        Assert.assertTrue(
-                children
-                        .stream()
-                        .filter(x -> x.getInttraCompanyId().equals("999996"))
-                        .findFirst()
-                        .isPresent());
-        Assert.assertTrue(
-                children
-                        .stream()
-                        .filter(x -> x.getInttraCompanyId().equals("999995"))
-                        .findFirst()
-                        .isPresent());
-        Assert.assertTrue(
-                children
-                        .stream()
-                        .filter(x -> x.getInttraCompanyId().equals("999994"))
-                        .findFirst()
-                        .isPresent());
-        Assert.assertTrue(
-            children
-                .stream()
-                .filter(x -> x.getInttraCompanyId().equals("999997"))
-                .findFirst()
-                .isPresent());
+        Assertions.assertThat(result).isEmpty();
     }
 
-    @Test(groups = {"integration"})
-    public void testGetOrganizationsNotFound() {
-        NetworkParticipantServiceImpl serviceImpl = getInstance(NetworkParticipantServiceImpl.class);
+    @Test
+    public void getAllChildren_returnsChildrenWhenFound() {
+        List<ParticipantHierarchy> children = List.of(mock(ParticipantHierarchy.class));
+        when(client.get(anyString(), isNull(), any(GenericType.class))).thenReturn(Optional.of(children));
 
-        List<NetworkParticipant> children = serviceImpl.getOrganizations("-1239123193");
+        Optional<List<ParticipantHierarchy>> result = service.getAllChildren("INTTRA123");
 
-        Assert.assertNotNull(children);
-        Assert.assertTrue(children.isEmpty());
-    }
-
-    @Test(groups = {"integration"})
-    public void testGetOrganizationsNoChildren() {
-        NetworkParticipantServiceImpl serviceImpl = getInstance(NetworkParticipantServiceImpl.class);
-
-        List<NetworkParticipant> children = serviceImpl.getOrganizations("999999");
-
-        Assert.assertNotNull(children);
-        Assert.assertTrue(children.size() == 1);
-        Assert.assertEquals(children.get(0).getInttraCompanyId(), "999999");
+        Assertions.assertThat(result).contains(children);
     }
 }

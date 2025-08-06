@@ -1,10 +1,12 @@
 package com.inttra.mercury.oceanschedules.portpair.generator.mapper;
 
+import com.google.common.base.Charsets;
 import com.google.common.base.Strings;
+import com.google.common.hash.HashCode;
+import com.google.common.hash.Hashing;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
-import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.CarrierConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.APIClient;
@@ -15,10 +17,7 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.part
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.SharedUtil;
-import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
-import com.inttra.mercury.oceanschedules.process.common.model.InttraLeg;
-import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
-import com.inttra.mercury.oceanschedules.process.common.model.PortType;
+import com.inttra.mercury.oceanschedules.process.common.model.*;
 import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.MaerskScheduleRoot;
 import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.Transport;
 import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.TransportLeg;
@@ -28,6 +27,7 @@ import com.inttra.mercury.oceanschedules.process.common.model.external.maersk.Ve
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Comparator;
@@ -108,6 +108,9 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                             throw new IllegalArgumentException("No legs provided by carrier");
                         }
                         inttraSchedule = new InttraSchedule();
+                        inttraSchedule.setScheduleSource(ScheduleSourceType.API.getScheduleSource());
+                        inttraSchedule.setActionType(ActionType.REISSUE);
+                        inttraSchedule.setCreatedDate(LocalDateTime.now(ZoneOffset.UTC));
                         inttraSchedule.setScac(carrier.getScacCode());
                         inttraSchedule.setCarrierName(carrier.getName());
                         inttraSchedule.setNetworkParticipantId(carrier.getId());
@@ -151,9 +154,6 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule.setDestinationDepartureDate(lastLeg.getArrivalDepartureDate());
                         inttraSchedule.setDestinationDepartureDateActual(lastLeg.getArrivalDepartureDateActual());
 
-                        inttraSchedule.setAllowsRORO(Boolean.FALSE);
-                        inttraSchedule.setAllowsBreakbulk(Boolean.FALSE);
-
                         inttraSchedule.setTotalDuration(SharedUtil.durationInDays(inttraSchedule.getOriginDepartureDate(), inttraSchedule.getDestinationArrivalDate()));
                         if (inttraLegs.size() <= 1) {
                             inttraSchedule.setLegs(null);
@@ -162,6 +162,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                             inttraSchedule.setLegs(inttraLegs);
                             inttraSchedule.setScheduleType("transshipment");
                         }
+                        setScheduleIdInttraSchedule(inttraSchedule);
                     } catch (Exception e) {
                         log.error("Did not create INTTRA Schedule from Maersk Schedule: {}", transportSchedule, e);
                     }
@@ -301,5 +302,17 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
     private Geography getGeographyFromUnLocationCode(String unLocationCode, String message) {
         return geographyClient.getByLocationCode(unLocationCode)
                 .orElseThrow(() -> new IllegalArgumentException(message + unLocationCode));
+    }
+
+
+    private void setScheduleIdInttraSchedule(InttraSchedule inttraSchedule) {
+        String hashString = inttraSchedule.getCarrierId() + inttraSchedule.getVesselName() +
+                inttraSchedule.getVoyageNumber() + inttraSchedule.getOriginLocationId() +
+                inttraSchedule.getDestinationLocationId();
+
+        HashCode md5HashCode = Hashing.md5().hashString(hashString, Charsets.UTF_8);
+        long shortenedScheduleId = md5HashCode.asLong() >>> 1;
+        inttraSchedule.setShortenedScheduleId(shortenedScheduleId/100);
+        inttraSchedule.setHashString(md5HashCode.toString());
     }
 }

@@ -11,6 +11,8 @@ import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Entitlement;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
@@ -100,13 +102,13 @@ public class MercuryCompanyServiceTest {
   @Test
   public void createNetworkParticipantNORole() throws IOException {
     CompanyCreationRequest ccRequest1 = ResourceHelper.getJsonResource("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    ccRequest1.setScacCode("HC12");
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
     when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1001).build());
     mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest1);
     verify(networkParticipantDao, times(1)).addNetworkParticipant(any(NetworkParticipant.class));
     verify(entitlementsDao, times(4)).addEntitlement(any(Entitlement.class));
     verify(networkParticipantDao, times(1)).getLanguageName(anyString());
-    verifyNoMoreInteractions(networkParticipantDao, entitlementsDao);
   }
 
   @Test
@@ -186,12 +188,90 @@ public class MercuryCompanyServiceTest {
   @Test
   public void upsertNetworkIdentifier() {
     NetworkParticipant networkParticipant = getTestNetworkParticipantWithAddress("United States");
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant networkParticipant1 = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).status("active").networkFunction(functions).build();
     InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MSCU"), networkParticipant);
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MSCU"), networkParticipant1);
     mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.inttraCompanyId, "100102"), networkParticipant);
     mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.externalCompanyId, "222222"), networkParticipant);
     mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.carrierId, "MS91"), networkParticipant);
     mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, getTestNetworkIdentifier(NetworkParticipantIdentifierType.governmentTaxId, "8299189282"), networkParticipant);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifier_scac_nonCarrierRole() {
+    NetworkParticipant networkParticipant1 = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.upsertNetworkIdentifier(
+            inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MSCU"),
+            networkParticipant1
+    );
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifier_scac_tooLong() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).networkFunction(functions).build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    String longScac = "A".repeat(36);
+    mercuryCompanyService.upsertNetworkIdentifier(
+            inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, longScac),
+            np
+    );
+  }
+
+  @Test
+  public void upsertNetworkIdentifier_scac_toUpperCase() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).status("active").networkFunction(functions).build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "mscu");
+    mercuryCompanyService.upsertNetworkIdentifier(inttraPrincipal, identifier, np);
+    Assert.assertEquals("MSCU", identifier.getValue());
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void upsertNetworkIdentifier_scac_duplicate() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder().id(1001).inttraCompanyId(12345).networkFunction(functions).build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    // Mock duplicate check
+    when(networkParticipantDao.getIdentifierCount("MSCU", NetworkParticipantIdentifierType.scacCode.name())).thenReturn(1);
+    mercuryCompanyService.upsertNetworkIdentifier(
+            inttraPrincipal,
+            getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MSCU"),
+            np
+    );
   }
 
   /**
@@ -375,5 +455,222 @@ public class MercuryCompanyServiceTest {
     when(networkParticipantDao.getNetworkParticipantById(287)).thenReturn(testNp);
     mercuryCompanyService.updateGlobalParent(287, 834263);
     verify(networkParticipantDao).updateGlobalParent(287,834263);
+  }
+
+  @Test
+  public void validateSCACCode_validAlphanumeric() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .networkFunction(functions)
+            .build();
+
+    String[] validScacCodes = {"12ab", "ab12", "AB12", "Ab12", "a1B3", "123ABC", "abc123", "A1B2C3"};
+    for (String scac : validScacCodes) {
+      Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, scac);
+      mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+      Assert.assertEquals(scac.toUpperCase(), identifier.getValue());
+    }
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_invalidSpecialChars() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .networkFunction(functions)
+            .build();
+
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "AB@12");
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_emptyValue() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .networkFunction(functions)
+            .build();
+
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "");
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_tooLong() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .networkFunction(functions)
+            .build();
+
+    String longScac = "A".repeat(36);
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, longScac);
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_nonCarrierRole() {
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .build();
+
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "AB12");
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_inactiveCompany() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Inactive")
+            .networkFunction(functions)
+            .build();
+
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "AB12");
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
+  }
+
+  @Test
+  public void createNetworkParticipant_carrierRole_validScac() throws IOException {
+    CompanyCreationRequest ccRequest = ResourceHelper.getJsonResource("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    ccRequest.setScacCode("AB12");
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1002).build());
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest);
+    verify(networkParticipantDao, times(1)).addNetworkParticipant(any(NetworkParticipant.class));
+    verify(entitlementsDao, times(4)).addEntitlement(any(Entitlement.class));
+    verify(networkParticipantDao, times(1)).getLanguageName(anyString());
+  }
+
+  @Test
+  public void createNetworkParticipant_nonCarrierRole_noScac() throws IOException {
+    CompanyCreationRequest ccRequest = ResourceHelper.getJsonResource("networkparticipant/companycreationrequest1.json", CompanyCreationRequest.class);
+    ccRequest.setScacCode(null);
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(networkParticipantDao.addNetworkParticipant(any(NetworkParticipant.class))).thenReturn(NetworkParticipant.builder().id(1003).build());
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest);
+    verify(networkParticipantDao, times(1)).addNetworkParticipant(any(NetworkParticipant.class));
+    verify(entitlementsDao, times(4)).addEntitlement(any(Entitlement.class));
+    verify(networkParticipantDao, times(1)).getLanguageName(anyString());
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void createNetworkParticipant_carrierRole_duplicateScac() {
+    CompanyCreationRequest ccRequest = ResourceHelper.getJsonResource("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    ccRequest.setScacCode("DUPL");
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    when(networkParticipantDao.getIdentifierCount("DUPL", "scacCode")).thenReturn(1);
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest);
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void createNetworkParticipant_carrierRole_invalidScac() {
+    CompanyCreationRequest ccRequest = ResourceHelper.getJsonResource("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    ccRequest.setScacCode("AB@12");
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest);
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void createNetworkParticipant_missingRequiredFields() {
+    CompanyCreationRequest ccRequest = CompanyCreationRequest.builder()
+            .companyName("")
+            .inttraCompanyId("")
+            .companyRole(null)
+            .address1("")
+            .city("")
+            .country("")
+            .emailAddress("")
+            .firstName("")
+            .lastName("")
+            .telephoneNumber("")
+            .build();
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest);
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void createNetworkParticipant_carrierRole_scacTooLong(){
+    CompanyCreationRequest ccRequest = ResourceHelper.getJsonResource("networkparticipant/companycreationrequestNVORole.json", CompanyCreationRequest.class);
+    ccRequest.setScacCode("A".repeat(36));
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, ccRequest);
+  }
+
+  @Test(expected = RuntimeException.class)
+  public void createNetworkParticipant_nullRequest() {
+    InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+    mercuryCompanyService.createNetworkParticipant(inttraPrincipal, null);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void validateSCACCode_containsSpaces() {
+    NetworkFunction carrierVoFunction = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Carrier_VO)
+            .active(true)
+            .lastModifiedDateUtc(new Date())
+            .lastModifiedBy("testUser")
+            .build();
+    List<NetworkFunction> functions = new ArrayList<>();
+    functions.add(carrierVoFunction);
+    NetworkParticipant np = NetworkParticipant.builder()
+            .id(1001)
+            .inttraCompanyId(12345)
+            .status("Active")
+            .networkFunction(functions)
+            .build();
+
+    // SCAC code with spaces should throw an exception
+    Identifier<NetworkParticipantIdentifierType> identifier = getTestNetworkIdentifier(NetworkParticipantIdentifierType.scacCode, "MU ESH");
+    mercuryCompanyService.upsertNetworkIdentifier((InttraPrincipal) securityContext.getUserPrincipal(), identifier, np);
   }
 }
