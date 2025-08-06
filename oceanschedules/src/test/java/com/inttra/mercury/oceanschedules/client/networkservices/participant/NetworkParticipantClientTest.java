@@ -6,6 +6,8 @@ import com.inttra.mercury.oceanschedules.client.networkservices.NetworkServiceCl
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairDao;
+import com.inttra.mercury.oceanschedules.persistence.portpair.SchedulesProStagingDao;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
@@ -19,14 +21,14 @@ import org.junit.Test;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.Mockito.when;
 
 public class NetworkParticipantClientTest {
     private TestHelper testHelper = new TestHelper();
@@ -41,6 +43,12 @@ public class NetworkParticipantClientTest {
 
     @Mocked
     JestClient jestClient;
+
+    @Mocked
+    PortPairDao portPairDao;
+
+    @Mocked
+    SchedulesProStagingDao  schedulesProStagingDao;
 
     NetworkParticipantClient networkParticipantClient;
     List<NetworkParticipant> voCarriers;
@@ -69,7 +77,7 @@ public class NetworkParticipantClientTest {
             searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
             aggregateTerm.getBuckets(); result = buckets;
         }};
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient,portPairDao,schedulesProStagingDao);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 4 out of 5 carriers are OS carreirs
         // 2 from ES, 3 from Config
@@ -118,7 +126,7 @@ public class NetworkParticipantClientTest {
             searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
             aggregateTerm.getBuckets(); result = buckets;
         }};
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient,portPairDao,schedulesProStagingDao);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 2 out of 5 carriers are OS carreirs
         // 2 from ES, 3 from Config
@@ -157,7 +165,15 @@ public class NetworkParticipantClientTest {
             jestClient.execute((Search) any); result = searchResult;
             searchResult.isSucceeded(); result = false;
         }};
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        Set<String> apiCarriers = Set.of("MAEU","CMDU","APLU");
+        new Expectations() {{
+            portPairDao.getScacsFromPortpair(); result = apiCarriers;
+        }};
+        new Expectations() {{
+            schedulesProStagingDao.getExistingAPICarrierScacCodes((Set<String>) withInstanceOf(Set.class)); result = apiCarriers;
+        }};
+
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient,portPairDao,schedulesProStagingDao);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 3 out of 5 carriers are OS carreirs
         // 0 from ES, 3 from Config
@@ -165,7 +181,7 @@ public class NetworkParticipantClientTest {
 
         // MAEU carrier has EDI only
         Optional<CarrierData> maeu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.MAEU)).findFirst();
-        assertFalse(maeu.isPresent());
+        assertTrue(maeu.isPresent());
 
         // SUDU carrier has API only
         CarrierData sudu = osCarriers.stream().filter(carrierData -> carrierData.getScacCode().equalsIgnoreCase(TestHelper.SUDU)).findFirst().get();
@@ -204,7 +220,7 @@ public class NetworkParticipantClientTest {
             searchResult.getAggregations().getTermsAggregation(anyString); result = aggregateTerm;
             aggregateTerm.getBuckets(); result = buckets;
         }};
-        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient);
+        networkParticipantClient = new NetworkParticipantClient(participantServiceDefinition, networkServiceClient, oceanSchedulesConfig, jestClient,portPairDao,schedulesProStagingDao);
         List<CarrierData> osCarriers = networkParticipantClient.getOsCarrierData();
         // 4 out of 5 carriers are OS carreirs
         // 2 from ES, 3 from Config

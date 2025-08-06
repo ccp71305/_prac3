@@ -79,7 +79,7 @@ public interface PortPairMapper {
     @Delete("DELETE FROM OceanSchedules.CarrierPortPair " +
             "WHERE id = #{id}")
     int delete(@Param("id") Integer id);
-    @Select("SELECT  distinct (scac) FROM OceanSchedules.CarrierPortPair ")
+    @Select("SELECT  distinct (scac) FROM OceanSchedules.CarrierPortPair where scac is not null and scac != ''")
     Set<String> selectUniqueScacsFromPortpair();
 
    @Select("SELECT id,externalServiceName,application,enabledFlag,description,createdDate,createdBy,lastModifiedDate,lastModifiedBy,tokenCount,tokenInterval, tokenIntervalUnit " +

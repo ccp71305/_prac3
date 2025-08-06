@@ -14,6 +14,9 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.Identifier;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
+import com.inttra.mercury.oceanschedules.persistence.portpair.PortPairDao;
+import com.inttra.mercury.oceanschedules.persistence.portpair.SchedulesProStagingDao;
+import com.inttra.mercury.oceanschedules.service.CarrierService;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
 import io.searchbox.client.JestClient;
 import io.searchbox.core.Search;
@@ -60,16 +63,20 @@ public class NetworkParticipantClient {
     private final ServiceCache<String, List<CarrierData>> osCarrierData;
     private final Map<String, CarrierData> carrierDataByScac = new ConcurrentHashMap<>();
     private final Map<String, CarrierData> carrierDataByCarrierId = new ConcurrentHashMap<>();
+    private final PortPairDao portPairDao;
+    private final SchedulesProStagingDao schedulesProStagingDao;
 
     @Inject
     public NetworkParticipantClient(@Named(PARTICIPANT_SERVICE_KEY) final ServiceDefinition participantServiceDefinition,
                                     final NetworkServiceClient networkServiceClient,
                                     OceanSchedulesConfig oceanSchedulesConfig,
-                                    JestClient jestClient) {
+                                    JestClient jestClient, PortPairDao portPairDao, SchedulesProStagingDao schedulesProStagingDao) {
         this.participantServiceDefinition = participantServiceDefinition;
         this.networkServiceClient = networkServiceClient;
         this.oceanSchedulesConfig = oceanSchedulesConfig;
         this.jestClient = jestClient;
+        this.portPairDao = portPairDao;
+        this.schedulesProStagingDao = schedulesProStagingDao;
         this.osCarrierData = new ServiceCache<>(createCacheLoaderForCarrierData());
         //initialize cache
         getOsCarrierData();
@@ -194,20 +201,10 @@ public class NetworkParticipantClient {
         return carrierData;
     }
 
-    // Get set of scac codes configured for API access
-    private Set<String> getApiScacSet() {
-        Set<String> scacSet = new HashSet<>();
-        if (oceanSchedulesConfig.getExternalServiceDefinitions() != null) {
-            scacSet.addAll(
-                    oceanSchedulesConfig.getExternalServiceDefinitions()
-                            .stream()
-                            .filter(definition -> definition.getScacs() != null)
-                            .flatMap(definition -> definition.getScacs().stream())
-                            .map(String::toUpperCase)
-                            .collect(Collectors.toList())
-            );
-        }
-        return scacSet;
+    public Set<String> getApiScacSet() {
+        Set<String> scacCodes = portPairDao.getScacsFromPortpair();
+        Set<String>validApiScacs=  schedulesProStagingDao.getExistingAPICarrierScacCodes(scacCodes);
+        return  validApiScacs;
     }
 
     // Get set of carrier IDs who are searchable (i.e send EDI data which is loaded into Elasticsearch)
