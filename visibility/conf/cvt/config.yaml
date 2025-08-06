@@ -99,7 +99,6 @@ jerseyClient:
   retries: 2
   timeout: 2s
 
-
 serviceDefinitions:
   - name: auth
     uri: https://api-test.inttra.com/auth

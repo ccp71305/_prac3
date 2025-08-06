@@ -80,6 +80,7 @@ public class ContainerEventInboundErrorReportService {
                         .mustNot(QueryBuilders.boolQuery()
                                 .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*Internal server error*"))
                                 .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*NetworkServicesException*"))
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*RecoverableException*"))
                                 .minimumShouldMatch(1))
                         .minimumShouldMatch(1);
         BoolQueryBuilder reportQuery = createReportQuery(startDatetime, endDatetime, customerMatch, componentSearch, excludeConditions);
@@ -111,6 +112,7 @@ public class ContainerEventInboundErrorReportService {
                         .mustNot(QueryBuilders.boolQuery()
                                 .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*Internal server error*"))
                                 .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*NetworkServicesException*"))
+                                .should(QueryBuilders.wildcardQuery("annotations.Annotations.value.keyword","*RecoverableException*"))
                                 .minimumShouldMatch(1))
                         .mustNot(QueryBuilders.existsQuery("eventContent.projections.targetId")) // Exclude outbound transformer events
                         .minimumShouldMatch(1);
