@@ -298,8 +298,7 @@ public class MappingUtils {
             } else {
                 shipperParty = new WebBLTransactionParty();
                 shipperParty.setPartyRole(CompanyPartyType.Shipper);
-                shipperParty.setPartyName(shipper.getShipperName());
-                shipperParty.setPartyAlias(shipper.getCompanyId());
+                shipperParty.setPartyName(shipper.getShipperName() != null ? shipper.getShipperName() : shipper.getCompanyId());
             }
 
             parties.add(shipperParty);
@@ -333,8 +332,7 @@ public class MappingUtils {
             } else {
                 consigneeParty = new WebBLTransactionParty();
                 consigneeParty.setPartyRole(CompanyPartyType.Consignee);
-                consigneeParty.setPartyName(consignee.getConsigneeName());
-                consigneeParty.setPartyAlias(consignee.getCompanyId());
+                consigneeParty.setPartyName(consignee.getConsigneeName() != null ? consignee.getConsigneeName() : consignee.getCompanyId());
             }
 
             parties.add(consigneeParty);
@@ -368,8 +366,7 @@ public class MappingUtils {
             } else {
                 forwarderParty = new WebBLTransactionParty();
                 forwarderParty.setPartyRole(CompanyPartyType.Forwarder);
-                forwarderParty.setPartyName(forwarder.getForwarderName());
-                forwarderParty.setPartyINTTRACompanyId(forwarder.getCompanyId());
+                forwarderParty.setPartyName(forwarder.getForwarderName() != null ? forwarder.getForwarderName() : forwarder.getCompanyId());
             }
 
             parties.add(forwarderParty);
@@ -403,8 +400,7 @@ public class MappingUtils {
             } else {
                 notifyParty = new WebBLTransactionParty();
                 notifyParty.setPartyRole(CompanyPartyType.BLNotifyParty);
-                notifyParty.setPartyName(notify.getNotifyName());
-                notifyParty.setPartyAlias(notify.getCompanyId());
+                notifyParty.setPartyName(notify.getNotifyName() != null ? notify.getNotifyName() : notify.getCompanyId());
             }
 
             parties.add(notifyParty);
