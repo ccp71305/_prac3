@@ -4,6 +4,9 @@ import com.inttra.mercury.booking.model.Contract;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
 @Slf4j
 public class BookingServiceUtil {
 
@@ -41,4 +44,18 @@ public class BookingServiceUtil {
 
     }
 
+    public static void trimPackageDescription(Contract contract) {
+        contract.calcPackageDetails().forEach(packageDetail -> {
+            trimDescription(packageDetail::getTypeDescription, packageDetail::setTypeDescription);
+            trimDescription(packageDetail::getInTypeDescription, packageDetail::setInTypeDescription);
+            trimDescription(packageDetail::getInInTypeDescription, packageDetail::setInInTypeDescription);
+        });
+    }
+
+        private static void trimDescription(Supplier<String> getter, Consumer<String> setter) {
+            String description = getter.get();
+            if (description != null && description.length() > 100) {
+                setter.accept(description.substring(0, 100));
+            }
+        }
 }
