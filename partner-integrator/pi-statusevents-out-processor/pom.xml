@@ -54,7 +54,7 @@
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>visibility</artifactId>
-            <version>1.3.M</version>
+            <version>1.4.M</version>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
