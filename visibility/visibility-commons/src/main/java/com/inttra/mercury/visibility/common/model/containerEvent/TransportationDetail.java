@@ -35,6 +35,5 @@ public class TransportationDetail {
     private List<TransportationLocation> transportationLocations;
 
     @ApiModelProperty(hidden = true)
-    @DynamoDBIgnore
     private boolean transportationDetailsPresent;
 }
