@@ -197,6 +197,64 @@ class BookingServiceUtilTest {
         Assertions.assertEquals(0, contract.calcPackageDetails().get(0).getOutOfGaugeDetails().getNumberOfTransportableUnits());
         Assertions.assertEquals(1, contract.calcPackageDetails().get(1).getOutOfGaugeDetails().getNumberOfTransportableUnits());
     }
+
+    @Test
+    void trimsDescriptionsExceedingMaxLength() {
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setTypeDescription("A".repeat(150));
+        packageDetails.setInTypeDescription("B".repeat(120));
+        packageDetails.setInInTypeDescription("C".repeat(200));
+        contract.setPackageDetails(List.of(packageDetails));
+
+        BookingServiceUtil.trimPackageDescription(contract);
+
+        Assertions.assertEquals(100, contract.getPackageDetails().get(0).getTypeDescription().length());
+        Assertions.assertEquals(100, contract.getPackageDetails().get(0).getInTypeDescription().length());
+        Assertions.assertEquals(100, contract.getPackageDetails().get(0).getInInTypeDescription().length());
+    }
+
+    @Test
+    void doesNotTrimDescriptionsWithinMaxLength() {
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setTypeDescription("Short description");
+        packageDetails.setInTypeDescription("Another short description");
+        packageDetails.setInInTypeDescription("Yet another short description");
+        contract.setPackageDetails(List.of(packageDetails));
+
+        BookingServiceUtil.trimPackageDescription(contract);
+
+        Assertions.assertEquals("Short description", contract.getPackageDetails().get(0).getTypeDescription());
+        Assertions.assertEquals("Another short description", contract.getPackageDetails().get(0).getInTypeDescription());
+        Assertions.assertEquals("Yet another short description", contract.getPackageDetails().get(0).getInInTypeDescription());
+    }
+
+    @Test
+    void handlesNullDescriptionsGracefully() {
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setTypeDescription(null);
+        packageDetails.setInTypeDescription(null);
+        packageDetails.setInInTypeDescription(null);
+        contract.setPackageDetails(List.of(packageDetails));
+
+        BookingServiceUtil.trimPackageDescription(contract);
+
+        Assertions.assertNull(contract.getPackageDetails().get(0).getTypeDescription());
+        Assertions.assertNull(contract.getPackageDetails().get(0).getInTypeDescription());
+        Assertions.assertNull(contract.getPackageDetails().get(0).getInInTypeDescription());
+    }
+
+    @Test
+    void handlesEmptyPackageDetailsList() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setPackageDetails(List.of());
+
+        BookingServiceUtil.trimPackageDescription(contract);
+
+        Assertions.assertTrue(contract.getPackageDetails().isEmpty());
+    }
     
 
     private Dimension getDimension(Double value, DimensionType type) {
