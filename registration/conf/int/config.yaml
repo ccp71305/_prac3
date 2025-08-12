@@ -81,11 +81,30 @@ metrics:
       url: https://observability.e2open.com/webhook  # Optional with UDP Transport
       certContent: ${awsps:/inttra/int/mercuryservices/observability/prep_cert}
       keyContent: ${awsps:/inttra/int/mercuryservices/observability/prep_key}
-      certPassword: testPassword
+      certPassword: hsuw2783721a # Random Password for Java KeyStore.
       solution: aws-inttra  #Defaults to (aws-inttra) DO NOT CHANGE
       cn: observability-monitoring-inttra #Defaults to (observability-monitoring-inttra) DO NOT CHANGE
       messageType: metrics # Defaults to (metrics) DO NOT CHANGE
-      environment: local   # Example: local, int, qa, cvt, prod
+      environment: int   # Example: local, int, qa, cvt, prod
       component: registration # Example: registration, tx-tracking, etc.
       tags:
-        - registration:local            # Optional. Defaults to (empty)
+        - registration:int            # Optional. Defaults to (empty)
+      includes: # Optional. Defaults to (all).
+        - jvm.memory.heap.max
+        - jvm.memory.heap.used
+        - jvm.memory.total.max
+        - jvm.memory.total.used
+        - jvm.threads.*
+        - io.dropwizard.jetty.MutableServletContextHandler.2xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.4xx-responses
+        - io.dropwizard.jetty.MutableServletContextHandler.5xx-responses
+        - com.inttra.mercury.registration.resources.RegistrationResource.register
+        - com.inttra.mercury.registration.resources.RegistrationResource.getRegistration
+        - com.inttra.mercury.registration.resources.RegistrationResource.fetchRegistrations
+        - com.inttra.mercury.registration.resources.RegistrationResource.doCompliance
+        - com.inttra.mercury.registration.resources.RegistrationResource.updateRegistration
+        - com.inttra.mercury.registration.resources.RegistrationResource.declineRegistration
+        - com.inttra.mercury.registration.resources.RegistrationResource.approve
+        - com.inttra.mercury.registration.resources.RegistrationResource.holdRegistration
+        - com.inttra.mercury.registration.resources.RegistrationResource.export
+        - com.inttra.mercury.registration.resources.RegistrationResource.deleteRegistration
