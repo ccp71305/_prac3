@@ -80,8 +80,8 @@ metrics:
   reporters:
     - type: observability-metrics
       url: https://observability.e2open.com/webhook  # Optional with UDP Transport
-      certContent: ${awsps:/inttra/qa/mercuryservices/observability/prep_cert}
-      keyContent: ${awsps:/inttra/qa/mercuryservices/observability/prep_key}
+      certContent: ${awsps:/inttra2/qa/mercuryservices/observability/prep_cert}
+      keyContent: ${awsps:/inttra2/qa/mercuryservices/observability/prep_key}
       certPassword: hsuw2783721a # Random Password for Java KeyStore.
       solution: aws-inttra  #Defaults to (aws-inttra) DO NOT CHANGE
       cn: observability-monitoring-inttra #Defaults to (observability-monitoring-inttra) DO NOT CHANGE
