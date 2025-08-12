@@ -70,15 +70,25 @@ public class ScheduleAggregatorService {
                     Dataset<InttraSchedule> mergedData = processMergedSchedules(scac, processDate, mergedSchedules,sparkSession);
                     osMaintenanceService.startOceanScheduleLoaderProcess(metaData);
                     log.info("Loader process triggered");
+                    log.info("Start cleanup of intermediate datasets ediSchedules,apiSchedules");
+                    ediSchedules.unpersist(true);
+                    apiSchedules.unpersist(true);
+                    log.info("Clean up of intermediate datasets ediSchedules,apiSchedules completed");
                     log.info("Generating full schedules");
                     Dataset<SparkPortPairSchedule> fullSchedule = generateFullScheduleWithDeduplication(scac, processDate, mergedData);
+                    log.info("Start cleanup of intermediate datasets mergedData,mergedSchedules");
+                    mergedData.unpersist(true);
+                    mergedSchedules.unpersist(true);
+                    log.info("Clean up of intermediate datasets mergedData,mergedSchedules completed");
                     log.info("Generating delta schedules");
                     generateDeltaSchedules(sparkSession, scac, processDate, fullSchedule);
                     osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
                     log.info("Outbound process triggered");
+                    fullSchedule.unpersist(true);
                 } else {
                     log.warn("No Schedules to aggregate for scac {}", scac);
                 }
+
             } catch (Exception e) {
                 log.error("Exception in OS Aggregation", e);
                 throw e;
@@ -104,6 +114,7 @@ public class ScheduleAggregatorService {
         log.info("Full Schedule count after deduplication for SCAC {} and Process Date {} is {}", scac, processDate, fullSchedule.count());
         String fullSchedulePath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(), scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getCarrierFullPath());
         fullSchedule.repartition(S3_FILE_NUM_PARTITIONS).write().mode(SaveMode.Overwrite).json(fullSchedulePath);
+        log.info("Full Schedule written to path {} ", fullSchedulePath);
         return fullSchedule;
     }
 
@@ -192,6 +203,7 @@ public class ScheduleAggregatorService {
         apiDataset= apiDataset.dropDuplicates( "actionType","allowsBreakbulk","allowsRORO","alternateVoyageNumber","bkCutoff","carrierId","carrierName","conveyanceReferenceNumber","destinationArrivalDate","destinationArrivalDateActual","destinationCityName","destinationCountry","destinationDepartureDate","destinationDepartureDateActual","destinationLocationId","destinationPortType","destinationSubdivision","destinationTerminal","destinationUnloc","estimatedTerminalCutoff","hashString","hazBkCutoff","imoNumber","interchangeTimestamp","legs","networkParticipantId","originArrivalDate","originArrivalDateActual","originCityName","originCountry","originDepartureDate","originDepartureDateActual","originLocationId","originPortType","originSubdivision","originTerminal","originUnloc","reeferCutoff","scac","scheduleSource","scheduleType","serviceName","shortenedScheduleId","siCutoff","terminalCutoff","totalDuration","vesselName","vesselOwner","vgmCutoff","voyageNumber");
         log.info("API Schedules  Count after De-duplication:  {} . Time taken : {} milliseconds ", apiDataset.count(), (System.currentTimeMillis() - startTime));
         apiDataset.persist();
+        flattenedRDD.unpersist(true);
         return apiDataset;
     }
 
@@ -232,6 +244,7 @@ public class ScheduleAggregatorService {
         String mergedSchedulesPath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(),scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getMergedSchedulesPath());
         formattedDataset.repartition(S3_FILE_NUM_PARTITIONS).write().mode(SaveMode.Overwrite).json(mergedSchedulesPath);
         log.info("Merged Schedules written to path {} ", mergedSchedulesPath);
+        formattedDataset.unpersist(true);
         return finalDataset;
     }
 
@@ -408,6 +421,10 @@ public class ScheduleAggregatorService {
         String deltaSchedulePath = s3Utils.getS3Path(oceanSchedulesAggregatorConfig.getS3Config().getS3WorkspaceBucket(), scac, processDate, oceanSchedulesAggregatorConfig.getS3Config().getCarrierDeltaPath());
         deltaSchedules.repartition(S3_FILE_NUM_PARTITIONS).write().mode(SaveMode.Overwrite).json(deltaSchedulePath);
         log.info("Delta Schedules written to path {} ", deltaSchedulePath);
+        deltaSchedules.unpersist(true);
+        if(previousPortPair!=null && !previousPortPair.isEmpty()){
+            previousPortPair.unpersist(true);
+        }
     }
 
     private Dataset<SparkPortPairSchedule> getPreviousFullSchedule(SparkSession sparkSession, String scac, String processDate) {
