@@ -25,8 +25,8 @@ public class ReferenceValidations {
     static final String ERROR_224160 = "224160";
     static final String ERROR_206065 = "206065";
     static final String ERROR_999990 = "999990";
-    private static final String ReferencesValidationsSupport = "ReferenceValidations";
-    private static final MessageSupport messages = new MessageSupport(ReferencesValidationsSupport);
+    private static final String REFERENCES_VALIDATIONS_SUPPORT = "ReferenceValidations";
+    private static final MessageSupport messages = new MessageSupport(REFERENCES_VALIDATIONS_SUPPORT);
 
 
     private BookingLocator bookingLocator;
@@ -95,7 +95,7 @@ public class ReferenceValidations {
             List<Booking> bookings =
                     bookingLocator.findByCarrierIdAndCarrierReferenceNumber(context.getCarrier().getPartyId(), confirmPendingMessage.getCarrierReferenceNumber());
             String inttraRef = context.getBooking() != null ? context.getBooking().getInttraReferenceNumber() : confirmPendingMessage.getInttraReference();
-            if (bookings != null && bookings.size() > 0) {
+            if (bookings != null && !bookings.isEmpty()) {
                 if (bookings
                         .stream()
                         .filter(x -> x.calcState().isActive() &&

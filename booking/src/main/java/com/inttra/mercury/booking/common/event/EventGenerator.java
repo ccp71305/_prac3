@@ -18,9 +18,7 @@ public class EventGenerator {
     private static final String CLOSE_RUN = "closeRun";
     private static final String START_WORKLOW = "startWorkflow";
     private static final String CLOSE_WORKLOW = "closeWorkflow";
-    private static final String TRANSFORMATION_SUPPLEMENT_TOKEN = "transformationSupplement";
     public static final String DROP_OFF_QUEUE = "dropOffQueue";
-    private static final String NEXT_RETRY_TIME = "nextRetry";
     private static final String PICK_UP_QUEUE = "pickupQueue";
     private static final String SYSTEM = "system";
     private static final String STATUS_SUCCESS = "success";

@@ -45,7 +45,6 @@ public class LegValidations extends DateValidations {
     static final String ERROR_DATE_FORMAT = "dd-MMM-yyyy";
 
     private static final MessageSupport messages = new MessageSupport("LegValidations");
-    private static final Logger logger = LoggerFactory.getLogger(LegValidations.class);
 
     private static final List<TransportStageType> acceptedTransportTypeList =
         Arrays.asList(TransportStageType.MainCarriage, TransportStageType.OnCarriage, TransportStageType.PreCarriage);
@@ -187,8 +186,7 @@ public class LegValidations extends DateValidations {
                         .locationDateType(locationDate.getType().getDescription()).datevalue(locationDate.getDateValue())
                         .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)
                         .transportstage(transportStage.getDescription()).build());
-                }
-                else if(DateFormat.CCYYMMDDHHMM.equals(locationDate.getDateFormat())) {
+                } else if(DateFormat.CCYYMMDDHHMM.equals(locationDate.getDateFormat())) {
                     return Arrays.asList(ValidationError.builder(messages,ERROR_215052)
                         .locationDateType(locationDate.getType().getDescription()).datevalue(locationDate.getDateValue())
                         .locationType(locationType.getDescription()).transportsequenceNo(transportSequenceNumber)

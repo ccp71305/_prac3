@@ -19,7 +19,9 @@ public class BREquipmentHaulage {
     private List<BRHaulagePoint> points = new ArrayList<BRHaulagePoint>();
 
     public void addPoint(BRHaulagePoint point) {
-        if (points == null) this.points = new ArrayList<BRHaulagePoint>();
+        if (points == null) {
+            this.points = new ArrayList<BRHaulagePoint>();
+        }
         points.add(point);
     }
 }

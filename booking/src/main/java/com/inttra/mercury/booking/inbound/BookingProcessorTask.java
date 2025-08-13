@@ -92,7 +92,6 @@ public class BookingProcessorTask {
     protected static final String EDI_CLIENT = "BOOKING_ADMIN";
     private static final String INTTRA_ID = "1000";
     private static final Charset CHARSET_UTF8 = StandardCharsets.UTF_8;
-	private static final Charset CHARSET_ISO88591 = StandardCharsets.ISO_8859_1;
     private static final long INTTRAREF_SEED_VALUE = 2 *1000 *1000 *1000L;
 
     private S3WorkspaceService s3WorkspaceService;
@@ -558,15 +557,15 @@ public class BookingProcessorTask {
     	}
 
     }
-	
+
 	private boolean isInttraSplitReconfirm(List<IndexedBooking> indexedBookings) {
-    	if(indexedBookings == null || indexedBookings.isEmpty())
-    		return false;
-    	else {
-    		// if any of the booking is a NIB booking then it is NOT an INTTRA split reconfirm
-		    return !indexedBookings.stream()
-				    .anyMatch(ib -> ib.isNonInttraBooking());
-	    }
+		if(indexedBookings == null || indexedBookings.isEmpty()) {
+			return false;
+		} else {
+			// if any of the booking is a NIB booking then it is NOT an INTTRA split reconfirm
+			return !indexedBookings.stream()
+					.anyMatch(ib -> ib.isNonInttraBooking());
+		}
 	}
     
     boolean shouldProcessNonInttraBooking(ConfirmPendingMessage carrierRequest, List<IndexedBooking> indexedBookings) {    	
@@ -589,8 +588,7 @@ public class BookingProcessorTask {
     		for (Message message : messages) {
     			try {
     				execute(message, successCallback);
-    			}
-    			catch (Exception e) {
+    			} catch (Exception e) {
     				log.error(String.format("Error handling message %s with receipt handle %s: %s", message.getMessageId(), message.getReceiptHandle(), e.toString()), e);
     			}
     		}

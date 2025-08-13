@@ -231,8 +231,7 @@ public class BookingDetail implements Expires, DynamoHashAndSortKey<String, Stri
     		contract.setCreationDate(null);
     		contract.setPayloadID(null);
     		return contract.equals(payload);
-    	}
-    	finally {
+    	} finally {
     		payload.setMessageDate(payloadMessageDate);
     		payload.setCreationDate(payloadCreationDate);
     		payload.setPayloadID(payloadPayloadID);

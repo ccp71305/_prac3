@@ -21,7 +21,7 @@ public class EventLogger {
     private final EventPublisher eventPublisher;
     private final EventGenerator eventGenerator;
     private final AppianWayConfig appianWayConfig;
-    private final static String componentName = "booking";
+    private final static String COMPONENT_NAME = "booking";
     private final Clock clock;
     
     private Map<String, MetaData> workflows = new HashMap();
@@ -41,7 +41,7 @@ public class EventLogger {
                 metaData,
                 UUID.randomUUID().toString(),
                 Json.toJsonString(metaData),
-                componentName + componentSuffix,
+                COMPONENT_NAME + componentSuffix,
                 appianWayConfig.getInQueueUrl());
 
         startRunEvent.getTokens().put("pickupQueue", appianWayConfig.getInQueueUrl());
@@ -72,7 +72,7 @@ public class EventLogger {
         final Event startWorkflowEvent = eventGenerator.getStartWorkflowEvent(
                 metaData,
                 Json.toJsonString(metaData),
-                componentName,
+                COMPONENT_NAME,
                 success);
         
         eventPublisher.publishEvent(Arrays.asList(startWorkflowEvent));
@@ -90,7 +90,7 @@ public class EventLogger {
         final Event startWorkflowEvent = eventGenerator.getStartWorkflowEvent(
                 metaData,
                 Json.toJsonString(metaData),
-                componentName,
+                COMPONENT_NAME,
                 success);
         eventPublisher.publishEvent(Arrays.asList(startWorkflowEvent));
 
@@ -100,7 +100,7 @@ public class EventLogger {
 
     public void logCloseWorkflowEvent(final MetaData metaData,
                                       final boolean success) {
-        final Event closeWorkflowEvent = eventGenerator.getCloseWorkflowEvent(metaData, componentName, success);
+        final Event closeWorkflowEvent = eventGenerator.getCloseWorkflowEvent(metaData, COMPONENT_NAME, success);
         eventPublisher.publishEvent(Arrays.asList(closeWorkflowEvent));
 
         log.debug("Published CLOSE_WORKFLOW_EVENT message: {}", closeWorkflowEvent);
@@ -113,7 +113,7 @@ public class EventLogger {
 
         return MetaData.builder().workflowId(workflowId).parentWorkflowId(parentWorkflowId)
                 .rootWorkflowId(rootWorkflowId).bucket(metaData.getBucket()).fileName(metaData.getFileName())
-                .component(componentName).timestamp(LocalDateTime.now(clock))
+                .component(COMPONENT_NAME).timestamp(LocalDateTime.now(clock))
                 .projections(metaData.getProjections())
                 .build();
     }
@@ -129,7 +129,7 @@ public class EventLogger {
                 .parentWorkflowId(parentWorkflowId)
                 .workflowId(workflowId)
                 .bucket(appianWayConfig.getS3WorkSpaceLocation())
-                .component(componentName)
+                .component(COMPONENT_NAME)
                 .timestamp(LocalDateTime.now(clock))
                 .build();
         
@@ -143,7 +143,7 @@ public class EventLogger {
                 metaData,
                 UUID.randomUUID().toString(),
                 Json.toJsonString(metaData),
-                componentName + componentSuffix,
+                COMPONENT_NAME + componentSuffix,
                 appianWayConfig.getInQueueUrl());
 
         startRunEvent.getTokens().put("pickupQueue", appianWayConfig.getInQueueUrl());

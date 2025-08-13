@@ -626,15 +626,13 @@ public class CargoValidations {
     	if (weightValue != null) {
     		if (weightValue.contains(",")) {
         		errors.add(ValidationError.builder(messages, ERROR_996008).build());
-    		}
-    		else {
+    		} else {
     			try {
     				Double.parseDouble(weightValue);
     				if (Weight.isInvalidWeight(weightValue)) {
         	    		errors.add(ValidationError.builder(messages, ERROR_996007).build());
     				}
-    			}
-    			catch (NumberFormatException e) {
+    			} catch (NumberFormatException e) {
     	    		errors.add(ValidationError.builder(messages, ERROR_996007).build());
     			}
     		}
@@ -646,15 +644,13 @@ public class CargoValidations {
     	if (volumeValue != null) {
     		if (volumeValue.contains(",")) {
     			errors.add(ValidationError.builder(messages, ERROR_996010).build());
-    		}
-    		else {
+    		} else {
     			try {
     				Double.parseDouble(volumeValue);
     				if (Volume.isInvalidVolume(volumeValue)) {
         				errors.add(ValidationError.builder(messages, ERROR_996009).build());
     				}
-    			}
-    			catch (NumberFormatException e) {
+    			} catch (NumberFormatException e) {
     				errors.add(ValidationError.builder(messages, ERROR_996009).build());
     			}
     		}
@@ -674,15 +670,13 @@ public class CargoValidations {
     	if (value != null) {
         	if (value.contains(",")) {
         		errors.add(ValidationError.builder(messages, ERROR_996012).build());
-        	}
-        	else {
+        	} else {
         		try {
         			double val = Double.parseDouble(value);
         			if (val < 0.0 || RadioactivityMeasure.isInvalidValue(value)) {
         				errors.add(ValidationError.builder(messages, ERROR_996013).build());
         			}
-        		}
-        		catch (NumberFormatException e) {
+        		} catch (NumberFormatException e) {
         			errors.add(ValidationError.builder(messages, ERROR_996013).build());
         		}
         	}
@@ -694,15 +688,13 @@ public class CargoValidations {
     	if (value != null) {
     		if (value.contains(",")) {
     			errors.add(ValidationError.builder(messages, ERROR_996014).build());
-    		}
-    		else {
+    		} else {
     			try {
     				double val = Double.parseDouble(value);
     				if (val < 0.0 || AcidConcentration.isInvalidValue(value)) {
     					errors.add(ValidationError.builder(messages, ERROR_996015).build());
     				}
-    			}
-    			catch (NumberFormatException e) {
+    			} catch (NumberFormatException e) {
 					errors.add(ValidationError.builder(messages, ERROR_996015).build());
     			}
     		}

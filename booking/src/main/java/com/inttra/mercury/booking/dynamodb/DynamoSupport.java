@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class DynamoSupport {
 
-    private static final Logger logger = LoggerFactory.getLogger(DynamoSupport.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DynamoSupport.class);
 
     public static final DynamoDBMapper newMapper(AmazonDynamoDB client,
                                                  DynamoDbConfig dynamoDbConfig,
@@ -35,7 +35,7 @@ public final class DynamoSupport {
         DynamoDBMapper ddm;
         if (environment != null && !"".equals(environment.trim())) {
             ddm = new DynamoDBMapper(client, dynamoDBMapperConfig);
-            logger.info(String.format("Created mapper with environment prefix '%s_'", environment));
+            LOGGER.info(String.format("Created mapper with environment prefix '%s_'", environment));
         } else {
             ddm = new DynamoDBMapper(client);
         }
@@ -66,7 +66,7 @@ public final class DynamoSupport {
                     .withEndpointConfiguration(new AwsClientBuilder.EndpointConfiguration(
                             regionEndpoint, signingRegion))
                     .build();
-            logger.info(String.format("Created client with region endpoint %s and signing region %s", regionEndpoint, signingRegion));
+            LOGGER.info(String.format("Created client with region endpoint %s and signing region %s", regionEndpoint, signingRegion));
         } else {
             client = AmazonDynamoDBClientBuilder.standard().build();
         }

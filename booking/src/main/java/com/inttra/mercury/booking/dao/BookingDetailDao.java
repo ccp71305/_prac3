@@ -52,8 +52,7 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
 
             if (Strings.isNullOrEmpty(sequenceNumber1)) {
                 return Strings.isNullOrEmpty(sequenceNumber2) ? 0 : -1;
-            }
-            else if (Strings.isNullOrEmpty(sequenceNumber2)) {
+            } else if (Strings.isNullOrEmpty(sequenceNumber2)) {
                 return 1;
             }
             return sequenceNumber1.compareTo(sequenceNumber2);
@@ -111,8 +110,9 @@ public class BookingDetailDao extends DynamoDBCrudRepository<BookingDetail, Dyna
     public BookingDetail findByBookingIdSequenceNumber(String bookingId, String sequenceNumber){
         List<BookingDetail> bookingDetails = query(bookingId, sequenceNumber,
             "bookingId = :hashKeyValue and sequenceNumber = :sortKeyValue", DYNAMO_READ_BEHAVIOUR.CONSISTENT);
-        if(bookingDetails != null && !bookingDetails.isEmpty())
+        if(bookingDetails != null && !bookingDetails.isEmpty()){
             return bookingDetails.get(0);
+            }
         return null;
     }
 
