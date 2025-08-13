@@ -45,7 +45,7 @@ public class InttraSchedule implements Serializable {
     private String hazBkCutoff;
     private String vgmCutoff;
     private String reeferCutoff;
-    private String totalDuration; //in days
+    private Integer totalDuration; //in days
     private String scheduleType;
     private Boolean allowsRORO;
     private Boolean allowsBreakbulk;
@@ -53,7 +53,7 @@ public class InttraSchedule implements Serializable {
     private List<InttraLeg> legs;
     private String scheduleSource;
     private String createdDate;
-    private Long shortenedScheduleId;
+    private String shortenedScheduleId;
     private String hashString;
 
     //Additional EDI fields
