@@ -1,11 +1,10 @@
 package com.inttra.mercury.txtracking.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.config.ElasticSearchServiceConfig;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.validator.constraints.NotEmpty;
+import com.inttra.mercury.cloudsdk.config.ElasticSearchServiceConfig;
 
 @Getter
 @Setter

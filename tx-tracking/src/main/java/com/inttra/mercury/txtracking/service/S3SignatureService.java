@@ -1,53 +1,32 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.amazonaws.HttpMethod;
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.s3.model.GeneratePresignedUrlRequest;
-import com.amazonaws.services.s3.model.ObjectMetadata;
-import com.amazonaws.services.s3.model.PutObjectRequest;
-import com.amazonaws.services.s3.model.ResponseHeaderOverrides;
 import com.google.inject.Inject;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
 
 import java.io.ByteArrayInputStream;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 
 public class S3SignatureService {
-    private static int S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES = 60;
-    private AmazonS3 s3Client;
+    private static final int S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES = 60;
+    private final StorageClient s3Client;
 
     @Inject
-    public S3SignatureService() {
-        this.s3Client = AmazonS3ClientBuilder.defaultClient();
+    public S3SignatureService(StorageClient s3Client) {
+        this.s3Client = s3Client;
     }
 
     public String getPresignedUrl(String bucketName, String objectKey, String fileName) {
-        java.util.Date expiration = new java.util.Date();
-        long expTimeMillis = expiration.getTime();
-        expTimeMillis += 1000 * 60 * S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES;
-        expiration.setTime(expTimeMillis);
-
-        GeneratePresignedUrlRequest generatePresignedUrlRequest =
-                new GeneratePresignedUrlRequest(bucketName, objectKey)
-                        .withMethod(HttpMethod.GET)
-                        .withExpiration(expiration);
-
-        if(fileName != null){
-            generatePresignedUrlRequest = generatePresignedUrlRequest
-                    .withResponseHeaders( new ResponseHeaderOverrides().withContentDisposition(fileName));
-        }
-        URL url = s3Client.generatePresignedUrl(generatePresignedUrlRequest);
-        return url.toString();
+        
+        Duration expiration = Duration.ofMinutes(S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES);
+        return s3Client.generatePresignedUrl(bucketName, objectKey, expiration);
     }
+
     public void writeToS3(String bucket, String reportName, String content) {
         s3Client.putObject(bucket, reportName, content);
     }
 
     public void writeToS3(String bucket, String reportName, StringBuilder content, ByteArrayInputStream inputStream) {
-        ObjectMetadata metadata = new ObjectMetadata();
-        metadata.setContentLength(content.toString().getBytes().length);
-        PutObjectRequest putObjectRequest = new PutObjectRequest(bucket, reportName, inputStream,metadata);
-        s3Client.putObject(putObjectRequest);
+        s3Client.putObject(bucket, reportName, inputStream, content.toString().getBytes(StandardCharsets.UTF_8).length);
     }
 }

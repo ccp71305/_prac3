@@ -15,7 +15,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <mercury.commons.version>1.R.01.017</mercury.commons.version>
+        <mercury.commons.version>1.0.0-SNAPSHOT</mercury.commons.version>
         <mercury.emailsender.version>1.R.01.017</mercury.emailsender.version>
         <junit4.version>4.13.2</junit4.version>
         <snakeyaml.version>2.2</snakeyaml.version>
@@ -25,6 +25,18 @@
         <log4j-core.version>2.23.1</log4j-core.version>
     </properties>
     <dependencies>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>cloud-sdk-api</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>cloud-sdk-aws</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
+
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-core</artifactId>
