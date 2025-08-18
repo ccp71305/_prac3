@@ -1,7 +1,7 @@
 {
   "scac": null,
   "carrierName": "Mearsk",
-  "carrierId": null,
+  "carrierId": 10,
   "networkParticipantId": 10,
   "serviceName": "UCLA",
   "vesselName": "GSL ARCADIA",

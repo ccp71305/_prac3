@@ -10,6 +10,7 @@ import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
+import io.searchbox.strings.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.ProcessingException;
@@ -68,7 +69,12 @@ public class ScheduleGeneratorProcessor {
             if(inttraSchedules !=null && inttraSchedules.size()>0) {
                 log.info("InttraSchedules size for portpair id : {} , SCAC:  {} ,originUnloc : {} ,destinationUnloc : {}, dateIndicator: {},  Size : {}  ",
                         externalAPIResponse.getPortPairId(),externalAPIResponse.getScac(),externalAPIResponse.getOriginUnLoc(),externalAPIResponse.getDestinationUnLoc(),externalAPIResponse.getDateIndicator(),inttraSchedules.size());
-                 dynamoService.sendToDynamoDatastore(inttraSchedules,externalAPIResponse);
+                validateAndRemoveInvalidSchedules(inttraSchedules, externalAPIResponse);
+                log.info("InttraSchedules size after validations for portpair id : {} , SCAC:  {} ,originUnloc : {} ,destinationUnloc : {}, dateIndicator: {},  Size : {}  ",
+                        externalAPIResponse.getPortPairId(),externalAPIResponse.getScac(),externalAPIResponse.getOriginUnLoc(),externalAPIResponse.getDestinationUnLoc(),externalAPIResponse.getDateIndicator(),inttraSchedules.size());
+                if(!inttraSchedules.isEmpty()) {
+                     dynamoService.sendToDynamoDatastore(inttraSchedules, externalAPIResponse);
+                 }
             }else{
                 log.info("No InttraSchedules generated  for portpair id : {} , SCAC:  {} ,originUnloc : {} ,destinationUnloc : {}, dateIndicator: {}   ",
                         externalAPIResponse.getPortPairId(),externalAPIResponse.getScac(),externalAPIResponse.getOriginUnLoc(),externalAPIResponse.getDestinationUnLoc(),externalAPIResponse.getDateIndicator());
@@ -82,7 +88,18 @@ public class ScheduleGeneratorProcessor {
             log.info("PortPairGenerator process Complete. SQS ID: {} ",sqsMessage.getMessageId());
             MDC.clear();
         }
-    }   
+    }
+
+    private void validateAndRemoveInvalidSchedules(Set<InttraSchedule> inttraSchedules, ExternalAPIResponse externalAPIResponse) {
+        inttraSchedules.removeIf(schedule ->
+                (schedule.getOriginDepartureDate() == null)
+                        || (schedule.getDestinationArrivalDate() == null)
+                        || (schedule.getOriginUnloc() == null || StringUtils.isBlank(schedule.getOriginUnloc()))
+                        || (schedule.getDestinationUnloc() == null || StringUtils.isBlank(schedule.getDestinationUnloc()))
+                        || (schedule.getCarrierId() == null || schedule.getCarrierId() == 0)
+                        || (schedule.getVoyageNumber() == null || StringUtils.isBlank(schedule.getVoyageNumber()))
+                        || (schedule.getVesselName() == null || StringUtils.isBlank(schedule.getVesselName())));
+    }
 
     private String  getId(ExternalAPIResponse externalAPIResponse){
         return externalAPIResponse.getScac() + "-" + externalAPIResponse.getOriginUnLoc() + "-" + externalAPIResponse.getDestinationUnLoc() + "-" + externalAPIResponse.getDateIndicator();

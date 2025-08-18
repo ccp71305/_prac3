@@ -121,8 +121,7 @@ public class MearskScheduleMapperTest {
         Set<InttraSchedule> requiredInttraScheduleForTransshipment = new HashSet<>();
         InttraSchedule inttraSchedule = loadRequiredInttraSchedule("requiredInttraScheduleForTransshipment.json");
         requiredInttraScheduleForTransshipment.add(inttraSchedule);
-        verify(dynamoService).sendToDynamoDatastore(Mockito.any(), Mockito.any());
-    }
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());    }
     @Test
     public void checkMearskMappingsForDirect() throws Exception {
         Message sqsMessage = new Message();
@@ -135,8 +134,7 @@ public class MearskScheduleMapperTest {
         InttraSchedule inttraSchedule = loadRequiredInttraSchedule("requiredInttraScheduleForDirect.json");
         requiredInttraScheduleForDirect.add(inttraSchedule);
 
-        verify(dynamoService).sendToDynamoDatastore(Mockito.any(), Mockito.any());
-    }
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());    }
 
     @Test
     public void checkCocnrToCoctgInterchange() throws Exception {
@@ -150,8 +148,7 @@ public class MearskScheduleMapperTest {
         InttraSchedule inttraSchedule = loadRequiredInttraSchedule("requiredInttraScheduleForCocnrToCoctg.json");
         requiredInttraScheduleForCocnrToCoctg.add(inttraSchedule);
 
-        verify(dynamoService).sendToDynamoDatastore(Mockito.any(), Mockito.any());
-    }
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());    }
     private InttraSchedule loadRequiredInttraSchedule(String fileName) throws Exception {
         String jsonString =  TestUtil.loadResource(fileName);
         return ObjectMapperUtil.fromJsonString(jsonString, InttraSchedule.class);
