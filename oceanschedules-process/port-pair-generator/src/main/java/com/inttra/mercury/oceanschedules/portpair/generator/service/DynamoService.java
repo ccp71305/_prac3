@@ -2,7 +2,6 @@ package com.inttra.mercury.oceanschedules.portpair.generator.service;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.document.DynamoDB;
-import com.amazonaws.services.dynamodbv2.document.Table;
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.amazonaws.services.dynamodbv2.model.PutItemRequest;
 import com.amazonaws.services.dynamodbv2.model.PutItemResult;
@@ -17,10 +16,8 @@ import com.inttra.mercury.oceanschedules.process.common.model.ScheduleSourceType
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+
 @Slf4j
 public class DynamoService {
 
@@ -61,6 +58,10 @@ public class DynamoService {
                 break;
             } catch (Exception e) {
                 log.warn("PutItem attempt {} failed: {}", attempt, e.getMessage());
+                if(e.getMessage().contains("Item size has exceeded the maximum allowed size")) {
+                    Map<String, AttributeValue> reducedSizeMap = reduceApiScheduleSize(dynamoValuesMap, inttraSchedules);
+                    putItemRequest = new PutItemRequest().withTableName(config.getDynamoConfig().getDynamoTable()).withItem(reducedSizeMap);
+                }
                 if (attempt == maxRetries) {
                     log.error("PutItem for {} failed after {} attempts", externalAPIResponse.getScac() + "-" + portPairIndicator, maxRetries, e);
                     throw e;
@@ -74,5 +75,26 @@ public class DynamoService {
             }
         }
 
+    }
+
+    private Map<String, AttributeValue> reduceApiScheduleSize(Map<String, AttributeValue> dynamoValuesMap, Set<InttraSchedule> inttraSchedules) throws JsonProcessingException {
+        List<InttraSchedule> reducedScheduleList = new ArrayList<>(inttraSchedules);
+        Map<String, AttributeValue> reducedSizeMap = new HashMap<>(dynamoValuesMap);
+        String itemJson = objectMapper.writeValueAsString(reducedSizeMap);
+        int itemSizeBytes = itemJson.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        while (itemSizeBytes > 400 * 1024) {
+            if (!reducedScheduleList.isEmpty()) {
+                reducedScheduleList.remove(reducedScheduleList.size() - 1);
+            }
+            reducedSizeMap.remove("scheduleJson");
+            reducedSizeMap.put("scheduleJson", new AttributeValue(objectMapper.writer().without(com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT).writeValueAsString(new HashSet<>(reducedScheduleList))));
+            String reducedItemJson = objectMapper.writeValueAsString(reducedSizeMap);
+            itemSizeBytes = reducedItemJson.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+
+        }
+        log.info("Reduced item size to {} bytes. Initial schedule count {} . Reduced schedule count {}   ", itemSizeBytes,
+                inttraSchedules.size(), reducedScheduleList.size());
+
+        return reducedSizeMap;
     }
 }
