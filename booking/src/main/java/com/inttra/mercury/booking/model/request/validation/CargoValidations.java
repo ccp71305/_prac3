@@ -78,7 +78,7 @@ public class CargoValidations {
     public static final String ERROR_997017 = "997017";
     public static final String ERROR_997018 = "997018";
     public static final String ERROR_997021 = "997021";
-    private static final String ERROR_997022 = "997022";
+    public static final String ERROR_997022 = "997022";
     
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
