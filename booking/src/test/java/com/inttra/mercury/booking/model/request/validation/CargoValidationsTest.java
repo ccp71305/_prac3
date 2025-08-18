@@ -16,6 +16,7 @@ import com.inttra.mercury.booking.model.Common.Types.TemperatureType;
 import com.inttra.mercury.booking.model.Common.Types.WeightType;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.MarksAndNumber;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.SplitGoodsDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageTypeCodeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.SegregationGroup;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
@@ -1664,4 +1665,73 @@ public class CargoValidationsTest {
 
     }
 
+    @Test
+    public void testSplitGoodsDetailsNullValidation() {
+        PackageDetails packageDetails = new PackageDetails();
+
+        // Case 1: null list
+        packageDetails.setSplitGoodsDetailsList(null);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().size() == 0);
+    }
+
+    @Test
+    public void testSplitGoodsDetailsEmptyValidation() {
+        PackageDetails packageDetails = new PackageDetails();
+        // Case 2: empty list
+        packageDetails.setSplitGoodsDetailsList(Collections.emptyList());
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().size() == 0);
+    }
+
+    @Test
+    public void testSplitGoodsDetailsValidation() {
+        PackageDetails packageDetails = new PackageDetails();
+        // Case 3: all valid equipment identifiers
+        SplitGoodsDetails s1 = new SplitGoodsDetails();
+        s1.setEquipmentIdentifier("CONT123");
+        SplitGoodsDetails s2 = new SplitGoodsDetails();
+        s2.setEquipmentIdentifier("CONT456");
+        packageDetails.setSplitGoodsDetailsList(Arrays.asList(s1, s2));
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.getValidationErrors().stream().findAny()
+                .map(error -> error.getCode().equals(CargoValidations.ERROR_997022))
+                .orElse(false));
+    }
+
+    @Test
+    public void testSplitGoodsDetailsIdentifierMissing() {
+        PackageDetails packageDetails = new PackageDetails();
+        SplitGoodsDetails s1 = new SplitGoodsDetails();
+        s1.setEquipmentIdentifier("CONT123");
+        // Case 4: one blank equipment identifier
+        SplitGoodsDetails s3 = new SplitGoodsDetails();
+        s3.setEquipmentIdentifier("");
+        packageDetails.setSplitGoodsDetailsList(Arrays.asList(s1, s3));
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().stream().findAny()
+                .map(error -> error.getCode().equals(CargoValidations.ERROR_997022))
+                .orElse(false));
+    }
 }
