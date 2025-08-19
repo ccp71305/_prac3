@@ -50,6 +50,7 @@ import com.inttra.mercury.webbl.model.types.ReferenceType;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.AliasCacheKey;
 import com.inttra.mercury.webbl.networkservices.networkparticipant.CacheNetworkParticipantService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;
@@ -60,6 +61,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class MappingUtils {
 
     public static final String ID_TYPE_CARRIER = "CARRIER";
@@ -93,8 +95,12 @@ public class MappingUtils {
 
     private static void addLocation(List<Location> locationList, String locationCode, LocationType locationType, CacheGeographyService geographyService) {
         if (locationCode == null) return;
-
-        Optional<Geography> geography = geographyService.getByLocationCode(locationCode);
+        Optional<Geography> geography = Optional.empty();
+        try {
+            geography = geographyService.getByLocationCode(locationCode);
+        } catch (Exception e) {
+            log.error("Location resolution failed for location code : {} with type : {}", locationCode, locationType, e);
+        }
         Location location = geography.isPresent() ? buildLocation(locationCode, locationType, geography.get())
                 : buildFallbackLocation(locationCode, locationType);
 
