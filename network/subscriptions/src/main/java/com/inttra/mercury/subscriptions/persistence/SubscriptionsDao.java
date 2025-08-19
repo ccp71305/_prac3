@@ -71,12 +71,6 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
         return subscriptions
                 .stream()
                 .map(s -> findOne(s).orElse(null))
-                .map(subscription -> {
-                    if (subscription != null) {
-                        return decryptSubscription(subscription);
-                    }
-                    return null;
-                })
                 .collect(Collectors.toList());
     }
 
@@ -227,21 +221,12 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
             return subscriptions
                     .stream()
                     .map(s -> findOne(s).orElse(null))
-                    .map(subscription -> {
-                        if (subscription != null) {
-                            return decryptSubscription(subscription);
-                        }
-                        return null;
-                    })
                     .collect(Collectors.toList());
         }
         return subscriptions
                 .stream()
                 .map(s -> findOne(s).orElse(null))
                 .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
-                .map(subscription -> {
-                    return decryptSubscription(subscription);
-                })
                 .collect(Collectors.toList());
     }
 
@@ -255,14 +240,12 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     .stream()
                     .map(s -> findOne(s).orElse(null))
                     .filter(s -> s != null && s.getModuleType().equals(moduleType))
-                    .map(this::decryptSubscription)
                     .collect(Collectors.toList());
         }
         return subscriptions
                 .stream()
                 .map(s -> findOne(s).orElse(null))
                 .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType)) // get only Active Subscriptions.
-                .map(this::decryptSubscription)
                 .collect(Collectors.toList());
     }
 
@@ -276,14 +259,12 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                     .stream()
                     .map(s -> findOne(s).orElse(null))
                     .filter(s -> s != null && s.getModuleType().equals(moduleType))
-                    .map(this::decryptSubscription)
                     .collect(Collectors.toList());
         }
         return subscriptions
                 .stream()
                 .map(s -> findOne(s).orElse(null))
                 .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType)) // get only Active Subscriptions.
-                .map(this::decryptSubscription)
                 .collect(Collectors.toList());
     }
 
