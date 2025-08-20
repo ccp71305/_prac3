@@ -73,7 +73,7 @@ public class OutboundEnrichmentUtil {
         dto.setEventDateTime(enrichDate(eventMetaData.getInboundEvent().getContainerEventSubmission().getEventDateTime()));
         dto.setStatusEventCode(eventMetaData.getInboundEvent().getEnrichedProperties().getStatusEventCode());
         dto.setCarrierNetworkParticipant(eventMetaData.getInboundEvent().getEnrichedProperties().getCarrierNetworkParticipant());
-        dto.setCustomerEventLocationGeographyAlias(getScacCode(eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent()));
+        dto.setCustomerNetworkParticipantAlias(getScacCode(eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent()));
         dto.setComments(eventMetaData.getInboundEvent().getContainerEventSubmission().getComments());
         // Enrich additional fields
         enrichReferences(dto, eventMetaData.getOutboundEvent(), eventMetaData.getInboundEvent());
