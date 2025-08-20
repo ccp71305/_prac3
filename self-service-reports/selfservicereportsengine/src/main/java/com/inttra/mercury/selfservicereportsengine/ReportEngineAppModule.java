@@ -1,5 +1,7 @@
 package com.inttra.mercury.selfservicereportsengine;
 
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+import com.inttra.mercury.cloudsdk.storage.factory.StorageClientFactory;
 import com.google.inject.AbstractModule;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
@@ -98,6 +100,12 @@ public class ReportEngineAppModule extends AbstractModule {
 
         //black list email service definitions is bound here
         bindNetworkServices(config.getServiceDefinitions());
+        
+        StorageClient s3StorageClient = StorageClientFactory.createDefaultS3Client();
+        log.info("S3 Storage Client created");
+        log.info("S3StorageClient: {}", s3StorageClient);
+        bind(StorageClient.class).toInstance(s3StorageClient);
+        
     }
 
     protected void bindNetworkServices(List<ServiceDefinition> networkServices) {

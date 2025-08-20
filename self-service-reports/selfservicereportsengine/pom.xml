@@ -9,7 +9,7 @@
         <relativePath>../../pom.xml</relativePath>
     </parent>
     <properties>
-        <mercury.commons.version>1.R.01.013</mercury.commons.version>
+        <mercury.commons.version>1.0.0-SNAPSHOT</mercury.commons.version>
         <mercury.emailsender.version>1.R.01.013</mercury.emailsender.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <maven.compiler.version>3.13.0</maven.compiler.version>
