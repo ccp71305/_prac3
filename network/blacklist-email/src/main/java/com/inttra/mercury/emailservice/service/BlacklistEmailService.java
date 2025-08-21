@@ -56,6 +56,12 @@ public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
         else {
             blacklistEmail.setEmailMessageStorageLink(blacklistEmail.getEmailMessageStorageLink()
                 .stream().distinct().collect(Collectors.toList()));
+            // Limit to last 5 entries
+            if (blacklistEmail.getEmailMessageStorageLink().size() > 5) {
+                List<String> trimmedLinks = blacklistEmail.getEmailMessageStorageLink();
+                trimmedLinks = trimmedLinks.subList(trimmedLinks.size() - 5, trimmedLinks.size());
+                blacklistEmail.setEmailMessageStorageLink(trimmedLinks);
+            }
         }
         blacklistEmail.setEmailAddress(blacklistEmail.getEmailAddress().toLowerCase());
         BlacklistEmail blacklistEmailDBResult = blacklistEmailDao.findOne(blacklistEmail).orElse(null);
@@ -79,7 +85,12 @@ public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
             }
             List<String> emailStorageLink = blacklistEmailDBResult.getEmailMessageStorageLink();
             emailStorageLink.addAll(blacklistEmail.getEmailMessageStorageLink());
-            blacklistEmailDBResult.setEmailMessageStorageLink(emailStorageLink.stream().distinct().collect(Collectors.toList()));
+            emailStorageLink = emailStorageLink.stream().distinct().collect(Collectors.toList());
+            // Limit to last 5 entries
+            if (emailStorageLink.size() > 5) {
+                emailStorageLink = emailStorageLink.subList(emailStorageLink.size() - 5, emailStorageLink.size());
+            }
+            blacklistEmailDBResult.setEmailMessageStorageLink(emailStorageLink);
             blacklistEmailDBResult.setType(blacklistEmail.getType());
             blacklistEmailDBResult.setSubType(blacklistEmail.getSubType());
             if(blacklistEmailDBResult.getCreatedOn() == null) {
