@@ -15,7 +15,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <mercury.commons.version>1.R.01.017</mercury.commons.version>
+        <mercury.commons.version>1.0.0-SNAPSHOT</mercury.commons.version>
         <mercury.emailsender.version>1.R.01.017</mercury.emailsender.version>
         <junit4.version>4.13.2</junit4.version>
         <snakeyaml.version>2.2</snakeyaml.version>

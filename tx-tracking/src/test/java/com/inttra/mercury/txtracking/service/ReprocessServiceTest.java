@@ -1,10 +1,8 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.Message;
-import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
-import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.google.gson.Gson;
+import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingConfig;
 import com.inttra.mercury.txtracking.config.WorkspaceConfig;
@@ -19,8 +17,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 
+import java.util.Collections;
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,7 +34,7 @@ public class ReprocessServiceTest {
     @Mock
     private JestClient client;
     @Mock
-    private AmazonSQS sqsClient;
+    private MessagingClient<String> sqsClient;
     @Mock
     private ReprocessResolver reprocessResolver;
     private ReprocessService service;
@@ -63,16 +65,7 @@ public class ReprocessServiceTest {
         config.setWorkSpaceConfig(workspaceConfig);
         when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
         when(reprocessResolver.getIndexName(any())).thenReturn("indexName");
-
-        Message msg = new Message();
-        msg.setBody(CONTENT);
-        when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
-                new ReceiveMessageResult().withMessages(msg),
-                new ReceiveMessageResult());
-
-        when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
-
-        service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver,s3SignatureService,config);
+        service = new ReprocessService(reprocessConfig, client, sqsClient, reprocessResolver, s3SignatureService, config);
     }
 
     @Test
@@ -80,15 +73,12 @@ public class ReprocessServiceTest {
         //given
         when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().content(CONTENT).queueName("queueName").build();
-
         when(reprocessResolver.buildSQSContentQueueResponse(any())).thenReturn(reprocessData);
         when(reprocessResolver.buildRequestForIndex(any())).thenReturn(new SearchSourceBuilder());
         when(reprocessResolver.getIndexName(any())).thenReturn("indexName");
         when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
-
         //when
         service.reprocessWorkflow("workflowId", "runId");
-
         //then
         verify(client, times(2)).execute(any(Update.class));
         verify(sqsClient).sendMessage(any(), any());
@@ -99,7 +89,7 @@ public class ReprocessServiceTest {
         //given
         when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().content("content").build();
-
+        when(reprocessResolver.buildSQSContentQueueResponse(any())).thenReturn(reprocessData);
         //then
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
                 service.reprocessWorkflow("workflowId", "runId"));
@@ -110,7 +100,7 @@ public class ReprocessServiceTest {
         //given
         when(reprocessResolver.buildCloseRunRequest(any(), any())).thenReturn(new SearchSourceBuilder());
         ReprocessData reprocessData = ReprocessData.builder().build();
-
+        when(reprocessResolver.buildSQSContentQueueResponse(any())).thenReturn(reprocessData);
         //then
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
                 service.reprocessWorkflow("workflowId", "runId"));
@@ -118,10 +108,18 @@ public class ReprocessServiceTest {
 
     @Test
     public void shouldUpdateStatusAndPutDLQMessageInQueue() throws Exception {
+        //given
+        QueueMessage<String> mockMsg = org.mockito.Mockito.mock(QueueMessage.class);
+        when(mockMsg.getPayload()).thenReturn(CONTENT);
+        when(mockMsg.getReceiptHandle()).thenReturn("receiptHandle");
+        when(sqsClient.listMessages(any(), any(Integer.class), any(Integer.class)))
+            .thenReturn(Collections.singletonList(mockMsg))
+            .thenReturn(Collections.emptyList());
+        when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
         //when
-        service.reprocessDLQ("queueName",null);
+        service.reprocessDLQ("queueName", null);
         //then
-        verify(sqsClient).sendMessage(any(), any());
+        verify(sqsClient, times(1)).sendMessage(any(), any());
         verify(sqsClient).deleteMessage(any(), any());
         verify(client, times(3)).execute(any());
     }
@@ -129,22 +127,23 @@ public class ReprocessServiceTest {
     @Test
     public void shouldStopAfterProcessingMaxTries() throws Exception {
         //given
-        Message msg = new Message();
-        msg.setBody(CONTENT);
-        when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(
-                new ReceiveMessageResult().withMessages(msg));
+        QueueMessage<String> mockMsg = org.mockito.Mockito.mock(QueueMessage.class);
+        when(mockMsg.getPayload()).thenReturn(CONTENT);
+        when(mockMsg.getReceiptHandle()).thenReturn("receiptHandle");
+        when(sqsClient.listMessages(any(), any(Integer.class), any(Integer.class)))
+            .thenReturn(Collections.singletonList(mockMsg));
+        when(client.execute(any())).thenReturn(new SearchResult(new Gson()));
         //when
-        service.reprocessDLQ("queueName","_");
-
+        service.reprocessDLQ("queueName", "_");
         //then
-        verify(sqsClient, times(20)).receiveMessage(any(ReceiveMessageRequest.class));
+        verify(sqsClient, times(20)).listMessages(any(), any(Integer.class), any(Integer.class));
         verify(sqsClient, times(20)).deleteMessage(any(), any());
     }
 
     @Test
     public void shouldThrowErrorWhenDLQQueueNotFound() throws Exception {
-        when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenThrow(new RuntimeException());
+        doThrow(new RuntimeException()).when(sqsClient).listMessages(any(), any(Integer.class), any(Integer.class));
         assertThatExceptionOfType(ReprocessException.class).isThrownBy(() ->
-                service.reprocessDLQ("queueName",""));
+                service.reprocessDLQ("queueName", ""));
     }
 }

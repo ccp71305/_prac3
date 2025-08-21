@@ -1,10 +1,8 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.s3.model.GetObjectRequest;
-import com.amazonaws.services.s3.model.S3Object;
 import com.google.inject.Inject;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+import com.inttra.mercury.cloudsdk.storage.api.StorageObject;
 import com.inttra.mercury.txtracking.model.Annotations;
 import com.inttra.mercury.txtracking.model.Component;
 import com.inttra.mercury.txtracking.model.GetWorkflowDetailsRequest;
@@ -27,14 +25,15 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class GetWorkflowDetailsResolver {
-    private S3SignatureService s3SignatureService;
+    private final S3SignatureService s3SignatureService;
+    private final StorageClient storageClient;
     private static final String TOKEN_inboundS3FileName = "inboundS3FileName";
     private static final String TOKEN_s3DeliveryFileName = "s3DeliveryFileName";
 
-
     @Inject
-    public GetWorkflowDetailsResolver(S3SignatureService s3SignatureService) {
+    public GetWorkflowDetailsResolver(S3SignatureService s3SignatureService, StorageClient storageClient) {
         this.s3SignatureService = s3SignatureService;
+        this.storageClient = storageClient;
     }
 
     private static String read(InputStream input) throws IOException {
@@ -160,9 +159,7 @@ public class GetWorkflowDetailsResolver {
     }
 
     private String getContent(String bucket, String fileName) throws IOException {
-        final AmazonS3 s3Client = AmazonS3ClientBuilder.defaultClient();
-        S3Object s3object = s3Client.getObject(new GetObjectRequest(
-                bucket, fileName));
-        return read(s3object.getObjectContent());
+        StorageObject storageObject = storageClient.getObject(bucket, fileName);
+        return read(storageObject.getContent());
     }
 }

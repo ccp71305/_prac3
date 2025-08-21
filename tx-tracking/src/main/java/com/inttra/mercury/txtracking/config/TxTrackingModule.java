@@ -1,19 +1,22 @@
 package com.inttra.mercury.txtracking.config;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailService;
-import com.amazonaws.services.simpleemail.AmazonSimpleEmailServiceClientBuilder;
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
+import com.inttra.mercury.cloudsdk.email.factory.EmailClientFactory;
+import com.inttra.mercury.cloudsdk.email.impl.SesEmailServiceImpl;
+import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
+import com.inttra.mercury.cloudsdk.messaging.aws.impl.SqsMessagingClient;
+import com.inttra.mercury.cloudsdk.messaging.factory.MessagingClientFactory;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+import com.inttra.mercury.cloudsdk.storage.factory.StorageClientFactory;
 import com.google.common.collect.ImmutableList;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
+import com.google.inject.TypeLiteral;
 import com.google.inject.multibindings.MapBinder;
 import com.google.inject.name.Names;
 import com.inttra.mercury.client.AuthClient;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.module.JestModule;
+import com.inttra.mercury.cloudsdk.aws.module.JestModule;
 import com.inttra.mercury.security.XSSFilter;
 import com.inttra.mercury.security.XSSInterceptor;
 import com.inttra.mercury.txtracking.report.PreviousDayEndDateTimeTokenResolver;
@@ -28,6 +31,9 @@ import org.glassfish.jersey.media.multipart.MultiPartFeature;
 import java.time.Clock;
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TxTrackingModule extends AbstractModule {
 
     private final TxTrackingConfig config;
@@ -36,6 +42,18 @@ public class TxTrackingModule extends AbstractModule {
     public TxTrackingModule(TxTrackingConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
+    }
+
+    // Utility for converting SQS messages to String and vice versa
+    public static class StringMessageConverter implements SqsMessagingClient.MessageConverter<String> {
+        @Override
+        public String fromString(String rawMessage) {
+            return rawMessage;
+        }
+        @Override
+        public String toString(String payload) {
+            return payload;
+        }
     }
 
     @Override
@@ -55,14 +73,24 @@ public class TxTrackingModule extends AbstractModule {
 
         bind(ReprocessConfig.class).toInstance(config.getReprocessConfig());
         bind(TxReportConfig.class).toInstance(config.getTxReportConfig());
-        bind(AmazonSQS.class).toInstance(AmazonSQSClientBuilder.standard().build());
         bind(Clock.class).toInstance(Clock.systemUTC());
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.standard().build());
+        StorageClient s3StorageClient = StorageClientFactory.createDefaultS3Client();
+        log.info("S3 Storage Client created");
+        log.info("S3StorageClient: {}", s3StorageClient);
+        bind(StorageClient.class).toInstance(s3StorageClient);
+
+        // MessageConverter for String payloads
+        SqsMessagingClient.MessageConverter<String> stringMessageConverter = new StringMessageConverter();
+        // Queue URL is not exactly needed since clients will pass the queue parameter and MessagingClient<T> implementation does not use this parameter.
+        // This is needed now and can be removed once the cloud-sdk-aws library for MessagingClientFactory is updated.
+        String queueUrl = config.getReprocessConfig().getBaseSQSUrl();
+        MessagingClient<String> sqsMessagingClient = MessagingClientFactory.createDefaultClient(queueUrl, stringMessageConverter);
+        bind(new TypeLiteral<MessagingClient<String>>() {}).toInstance(sqsMessagingClient);
+
         environment.jersey().register(MultiPartFeature.class);
 
-
-        AmazonSimpleEmailService amazonSimpleEmailService = AmazonSimpleEmailServiceClientBuilder.defaultClient();
-        bind(AmazonSimpleEmailService.class).toInstance(amazonSimpleEmailService);
+        EmailService emailService = EmailClientFactory.createDefaultSesClient();
+        bind(EmailService.class).toInstance(emailService);
         //bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
 
         if (config.getServiceDefinitions() != null) {

@@ -1,15 +1,9 @@
 package com.inttra.mercury.txtracking.service;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.ObjectMetadata;
-import com.amazonaws.services.s3.model.PutObjectRequest;
-import com.amazonaws.services.s3.model.PutObjectResult;
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.Message;
-import com.amazonaws.services.sqs.model.PurgeQueueRequest;
-import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
+import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.inttra.mercury.txtracking.config.ReprocessConfig;
 import com.inttra.mercury.txtracking.config.TxTrackingConfig;
 import com.inttra.mercury.txtracking.model.MetaData;
@@ -52,9 +46,11 @@ public class ReprocessService {
     private static final String TX_TRACKING_AGG_INDEX = "txtrack-agg";
     private static final String EVENT_STORE_TYPE = "event";
     private static final String AGGREGATE_TYPE = "aggregate";
+    private static final int DEFAULT_MAX_MESSAGES = 8;
+    private static final int DEFAULT_WAIT_TIME_SECONDS = 5;
     private final JestClient client;
     private final ReprocessResolver reprocessResolver;
-    private final AmazonSQS sqsClient;
+    private final MessagingClient<String> sqsClient;
     private final ReprocessConfig reprocessConfig;
     private final S3SignatureService s3SignatureService;
     private TxTrackingConfig config;
@@ -62,7 +58,7 @@ public class ReprocessService {
     @Inject
     public ReprocessService(ReprocessConfig reprocessConfig,
                             JestClient client,
-                            AmazonSQS sqsClient,
+                            MessagingClient<String> sqsClient,
                             ReprocessResolver reprocessResolver,
                             S3SignatureService s3SignatureService,
                             TxTrackingConfig config
@@ -138,26 +134,6 @@ public class ReprocessService {
         }
     }
 
-    private String getWorkflowId(Message msg) {
-        String workflowId = null;
-        try {
-            JsonNode obj = JsonSupport.fromJson(msg.getBody(), JsonNode.class);
-            workflowId = obj.get("workflowId").asText();
-        } catch (Exception ex) {
-            log.debug("Cannot find workflowId - " + ex);
-        }
-        return workflowId;
-    }
-
-    private ReprocessData buildReprocessRequest(String queue, Message msg, String trackingId) {
-        return  ReprocessData.builder()
-                .trackingId(trackingId)
-                .workflowId(getWorkflowId(msg))
-                .queueName(queue)
-                .content(msg.getBody())
-                .build();
-    }
-
     public ReprocessResponse reprocessWorkflow(String workflowId, String runId) {
         String trackingId = getTrackingId();
         ReprocessData reprocessRequest;
@@ -205,20 +181,19 @@ public class ReprocessService {
         return reprocessDLQ(queue, getTrackingId(),separator);
     }
 
-    private ReprocessResponse reprocessDLQ(String queue, String trackingId,String separator) {
+    private ReprocessResponse reprocessDLQ(String queue, String trackingId, String separator) {
         int failedRetry = 0;
         int msgCount = 0;
-        int count =0;
+        int count = 0;
         try {
-            if(StringUtils.isBlank(separator)){
+            if (StringUtils.isBlank(separator)) {
                 separator = "_";
             }
+            String queueUrl = reprocessConfig.getBaseSQSUrl() + queue + separator + "dlq";
             while (failedRetry != 2 && count < MAX_RETRIES) {
-                ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
-                        + queue + separator + "dlq");
-                List<Message> messages = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
+                List<QueueMessage<String>> messages = sqsClient.listMessages(queueUrl, DEFAULT_MAX_MESSAGES, DEFAULT_WAIT_TIME_SECONDS);
                 if (messages != null && messages.size() > 0) {
-                    msgCount = msgCount + messages.size();
+                    msgCount += messages.size();
                     messages.forEach(msg -> reprocessDLQMessage(queue, msg, trackingId));
                     failedRetry = 0;
                 } else {
@@ -232,17 +207,25 @@ public class ReprocessService {
         return new ReprocessResponse(trackingId, Arrays.asList("Msg count :" + msgCount + " put to queue :" + queue));
     }
 
-    private void reprocessDLQMessage(String queue, Message msg, String trackingId) {
-        ReprocessData reprocessData = buildReprocessRequest(queue, msg, trackingId);
+    private void reprocessDLQMessage(String queue, QueueMessage<String> msg, String trackingId) {
+        ReprocessData reprocessData = ReprocessData.builder()
+            .trackingId(trackingId)
+            .workflowId(extractWorkflowId(msg.getPayload()))
+            .queueName(queue)
+            .content(msg.getPayload())
+            .build();
         reprocess(reprocessData);
         sqsClient.deleteMessage(queue + "_dlq", msg.getReceiptHandle());
     }
 
-    private ReceiveMessageRequest createRequestParams(String queue) {
-        ReceiveMessageRequest receiveMessageRequest = new ReceiveMessageRequest(queue);
-        receiveMessageRequest.setWaitTimeSeconds(5);
-        receiveMessageRequest.setMaxNumberOfMessages(8);
-        return receiveMessageRequest;
+    private String extractWorkflowId(String messageBody) {
+        try {
+            JsonNode obj = JsonSupport.fromJson(messageBody, JsonNode.class);
+            return obj.has("workflowId") ? obj.get("workflowId").asText() : null;
+        } catch (Exception ex) {
+            log.debug("Cannot find workflowId - " + ex);
+            return null;
+        }
     }
 
     private void resetFailureStatus(String workflowId, String indexName) throws Exception {
@@ -295,20 +278,22 @@ public class ReprocessService {
     public PurgeResponse downloadAndPurgeDLQ(String queue) {
         int failedRetry = 0;
         int msgCount = 0;
-        int count =0;
+        int count = 0;
         String presignedUrl = null;
         String fileName = null;
         StringBuilder messages = new StringBuilder();
         try {
             while (failedRetry != 2 && count < MAX_RETRIES) {
-                ReceiveMessageRequest receiveMessageRequest = createRequestParams(reprocessConfig.getBaseSQSUrl()
-                        + queue);
-                List<Message> batch = sqsClient.receiveMessage(receiveMessageRequest).getMessages();
+                List<QueueMessage<String>> batch = sqsClient.listMessages(
+                    reprocessConfig.getBaseSQSUrl() + queue,
+                    DEFAULT_MAX_MESSAGES,
+                    DEFAULT_WAIT_TIME_SECONDS
+                );
                 if (batch != null && batch.size() > 0) {
-                    msgCount = msgCount + batch.size();
+                    msgCount += batch.size();
                     batch.forEach(msg -> {
-                        messages.append(msg.getBody()).append(System.lineSeparator());
-                        sqsClient.deleteMessage(queue, msg.getReceiptHandle());
+                        messages.append(msg.getPayload()).append(System.lineSeparator());
+                        sqsClient.deleteMessage(reprocessConfig.getBaseSQSUrl() + queue, msg.getReceiptHandle());
                     });
                     failedRetry = 0;
                 } else {
@@ -316,14 +301,14 @@ public class ReprocessService {
                 }
                 count++;
             }
-        }catch(Exception e){
+        } catch(Exception e) {
             log.error("Error while purging DLQ :" , e);
         }
 
         if(messages.length() > 0){
             try(ByteArrayInputStream inputStream = new ByteArrayInputStream(messages.toString().getBytes())){
                 String s3folderName = queue+"_messages";
-                 fileName = s3folderName + "/" + "sqs_messages_"+ UUID.randomUUID() +System.currentTimeMillis() + ".txt";
+                fileName = s3folderName + "/" + "sqs_messages_"+ UUID.randomUUID() +System.currentTimeMillis() + ".txt";
                 s3SignatureService.writeToS3(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName,messages, inputStream);
                 presignedUrl = s3SignatureService.getPresignedUrl(config.gets3WorkspaceConfig().getS3WorkSpaceBucket(), fileName, null);
             } catch (IOException e) {

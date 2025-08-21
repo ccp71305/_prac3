@@ -1,9 +1,9 @@
 package com.inttra.mercury.txtracking.report;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.model.S3Object;
 import com.amazonaws.util.IOUtils;
 import com.google.inject.Inject;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+import com.inttra.mercury.cloudsdk.storage.api.StorageObject;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,21 +11,22 @@ import java.nio.charset.Charset;
 
 public class S3QueryService {
 
-    private final AmazonS3 s3Client;
+    private final StorageClient s3Client;
+    
 
     @Inject
-    public S3QueryService(AmazonS3 s3Client) {
+    public S3QueryService(StorageClient s3Client) {
         this.s3Client = s3Client;
     }
 
     public String getQuery(String bucket, String reportName) {
-        S3Object obj = s3Client.getObject(bucket, reportName);
-        return read(obj.getObjectContent(), Charset.defaultCharset());
+        StorageObject obj = s3Client.getObject(bucket, reportName);
+        return read(obj.getContent(), Charset.defaultCharset());
     }
 
     public String getHeadings(String bucket, String reportName) {
-        S3Object obj = s3Client.getObject(bucket, reportName);
-        return read(obj.getObjectContent(), Charset.defaultCharset());
+        StorageObject obj = s3Client.getObject(bucket, reportName);
+        return read(obj.getContent(), Charset.defaultCharset());
     }
 
     private String read(InputStream input, Charset charset) {

@@ -13,6 +13,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.ArrayList;
@@ -33,6 +35,9 @@ public class TxTrackingServiceTest {
     @Mock
     private ModuleSearch moduleSearch;
 
+    @Mock
+    private StorageClient storageClient;
+
     Map<ModuleType, ModuleSearch> moduleSearchMap;
 
     private TxTrackingService service;
@@ -41,7 +46,7 @@ public class TxTrackingServiceTest {
     public void setUp() {
         moduleSearchMap = Map.of(ModuleType.ContainerEvent, moduleSearch);
         service = new TxTrackingService(client, new GetWorkflowsResolver(),
-                new GetWorkflowDetailsResolver(new S3SignatureService()),
+                new GetWorkflowDetailsResolver(new S3SignatureService(storageClient), storageClient),
                 new GetEventDetailsResolver(), indexPatternBuilder, moduleSearchMap);
         when(indexPatternBuilder.getAggIndexNamePattern()).thenReturn("");
     }

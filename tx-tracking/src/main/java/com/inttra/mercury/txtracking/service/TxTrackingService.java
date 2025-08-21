@@ -76,14 +76,17 @@ public class TxTrackingService {
         log.info("GetWorkflowDetails- Time taken for Workflow Detail Request Build :" + (System.currentTimeMillis() - st2));
         long st3 = System.currentTimeMillis();
         SearchResult results = invoke(searchSourceBuilder, indexPatternBuilder.getEventIndexNamePattern((String) workflowSummaryMap.get("startTimestamp")), EVENT_STORE_TYPE);
-        log.info("GetWorkflowDetails- Time taken for Workflow Detail Call :" + (System.currentTimeMillis() - st3));
-        long st4 = System.currentTimeMillis();
+        LinkedHashMap<String, Object> orderedMap = new LinkedHashMap<>(workflowSummaryMap);
+        if (results == null || results.getJsonObject() == null) {
+            log.warn("Elasticsearch SearchResult or its JsonObject is null for workflowId: {}", request.getWorkflowId());
+            orderedMap.put("components", List.of()); // empty components
+            workflowDetailsResult.setWorkflow(orderedMap);
+            return workflowDetailsResult;
+        }
         List<Component> res = workflowDetailsResolver.buildGetWorkflowDetails(results);
-
-        LinkedHashMap orderedMap = new LinkedHashMap();
-        orderedMap.putAll(workflowSummaryMap);
         orderedMap.put("components", res);
         workflowDetailsResult.setWorkflow(orderedMap);
+        long st4 = System.currentTimeMillis();
         log.info("GetWorkflowDetails- Time taken for Workflow Detail Response Builder :" + (System.currentTimeMillis() - st4));
         return workflowDetailsResult;
     }
