@@ -1,33 +1,52 @@
 package com.inttra.mercury.db.migration.aws.ssm;
 
-import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagement;
-import com.amazonaws.services.simplesystemsmanagement.AWSSimpleSystemsManagementClientBuilder;
-import com.amazonaws.services.simplesystemsmanagement.model.GetParametersRequest;
-import com.amazonaws.services.simplesystemsmanagement.model.GetParametersResult;
-import com.amazonaws.services.simplesystemsmanagement.model.Parameter;
+import com.inttra.mercury.cloudsdk.aws.config.AwsCredentialsProviderWrapper;
+import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
+import com.inttra.mercury.cloudsdk.paramstore.api.CloudParameterStore;
+import com.inttra.mercury.cloudsdk.paramstore.config.AwsParameterStoreConfig;
+import com.inttra.mercury.cloudsdk.paramstore.factory.ParameterStoreClientFactory;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
 
+import java.util.HashMap;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
-import static java.util.stream.Collectors.toMap;
-
+@Slf4j
 public class ParamStore {
+    
+    private static final AwsCredentialsProviderWrapper DEFAULT_CREDENTIALS = AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create());
+    
+    private static final AwsRegionWrapper DEFAULT_REGION = new AwsRegionWrapper(Region.US_EAST_1);
 
-    private final AWSSimpleSystemsManagement ssmClient;
+    private final CloudParameterStore ssmClient;
 
     public ParamStore() {
-        this.ssmClient = AWSSimpleSystemsManagementClientBuilder.defaultClient();
+        this.ssmClient = getCloudParameterStore();
+    }
+    
+    private CloudParameterStore getCloudParameterStore() {
+        return ParameterStoreClientFactory
+            .createParameterStore(
+                AwsParameterStoreConfig.builder()
+                    .region(DEFAULT_REGION)
+                    .credentialsProvider(DEFAULT_CREDENTIALS)
+                    .build());
     }
 
     public Map<String, String> getParameters(String... parameterKeys) {
-        GetParametersRequest parametersRequest = new GetParametersRequest()
-                .withNames(parameterKeys)
-                .withWithDecryption(true);
-        GetParametersResult parametersResult = ssmClient.getParameters(parametersRequest);
-        if (!parametersResult.getInvalidParameters().isEmpty()) {
-            throw new ParameterNameNotFound("Invalid SSM Parameter Store parameters: " + parametersResult.getInvalidParameters());
+        Map<String, String> parameterMap = new HashMap<>();
+        for (String parameterKey : parameterKeys) {
+            log.info("Fetching SSM parameter: {}", parameterKey);
+            String parameterValue = ssmClient.getParameter(parameterKey, true)
+                .map(param -> param.getValue())
+                .orElseThrow(() -> {
+                    log.error("Parameter not found: {}", parameterKey);
+                    return new ParameterNameNotFound(
+                        String.format("Invalid SSM Parameter Store parameters: %s", parameterKey));
+                });
+            parameterMap.put(parameterKey, parameterValue);
         }
-
-        return parametersResult.getParameters().stream()
-                .collect(toMap(Parameter::getName, Parameter::getValue));
+        return parameterMap;
     }
 }
