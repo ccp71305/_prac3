@@ -11,7 +11,7 @@ public class ParamStoreTest {
     @Test
     public void testGetParametersReturnsValuesForExistingKeys() {
         ParamStore paramStore = new ParamStore();
-        String[] keys = {"/test/param1", "/test/param2"};
+        String[] keys = {"/inttra/int/mercuryservices/db/migration/user", "/inttra/int/mercuryservices/db/migration/password"};
         Map<String, String> result = paramStore.getParameters(keys);
         assertThat(result).hasSize(keys.length);
         for (String key : keys) {
