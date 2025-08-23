@@ -2,14 +2,14 @@ package com.inttra.mercury.aws.ssm;
 
 import com.inttra.mercury.db.migration.aws.ssm.ParamStore;
 import com.inttra.mercury.db.migration.aws.ssm.ParameterNameNotFound;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.*;
 
-class ParamStoreTest {
+public class ParamStoreTest {
     @Test
-    void testGetParametersReturnsValuesForExistingKeys() {
+    public void testGetParametersReturnsValuesForExistingKeys() {
         ParamStore paramStore = new ParamStore();
         String[] keys = {"/test/param1", "/test/param2"};
         Map<String, String> result = paramStore.getParameters(keys);
@@ -20,10 +20,15 @@ class ParamStoreTest {
     }
 
     @Test
-    void testGetParametersThrowsForMissingKey() {
+    public void testGetParametersThrowsForMissingKey() {
         ParamStore paramStore = new ParamStore();
         String[] keys = {"/test/param1", "/test/param-does-not-exist"};
-        Throwable thrown = catchThrowable(() -> paramStore.getParameters(keys));
+        Throwable thrown = null;
+        try {
+            paramStore.getParameters(keys);
+        } catch (Throwable t) {
+            thrown = t;
+        }
         assertThat(thrown)
             .isInstanceOf(ParameterNameNotFound.class)
             .hasMessageContaining("Invalid SSM Parameter Store parameters");
