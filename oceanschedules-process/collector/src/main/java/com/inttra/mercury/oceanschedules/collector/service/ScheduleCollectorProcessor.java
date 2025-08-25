@@ -85,7 +85,6 @@ public class ScheduleCollectorProcessor {
                 processPortpairsAndWaitForCompletion(retryPortPairs, boundedBlockingThreadPool);
                 /*End Error Retry*/
                 log.info("Error retry Completed. collector process completed for external service :[{}]", configuration.getExternalServiceDefinition().getName());
-                tokenBucket.stopRefillThread();
             } else {
                 log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ", configuration.getExternalServiceDefinition().getName());
             }
