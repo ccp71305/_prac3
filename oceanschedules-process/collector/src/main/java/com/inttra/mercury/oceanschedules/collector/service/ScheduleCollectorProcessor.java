@@ -89,6 +89,7 @@ public class ScheduleCollectorProcessor {
             } else {
                 log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ", configuration.getExternalServiceDefinition().getName());
             }
+            tokenBucket.stopRefillThread();
         } catch (Exception e) {
             log.error("{} - Failed processing", e);
             throw new ProcessingException(e);

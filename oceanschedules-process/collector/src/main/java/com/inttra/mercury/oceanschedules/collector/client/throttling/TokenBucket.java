@@ -54,7 +54,7 @@ public class TokenBucket {
                 Thread.sleep(75);
                 return acquireLock();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                log.error("Interrupted while waiting for token", e);
             }
         }
         return false;
