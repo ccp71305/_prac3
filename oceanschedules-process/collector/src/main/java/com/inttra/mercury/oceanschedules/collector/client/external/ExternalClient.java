@@ -43,10 +43,11 @@ public abstract class ExternalClient implements OceanSchedulesMapper {
         }
     }
     @Override
-    public void initializeTokenBucket(ThrottlingConfig throttlingConfig) {
+    public TokenBucket initializeTokenBucket(ThrottlingConfig throttlingConfig) {
         TokenBucket tokenBucket = new TokenBucket(throttlingConfig);
         log.info("TokenBucket initialized for service {} with config {}", externalServiceDefinition.getName(), throttlingConfig);
         this.tokenBucket = tokenBucket;
+        return tokenBucket;
     }
     protected abstract ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac,int portPairId,String dateTypeIndicator,String originUnloc,String destinationUnloc);
 }

@@ -6,8 +6,6 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.ExternalClient;
-import com.inttra.mercury.oceanschedules.collector.client.external.msc.auth.model.MscToken;
-import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.collector.exceptions.ExternalAPIException;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairDao;
@@ -50,10 +48,10 @@ public class ZimClient extends ExternalClient {
     @Inject
     public ZimClient(@Named(SERVICE_CONFIG_NAME) ExternalServiceDefinition externalServiceDefinition,
                      APIClient client,
-                     PortPairDao portPairDao, ZimAuthClient mscAuthClient) {
+                     PortPairDao portPairDao, ZimAuthClient zimAuthClient) {
         super(externalServiceDefinition, client);
         this.portPairDao = portPairDao;
-        this.zimAuthClient = mscAuthClient;
+        this.zimAuthClient = zimAuthClient;
 
     }
     private MultivaluedMap<String, Object> getHeaders() {
@@ -73,8 +71,8 @@ public class ZimClient extends ExternalClient {
     public List<ExternalAPIResponse> invokeExternalApi(PortPair portPair) {
         String requestPayload = portPair.getRequestPayload();
         List<ExternalAPIResponse> carrierAPIResponses = new ArrayList<>();
-        Map<String, Object> mscRequest = ObjectMapperUtil.fromJsonString(requestPayload, Map.class);
-        MultivaluedMap<String, Object> zimRequestMap = new MultivaluedHashMap<>(mscRequest);
+        Map<String, Object> zimRequest = ObjectMapperUtil.fromJsonString(requestPayload, Map.class);
+        MultivaluedMap<String, Object> zimRequestMap = new MultivaluedHashMap<>(zimRequest);
         zimRequestMap.putSingle("sortByDepartureOrArrival","Departure");
         String status = "SUCCESS";
 
@@ -124,16 +122,16 @@ public class ZimClient extends ExternalClient {
     }
 
     @Override
-    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> mscRequestParameters, String scac, int portPairId, String dateTypeIndicator, String orginUnloc, String destinationUnloc) {
+    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> zimRequestParameters, String scac, int portPairId, String dateTypeIndicator, String orginUnloc, String destinationUnloc) {
         try {
 
             if (retryCount <= externalServiceDefinition.getRetry()) {
                 tokenBucket.acquireLock();
-                log.info("Sending request to carrier uri {} with parameters {} ", externalServiceDefinition.getUri(), mscRequestParameters);
+                log.info("Sending request to carrier uri {} with parameters {} ", externalServiceDefinition.getUri(), zimRequestParameters);
                 String response = externalRequest.apply(
                                 externalServiceDefinition.getUri(),
                                 getHeaders(),
-                                mscRequestParameters,
+                                zimRequestParameters,
                                 null,
                                 RESPONSE_TYPE)
                         .orElse(null);
@@ -143,22 +141,22 @@ public class ZimClient extends ExternalClient {
                 return externalAPIResponse;
 
             } else {
-                log.error("Retry exhausted for PortPair {} ", mscRequestParameters);
+                log.error("Retry exhausted for PortPair {} ", zimRequestParameters);
                 throw new ExternalAPIException("Retry exhausted for PortPair");
 
             }
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), mscRequestParameters.get("collectionOriginUNLocationCode"), mscRequestParameters.get("deliveryDestinationUNLocationCode"), mscRequestParameters.get("startDateType"));
-                return processRequest((retryCount + 1), mscRequestParameters, scac, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
+                log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), zimRequestParameters.get("collectionOriginUNLocationCode"), zimRequestParameters.get("deliveryDestinationUNLocationCode"), zimRequestParameters.get("startDateType"));
+                return processRequest((retryCount + 1), zimRequestParameters, scac, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;
                 if (e instanceof WebApplicationException) {
                     WebApplicationException wae = (WebApplicationException) e;
                     httpStatusCode = wae.getResponse().getStatus();
                 }
-                log.error("Failed to retrieve get schedules from MSC  API for request {} due to {} ", mscRequestParameters, e.getMessage());
+                log.error("Failed to retrieve get schedules from ZIM  API for request {} due to {} ", zimRequestParameters, e.getMessage());
                 throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
             }
 
