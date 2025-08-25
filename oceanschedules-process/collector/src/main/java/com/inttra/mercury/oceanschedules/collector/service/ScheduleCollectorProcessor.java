@@ -5,6 +5,7 @@ import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.oceanschedules.collector.client.external.OceanSchedulesMapper;
+import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
 import com.inttra.mercury.oceanschedules.collector.config.OceanSchedulesCollectorConfig;
 import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
@@ -70,7 +71,7 @@ public class ScheduleCollectorProcessor {
             /*Get the ExternalClient for the scac (It will be same External Carrier client  for all the scacs for a carrier )*/
             OceanSchedulesMapper oceanSchedulesMapper = oceanSchedulesMappers.get(configuration.getExternalServiceDefinition().getScacs().get(0));
             ThrottlingConfig throttlingConfig = ThrottlingConfig.builder().timeUnit(serviceEnablement.getTokenIntervalUnit()).tokenCount(serviceEnablement.getTokenCount()).interval(serviceEnablement.getTokenInterval()).build();
-            oceanSchedulesMapper.initializeTokenBucket(throttlingConfig);
+            TokenBucket tokenBucket =oceanSchedulesMapper.initializeTokenBucket(throttlingConfig);
             if (serviceEnablement.isEnabledFlag()) {
                 BoundedBlockingThreadPool boundedBlockingThreadPool = new BoundedBlockingThreadPool(configuration.getScheduleCollectorConfig().getThreadPoolConfig());
                 log.info("Collecting Portpairs");
@@ -84,7 +85,7 @@ public class ScheduleCollectorProcessor {
                 processPortpairsAndWaitForCompletion(retryPortPairs, boundedBlockingThreadPool);
                 /*End Error Retry*/
                 log.info("Error retry Completed. collector process completed for external service :[{}]", configuration.getExternalServiceDefinition().getName());
-
+                tokenBucket.stopRefillThread();
             } else {
                 log.warn("OS Collector is not enabled for external service :[{}]. Shutting down ", configuration.getExternalServiceDefinition().getName());
             }

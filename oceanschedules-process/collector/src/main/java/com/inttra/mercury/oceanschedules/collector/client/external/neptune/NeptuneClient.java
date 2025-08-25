@@ -71,7 +71,7 @@ public class NeptuneClient extends ExternalClient {
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} ", Thread.currentThread().getName(), originUnloc, destinationUnloc);
+                log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} ", Thread.currentThread().getName(), originUnloc, destinationUnloc);
                 return processRequest((retryCount + 1), carrierPayloadMap, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;

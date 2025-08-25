@@ -122,7 +122,7 @@ public class MaerskClient extends ExternalClient {
 
         } catch (Exception e) {
              if(e.getMessage().contains("HTTP 429 Too Many Requests")){
-                    log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} datetype {} ",Thread.currentThread().getName(),maerskRequestParameters.get("collectionOriginUNLocationCode"),maerskRequestParameters.get("deliveryDestinationUNLocationCode"),maerskRequestParameters.get("startDateType"));
+                    log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ",Thread.currentThread().getName(),maerskRequestParameters.get("collectionOriginUNLocationCode"),maerskRequestParameters.get("deliveryDestinationUNLocationCode"),maerskRequestParameters.get("startDateType"));
                     return processRequest((retryCount+1),maerskRequestParameters, scac,portPairId,dateTypeIndicator,orginUnloc,destinationUnloc);
              }else{
                  int httpStatusCode =200;

@@ -146,7 +146,7 @@ public class MscClient extends ExternalClient {
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), mscRequestParameters.get("collectionOriginUNLocationCode"), mscRequestParameters.get("deliveryDestinationUNLocationCode"), mscRequestParameters.get("startDateType"));
+                log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), mscRequestParameters.get("collectionOriginUNLocationCode"), mscRequestParameters.get("deliveryDestinationUNLocationCode"), mscRequestParameters.get("startDateType"));
                 return processRequest((retryCount + 1), mscRequestParameters, scac, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;
