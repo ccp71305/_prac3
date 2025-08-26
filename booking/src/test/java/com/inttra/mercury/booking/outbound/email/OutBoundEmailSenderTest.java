@@ -432,11 +432,11 @@ public class OutBoundEmailSenderTest {
         verify(rawEmailSender, times(1)).sendEmail(emailContent.capture(), any());
         
         String actualHtml = emailContent.getValue().getContentHtml();
-        assertThat(actualHtml.contains("REQUESTED NUMBER OF SEA WAY BILLS")).isTrue();
+        assertThat(actualHtml.contains("REQUESTED COUNT OF B/L NUMBERS")).isTrue();
         assertThat(actualHtml.contains(String.valueOf(Long.MAX_VALUE))).isTrue();
         
         String actualText = emailContent.getValue().getContentText();
-        assertThat(actualText.contains("Requested Number of Sea Waybills: "+Long.MAX_VALUE)).isTrue();
+        assertThat(actualText.contains("Requested Count of B/L Numbers: "+Long.MAX_VALUE)).isTrue();
         
         // reset the numberOfSeaWayBill attribute in request message
         request.setNumberOfSeaWayBills(null);
@@ -446,11 +446,11 @@ public class OutBoundEmailSenderTest {
         verify(rawEmailSender, times(2)).sendEmail(emailContent.capture(), any());
     
         actualHtml = emailContent.getValue().getContentHtml();
-        assertThat(actualHtml.contains("REQUESTED NUMBER OF SEA WAY BILLS")).isTrue(); // only label no value 
+        assertThat(actualHtml.contains("REQUESTED COUNT OF B/L NUMBERS")).isTrue(); // only label no value 
         assertThat(actualHtml.contains(String.valueOf(Long.MAX_VALUE))).isFalse();
     
         actualText = emailContent.getValue().getContentText();
-        assertThat(actualText.contains("Requested Number of Sea Waybills: "+Long.MAX_VALUE)).isFalse();
+        assertThat(actualText.contains("Requested Count of B/L Numbers: "+Long.MAX_VALUE)).isFalse();
     }
     
     @Test
