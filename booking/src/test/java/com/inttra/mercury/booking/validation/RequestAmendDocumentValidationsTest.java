@@ -90,6 +90,13 @@ public class RequestAmendDocumentValidationsTest {
         errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
         assertThat(errors).isEmpty();
         
+        bookingRequestContract.setNumberOfSeaWayBills("05"); // leading zero is OK and treated as 5
+        errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isEmpty();
+
+        bookingRequestContract.setNumberOfSeaWayBills("0095"); // leading zero is OK and treated as 95
+        errors = requestAmendDocumentValidations.validateNumberOfSeaWayBills(bookingRequestContract, null);
+        assertThat(errors).isEmpty();
     }
     
     private void assertValidationErrors(List<ValidationError> errors) {

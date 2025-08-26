@@ -36,7 +36,7 @@ public class ValidationHelper {
     static final String REGEX_POS_NUMBER = "^\\d+$";
 
     // REGEX -> non-zero positive whole numbers
-    static final String REGEX_POS_NUMBER_EXCLUDING_ZERO = "^[1-9]\\d*$";
+    static final String REGEX_POS_NUMBER_EXCLUDING_ZERO = "^0*[1-9]\\d*$";
 
 
     @Inject
