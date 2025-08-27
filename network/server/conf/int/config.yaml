@@ -94,19 +94,15 @@ dynamoDbConfig:
   environment: inttra_int_network_service
 
 logging:
-  level: DEBUG
+  level: INFO
   loggers:
-    "org.eclipse.jetty":
-      level: INFO
-    "org.apache.http":
-      level: INFO
     "org.coursera.metrics.datadog.transport":
       level: ERROR
     "com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper":
       level: ERROR
     "com.inttra.mercury.filters.JerseyClientRequestLoggingFilter":
       level: ERROR
-    "com.inttra.mercury.ums":
+    "com.inttra.mercury":
         level: DEBUG
   appenders:
     - type: console

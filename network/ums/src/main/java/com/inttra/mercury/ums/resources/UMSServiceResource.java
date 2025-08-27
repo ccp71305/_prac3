@@ -40,6 +40,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
 
 @Path("/ums")
 @Produces(MediaType.APPLICATION_JSON)
@@ -62,11 +64,11 @@ public class UMSServiceResource {
         String requestString = parseRequest(request);
         try {
             Workflows workflows = workflowService.getWorkflows();
-            log.debug("get workflows request: {}, response {}", requestString, workflows );
+            log.debug("{} response: {}", requestString, workflows );
             return workflows;
         } catch (Exception e) {
             log.error("Error during get workflows", e);
-            log.debug("get workflows request: {}, failed due to: {}", requestString, Collections.singletonList(e.getMessage()));
+            log.debug("{} failed due to: {}", requestString, e.getMessage());
             throw new WebApplicationException(e);
         }
     }
@@ -97,19 +99,19 @@ public class UMSServiceResource {
                 locale,
                 previousSelections);
 
-            log.debug("get Options request {},  workflowId: {}, attributeId: {}, appRefId: {}, limit: {}, offset: {}, searchText: {}. locale: {}, previousSelections: {}, adminSelections: {}, response: {}",
+            log.debug("{} workflowId: {} ~ attributeId: {} ~ appRefId: {} ~ limit: {} ~ offset: {} ~ searchText: {} ~ locale: {} ~ previousSelections: {} ~ adminSelections: {} ~ response: {}",
                 requestString, workflowId, attributeId, appRefId, limit, offset, searchText, locale, previousSelections,  adminSelections, options);
 
             return Response.ok(options).build();
         } catch (IllegalArgumentException ex) {
             log.error("Error while fetching options: ", ex);
-            log.debug("get Options request {},  workflowId: {}, attributeId: {}, appRefId: {}, limit: {}, offset: {}, searchText: {}. locale: {}, previousSelections: {}, adminSelections: {}, failed due to: {}",
+            log.debug("{} workflowId: {} ~ attributeId: {} ~ appRefId: {} ~ limit: {} ~ offset: {} ~ searchText: {}. locale: {} ~ previousSelections: {} ~ adminSelections: {} ~ failed due to: {}",
                 requestString, workflowId, attributeId, appRefId, limit, offset, searchText, locale, previousSelections,  adminSelections, Collections.singletonList(ex.getMessage()));
             throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
         } catch (Exception ex) {
             log.error("Error while fetching options: ", ex);
-            log.debug("get Options request {},  workflowId: {}, attributeId: {}, appRefId: {}, limit: {}, offset: {}, searchText: {}. locale: {}, previousSelections: {}, adminSelections: {}, failed due to: {}",
-                requestString, workflowId, attributeId, appRefId, limit, offset, searchText, locale, previousSelections,  adminSelections, Collections.singletonList(ex.getMessage()));
+            log.debug("{} workflowId: {} ~ attributeId: {} ~ appRefId: {} ~ limit: {} ~ offset: {} ~ searchText: {}. locale: {} ~ previousSelections: {} ~ adminSelections: {} ~ failed due to: {}",
+                requestString, workflowId, attributeId, appRefId, limit, offset, searchText, locale, previousSelections,  adminSelections, ex.getMessage());
             throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.INTERNAL_SERVER_ERROR).build());
         }
 
@@ -128,13 +130,13 @@ public class UMSServiceResource {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             ValidationResponse validationResponse = optionsService.validateSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                 adminSelections, useOptName, validationRequest);
-            log.debug("validateSelection request {},  adminSelections: {}, appRefId: {}, useOptionName: {}, validationRequest: {}, useOptName: {}, response: {}",
+            log.debug("{} adminSelections: {} ~ appRefId: {} ~ useOptionName: {} ~ validationRequest: {} ~ useOptName: {} ~ response: {}",
                 requestString, adminSelections, appRefId, useOptionName, validationRequest, useOptName, validationResponse);
             return validationResponse;
         } catch (Exception ex) {
             log.error("Error during validation.", ex);
-            log.debug("validateSelection request {},  adminSelections: {}, appRefId: {}, useOptionName: {}, validationRequest: {}, failed due to: {}",
-                requestString, adminSelections, appRefId, useOptionName, validationRequest, Collections.singletonList(ex.getMessage()));
+            log.debug("{} adminSelections: {} ~ appRefId: {} ~ useOptionName: {} ~ validationRequest: {} ~ failed due to: {}",
+                requestString, adminSelections, appRefId, useOptionName, validationRequest, ex.getMessage());
             throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
         }
 
@@ -148,16 +150,15 @@ public class UMSServiceResource {
         String requestString = parseRequest(request);
         try {
             Users users = userMgmtService.getAllManagedUsers(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections);
-            log.debug("get managed user request {},  adminSelections: {}, appRefId: {} response: {}",
-                requestString, adminSelections, appRefId, users);
+            log.debug("{} adminSelections: {} ~ appRefId: {} response: {}", requestString, adminSelections, appRefId, users);
             return users;
         } catch (Exception ex) {
             log.error("Error during validation.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                 .build();
-            log.debug("get managed user request {},  adminSelections: {}, appRefId: {} failed due to: {}",
-                requestString, adminSelections, appRefId, Collections.singletonList(ex.getMessage()));
+            log.debug("{} adminSelections: {} ~ appRefId: {} failed due to: {}",
+                requestString, adminSelections, appRefId, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }
@@ -172,7 +173,7 @@ public class UMSServiceResource {
         Response errorResponse = null;
         try {
             UserSelections userSelections = userMgmtService.getUserSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, appRefId, userId);
-            log.debug("user selection request {},  adminSelections: {}, appRefId: {}, userId: {}, response: {}",
+            log.debug("{} adminSelections: {} ~ appRefId: {} ~ userId: {} ~ response: {}",
                 requestString, adminSelections, appRefId, userId, userSelections);
             return userSelections;
         } catch (NotFoundException ex) {
@@ -180,16 +181,16 @@ public class UMSServiceResource {
             errorResponse = Response.status(Response.Status.NOT_FOUND)
                 .entity(ErrorResponse.builder().errors(Collections.singletonList("userNotFound")).build())
                 .build();
-            log.debug("user selection request {},  adminSelections: {}, appRefId: {}, userId: {}, failed due to: {}",
-                requestString, adminSelections, appRefId, userId, Collections.singletonList(ex.getMessage()));
+            log.debug("{} adminSelections: {} ~ appRefId: {} ~ userId: {} ~ failed due to: {}",
+                requestString, adminSelections, appRefId, userId, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         } catch (Exception ex) {
             log.error("Bad request error while getting user selections.", ex);
             errorResponse = Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                 .build();
-            log.debug("user selection request {},  adminSelections: {}, appRefId: {}, userId: {}, failed due to: {}",
-                requestString, adminSelections, appRefId, userId, Collections.singletonList(ex.getMessage()));
+            log.debug("{} adminSelections: {} ~ appRefId: {} ~ userId: {} ~ failed due to: {}",
+                requestString, adminSelections, appRefId, userId, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }
@@ -212,13 +213,13 @@ public class UMSServiceResource {
                 userMgmtService.addUser(loggedInUser,
                     Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, useOptName, userId, userProvisioningRequest);
-                log.debug("add user request {},  useOptionName: {}, useOptName: {}, loggedInUser: {}, adminSelections: {}, appRefId: {}, userId: {}, userProvisioningRequest: {}, no response",
+                log.debug("add request: {} useOptionName: {} ~ useOptName: {} ~ loggedInUser: {} ~ adminSelections: {} ~ appRefId: {} ~ userId: {} ~ userProvisioningRequest: {} ~ no response",
                     requestString, useOptionName, useOptName, loggedInUser, adminSelections, appRefId, userId,  userProvisioningRequest);
             }
             else {
                 userMgmtService.updateUserProfile(Utils.getToken(request), Utils.getCurrentUser(request),
                     adminSelections, useOptName, userId, userProvisioningRequest);
-                log.debug("update user request {},  useOptionName: {}, useOptName: {}, loggedInUser: {}, adminSelections: {}, appRefId: {}, userId: {}, userProvisioningRequest: {}, no response",
+                log.debug("update request: {} useOptionName: {} ~ useOptName: {} ~ loggedInUser: {} ~ adminSelections: {} ~ appRefId: {} ~ userId: {} ~ userProvisioningRequest: {} ~ no response",
                     requestString, useOptionName, useOptName, loggedInUser, adminSelections, appRefId, userId,  userProvisioningRequest);
             }
             return Response.ok().build();
@@ -227,8 +228,8 @@ public class UMSServiceResource {
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), userProvisioningRequest)).build())
                 .build();
-            log.debug("add/update user request {},  useOptionName: {}, adminSelections: {}, appRefId: {}, userId: {}, userProvisioningRequest: {}, failed due to: {}",
-                requestString, useOptionName, adminSelections, appRefId, userId,  userProvisioningRequest, Collections.singletonList(ex.getMessage()));
+            log.debug("{} useOptionName: {} ~ adminSelections: {} ~ appRefId: {} ~ userId: {} ~ userProvisioningRequest: {} ~ failed due to: {}",
+                requestString, useOptionName, adminSelections, appRefId, userId,  userProvisioningRequest, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }
@@ -247,7 +248,7 @@ public class UMSServiceResource {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userMgmtService.addNewSelections(Utils.getToken(request), Utils.getCurrentUser(request),
                 adminSelections, userId, useOptName, provisioningRequest);
-            log.debug("add selection to user request {},  useOptionName: {}, useOptName: {}, adminSelections: {}, userId: {}, provisioningRequest: {}, no response",
+            log.debug("{} useOptionName: {} ~ useOptName: {} ~ adminSelections: {} ~ userId: {} ~ provisioningRequest: {} ~ no response",
                 requestString, useOptionName, useOptName, adminSelections, userId,  provisioningRequest);
             return Response.ok().build();
         } catch (Exception ex) {
@@ -255,8 +256,8 @@ public class UMSServiceResource {
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningRequest)).build())
                 .build();
-            log.debug("add selection to user request {},  useOptionName: {}, adminSelections: {}, userId: {}, provisioningRequest: {}, failed due to: {}",
-                requestString, useOptionName, adminSelections, userId,  provisioningRequest, Collections.singletonList(ex.getMessage()));
+            log.debug("{} useOptionName: {} ~ adminSelections: {} ~ userId: {} ~ provisioningRequest: {} ~ failed due to: {}",
+                requestString, useOptionName, adminSelections, userId,  provisioningRequest, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }
@@ -278,7 +279,7 @@ public class UMSServiceResource {
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             userMgmtService.modifySelection(Utils.getToken(request), Utils.getCurrentUser(request),
                 adminSelections, useOptName, userId, loggedInUser, provisioningModificationRequest);
-            log.debug("modify user request {},  useOptionName: {}, useOptName: {}, loggedInUser: {}, adminSelections: {}, userId: {}, provisioningModificationRequest: {}, no response",
+            log.debug("{} useOptionName: {} ~ useOptName: {} ~ loggedInUser: {} ~ adminSelections: {} ~ userId: {} ~ provisioningModificationRequest: {} ~ no response",
                 requestString, useOptionName, useOptName, loggedInUser, adminSelections, userId,  provisioningModificationRequest);
             return Response.ok().build();
         } catch (Exception ex) {
@@ -286,8 +287,8 @@ public class UMSServiceResource {
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningModificationRequest)).build())
                 .build();
-            log.debug("modify user request {},  useOptionName: {}, adminSelections: {}, userId: {}, provisioningModificationRequest: {}, failed due to: {}",
-                requestString, useOptionName, adminSelections, userId,  provisioningModificationRequest, Collections.singletonList(ex.getMessage()));
+            log.debug("{} useOptionName: {} ~ adminSelections: {} ~ userId: {} ~ provisioningModificationRequest: {} ~ failed due to: {}",
+                requestString, useOptionName, adminSelections, userId,  provisioningModificationRequest, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }
@@ -305,7 +306,7 @@ public class UMSServiceResource {
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             userMgmtService.deleteSelections(Utils.getToken(request), Utils.getCurrentUser(request), adminSelections, userId, useOptName, deprovisioningRequest);
-            log.debug("delete user request {},  useOptionName: {}, useOptName: {}, adminSelections: {}, userId: {}, deprovisioningRequest: {}, no response",
+            log.debug("{} useOptionName: {} ~ useOptName: {} ~ adminSelections: {} ~ userId: {} ~ deprovisioningRequest: {} ~ no response",
                 requestString, useOptionName, useOptName, adminSelections, userId,  deprovisioningRequest);
             return Response.ok(DeprovisioningResponse.builder().userDeprovisioned(true).build()).build();
         } catch (Exception ex) {
@@ -313,27 +314,30 @@ public class UMSServiceResource {
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
                 .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), deprovisioningRequest)).build())
                 .build();
-            log.debug("delete user request {},  useOptionName: {}, adminSelections: {}, userId: {}, deprovisioningRequest: {}, failed due to: {}",
-                requestString, useOptionName, adminSelections, userId,  deprovisioningRequest, Collections.singletonList(ex.getMessage()));
+            log.debug("{} useOptionName: {} ~ adminSelections: {} ~ userId: {} ~ deprovisioningRequest: {} ~ failed due to: {}",
+                requestString, useOptionName, adminSelections, userId,  deprovisioningRequest, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }
 
+    private final List<String> IGNORED_HEADERS = List.of("Authorization", "Accept", "Content-Type", "Connection", "Cache-Control", "Expires", "Accept-Encoding");
     private String parseRequest(HttpServletRequest request) {
         StringBuilder sb = new StringBuilder();
         try {
             sb.append("Method: ").append(request.getMethod()).append(" ~ ");
             sb.append("Url: ").append(request.getRequestURL().toString()).append(" ~ ");
-            sb.append("RequestSessionID: ").append(request.getRequestedSessionId()).append(" ~ ");
-            sb.append("Principal: ").append(request.getUserPrincipal()).append(" ~ ");
+            sb.append("Query String: ").append(request.getQueryString()).append(" ~ ");
         } catch (Exception ex) {
             sb.append("Unable to get request details - ").append(ex.getMessage()).append(" ~ ");
         }
         try {
-            while (request.getHeaderNames().hasMoreElements()) {
-                String headerName = request.getHeaderNames().nextElement();
-                String headerValue = request.getHeader(headerName);
-                sb.append(headerName).append(": ").append(headerValue).append(" ~ ");
+            Enumeration<String> headerNames = request.getHeaderNames();
+            while (headerNames.hasMoreElements()) {
+                String headerName = headerNames.nextElement();
+                if (!IGNORED_HEADERS.contains(headerName)) {
+                    String headerValue = request.getHeader(headerName);
+                    sb.append(headerName).append(": ").append(headerValue).append(" ~ ");
+                }
             }
         } catch (Exception ex) {
             sb.append("Unable to get headers from the request - ").append(ex.getMessage());
