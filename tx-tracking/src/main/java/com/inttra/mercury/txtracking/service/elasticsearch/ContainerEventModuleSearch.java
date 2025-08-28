@@ -45,6 +45,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
     public static final String OUTBOUND_COMPONENT_KEY = "visibility-outbound";
     public static final String INBOUND_COMPONENT_KEY = "visibility-inbound";
     public static final String TRANSFORMER_COMPONENT_KEY = "ce-transformer";
+    public static final String DISTRIBUTOR_COMPONENT_KEY = "distributor";
     public static final int DEFAULT_FROM = 0;
     public static final int DEFAULT_SIZE = 20;
 
@@ -97,6 +98,8 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         containerEventOutboundS3FileName("tokens.containerEventOutboundS3FileName", true, true, false),
         containerEventOutboundCreateDate("tokens.containerEventOutboundCreateDate", true, true, false),
         containerEventOutboundS3Bucket("tokens.containerEventOutboundS3Bucket", true, true, false),
+        containerEventDistributorS3FileName("eventContent.fileName", true, true, false),
+        containerEventDistributorS3Bucket("eventContent.bucket", true, true, false),
         containerEventOutboundIPFId("tokens.containerEventOutboundIPFId", true, true, false),
         containerEventOutboundSortKey("tokens.containerEventOutboundSortKey", true, true, false),
         annotations("annotations", false, false, false),
@@ -105,8 +108,11 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         inboundS3FileName("eventContent.projections.inboundS3FileName", false, false, false),
         inboundS3Bucket("eventContent.bucket", true, false, false),
         pickUpMessage("messages.pickUpMessage", false, false, false),
-        protoFileName("tokens.protoFileName", false, false, false)
-        ;
+        protoFileName("tokens.protoFileName", false, false, false),
+        distributorEdiId("eventContent.projections.outboundEdiId", true, true, false),
+        distributorOutboundCustomer("eventContent.projections.outboundCustomerId", true, true, false),
+        distributorOutboundCreationDate("eventContent.projections.containerEventOutboundCreateDate", true, true, false),
+        distributorSubscriptionHashKey("eventContent.projections.subscriptionHashKey", true, true, false);
         private final static HashSet<String> names = new HashSet<>();
         static {
             for (ES_FIELDS esField : ES_FIELDS.values()) {
@@ -194,7 +200,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
      */
     private SearchSourceBuilder buildQuerySearchRequest(MultivaluedMap<String, String> queryParams ) {
         // Limit search to visibility components
-        BoolQueryBuilder componentQuery = ElasticSearchUtil.createComponentQuery(ES_FIELDS.component.getField(), "visibility-", "ce-");
+        BoolQueryBuilder componentQuery = ElasticSearchUtil.createComponentQuery(ES_FIELDS.component.getField(), "visibility-", "ce-", "distributor");
 
         // Limit search by date range, default to last SEARCH_DAYS if not provided
         RangeQueryBuilder dateQuery = createStartDateRange(queryParams);
@@ -310,26 +316,28 @@ public class ContainerEventModuleSearch implements ModuleSearch {
 
                         // add outbound details as a separate map
                         if (component.equalsIgnoreCase(OUTBOUND_COMPONENT_KEY) && Strings.isNotBlank(messageId)) {
-                            Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
-                            Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
-                            Arrays.stream(ES_FIELDS.values())
-                                    .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
-                                    .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
-                            outboundTransaction.put(ES_FIELDS.status.name(), status);
-                            if (Strings.isNotBlank(getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName))) {
-                                String preSignedUrl = "";
-                                try {
-                                    String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName);
-                                    String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3Bucket);
-                                    String headerValue = "attachment; filename=" + fileName.substring(fileName.lastIndexOf('/') + 1);
-                                    preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, headerValue);
-                                } catch (Exception ex) {
-                                    log.error("Exception in S3 URL Signature " + ex);
+                            String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3Bucket);
+                            if (!bucket.endsWith("workspace")) {
+                                Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
+                                Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
+                                Arrays.stream(ES_FIELDS.values())
+                                        .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
+                                        .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
+                                outboundTransaction.put(ES_FIELDS.status.name(), status);
+                                if (Strings.isNotBlank(getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName))) {
+                                    String preSignedUrl = "";
+                                    try {
+                                        String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName);
+                                        String headerValue = "attachment; filename=" + fileName.substring(fileName.lastIndexOf('/') + 1);
+                                        preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, headerValue);
+                                    } catch (Exception ex) {
+                                        log.error("Exception in S3 URL Signature " + ex);
+                                    }
+                                    outboundTransaction.put(WORKSPACE_FILE_URL, preSignedUrl);
                                 }
-                                outboundTransaction.put(WORKSPACE_FILE_URL, preSignedUrl);
+                                outboundTransactionMap.put(messageId, outboundTransaction);
+                                containerEventResponse.put(component, outboundTransactionMap);
                             }
-                            outboundTransactionMap.put(messageId, outboundTransaction);
-                            containerEventResponse.put(component, outboundTransactionMap);
                         } else if ((INBOUND_COMPONENT_KEY.equalsIgnoreCase(component) || TRANSFORMER_COMPONENT_KEY.equalsIgnoreCase(component)) && Strings.isNotBlank(messageId)) {
                             Map<String, String> componentDetails = new LinkedHashMap<>();
                             String pickUpMessage = getValueFromElasticsearchSource(source, ES_FIELDS.pickUpMessage);
@@ -371,6 +379,21 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                                 componentDetails.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
                                 componentDetails.put(ES_FIELDS.status.getField(), status);
                                 containerEventResponse.put(component, componentDetails);
+                            }
+                        }
+                        else if (DISTRIBUTOR_COMPONENT_KEY.equalsIgnoreCase(component) && Strings.isNotBlank(messageId)) {
+                            String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventDistributorS3FileName);
+                            if (StringUtils.isNotEmpty(fileName)) {
+                                Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(OUTBOUND_COMPONENT_KEY, new LinkedHashMap<>());
+                                Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
+                                String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventDistributorS3Bucket);
+                                String workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, null);
+                                outboundTransaction.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
+                                Arrays.stream(ES_FIELDS.values())
+                                        .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
+                                        .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
+                                outboundTransaction.put(ES_FIELDS.status.getField(), status);
+                                outboundTransactionMap.put(OUTBOUND_COMPONENT_KEY, outboundTransaction);
                             }
                         } else {
                             containerEventResponse.put(component, status);
