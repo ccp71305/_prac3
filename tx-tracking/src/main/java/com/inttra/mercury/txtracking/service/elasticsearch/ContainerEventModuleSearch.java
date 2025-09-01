@@ -112,7 +112,10 @@ public class ContainerEventModuleSearch implements ModuleSearch {
         distributorEdiId("eventContent.projections.outboundEdiId", true, true, false),
         distributorOutboundCustomer("eventContent.projections.outboundCustomerId", true, true, false),
         distributorOutboundCreationDate("eventContent.projections.containerEventOutboundCreateDate", true, true, false),
-        distributorSubscriptionHashKey("eventContent.projections.subscriptionHashKey", true, true, false);
+        distributorSubscriptionHashKey("eventContent.projections.subscriptionHashKey", true, true, false),
+        distributorFileName("tokens.s3DeliveryFileName", true, true, false),
+        distributorIPFId("eventContent.projections.outboundIntegrationProfileFormatId", true, true, false),
+        distributorOutboundSortKey("eventContent.projections.containerEventOutboundSortKey", true, true, false);
         private final static HashSet<String> names = new HashSet<>();
         static {
             for (ES_FIELDS esField : ES_FIELDS.values()) {
@@ -386,6 +389,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                             if (StringUtils.isNotEmpty(fileName)) {
                                 Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(OUTBOUND_COMPONENT_KEY, new LinkedHashMap<>());
                                 Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
+                                String customerFileName = getValueFromElasticsearchSource(source, ES_FIELDS.distributorFileName);
                                 String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventDistributorS3Bucket);
                                 String workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, null);
                                 outboundTransaction.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
@@ -393,6 +397,9 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                                         .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
                                         .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
                                 outboundTransaction.put(ES_FIELDS.status.getField(), status);
+                                outboundTransaction.put(ES_FIELDS.containerEventDistributorS3FileName.name(), customerFileName != null ? customerFileName : fileName);
+                                outboundTransaction.put(ES_FIELDS.containerEventOutboundIPFId.name(), getValueFromElasticsearchSource(source, ES_FIELDS.distributorIPFId));
+                                outboundTransaction.put(ES_FIELDS.containerEventOutboundSortKey.name(), getValueFromElasticsearchSource(source, ES_FIELDS.distributorOutboundSortKey));
                                 outboundTransactionMap.put(OUTBOUND_COMPONENT_KEY, outboundTransaction);
                             }
                         } else {
