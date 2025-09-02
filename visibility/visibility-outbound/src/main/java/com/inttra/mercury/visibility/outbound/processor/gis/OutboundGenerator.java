@@ -143,6 +143,7 @@ public class OutboundGenerator {
         metaData.getProjections().put("outboundCustomerId", String.valueOf(data.getOutboundEvent().getSubscription().getInttraCompanyId()));
         metaData.getProjections().put("subscriptionHashKey", String.valueOf(data.getOutboundEvent().getSubscription().getHashKey()));
         metaData.getProjections().put("containerEventOutboundCreateDate", UTC_DATETIME_FORMATTER.format(Instant.ofEpochMilli(Long.parseLong(data.getOutboundEvent().getSortKey().split("_")[0]))));
+        metaData.getProjections().put("containerEventOutboundSortKey", data.getOutboundEvent().getSortKey());
         s3WorkspaceService.putObject(config.getOutboundS3Bucket(), metaData.getFileName(), fileContents);
 
         try {
