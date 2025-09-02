@@ -106,5 +106,6 @@
         <module>xlog</module>
         <module>audit-trail</module>
         <module>models-interfaces</module>
+        <module>external-service</module>
     </modules>
 </project>

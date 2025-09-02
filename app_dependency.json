@@ -176,7 +176,10 @@
   ],
   "network/xlog": [
     "network/server"
-  ], 
+  ],
+  "network/external-service": [
+    "network/server"
+  ],
   "oceanschedules-process/common": [
     "oceanschedules-process/inbound", 
     "oceanschedules-process/outbound", 

@@ -289,3 +289,7 @@ geographyManagementConfig:
 
 uiServiceConfig:
   rumSecretKey: ${awsps:/inttra2/prod/mercuryservices/rumconfig/secretkey}
+
+external-service:
+  eoriUrl: https://ec.europa.eu/taxation_customs/dds2/eos/validation/services/validation?wsdl
+  eoriCacheExpirationMinutes: 1440
