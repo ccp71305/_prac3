@@ -18,7 +18,6 @@ public class ExternalServiceModule extends AbstractModule {
                                  Environment environment) {
         this.config = config;
         this.environment = environment;
-        System.out.println("[ExternalServiceModule] eoriCacheExpirationMinutes from config: " + config.getEoriCacheExpirationMinutes());
     }
 
     @Provides

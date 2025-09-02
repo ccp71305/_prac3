@@ -28,4 +28,16 @@ public class ExternalServiceConfiguration {
      */
     @JsonProperty
     private int eoriCacheExpirationMinutes;
+
+    /**
+     * Connection timeout in milliseconds for the SOAP client.
+     */
+    @JsonProperty
+    private int connectTimeoutMs;
+
+    /**
+     * Request timeout in milliseconds for the SOAP client.
+     */
+    @JsonProperty
+    private int requestTimeoutMs;
 }

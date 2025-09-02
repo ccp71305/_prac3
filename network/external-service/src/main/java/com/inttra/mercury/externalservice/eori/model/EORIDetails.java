@@ -17,15 +17,13 @@ public class EORIDetails {
 
     @JsonProperty("eori")
     private String eoriNumber;
-    @JsonProperty("valid")
     private boolean valid;
-    @JsonProperty("message")
-    private String errorMessage;
+    private String message;
     @JsonIgnore
     private LocalDateTime expirationDate;
     @JsonIgnore
-    private LocalDateTime lastModifiedDate;
-    @JsonProperty("sourceAvailable")
-    private boolean sourceAvailable;
+    private LocalDateTime createdDate;
+    @Builder.Default
+    private boolean sourceAvailable =  true;
 
 }

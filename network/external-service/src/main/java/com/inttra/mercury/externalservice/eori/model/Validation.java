@@ -59,12 +59,4 @@ public class Validation
     public EORIValidation getEORIValidationImplPort(WebServiceFeature... features) {
         return super.getPort(new QName("http://eori.ws.eos.dds.s/", "EORIValidationImplPort"), EORIValidation.class, features);
     }
-
-//    private static URL __getWsdlLocation() {
-//        if (VALIDATION_EXCEPTION!= null) {
-//            throw VALIDATION_EXCEPTION;
-//        }
-//        return VALIDATION_WSDL_LOCATION;
-//    }
-
 }

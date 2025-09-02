@@ -2,76 +2,53 @@ package com.inttra.mercury.externalservice.eori.resource;
 
 import com.inttra.mercury.externalservice.eori.model.EORIDetails;
 import com.inttra.mercury.externalservice.eori.service.EORIValidationService;
-import jakarta.ws.rs.core.Response;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import jakarta.ws.rs.BadRequestException;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
-class EORIServiceResourceTest {
+@RunWith(MockitoJUnitRunner.class)
+public class EORIServiceResourceTest {
 
     @Mock
     private EORIValidationService eoriValidationService;
 
     @InjectMocks
-    private EORIServiceResource resource;
-
-    private EORIDetails validDetail;
-    private EORIDetails invalidDetail;
-
-    @BeforeEach
-    void setUp() {
-        validDetail = EORIDetails.builder()
-                .eoriNumber("FR123456789")
-                .valid(true)
-                .errorMessage(null)
-                .build();
-        invalidDetail = EORIDetails.builder()
-                .eoriNumber("HG1234SAD0")
-                .valid(false)
-                .errorMessage("Invalid EORI")
-                .build();
-    }
+    private EORIServiceResource eoriServiceResource;
 
     @Test
-    void testValidateEORIList_AllValid() {
-        List<String> input = Arrays.asList("FR123456789");
-        when(eoriValidationService.validateEORIList(input)).thenReturn(Collections.singletonList(validDetail));
-        Response response = resource.validateEORIList(input);
-        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
-        List<?> result = (List<?>) response.getEntity();
-        assertEquals(1, result.size());
+    public void testValidateEORIList_Success() {
+        Set<String> eoriSet = new HashSet<>(Arrays.asList("EORI1", "EORI2"));
+        Set<EORIDetails> mockResults = new HashSet<>(Arrays.asList(
+                EORIDetails.builder().eoriNumber("EORI1").valid(true).message("Valid").build(),
+                EORIDetails.builder().eoriNumber("EORI2").valid(false).message("Invalid").build()
+        ));
+        when(eoriValidationService.validateEORIList(anySet())).thenReturn(mockResults);
+        Set<EORIDetails> resultSet = eoriServiceResource.validateEORIList(eoriSet);
+        assertEquals(2, resultSet.size());
+        assertTrue(resultSet.stream().anyMatch(r -> r.getEoriNumber().equals("EORI1") && r.isValid()));
+        assertTrue(resultSet.stream().anyMatch(r -> r.getEoriNumber().equals("EORI2") && !r.isValid()));
     }
 
-    @Test
-    void testValidateEORIList_EmptyList() {
-        List<String> input = Collections.emptyList();
-        when(eoriValidationService.validateEORIList(input)).thenReturn(Collections.emptyList());
-        Response response = resource.validateEORIList(input);
-        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
-        List<?> result = (List<?>) response.getEntity();
-        assertTrue(result.isEmpty());
+    @Test(expected = BadRequestException.class)
+    public void testValidateEORIList_EmptyInput() {
+        Set<String> eoriSet = new HashSet<>();
+        eoriServiceResource.validateEORIList(eoriSet);
     }
 
-    @Test
-    void testValidateEORIList_PartialFailure() {
-        List<String> input = Arrays.asList("FR123456789", "XX000000000");
-        when(eoriValidationService.validateEORIList(input)).thenReturn(Arrays.asList(validDetail, invalidDetail));
-        Response response = resource.validateEORIList(input);
-        assertEquals(Response.Status.OK.getStatusCode(), response.getStatus());
-        List<?> result = (List<?>) response.getEntity();
-        assertEquals(2, result.size());
+    @Test(expected = BadRequestException.class)
+    public void testValidateEORIList_NullInput() {
+        eoriServiceResource.validateEORIList(null);
     }
-
 }
-
