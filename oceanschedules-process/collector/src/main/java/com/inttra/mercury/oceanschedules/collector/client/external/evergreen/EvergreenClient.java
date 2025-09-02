@@ -138,7 +138,7 @@ public class EvergreenClient extends ExternalClient {
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                log.warn("HTTP 429 Too Many Requests Too many reqeusts. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), evergreenRequestParameters.get("placeOfReceipt"), evergreenRequestParameters.get("placeOfDelivery"), evergreenRequestParameters.get("startDateType"));
+                log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), evergreenRequestParameters.get("placeOfReceipt"), evergreenRequestParameters.get("placeOfDelivery"), evergreenRequestParameters.get("startDateType"));
                 return processRequest((retryCount + 1), evergreenRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;

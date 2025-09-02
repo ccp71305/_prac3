@@ -11,10 +11,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Slf4j
 public class TokenBucket {
 
-    private static AtomicInteger tokenCount;
+    private final AtomicInteger tokenCount;
     private final TimeUnit timeUnit;
     private final int interval;
     private final ThrottlingConfig throttlingConfig;
+    private ScheduledExecutorService refillExecutor;
 
 
     public TokenBucket(ThrottlingConfig throttlingConfig) {
@@ -27,14 +28,21 @@ public class TokenBucket {
 
 
     public void startRefillThread(TokenBucket tokenBucket) {
-
-        ScheduledExecutorService exec = Executors.newScheduledThreadPool(1);
-        exec.scheduleAtFixedRate(new Runnable() {
+        log.info("Starting Token Refill Thread for service with config {}", throttlingConfig);
+        refillExecutor = Executors.newScheduledThreadPool(1);
+        refillExecutor.scheduleAtFixedRate(new Runnable() {
             public void run() {
                 tokenBucket.refillTokens(throttlingConfig.getTokenCount());
             }
         }, interval, interval, timeUnit);
 
+    }
+
+    public void stopRefillThread() {
+        if (refillExecutor != null && !refillExecutor.isShutdown()) {
+            log.info("Stopping Token  Refill Thread for service with config {}", throttlingConfig);
+            refillExecutor.shutdown();
+        }
     }
 
     synchronized public boolean acquireLock() {
@@ -46,14 +54,14 @@ public class TokenBucket {
                 Thread.sleep(75);
                 return acquireLock();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                log.error("Interrupted while waiting for token", e);
             }
         }
         return false;
     }
 
     public void refillTokens(int tokenCount) {
-        TokenBucket.tokenCount.set(tokenCount);
+        this.tokenCount.set(tokenCount);
 
     }
 

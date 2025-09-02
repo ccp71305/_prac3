@@ -1,8 +1,10 @@
 package com.inttra.mercury.webbl.util;
 
 import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.webbl.model.BLVersion;
 import com.inttra.mercury.webbl.model.NetworkParticipant;
+import com.inttra.mercury.webbl.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.webbl.model.geography.Geography;
 import com.inttra.mercury.webbl.model.schema.BlCrossReferenceType;
 import com.inttra.mercury.webbl.networkservices.geography.CacheGeographyService;
@@ -18,6 +20,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -33,7 +36,12 @@ import static org.mockito.Mockito.doReturn;
 public class FileUtilsTest {
 
     private static NetworkParticipant getNetworkParticipant(String name, Integer companyId) {
-        return NetworkParticipant.builder().id(1).name(name).inttraCompanyId(companyId).build();
+        List<Identifier<NetworkParticipantIdentifierType>> identifier = new ArrayList<>();
+        identifier.add(Identifier.<NetworkParticipantIdentifierType>builder()
+                .type(NetworkParticipantIdentifierType.scacCode)
+                .value("COSU")
+                .build());
+        return NetworkParticipant.builder().id(1).name(name).inttraCompanyId(companyId).identifier(identifier).build();
     }
 
     @Test

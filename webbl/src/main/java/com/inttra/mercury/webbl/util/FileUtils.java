@@ -73,6 +73,7 @@ public class FileUtils {
     public static final String SEAWAY_BILL = "SEAWAY_BILL";
     public static final String NEGOTIABLE = "NEGOTIABLE";
     public static final String EXPRESS = "EXPRESS";
+    public static final String COSCO_SCAC = "COSU";
 
     public static File createZipFile(File xmlFile, File pdfFile) throws IOException {
         String filepath = "./" + FilenameUtils.removeExtension(pdfFile.getName()) + ZIP;
@@ -409,6 +410,10 @@ public class FileUtils {
             } else if (StringUtils.isNotEmpty(carrier.get().getPartyINTTRACompanyId())) {
                 Optional<NetworkParticipant> participant = networkParticipantService.getNetworkParticipantByCompanyId(carrier.get().getPartyINTTRACompanyId());
                 participant.ifPresent(networkParticipant -> controlType.setSenderId(networkParticipant.getScacCode()));
+            }
+
+            if (COSCO_SCAC.equalsIgnoreCase(controlType.getSenderId()) && contract.getState() == State.Replace) {
+                controlType.setDocumentStatus("FINAL");
             }
         }
         blCrossReferenceType.setControl(controlType);

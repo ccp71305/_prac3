@@ -61,7 +61,7 @@ NVOCC Filing US Customs AMS:  FILE
 CUSTOMER PREFERENCES
    Customer to Perform AMS Filing
 
-Requested Number of Sea Waybills: 
+Requested Count of B/L Numbers: 
 
 NATURE OF CARGO
    Booking Contains Hazardous Cargo

@@ -10,6 +10,7 @@ import io.searchbox.core.SearchResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.util.Strings;
+import org.apache.lucene.queryparser.xml.builders.BooleanQueryBuilder;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.MatchPhraseQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilder;
@@ -46,7 +47,16 @@ public class ElasticSearchUtil {
         BoolQueryBuilder componentQuery = new BoolQueryBuilder();
         for (String componentName : componentNames) {
             if (Strings.isNotBlank(componentName)) {
-                componentQuery.should(QueryBuilders.matchPhraseQuery(elasticSearchName, componentName));
+                if (componentName.equalsIgnoreCase("distributor")) {
+                    // For distributor, add must clause with extra conditions
+                    BoolQueryBuilder distributorMust = new BoolQueryBuilder();
+                    distributorMust.must(QueryBuilders.matchPhraseQuery(elasticSearchName, "distributor"));
+                    distributorMust.must(QueryBuilders.matchPhraseQuery("eventContent.projections.contextCode", "publishContainerEvent"));
+                    distributorMust.must(QueryBuilders.matchPhraseQuery("eventContent.component", "ce-transformer"));
+                    componentQuery.should(distributorMust);
+                } else {
+                    componentQuery.should(QueryBuilders.matchPhraseQuery(elasticSearchName, componentName));
+                }
             }
         }
         componentQuery.minimumShouldMatch(1);
