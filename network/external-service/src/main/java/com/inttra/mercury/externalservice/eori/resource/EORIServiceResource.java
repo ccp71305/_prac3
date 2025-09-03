@@ -1,0 +1,44 @@
+package com.inttra.mercury.externalservice.eori.resource;
+
+import com.google.inject.Inject;
+import com.inttra.mercury.externalservice.eori.model.EORIDetails;
+import com.inttra.mercury.externalservice.eori.service.EORIValidationService;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Path("/externalservice")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+@Slf4j
+public class EORIServiceResource {
+
+    private EORIValidationService eoriValidationService;
+
+    @Inject
+    public EORIServiceResource(EORIValidationService eoriValidationService) {
+        this.eoriValidationService = eoriValidationService;
+    }
+
+    /**
+     * Validates a Set of EORI numbers using the EU SOAP validation service.
+     * Returns a Set for uniqueness, order is not guaranteed.
+     * @param eoriSet set of EORI numbers to validate
+     * @return Set of validation results
+     */
+    @POST
+    @Path("/validate-eori-list")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Set<EORIDetails> validateEORIList(Set<String> eoriSet) {
+        if (eoriSet == null || eoriSet.isEmpty()) {
+            throw new jakarta.ws.rs.BadRequestException("EORI set must not be empty");
+        }
+        return new HashSet<>(eoriValidationService.validateEORIList(eoriSet));
+    }
+}

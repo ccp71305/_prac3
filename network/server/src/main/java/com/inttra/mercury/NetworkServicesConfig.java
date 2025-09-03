@@ -12,6 +12,7 @@ import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.manage.geography.model.GeographyManagementConfig;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationConfig;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
+import com.inttra.mercury.externalservice.module.ExternalServiceConfiguration;
 import io.dropwizard.db.DataSourceFactory;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -88,6 +89,13 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Getter
     @Setter
     private UIServiceConfig uiServiceConfig;
+
+    @Valid
+    @NotNull
+    @Getter
+    @Setter
+    @JsonProperty("external-service")
+    private ExternalServiceConfiguration externalService;
 
     @JsonProperty("database")
     public DataSourceFactory getDataSourceFactory() {

@@ -195,6 +195,17 @@
             </exclusions>
         </dependency>
         <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>external-service</artifactId>
+            <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>com.wix</groupId>
             <artifactId>wix-embedded-mysql</artifactId>
             <version>2.1.4</version>
