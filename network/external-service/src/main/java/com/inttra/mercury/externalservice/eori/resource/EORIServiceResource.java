@@ -21,6 +21,7 @@ import java.util.Set;
 public class EORIServiceResource {
 
     private EORIValidationService eoriValidationService;
+    private static final int MAX_EORI_SET_SIZE = 95;
 
     @Inject
     public EORIServiceResource(EORIValidationService eoriValidationService) {
@@ -39,6 +40,9 @@ public class EORIServiceResource {
     public Set<EORIDetails> validateEORIList(Set<String> eoriSet) {
         if (eoriSet == null || eoriSet.isEmpty()) {
             throw new BadRequestException("EORI set must not be empty");
+        }
+        if (eoriSet.size() > MAX_EORI_SET_SIZE) {
+            throw new BadRequestException("EORI set size must not exceed " + MAX_EORI_SET_SIZE);
         }
         return new HashSet<>(eoriValidationService.validateEORIList(eoriSet));
     }
