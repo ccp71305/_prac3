@@ -3,6 +3,7 @@ package com.inttra.mercury.externalservice.eori.resource;
 import com.google.inject.Inject;
 import com.inttra.mercury.externalservice.eori.model.EORIDetails;
 import com.inttra.mercury.externalservice.eori.service.EORIValidationService;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -13,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.HashSet;
 import java.util.Set;
 
-@Path("/externalservice")
+@Path("/externalservice/eori")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Slf4j
@@ -33,11 +34,11 @@ public class EORIServiceResource {
      * @return Set of validation results
      */
     @POST
-    @Path("/validate-eori-list")
+    @Path("/validate")
     @Produces(MediaType.APPLICATION_JSON)
     public Set<EORIDetails> validateEORIList(Set<String> eoriSet) {
         if (eoriSet == null || eoriSet.isEmpty()) {
-            throw new jakarta.ws.rs.BadRequestException("EORI set must not be empty");
+            throw new BadRequestException("EORI set must not be empty");
         }
         return new HashSet<>(eoriValidationService.validateEORIList(eoriSet));
     }
