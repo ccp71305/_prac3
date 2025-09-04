@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 public class EORIValidationService {
     private final EORIValidation eoriValidation;
     private final EORIValidationResultDao eoriValidationResultDao;
-    private static final int BATCH_SIZE_EORI = 50;
+    private static final int BATCH_SIZE_EORI = 8;
     private final int EORI_CACHE_EXPIRATION_MINUTES;
     private final int EORI_CACHE_EXPIRATION_MINUTES_DEFAULT = 1440; // Default to 24 hours if not set
     private final int MAX_EORI_MESSAGE_LENGTH = 512;

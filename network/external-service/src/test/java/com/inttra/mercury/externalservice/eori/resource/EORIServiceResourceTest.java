@@ -51,4 +51,28 @@ public class EORIServiceResourceTest {
     public void testValidateEORIList_NullInput() {
         eoriServiceResource.validateEORIList(null);
     }
+
+    @Test
+    public void testValidateEORIList_MaxSizeAllowed() {
+        Set<String> eoriSet = new HashSet<>();
+        for (int i = 1; i <= 95; i++) {
+            eoriSet.add("EORI" + i);
+        }
+        Set<EORIDetails> mockResults = new HashSet<>();
+        for (int i = 1; i <= 95; i++) {
+            mockResults.add(EORIDetails.builder().eoriNumber("EORI" + i).valid(true).message("Valid").build());
+        }
+        when(eoriValidationService.validateEORIList(anySet())).thenReturn(mockResults);
+        Set<EORIDetails> resultSet = eoriServiceResource.validateEORIList(eoriSet);
+        assertEquals(95, resultSet.size());
+    }
+
+    @Test(expected = BadRequestException.class)
+    public void testValidateEORIList_ExceedsMaxSize() {
+        Set<String> eoriSet = new HashSet<>();
+        for (int i = 1; i <= 96; i++) {
+            eoriSet.add("EORI" + i);
+        }
+        eoriServiceResource.validateEORIList(eoriSet);
+    }
 }
