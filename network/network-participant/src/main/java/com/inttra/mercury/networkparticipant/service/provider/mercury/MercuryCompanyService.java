@@ -361,8 +361,10 @@ public class MercuryCompanyService {
                     case carrierId:
                     case inttraCompanyId:
                     case externalCompanyId:
-                    case scacCode:
+                    case scacCode: {
                         validateSCACCode(identifier, networkParticipant);
+                        break;
+                    }
                     default:
                         break;
 
