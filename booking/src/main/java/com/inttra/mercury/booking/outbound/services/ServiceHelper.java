@@ -345,6 +345,29 @@ public class ServiceHelper {
         if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.SHIPMENT_IDENTIFYING_NUMBER.getCode())){
             excludeGoodsReferenceByType(copyOfContract, GoodsReferenceType.ShipmentIdentifyingNumber,workflowId);
         }
+
+        if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.PARTY_ADDRESS_CITY.getCode())){
+            excludeCityFromAllPartyAddress(copyOfContract,workflowId);
+        }
+    }
+
+    private void excludeCityFromAllPartyAddress(Contract copyOfContract, String workflowId) {
+        copyOfContract.getTransactionParties().forEach(party -> {
+            if (party.getAddress() != null && StringUtils.isNotBlank(party.getAddress().getCity())) {
+                log.info("Removing city {} from message header parties for workflowId {}", party.getAddress().getCity(), workflowId);
+                party.getAddress().setCity(null);
+            }
+        });
+
+        copyOfContract.calcEquipment().forEach(equipment ->
+                equipment.getHaulage().getPoints().forEach(point -> {
+                    if (point.getHaulageParty() != null
+                            && point.getHaulageParty().getAddress() != null
+                            && point.getHaulageParty().getAddress().getCity() != null) {
+                        point.getHaulageParty().getAddress().setCity(null);
+                    }
+                })
+        );
     }
 
     private void excludeGoodsReferenceByType(Contract copyOfContract, GoodsReferenceType goodsReferenceType, String workflowId) {
