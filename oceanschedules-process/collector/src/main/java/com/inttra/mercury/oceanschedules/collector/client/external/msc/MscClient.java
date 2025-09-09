@@ -139,8 +139,7 @@ public class MscClient extends ExternalClient {
                 return externalAPIResponse;
 
             } else {
-                log.error("Retry exhausted for PortPair {} ", mscRequestParameters);
-                throw new ExternalAPIException("Retry exhausted for PortPair");
+                throw new WebApplicationException("Retry exhausted for PortPair",429);
 
             }
 

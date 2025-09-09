@@ -126,13 +126,13 @@ public class MarfretClient extends ExternalClient {
 
             } else {
                 log.error("Retry exhausted for PortPair {} ", marfretRequestParameters);
-                throw new ExternalAPIException("Retry exhausted for PortPair");
+                throw new WebApplicationException("Retry exhausted for PortPair",429);
 
             }
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) { //TODO Get proper 429 message for Marfret
-                log.warn("HTTP 429 Too Many Requests Too many requests. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), marfretRequestParameters.get("collectionOriginUNLocationCode"), marfretRequestParameters.get("deliveryDestinationUNLocationCode"), marfretRequestParameters.get("startDateType"));
+                log.warn("HTTP 429 Too Many Requests. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), marfretRequestParameters.get("collectionOriginUNLocationCode"), marfretRequestParameters.get("deliveryDestinationUNLocationCode"), marfretRequestParameters.get("startDateType"));
                 return processRequest((retryCount + 1), marfretRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;

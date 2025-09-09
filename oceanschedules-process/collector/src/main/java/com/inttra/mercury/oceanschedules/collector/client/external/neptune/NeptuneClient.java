@@ -65,7 +65,7 @@ public class NeptuneClient extends ExternalClient {
 
             } else {
                 log.error("Retry exhausted for PortPair {} ", carrierPayload);
-                throw new ExternalAPIException("Retry exhausted for PortPair");
+                throw new WebApplicationException("Retry exhausted for PortPair",429);
 
             }
 

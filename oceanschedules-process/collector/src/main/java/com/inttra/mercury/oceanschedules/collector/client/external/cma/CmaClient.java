@@ -125,13 +125,13 @@ public class CmaClient  extends ExternalClient {
 
                 } else {
                     log.error("Retry exhausted for PortPair {} ", cmaRequestParameters);
-                    throw new ExternalAPIException("Retry exhausted for PortPair");
+                    throw new WebApplicationException("Retry exhausted for PortPair",429);
 
                 }
 
             } catch (Exception e) {
                 if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                    log.warn("HTTP 429 Too Many Requests Too many requests. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), cmaRequestParameters.get("collectionOriginUNLocationCode"), cmaRequestParameters.get("deliveryDestinationUNLocationCode"), cmaRequestParameters.get("startDateType"));
+                    log.warn("HTTP 429 Too Many Requests. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), cmaRequestParameters.get("collectionOriginUNLocationCode"), cmaRequestParameters.get("deliveryDestinationUNLocationCode"), cmaRequestParameters.get("startDateType"));
                     return processRequest((retryCount + 1), cmaRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
                 } else {
                     int httpStatusCode = 200;
