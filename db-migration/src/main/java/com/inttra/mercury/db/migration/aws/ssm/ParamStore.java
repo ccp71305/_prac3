@@ -5,7 +5,7 @@ import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
 import com.inttra.mercury.cloudsdk.paramstore.api.CloudParameterStore;
 import com.inttra.mercury.cloudsdk.paramstore.config.AwsParameterStoreConfig;
 import com.inttra.mercury.cloudsdk.paramstore.factory.ParameterStoreClientFactory;
-import software.amazon.awssdk.auth.credentials.ProfileCredentialsProvider;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 
 import java.util.HashMap;
@@ -14,8 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ParamStore {
-    // Fall back to default profile as evident from Jenkins Build logs
-    private static final AwsCredentialsProviderWrapper DEFAULT_CREDENTIALS = AwsCredentialsProviderWrapper.of(ProfileCredentialsProvider.create());
+    private static final AwsCredentialsProviderWrapper DEFAULT_CREDENTIALS = AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create());
     
     private static final AwsRegionWrapper DEFAULT_REGION = new AwsRegionWrapper(Region.US_EAST_1);
 
