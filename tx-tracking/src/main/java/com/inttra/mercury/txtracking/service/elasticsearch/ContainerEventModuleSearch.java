@@ -391,7 +391,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                                 Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
                                 String customerFileName = getValueFromElasticsearchSource(source, ES_FIELDS.distributorFileName);
                                 String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventDistributorS3Bucket);
-                                String workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, null);
+                                String workspaceURL = s3SignatureService.getPresignedUrl(bucket, fileName, customerFileName != null ? customerFileName : fileName);
                                 outboundTransaction.putIfAbsent(WORKSPACE_FILE_URL, workspaceURL);
                                 Arrays.stream(ES_FIELDS.values())
                                         .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
