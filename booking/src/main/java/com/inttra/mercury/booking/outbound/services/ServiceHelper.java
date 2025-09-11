@@ -346,24 +346,19 @@ public class ServiceHelper {
             excludeGoodsReferenceByType(copyOfContract, GoodsReferenceType.ShipmentIdentifyingNumber,workflowId);
         }
 
-        if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.PARTY_ADDRESS_CITY.getCode())){
-            excludeCityFromAllPartyAddress(copyOfContract,workflowId);
+        if(includeEnhancements == null || !includeEnhancements.contains(PreferenceBasedEnhancements.HAULAGE_PARTY_ADDRESS_CITY.getCode())){
+            excludeCityFromHaulagePartyAddress(copyOfContract,workflowId);
         }
     }
 
-    private void excludeCityFromAllPartyAddress(Contract copyOfContract, String workflowId) {
-        copyOfContract.getTransactionParties().forEach(party -> {
-            if (party.getAddress() != null && StringUtils.isNotBlank(party.getAddress().getCity())) {
-                log.info("Removing city {} from message header parties for workflowId {}", party.getAddress().getCity(), workflowId);
-                party.getAddress().setCity(null);
-            }
-        });
-
+    private void excludeCityFromHaulagePartyAddress(Contract copyOfContract, String workflowId) {
         copyOfContract.calcEquipment().forEach(equipment ->
                 equipment.getHaulage().getPoints().forEach(point -> {
                     if (point.getHaulageParty() != null
                             && point.getHaulageParty().getAddress() != null
-                            && point.getHaulageParty().getAddress().getCity() != null) {
+                            && StringUtils.isNotBlank(point.getHaulageParty().getAddress().getCity())) {
+                        log.info("Removing city {} for Party {} from message for workflowId {}", 
+                                point.getHaulageParty().getAddress().getCity(),point.getHaulageParty().getPartyRole(),workflowId);
                         point.getHaulageParty().getAddress().setCity(null);
                     }
                 })
