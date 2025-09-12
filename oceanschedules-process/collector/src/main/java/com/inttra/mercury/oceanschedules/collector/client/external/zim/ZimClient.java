@@ -122,7 +122,7 @@ public class ZimClient extends ExternalClient {
     }
 
     @Override
-    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> zimRequestParameters, String scac, int portPairId, String dateTypeIndicator, String orginUnloc, String destinationUnloc) {
+    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> zimRequestParameters, String scac, int portPairId, String dateTypeIndicator, String originUnloc, String destinationUnloc) {
         try {
 
             if (retryCount <= externalServiceDefinition.getRetry()) {
@@ -137,7 +137,7 @@ public class ZimClient extends ExternalClient {
                         .orElse(null);
 
 
-                ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse(scac, response, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
+                ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse(scac, response, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
                 return externalAPIResponse;
 
             } else {
@@ -149,14 +149,15 @@ public class ZimClient extends ExternalClient {
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
                 log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), zimRequestParameters.get("collectionOriginUNLocationCode"), zimRequestParameters.get("deliveryDestinationUNLocationCode"), zimRequestParameters.get("startDateType"));
-                return processRequest((retryCount + 1), zimRequestParameters, scac, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
+                return processRequest((retryCount + 1), zimRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;
                 if (e instanceof WebApplicationException) {
                     WebApplicationException wae = (WebApplicationException) e;
                     httpStatusCode = wae.getResponse().getStatus();
                 }
-                log.error("Failed to retrieve get schedules from ZIM  API for request {} due to {} ", zimRequestParameters, e.getMessage());
+                String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.",requestIdentifier, zimRequestParameters, e.getMessage());
                 throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
             }
 

@@ -140,7 +140,8 @@ public class MarfretClient extends ExternalClient {
                     WebApplicationException wae = (WebApplicationException) e;
                     httpStatusCode = wae.getResponse().getStatus();
                 }
-                log.error("Failed to retrieve get schedules from MARFRET  API for request {} due to {} ", marfretRequestParameters, e.getMessage());
+                String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.", requestIdentifier,marfretRequestParameters, e.getMessage());
                 throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
             }
 

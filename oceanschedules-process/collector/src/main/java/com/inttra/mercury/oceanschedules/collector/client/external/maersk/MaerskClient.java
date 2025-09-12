@@ -96,7 +96,7 @@ public class MaerskClient extends ExternalClient {
     }
 
     @Override
-    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac,int portPairId,String dateTypeIndicator,String orginUnloc,String destinationUnloc) {
+    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> maerskRequestParameters, String scac,int portPairId,String dateTypeIndicator,String originUnloc,String destinationUnloc) {
         try {
 
             if(retryCount<=externalServiceDefinition.getRetry()){
@@ -111,7 +111,7 @@ public class MaerskClient extends ExternalClient {
                         .orElse(null);
 
 
-                ExternalAPIResponse externalAPIResponse= new ExternalAPIResponse(scac,response,portPairId,dateTypeIndicator,orginUnloc,destinationUnloc);
+                ExternalAPIResponse externalAPIResponse= new ExternalAPIResponse(scac,response,portPairId,dateTypeIndicator,originUnloc,destinationUnloc);
                 return externalAPIResponse;
 
             }else{
@@ -123,14 +123,15 @@ public class MaerskClient extends ExternalClient {
         } catch (Exception e) {
              if(e.getMessage().contains("HTTP 429 Too Many Requests")){
                     log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ",Thread.currentThread().getName(),maerskRequestParameters.get("collectionOriginUNLocationCode"),maerskRequestParameters.get("deliveryDestinationUNLocationCode"),maerskRequestParameters.get("startDateType"));
-                    return processRequest((retryCount+1),maerskRequestParameters, scac,portPairId,dateTypeIndicator,orginUnloc,destinationUnloc);
+                    return processRequest((retryCount+1),maerskRequestParameters, scac,portPairId,dateTypeIndicator,originUnloc,destinationUnloc);
              }else{
                  int httpStatusCode =200;
                  if(e instanceof WebApplicationException){
                      WebApplicationException wae = (WebApplicationException) e;
                      httpStatusCode= wae.getResponse().getStatus();
                  }
-                 log.error("Failed to retrieve get schedules from Maersk OS API for request {} due to {} ", maerskRequestParameters, e.getMessage());
+                 String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                 log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.",requestIdentifier, maerskRequestParameters, e.getMessage());
                  throw new ExternalAPIException("Exception in calling Carrier API. "+e.getMessage(),e,httpStatusCode);
              }
 

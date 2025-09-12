@@ -5,9 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.ExternalClient;
-import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.collector.exceptions.ExternalAPIException;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairDao;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
@@ -139,7 +137,8 @@ public class CmaClient  extends ExternalClient {
                         WebApplicationException wae = (WebApplicationException) e;
                         httpStatusCode = wae.getResponse().getStatus();
                     }
-                    log.error("Failed to retrieve get schedules from CMA OS API for request {} due to {} ", cmaRequestParameters, e.getMessage());
+                    String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                    log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.", requestIdentifier,cmaRequestParameters, e.getMessage());
                     throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
                 }
 
