@@ -47,6 +47,14 @@
                     <artifactId>jaxb-impl</artifactId>
                     <groupId>com.sun.xml.bind</groupId>
                 </exclusion>
+                <exclusion>
+                    <artifactId>angus-mail</artifactId>
+                    <groupId>org.eclipse.angus</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>angus-activation</artifactId>
+                    <groupId>org.eclipse.angus</groupId>
+                </exclusion>
             </exclusions>
         </dependency>
     </dependencies>
