@@ -141,11 +141,13 @@ public class MercuryCompanyService {
         networkParticipant.setGlobalId(null);
 
         //NetworkParticipantIdentifiers
-        networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
+        List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
+        // Always add inttraCompanyId
+        identifiers.add(Identifier.<NetworkParticipantIdentifierType>builder()
                 .type(NetworkParticipantIdentifierType.inttraCompanyId)
                 .value(companyCreationRequest.getInttraCompanyId())
                 .effectiveFromUtc(new Date())
-                .build()));
+                .build());
 
         // Only for carrier roles, set SCAC code after validation
         if ((companyCreationRequest.getCompanyRole() == CompanyRole.Carrier_VO || companyCreationRequest.getCompanyRole() == CompanyRole.Carrier_NVO)
@@ -163,21 +165,23 @@ public class MercuryCompanyService {
                         upperCaseValue, networkParticipant.getInttraCompanyId());
                 throw new IllegalArgumentException("Duplicate values are not allowed.");
             }
-            networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
+            identifiers.add(Identifier.<NetworkParticipantIdentifierType>builder()
                     .type(NetworkParticipantIdentifierType.scacCode)
                     .value(upperCaseValue)
                     .effectiveFromUtc(new Date())
-                    .build()));
+                    .build());
         }
 
         //Build Tax ID Idendifiers
         if(!Strings.isNullOrEmpty(companyCreationRequest.getGovernmentId())) {
-            networkParticipant.setIdentifier(Collections.singletonList(Identifier.<NetworkParticipantIdentifierType>builder()
+            identifiers.add(Identifier.<NetworkParticipantIdentifierType>builder()
                     .type(NetworkParticipantIdentifierType.governmentTaxId)
                     .value(companyCreationRequest.getGovernmentId())
                     .effectiveFromUtc(new Date())
-                    .build()));
+                    .build());
         }
+        // Set all identifiers at once
+        networkParticipant.setIdentifier(identifiers);
     }
 
     private void buildNetworkFunction(NetworkParticipant networkParticipant,CompanyRole companyRole){
@@ -192,13 +196,6 @@ public class MercuryCompanyService {
                 .lastModifiedDateUtc(new Date())
                 .lastModifiedBy(networkParticipant.getLastModifiedBy())
                 .build());
-        if(NetworkFunctionCodeType.Carrier_NVO.equals(companyRole.getNetworkFunctionCodeType())){
-            networkParticipant.getNetworkFunction().add(NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
-                    .active(true)
-                    .lastModifiedDateUtc(new Date())
-                    .lastModifiedBy(networkParticipant.getLastModifiedBy())
-                    .build());
-        }
     }
 
     private List<Entitlement> getBaseEntitlements(int networkParticipantId) {
