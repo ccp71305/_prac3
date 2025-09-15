@@ -120,7 +120,7 @@ public class MscClient extends ExternalClient {
     }
 
     @Override
-    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> mscRequestParameters, String scac, int portPairId, String dateTypeIndicator, String orginUnloc, String destinationUnloc) {
+    protected ExternalAPIResponse processRequest(int retryCount, MultivaluedMap<String, Object> mscRequestParameters, String scac, int portPairId, String dateTypeIndicator, String originUnloc, String destinationUnloc) {
         try {
 
             if (retryCount <= externalServiceDefinition.getRetry()) {
@@ -135,26 +135,26 @@ public class MscClient extends ExternalClient {
                         .orElse(null);
 
 
-                ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse(scac, response, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
+                ExternalAPIResponse externalAPIResponse = new ExternalAPIResponse(scac, response, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
                 return externalAPIResponse;
 
             } else {
-                log.error("Retry exhausted for PortPair {} ", mscRequestParameters);
-                throw new ExternalAPIException("Retry exhausted for PortPair");
+                throw new WebApplicationException("Retry exhausted for PortPair",429);
 
             }
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
                 log.warn("HTTP 429 Too Many Requests.Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), mscRequestParameters.get("collectionOriginUNLocationCode"), mscRequestParameters.get("deliveryDestinationUNLocationCode"), mscRequestParameters.get("startDateType"));
-                return processRequest((retryCount + 1), mscRequestParameters, scac, portPairId, dateTypeIndicator, orginUnloc, destinationUnloc);
+                return processRequest((retryCount + 1), mscRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;
                 if (e instanceof WebApplicationException) {
                     WebApplicationException wae = (WebApplicationException) e;
                     httpStatusCode = wae.getResponse().getStatus();
                 }
-                log.error("Failed to retrieve get schedules from MSC  API for request {} due to {} ", mscRequestParameters, e.getMessage());
+                String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.",requestIdentifier, mscRequestParameters, e.getMessage());
                 throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
             }
 

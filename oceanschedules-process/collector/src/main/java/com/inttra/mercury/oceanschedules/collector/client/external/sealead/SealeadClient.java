@@ -135,13 +135,13 @@ public class SealeadClient extends ExternalClient {
 
             } else {
                 log.error("Retry exhausted for PortPair {} ", sealeadRequestParameters);
-                throw new ExternalAPIException("Retry exhausted for PortPair");
+                throw new WebApplicationException("Retry exhausted for PortPair",429);
 
             }
 
         } catch (Exception e) {
             if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                log.warn("HTTP 429 Too Many Requests Too many requests. Thread {} origin, destination {} datetype {} ", Thread.currentThread().getName(), sealeadRequestParameters.get(SEALEAD_FILTER), sealeadRequestParameters.get("startDateType"));
+                log.warn("HTTP 429 Too Many Requests. Thread {} origin, destination {} datetype {} ", Thread.currentThread().getName(), sealeadRequestParameters.get(SEALEAD_FILTER), sealeadRequestParameters.get("startDateType"));
                 return processRequest((retryCount + 1), sealeadRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
             } else {
                 int httpStatusCode = 200;
@@ -149,7 +149,8 @@ public class SealeadClient extends ExternalClient {
                     WebApplicationException wae = (WebApplicationException) e;
                     httpStatusCode = wae.getResponse().getStatus();
                 }
-                log.error("Failed to retrieve get schedules from SEALEAD  API for request {} due to {} ", sealeadRequestParameters, e.getMessage());
+                String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.",requestIdentifier, sealeadRequestParameters, e.getMessage());
                 throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
             }
 

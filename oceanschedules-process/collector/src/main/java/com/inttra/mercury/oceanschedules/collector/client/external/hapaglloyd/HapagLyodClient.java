@@ -66,13 +66,13 @@ public class HapagLyodClient  extends ExternalClient {
 
                 } else {
                     log.error("Retry exhausted for PortPair {} ", hapagRequestParameters);
-                    throw new ExternalAPIException("Retry exhausted for PortPair");
+                    throw new WebApplicationException("Retry exhausted for PortPair",429);
 
                 }
 
             } catch (Exception e) {
                 if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                    log.warn("HTTP 429 Too Many Requests Too many requests. Thread {} origin {}  destination {} ", Thread.currentThread().getName(), originUnloc, destinationUnloc);
+                    log.warn("HTTP 429 Too Many Requests. Thread {} origin {}  destination {} ", Thread.currentThread().getName(), originUnloc, destinationUnloc);
                     return processRequest((retryCount + 1), hapagRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
                 } else {
                     int httpStatusCode = 200;
@@ -80,7 +80,8 @@ public class HapagLyodClient  extends ExternalClient {
                         WebApplicationException wae = (WebApplicationException) e;
                         httpStatusCode = wae.getResponse().getStatus();
                     }
-                    log.error("Failed to retrieve get schedules from HapagLloyd OS API for request {} due to {} ", hapagRequestParameters, e.getMessage());
+                    String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                    log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.",requestIdentifier, hapagRequestParameters, e.getMessage());
                     throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
                 }
 

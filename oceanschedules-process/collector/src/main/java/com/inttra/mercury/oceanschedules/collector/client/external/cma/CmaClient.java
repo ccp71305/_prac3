@@ -5,9 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.collector.client.APIClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.ExternalClient;
-import com.inttra.mercury.oceanschedules.collector.client.throttling.TokenBucket;
 import com.inttra.mercury.oceanschedules.collector.config.ExternalServiceDefinition;
-import com.inttra.mercury.oceanschedules.collector.config.ThrottlingConfig;
 import com.inttra.mercury.oceanschedules.collector.exceptions.ExternalAPIException;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairDao;
 import com.inttra.mercury.oceanschedules.collector.persistence.PortPairReadOnlyDao;
@@ -125,13 +123,13 @@ public class CmaClient  extends ExternalClient {
 
                 } else {
                     log.error("Retry exhausted for PortPair {} ", cmaRequestParameters);
-                    throw new ExternalAPIException("Retry exhausted for PortPair");
+                    throw new WebApplicationException("Retry exhausted for PortPair",429);
 
                 }
 
             } catch (Exception e) {
                 if (e.getMessage().contains("HTTP 429 Too Many Requests")) {
-                    log.warn("HTTP 429 Too Many Requests Too many requests. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), cmaRequestParameters.get("collectionOriginUNLocationCode"), cmaRequestParameters.get("deliveryDestinationUNLocationCode"), cmaRequestParameters.get("startDateType"));
+                    log.warn("HTTP 429 Too Many Requests. Thread {} origin {}  destination {} datetype {} ", Thread.currentThread().getName(), cmaRequestParameters.get("collectionOriginUNLocationCode"), cmaRequestParameters.get("deliveryDestinationUNLocationCode"), cmaRequestParameters.get("startDateType"));
                     return processRequest((retryCount + 1), cmaRequestParameters, scac, portPairId, dateTypeIndicator, originUnloc, destinationUnloc);
                 } else {
                     int httpStatusCode = 200;
@@ -139,7 +137,8 @@ public class CmaClient  extends ExternalClient {
                         WebApplicationException wae = (WebApplicationException) e;
                         httpStatusCode = wae.getResponse().getStatus();
                     }
-                    log.error("Failed to retrieve get schedules from CMA OS API for request {} due to {} ", cmaRequestParameters, e.getMessage());
+                    String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                    log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.", requestIdentifier,cmaRequestParameters, e.getMessage());
                     throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
                 }
 

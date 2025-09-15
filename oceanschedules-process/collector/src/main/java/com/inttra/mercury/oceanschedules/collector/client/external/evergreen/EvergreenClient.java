@@ -132,7 +132,7 @@ public class EvergreenClient extends ExternalClient {
 
             } else {
                 log.error("Retry exhausted for PortPair {} ", evergreenRequestParameters);
-                throw new ExternalAPIException("Retry exhausted for PortPair");
+                throw new WebApplicationException("Retry exhausted for PortPair",429);
 
             }
 
@@ -146,7 +146,8 @@ public class EvergreenClient extends ExternalClient {
                     WebApplicationException wae = (WebApplicationException) e;
                     httpStatusCode = wae.getResponse().getStatus();
                 }
-                log.error("Failed to retrieve get schedules from Evergreen  API for request {} due to {} ", evergreenRequestParameters, e.getMessage());
+                String requestIdentifier = scac+"-"+originUnloc+"-"+destinationUnloc+"-"+dateTypeIndicator;
+                log.error("Failed to retrieve get schedules for requestIdentifier [{}] from Carrier API for request {} due to {}.", requestIdentifier,evergreenRequestParameters, e.getMessage());
                 throw new ExternalAPIException("Exception in calling Carrier API. " + e.getMessage(), e, httpStatusCode);
             }
 

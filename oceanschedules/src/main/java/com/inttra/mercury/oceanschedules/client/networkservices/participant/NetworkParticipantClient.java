@@ -48,6 +48,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class NetworkParticipantClient {
 
+    public static final String SCAC_KEYWORD = "scac.keyword";
     private static final String CACHE_KEY = "os_carriers";
     private static final String AGGREGATE_TERM = "unique_carrier_id";
     private static final String CARRIER_ID = "carrierId";
@@ -56,6 +57,7 @@ public class NetworkParticipantClient {
     private static final String PARTICIPANT_SERVICE_KEY = "participants";
     private static final String NETWORK_FUNCTION_CODE = "networkFunctionCode";
     private static final GenericType<List<NetworkParticipant>> PARTICIPANT_LIST_TYPE = new GenericType<List<NetworkParticipant>>() {};
+    public static final String SCHEDULE_SOURCE_KEYWORD = "scheduleSource.keyword";
     private final ServiceDefinition participantServiceDefinition;
     private final NetworkServiceClient networkServiceClient;
     private final OceanSchedulesConfig oceanSchedulesConfig;
@@ -155,7 +157,7 @@ public class NetworkParticipantClient {
             @Override
             public List<CarrierData> load(final String cacheKey) throws Exception {
                 Set<String> apiCarriers = getApiScacSet();
-                Set<String> ediCarriers = getEdiCarrierIdSet();
+                Set<String> ediCarriers = getEdiScacSet();
                 Set<NetworkParticipant> participants = new HashSet<>();
                 participants.addAll(getNetworkParticipantByNetworkFunctionCode(CarrierNetworkFunctionCode.CARRIER_VO.getAttribute()));
                 participants.addAll(getNetworkParticipantByNetworkFunctionCode(CarrierNetworkFunctionCode.CARRIER_NVO.getAttribute()));
@@ -167,7 +169,7 @@ public class NetworkParticipantClient {
                         if (apiCarriers.contains(carrierData.getScacCode())) {
                             carrierData.getOsDataSourceType().add(SharedConstants.API);
                         }
-                        if (ediCarriers.contains(carrierData.getCarrierId())) {
+                        if (ediCarriers.contains(carrierData.getScacCode())) {
                             carrierData.getOsDataSourceType().add(SharedConstants.EDI);
                         }
                         if (carrierData.getOsDataSourceType().size() > 0) {
@@ -202,32 +204,46 @@ public class NetworkParticipantClient {
     }
 
     public Set<String> getApiScacSet() {
-        Set<String> scacCodes = portPairDao.getScacsFromPortpair();
-        Set<String>validApiScacs=  schedulesProStagingDao.getExistingAPICarrierScacCodes(scacCodes);
-        return  validApiScacs;
-    }
-
-    // Get set of carrier IDs who are searchable (i.e send EDI data which is loaded into Elasticsearch)
-    private Set<String> getEdiCarrierIdSet() {
-        TermsAggregationBuilder aggTerm = AggregationBuilders.terms(AGGREGATE_TERM).field(CARRIER_ID).size(RESULT_SIZE);
-
+        TermsAggregationBuilder aggTerm = AggregationBuilders.terms(AGGREGATE_TERM).field(SCAC_KEYWORD).size(RESULT_SIZE);
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.query(QueryBuilders.matchAllQuery());
+        searchSourceBuilder.query( QueryBuilders.boolQuery()
+                .must(QueryBuilders.termsQuery(SCHEDULE_SOURCE_KEYWORD, "API")));
         searchSourceBuilder.aggregation(aggTerm);
         searchSourceBuilder.size(0);
+        return getCarrierAggregationFromElastic(searchSourceBuilder);
+    }
 
+    private Set<String> getEdiScacSet() {
+        TermsAggregationBuilder aggTerm = AggregationBuilders.terms(AGGREGATE_TERM).field(SCAC_KEYWORD).size(RESULT_SIZE);
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.query( QueryBuilders.boolQuery()
+                .must(QueryBuilders.termsQuery(SCHEDULE_SOURCE_KEYWORD, "EDI")));
+        searchSourceBuilder.aggregation(aggTerm);
+        searchSourceBuilder.size(0);
+        return getCarrierAggregationFromElastic(searchSourceBuilder);
+    }
+
+
+    private Set<String> getCarrierAggregationFromElastic(SearchSourceBuilder searchSourceBuilder) {
         Search search = new Search.Builder(searchSourceBuilder.toString())
                 .addIndex(oceanSchedulesConfig.getElasticSearchConfig().getOceanschedulesIndex())
                 .build();
-        try {
-            SearchResult response = jestClient.execute(search);
-            if (response.isSucceeded()) {
-                TermsAggregation aggregateTerm = response.getAggregations().getTermsAggregation(AGGREGATE_TERM);
-                return aggregateTerm.getBuckets().parallelStream().map(TermsAggregation.Entry::getKey).collect(Collectors.toSet());
+        int maxRetries = 3;
+        for (int attempt = 1; attempt <= maxRetries; attempt++) {
+            try {
+                SearchResult response = jestClient.execute(search);
+                if (response.isSucceeded()) {
+                    TermsAggregation aggregateTerm = response.getAggregations().getTermsAggregation(AGGREGATE_TERM);
+                    return aggregateTerm.getBuckets().parallelStream().map(TermsAggregation.Entry::getKey).collect(Collectors.toSet());
+                }
+                log.warn("Carrier ID Elasticsearch search request failed due to {}", response.getErrorMessage());
+                break;
+            } catch (Exception e) {
+                log.warn("Attempt {}: Could not retrieve list of Carrier Id from ElasticSearch", attempt, e);
+                if (attempt == maxRetries) {
+                    break;
+                }
             }
-            log.warn("Carrier ID Elasticsearch search request failed due to {}", response.getErrorMessage());
-        } catch (IOException e) {
-            log.warn("Could not retrieve list of Carrier Id from ElasticSearch", e);
         }
         return Collections.emptySet();
     }

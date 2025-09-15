@@ -154,7 +154,7 @@ public class SchedulesAggregatorTask {
 
     private boolean canProcess(String scac) {
         String messageKey = buildMessageKey(scac);
-        return messageRegisterService.blockMessage(messageKey,45 * 60); // Block for 45 minutes
+        return messageRegisterService.blockMessage(messageKey,60 * 60); // Block for 60 minutes
     }
 
 
