@@ -20,16 +20,16 @@ public enum PartyRole {
   ShipAgentParty("Ship Agent Party"),
   Carrier_CounterParty("Carrier_Counter Party"),
   ReeferSubcontractor("Reefer Subcontractor"),
-  CertOfCompliance("Cert. of Compaliance"),
-
+  CertOfCompliance("Cert. of Compaliance"), 
+  CustomsBroker("Customs Broker"),
+    
   // haulage party
   ShipFrom("Ship From"),
   ShipTo("Ship To"),
   EmptyPickUp("Empty PickUp"),
   IntermediateStopOff("Intermediate Stop Off"),
   FullDropOFF("Full DropOFF"),
-  Supplier("Supplier"),
-  CustomsBroker("Customs Broker");
+  Supplier("Supplier");
 
   private String description;
 
