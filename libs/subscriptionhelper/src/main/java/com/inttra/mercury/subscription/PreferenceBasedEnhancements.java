@@ -4,8 +4,7 @@ public enum PreferenceBasedEnhancements {
 
     CUSTOMS_BROKER("CustomsBroker"),
     SHIPMENT_IDENTIFYING_NUMBER("ShipmentIdentifyingNumber"),
-    DGS_VARIANT("DGS CVL Code"),
-    PARTY_ADDRESS_CITY("Party City");
+    DGS_VARIANT("DGS CVL Code");
 
     String code;
 

@@ -885,7 +885,7 @@ public class OutboundServiceImpl implements OutboundService {
                 }
                 vars = ServiceHelper.modifyForBackwardCompatibility(copyOfContract);
             }
-            
+
             log.info("includeEnhancements preference for workflowId {} is {}",workflowId,includeEnhancements);
             serviceHelper.processPreference(includeEnhancements, copyOfContract,workflowId);
 
