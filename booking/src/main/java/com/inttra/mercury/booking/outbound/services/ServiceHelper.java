@@ -352,18 +352,17 @@ public class ServiceHelper {
     }
 
     private void excludeCityFromHaulagePartyAddress(Contract copyOfContract, String workflowId) {
-        copyOfContract.calcEquipment().forEach(equipment ->{
-            if(equipment != null && equipment.getHaulage() != null && equipment.getHaulage().getPoints() != null)
+        copyOfContract.calcEquipment().forEach(equipment ->
                 equipment.getHaulage().getPoints().forEach(point -> {
-                    if (point !=null && point.getHaulageParty() != null
+                    if (point.getHaulageParty() != null
                             && point.getHaulageParty().getAddress() != null
                             && StringUtils.isNotBlank(point.getHaulageParty().getAddress().getCity())) {
                         log.info("Removing city {} for Party {} from message for workflowId {}", 
                                 point.getHaulageParty().getAddress().getCity(),point.getHaulageParty().getPartyRole(),workflowId);
                         point.getHaulageParty().getAddress().setCity(null);
                     }
-                });
-    });
+                })
+        );
     }
 
     private void excludeGoodsReferenceByType(Contract copyOfContract, GoodsReferenceType goodsReferenceType, String workflowId) {
