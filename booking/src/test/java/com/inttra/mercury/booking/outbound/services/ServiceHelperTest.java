@@ -13,7 +13,6 @@ import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataSer
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.booking.networkservices.subscription.model.Subscription;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -24,7 +23,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -376,163 +374,6 @@ public class ServiceHelperTest {
         Assert.assertNotNull(contract);
         Assert.assertNotNull(contract.getPackageDetails().get(0).getGoodsReferences());
         Assert.assertTrue(contract.getPackageDetails().get(0).getGoodsReferences().size()==6);
-
-    }
-    
-    
-   // -----------
-
-    @Test
-    public void testHaulageCityPreferenceAdded(){
-        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
-                "request_cb.json", BookingRequestContract.class);
-
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,ShipmentIdentifyingNumber,HaulageParty City Name");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==3);
-        serviceHelper.processPreference(enhancements, contract, null);
-        Assert.assertNotNull(contract);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isNotBlank(point.getHaulageParty().getAddress().getCity()))));
-
-    }
-
-
-    @Test
-    public void testHaulagePartyPreferenceNotAdded(){
-        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
-                "request_cb.json", BookingRequestContract.class);
-      
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","BreakBulk,SomeEnhancement");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==2);
-
-        serviceHelper.processPreference(enhancements, contract, null);
-
-        Assert.assertNotNull(contract);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isBlank(point.getHaulageParty().getAddress().getCity()))));
-
-    }
-
-
-    @Test
-    public void testHaulagePartyNoPreference(){
-        BookingRequestContract contract = TestSupport.getBookingContractFromResource(
-                "request_cb.json", BookingRequestContract.class);
-
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("INCLUDE_LATEST_DGS_IN_EDI","true");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==0);
-
-        serviceHelper.processPreference(enhancements, contract, null);
-
-        Assert.assertNotNull(contract);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isBlank(point.getHaulageParty().getAddress().getCity()))));
-    }
-    
-    @Test
-    public void testHaulagePartyPreferenceAdded_Confirm(){
-        ConfirmPendingMessage contract = TestSupport.getBookingContractFromResource(
-                "confirm.json", ConfirmPendingMessage.class);
-
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,ShipmentIdentifyingNumber,HaulageParty City Name");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==3);
-        serviceHelper.processPreference(enhancements, contract, null);
-        Assert.assertNotNull(contract);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isNotBlank(point.getHaulageParty().getAddress().getCity()))));
-
-
-    }
-
-
-
-    @Test
-    public void testHaulagePartyPreferenceNotAdded_Confirm(){
-        ConfirmPendingMessage contract = TestSupport.getBookingContractFromResource(
-                "confirm.json", ConfirmPendingMessage.class);
-        
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","BreakBulk,SomeEnhancement");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==2);
-
-        serviceHelper.processPreference(enhancements, contract, null);
-
-        Assert.assertNotNull(contract);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isBlank(point.getHaulageParty().getAddress().getCity()))));
-    }
-
-
-    @Test
-    public void testHaulagePartyNoPreference_Confirm(){
-        ConfirmPendingMessage contract = TestSupport.getBookingContractFromResource(
-                "confirm.json", ConfirmPendingMessage.class);
-
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("INCLUDE_LATEST_DGS_IN_EDI","true");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==0);
-
-        serviceHelper.processPreference(enhancements, contract, null);
-
-        Assert.assertNotNull(contract);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isBlank(point.getHaulageParty().getAddress().getCity()))));
-    }
-
-
-    @Test
-    public void testNoHaulagePartyPreferenceAdded_Confirm(){
-        ConfirmPendingMessage contract = TestSupport.getBookingContractFromResource(
-                "confirm.json", ConfirmPendingMessage.class);
-
-        contract.calcEquipment().forEach(equipment ->
-                equipment.getHaulage().getPoints().forEach(point -> {
-                    if (point.getHaulageParty() != null
-                            && point.getHaulageParty().getAddress() != null
-                            && StringUtils.isNotBlank(point.getHaulageParty().getAddress().getCity())) {
-                        point.getHaulageParty().getAddress().setCity(null);
-                    }
-                })
-        );
-
-        Map<String,String> preferences = new HashMap<>();
-        preferences.put("BK_Include_BookingEnhancements","CustomsBroker,ShipmentIdentifyingNumber,HaulageParty City Name");
-        Subscription subscription = Subscription.builder().preferences(preferences).build();
-        List<String> enhancements = subscription.getPreferenceMultiSelectValues(SubscriptionPreferences.BK_INCLUDE_BOOKINGENHANCEMENTS);
-        Assert.assertTrue(enhancements!=null);
-        Assert.assertTrue(enhancements.size()==3);
-        serviceHelper.processPreference(enhancements, contract, null);
-        Assert.assertTrue(contract.getEquipments().stream()
-                .allMatch(eq -> eq.getHaulage().getPoints().stream()
-                        .allMatch(point -> StringUtils.isBlank(point.getHaulageParty().getAddress().getCity()))));
 
     }
 
