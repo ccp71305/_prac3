@@ -137,15 +137,17 @@ public class CargoValidationsTest {
 
     private PackageDetails getPackageDetailsForWeightValidation(String weightValue) {
         return PackageDetails.builder()
+                .lineNumber(1)
                 .goodsGrossWeight(Weight.builder()
                         .weightValue(weightValue).weightType(WeightType.KGM).build())
                 .build();
     }
 
     private PackageDetails getPackageDetails(String weightValue, WeightType weightType,
-                                             com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType packageType) {
+                                             com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType packageType,Integer lineItemNumber) {
         return PackageDetails.builder()
                 .packageType(packageType)
+                .lineNumber(lineItemNumber)
                 .goodsNetWeight(Weight.builder()
                         .weightType(weightType)
                         .weightValue(weightValue).build())
@@ -155,9 +157,9 @@ public class CargoValidationsTest {
     @Test
     public void test_valid_NetWeight_AllPackageLevels() {
         // Test for valid decimal, valid whole, all package levels, and valid weight types
-        PackageDetails outer = getPackageDetails("123.12", WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails("456.78", WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails("99", WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails("123.12", WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails("456.78", WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails("99", WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -172,9 +174,9 @@ public class CargoValidationsTest {
 
         String netWeightValue = "10.1234";
 
-        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -207,9 +209,9 @@ public class CargoValidationsTest {
 
         String netWeightValue = "-123";
 
-        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -229,9 +231,9 @@ public class CargoValidationsTest {
 
         String netWeightValue = "1.3,02";
 
-        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -251,9 +253,9 @@ public class CargoValidationsTest {
 
         String netWeightValue = "13,02";
 
-        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -273,9 +275,9 @@ public class CargoValidationsTest {
 
         String netWeightValue = "-13.0.2,34";
 
-        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -295,9 +297,9 @@ public class CargoValidationsTest {
 
         String netWeightValue = "12.30.023";
 
-        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
-        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER);
-        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER);
+        PackageDetails outer = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER,1);
+        PackageDetails inner = getPackageDetails(netWeightValue, WeightType.KGM, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNER,1);
+        PackageDetails innerInner = getPackageDetails(netWeightValue, WeightType.LBR, com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.INNERINNER,1);
 
         bookingRequestContract.setPackageDetails(CollectionSupport.list(outer, inner, innerInner));
 
@@ -381,6 +383,7 @@ public class CargoValidationsTest {
 
     private PackageDetails getPackageDetailWithValidMarksAndNumber() {
         return PackageDetails.builder()
+                .lineNumber(1)
                 .marksAndNumbers(getValidMarksAndNumber())
                 .build();
     }
@@ -483,6 +486,7 @@ public class CargoValidationsTest {
         ValidationContext context = mock(ValidationContext.class);
         Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
         PackageDetails packageDetails0 = new PackageDetails();
+        packageDetails0.setLineNumber(1);
         packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
         DangerousGoods dangerous0 = new DangerousGoods();
         dangerous0.setUndgNumber("1224");
@@ -502,6 +506,7 @@ public class CargoValidationsTest {
         ValidationContext context = mock(ValidationContext.class);
         Mockito.when(referenceDataService.getPackageType(Mockito.eq(PackageTypeCodeType.EDI), Mockito.eq("FX"))).thenReturn(Optional.of(PackageType.builder().edifactCode("FX").build()));
         PackageDetails packageDetails0 = new PackageDetails();
+        packageDetails0.setLineNumber(1);
         packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
         DangerousGoods dangerous0 = new DangerousGoods();
         dangerous0.setUndgNumber("1224");
@@ -527,6 +532,7 @@ public class CargoValidationsTest {
     public void testCheckDgsPackageDetailsNoPackageType() {
         ValidationContext context = mock(ValidationContext.class);
         PackageDetails packageDetails0 = new PackageDetails();
+        packageDetails0.setLineNumber(1);
         packageDetails0.setPackageType(com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER);
         DangerousGoods dangerous0 = new DangerousGoods();
         dangerous0.setUndgNumber("1224");
@@ -1668,7 +1674,7 @@ public class CargoValidationsTest {
     @Test
     public void testSplitGoodsDetailsNullValidation() {
         PackageDetails packageDetails = new PackageDetails();
-
+        packageDetails.setLineNumber(1);
         // Case 1: null list
         packageDetails.setSplitGoodsDetailsList(null);
         bookingRequestContract = new BookingRequestContract();
@@ -1684,6 +1690,7 @@ public class CargoValidationsTest {
     @Test
     public void testSplitGoodsDetailsEmptyValidation() {
         PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setLineNumber(1);
         // Case 2: empty list
         packageDetails.setSplitGoodsDetailsList(Collections.emptyList());
         bookingRequestContract = new BookingRequestContract();
@@ -1718,6 +1725,7 @@ public class CargoValidationsTest {
     @Test
     public void testSplitGoodsDetailsIdentifierMissing() {
         PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setLineNumber(1);
         SplitGoodsDetails s1 = new SplitGoodsDetails();
         s1.setEquipmentIdentifier("CONT123");
         // Case 4: one blank equipment identifier
@@ -1733,5 +1741,47 @@ public class CargoValidationsTest {
         Assertions.assertTrue(validationContext.getValidationErrors().stream().findAny()
                 .map(error -> error.getCode().equals(CargoValidations.ERROR_997022))
                 .orElse(false));
+    }
+
+    @Test
+    public void testNoLineItemNumber() {
+        PackageDetails packageDetails = new PackageDetails();
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().stream().findAny()
+                .map(error -> error.getCode().equals(CargoValidations.ERROR_997023))
+                .orElse(false));
+    }
+
+    @Test
+    public void testInvalidLineItemNumberSize() {
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setLineNumber(123456);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().stream().findAny()
+                .map(error -> error.getCode().equals(CargoValidations.ERROR_997023))
+                .orElse(false));
+    }
+
+    @Test
+    public void testValidLineItemNumberSize() {
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setLineNumber(12345);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
+       
     }
 }
