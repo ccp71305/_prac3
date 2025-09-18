@@ -79,6 +79,8 @@ public class CargoValidations {
     public static final String ERROR_997018 = "997018";
     public static final String ERROR_997021 = "997021";
     public static final String ERROR_997022 = "997022";
+    public static final String ERROR_997023 = "997023";
+    
     
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
     private static final MessageSupport messages = new MessageSupport("CargoValidations");
@@ -107,6 +109,11 @@ public class CargoValidations {
             //line item number validation ION-3158
             if (packageDetail.getPackageType() != null && packageDetail.getLineNumber()!=null) {
                 checkDuplicateLineItemNumber(packageDetail,errors, outerLineItemNumbers, index+1);
+            }
+            //ION-7198
+            if (packageDetail.getLineNumber() == null || String.valueOf(packageDetail.getLineNumber()).length() > 5){
+                errors.add(ValidationError.builder(messages, ERROR_997023)
+                        .build());
             }
 
             populatePackageLineItem(packageLineItem, packageDetail);
