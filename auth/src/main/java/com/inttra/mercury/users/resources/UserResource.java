@@ -113,12 +113,12 @@ public class UserResource {
     }
 
     /**
-     * 
+     *
      * 1. User can retrieve his own info. Logged in user = userId Param
      * 2. INTTRA users with Network Admin Role can see all users.
-     * 3. INTTRA users with Company Admin Role can see all users. 
-     * 4. Users with Company User Admin Role can see users only from their company. 
-     * 
+     * 3. INTTRA users with Company Admin Role can see all users.
+     * 4. Users with Company User Admin Role can see users only from their company.
+     *
      * @param securityContext
      * @param userId
      * @return
@@ -128,17 +128,17 @@ public class UserResource {
     @Path("/{userId}")
     public User getUser(@Context SecurityContext securityContext, @PathParam("userId") Integer userId) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        
+
         if (loggedInUser.getId().equals(String.valueOf(userId))) {
-            //TODO Can't we just return the securityContext User? 
+            //TODO Can't we just return the securityContext User?
             return userService.getUserById(userId);
         }
-        
-        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID) 
+
+        if (loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID)
                 && (loggedInUser.getRoles().contains(NETWORK_ADMIN) || loggedInUser.getRoles().contains(COMPANY_USER_ADMIN))) {
             return userService.getUserById(userId);
         }
-        
+
         if (loggedInUser.getRoles().contains(COMPANY_USER_ADMIN)) {
             User user = userService.getUserById(userId);
             // check if loggedin user has same company or parent company of searched user.
@@ -192,10 +192,10 @@ public class UserResource {
      *
      * 1. User can update his own info. Logged in user = userId Param
      * 2. INTTRA users with USER_MGMT_ADMIN_ROLE can update all users.
-     * 3. INTTRA users with Company Admin Role can update all users. 
-     * 4. Users with Company User Admin Role can update users only from their company. 
-     * 
-     * Additionally only INTTRA users w/ Network Admin can update Staged / Suspended users. 
+     * 3. INTTRA users with Company Admin Role can update all users.
+     * 4. Users with Company User Admin Role can update users only from their company.
+     *
+     * Additionally only INTTRA users w/ Network Admin can update Staged / Suspended users.
      *
      * @param securityContext
      * @param userId
@@ -604,6 +604,7 @@ public class UserResource {
             } else {
                 userService.suspendUser(user.getUserId());
             }
+            userService.updateAuditForSuspendOrUnsuspend(targetUser, loggedInUser.getId());
         }
     }
 
@@ -627,6 +628,7 @@ public class UserResource {
             } else {
                 userService.unsuspendUser(user.getUserId());
             }
+            userService.updateAuditForSuspendOrUnsuspend(targetUser, loggedInUser.getId());
         }
     }
 
@@ -966,13 +968,13 @@ public class UserResource {
     }
 
     /**
-     * 
+     *
      *   INTTRA User         Same Company           Outcome
      *   False                False                 Forbidden
      *   True                 False                 Success
      *   True                 True                  Success
      *   False                True                  Success
-     * 
+     *
      * @param loggedInUser
      * @param user
      */
