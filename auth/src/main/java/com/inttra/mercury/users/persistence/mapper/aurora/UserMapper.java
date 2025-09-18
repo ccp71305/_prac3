@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 import org.apache.ibatis.annotations.UpdateProvider;
+import org.apache.ibatis.annotations.Param;
 
 import static com.inttra.mercury.users.persistence.mapper.aurora.UserSearchSQLBuilder.SELECT_USER;
 
@@ -118,4 +119,7 @@ public interface UserMapper {
 
     @Update("Update Network.User set idpProvider=#{idpProvider}, lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{lastModifiedBy} where userId = #{userId}")
     void updateIdpProvider(User user);
+
+    @Update("Update Network.User set lastModifiedDate=CURRENT_TIMESTAMP, lastModifiedBy=#{loggedInUserId} where userId = #{userId}")
+    void auditSuspendOrUnSuspendedUser(@Param("userId") Integer userId, @Param("loggedInUserId") String loggedInUserId);
 }

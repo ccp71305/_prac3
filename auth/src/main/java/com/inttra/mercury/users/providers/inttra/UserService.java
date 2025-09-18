@@ -203,7 +203,7 @@ public class UserService {
         user.setLegacyUserId(ptuiLegacyUser.getLegacyUserId());
         return ptuiUserService.buildUserFromLegacyUser(ptuiUserService.createUser(user));
     }
-    
+
     public void linkCompanies(User newUser, Set<String> legacyRoles, String requestingPrincipal) {
         List<UserCompany> userCompanies = new ArrayList<>();
         newUser.getLinkedCompanies().forEach(linkedCompany -> userCompanies.add(UserCompany.builder().inttraCompanyId(linkedCompany).preferred(false).lastModifiedBy(requestingPrincipal).build()));
@@ -339,7 +339,7 @@ public class UserService {
             User user = ptuiUserService.buildUserFromLegacyUser(ptuiUserDetails);
             user.setLegacyRoles(getLegacyRoleObjects(user).stream().map(UserRole::getRole).collect(Collectors.toSet()));
             user.setRoles(getRolesForMigratedUser(user.getCompanyId(), user.isLegacyAdmin()));
-            return user;       
+            return user;
         }
     }
 
@@ -569,7 +569,7 @@ public class UserService {
             throw new WebApplicationException(USER_CREATION_FAILED_ERROR_MESSAGE, pe, Response.Status.INTERNAL_SERVER_ERROR);
         }
     }
-    
+
     public Set<String> getRolesForMigratedUser(Integer companyId, boolean isLegacyAdmin) {
 
         List<String> companyFunctions = getUserCompanyFunctions(companyId);
@@ -586,7 +586,7 @@ public class UserService {
                 roles.add(BOOKING_RAC_ROLE);
             }
         }
-        
+
         if (INTTRA_COMPANY_ID.equals(companyId)) {
             roles.add(NETWORK_ADMIN_ROLE);
             roles.add(SUDO_ADMIN_ROLE);
@@ -1231,5 +1231,9 @@ public class UserService {
             throw new ForbiddenException("Invalid roles found = "+ invalidRoles);
         }
 
+    }
+
+    public void updateAuditForSuspendOrUnsuspend(User targetUser, String id) {
+        userDao.auditSuspendOrUnSuspendedUser(targetUser.getUserId(),id);
     }
 }

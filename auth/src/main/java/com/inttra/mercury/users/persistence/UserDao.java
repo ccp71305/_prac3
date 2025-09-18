@@ -375,4 +375,9 @@ public class UserDao {
     public int getNetworkParticipantIdForCompany(Integer inttraCompanyId) {
         return mapperReadOnly.getNetworkParticipantIdForCompany(inttraCompanyId);
     }
+
+    public void auditSuspendOrUnSuspendedUser(Integer userId, String loggedInUserId) {
+        mapper.auditSuspendOrUnSuspendedUser(userId, loggedInUserId);
+    }
+
 }
