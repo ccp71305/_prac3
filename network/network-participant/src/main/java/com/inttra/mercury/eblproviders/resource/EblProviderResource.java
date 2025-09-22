@@ -63,6 +63,11 @@ public class EblProviderResource {
             .eblProviders(List.of(WAVE_BL.getName()))
             .eblProviderCodes(List.of(WAVE_BL.getCode()))
             .build());
+        availableEblProviders.add(CarrierEblProvider.builder()
+            .carrierScac("CMDU")
+            .eblProviders(List.of(BOLERO.getName()))
+            .eblProviderCodes(List.of(BOLERO.getCode()))
+            .build());
 
         availableEblProviders.add(CarrierEblProvider.builder()
                 .carrierScac("CA20")
