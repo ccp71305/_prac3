@@ -19,7 +19,7 @@ public class S3SignatureService {
     public String getPresignedUrl(String bucketName, String objectKey, String fileName) {
         
         Duration expiration = Duration.ofMinutes(S3_URL_SIGNATURE_EXPIRATION_IN_MINUTES);
-        return s3Client.generatePresignedUrl(bucketName, objectKey, expiration);
+        return s3Client.generatePresignedUrl(bucketName, objectKey, expiration, fileName);
     }
 
     public void writeToS3(String bucket, String reportName, String content) {

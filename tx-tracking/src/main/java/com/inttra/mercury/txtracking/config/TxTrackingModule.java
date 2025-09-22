@@ -76,7 +76,6 @@ public class TxTrackingModule extends AbstractModule {
         bind(Clock.class).toInstance(Clock.systemUTC());
         StorageClient s3StorageClient = StorageClientFactory.createDefaultS3Client();
         log.info("S3 Storage Client created");
-        log.info("S3StorageClient: {}", s3StorageClient);
         bind(StorageClient.class).toInstance(s3StorageClient);
 
         // MessageConverter for String payloads
@@ -85,11 +84,13 @@ public class TxTrackingModule extends AbstractModule {
         // This is needed now and can be removed once the cloud-sdk-aws library for MessagingClientFactory is updated.
         String queueUrl = config.getReprocessConfig().getBaseSQSUrl();
         MessagingClient<String> sqsMessagingClient = MessagingClientFactory.createDefaultClient(queueUrl, stringMessageConverter);
+        log.info("Sqs Messaging Client created");
         bind(new TypeLiteral<MessagingClient<String>>() {}).toInstance(sqsMessagingClient);
 
         environment.jersey().register(MultiPartFeature.class);
 
         EmailService emailService = EmailClientFactory.createDefaultSesClient();
+        log.info("Ses Email Client created");
         bind(EmailService.class).toInstance(emailService);
         //bind(TemplateEmailSender.class).to(HandlebarsTemplateEmailSender.class);
 
