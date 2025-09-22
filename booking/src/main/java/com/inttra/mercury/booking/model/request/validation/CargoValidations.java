@@ -111,8 +111,9 @@ public class CargoValidations {
                 checkDuplicateLineItemNumber(packageDetail,errors, outerLineItemNumbers, index+1);
             }
             //ION-7198
-            if (packageDetail.getLineNumber() == null || String.valueOf(packageDetail.getLineNumber()).length() > 5){
+            if (packageDetail.getLineNumber() == null){
                 errors.add(ValidationError.builder(messages, ERROR_997023)
+                        .cargoLineNumber(index + 1)
                         .build());
             }
 
