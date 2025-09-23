@@ -509,8 +509,9 @@ public class ValidationService {
        ]
     */
     private void reArrangePackagesInLineItemOrder(Contract contract) {
-        if (!contract.getBookingStateValue().isCarrierStatus() && contract.calcPackageDetails().stream()
-                .anyMatch(packageDetails -> INNER.equals(packageDetails.getPackageType())
+        if (!contract.getBookingStateValue().isCarrierStatus() 
+                && contract.calcPackageDetails().stream().allMatch(packageDetails -> packageDetails.getLineNumber() != null)
+                && contract.calcPackageDetails().stream().anyMatch(packageDetails -> INNER.equals(packageDetails.getPackageType())
                         || INNERINNER.equals(packageDetails.getPackageType()))) {
 
 

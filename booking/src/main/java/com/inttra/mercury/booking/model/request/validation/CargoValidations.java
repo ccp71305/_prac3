@@ -111,8 +111,9 @@ public class CargoValidations {
                 checkDuplicateLineItemNumber(packageDetail,errors, outerLineItemNumbers, index+1);
             }
             //ION-7198
-            if (packageDetail.getLineNumber() == null || String.valueOf(packageDetail.getLineNumber()).length() > 5){
+            if (packageDetail.getLineNumber() == null){
                 errors.add(ValidationError.builder(messages, ERROR_997023)
+                        .cargoLineNumber(index + 1)
                         .build());
             }
 
@@ -631,7 +632,8 @@ public class CargoValidations {
         PackageDetails outerPack = null;
 
         List<PackageDetails> outerPacks =
-                packageDetails.stream().filter(packageDetails1 -> packageDetails1.getLineNumber().equals(packageDetail.getLineNumber()))
+                packageDetails.stream().filter(packageDetails1 -> (packageDetails1.getLineNumber()==null && packageDetail.getLineNumber()==null) 
+                                || (packageDetails1.getLineNumber() !=null && packageDetails1.getLineNumber().equals(packageDetail.getLineNumber())))
                         .filter(packageDetails1 -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER == packageDetails1.getPackageType())
                         .collect(Collectors.toList());
         if (!outerPacks.isEmpty()) {
