@@ -632,7 +632,8 @@ public class CargoValidations {
         PackageDetails outerPack = null;
 
         List<PackageDetails> outerPacks =
-                packageDetails.stream().filter(packageDetails1 -> packageDetails1.getLineNumber().equals(packageDetail.getLineNumber()))
+                packageDetails.stream().filter(packageDetails1 -> (packageDetails1.getLineNumber()==null && packageDetail.getLineNumber()==null) 
+                                || (packageDetails1.getLineNumber() !=null && packageDetails1.getLineNumber().equals(packageDetail.getLineNumber())))
                         .filter(packageDetails1 -> com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType.OUTER == packageDetails1.getPackageType())
                         .collect(Collectors.toList());
         if (!outerPacks.isEmpty()) {
