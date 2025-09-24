@@ -1,8 +1,6 @@
-package com.inttra.mercury.booking.bridge.exception;
+package com.inttra.mercury.booking.bridge.externalwrapper.exception;
 
 
-import com.inttra.mercury.booking.bridge.externalwrapper.exception.ExternalCallExecutionException;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
