@@ -1756,5 +1756,33 @@ public class CargoValidationsTest {
                 .map(error -> error.getCode().equals(CargoValidations.ERROR_997023))
                 .orElse(false));
     }
+
+    @Test
+    public void testInvalidLineItemNumberSize() {
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setLineNumber(123456);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertTrue(validationContext.hasValidationError());
+        Assertions.assertTrue(validationContext.getValidationErrors().stream().findAny()
+                .map(error -> error.getCode().equals(CargoValidations.ERROR_997024))
+                .orElse(false));
+    }
+
+    @Test
+    public void testValidLineItemNumberSize() {
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setLineNumber(12345);
+        bookingRequestContract = new BookingRequestContract();
+        bookingRequestContract.setPackageDetails(List.of(packageDetails));
+        rules.add(cargoValidations::executeCargoValidations);
+        new ValidationPlan(rules).execute(bookingRequestContract, validationContext);
+        Assertions.assertNotNull(validationContext);
+        Assertions.assertFalse(validationContext.hasValidationError());
+
+    }
   
 }

@@ -80,6 +80,7 @@ public class CargoValidations {
     public static final String ERROR_997021 = "997021";
     public static final String ERROR_997022 = "997022";
     public static final String ERROR_997023 = "997023";
+    public static final String ERROR_997024 = "997024";
     
     
     private static final MessageSupport referenceMessages = new MessageSupport("ReferenceValidations");
@@ -113,6 +114,11 @@ public class CargoValidations {
             //ION-7198
             if (packageDetail.getLineNumber() == null){
                 errors.add(ValidationError.builder(messages, ERROR_997023)
+                        .cargoLineNumber(index + 1)
+                        .build());
+            }else if (String.valueOf(packageDetail.getLineNumber()).length() > 5){
+                errors.add(ValidationError.builder(messages, ERROR_997024)
+                        .identifierValue(String.valueOf(packageDetail.getLineNumber()))
                         .cargoLineNumber(index + 1)
                         .build());
             }
