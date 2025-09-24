@@ -3,6 +3,7 @@ package com.inttra.mercury.booking.service;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.inttra.mercury.booking.util.MetaData;
 import jakarta.inject.Inject;
 
 import com.inttra.mercury.booking.exceptions.AuthorizationException;
