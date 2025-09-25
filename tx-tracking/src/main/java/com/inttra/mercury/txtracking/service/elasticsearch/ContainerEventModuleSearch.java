@@ -331,8 +331,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                                     String preSignedUrl = "";
                                     try {
                                         String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName);
-                                        String headerValue = "attachment; filename=" + fileName.substring(fileName.lastIndexOf('/') + 1);
-                                        preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, headerValue);
+                                        preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, fileName);
                                     } catch (Exception ex) {
                                         log.error("Exception in S3 URL Signature " + ex);
                                     }
