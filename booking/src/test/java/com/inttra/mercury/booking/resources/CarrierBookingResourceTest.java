@@ -56,24 +56,24 @@ class CarrierBookingResourceTest {
     @Test
     void validateConfirm_success() {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        when(validationService.validate(principal, contract)).thenReturn(mock(ValidationContext.class));
+        when(validationService.validate(principal, contract,null)).thenReturn(mock(ValidationContext.class));
 
         ValidationContext context = carrierBookingResource.validateConfirm(securityContext, "12345", contract);
 
         assertNotNull(context);
-        verify(validationService).validate(principal, contract);
+        verify(validationService).validate(principal, contract,null);
     }
 
 
     @Test
     void validateDecline_success() {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        when(validationService.validate(principal, contract)).thenReturn(mock(ValidationContext.class));
+        when(validationService.validate(principal, contract,null)).thenReturn(mock(ValidationContext.class));
 
         ValidationContext context = carrierBookingResource.validateDecline(securityContext, "12345", contract);
 
         assertNotNull(context);
-        verify(validationService).validate(principal, contract);
+        verify(validationService).validate(principal, contract,null);
     }
 
     @Test
@@ -90,12 +90,12 @@ class CarrierBookingResourceTest {
     @Test
     void validateReplace_success() {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        when(validationService.validate(principal, contract)).thenReturn(mock(ValidationContext.class));
+        when(validationService.validate(principal, contract,null)).thenReturn(mock(ValidationContext.class));
 
         ValidationContext context = carrierBookingResource.validateReplace(securityContext, "12345", contract);
 
         assertNotNull(context);
-        verify(validationService).validate(principal, contract);
+        verify(validationService).validate(principal, contract,null);
     }
 
     @Test
@@ -112,12 +112,12 @@ class CarrierBookingResourceTest {
     @Test
     void validateAcknowledge_success() {
         ConfirmPendingMessage contract = new ConfirmPendingMessage();
-        when(validationService.validate(principal, contract)).thenReturn(mock(ValidationContext.class));
+        when(validationService.validate(principal, contract,null)).thenReturn(mock(ValidationContext.class));
 
         ValidationContext context = carrierBookingResource.validateAcknowledge(securityContext, "12345", contract);
 
         assertNotNull(context);
-        verify(validationService).validate(principal, contract);
+        verify(validationService).validate(principal, contract,null);
     }
 
     @Test
