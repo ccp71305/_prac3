@@ -86,7 +86,7 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract);
+        return validationService.validate((InttraPrincipal) sc.getUserPrincipal(), contract,null);
     }
 
     @Timed
@@ -135,7 +135,7 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate(actor, contract);
+        return validationService.validate(actor, contract,null);
     }
 
     @Timed
@@ -168,7 +168,7 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate(actor, contract);
+        return validationService.validate(actor, contract,null);
     }
 
     @Timed
@@ -201,7 +201,7 @@ public class CarrierBookingResource {
         contract.setInttraReference(inttraReference);
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
         contract.setChannel(BookingResourceUtil.calcDefaultChannel(actor));
-        return validationService.validate(actor, contract);
+        return validationService.validate(actor, contract,null);
     }
 
 	@POST

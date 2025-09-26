@@ -151,7 +151,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
         Map<PartyRole, TransactionParty> resolvedParties = context.getResolvedParties();
 
         TransactionParty actualBookerParty = resolvedParties.get(PartyRole.Booker);
@@ -186,7 +186,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
         Map<PartyRole, TransactionParty> resolvedParties = context.getResolvedParties();
 
         TransactionParty actualCarrierParty = resolvedParties.get(PartyRole.Carrier);
@@ -234,7 +234,7 @@ public class ValidationServiceTest {
         
     
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, request);
+        ValidationContext context = validationService.buildValidationContext(null, request,null);
         
         assertThat(context).isNotNull();
         assertThat(context.getResolvedParties()).isNotNull().isNotEmpty();
@@ -298,7 +298,7 @@ public class ValidationServiceTest {
             .thenReturn(TransactionParty.builder().partyRole(PartyRole.Consignee.toString()).build());
         
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, request);
+        ValidationContext context = validationService.buildValidationContext(null, request,null);
     
         assertThat(context).isNotNull();
         
@@ -357,7 +357,7 @@ public class ValidationServiceTest {
         when(partyLocator.resolveParty(any(Party.class), any(String.class), any())).thenCallRealMethod();
         
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, confirm);
+        ValidationContext context = validationService.buildValidationContext(null, confirm,null);
         
         assertThat(context).isNotNull();
         
@@ -424,7 +424,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
         List<MarksAndNumber> actualMarksAndNumbers = contract.getPackageDetails().get(0).getMarksAndNumbers();
         List<String> firstMarks = Arrays.asList(("MA RK1#$%MARK2#$%MA RK3#$%MARK4#$%MARK5#$%MARK6#$%MARK7#$%MARK8" +
                 "#$%MARK9#$%MARk10").split(ValidationService.MARKS_AND_NUMBER_TOKEN_REGEX));
@@ -460,7 +460,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
         List<MarksAndNumber> actualMarksAndNumbers = contract.getPackageDetails().get(0).getMarksAndNumbers();
         List<String> firstMarks = Arrays.asList(new String[]{"PACKAGING MARKS 1",
                 "PACKAGING MARKS 2",
@@ -500,7 +500,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
         Map<PartyRole, TransactionParty> resolvedParties = context.getResolvedParties();
 
         TransactionParty actualBookerParty = resolvedParties.get(PartyRole.Booker);
@@ -542,7 +542,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
      
 
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight() !=null).isTrue();
@@ -619,7 +619,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
 
 
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight() !=null).isTrue();
@@ -696,7 +696,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
 
 
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight() !=null).isTrue();
@@ -772,7 +772,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
 
 
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight() !=null).isTrue();
@@ -849,7 +849,7 @@ public class ValidationServiceTest {
         doReturn(Optional.of(packageType)).when(referenceDataService).getDangerousPackageType(any(), any());
 
         ValidationService validationService = new ValidationService(bookingLocator, locationEnrichment, partyLocator, null, null, partyValidations, referenceDataService, null);
-        ValidationContext context = validationService.buildValidationContext(null, contract);
+        ValidationContext context = validationService.buildValidationContext(null, contract,null);
 
 
         assertThat(contract.getPackageDetails().get(0).getGoodsNetWeight() !=null).isTrue();

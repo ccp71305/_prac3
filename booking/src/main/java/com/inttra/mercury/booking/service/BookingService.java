@@ -358,7 +358,7 @@ public class BookingService {
                 inttraReferenceNumber, calcExpiresOn(a.getCreatedDateUtc()), a, to != BookingState.REQUEST);
         Booking booking = new Booking(detail);
         relay.bookingWasCreated(booking, context);
-        log.info("Created new booking {} in state {}", booking.getInttraReferenceNumber(), to);
+        log.info("Created new booking {} in state {} for workflowId {}", booking.getInttraReferenceNumber(), to,Booking.getWorkflowId(metaData));
 
         return new BookingResult(booking, detail);
     }
@@ -374,9 +374,9 @@ public class BookingService {
         String inttraReferenceNumber = booking.getInttraReferenceNumber();
         contract.setInttraReference(inttraReferenceNumber);
     	if (booking.isEquivalent(contract)) {
-    		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {}", contract.getBookingStateValue(),
-	                booking.getInttraReferenceNumber(), booking.calcState());
-    		return ignore(to, booking);
+    		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {} for workflowId {}", contract.getBookingStateValue(),
+	                booking.getInttraReferenceNumber(), booking.calcState(),Booking.getWorkflowId(metaData));
+    		return ignore(to, booking,metaData);
     	}
     	else {
 	        Audit a = new Audit(context.getActor());
@@ -384,19 +384,20 @@ public class BookingService {
 	                inttraReferenceNumber, booking.getExpiresOn(), a, originalInttraReferenceNumber, booking.isNonInttraBooking());
 	        booking.addDetail(detail);
 	        relay.bookingWasUpdated(booking, context);
-	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
-	                booking.getInttraReferenceNumber(), booking.calcState());
+	        log.info("Applied action {} to booking {}, current state is {} for workflowId {}", contract.getBookingStateValue(),
+	                booking.getInttraReferenceNumber(), booking.calcState(),Booking.getWorkflowId(metaData));
 	
 	        return new BookingResult(booking, booking.getDetails());
     	}
     }
 
-    BookingResult ignore(BookingState state, Booking booking) {
+    BookingResult ignore(BookingState state, Booking booking,MetaData metaData) {
         if (booking != null) {
-            log.info("Ignoring action {} on booking {} in state {}", state, booking.getInttraReferenceNumber(), booking.calcState());
+            log.info("Ignoring action {} on booking {} in state {} for workflowId {}", state, booking.getInttraReferenceNumber(),
+                    booking.calcState(),Booking.getWorkflowId(metaData));
             return new BookingResult();
         } else {
-            log.info("Ignoring action {} on non-existent booking", state);
+            log.info("Ignoring action {} on non-existent booking for workflowId {}", state,Booking.getWorkflowId(metaData));
             return new BookingResult();
         }
     }
@@ -407,7 +408,7 @@ public class BookingService {
         final MetaData aMetaData = (metaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : metaData;
         Event splitEvent = eventLogger.logStartRunEvent(aMetaData,"-service-doSplit");
         
-    	EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+    	EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
     	if (context.hasValidationError()) {
     		throw new BookingValidationException("Validation errors in split.", context.getValidationErrors(),
@@ -460,7 +461,7 @@ public class BookingService {
             Map<String, String> tokenAccumalator = calcTokens(new BookingResult());
             eventLogger.logCloseRunEvent(splitEvent, metaData, true, tokenAccumalator);
     		//Ignore non-inttra bookings for now. 
-    		return ignore(BookingState.CONFIRM, original);
+    		return ignore(BookingState.CONFIRM, original,metaData);
     	}
     }
 
@@ -478,7 +479,7 @@ public class BookingService {
     
     public BookingResult confirm(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
 
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract,metaData);
 
         if (contract.isSplit()) {
         	return doSplit(actor, contract, metaData, context);
@@ -487,7 +488,7 @@ public class BookingService {
             return doConfirm(actor, contract, metaData, context);
         }
         else {            
-                log.info("This is a non-inttra transaction with all non-migrated parties");
+                log.info("This is a non-inttra transaction with all non-migrated parties - workflowId {}",Booking.getWorkflowId(metaData));
                 return doConfirm(actor, contract, metaData, context);
             }
     }
@@ -497,7 +498,7 @@ public class BookingService {
         final MetaData aMetaData = (metaData == null) ? eventLogger.logStartRootWorkflowEvent(true) : metaData;
         Event confirmEvent = eventLogger.logStartRunEvent(aMetaData,"-service-doConfirm");
         
-        EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in confirm.", context.getValidationErrors(),
@@ -538,7 +539,7 @@ public class BookingService {
     
     public BookingResult pending(InttraPrincipal actor, ConfirmPendingMessage contract, MetaData metaData) {
 
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract,metaData);
         
         if (contract.isSplit()) {
         	return doSplit(actor, contract, metaData, context);
@@ -547,7 +548,7 @@ public class BookingService {
         	return doPending(actor, contract, metaData, context);
         }
         else {
-            log.info("This is a non-inttra transaction with all non-migrated parties");
+            log.info("This is a non-inttra transaction with all non-migrated parties - workflowId {}",Booking.getWorkflowId(metaData));
             return doPending(actor, contract, metaData, context);
         }
         
@@ -555,7 +556,7 @@ public class BookingService {
     
     public BookingResult doPending(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
     	
-        EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in pending.", context.getValidationErrors(),
@@ -595,7 +596,7 @@ public class BookingService {
         if (booking != null) {
             declineReplaceMessage.setParties(filterBookerAndCarrier(booking, declineReplaceMessage));
         }
-        final ValidationContext context = validationService.validate(actor, declineReplaceMessage);
+        final ValidationContext context = validationService.validate(actor, declineReplaceMessage,metaData);
         
         if (declineReplaceMessage.isSplit()) {
         	return doSplit(actor, declineReplaceMessage, metaData, context);
@@ -604,14 +605,14 @@ public class BookingService {
         	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
         else {
-            log.info("This is a non-inttra transaction with all non-migrated parties");
+            log.info("This is a non-inttra transaction with all non-migrated parties - workflowId {}",Booking.getWorkflowId(metaData));
             return doDecline(actor, declineReplaceMessage, metaData, context);
         }
     }
     
     BookingResult doDecline(InttraPrincipal actor, Contract contract, MetaData metaData, ValidationContext context) {
     	
-        EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in decline.", context.getValidationErrors(),
@@ -624,7 +625,7 @@ public class BookingService {
             BookingState state = booking.calcState();
             if (state == BookingState.DECLINE
                     || state == BookingState.CANCEL) {
-                return ignore(BookingState.DECLINE, booking);
+                return ignore(BookingState.DECLINE, booking,metaData);
             } else {
                 Optional<BookingState> to =
                         BookingState.calcTransition(
@@ -647,9 +648,9 @@ public class BookingService {
     }
 
     public BookingResult amend(InttraPrincipal actor, BookingRequestContract contract, MetaData metaData) {
-        ValidationContext context = validationService.validate(actor, contract);
+        ValidationContext context = validationService.validate(actor, contract,metaData);
 
-        EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in amend.", context.getValidationErrors(),
@@ -680,9 +681,9 @@ public class BookingService {
             cancelMessage.setParties(filterBookerAndCarrier(booking, cancelMessage));
         }
         
-        ValidationContext context = validationService.validate(actor, cancelMessage);
+        ValidationContext context = validationService.validate(actor, cancelMessage,metaData);
         booking = context.getBooking();
-        EnrichedAttributes attributes = getEnrichedAttributes(context, cancelMessage);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, cancelMessage,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in cancel.", context.getValidationErrors(),
@@ -701,7 +702,7 @@ public class BookingService {
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
                 || state == BookingState.REPLACE) {
-            return ignore(BookingState.CANCEL, booking);
+            return ignore(BookingState.CANCEL, booking,metaData);
         } else {
             BookingResult bookingResult = update(cancelMessage, attributes, metaData, context, to.get());
 
@@ -715,8 +716,8 @@ public class BookingService {
 
     public BookingResult replace(InttraPrincipal actor, DeclineReplaceMessage contract, MetaData metaData) {
 
-        final ValidationContext context = validationService.validate(actor, contract);
-        EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+        final ValidationContext context = validationService.validate(actor, contract,metaData);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in replace.", context.getValidationErrors(),
@@ -741,14 +742,14 @@ public class BookingService {
             }
             return bookingResult;
         } else {
-            return ignore(BookingState.REPLACE, booking);
+            return ignore(BookingState.REPLACE, booking,metaData);
         }
     }
     
     public BookingResult request(InttraPrincipal actor, BookingRequestContract contract, MetaData metaData) {
-        final ValidationContext context = validationService.validate(actor, contract);
+        final ValidationContext context = validationService.validate(actor, contract,metaData);
 
-        EnrichedAttributes attributes = getEnrichedAttributes(context, contract);
+        EnrichedAttributes attributes = getEnrichedAttributes(context, contract,metaData);
 
         if (context.hasValidationError()) {
             throw new BookingValidationException("Validation errors in request.", context.getValidationErrors(),
@@ -759,7 +760,7 @@ public class BookingService {
             .filter(Objects::nonNull).filter(reference -> BRReferenceType.BookingNumber.equals(reference.getReferenceType())).findFirst();
 
         if(!carrierBookingNumberReference.isPresent()) {
-            contract = assignRapidReservedCarrierBookingNumber(contract, attributes);
+            contract = assignRapidReservedCarrierBookingNumber(contract, attributes,metaData);
         }
 
         BookingServiceUtil.supplementNatureOfCargo(contract);
@@ -836,7 +837,7 @@ public class BookingService {
         }
     }
 
-    public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes) {
+    public BookingRequestContract assignRapidReservedCarrierBookingNumber(BookingRequestContract bookingRequestContract, EnrichedAttributes enrichedAttributes,MetaData metaData) {
         String carrierId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Carrier)).map(TransactionParty::getPartyId).orElse("");
         String bookerId = Optional.ofNullable(enrichedAttributes.getResolvedParty(PartyRole.Booker)).map(TransactionParty::getPartyId).orElse("");
 
@@ -856,7 +857,7 @@ public class BookingService {
                     if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber)) {
                         List<Booking> bookingList = bookingLocator.findActiveBookingsByCarrierIdAndCarrierReferenceNumber(carrierId, rrCarrierReferenceNumber);
                         rrNumberAlreadyExists = bookingList != null && !bookingList.isEmpty();
-                        log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s , -> %s ", carrierId, rrCarrierReferenceNumber, rrNumberAlreadyExists));
+                        log.info(String.format("Is there any active booking with carrierId: %s & carrierreferencenumber: %s for workflowId: %s , -> %s ", carrierId, rrCarrierReferenceNumber,Booking.getWorkflowId(metaData), rrNumberAlreadyExists));
                     }
                 }
             }
@@ -865,11 +866,11 @@ public class BookingService {
             if(!Strings.isNullOrEmpty(rrCarrierReferenceNumber) && !rrNumberAlreadyExists) {
                 bookingRequestContract.addReference(new BRReference(BRReferenceType.BookingNumber, rrCarrierReferenceNumber));
                 bookingRequestContract.setCarrierReferenceNumber(rrCarrierReferenceNumber);
-                log.info(String.format("Rapid reserved carrier booking number for CarrierId: %s, BookerId %s, assigned: %s ", carrierId, bookerId,  rrCarrierReferenceNumber));
+                log.info(String.format("Rapid reserved carrier booking number for CarrierId: %s, BookerId %s, assigned: %s for workflowId %s", carrierId, bookerId, rrCarrierReferenceNumber,Booking.getWorkflowId(metaData)));
             }
         }
         catch (Exception ex) {
-            log.error(String.format("Error occurred during rapid reservation process for CarrierId: %s, BookerId: %s ", carrierId, bookerId), ex);
+            log.error(String.format("Error occurred during rapid reservation process for CarrierId: %s, BookerId: %s for workflowId %s", carrierId, bookerId,Booking.getWorkflowId(metaData)), ex);
         }
         return bookingRequestContract;
     }
@@ -878,36 +879,36 @@ public class BookingService {
         return bookingLocator.findLatestCarrierAndCustomerVersions(inttraReferenceNumber);
     }
     
-    private EnrichedAttributes getEnrichedAttributes(ValidationContext context, Contract contract){
+    private EnrichedAttributes getEnrichedAttributes(ValidationContext context, Contract contract,MetaData metaData) {
         EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
         enrichedAttributes.setTransactionLocationInfoList(context.getTransactionLocationAddInfoList().stream().collect(Collectors.toList()));
         enrichedAttributes.setTransactionPartyList(context.getResolvedParties().entrySet().stream().map(entry -> entry.getValue()).collect(Collectors.toList()));
         enrichedAttributes.setPackageTypeList(context.getPackageTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setContainerTypeList(context.getContainerTypeSet().stream().collect(Collectors.toList()));
         enrichedAttributes.setBookingWithMigratedParties(hasMigratedParties(context));
-        enrichedAttributes.setMultiVersionAttributes(enrichResolvedAndCodedPartyAttribute(context, contract));
+        enrichedAttributes.setMultiVersionAttributes(enrichResolvedAndCodedPartyAttribute(context, contract,metaData));
         return enrichedAttributes;
     }
     
-    private MultiVersionAttributes getResolvedAndNonCodedParties(ValidationContext context, Contract contract) {
+    private MultiVersionAttributes getResolvedAndNonCodedParties(ValidationContext context, Contract contract,MetaData metaData) {
 
-        log.info("Recording Parties and Push Notifications in MVA. Booking state ="+contract.getBookingStateValue());
+        log.info("Recording Parties and Push Notifications in MVA for workflowId {}. Booking state = {}",Booking.getWorkflowId(metaData),contract.getBookingStateValue());
         MultiVersionAttributes multiVersionAttributes = new MultiVersionAttributes();
         addNewEntriesToMVA(context, contract, multiVersionAttributes);
         return multiVersionAttributes;
     }
     
-    private MultiVersionAttributes enrichResolvedAndCodedPartyAttribute(ValidationContext context, Contract contract) {
+    private MultiVersionAttributes enrichResolvedAndCodedPartyAttribute(ValidationContext context, Contract contract,MetaData metaData) {
 
         if(context.getBooking() != null) {
-            return checkAndComputeResolvedAndNonCodedParties(context, contract);            
+            return checkAndComputeResolvedAndNonCodedParties(context, contract,metaData);            
         } else {
             // BookingState.REQUEST or SA booking first confirm
-            return getResolvedAndNonCodedParties(context, contract);
+            return getResolvedAndNonCodedParties(context, contract,metaData);
         }
     }
     
-    private MultiVersionAttributes checkAndComputeResolvedAndNonCodedParties(ValidationContext context, Contract contract) {
+    private MultiVersionAttributes checkAndComputeResolvedAndNonCodedParties(ValidationContext context, Contract contract,MetaData metaData) {
 
         final MultiVersionAttributes newMultiVersionAttributes = new MultiVersionAttributes();
 
@@ -919,8 +920,8 @@ public class BookingService {
     
             if (multiVersionAttributes != null && multiVersionAttributes.hasCodedParties()) {
         
-                log.info("Previous version have MVA set. Booking id {}, Sequence number of last version {}, current version booking state {}",
-                    lastVersion.getBookingId(), lastVersion.getSequenceNumber(), contract.getBookingStateValue());
+                log.info("Previous version has MVA set. Booking id {}, Sequence number of last version {}, current version booking state {} for workflowId {}",
+                    lastVersion.getBookingId(), lastVersion.getSequenceNumber(), contract.getBookingStateValue(), Booking.getWorkflowId(metaData));
         
                 newMultiVersionAttributes.setPartyMap(new HashMap<String, List<TransactionParty>>(multiVersionAttributes.getPartyMap()));
                 newMultiVersionAttributes.setNotificationMap(new HashMap<String, List<NotificationCollector>>(multiVersionAttributes.getNotificationMap()));
@@ -930,8 +931,8 @@ public class BookingService {
         
             } else {
         
-                log.info("Previous version does not have MVA set. Booking id {}, Sequence number of last version {}, current version booking state {}",
-                    lastVersion.getBookingId(), lastVersion.getSequenceNumber(), contract.getBookingStateValue());
+                log.info("Previous version does not have MVA set. Booking id {}, Sequence number of last version {}, current version booking state {} for workflowId {}",
+                    lastVersion.getBookingId(), lastVersion.getSequenceNumber(), contract.getBookingStateValue(), Booking.getWorkflowId(metaData));
                 
                 // Aggregate all CODED parties from previous versions            
                 addPrevVersionCodedPartiesToMVA(booking, newMultiVersionAttributes);

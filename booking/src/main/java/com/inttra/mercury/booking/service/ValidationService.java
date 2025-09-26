@@ -40,6 +40,7 @@ import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerT
 import com.inttra.mercury.booking.networkservices.referencedata.model.PackageType;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.util.MessageSupport;
+import com.inttra.mercury.booking.util.MetaData;
 import com.inttra.mercury.booking.validation.PartyValidations;
 import com.inttra.mercury.booking.validation.ValidationContext;
 import com.inttra.mercury.booking.validation.ValidationError;
@@ -48,6 +49,7 @@ import com.inttra.mercury.booking.validation.ValidationPlanFactory;
 import com.inttra.mercury.util.CollectionSupport;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.glassfish.hk2.api.Metadata;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -107,7 +109,7 @@ public class ValidationService {
     }
 
     public ValidationContext buildValidationContext(final InttraPrincipal actor,
-                                                    final Contract contract) {
+                                                    final Contract contract,MetaData metaData) {
         // Party P would like to take action A on booking B with input I
         final BookingState state = contract.getBookingStateValue();
         if (state == null) {
@@ -167,10 +169,10 @@ public class ValidationService {
         String bookerPartyId = resolvedParties.stream()
                 .filter(p -> p.calcPartyRole() == Booker)
                 .map(Party::getPartyId).findFirst().orElse(null);
-        log.info("Booker Party resolved is {} and Carrier Party resolved is {}", bookerPartyId, carrierPartyId);
+        log.info("Booker Party resolved is {} and Carrier Party resolved is {} for wokflowId {}", bookerPartyId, carrierPartyId,Booking.getWorkflowId(metaData));
 
         // Format Marks And Numbers
-        formatMarksAndNumbers(contract);
+        formatMarksAndNumbers(contract,metaData);
         //convert TNE UOM for Non RoRo/BB txns
         convertFromTNE(contract);
 
@@ -380,10 +382,10 @@ public class ValidationService {
     }
 
 
-    public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract) {
-        log.info("Validating the booking Request /Amend contract from companyId {}", actor.getCompanyId());
+    public ValidationContext validate(InttraPrincipal actor, BookingRequestContract bookingRequestContract, MetaData metaData) {
+        log.info("Validating the booking Request /Amend contract from companyId {} for workflowId {}", actor.getCompanyId(),Booking.getWorkflowId(metaData));
 
-        ValidationContext context = buildValidationContext(actor, bookingRequestContract);
+        ValidationContext context = buildValidationContext(actor, bookingRequestContract,metaData);
         ValidationPlan<BookingRequestContract> plan = validationPlanFactory.newValidationPlan(bookingRequestContract, context);
         plan.execute(bookingRequestContract, context);
 
@@ -395,9 +397,9 @@ public class ValidationService {
     }
 
     // Pending Confirm Validate and Build context
-    public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage) {
-        log.info("Validating the booking pending or confirm from companyId {}", actor.getCompanyId());
-        ValidationContext context = buildValidationContext(actor, confirmPendingMessage);
+    public ValidationContext validate(InttraPrincipal actor, ConfirmPendingMessage confirmPendingMessage,MetaData metaData) {
+        log.info("Validating the booking pending or confirm from companyId {} for workflowId {}", actor.getCompanyId(),Booking.getWorkflowId(metaData));
+        ValidationContext context = buildValidationContext(actor, confirmPendingMessage,metaData);
 
         ValidationPlan<ConfirmPendingMessage> plan = validationPlanFactory.newValidationPlan(confirmPendingMessage, context);
         plan.execute(confirmPendingMessage, context);
@@ -411,10 +413,10 @@ public class ValidationService {
     }
 
 
-    public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage) {
-        log.info("Validating the booking CancelMessage contract from companyId {}", actor.getCompanyId());
+    public ValidationContext validate(InttraPrincipal actor, CancelMessage cancelMessage,MetaData metaData) {
+        log.info("Validating the booking CancelMessage contract from companyId {} for workflowId {}", actor.getCompanyId(),Booking.getWorkflowId(metaData));
 
-        ValidationContext context = buildValidationContext(actor, cancelMessage);
+        ValidationContext context = buildValidationContext(actor, cancelMessage,metaData);
         ValidationPlan<CancelMessage> plan = validationPlanFactory.newValidationPlan(cancelMessage, context);
         plan.execute(cancelMessage, context);
 
@@ -426,10 +428,10 @@ public class ValidationService {
     }
 
     //separated validate method for decline/pending
-    public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage) {
-        log.info("Validating the booking Decline or Replace message contract from companyId {}", actor.getCompanyId());
+    public ValidationContext validate(InttraPrincipal actor, DeclineReplaceMessage declineReplaceMessage,MetaData metaData) {
+        log.info("Validating the booking Decline or Replace message contract from companyId {} for workflowId {}", actor.getCompanyId(),Booking.getWorkflowId(metaData));
 
-        ValidationContext context = buildValidationContext(actor, declineReplaceMessage);
+        ValidationContext context = buildValidationContext(actor, declineReplaceMessage,metaData);
         ValidationPlan<DeclineReplaceMessage> plan = validationPlanFactory.newValidationPlan(declineReplaceMessage, context);
         plan.execute(declineReplaceMessage, context);
 
@@ -533,14 +535,14 @@ public class ValidationService {
         }
     }
 
-    private void formatMarksAndNumbers(Contract contract) {
+    private void formatMarksAndNumbers(Contract contract,MetaData metaData) {
         if (contract instanceof BookingRequestContract) {
             List<PackageDetails> packageDetails = ((BookingRequestContract) contract).getPackageDetails();
             if (packageDetails != null && !packageDetails.isEmpty()) {
                 packageDetails.forEach(packageDetail -> {
                     if (packageDetail.getMarksAndNumbers() != null && !packageDetail.getMarksAndNumbers().isEmpty()) {
                         packageDetail.getMarksAndNumbers().forEach(marksAndNumber -> {
-                            log.info("MarksAndNumber received for parsing in ValidationService :"+marksAndNumber);
+                            log.info("MarksAndNumber received for parsing in ValidationService {} for workflowId {}",marksAndNumber,Booking.getWorkflowId(metaData));
                             if (marksAndNumber.getMarks() != null && !marksAndNumber.getMarks().isEmpty()) {
                                 AtomicReference<List<String>> updatedMarks = new AtomicReference<>(new ArrayList<>());
                                 marksAndNumber.getMarks().forEach(mark -> {

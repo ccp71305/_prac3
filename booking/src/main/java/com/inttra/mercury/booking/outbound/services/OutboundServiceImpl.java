@@ -736,7 +736,7 @@ public class OutboundServiceImpl implements OutboundService {
                                 customizationHandler.applyCommonEDICustomizations(copyOfContract, customerReferences);
                                 // Added for support of Requested date in confirm messages to PI, this field is mapped
                                 // only in the PI BC maps, https://jira.dev.e2open.com/jira/browse/ION-37
-                                supplementRequestedDate(booking, copyOfContract);
+                                supplementRequestedDate(booking, copyOfContract,metaData);
                             }
                             if (customizationHandler.applyCompanySpecificEDICustomizations(copyOfContract, enrichedAttributes,
                                     subscription.getCustomizations(), customerReferences)) {
@@ -897,7 +897,7 @@ public class OutboundServiceImpl implements OutboundService {
         return vars;
     }
 
-    private void supplementRequestedDate(Booking booking, Contract copyOfContract) {
+    private void supplementRequestedDate(Booking booking, Contract copyOfContract,MetaData metaData) {
         if (copyOfContract instanceof ConfirmPendingMessage) {
             ConfirmPendingMessage confirmPendingMessage = (ConfirmPendingMessage) copyOfContract;
             BookingDetail firstCustomerVersion = booking.getEarliestCustomerBookingDetail();
@@ -908,15 +908,15 @@ public class OutboundServiceImpl implements OutboundService {
                     String dateValue = requestContract.getCreationDate().getDateValue();
                     LocalDateTime dt = requestContract.getCreationDate().getLocalDateTime();
                     if(dt == null){
-                        log.info("Invalid DateFormat {} found in Request version for datevalue {}, for InttraReference # {}",
-                                format, dateValue, requestContract.getInttraReference());
+                        log.info("Invalid DateFormat {} found in Request version for datevalue {}, for InttraReference # {} and workflowId {}",
+                                format, dateValue, requestContract.getInttraReference(),Booking.getWorkflowId(metaData));
                         DateFormat dateFormat = getCorrectDateFormat(dateValue);
                         if(dateFormat != null){
                             Date correctRequestDate = Date.builder().dateFormat(dateFormat).dateValue(dateValue).build();
                             confirmPendingMessage.setRequestedDate(correctRequestDate);
                         }else{
                             // edge scenario as there is no check of dateformat/datevalue during request creation 
-                            log.info("No valid supported DateFormat was found for given datevalue {} in request version", dateValue);
+                            log.info("No valid supported DateFormat was found for given datevalue {} in request version for workflowId {}", dateValue,Booking.getWorkflowId(metaData));
                             confirmPendingMessage.setRequestedDate(requestContract.getCreationDate());
                         }
                     }else{
@@ -1536,7 +1536,7 @@ public class OutboundServiceImpl implements OutboundService {
         aperakActions.addAll(subscription.getWatermillAperakActions());
 
         for (Action action : aperakActions) {
-            if (transformerService.isWatermillAperak(action) || isAperakForB2BOnly(action.getRefId(), ediId, mftId)) {
+            if (transformerService.isWatermillAperak(action) || isAperakForB2BOnly(action.getRefId(), ediId, mftId,metaData)) {
                 // send to transformer
                 transformerService.sendToTransformer(aperakMessage, Collections.singletonList(action),
                         metaData, event, tokenAccumalator, aperakMessage.getBookingState(), false, subscription.getHashKey());
@@ -1598,7 +1598,7 @@ public class OutboundServiceImpl implements OutboundService {
         return null;
     }
 
-    private boolean isAperakForB2BOnly(String aperakRefId, String ediId, String mftId) {
+    private boolean isAperakForB2BOnly(String aperakRefId, String ediId, String mftId,MetaData metaData) {
         IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(aperakRefId);
         if (integrationProfileFormat != null) {
             IntegrationProfile integrationProfileById = integrationProfileService.getIntegrationProfileById(String.valueOf(integrationProfileFormat.getIntegrationProfileId()));
@@ -1609,8 +1609,8 @@ public class OutboundServiceImpl implements OutboundService {
                 String subscriptionEdiId = ediIdAttribute.get().getValue();
                 String subscriptionMftId = mftIddAttribute.get().getValue();
 
-                log.info("APERAK ==> subscription EDI id: " + subscriptionEdiId);
-                log.info("APERAK ==> subscription ftp id: " + subscriptionMftId);
+                log.info("APERAK ==> subscription EDI id {} for workflowId {} " , subscriptionEdiId,Booking.getWorkflowId(metaData));
+                log.info("APERAK ==> subscription ftp id {} for workflowId {} " , subscriptionMftId,Booking.getWorkflowId(metaData));
 
                 return subscriptionMftId.equalsIgnoreCase(mftId)
                         && (ediId == null || subscriptionEdiId.equalsIgnoreCase(ediId));
