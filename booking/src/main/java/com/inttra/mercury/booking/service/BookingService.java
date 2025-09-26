@@ -374,9 +374,9 @@ public class BookingService {
         String inttraReferenceNumber = booking.getInttraReferenceNumber();
         contract.setInttraReference(inttraReferenceNumber);
     	if (booking.isEquivalent(contract)) {
-    		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {}", contract.getBookingStateValue(),
-	                booking.getInttraReferenceNumber(), booking.calcState());
-    		return ignore(to, booking);
+    		log.info("Ignoring action {} on booking {}, previous message is equivalent, current state is {} for workflowId {}", contract.getBookingStateValue(),
+	                booking.getInttraReferenceNumber(), booking.calcState(),Booking.getWorkflowId(metaData));
+    		return ignore(to, booking,metaData);
     	}
     	else {
 	        Audit a = new Audit(context.getActor());
@@ -384,19 +384,20 @@ public class BookingService {
 	                inttraReferenceNumber, booking.getExpiresOn(), a, originalInttraReferenceNumber, booking.isNonInttraBooking());
 	        booking.addDetail(detail);
 	        relay.bookingWasUpdated(booking, context);
-	        log.info("Applied action {} to booking {}, current state is {}", contract.getBookingStateValue(),
-	                booking.getInttraReferenceNumber(), booking.calcState());
+	        log.info("Applied action {} to booking {}, current state is {} for workflowId {}", contract.getBookingStateValue(),
+	                booking.getInttraReferenceNumber(), booking.calcState(),Booking.getWorkflowId(metaData));
 	
 	        return new BookingResult(booking, booking.getDetails());
     	}
     }
 
-    BookingResult ignore(BookingState state, Booking booking) {
+    BookingResult ignore(BookingState state, Booking booking,MetaData metaData) {
         if (booking != null) {
-            log.info("Ignoring action {} on booking {} in state {}", state, booking.getInttraReferenceNumber(), booking.calcState());
+            log.info("Ignoring action {} on booking {} in state {} for workflowId {}", state, booking.getInttraReferenceNumber(),
+                    booking.calcState(),Booking.getWorkflowId(metaData));
             return new BookingResult();
         } else {
-            log.info("Ignoring action {} on non-existent booking", state);
+            log.info("Ignoring action {} on non-existent booking for workflowId {}", state,Booking.getWorkflowId(metaData));
             return new BookingResult();
         }
     }
@@ -460,7 +461,7 @@ public class BookingService {
             Map<String, String> tokenAccumalator = calcTokens(new BookingResult());
             eventLogger.logCloseRunEvent(splitEvent, metaData, true, tokenAccumalator);
     		//Ignore non-inttra bookings for now. 
-    		return ignore(BookingState.CONFIRM, original);
+    		return ignore(BookingState.CONFIRM, original,metaData);
     	}
     }
 
@@ -487,7 +488,7 @@ public class BookingService {
             return doConfirm(actor, contract, metaData, context);
         }
         else {            
-                log.info("This is a non-inttra transaction with all non-migrated parties");
+                log.info("This is a non-inttra transaction with all non-migrated parties - workflowId {}",Booking.getWorkflowId(metaData));
                 return doConfirm(actor, contract, metaData, context);
             }
     }
@@ -547,7 +548,7 @@ public class BookingService {
         	return doPending(actor, contract, metaData, context);
         }
         else {
-            log.info("This is a non-inttra transaction with all non-migrated parties");
+            log.info("This is a non-inttra transaction with all non-migrated parties - workflowId {}",Booking.getWorkflowId(metaData));
             return doPending(actor, contract, metaData, context);
         }
         
@@ -604,7 +605,7 @@ public class BookingService {
         	return doDecline(actor, declineReplaceMessage, metaData, context);
         }
         else {
-            log.info("This is a non-inttra transaction with all non-migrated parties");
+            log.info("This is a non-inttra transaction with all non-migrated parties - workflowId {}",Booking.getWorkflowId(metaData));
             return doDecline(actor, declineReplaceMessage, metaData, context);
         }
     }
@@ -624,7 +625,7 @@ public class BookingService {
             BookingState state = booking.calcState();
             if (state == BookingState.DECLINE
                     || state == BookingState.CANCEL) {
-                return ignore(BookingState.DECLINE, booking);
+                return ignore(BookingState.DECLINE, booking,metaData);
             } else {
                 Optional<BookingState> to =
                         BookingState.calcTransition(
@@ -701,7 +702,7 @@ public class BookingService {
         if (state == BookingState.CANCEL
                 || state == BookingState.DECLINE
                 || state == BookingState.REPLACE) {
-            return ignore(BookingState.CANCEL, booking);
+            return ignore(BookingState.CANCEL, booking,metaData);
         } else {
             BookingResult bookingResult = update(cancelMessage, attributes, metaData, context, to.get());
 
@@ -741,7 +742,7 @@ public class BookingService {
             }
             return bookingResult;
         } else {
-            return ignore(BookingState.REPLACE, booking);
+            return ignore(BookingState.REPLACE, booking,metaData);
         }
     }
     
