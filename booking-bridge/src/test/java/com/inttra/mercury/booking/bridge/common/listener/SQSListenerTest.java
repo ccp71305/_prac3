@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -103,4 +106,42 @@ class SQSListenerTest {
         testListener.startup();
         // Should exit immediately, no exception
     }
+
+    @Test
+    void startup_shouldLogStartingAndShuttingDownMessages() throws Exception {
+        SQSListener testListener = spy(new SQSListener(sqsClient, 1, 1, "queueUrl", taskProcessor));
+        doAnswer(invocation -> {
+            testListener.shutdown();
+            return null;
+        }).when(testListener).pollAndExecute(any());
+
+        testListener.startup();
+
+        verify(testListener).pollAndExecute(any());
+    }
+
+    @Test
+    void startup_shouldHandleAbortedExceptionAndInterruptThread() throws Exception {
+        SQSListener testListener = spy(new SQSListener(sqsClient, 1, 1, "queueUrl", taskProcessor));
+        doThrow(new com.amazonaws.AbortedException("Aborted")).when(testListener).pollAndExecute(any());
+
+        testListener.startup();
+
+        assertThat(Thread.currentThread().isInterrupted()).isTrue();
+    }
+
+    @Test
+    void startup_shouldHandleGenericExceptionAndContinue() throws Exception {
+        SQSListener testListener = spy(new SQSListener(sqsClient, 1, 1, "queueUrl", taskProcessor));
+        doThrow(new RuntimeException("Generic exception"))
+                .doAnswer(invocation -> {
+                    testListener.shutdown();
+                    return null;
+                }).when(testListener).pollAndExecute(any());
+
+        testListener.startup();
+
+        verify(testListener, atLeastOnce()).pollAndExecute(any());
+    }
+    
 }

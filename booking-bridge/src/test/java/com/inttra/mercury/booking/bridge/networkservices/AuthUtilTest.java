@@ -1,13 +1,10 @@
 package com.inttra.mercury.booking.bridge.networkservices;
 
 import com.inttra.mercury.booking.bridge.networkservices.auth.AuthUtil;
-import com.inttra.mercury.config.ParameterStoreLookup;
 import com.inttra.mercury.config.ServiceDefinition;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
@@ -15,16 +12,12 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthUtilTest {
     ServiceDefinition authServiceDefinition;
     List<ServiceDefinition> serviceDefinitions;
     String authServiceName = "auth";
-
-    @Mock
-    ParameterStoreLookup parameterStoreLookup;
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -36,27 +29,15 @@ public class AuthUtilTest {
         serviceDefinitions = Arrays.asList(authServiceDefinition);
     }
 
-   /* @Test
-    public void setClientIdAndClientSecret() throws Exception {
-        String client = "client";
-        String secret = "shhh";
-       when(parameterStoreLookup.lookup(authServiceDefinition.getClientId())).thenReturn(client);
-       when(parameterStoreLookup.lookup(authServiceDefinition.getClientSecret())).thenReturn(secret);
-      
-        AuthUtil.setClientIdAndClientSecret(serviceDefinitions, authServiceName);
-        Assertions.assertEquals(client,authServiceDefinition.getClientId());
-        Assertions.assertEquals(secret, authServiceDefinition.getClientSecret());
-    }*/
-
-    @Test
-    public void nullServiceDefinition() throws Exception {
+       @Test
+    public void nullServiceDefinition() {
         assertThrows(IllegalArgumentException.class, () -> {
             AuthUtil.setClientIdAndClientSecret(null, authServiceName);
         });
     }
 
     @Test
-    public void emptyServiceDefinition() throws Exception {
+    public void emptyServiceDefinition() {
         
         assertThrows(IllegalArgumentException.class, () -> {
             AuthUtil.setClientIdAndClientSecret(new ArrayList<>(), authServiceName);
@@ -64,26 +45,28 @@ public class AuthUtilTest {
     }
 
     @Test
-    public void emptyServiceName() throws Exception {
+    public void emptyServiceName() {
         
         assertThrows(IllegalArgumentException.class, () -> {
-            AuthUtil.setClientIdAndClientSecret(new ArrayList<>(), "");
+            AuthUtil.setClientIdAndClientSecret(List.of(new ServiceDefinition()), "");
         });
     }
 
     @Test
-    public void nullServiceName() throws Exception {
+    public void nullServiceName() {
        
         assertThrows(IllegalArgumentException.class, () -> {
-            AuthUtil.setClientIdAndClientSecret(new ArrayList<>(), null);
+            AuthUtil.setClientIdAndClientSecret(List.of(new ServiceDefinition()), null);
         });
     }
 
     @Test
-    public void invalidServiceName() throws Exception {
+    public void invalidService() {
         
-        assertThrows(IllegalArgumentException.class, () -> {
-            AuthUtil.setClientIdAndClientSecret(new ArrayList<>(), "bad");
+        assertThrows(Exception.class, () -> {
+            ServiceDefinition serviceDefinition = new ServiceDefinition();
+            serviceDefinition.setName("notAuth");
+            AuthUtil.setClientIdAndClientSecret(List.of(serviceDefinition), "auth");
         });
     }
 }

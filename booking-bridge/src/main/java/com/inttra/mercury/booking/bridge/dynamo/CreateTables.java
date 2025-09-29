@@ -46,8 +46,8 @@ public class CreateTables extends ConfiguredCommand<BookingBridgeConfig> {
     }
 
     @Override
-    protected void run(Bootstrap<BookingBridgeConfig> bootstrap, Namespace namespace,
-                       BookingBridgeConfig bookingBridgeConfig) throws Exception {
+    public void run(Bootstrap<BookingBridgeConfig> bootstrap, Namespace namespace,
+                    BookingBridgeConfig bookingBridgeConfig) throws Exception {
     	
     	DynamoDbConfig dynamoDbConfig = bookingBridgeConfig.getDynamoDbConfig();
 

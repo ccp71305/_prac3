@@ -176,4 +176,55 @@ public class NetworkServiceClientTest {
         assertThat(networkServiceClient.post(url, null, genericType)).isNotNull();
 
     }
+
+
+    @Test
+    public void successfulPutInternal() throws URISyntaxException {
+        String url = "http://api.com/api";
+        GenericType<String> genericType = new GenericType<String>() {
+        };
+        doReturn(true).when(authClient).newToken();
+        doReturn(token).when(authClient).getToken();
+        lenient().doReturn("Put Response").when(request).put(any(), eq(genericType));
+        doReturn(webTarget).when(client).target(anyString());
+        doReturn(request).when(webTarget).request();
+        doReturn(request).when(request).header(anyString(), anyString());
+        doReturn(request).when(request).accept(anyString());
+        doReturn("token_type").when(token).getTokenType();
+        doReturn("access_token").when(token).getAccessToken();
+        assertThat(networkServiceClient.put(url, null, genericType)).isNotNull();
+
+    }
+
+
+    @Test
+    public void failedPutInternal() throws URISyntaxException {
+        String url = "http://api.com/api";
+        GenericType<String> genericType = new GenericType<String>() {
+        };
+        doReturn(true).when(authClient).newToken();
+        doReturn(token).when(authClient).getToken();
+        doThrow(new WebApplicationException()).when(request).put(any(), eq(genericType));
+        doReturn(webTarget).when(client).target(anyString());
+        doReturn(new URI("http://loalhost:8080/something")).when(webTarget).getUri();
+        doReturn(request).when(webTarget).request();
+        doReturn(request).when(request).header(anyString(), anyString());
+        doReturn(request).when(request).accept(anyString());
+        doReturn("token_type").when(token).getTokenType();
+        doReturn("access_token").when(token).getAccessToken();
+        assertThrows(WebApplicationException.class, () -> networkServiceClient.put(url, null, genericType));
+        verify(authClient, times(1)).newToken();
+
+        doThrow(new ProcessingException("Test Exception Message", new SocketTimeoutException())).when(request).put(any(), eq(genericType));
+        assertThrows(ProcessingException.class, () -> networkServiceClient.put(url, null, genericType));
+
+        doThrow(new NotAuthorizedException("Test Exception Message", new RuntimeException())).when(request).put(any(), eq(genericType));
+        assertThrows(WebApplicationException.class, () -> networkServiceClient.put(url, null, genericType));
+
+        doThrow(new ServerErrorException(Response.Status.BAD_GATEWAY)).when(request).put(any(), eq(genericType));
+        assertThrows(ServerErrorException.class, () -> networkServiceClient.put(url, null, genericType));
+
+        doThrow(new WebApplicationException("test exception", new RuntimeException())).when(request).put(any(), eq(genericType));
+        assertThrows(WebApplicationException.class, () -> networkServiceClient.put(url, null, genericType));
+    }
 }

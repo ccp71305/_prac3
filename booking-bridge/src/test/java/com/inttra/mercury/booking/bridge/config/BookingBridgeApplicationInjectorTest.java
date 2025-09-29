@@ -8,6 +8,7 @@ import com.inttra.mercury.booking.bridge.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.bridge.common.listener.Listener;
 import com.inttra.mercury.booking.bridge.common.listener.SQSListener;
 import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
+import com.inttra.mercury.booking.bridge.inbound.BookingBridgeProcessorTask;
 import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.core.setup.Environment;
 import jakarta.ws.rs.client.Client;
@@ -53,6 +54,30 @@ class BookingBridgeApplicationInjectorTest {
         BookingBridgeApplicationInjectorWrapper injectorModule = new BookingBridgeApplicationInjectorWrapper(bookingBridgeConfig, environment);
         Injector injector = Guice.createInjector(injectorModule);
         assertNotNull(injector.getInstance(SNSEventPublisher.class));
+    }
+
+    @Test
+    void testInstanceInjectionGenerator() {
+
+        BookingBridgeApplicationInjector injector = BookingBridgeApplicationInjectorWrapper.generator(bookingBridgeConfig, environment);
+        assertNotNull(injector);
+    }
+
+
+    @Test
+    void sqsListenerIsCreatedWithValidInputs() {
+        SQSClient sqsClient = mock(SQSClient.class);
+        BookingBridgeProcessorTask processorTask = mock(BookingBridgeProcessorTask.class);
+        BookingBridgeConfig bookingBridgeConfig = mock(BookingBridgeConfig.class);
+
+        when(bookingBridgeConfig.getWaitTimeSeconds()).thenReturn(10);
+        when(bookingBridgeConfig.getMaxNumberOfMessages()).thenReturn(5);
+        when(bookingBridgeConfig.getInQueueUrl()).thenReturn("test-queue-url");
+
+        BookingBridgeApplicationInjector injector = new BookingBridgeApplicationInjector(bookingBridgeConfig, mock(Environment.class));
+        SQSListener listener = injector.sqsListener(sqsClient, processorTask);
+
+        assertNotNull(listener);
     }
 
     private static class BookingBridgeApplicationInjectorWrapper extends BookingBridgeApplicationInjector {

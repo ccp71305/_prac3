@@ -114,7 +114,7 @@ public class BookingBridgeService {
     }
 
 
-    private MQService createNewConnection(MQConfig configuration){
+    MQService createNewConnection(MQConfig configuration){
         boolean stop = false;
         MQService mqService= null;
         while(!stop) {
