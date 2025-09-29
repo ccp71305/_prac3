@@ -104,7 +104,7 @@ public class BookingBridgeProcessorTask {
 	}
 
 
-	protected void exceptionHandler(Message sqsMessage, Exception exception, Map<String, String> tokens) {
+	void exceptionHandler(Message sqsMessage, Exception exception, Map<String, String> tokens) {
 		String dlq =  bookingBridgeConfig.getInQueueUrl()+"_dlq";
 		try {
 			log.info("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), dlq);

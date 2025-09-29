@@ -19,11 +19,11 @@ import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.messaging.model.Event;
 import com.inttra.mercury.messaging.model.MetaData;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -31,43 +31,47 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
 
 /**
  *
  */
 @Slf4j
 public class BookingBridgeProcessorTaskTest {
-    private BookingBridgeService bookingBridgeService;
-    private BookingBridgeProcessorTask processor;
-    private BookingBridgeConfig bookingBridgeConfig;
-    private EventLogger eventLogger;
-    private SQSClient sqsClient;
-    private NetworkServiceClient networkServiceClient;
-    private XlogDetailDao xlogDetailDao;
-    private MQService mqService;
-    private SNSClient snsClient;
-    private MessageRegisterService messageRegisterService;
-    private BookingBridgeService bookingBridgeServiceSpy;
-    private ServiceDefinition serviceDefinition;
-    private MessageRegisterService messageRegisterServiceSpy;
-    MQConfig mqConfig;
+    private static BookingBridgeService bookingBridgeService;
+    private static BookingBridgeProcessorTask processor;
+    private static BookingBridgeConfig bookingBridgeConfig;
+    private static EventLogger eventLogger;
+    private static SQSClient sqsClient;
+    private static NetworkServiceClient networkServiceClient;
+    private static XlogDetailDao xlogDetailDao;
+    private static MQService mqService;
+    private static SNSClient snsClient;
+    private static MessageRegisterService messageRegisterService;
+    private static BookingBridgeService bookingBridgeServiceSpy;
+    private static ServiceDefinition serviceDefinition;
+    private static MessageRegisterService messageRegisterServiceSpy;
+    static MQConfig mqConfig;
 
-    @BeforeClass
-    public void setup() {
+    @BeforeAll
+    public static void setup() {
         bookingBridgeConfig = mock(BookingBridgeConfig.class);
         eventLogger = mock(EventLogger.class);
         sqsClient = mock(SQSClient.class);
@@ -84,7 +88,7 @@ public class BookingBridgeProcessorTaskTest {
         processor = new BookingBridgeProcessorTask(bookingBridgeServiceSpy,eventLogger,bookingBridgeConfig,sqsClient);
     }
 
-    @BeforeMethod
+    @BeforeEach
     //this is so that method invocation counts are correct. otherwise it will accumulate
     public void reset() {
         Mockito.reset(bookingBridgeServiceSpy);
@@ -232,5 +236,81 @@ public class BookingBridgeProcessorTaskTest {
             fail();
         }
     }
+
+    @Test
+    void exceptionHandlerShouldMoveMessageToDLQ() throws InterruptedException, ExecutionException {
+        MetaData metaData = new MetaData.Builder("wf1",
+                "pwf1","rwf1","testbucket","testfile",
+                "booking-inbond", LocalDateTime.now()).build();
+        metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        when(message.getMessageId()).thenReturn("123");
+
+        Map<String,String> respC = new HashMap<>();
+        respC.put("response","CREATED");
+        when(networkServiceClient.post(any(),any(),any())).thenReturn(respC);
+
+        Map<String,String> respU = new HashMap<>();
+        respU.put("response","UPDATED");
+        when(networkServiceClient.put(any(),any(),any())).thenReturn(respU);
+
+        when(xlogDetailDao.findByXlogId(any()))
+                .thenThrow(new RuntimeException("Simulated failure"));
+
+
+        String dlqUrl = "test-queue_dlq";
+        when(bookingBridgeConfig.getInQueueUrl()).thenReturn("test-queue");
+        doNothing().when(sqsClient).sendMessage(eq(dlqUrl), eq("Test message body"));
+        Consumer<Message> successCallback = mock(Consumer.class);
+        try {
+            Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+            f.get();
+        }catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    void exceptionHandlerShouldLogErrorWhenDLQFails() {
+        MetaData metaData = new MetaData.Builder("wf1",
+                "pwf1","rwf1","testbucket","testfile",
+                "booking-inbond", LocalDateTime.now()).build();
+        metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
+
+        //When
+        Message message = mock(Message.class);
+        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        when(message.getMessageId()).thenReturn("123");
+
+        Map<String,String> respC = new HashMap<>();
+        respC.put("response","CREATED");
+        when(networkServiceClient.post(any(),any(),any())).thenReturn(respC);
+
+        Map<String,String> respU = new HashMap<>();
+        respU.put("response","UPDATED");
+        when(networkServiceClient.put(any(),any(),any())).thenReturn(respU);
+
+        when(xlogDetailDao.findByXlogId(any()))
+                .thenThrow(new RuntimeException("Simulated failure"));
+
+
+        String dlqUrl = "test-queue_dlq";
+        when(bookingBridgeConfig.getInQueueUrl()).thenReturn("test-queue");
+        doThrow(new RuntimeException()).when(sqsClient).sendMessage(eq(dlqUrl), any());
+        Consumer<Message> successCallback = mock(Consumer.class);
+        try {
+            Future<?> f = processor.process(Collections.singletonList(message), successCallback);
+            f.get();
+            verify(sqsClient, times(1)).sendMessage(eq(dlqUrl), any());
+        }catch (Exception e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+    
 
 }

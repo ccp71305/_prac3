@@ -17,8 +17,8 @@ public class MQService {
     private final static int OPEN_OPTIONS_FOR_PUT = MQC.MQOO_INPUT_AS_Q_DEF | MQC.MQOO_OUTPUT;
     private final static int GET_OPTIONS = MQC.MQGMO_SYNCPOINT;
     private final static int PUT_OPTIONS = MQC.MQPMO_SYNCPOINT;
-    private MQQueue queue = null;
-    private MQQueueManager mqMgr = null;
+    protected MQQueue queue = null;
+    protected MQQueueManager mqMgr = null;
 
     @Inject
     public MQService(MQConfig configuration) throws Exception {
@@ -33,6 +33,10 @@ public class MQService {
         log.info("Queue Manager connection obtained - " + configuration.getQueueMgrName());
         openQueueForPut(configuration.getQueueName());
         log.info("Queue opened for Put - " + configuration.getQueueName());
+    }
+
+    protected MQService(MQConfig configuration, boolean skipInit) {
+        // Do nothing, for test subclass only
     }
 
     private MQQueueManager getMQManager(String hostName, String channel, int port,
