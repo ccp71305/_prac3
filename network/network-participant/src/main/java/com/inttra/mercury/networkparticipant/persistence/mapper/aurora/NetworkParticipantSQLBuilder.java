@@ -53,6 +53,34 @@ public class NetworkParticipantSQLBuilder {
         return querySQL.toString();
     }
 
+    public String buildNetworkParticipantQueryUMS(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
+
+        SQL querySQL = new SQL() {
+            {
+                SELECT("n.Id, n.inttraCompanyId, n.name, n.status, " +
+                    " n.lastModifiedDate, n.lastModifiedBy ")
+                    .FROM("NetworkParticipant n")
+                    .WHERE("n.inttraCompanyId is not null and n.inttraCompanyId > 0")
+                    .WHERE("n.name is not null")
+                    .ORDER_BY("n.inttraCompanyId asc");
+
+                addNetworkParticipantQueryWhereClause(this, npSearchAtt);
+                // Add LIKE condition for name if present
+                if (!Strings.isNullOrEmpty(npSearchAtt.getName())) {
+                    String namePattern = npSearchAtt.getName() + "%";
+                    WHERE(String.format("n.name like '%s'", namePattern));
+                }
+
+                // Pagination is considered only when batchsize is non zero value
+                if(npSearchAtt.getBatchSize() != null && npSearchAtt.getBatchSize() > 0) {
+                    LIMIT(npSearchAtt.getBatchSize());
+                    OFFSET(npSearchAtt.getOffSet() == null ? 0 : npSearchAtt.getOffSet());
+                }
+            }
+        };
+        return querySQL.toString();
+    }
+
     public String buildNetworkParticipantQueryForTotalCount(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt) {
         return new SQL() {
             {

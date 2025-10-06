@@ -69,6 +69,10 @@ public class NetworkParticipantDao {
         return mapper.search(npSearchAtt);
     }
 
+    public List<NetworkParticipant> getNetworkParticipantUMS(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
+        return mapper.searchForUMS(npSearchAtt);
+    }
+
     public List<NetworkParticipantDetails> getNetworkParticipantDetails(@NotNull NetworkParticipantSearchAttributes npSearchAtt) {
         return mapper.searchDetails(npSearchAtt);
     }

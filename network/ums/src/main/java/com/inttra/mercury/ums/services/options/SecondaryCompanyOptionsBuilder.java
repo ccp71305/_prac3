@@ -14,6 +14,8 @@ import com.inttra.mercury.user.service.UserService;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -54,18 +56,18 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      * @return List of Options
      */
     @Override
-    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
+    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections, Integer limit, Integer offset, String searchText) {
         List<String> adminSelectionParticipantList = getSelectionValuesForSecondaryCompany(adminSelections);
         List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
         if (previousSelectionCompanyList == null || previousSelectionCompanyList.isEmpty()) {
             throw new RuntimeException("PrimaryCompanyId(s) is required.");
         }
-        Set<Option> resultOptions = getAllOptions(token, previousSelectionCompanyList);
+        Set<Option> resultOptions = getAllOptions(token, previousSelectionCompanyList, limit, offset, searchText);
         if (adminSelectionParticipantList != null && !adminSelectionParticipantList.isEmpty()
-                && !adminSelectionParticipantList.contains(CONST_ALL_ENTITIES)) {
+            && !adminSelectionParticipantList.contains(CONST_ALL_ENTITIES)) {
             resultOptions = resultOptions.stream()
-                    .filter(option -> adminSelectionParticipantList.contains(option.getId()))
-                    .collect(Collectors.toSet());
+                .filter(option -> adminSelectionParticipantList.contains(option.getId()))
+                .collect(Collectors.toSet());
         }
         return resultOptions;
     }
@@ -80,33 +82,82 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      * @param primaryCompanyIdList
      * @return List of NetworkParticipant
      */
-    private List<NetworkParticipant> getRelatedNetworkParticipantList(List<String> primaryCompanyIdList) {
-        List<NetworkParticipant> allRelatedParticipants = new ArrayList<>();
-        for (String inttraCompanyId : primaryCompanyIdList) {
-            Optional<NetworkParticipant> participantOptional = networkParticipantService.findNetworkParticipant(Integer.parseInt(inttraCompanyId));
-            if (!participantOptional.isPresent()) {
-                throw new RuntimeException("Invalid inttraCompany : "+ inttraCompanyId);
-            }
-            final int globalParentId = participantOptional.get().getGlobalParentId() == null ? participantOptional.get().getId() : participantOptional.get().getGlobalParentId();
-            NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
-                    .globalParentId(globalParentId)
-                    .includeInactive(false)
-                    .build();
-            allRelatedParticipants.addAll(networkParticipantService.searchNetworkParticipant(networkParticipantSearchAttributes));
+    private List<NetworkParticipant> getRelatedNetworkParticipantList(List<String> primaryCompanyIdList, Integer limit, Integer offset, String searchText) {
+        if (primaryCompanyIdList == null || primaryCompanyIdList.isEmpty()) {
+            return Collections.emptyList();
+        }
 
-            if (globalParentId != 0) {
-                Optional<NetworkParticipant> globalParent = networkParticipantService.getNetworkParticipantById(globalParentId);
-                if (globalParent.isPresent()) {
-                    allRelatedParticipants.add(globalParent.get());
-                }
+        // Convert to Set for O(1) lookup performance when filtering
+        Set<String> primaryCompanyIdSet = new HashSet<>(primaryCompanyIdList);
+        Set<NetworkParticipant> allRelatedParticipants = new LinkedHashSet<>(); // Use LinkedHashSet to maintain order and avoid duplicates
+        Set<Integer> processedGlobalParentIds = new HashSet<>(); // Track processed global parents to avoid duplicates
+
+        // Pre-trim and parse search text once
+        Integer searchCompanyId = null;
+        String searchName = null;
+        if (searchText != null && !searchText.trim().isEmpty()) {
+            String trimmed = searchText.trim();
+            try {
+                searchCompanyId = Integer.parseInt(trimmed);
+            } catch (NumberFormatException ex) {
+                searchName = trimmed;
             }
         }
 
-        // Remove primary companyIds
-        return allRelatedParticipants.stream()
-                .filter(Objects::nonNull)
-                .filter(networkParticipant -> !primaryCompanyIdList.contains(networkParticipant.getInttraCompanyId().toString()))
-                .collect(Collectors.toList());
+        for (String inttraCompanyId : primaryCompanyIdList) {
+            try {
+                int companyId = Integer.parseInt(inttraCompanyId);
+                NetworkParticipant participant = networkParticipantService.findNetworkParticipant(companyId)
+                    .orElseThrow(() -> new RuntimeException("Invalid inttraCompany: " + inttraCompanyId));
+
+                int globalParentId = Optional.ofNullable(participant.getGlobalParentId())
+                    .orElse(participant.getId());
+
+                // Add global parent if not already processed and not zero
+                if (globalParentId != 0 && processedGlobalParentIds.add(globalParentId)) {
+                    networkParticipantService.getNetworkParticipantById(globalParentId)
+                        .filter(globalParent -> !primaryCompanyIdSet.contains(globalParent.getInttraCompanyId().toString()))
+                        .ifPresent(allRelatedParticipants::add);
+                }
+
+                // Build search attributes with pre-parsed search criteria
+                NetworkParticipantSearchAttributes searchAttributes = buildSearchAttributes(
+                    globalParentId, limit, offset, searchCompanyId, searchName);
+
+                // Add related participants, filtering out primary companies during collection
+                networkParticipantService.searchNetworkParticipantForUMS(searchAttributes)
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .filter(np -> !primaryCompanyIdSet.contains(np.getInttraCompanyId().toString()))
+                    .forEach(allRelatedParticipants::add);
+
+            } catch (NumberFormatException ex) {
+                throw new RuntimeException("Invalid inttraCompany format: " + inttraCompanyId, ex);
+            }
+        }
+
+        return new ArrayList<>(allRelatedParticipants);
+    }
+
+    /**
+     * Build NetworkParticipantSearchAttributes with pre-parsed search criteria.
+     */
+    private NetworkParticipantSearchAttributes buildSearchAttributes(int globalParentId, Integer limit,
+                                                                     Integer offset, Integer searchCompanyId, String searchName) {
+        NetworkParticipantSearchAttributes.NetworkParticipantSearchAttributesBuilder builder =
+            NetworkParticipantSearchAttributes.builder()
+                .globalParentId(globalParentId)
+                .batchSize(limit)
+                .offSet(offset)
+                .includeInactive(false);
+
+        if (searchCompanyId != null) {
+            builder.inttraCompanyId(searchCompanyId);
+        } else if (searchName != null) {
+            builder.name(searchName).matchExactName(false);
+        }
+
+        return builder.build();
     }
 
     /**
@@ -137,16 +188,16 @@ public class SecondaryCompanyOptionsBuilder extends OptionsBuilder {
      * @return Set of Option
      */
     @Override
-    public Set<Option> getAllOptions(String token, List<String> previousSelectionList) {
-        List<NetworkParticipant> allRelatedParticipants = getRelatedNetworkParticipantList(previousSelectionList);
+    public Set<Option> getAllOptions(String token, List<String> previousSelectionList, Integer limit, Integer offset, String searchText) {
+        List<NetworkParticipant> allRelatedParticipants = getRelatedNetworkParticipantList(previousSelectionList, limit, offset, searchText);
         return allRelatedParticipants.stream()
-                .filter(Objects::nonNull)
-                .map(networkParticipant ->
-                        Option.builder()
-                                .id(networkParticipant.getInttraCompanyId().toString())
-                                .name(networkParticipant.getInttraCompanyId().toString())
-                                .description(networkParticipant.getName())
-                                .build()
-                ).collect(Collectors.toSet());
+            .filter(Objects::nonNull)
+            .map(networkParticipant ->
+                Option.builder()
+                    .id(networkParticipant.getInttraCompanyId().toString())
+                    .name(networkParticipant.getInttraCompanyId().toString())
+                    .description(networkParticipant.getName())
+                    .build()
+            ).collect(Collectors.toSet());
     }
 }

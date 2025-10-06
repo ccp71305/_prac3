@@ -12,6 +12,11 @@ import com.inttra.mercury.ums.model.user.UserProvisioningRequest;
 import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.ProvisioningModificationRequest;
 import com.inttra.mercury.ums.model.user.Users;
+import com.inttra.mercury.ums.model.validation.SelectionError;
+import com.inttra.mercury.ums.model.validation.SelectionErrorResponse;
+import com.inttra.mercury.ums.model.validation.AddSelectionsErrorResponse;
+import com.inttra.mercury.ums.model.validation.ErrorSelection;
+import com.inttra.mercury.ums.model.validation.ErrorSelectionAttribute;
 import com.inttra.mercury.ums.model.validation.ValidationRequest;
 import com.inttra.mercury.ums.model.validation.ValidationResponse;
 import com.inttra.mercury.ums.model.workflows.Workflows;
@@ -40,6 +45,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
 import java.util.Enumeration;
 import java.util.List;
 
@@ -120,11 +127,11 @@ public class UMSServiceResource {
 
     @POST
     @Path("/validateSelection")
-    public ValidationResponse validateSelection(@Context HttpServletRequest request,
-                                                @QueryParam("adminSelections") String adminSelections,
-                                                @QueryParam("appRefId") String appRefId,
-                                                @QueryParam("useOptionName") Boolean useOptionName,
-                                                ValidationRequest validationRequest) {
+    public Response validateSelection(@Context HttpServletRequest request,
+                                      @QueryParam("adminSelections") String adminSelections,
+                                      @QueryParam("appRefId") String appRefId,
+                                      @QueryParam("useOptionName") Boolean useOptionName,
+                                      ValidationRequest validationRequest) {
         String requestString = parseRequest(request);
         try {
             boolean useOptName = useOptionName == null ? false : useOptionName;
@@ -132,12 +139,35 @@ public class UMSServiceResource {
                 adminSelections, useOptName, validationRequest);
             log.debug("{} adminSelections: {} ~ appRefId: {} ~ useOptionName: {} ~ validationRequest: {} ~ useOptName: {} ~ response: {}",
                 requestString, adminSelections, appRefId, useOptionName, validationRequest, useOptName, validationResponse);
-            return validationResponse;
+            return Response.ok(validationResponse).build();
+        } catch (WebApplicationException ex) {
+            // If the exception already contains a response, propagate it
+            throw ex;
+        } catch (SecurityException ex) {
+            log.error("Forbidden error during validation.", ex);
+            log.debug("{} adminSelections: {} ~ appRefId: {} ~ useOptionName: {} ~ validationRequest: {} ~ failed due to: {}",
+                requestString, adminSelections, appRefId, useOptionName, validationRequest, ex.getMessage());
+            Response errorResponse = Response.status(Response.Status.FORBIDDEN)
+                .entity(ErrorResponse.builder().errors(Collections.singletonList("invalidIvuser")).build())
+                .build();
+            throw new WebApplicationException(errorResponse);
         } catch (Exception ex) {
             log.error("Error during validation.", ex);
             log.debug("{} adminSelections: {} ~ appRefId: {} ~ useOptionName: {} ~ validationRequest: {} ~ failed due to: {}",
                 requestString, adminSelections, appRefId, useOptionName, validationRequest, ex.getMessage());
-            throw new WebApplicationException(ex.getMessage(), Response.status(Response.Status.BAD_REQUEST).build());
+            // Build the selection error response for 400
+            SelectionError selectionError = new SelectionError(
+                "option, attribute, workflow", // errorType
+                "customer", // errorId
+                "This customer has not been onboarded." // errorMessage
+            );
+            SelectionErrorResponse selectionErrorResponse = SelectionErrorResponse.builder()
+                .selectionErrors(Collections.singletonList(selectionError))
+                .build();
+            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
+                .entity(selectionErrorResponse)
+                .build();
+            throw new WebApplicationException(errorResponse);
         }
 
     }
@@ -187,7 +217,7 @@ public class UMSServiceResource {
         } catch (Exception ex) {
             log.error("Bad request error while getting user selections.", ex);
             errorResponse = Response.status(Response.Status.BAD_REQUEST)
-                .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
+                .entity(ErrorResponse.builder().errors(Arrays.asList("userNotFound", ex.getMessage())).build())
                 .build();
             log.debug("{} adminSelections: {} ~ appRefId: {} ~ userId: {} ~ failed due to: {}",
                 requestString, adminSelections, appRefId, userId, ex.getMessage());
@@ -223,10 +253,18 @@ public class UMSServiceResource {
                     requestString, useOptionName, useOptName, loggedInUser, adminSelections, appRefId, userId,  userProvisioningRequest);
             }
             return Response.ok().build();
+        } catch (NotFoundException ex) {
+            log.error("User not found during user upsert.", ex);
+            Response errorResponse = Response.status(Response.Status.NOT_FOUND)
+                .entity(ErrorResponse.builder().errors(Collections.singletonList("userNotFound")).build())
+                .build();
+            log.debug("{} useOptionName: {} ~ adminSelections: {} ~ appRefId: {} ~ userId: {} ~ userProvisioningRequest: {} ~ failed due to: {}",
+                requestString, useOptionName, adminSelections, appRefId, userId,  userProvisioningRequest, ex.getMessage());
+            throw new WebApplicationException(errorResponse);
         } catch (Exception ex) {
             log.error("Error during user upsert.", ex);
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
-                .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), userProvisioningRequest)).build())
+                .entity(ErrorResponse.builder().errors(Collections.singletonList(ex.getMessage())).build())
                 .build();
             log.debug("{} useOptionName: {} ~ adminSelections: {} ~ appRefId: {} ~ userId: {} ~ userProvisioningRequest: {} ~ failed due to: {}",
                 requestString, useOptionName, adminSelections, appRefId, userId,  userProvisioningRequest, ex.getMessage());
@@ -253,11 +291,31 @@ public class UMSServiceResource {
             return Response.ok().build();
         } catch (Exception ex) {
             log.error("Error while adding selections to user.", ex);
+            // Build the error response for 400
+            List<String> errors = Arrays.asList(
+                "userNotFound",
+                "invalidSelections",
+                ex.getMessage()
+            );
+            // Dummy errorSelections, replace with real values if available from provisioningRequest
+            ErrorSelectionAttribute errorAttribute = ErrorSelectionAttribute.builder()
+                .attributeId("string")
+                .options(Collections.singletonList("string"))
+                .build();
+            ErrorSelection errorSelection = ErrorSelection.builder()
+                .appRefId("string")
+                .workflowId("string")
+                .attributes(Collections.singletonList(errorAttribute))
+                .build();
+            AddSelectionsErrorResponse errorResponseBody = AddSelectionsErrorResponse.builder()
+                .errors(errors)
+                .errorSelections(Collections.singletonList(errorSelection))
+                .build();
             Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
-                .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningRequest)).build())
+                .entity(errorResponseBody)
                 .build();
             log.debug("{} useOptionName: {} ~ adminSelections: {} ~ userId: {} ~ provisioningRequest: {} ~ failed due to: {}",
-                requestString, useOptionName, adminSelections, userId,  provisioningRequest, ex.getMessage());
+                requestString, useOptionName, adminSelections, userId, provisioningRequest, ex.getMessage());
             throw new WebApplicationException(errorResponse);
         }
     }

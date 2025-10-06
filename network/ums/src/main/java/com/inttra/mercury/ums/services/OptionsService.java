@@ -160,7 +160,7 @@ public class OptionsService {
      * @return
      */
     public Set<Option> getAllOptionsForAttributeId(String token, List<String> previousSelectionList, String attributeIdValue) {
-        return optionsBuilderFactory.getOptionsBuilder(attributeIdValue).getAllOptions(token, previousSelectionList);
+        return optionsBuilderFactory.getOptionsBuilder(attributeIdValue).getAllOptions(token, previousSelectionList,1000, 0, null);
     }
 
     /**
@@ -196,20 +196,24 @@ public class OptionsService {
                                          boolean useOptionsName,
                                          ValidationRequest validationRequest) {
         OptionsBuilder optionsBuilder = optionsBuilderFactory.getOptionsBuilder(attributeIdValue.getIdValue());
-        Set<Option> optionsFromService = optionsBuilder.buildOptionList(token, adminSelections, previousSelections);
+        //should be removed
+        Integer limit = 1000;
+        Integer offset = 0;
+        String searchText = null;
+        Set<Option> optionsFromService = optionsBuilder.buildOptionList(token, adminSelections, previousSelections, limit, offset, searchText);
         Set<String> optionsFromRequest = getOptionValuesForAttributeId(validationRequest, attributeIdValue);
         Set<String> optionValuesFromService = useOptionsName ?
-                optionsFromService.stream()
-                        .map(Option::getName)
-                        .collect(Collectors.toSet()) :
-                optionsFromService.stream()
-                        .map(Option::getId)
-                        .collect(Collectors.toSet());
+            optionsFromService.stream()
+                .map(Option::getName)
+                .collect(Collectors.toSet()) :
+            optionsFromService.stream()
+                .map(Option::getId)
+                .collect(Collectors.toSet());
 
         if (optionsFromRequest.contains(CONST_ALL_ENTITIES)) {
             return optionsFromService.stream()
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
 
         } else if (optionsFromRequest.stream().anyMatch(requestOption -> !optionValuesFromService.contains(requestOption))) {
             // if requestoption has things which is not present in options from service
@@ -217,11 +221,11 @@ public class OptionsService {
             String optionsFromRequestStr = String.join(", ", optionsFromRequest);
 
             throw new RuntimeException(String.format("%s selections are no longer valid, given selections: %s \n accepted seclections: %s",
-                    attributeIdValue.getIdValue(), optionsFromRequestStr, optionsFromServiceStr));
+                attributeIdValue.getIdValue(), optionsFromRequestStr, optionsFromServiceStr));
         } else {
             return optionsFromService.stream().filter(Objects::nonNull)
-                    .filter(option -> useOptionsName ? optionsFromRequest.contains(option.getName()) : optionsFromRequest.contains(option.getId()))
-                    .collect(Collectors.toList());
+                .filter(option -> useOptionsName ? optionsFromRequest.contains(option.getName()) : optionsFromRequest.contains(option.getId()))
+                .collect(Collectors.toList());
         }
     }
 
