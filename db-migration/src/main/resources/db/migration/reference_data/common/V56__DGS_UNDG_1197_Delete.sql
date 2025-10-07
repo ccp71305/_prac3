@@ -1,0 +1,1 @@
+DELETE FROM Network.DangerousGoods WHERE undgNumber = '1197' and imdgVersion = '42-24' and properShippingName = 'EXTRACTS, LIQUID';
