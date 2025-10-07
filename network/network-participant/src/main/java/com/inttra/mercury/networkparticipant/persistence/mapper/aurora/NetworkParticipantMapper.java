@@ -51,6 +51,19 @@ public interface NetworkParticipantMapper {
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> selectAllActiveParticipants();
 
+    @Select({"select n.inttraCompanyId from NetworkParticipant n where n.status = 'Active' and n.registered = 1"})
+    List<String> selectAllActiveInttraCompanyIds();
+
+    @Select({"select n.Id, n.inttraCompanyId, n.name, n.status,n.lastModifiedDate, n.lastModifiedBy",
+        "from NetworkParticipant n where n.status = 'Active' LIMIT #{limit} OFFSET #{offset}"})
+    @Results(id = "NetworkParticipantResultUMS", value = {
+        @Result(column = "Id", property = "id", id = true),
+        @Result(column = "inttraCompanyId", property = "inttraCompanyId"),
+        @Result(column = "name", property = "name"),
+        @Result(column = "lastModifiedDate", property = "lastModifiedDateUtc"),
+        @Result(column = "lastModifiedBy", property = "lastModifiedBy")
+    })
+    List<NetworkParticipant> selectAllActiveParticipantsForUMS(@Param("limit") int limit, @Param("offset") int offset);
 
     @Select({"select n.Id, n.inttraCompanyId, n.globalId, n.name, n.name1, n.name2, n.registered, n.headquarter, n.globalParentId, n.status, " +
             "n.createdDate, n.createdBy, n.lastModifiedDate, n.lastModifiedBy from NetworkParticipant n where n.inttraCompanyId = #{inttraCompanyId}"})
@@ -61,6 +74,10 @@ public interface NetworkParticipantMapper {
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQuery")
     @ResultMap("NetworkParticipantResult")
     List<NetworkParticipant> search(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
+
+    @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantQueryUMS")
+    @ResultMap("NetworkParticipantResultUMS")
+    List<NetworkParticipant> searchForUMS(@NotNull @Param("npSearchAtt") NetworkParticipantSearchAttributes npSearchAtt);
 
 
     @SelectProvider(type = NetworkParticipantSQLBuilder.class, method = "buildNetworkParticipantDetailQuery")

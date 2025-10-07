@@ -140,6 +140,10 @@ public class NetworkParticipantService {
         return networkParticipantDao.getNetworkParticipant(npSearchAttributes);
     }
 
+    public List<NetworkParticipant> searchNetworkParticipantForUMS(NetworkParticipantSearchAttributes npSearchAttributes) {
+        return networkParticipantDao.getNetworkParticipantUMS(npSearchAttributes);
+    }
+
     public NetworkParticipants searchNetworkParticipants(@NotNull InttraPrincipal loggedInUser, NetworkParticipantSearchAttributes npSearchAttributes) {
         if(loggedInUser.getCompanyId().equals(INTTRA_COMPANY_ID_INTEGER)) {
             npSearchAttributes.setInttraLogin(true);

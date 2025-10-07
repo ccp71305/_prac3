@@ -33,7 +33,7 @@ public abstract class OptionsBuilder {
      * @param previousSelections
      * @return List of Options
      */
-    public abstract Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections);
+    public abstract Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections, Integer limit, Integer offset, String searchText);
 
     /**
      * Get Options for User.
@@ -62,15 +62,10 @@ public abstract class OptionsBuilder {
                               boolean isAdminWorkFlow){
         Selection adminSelections = getAdminSelectionsFromEncodedString(adminSelectionsEncoded);
         Selections previousSelections = getPreviousSelectionsFromEncodedString(previousSelectionsEncoded);
-        Set<Option> optionSet = buildOptionList(token, adminSelections, previousSelections);
-        optionSet = optionSet.stream()
-                .filter((Option option) -> option.containsSearchText(searchText))
-                .skip(offSet)
-                .limit(limit)
-                .collect(Collectors.toSet());
+        Set<Option> optionSet = buildOptionList(token, adminSelections, previousSelections, limit, offSet, searchText);
         return Options.builder().format(getFormat(isAdminWorkFlow))
-                .totalSize(optionSet.size())
-                .options(optionSet).build();
+            .totalSize(optionSet.size())
+            .options(optionSet).build();
     }
 
     /**
@@ -79,5 +74,5 @@ public abstract class OptionsBuilder {
      * @param token
      * @return Set of Option
      */
-    public abstract Set<Option> getAllOptions(String token, List<String> previousSelectionList);
+    public abstract Set<Option> getAllOptions(String token, List<String> previousSelectionList,Integer limit, Integer offset, String searchText);
 }

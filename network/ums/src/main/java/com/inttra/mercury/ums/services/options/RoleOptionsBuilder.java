@@ -44,15 +44,15 @@ public class RoleOptionsBuilder extends OptionsBuilder {
      * @return List of Options
      */
     @Override
-    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections) {
+    public Set<Option> buildOptionList(String token, Selection adminSelections, Selections previousSelections, Integer limit, Integer offset, String searchText) {
         List<String> adminSelectionList = getSelectionValuesForRoles(adminSelections);
         List<String> previousSelectionCompanyList = getSelectionValuesForPrimaryCompany(previousSelections);
 
-        Set<Option> resultOptions = getAllOptions(token, previousSelectionCompanyList);
+        Set<Option> resultOptions = getAllOptions(token, previousSelectionCompanyList, limit, offset, searchText);
         if (adminSelectionList != null && !adminSelectionList.isEmpty() && !adminSelectionList.contains(CONST_ALL_ENTITIES)) {
             resultOptions = resultOptions.stream()
-                    .filter(option -> adminSelectionList.contains(option.getId()))
-                    .collect(Collectors.toSet());
+                .filter(option -> adminSelectionList.contains(option.getId()))
+                .collect(Collectors.toSet());
         }
         return resultOptions;
 
@@ -84,16 +84,24 @@ public class RoleOptionsBuilder extends OptionsBuilder {
      * @return Set of Option
      */
     @Override
-    public Set<Option> getAllOptions(String token, List<String> previousSelectionList) {
+    public Set<Option> getAllOptions(String token, List<String> previousSelectionList, Integer limit, Integer offset, String searchText) {
+        // Optimize: single return, correct null/empty check, LIKE (contains) filter only if searchText is not null/empty
         return previousSelectionList.stream()
-                .map(primaryCompanyId -> userClient.getUserRolesForCompany(token, primaryCompanyId))
-                .flatMap(List::stream)
-                .filter(Objects::nonNull)
-                .map(userRole -> Option.builder()
-                        .id(userRole.getRole())
-                        .name(userRole.getName())
-                        .description(userRole.getDescription())
-                        .build())
-                .collect(Collectors.toSet());
+            .map(primaryCompanyId -> userClient.getUserRolesForCompany(token, primaryCompanyId))
+            .flatMap(List::stream)
+            .filter(Objects::nonNull)
+            .filter(userRole -> {
+                if (searchText == null || searchText.trim().isEmpty()) {
+                    return true;
+                }
+                String name = userRole.getName();
+                return name != null && name.toLowerCase().contains(searchText.trim().toLowerCase());
+            })
+            .map(userRole -> Option.builder()
+                .id(userRole.getRole())
+                .name(userRole.getName())
+                .description(userRole.getDescription())
+                .build())
+            .collect(Collectors.toSet());
     }
 }
