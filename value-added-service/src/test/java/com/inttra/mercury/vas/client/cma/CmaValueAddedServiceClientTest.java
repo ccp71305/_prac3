@@ -13,15 +13,15 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import com.inttra.mercury.vas.validators.InttraValueAddedServiceRequestValidatorForCma;
 import jakarta.ws.rs.WebApplicationException;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import static com.inttra.mercury.vas.TestUtil.createExternalVasDefinition;
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -47,7 +47,7 @@ public class CmaValueAddedServiceClientTest {
     @Mock
     private ValueAddedServiceDao valueAddedServiceDao;
 
-    @Before
+    @BeforeEach
     public void setup(){
         MockitoAnnotations.initMocks(this);
     }

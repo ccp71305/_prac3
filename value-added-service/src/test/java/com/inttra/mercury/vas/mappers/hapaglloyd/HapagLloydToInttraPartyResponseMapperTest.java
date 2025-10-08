@@ -4,8 +4,8 @@ import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLloydContractP
 import com.inttra.mercury.vas.model.hapaglloyd.contractparty.HapagLlyodContractPartyResponse;
 import com.inttra.mercury.vas.model.inttra.PartyIdentificator;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 import org.mockito.Mockito;
 
 import jakarta.ws.rs.core.MultivaluedHashMap;
@@ -33,12 +33,12 @@ public class HapagLloydToInttraPartyResponseMapperTest {
         Mockito.when(response.getHeaders()).thenReturn(responseHeaders);
 
         PartyResponse partyResponse = mapper.mapResponse(hapagLlyodContractPartyResponse, response, "123");
-        Assert.assertEquals(PartyIdentificator.builder().name("ABCDEF").supplement("123").build(),
+        assertEquals(PartyIdentificator.builder().name("ABCDEF").supplement("123").build(),
                 partyResponse.getContractPartyIdentificator());
-        Assert.assertEquals(hapagLlyodContractPartyResponse.getContractPartyShortName(), partyResponse.getContractPartyShortName());
-        Assert.assertEquals(hapagLlyodContractPartyResponse.getValidityOfContract(), partyResponse.getValidityOfContract());
-        Assert.assertEquals("88888", partyResponse.getCarrierUniqueResponseId());
-        Assert.assertNotNull(partyResponse.getId());
+        assertEquals(hapagLlyodContractPartyResponse.getContractPartyShortName(), partyResponse.getContractPartyShortName());
+        assertEquals(hapagLlyodContractPartyResponse.getValidityOfContract(), partyResponse.getValidityOfContract());
+        assertEquals("88888", partyResponse.getCarrierUniqueResponseId());
+        assertNotNull(partyResponse.getId());
 
     }
 

@@ -7,9 +7,9 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceOffer;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceProduct;
 import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
 import com.inttra.mercury.vas.model.inttra.constants.RateType;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 
@@ -18,7 +18,7 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapperTest {
     private HapaglloydToInttraValuesAddedServiceResponseMapper hapaglloydToInttraValuesAddedServiceResponseMapper;
     private List<HapagLloydValueAddedService> hlVasResponse;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         hapaglloydToInttraValuesAddedServiceResponseMapper = new HapaglloydToInttraValuesAddedServiceResponseMapper();
         hlVasResponse = TestUtil.getJsonResource("HLVasResponse.json", new TypeReference<List<HapagLloydValueAddedService>>() {
@@ -28,32 +28,32 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapperTest {
     @Test
     public void mapValueAddedServiceProducts() {
         List<ValueAddedServiceProduct> valueAddedServiceProducts = hapaglloydToInttraValuesAddedServiceResponseMapper.mapValueAddedServiceProducts("HLCU", null, "");
-        Assert.assertNotNull(valueAddedServiceProducts);
-        Assert.assertEquals(valueAddedServiceProducts.size(), 0);
+    assertNotNull(valueAddedServiceProducts);
+    assertEquals(0, valueAddedServiceProducts.size());
 
         valueAddedServiceProducts = hapaglloydToInttraValuesAddedServiceResponseMapper.mapValueAddedServiceProducts("HLCU", hlVasResponse, "");
-        Assert.assertNotNull(valueAddedServiceProducts);
-        Assert.assertEquals(valueAddedServiceProducts.size(), 1);
-        Assert.assertEquals(valueAddedServiceProducts.get(0).getValueAddedServiceOffers().size(), 1);
+    assertNotNull(valueAddedServiceProducts);
+    assertEquals(1, valueAddedServiceProducts.size());
+    assertEquals(1, valueAddedServiceProducts.get(0).getValueAddedServiceOffers().size());
     }
 
     @Test
     public void mapValueAddedServiceProduct() {
         ValueAddedServiceProduct valueAddedServiceProduct = hapaglloydToInttraValuesAddedServiceResponseMapper.mapValueAddedServiceProduct("HLCU", hlVasResponse.get(0), "");
-        Assert.assertNotNull(valueAddedServiceProduct);
-        Assert.assertEquals(valueAddedServiceProduct.getName(), "NEW REVENUE PRODUCT TEST");
-        Assert.assertEquals(valueAddedServiceProduct.getScac(), "HLCU");
-        Assert.assertEquals(valueAddedServiceProduct.getValueAddedServiceOffers().size(), 1);
+    assertNotNull(valueAddedServiceProduct);
+    assertEquals("NEW REVENUE PRODUCT TEST", valueAddedServiceProduct.getName());
+    assertEquals("HLCU", valueAddedServiceProduct.getScac());
+    assertEquals(1, valueAddedServiceProduct.getValueAddedServiceOffers().size());
     }
 
     @Test
     public void mapValueAddedServiceOffer() {
         ValueAddedServiceOffer valueAddedServiceOffer = hapaglloydToInttraValuesAddedServiceResponseMapper.mapValueAddedServiceOffer(hlVasResponse.get(0));
-        Assert.assertNotNull(valueAddedServiceOffer);
-        Assert.assertEquals(valueAddedServiceOffer.getChargeCode(), "REVN1");
-        Assert.assertEquals(valueAddedServiceOffer.getCurrencyCode(), "USD");
-        Assert.assertEquals(valueAddedServiceOffer.getRate().toString(), "622.0");
-        Assert.assertEquals(valueAddedServiceOffer.getRateLevel(), RateLevel.ContainerUnits);
-        Assert.assertEquals(valueAddedServiceOffer.getRateType(), RateType.Amount);
+    assertNotNull(valueAddedServiceOffer);
+    assertEquals("REVN1", valueAddedServiceOffer.getChargeCode());
+    assertEquals("USD", valueAddedServiceOffer.getCurrencyCode());
+    assertEquals("622.0", valueAddedServiceOffer.getRate().toString());
+    assertEquals(RateLevel.ContainerUnits, valueAddedServiceOffer.getRateLevel());
+    assertEquals(RateType.Amount, valueAddedServiceOffer.getRateType());
     }
 }

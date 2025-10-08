@@ -9,8 +9,8 @@ import jakarta.ws.rs.client.SyncInvoker;
 import jakarta.ws.rs.client.WebTarget;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.BDDMockito;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -24,7 +24,7 @@ import java.net.URISyntaxException;
 import java.util.function.Function;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -45,7 +45,7 @@ public class ExternalClientTest {
 
     private final Client client = ClientBuilder.newClient();
 
-    @Before
+    @BeforeEach
     public void setup(){
         MockitoAnnotations.initMocks(this);
 
@@ -55,16 +55,20 @@ public class ExternalClientTest {
     }
 
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void makeApiCallWithNullFunction() {
         ExternalClient externalClient = new ExternalClient(client);
-        externalClient.makeApiCall(null, null, 1, null, null, null);
+        org.junit.jupiter.api.Assertions.assertThrows(WebApplicationException.class, () -> {
+            externalClient.makeApiCall(null, null, 1, null, null, null);
+        });
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void makeApiCallWithZeroRetires() {
         ExternalClient externalClient = new ExternalClient(client);
-        externalClient.makeApiCall(null, null, 0, null, null, SyncInvoker::get);
+        org.junit.jupiter.api.Assertions.assertThrows(WebApplicationException.class, () -> {
+            externalClient.makeApiCall(null, null, 0, null, null, SyncInvoker::get);
+        });
     }
 
     @Test

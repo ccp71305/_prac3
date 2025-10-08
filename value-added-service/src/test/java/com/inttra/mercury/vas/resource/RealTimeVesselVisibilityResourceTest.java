@@ -12,10 +12,10 @@ import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import com.inttra.mercury.vas.service.VesslVisibilityClientService;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.experimental.categories.Category;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-@Category(IntegrationTest.class)
+@Tag("IntegrationTestIntegrationTest")
 public class RealTimeVesselVisibilityResourceTest {
 
     private static final VesslVisibilityClientService vesslVisibilityClientService =
@@ -40,7 +40,7 @@ public class RealTimeVesselVisibilityResourceTest {
     private static RealTimeVesselVisibilityResource resource;
     private static SecurityContext context;
 
-    @BeforeClass
+    @BeforeAll
     public static void before() throws IOException {
         resource = new RealTimeVesselVisibilityResource(vesslVisibilityClientService);
         context = new SecurityContext() {
@@ -97,18 +97,18 @@ public class RealTimeVesselVisibilityResourceTest {
         preparContractMocks();
 
         PartyResponse partyResponse = resource.getContractParties(context, "CONTRACT123", "HLCU");
-        Assert.assertNotNull(partyResponse);
-        Assert.assertEquals(PartyIdentificator.builder().name("xyz").supplement("1234").build(), partyResponse.getContractPartyIdentificator());
-        Assert.assertEquals("2021-12-12", partyResponse.getValidityOfContract());
-        Assert.assertNull(partyResponse.getError());
+    assertNotNull(partyResponse);
+    assertEquals(PartyIdentificator.builder().name("xyz").supplement("1234").build(), partyResponse.getContractPartyIdentificator());
+    assertEquals("2021-12-12", partyResponse.getValidityOfContract());
+    assertNull(partyResponse.getError());
         verify(vesslVisibilityClientService, times(1)).getContractParties("HLCU", "CONTRACT123",
                 (InttraPrincipal) context.getUserPrincipal());
 
         partyResponse = resource.getContractParties(context, "CONTRACT1234", "HLCU");
-        Assert.assertNotNull(partyResponse);
-        Assert.assertNotNull(partyResponse.getError());
-        Assert.assertEquals("Bad Request", partyResponse.getError().getDetail());
-        Assert.assertEquals("Invalid Inputs", partyResponse.getError().getReasonPhrase());
+    assertNotNull(partyResponse);
+    assertNotNull(partyResponse.getError());
+    assertEquals("Bad Request", partyResponse.getError().getDetail());
+    assertEquals("Invalid Inputs", partyResponse.getError().getReasonPhrase());
         verify(vesslVisibilityClientService, times(1)).getContractParties("HLCU", "CONTRACT1234",
                 (InttraPrincipal) context.getUserPrincipal());
     }
@@ -116,7 +116,7 @@ public class RealTimeVesselVisibilityResourceTest {
 
     @Test
     public void testSearchSchedules() {
-        Assert.assertNull(resource.searchSchedules(context, null));
+    assertNull(resource.searchSchedules(context, null));
         HapagLloydRoutingResponse hapagResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
                 });
@@ -134,8 +134,8 @@ public class RealTimeVesselVisibilityResourceTest {
 
 
         RoutingsResponse resourceResponse = resource.searchSchedules(context, request);
-        Assert.assertNotNull(resourceResponse);
-        Assert.assertEquals(routingsResponse, resourceResponse);
+    assertNotNull(resourceResponse);
+    assertEquals(routingsResponse, resourceResponse);
         verify(vesslVisibilityClientService, times(1)).getRoutings(request,
                 (InttraPrincipal) context.getUserPrincipal());
     }

@@ -9,9 +9,9 @@ import com.inttra.mercury.vas.model.inttra.constants.TransportMode;
 import com.inttra.mercury.vas.model.inttra.response.RoutingDetail;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import org.joda.time.format.ISODateTimeFormat;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -29,8 +29,8 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
     private Response response;
     private HapagLloydRoutingResponse hapagLloydResponse;
 
-    @Before
-    public void setUp() {
+        @BeforeEach
+        public void setUp() {
         responseMapper = new HapagLloydToInttraRoutingResponseMapper();
         hapagLloydResponse = TestUtil.getJsonResource("RoutingResponse.json",
                 new TypeReference<>() {
@@ -45,57 +45,57 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
     public void testSuccessMapping() {
 
         RoutingsResponse routingsResponse = responseMapper.mapResponse(hapagLloydResponse, response);
-        Assert.assertEquals(hapagLloydResponse.getRoutings().size(), routingsResponse.getRoutings().size());
-        Assert.assertEquals("Unique", routingsResponse.getCarrierUniqueResponseId());
-        Assert.assertTrue(routingsResponse.getId().trim().length() > 0);
+        assertEquals(hapagLloydResponse.getRoutings().size(), routingsResponse.getRoutings().size());
+        assertEquals("Unique", routingsResponse.getCarrierUniqueResponseId());
+        assertTrue(routingsResponse.getId().trim().length() > 0);
         AtomicReference<Integer> actualCounter = new AtomicReference<>(0);
         hapagLloydResponse.getRoutings().forEach(expectedRoutingDetail -> {
             RoutingDetail actualRoutingResponse = routingsResponse.getRoutings().get(actualCounter.get());
-            Assert.assertEquals(expectedRoutingDetail.getRoutingId().getRequestIdNumber(),
+            assertEquals(expectedRoutingDetail.getRoutingId().getRequestIdNumber(),
                     actualRoutingResponse.getRoutingId().getRequestIdNumber());
-            Assert.assertEquals(expectedRoutingDetail.getRoutingId().getRelativeNumber(),
+            assertEquals(expectedRoutingDetail.getRoutingId().getRelativeNumber(),
                     actualRoutingResponse.getRoutingId().getRelativeNumber());
-            Assert.assertEquals(expectedRoutingDetail.getStartLocationName(), actualRoutingResponse.getStartLocationName());
-            Assert.assertEquals(expectedRoutingDetail.getStartLocationCode(), actualRoutingResponse.getStartLocationCode());
-            Assert.assertEquals(expectedRoutingDetail.getEndLocationName(), actualRoutingResponse.getEndLocationName());
-            Assert.assertEquals(expectedRoutingDetail.getEndLocationCode(), actualRoutingResponse.getEndLocationCode());
-            Assert.assertEquals(expectedRoutingDetail.getNameOfVesselOnMainCarriage(), actualRoutingResponse.getNameOfVesselOnMainCarriage());
-            Assert.assertEquals(expectedRoutingDetail.getScheduleVoyageNumberOnMainCarriage(), actualRoutingResponse.getScheduledVoyageNumberOnMainCarriage());
-            Assert.assertEquals(expectedRoutingDetail.getServiceOnMainCarriage(), actualRoutingResponse.getServiceOnMainCarriage());
-            Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getDepartureDateTime()).toDate(),
+            assertEquals(expectedRoutingDetail.getStartLocationName(), actualRoutingResponse.getStartLocationName());
+            assertEquals(expectedRoutingDetail.getStartLocationCode(), actualRoutingResponse.getStartLocationCode());
+            assertEquals(expectedRoutingDetail.getEndLocationName(), actualRoutingResponse.getEndLocationName());
+            assertEquals(expectedRoutingDetail.getEndLocationCode(), actualRoutingResponse.getEndLocationCode());
+            assertEquals(expectedRoutingDetail.getNameOfVesselOnMainCarriage(), actualRoutingResponse.getNameOfVesselOnMainCarriage());
+            assertEquals(expectedRoutingDetail.getScheduleVoyageNumberOnMainCarriage(), actualRoutingResponse.getScheduledVoyageNumberOnMainCarriage());
+            assertEquals(expectedRoutingDetail.getServiceOnMainCarriage(), actualRoutingResponse.getServiceOnMainCarriage());
+            assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getDepartureDateTime()).toDate(),
                     actualRoutingResponse.getDepartureDateTime());
-            Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getArrivalDateTime()).toDate(),
+            assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingDetail.getArrivalDateTime()).toDate(),
                     actualRoutingResponse.getArrivalDateTime());
-            Assert.assertEquals(expectedRoutingDetail.getTransitTime(), actualRoutingResponse.getTransitTime());
-            Assert.assertEquals(expectedRoutingDetail.getNumberOfTransshipments(), actualRoutingResponse.getNumberOfTransshipments());
-            Assert.assertEquals(expectedRoutingDetail.getAvailabilityStatus(), actualRoutingResponse.getAvailablityStatus());
-            Assert.assertEquals(expectedRoutingDetail.getDisplayRestriction(), actualRoutingResponse.getDisplayRestriction());
-            Assert.assertEquals(expectedRoutingDetail.getDetails().size(),
+            assertEquals(expectedRoutingDetail.getTransitTime(), actualRoutingResponse.getTransitTime());
+            assertEquals(expectedRoutingDetail.getNumberOfTransshipments(), actualRoutingResponse.getNumberOfTransshipments());
+            assertEquals(expectedRoutingDetail.getAvailabilityStatus(), actualRoutingResponse.getAvailablityStatus());
+            assertEquals(expectedRoutingDetail.getDisplayRestriction(), actualRoutingResponse.getDisplayRestriction());
+            assertEquals(expectedRoutingDetail.getDetails().size(),
                     actualRoutingResponse.getDetails().size());
             AtomicReference<Integer> routingSectionCounter = new AtomicReference<>(0);
             expectedRoutingDetail.getDetails().forEach(expectedRoutingSection -> {
 
                 ScheduleDetail actualScheduleDetails = actualRoutingResponse.getDetails().get(routingSectionCounter.get());
-                Assert.assertEquals(expectedRoutingSection.getStartLocationCode(), actualScheduleDetails.getStartLocationCode());
-                Assert.assertEquals(expectedRoutingSection.getStartLocationName(), actualScheduleDetails.getStartLocationName());
-                Assert.assertEquals(expectedRoutingSection.getEndLocationName(), actualScheduleDetails.getEndLocationName());
-                Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
-                Assert.assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
-                Assert.assertEquals(TransportMode.MaritimeTransport, actualScheduleDetails.getModeOfTransport());
-                Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getDepartureDateTime()).toDate(), actualScheduleDetails.getDepartureDateTime());
-                Assert.assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getArrivalDateTime()).toDate(), actualScheduleDetails.getArrivalDateTime());
-                Assert.assertEquals(expectedRoutingSection.getVoyageNumber(), actualScheduleDetails.getVoyageNumber());
-                Assert.assertEquals(expectedRoutingSection.getScheduleVoyageNumber(), actualScheduleDetails.getScheduledVoyageNumber());
-                Assert.assertEquals(expectedRoutingSection.getVesselName(), actualScheduleDetails.getVesselName());
-                Assert.assertEquals(expectedRoutingSection.getService(), actualScheduleDetails.getService());
-                Assert.assertEquals(expectedRoutingSection.getTransitTime(),
+                assertEquals(expectedRoutingSection.getStartLocationCode(), actualScheduleDetails.getStartLocationCode());
+                assertEquals(expectedRoutingSection.getStartLocationName(), actualScheduleDetails.getStartLocationName());
+                assertEquals(expectedRoutingSection.getEndLocationName(), actualScheduleDetails.getEndLocationName());
+                assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
+                assertEquals(expectedRoutingSection.getEndLocationCode(), actualScheduleDetails.getEndLocationCode());
+                assertEquals(TransportMode.MaritimeTransport, actualScheduleDetails.getModeOfTransport());
+                assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getDepartureDateTime()).toDate(), actualScheduleDetails.getDepartureDateTime());
+                assertEquals(ISODateTimeFormat.dateTimeParser().parseDateTime(expectedRoutingSection.getArrivalDateTime()).toDate(), actualScheduleDetails.getArrivalDateTime());
+                assertEquals(expectedRoutingSection.getVoyageNumber(), actualScheduleDetails.getVoyageNumber());
+                assertEquals(expectedRoutingSection.getScheduleVoyageNumber(), actualScheduleDetails.getScheduledVoyageNumber());
+                assertEquals(expectedRoutingSection.getVesselName(), actualScheduleDetails.getVesselName());
+                assertEquals(expectedRoutingSection.getService(), actualScheduleDetails.getService());
+                assertEquals(expectedRoutingSection.getTransitTime(),
                         Integer.valueOf(actualScheduleDetails.getTransitTime()));
-                Assert.assertEquals(expectedRoutingSection.getIsMainCarriage(), actualScheduleDetails.getIsMainCarriage());
+                assertEquals(expectedRoutingSection.getIsMainCarriage(), actualScheduleDetails.getIsMainCarriage());
 
                 routingSectionCounter.getAndSet(routingSectionCounter.get() + 1);
             });
 
-            Assert.assertEquals(expectedRoutingDetail.getRestrictionReasons().size(),
+            assertEquals(expectedRoutingDetail.getRestrictionReasons().size(),
                     actualRoutingResponse.getRestrictionReasons().size());
 
             AtomicReference<Integer> restrictionCounter = new AtomicReference<>(0);
@@ -103,14 +103,14 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
 
                 RestrictionReason actualRestrictionReason =
                         actualRoutingResponse.getRestrictionReasons().get(restrictionCounter.get());
-                Assert.assertEquals(expectedRestrictionReason.getRestrictionCode(), actualRestrictionReason.getRestrictionCode());
-                Assert.assertEquals(expectedRestrictionReason.getRestrictionDescription(),
+                assertEquals(expectedRestrictionReason.getRestrictionCode(), actualRestrictionReason.getRestrictionCode());
+                assertEquals(expectedRestrictionReason.getRestrictionDescription(),
                         actualRestrictionReason.getRestrictionDescription());
-                Assert.assertEquals(expectedRestrictionReason.getOpenTeuForStandardContainer(),
+                assertEquals(expectedRestrictionReason.getOpenTeuForStandardContainer(),
                         actualRestrictionReason.getOpenTeuForStandardContainer());
-                Assert.assertEquals(expectedRestrictionReason.getOpenPlugsForActiveReefer(),
+                assertEquals(expectedRestrictionReason.getOpenPlugsForActiveReefer(),
                         actualRestrictionReason.getOpenPlugsForActiveReefer());
-                Assert.assertEquals(expectedRestrictionReason.getOpenWeightInKgm(),
+                assertEquals(expectedRestrictionReason.getOpenWeightInKgm(),
                         actualRestrictionReason.getOpenWeightInKgm());
                 restrictionCounter.getAndSet(restrictionCounter.get() + 1);
             });
@@ -121,15 +121,15 @@ public class HapagLloydToInttraRoutingResponseMapperTest {
        Collections.sort(routingsResponse.getRoutings());
         routingsResponse.getRoutings().stream().forEach(routingDetail -> {
             if (departureDate.get() != null) {
-                Assert.assertTrue(departureDate.get().before(routingDetail.getDepartureDateTime()));
+                assertTrue(departureDate.get().before(routingDetail.getDepartureDateTime()));
             }
             departureDate.set(routingDetail.getDepartureDateTime());
         });
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testFailedMapping() {
-        hapagLloydResponse.getRoutings().get(0).setDepartureDateTime("Dummy");
-        responseMapper.mapResponse(hapagLloydResponse, response);
-    }
+        @Test
+        public void testFailedMapping() {
+                hapagLloydResponse.getRoutings().get(0).setDepartureDateTime("Dummy");
+                assertThrows(IllegalArgumentException.class, () -> responseMapper.mapResponse(hapagLloydResponse, response));
+        }
 }

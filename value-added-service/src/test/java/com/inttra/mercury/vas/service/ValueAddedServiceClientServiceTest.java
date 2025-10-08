@@ -9,8 +9,8 @@ import com.inttra.mercury.vas.model.dynamodb.DynamoDBValueAddedService;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
 import jakarta.ws.rs.WebApplicationException;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -32,7 +32,7 @@ public class ValueAddedServiceClientServiceTest {
     CmaValueAddedServiceClient cmaClient;
     InttraPrincipal actor;
 
-    @Before
+    @BeforeEach
     public void setup() {
         valueAddedServiceDao = mock(ValueAddedServiceDao.class);
         cmaClient = mock(CmaValueAddedServiceClient.class);

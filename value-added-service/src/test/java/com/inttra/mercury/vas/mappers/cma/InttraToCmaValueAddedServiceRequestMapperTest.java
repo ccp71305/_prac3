@@ -1,5 +1,19 @@
 package com.inttra.mercury.vas.mappers.cma;
 
+import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
+// ...existing code...
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.vas.model.cma.Cargo;
 import com.inttra.mercury.vas.model.cma.CmaValueAddedServiceRequest;
@@ -14,19 +28,8 @@ import com.inttra.mercury.vas.model.inttra.ValueAddedServiceRequest;
 import com.inttra.mercury.vas.networkservices.participant.NetworkParticipantClient;
 import com.inttra.mercury.vas.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.vas.networkservices.participant.model.ParticipantIdentifier;
-import org.junit.Before;
-import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-
-import java.util.List;
-
-import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 
 public class InttraToCmaValueAddedServiceRequestMapperTest {
     private final String SCAC = "ANNU";
@@ -35,9 +38,9 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
     @Mock
     private NetworkParticipantClient networkParticipantClient;
 
-    @Before
+    @BeforeEach
     public void setUp() {
-        MockitoAnnotations.initMocks(this);
+        MockitoAnnotations.openMocks(this);
     }
 
     @Test
@@ -79,19 +82,19 @@ public class InttraToCmaValueAddedServiceRequestMapperTest {
         assertEquals(inttraCargo.isShipperOwned(), cmaCargo.getShipperOwnedContainer());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void mapNullRequest() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
-        mapper.mapRequest(null, null);
+        assertThrows(WebApplicationException.class, () -> mapper.mapRequest(null, null));
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void mapInvalidScac() {
         InttraToCmaValueAddedServiceRequestMapper mapper = new InttraToCmaValueAddedServiceRequestMapper(networkParticipantClient);
         Mockito.when(
                 networkParticipantClient.getByScacCode(Mockito.anyString())).thenReturn(null);
         ValueAddedServiceRequest inttraValueAddedServiceRequest = createInttraVasRequest("BAD");
-        mapper.mapRequest(inttraValueAddedServiceRequest, new User());
+        assertThrows(WebApplicationException.class, () -> mapper.mapRequest(inttraValueAddedServiceRequest, new User()));
     }
 
     @Test

@@ -3,22 +3,21 @@ package com.inttra.mercury.vas.dynamodb;
 import com.inttra.mercury.dynamo.util.DynamoSupport;
 import com.inttra.mercury.dynamo.util.DynamoSupportException;
 import com.inttra.mercury.vas.model.cma.Cargo;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
+// ...existing code...
 
 public class CarrierResponseConverterTest {
 
     private CarrierResponseConverter carrierResponseConverter;
 
-    @Before
+    @BeforeEach
     public void setup() {
         carrierResponseConverter = new CarrierResponseConverter();
     }
@@ -57,10 +56,9 @@ public class CarrierResponseConverterTest {
         assertNull(actualResult);
     }
 
-    @Test(expected = DynamoSupportException.class)
+    @Test
     public void unconvertWithException() {
         String data = "test";
-        carrierResponseConverter.unconvert(data);
-        fail("should have thrown an exception");
+        assertThrows(DynamoSupportException.class, () -> carrierResponseConverter.unconvert(data));
     }
 }

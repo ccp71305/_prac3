@@ -1,28 +1,28 @@
 package com.inttra.mercury.vas.common;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.HashMap;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+// ...existing code...
 
 public class SharedUtilTest {
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void joinWithSlashwithNullPrefix() {
         String prefix = null;
         String suffix = "b";
-        SharedUtil.joinWithSlash(prefix, suffix);
+        assertThrows(IllegalArgumentException.class, () -> SharedUtil.joinWithSlash(prefix, suffix));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void joinWithSlashNullSuffix() {
         String prefix = "a";
         String suffix = null;
-        SharedUtil.joinWithSlash(prefix, suffix);
+        assertThrows(IllegalArgumentException.class, () -> SharedUtil.joinWithSlash(prefix, suffix));
     }
 
     @Test
@@ -31,7 +31,7 @@ public class SharedUtilTest {
         String suffix = "b";
         String expectedResults = "a/b";
         String actualResults = SharedUtil.joinWithSlash(prefix, suffix);
-        assertEquals(expectedResults, actualResults);
+    assertEquals(expectedResults, actualResults);
     }
 
     @Test
@@ -40,7 +40,7 @@ public class SharedUtilTest {
         String suffix = "/b";
         String expectedResults = "a/b";
         String actualResults = SharedUtil.joinWithSlash(prefix, suffix);
-        assertEquals(expectedResults, actualResults);
+    assertEquals(expectedResults, actualResults);
     }
 
     @Test
@@ -49,7 +49,7 @@ public class SharedUtilTest {
         String suffix = "/b";
         String expectedResults = "a/b";
         String actualResults = SharedUtil.joinWithSlash(prefix, suffix);
-        assertEquals(expectedResults, actualResults);
+    assertEquals(expectedResults, actualResults);
     }
 
     @Test
@@ -58,21 +58,21 @@ public class SharedUtilTest {
         String suffix = "b";
         String expectedResults = "a/b";
         String actualResults = SharedUtil.joinWithSlash(prefix, suffix);
-        assertEquals(expectedResults, actualResults);
+    assertEquals(expectedResults, actualResults);
     }
 
     @Test
     public void convertMapToMultivaluedMapNullMap() {
         Map<String, String> nullMap = null;
         MultivaluedMap<String, String> multivaluedMap = SharedUtil.convertMapToMultivaluedMap(nullMap);
-        assertNull(multivaluedMap);
+    assertNull(multivaluedMap);
     }
 
     @Test
     public void convertMapToMultivaluedMapEmptyMap() {
         Map<String, String> emptyMap = new HashMap<>();
         MultivaluedMap<String, String> multivaluedMap = SharedUtil.convertMapToMultivaluedMap(emptyMap);
-        assertNull(multivaluedMap);
+    assertNull(multivaluedMap);
     }
 
     @Test
@@ -81,7 +81,7 @@ public class SharedUtilTest {
         String value = "value";
         Map<String, String> emptyMap = Map.of(key, value);
         MultivaluedMap<String, String> multivaluedMap = SharedUtil.convertMapToMultivaluedMap(emptyMap);
-        assertEquals(multivaluedMap.getFirst(key), value);
+    assertEquals(multivaluedMap.getFirst(key), value);
     }
 
 }

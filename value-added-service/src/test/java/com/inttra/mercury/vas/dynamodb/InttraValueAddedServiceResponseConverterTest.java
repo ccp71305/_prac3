@@ -3,13 +3,13 @@ package com.inttra.mercury.vas.dynamodb;
 import com.inttra.mercury.dynamo.util.DynamoSupport;
 import com.inttra.mercury.dynamo.util.DynamoSupportException;
 import com.inttra.mercury.vas.model.inttra.ValueAddedServiceResponse;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.reflect.Field;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+// ...existing code...
 
 public class InttraValueAddedServiceResponseConverterTest {
       private static DynamoSupport dynamoSupport;
@@ -17,7 +17,7 @@ public class InttraValueAddedServiceResponseConverterTest {
     private static InttraValueAddedServiceResponseConverter inttraValueAddedServiceResponseConverter;
 
 
-    @BeforeClass
+    @BeforeAll
     public static void setup() throws Exception {
         inttraValueAddedServiceResponseConverter = new InttraValueAddedServiceResponseConverter();
        // setFinal(InttraValueAddedServiceResponseConverter.class.getDeclaredField("dynamoSupport"), dynamoSupport);
@@ -56,10 +56,10 @@ public class InttraValueAddedServiceResponseConverterTest {
         assertNull(actualResult);
     }
 
-        @Test(expected = DynamoSupportException.class)
+    @Test
     public void unconvertWithException() {
         String data = "test";
-        inttraValueAddedServiceResponseConverter.unconvert(data);
+        assertThrows(DynamoSupportException.class, () -> inttraValueAddedServiceResponseConverter.unconvert(data));
     }
 
 }

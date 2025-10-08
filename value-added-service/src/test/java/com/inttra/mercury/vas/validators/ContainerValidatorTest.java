@@ -3,9 +3,9 @@ package com.inttra.mercury.vas.validators;
 import com.inttra.mercury.vas.model.inttra.Container;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +19,8 @@ public class ContainerValidatorTest {
     private ContainerValidator containerValidator;
     private List<String> errorMessages;
 
-    @Before
-    public void setUp() {
+        @BeforeEach
+        public void setUp() {
         containerTypeClient = mock(ContainerTypeClient.class);
         containerValidator = new ContainerValidator(containerTypeClient);
         errorMessages = new ArrayList<>();
@@ -34,18 +34,18 @@ public class ContainerValidatorTest {
 
         when(containerTypeClient.getContainerType("22G00")).thenReturn(null);
         containerValidator.validateContainer(container, errorMessages);
-        Assert.assertEquals(Integer.valueOf(2), Integer.valueOf(errorMessages.size()));
-        Assert.assertTrue(errorMessages.contains(String.format(ContainerValidator.CONTAINER_TYPE_IS_INVALID_OR_MISSING,
+        assertEquals(Integer.valueOf(2), Integer.valueOf(errorMessages.size()));
+        assertTrue(errorMessages.contains(String.format(ContainerValidator.CONTAINER_TYPE_IS_INVALID_OR_MISSING,
                 container.getIsoCode())));
-        Assert.assertTrue(errorMessages.contains(ContainerValidator.CONTAINER_QUANTITY_IS_REQUIRED));
+        assertTrue(errorMessages.contains(ContainerValidator.CONTAINER_QUANTITY_IS_REQUIRED));
 
         errorMessages.clear();
         container.setQuantity(0);
         containerValidator.validateContainer(container, errorMessages);
-        Assert.assertEquals(Integer.valueOf(2), Integer.valueOf(errorMessages.size()));
-        Assert.assertTrue(errorMessages.contains(String.format(ContainerValidator.CONTAINER_TYPE_IS_INVALID_OR_MISSING,
+        assertEquals(Integer.valueOf(2), Integer.valueOf(errorMessages.size()));
+        assertTrue(errorMessages.contains(String.format(ContainerValidator.CONTAINER_TYPE_IS_INVALID_OR_MISSING,
                 container.getIsoCode())));
-        Assert.assertTrue(errorMessages.contains(String.format(ContainerValidator.INVALID_CONTAINER_QUANTITY,
+        assertTrue(errorMessages.contains(String.format(ContainerValidator.INVALID_CONTAINER_QUANTITY,
                 container.getQuantity())));
 
         errorMessages.clear();
@@ -54,7 +54,7 @@ public class ContainerValidatorTest {
         ContainerType containerType = ContainerType.builder().typeCode("22G1").build();
         when(containerTypeClient.getContainerType(container.getIsoCode())).thenReturn(containerType);
         containerValidator.validateContainer(container, errorMessages);
-        Assert.assertTrue(errorMessages.isEmpty());
+        assertTrue(errorMessages.isEmpty());
 
     }
 
@@ -62,8 +62,8 @@ public class ContainerValidatorTest {
     public void testValidateContainers() {
 
         containerValidator.validateContainers(null, errorMessages);
-        Assert.assertFalse(errorMessages.isEmpty());
-        Assert.assertEquals(Integer.valueOf(1), Integer.valueOf(errorMessages.size()));
+        assertFalse(errorMessages.isEmpty());
+        assertEquals(Integer.valueOf(1), Integer.valueOf(errorMessages.size()));
 
         List<Container> containers = new ArrayList<>();
         Container container = new Container();
@@ -79,12 +79,12 @@ public class ContainerValidatorTest {
         ContainerType containerType = ContainerType.builder().typeCode("22G1").build();
         when(containerTypeClient.getContainerType("22G1")).thenReturn(containerType);
         containerValidator.validateContainers(containers, errorMessages);
-        Assert.assertFalse(errorMessages.isEmpty());
-        Assert.assertEquals(Integer.valueOf(3), Integer.valueOf(errorMessages.size()));
-        Assert.assertTrue(errorMessages.contains(String.format(ContainerValidator.CONTAINER_TYPE_IS_INVALID_OR_MISSING,
+        assertFalse(errorMessages.isEmpty());
+        assertEquals(Integer.valueOf(3), Integer.valueOf(errorMessages.size()));
+        assertTrue(errorMessages.contains(String.format(ContainerValidator.CONTAINER_TYPE_IS_INVALID_OR_MISSING,
                 container.getIsoCode())));
-        Assert.assertTrue(errorMessages.contains(ContainerValidator.CONTAINER_QUANTITY_IS_REQUIRED));
-        Assert.assertTrue(errorMessages.contains(String.format(ContainerValidator.INVALID_CONTAINER_QUANTITY,
+        assertTrue(errorMessages.contains(ContainerValidator.CONTAINER_QUANTITY_IS_REQUIRED));
+        assertTrue(errorMessages.contains(String.format(ContainerValidator.INVALID_CONTAINER_QUANTITY,
                 container1.getQuantity())));
 
         errorMessages.clear();
@@ -92,6 +92,6 @@ public class ContainerValidatorTest {
         container.setQuantity(1);
         container1.setQuantity(2);
         containerValidator.validateContainers(containers, errorMessages);
-        Assert.assertTrue(errorMessages.isEmpty());
+        assertTrue(errorMessages.isEmpty());
     }
 }

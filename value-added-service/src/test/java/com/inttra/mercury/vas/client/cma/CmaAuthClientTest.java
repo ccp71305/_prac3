@@ -5,24 +5,25 @@ import com.inttra.mercury.vas.config.ExternalServiceDefinition;
 import com.inttra.mercury.vas.model.cma.auth.AuthRequest;
 import com.inttra.mercury.vas.model.cma.auth.AuthResponse;
 import jakarta.ws.rs.WebApplicationException;
-import org.junit.Before;
-import org.junit.Test;
 
 import java.util.Map;
 
 import static com.inttra.mercury.vas.TestUtil.createExternalVasDefinition;
-import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class CmaAuthClientTest {
     private ExternalClient externalClient;
 
     private AuthRequest authRequest;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         authRequest = mock(AuthRequest.class);
         externalClient = mock(ExternalClient.class);
@@ -70,7 +71,7 @@ public class CmaAuthClientTest {
         assertEquals(authResponse.getAccess_token(), cmaAuthClient.getToken());
     }
 
-    @Test()
+    @Test
     public void sendRequestFailure() {
         String error = "mocked error";
         ExternalServiceDefinition definition = createExternalVasDefinition();

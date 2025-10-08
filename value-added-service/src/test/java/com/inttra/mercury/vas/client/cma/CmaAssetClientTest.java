@@ -1,18 +1,19 @@
 package com.inttra.mercury.vas.client.cma;
 
-import com.inttra.mercury.vas.config.ExternalServiceDefinition;
-import com.inttra.mercury.vas.model.cma.constants.Locale;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import com.inttra.mercury.vas.config.ExternalServiceDefinition;
+import com.inttra.mercury.vas.model.cma.constants.Locale;
+
 
 public class CmaAssetClientTest {
     private static final String ASSERT_URL = "http://www.cma.com/assets";
@@ -22,7 +23,7 @@ public class CmaAssetClientTest {
 
    // static MockedStatic<URLEncoder> urlEncoder;
 
-    @BeforeClass
+    @BeforeAll
     public static void setup() {
        // urlEncoder = Mockito.mockStatic(URLEncoder.class);
         serviceDefinition = new ExternalServiceDefinition();
