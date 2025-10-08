@@ -36,18 +36,20 @@ public class SIDetailIIWHSQLBuilder {
 
     @NotNull
     private String getSIIWHDetails(@Param("originalSiIdList") List<String> idList, String siDetailSql2) {
+        String query = null;
         try {
             if (idList == null || idList.isEmpty()) {
                 throw new IllegalArgumentException("IDList to the query cannot be empty.");
             }
             String siDetailSql = ResourceHelper.getResourceAsString(siDetailSql2);
             String parameterStr = idList.stream().map(osi -> String.format("'%s'", osi)).collect(Collectors.joining(", "));
-            log.info(String.format("si detail parameter = %s ",parameterStr));
 
-            if(!siDetailSql.isEmpty())
-                return siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
-            else
-                throw new IllegalArgumentException("Parameters are empty");
+            if (siDetailSql.isEmpty()) {
+                throw new IllegalArgumentException("Query cannot be empty");
+            }
+            query = siDetailSql.replace("$ORIGINAL_SI_ID_LIST", parameterStr);
+            log.info("SQL Query SI DETAILS: {}", query);
+            return query;
 
         } catch (Exception ex) {
             throw new RuntimeException("Error while building GetSiDetails Sql : " + siDetailSql2, ex);

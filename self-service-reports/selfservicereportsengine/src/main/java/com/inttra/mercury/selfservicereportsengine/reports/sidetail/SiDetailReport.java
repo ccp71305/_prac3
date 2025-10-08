@@ -26,14 +26,16 @@ import lombok.extern.slf4j.Slf4j;
 
 
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.EXT_XLSX;
+import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REQUEST_LOG_FORMAT_WITH_TIME;
 import static com.inttra.mercury.selfservicereportsengine.engine.common.Constants.REVISION_BATCH_SIZE;
 
 @Slf4j
-
 public class SiDetailReport extends Report {
     private final SiDetailReportDao siDetailReportDao;
     private final ExcelWriter excelWriter;
@@ -87,23 +89,34 @@ public class SiDetailReport extends Report {
 
     @Override
     protected void execute() {
+        Instant tempInstance = null;
         try{
+            tempInstance = Instant.now();
             List<String> filteredSiIdList = siDetailReportDao.getSiFilteredIdList(requestParameters);
             String whereClause = buildFiltredSqlQuery(requestParameters);
+            log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.getRequestId(), "'Filtered List' generation completed", Duration.between(tempInstance, Instant.now()).toMillis()));
 
             boolean isCustomerReport = "SI_MGMT_WITH_CONTAINER".equals(requestParameters.getReportShortName());
             for(List<String> batchedFilterIdList : Lists.partition(filteredSiIdList, revisionBatchSize )) {
 
+                tempInstance = Instant.now();
                 siDetailList.addAll(siDetailReportDao.getSiDetails(batchedFilterIdList));
-                siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
+                log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.getRequestId(), String.format("Fetched SIDetail With batch size %s",  String.valueOf(batchedFilterIdList.size())), Duration.between(tempInstance, Instant.now()).toMillis()));
 
+                tempInstance = Instant.now();
+                siSummaryList.addAll(siDetailReportDao.getSiSummary(batchedFilterIdList));
+                log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.getRequestId(), String.format("Fetched SI Summary With batch size %s",  String.valueOf(batchedFilterIdList.size())), Duration.between(tempInstance, Instant.now()).toMillis()));
             }
+
+            tempInstance = Instant.now();
             if(isCustomerReport){
                 siDashboardList.addAll(siDetailReportDao.getSIDashBoard(whereClause));
             }else {
                 SI_CARRIER_DASHBOARD_TYPE = true;
                 siDashboardCarrierList.addAll(siDetailReportDao.getSIDashBoardCarrier(whereClause));
             }
+            log.info(String.format(REQUEST_LOG_FORMAT_WITH_TIME, this.getRequestId(), "Fetched SI Dashboard completed", Duration.between(tempInstance, Instant.now()).toMillis()));
+
             //Adding All part to the report
             if(requestParameters.getReportShortName().equals("SI_MGMT_WITH_CONTAINER")){
                 log.info(String.format("requestParameters.getReportShortName() = %s ", requestParameters.getReportShortName()));
