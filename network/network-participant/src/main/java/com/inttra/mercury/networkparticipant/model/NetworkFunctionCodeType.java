@@ -5,6 +5,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -80,5 +81,25 @@ public enum NetworkFunctionCodeType {
             default:
                 return item;
         }
+    }
+
+    /**
+     * Returns a list of all NetworkFunctionCodeType enum names for validation purposes
+     * @return List of all valid function code names
+     */
+    public static List<String> getAllNetworkFunctionCodes() {
+        return Arrays.stream(NetworkFunctionCodeType.values())
+                .map(Enum::name)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Validates if the provided function code is a valid NetworkFunctionCodeType
+     * @param functionCode the function code to validate
+     * @return true if valid, false otherwise
+     */
+    public static boolean isValidFunctionCode(String functionCode) {
+        return Arrays.stream(NetworkFunctionCodeType.values())
+                .anyMatch(type -> type.name().equals(functionCode));
     }
 }

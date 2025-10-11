@@ -225,11 +225,11 @@ public interface NetworkParticipantMapper {
 
     @Select("select COMPANY_ID as parentInttraCompanyId, PREDECESSOR_COMPANY_ID as childInttraCompanyId, COMPANY_LEVEL as companyLevel " +
             "from COMPANY_PREDECESSOR  where COMPANY_ID = #{inttraCompanyId}")
-    List<ParticipantHierarchy> getAllChildren(Integer inttraCompanyId);
+    List<ParticipantHierarchy> getAllChildren(@Param("inttraCompanyId") Integer inttraCompanyId);
 
     @Select("SELECT parentNetworkParticipantId, parentInttraCompanyId, childNetworkParticipantId, childInttraCompanyId, companyLevel " +
             "FROM V_NetworkParticipant_Hierarchy WHERE parentNetworkParticipantId = #{parentNetworkParticipantId}")
-    List<ParticipantHierarchy> getAllChildrenByNetworkParticipantId(int parentNetworkParticipantId);
+    List<ParticipantHierarchy> getAllChildrenByNetworkParticipantId(@Param("parentNetworkParticipantId") int parentNetworkParticipantId);
 
 
     @Insert("INSERT INTO COMPANY_PREDECESSOR (COMPANY_ID, PREDECESSOR_COMPANY_ID, COMPANY_LEVEL) " +
@@ -252,6 +252,10 @@ public interface NetworkParticipantMapper {
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, lastModifiedBy)",
           "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{lastModifiedBy})"})
     int insertNetworkFunction(NetworkFunction networkFunction);
+
+    @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy)",
+        "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{active}, NOW(), #{lastModifiedBy})"})
+    int insertNetworkFunctionFromAPI(NetworkFunction networkFunction);
 
     @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
           "name = #{name}, name1 = #{name1}, name2 = #{name2},",
@@ -290,7 +294,7 @@ public interface NetworkParticipantMapper {
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy)",
             "VALUES (#{networkParticipantId}, #{functionCode}, 1, NOW(), #{lastModifiedBy})",
             "ON DUPLICATE KEY UPDATE active = 1, lastModifiedDate = NOW(), lastModifiedBy = #{lastModifiedBy}"})
-    void upsert(NetworkFunction networkFunction);
+    void upsertNetworkFunction(NetworkFunction networkFunction);
 
 
     @Update({"UPDATE ParticipantModuleMigration SET migrated = #{migrated}, lastModifiedDate = #{lastModifiedDateUtc} " +
@@ -316,6 +320,10 @@ public interface NetworkParticipantMapper {
     @Delete("DELETE FROM NetworkFunction " +
           "WHERE networkParticipantId = #{id}")
     int deleteNetworkFunction(int id);
+
+    @Delete("DELETE FROM NetworkFunction " +
+        "WHERE networkParticipantId = #{id} and functionCode = #{functionCode}")
+    int deleteNetworkFunctionFromAPI(@Param("id") int id, @Param("functionCode") String functionCode);
 
     @Delete("DELETE FROM ParticipantModuleMigration " +
             "WHERE networkParticipantId = #{id}")
@@ -421,4 +429,12 @@ public interface NetworkParticipantMapper {
             "fax = #{contact.fax} ,lastModifiedDate = CURRENT_TIMESTAMP, lastModifiedBy = #{contact.lastModifiedBy} "+
             "where networkParticipantId = #{contact.networkParticipantId}")
     int updateCompanyContact(@Param("contact") Contact contact);
+
+    @Select("SELECT networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy FROM NetworkFunction WHERE networkParticipantId = #{networkParticipantId}")
+    List<NetworkFunction> getAllNetworkFunctionsById(int networkParticipantId);
+
+    @Update("UPDATE NetworkFunction SET " +
+        "active = #{active}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
+        "WHERE networkParticipantId = #{networkParticipantId} AND functionCode = #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}")
+    int updateNetworkFunction(NetworkFunction networkFunction);
 }

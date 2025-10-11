@@ -538,6 +538,50 @@ public class NetworkParticipantResource {
 
     }
 
+    /**
+     * Update NetworkFunction for a given networkParticipantId
+     */
+    @PUT
+    @Timed
+    @Path("/{networkParticipantId}/networkfunction/{functionCode}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
+    public List<NetworkFunction> updateNetworkFunction(@Context SecurityContext context,
+                                          @PathParam("networkParticipantId") int networkParticipantId,
+                                          @PathParam("functionCode") String functionCode,
+                                          @QueryParam("active") boolean functionCodeActiveflag)
+    {
+        try {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            List<NetworkFunction> result = networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, functionCode, functionCodeActiveflag);
+            return result;
+        } catch (Exception ex) {
+            throw new WebApplicationException(String.format("Error while updating for networkParticipantId : %s ," +
+                " Error: %s", networkParticipantId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
+        }
+    }
+
+    /**
+     * insert NetworkFunction for a given networkParticipantId
+     */
+    @POST
+    @Timed
+    @Path("/{networkParticipantId}/networkfunction")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
+    public Response insertNetworkFunction(@Context SecurityContext context,
+                                                       @PathParam("networkParticipantId") int networkParticipantId,
+                                                       @Valid @NotNull NetworkFunction networkFunction) {
+        try {
+            InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
+            networkParticipantService.insertNetworkFunction(networkParticipantId, inttraPrincipal, networkFunction);
+            return Response.ok().build();
+        } catch (Exception ex) {
+            throw new WebApplicationException(String.format("Error while adding for networkParticipantId : %s ," +
+                " Error: %s", networkParticipantId, ex.getMessage()), ex, Response.Status.BAD_REQUEST);
+        }
+    }
+
     @POST
     @Timed
     @Path("/glv/{inttraCompanyId}/{status}")
@@ -560,6 +604,23 @@ public class NetworkParticipantResource {
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteGLVParticipant(@PathParam("inttraCompanyId") String inttraCompanyId){
         networkParticipantService.deleteGLVParticipant(inttraCompanyId);
+    }
+
+    @DELETE
+    @Timed
+    @Path("/{networkParticipantId}/networkfunction/{functionCode}")
+    @RolesAllowed({"NETWORK_ADMIN"})
+    public Response deleteNetworkFunction(@PathParam("networkParticipantId") Integer networkParticipantId,
+                                          @PathParam("functionCode") String functionCode) {
+        try {
+
+            networkParticipantService.deleteNetworkFunction(networkParticipantId,functionCode);
+            return Response.ok().build();
+        } catch (Exception ex) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                .entity(ex.getMessage())
+                .build();
+        }
     }
 
     @GET
@@ -681,5 +742,4 @@ public class NetworkParticipantResource {
             }
         }
     }
-
 }
