@@ -18,6 +18,7 @@ import com.inttra.mercury.ums.model.user.UserSelection;
 import com.inttra.mercury.ums.model.user.UserSelections;
 import com.inttra.mercury.ums.model.user.Users;
 import com.inttra.mercury.ums.model.user.ProvisioningModificationRequest;
+import com.inttra.mercury.ums.model.user.UserAttributeSelection;
 import com.inttra.mercury.ums.model.workflows.Workflows;
 import com.inttra.mercury.ums.services.client.UserClient;
 import com.inttra.mercury.user.persistence.mercury.model.OfacStatusType;
@@ -36,7 +37,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.Collection;
+
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -294,25 +295,27 @@ public class UserMgmtService {
     }
 
 
-    public void modifySelection(String token, String currentUser, String adminSelections, Boolean useOptName, String userId,InttraPrincipal loggedInUser, ProvisioningModificationRequest provisioningModificationRequest) {
+    public void modifySelection(String token, String currentUser, String adminSelections, Boolean useOptName, String userLoginName,InttraPrincipal loggedInUser, ProvisioningModificationRequest provisioningModificationRequest) {
 
         //logging
         log.info(String.format("Add new ProvisioningModificationRequest using parameters: currentUser: '%s', adminSelectionsEncoded: '%s', " +
                         "useOptionsName: '%s', userId: '%s', ModificationRequest: '%s',", currentUser,
-                adminSelections, useOptName, userId, getJsonString(provisioningModificationRequest)));
+                adminSelections, useOptName, userLoginName, getJsonString(provisioningModificationRequest)));
 
-        //getting current user from db
-        User currentUserObjFromDb = validateAndGetUser(token, currentUser);
+        //getting User details from db based on UserLoginName
+        User currentUserObjFromDb = validateAndGetUser(token, userLoginName);
 
         //getting new user
-        User newUser = getInttraUser(token, provisioningModificationRequest.getNewSelection(), userId, currentUserObjFromDb);
+        User newUserSelectionFromRequest = getInttraUser(token, provisioningModificationRequest.getNewSelections().get(0), userLoginName, currentUserObjFromDb);
 
-        //checking for the
-        if (!newUser.getCompanyId().equals(currentUserObjFromDb.getCompanyId())) {
+        //checking for the Primary company Updates
+        if (!newUserSelectionFromRequest.getCompanyId().equals(currentUserObjFromDb.getCompanyId())) {
             throw new ForbiddenException("Primary Company updates are not allowed.");
         }
+        //Check for the linked companies
+
         else {
-            mercuryUserService.updateUser(loggedInUser,newUser.getUserId(),newUser);
+            mercuryUserService.updateUser(loggedInUser,currentUserObjFromDb.getUserId(),newUserSelectionFromRequest);
         }
 
     }
@@ -364,17 +367,17 @@ public class UserMgmtService {
 
     //getting primary company id from user selection
     private Integer getPrimaryCompanyIdFromUserSelection(UserSelection userSelection) {
-        // OptionsID and OptionName for Primary & Secondary Company Options is InttraCompanyId
-        List<String> primaryCompanies = getSelectionValuesForPrimaryCompany((Collection<Selection>) userSelection);
-        if (primaryCompanies == null && primaryCompanies.isEmpty() && !tryIntParse(primaryCompanies.get(0))) {
-            throw new BadRequestException("Primary companies in required for user creation.");
+        // Use the new safe method instead of casting
+        List<String> primaryCompanies = getPrimaryCompanyValuesFromUserSelection(userSelection);
+        if (primaryCompanies == null || primaryCompanies.isEmpty() || !tryIntParse(primaryCompanies.get(0))) {
+            throw new BadRequestException("Primary companies are required for user creation.");
         }
         return Integer.parseInt(primaryCompanies.get(0));
     }
 
     //getting linked companies from the selection
     private Set<Integer> getLinkedCompaniesFromUserSelection(String token, String primaryCompanyId, UserSelection userSelection) {
-        List<String> secondaryCompanies = getOptionValues(token, primaryCompanyId, AttributeIdValues.SecondaryCompany, userSelection);
+        List<String> secondaryCompanies = getOptionValuesFromUserSelection(userSelection, AttributeIdValues.SecondaryCompany);
         if (secondaryCompanies.stream().filter(Objects::nonNull).anyMatch(companyId -> !tryIntParse(companyId))) {
             throw new BadRequestException("Invalid format for secondary company id");
         }
@@ -386,7 +389,7 @@ public class UserMgmtService {
 
     //getting optionValues
     private List<String> getOptionValues(String token, String primaryCompanyId, AttributeIdValues attributeIdValues, UserSelection userSelection) {
-        List<String> optionValuesFromRequest = parseSelectionsForAttributeId((Collection<Selection>) userSelection, attributeIdValues);
+        List<String> optionValuesFromRequest = getOptionValuesFromUserSelection(userSelection, attributeIdValues);
         if (optionValuesFromRequest != null && optionValuesFromRequest.contains(CONST_ALL_ENTITIES)) {
             Set<Option> optionsFromService = optionsService.getAllOptionsForAttributeId(token, ImmutableList.of(primaryCompanyId), attributeIdValues.getIdValue());
             optionValuesFromRequest = optionsFromService.stream()
@@ -400,7 +403,7 @@ public class UserMgmtService {
 
     //getting roles form db for the selection
     private Set<String> getUserRolesFromUserSelection(String token, String primaryCompanyId, UserSelection userSelection) {
-        List<String> userRolesFromRequest = getOptionValues(token, primaryCompanyId, AttributeIdValues.Role, userSelection);
+        List<String> userRolesFromRequest = getOptionValuesFromUserSelection(userSelection, AttributeIdValues.Role);
         if (userRolesFromRequest == null || userRolesFromRequest.isEmpty()) {
             userRolesFromRequest = new ArrayList<>();
         }
@@ -493,7 +496,6 @@ public class UserMgmtService {
         }
         // Get primary Company
         Integer primaryCompanyId = getPrimaryCompanyIdFromUserSelection(userselection);
-
         // Get Secondary company
         Set<Integer> linkedCompanies = getLinkedCompaniesFromUserSelection(token, primaryCompanyId.toString(), userselection);
 
@@ -520,6 +522,7 @@ public class UserMgmtService {
                 .surName(currentUser.getSurName())
                 .emailAddress(currentUser.getEmailAddress())
                 .loginName(userId)
+                .legacyUserId(currentUser.getLegacyUserId())
                 .companyId(primaryCompanyId)
                 .linkedCompanies(linkedCompanies)
                 .roles(networkRoles)
@@ -571,6 +574,51 @@ public class UserMgmtService {
                     .collect(Collectors.toList());
         }
         return optionValuesFromRequest != null ? optionValuesFromRequest : Collections.emptyList();
+    }
+
+    // New method to extract primary company values from UserSelection
+    private List<String> getPrimaryCompanyValuesFromUserSelection(UserSelection userSelection) {
+        if (userSelection == null || userSelection.getAttributes() == null) {
+            return Collections.emptyList();
+        }
+
+        return userSelection.getAttributes().stream()
+                .filter(Objects::nonNull)
+                .filter(attr -> "primaryCompany".equals(attr.getAttributeId()))
+                .map(UserAttributeSelection::getOptions)
+                .filter(Objects::nonNull)
+                .flatMap(options -> options.stream())
+                .filter(Objects::nonNull)
+                .map(Option::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    // New method to extract option values from UserSelection for any attribute
+    private List<String> getOptionValuesFromUserSelection(UserSelection userSelection, AttributeIdValues attributeIdValues) {
+        if (userSelection == null || userSelection.getAttributes() == null || attributeIdValues == null) {
+            return Collections.emptyList();
+        }
+
+        return userSelection.getAttributes().stream()
+                .filter(Objects::nonNull)
+                .filter(attr -> attributeIdValues.getIdValue().equals(attr.getAttributeId()))
+                .map(UserAttributeSelection::getOptions)
+                .filter(Objects::nonNull)
+                .flatMap(options -> options.stream())
+                .filter(Objects::nonNull)
+                .map(Option::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    // New method to get primary company ID from UserSelection without casting
+    private Integer getPrimaryCompanyIdFromUserSelectionNew(UserSelection userSelection) {
+        List<String> primaryCompanies = getPrimaryCompanyValuesFromUserSelection(userSelection);
+        if (primaryCompanies == null || primaryCompanies.isEmpty() || !tryIntParse(primaryCompanies.get(0))) {
+            throw new BadRequestException("Primary companies are required for user creation.");
+        }
+        return Integer.parseInt(primaryCompanies.get(0));
     }
 
     private List<String> getAllGlvParticipantCompanyId() {

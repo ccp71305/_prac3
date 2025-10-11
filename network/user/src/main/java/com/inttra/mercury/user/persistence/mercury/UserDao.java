@@ -261,7 +261,7 @@ public class UserDao {
 
     public void updateUserRoles(int userId, List<UserRole> userRoles) {
         userMapper.deleteRoles(userId);
-        userRoles.forEach(userRole -> userMapper.addUserRoles(userRoles));
+        userMapper.addUserRoles(userRoles);
     }
 
     public void updateUserLinkedCompanies(int userId, List<UserCompany> linkedCompanies) {

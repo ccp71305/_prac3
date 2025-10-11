@@ -101,9 +101,11 @@ public interface InttraUserMapper {
     void insertESRoles(@Param("userId") long userId, @Param("userGroupId") long userGroupId,
                      @Param("companyId") long companyId, @Param("roleIdList") List<Long> roleIdList);
 
-    @Delete("delete from inttra.es_user_role where user_id = #{userId, jdbcType=NUMERIC} " +
-            " and role_id not in (800154,800155,800156,800157,800158)") // default OS Roles
-    void deleteESRoles(@Param("userId") long userId);
+//    @Delete("delete from inttra.es_user_role where user_id = #{userId, jdbcType=NUMERIC} " +
+//            " and role_id not in (800154,800155,800156,800157,800158)") // default OS Roles
+//    void deleteESRoles(@Param("userId") long userId);
+    @Delete("delete from inttra.es_user_role where user_id = #{userId, jdbcType=NUMERIC} ")
+    void deleteESRoles(@Param("userId") long userId);// default OS Roles is handled in service layer
 
 
     @Select("select count(1) cnt from inttra.es_user where user_id = #{userId, jdbcType=NUMERIC}")

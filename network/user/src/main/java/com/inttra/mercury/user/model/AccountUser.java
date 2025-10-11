@@ -127,16 +127,28 @@ public class AccountUser extends ComparableObject<AccountUser> {
         return !compare(getComparableUser(userFromDB), this, AccountUser.class).isEmpty();
     }
 
-    public boolean hasCloudRolesChanges(User userFromDB) {
-        return !Sets.difference(this.roles, userFromDB.getRoles()).isEmpty();
+    public boolean hasCloudRolesChanges(User userFromRequest, User userFromDB) {
+        Set<String> requestRoles = userFromRequest != null ? userFromRequest.getRoles() : Collections.emptySet();
+        Set<String> dbRoles = userFromDB != null ? userFromDB.getRoles() : Collections.emptySet();
+        requestRoles = requestRoles != null ? requestRoles : Collections.emptySet();
+        dbRoles = dbRoles != null ? dbRoles : Collections.emptySet();
+        return !Sets.difference(requestRoles, dbRoles).isEmpty() || !Sets.difference(dbRoles, requestRoles).isEmpty();
     }
 
     public boolean hasLegacyRolesChanges(User userFromDB) {
         return !Sets.difference(this.legacyRoles, userFromDB.getLegacyRoles()).isEmpty();
     }
 
-    public boolean hasLinkedCompaniesChanges(User userFromDB) {
-        return !Sets.difference(this.linkedCompanies, userFromDB.getLinkedCompanies()).isEmpty();
+    public boolean hasLinkedCompaniesChanges(User userFromRequest,User userFromDB) {
+        Set<Integer> linkedCompaniesFromDB = userFromDB.getLinkedCompanies();
+        Set<Integer> linkedCompaniesFromRequest = userFromRequest.getLinkedCompanies();
+        linkedCompaniesFromDB = linkedCompaniesFromDB != null ? linkedCompaniesFromDB : Collections.emptySet();
+        linkedCompaniesFromRequest = linkedCompaniesFromRequest != null ? linkedCompaniesFromRequest : Collections.emptySet();
+        if(linkedCompaniesFromRequest.size() != linkedCompaniesFromDB.size()) {
+            return true;
+        }
+        return !Sets.difference(linkedCompaniesFromRequest, linkedCompaniesFromDB).isEmpty() ||
+        !Sets.difference(this.linkedCompanies, userFromDB.getLinkedCompanies()).isEmpty();
     }
 
 

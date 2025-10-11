@@ -67,6 +67,7 @@ public class MercuryUserService {
     public static final Set<String> DEFAULT_LEGACY_ENTITLEMENTSET = new HashSet<>(Arrays.asList("OceanSchedule", "Network", "Booking"));
     public static final String WEB_CHANNEL = "WEB";
     public static final String USER_PRINCIPAL_TYPE = "User";
+    private static final Integer INTTRA_ADMIN = 1000;
 
 
     private UserDao userDao;
@@ -101,7 +102,7 @@ public class MercuryUserService {
             userDao.updateUserProfile(user);
         }
 
-        if(comparableRequestUser.hasCloudRolesChanges(userFromDB)) {
+        if(comparableRequestUser.hasCloudRolesChanges(user,userFromDB)) {
             List<UserRole> rolesToUpdate = Optional.ofNullable(user.getRoles()).orElse(Collections.emptySet())
                     .stream().map(role -> UserRole.builder()
                             .userId(user.getUserId())
@@ -111,16 +112,17 @@ public class MercuryUserService {
                             .build()).collect(Collectors.toList());
             userDao.updateUserRoles(user.getUserId(), rolesToUpdate);
         }
+        if (!userFromDB.getCompanyId().equals(INTTRA_ADMIN) && comparableRequestUser.hasLinkedCompaniesChanges(user,userFromDB)) {
 
-        if(comparableRequestUser.hasLinkedCompaniesChanges(userFromDB)) {
-            List<UserCompany> linkedCompanies = user.getLinkedCompanies().stream()
+                List<UserCompany> linkedCompanies = user.getLinkedCompanies().stream()
+                    .filter(linkedCompany -> !linkedCompany.equals(user.getCompanyId())) // Filter out linked company that matches inttra company id
                     .map(linkedCompany -> UserCompany.builder()
-                            .userId(user.getUserId())
-                            .inttraCompanyId(linkedCompany)
-                            .preferred(false)
-                            .lastModifiedBy(inttraPrincipal.getId())
-                            .build()).collect(Collectors.toList());
-            userDao.updateUserLinkedCompanies(user.getUserId(), linkedCompanies);
+                        .userId(user.getUserId())
+                        .inttraCompanyId(linkedCompany)
+                        .preferred(false)
+                        .lastModifiedBy(inttraPrincipal.getId())
+                        .build()).collect(Collectors.toList());
+                userDao.updateUserLinkedCompanies(user.getUserId(), linkedCompanies);
         }
         return getUserById(user.getUserId(), true);
     }
@@ -319,6 +321,14 @@ public class MercuryUserService {
 
     public User getUserById(int userId) {
         return getUserById(userId, false);
+    }
+
+    public User getUserByLoginName(String loginName) {
+        User user = userDao.getUserByLoginName(loginName);
+        if (user == null) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        return user;
     }
 
     public User getUserById(int userId, boolean writeConsistent) {
