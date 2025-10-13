@@ -3,6 +3,7 @@ package com.inttra.mercury.ums.model.user;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import java.util.List;
 
 
 
@@ -10,6 +11,6 @@ import lombok.AllArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProvisioningModificationRequest {
-    private UserSelection oldSelection;
-    private UserSelection newSelection;
+    private List<UserSelection> oldSelections;
+    private List<UserSelection> newSelections;
 }

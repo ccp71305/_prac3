@@ -14,6 +14,8 @@ import org.mybatis.guice.transactional.Transactional;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -28,6 +30,7 @@ public class InttraUserService {
     private static final String ACCOUNT_STATUS = "ACT";
     private final String adminLegacyUserId;
     private static final int MAX_LOGIN_NAME_RETRY = 10;
+    private static final List<Long> DEFAULT_ROLES = Arrays.asList(800154L, 800155L, 800156L, 800157L, 800158L); // default roles to be assigned to new user
 
     @Inject
     public InttraUserService(InttraUserDao inttraUserDao, @Named("adminLegacyUserId") String adminLegacyUserId) {
@@ -82,9 +85,10 @@ public class InttraUserService {
         }
     }
 
-    private void updateRoles(long userId, long userGroupId, String companyId,  List<Long> legacyRoles) {
+    private void updateRoles(long userId, long userGroupId, String companyId, List<Long> legacyRoles) {
         inttraUserDao.deleteESRoles(userId);
-        inttraUserDao.insertESRoles(userId, userGroupId, Long.valueOf(companyId), legacyRoles);
+        List<Long> rolesIdList = legacyRoles != null ? new ArrayList<>(legacyRoles) : new ArrayList<>();
+        inttraUserDao.insertESRoles(userId, userGroupId, Long.valueOf(companyId), rolesIdList);
     }
 
     private void createESUser(User user, long contactId) {

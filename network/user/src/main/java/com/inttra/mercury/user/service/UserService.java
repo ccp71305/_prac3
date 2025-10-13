@@ -300,6 +300,7 @@ public class UserService implements UserReadOnlyService {
 
     public User updateUser(InttraPrincipal loggedInUser, @Positive int userId, User updatedUser) {
         updatedUser.setUserId(userId);
+        updatedUser.setLegacyUserId(updatedUser.getLegacyUserId());
         ESUserContact esUserContact = InttraUserService.buildESUserContact(updatedUser);
         List<Long> legacyRoles = Optional.ofNullable(updatedUser.getLegacyRoles()).orElse(Collections.emptySet())
                 .stream().map(role -> Long.parseLong(role)).collect(Collectors.toList());
@@ -321,7 +322,11 @@ public class UserService implements UserReadOnlyService {
 
     public void updateCloudUser(InttraPrincipal loggedInUser, User updatedUser, ESUserContact esUserContact, List<Long> legacyRoles) {
         if(!updatedUser.isLegacyUser()) {
-            inttraUserService.updateUser(updatedUser.getLegacyUserId(), updatedUser.getCompanyId().toString(), esUserContact, legacyRoles);
+            if (updatedUser.getLegacyUserId() != null && updatedUser.getLegacyUserId() != 0) {
+                // Remove legacy userId if the user is not legacy user anymore
+                inttraUserService.updateUser(updatedUser.getLegacyUserId(), updatedUser.getCompanyId().toString(), esUserContact, legacyRoles);
+            }
+
             mercuryUserService.updateMecuryUser(loggedInUser, updatedUser);
             mercuryUserService.updateLegacyUser(loggedInUser, updatedUser);
 
@@ -424,6 +429,10 @@ public class UserService implements UserReadOnlyService {
 
     public User getUserInternal(int userId) {
         return mercuryUserService.getUserById(userId);
+    }
+
+    public User getUserByLoginName(String loginName) {
+        return mercuryUserService.getUserByLoginName(loginName);
     }
 
     public User getUser(InttraPrincipal loggedInUser, int userId) {

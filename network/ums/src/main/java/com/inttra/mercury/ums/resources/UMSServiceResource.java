@@ -328,7 +328,7 @@ public class UMSServiceResource {
                                     @Context SecurityContext securityContext,
                                     @QueryParam("adminSelections") String adminSelections,
                                     @QueryParam("useOptionName") Boolean useOptionName ,
-                                    @PathParam("userId") String userId ,
+                                    @PathParam("userId") String userLoginName ,
                                     ProvisioningModificationRequest provisioningModificationRequest ){
         //modify or replace one or more existing provisioning selections .
         String requestString = parseRequest(request);
@@ -336,18 +336,26 @@ public class UMSServiceResource {
             boolean useOptName = useOptionName == null ? false : useOptionName;
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
             userMgmtService.modifySelection(Utils.getToken(request), Utils.getCurrentUser(request),
-                adminSelections, useOptName, userId, loggedInUser, provisioningModificationRequest);
+                adminSelections, useOptName, userLoginName, loggedInUser, provisioningModificationRequest);
             log.debug("{} useOptionName: {} ~ useOptName: {} ~ loggedInUser: {} ~ adminSelections: {} ~ userId: {} ~ provisioningModificationRequest: {} ~ no response",
-                requestString, useOptionName, useOptName, loggedInUser, adminSelections, userId,  provisioningModificationRequest);
+                requestString, useOptionName, useOptName, loggedInUser, adminSelections, userLoginName,  provisioningModificationRequest);
             return Response.ok().build();
         } catch (Exception ex) {
             log.error("Error while Modifying user.", ex);
-            Response errorResponse = Response.status(Response.Status.BAD_REQUEST)
-                .entity(ErrorResponse.builder().errors(Arrays.asList(ex.getMessage(), provisioningModificationRequest)).build())
+
+            // Build error response in expected format
+            ErrorResponse errorResponse = ErrorResponse.builder()
+                .errors(Collections.singletonList(ex.getMessage()))
+                .errorSelection(provisioningModificationRequest.getNewSelections()) // Add the selections that caused the error
                 .build();
+
+            Response response = Response.status(Response.Status.BAD_REQUEST)
+                .entity(errorResponse)
+                .build();
+
             log.debug("{} useOptionName: {} ~ adminSelections: {} ~ userId: {} ~ provisioningModificationRequest: {} ~ failed due to: {}",
-                requestString, useOptionName, adminSelections, userId,  provisioningModificationRequest, ex.getMessage());
-            throw new WebApplicationException(errorResponse);
+                requestString, useOptionName, adminSelections, userLoginName, provisioningModificationRequest, ex.getMessage());
+            throw new WebApplicationException(response);
         }
     }
 
