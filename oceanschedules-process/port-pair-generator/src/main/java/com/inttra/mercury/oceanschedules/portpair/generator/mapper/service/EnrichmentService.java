@@ -155,8 +155,63 @@ public class EnrichmentService {
             inttraSchedule.setDestinationPortType(PortType.PLACE_OF_DELIVERY);
         }
         setScheduleIdInttraSchedule(inttraSchedule);
+        trimSpaces(inttraSchedule);
 
 
+    }
+
+
+    public void trimSpaces(InttraSchedule inttraSchedule) {
+        if (inttraSchedule != null) {
+            if (inttraSchedule.getVesselName() != null) {
+                inttraSchedule.setVesselName(StringUtils.trim(inttraSchedule.getVesselName()));
+            }
+            if (inttraSchedule.getVoyageNumber() != null) {
+                inttraSchedule.setVoyageNumber(StringUtils.trim(inttraSchedule.getVoyageNumber()));
+            }
+            if (inttraSchedule.getServiceName() != null) {
+                inttraSchedule.setServiceName(StringUtils.trim(inttraSchedule.getServiceName()));
+            }
+            if (inttraSchedule.getOriginUnloc() != null) {
+                inttraSchedule.setOriginUnloc(StringUtils.trim(inttraSchedule.getOriginUnloc()));
+            }
+            if (inttraSchedule.getDestinationUnloc() != null) {
+                inttraSchedule.setDestinationUnloc(StringUtils.trim(inttraSchedule.getDestinationUnloc()));
+            }
+            if (inttraSchedule.getOriginTerminal() != null) {
+                inttraSchedule.setOriginTerminal(StringUtils.trim(inttraSchedule.getOriginTerminal()));
+            }
+            if (inttraSchedule.getDestinationTerminal() != null) {
+                inttraSchedule.setDestinationTerminal(StringUtils.trim(inttraSchedule.getDestinationTerminal()));
+            }
+
+            if(inttraSchedule.getLegs() !=null && !inttraSchedule.getLegs().isEmpty()){
+                inttraSchedule.getLegs().forEach(leg -> {
+                    if (leg.getTransportName() != null) {
+                        leg.setTransportName(StringUtils.trim(leg.getTransportName()));
+                    }
+                    if (leg.getConveyanceNumber() != null) {
+                        leg.setConveyanceNumber(StringUtils.trim(leg.getConveyanceNumber()));
+                    }
+                    if (leg.getServiceName() != null) {
+                        leg.setServiceName(StringUtils.trim(leg.getServiceName()));
+                    }
+                    if (leg.getDepartureUnloc() != null) {
+                        leg.setDepartureUnloc(StringUtils.trim(leg.getDepartureUnloc()));
+                    }
+                    if (leg.getArrivalUnloc() != null) {
+                        leg.setArrivalUnloc(StringUtils.trim(leg.getArrivalUnloc()));
+                    }
+                    if (leg.getDepartureTerminal() != null) {
+                        leg.setDepartureTerminal(StringUtils.trim(leg.getDepartureTerminal()));
+                    }
+                    if (leg.getArrivalTerminal() != null) {
+                        leg.setArrivalTerminal(StringUtils.trim(leg.getArrivalTerminal()));
+                    }
+                });
+
+            }
+        }
     }
 
     private Geography getGeographyFromUnLocationCode(String unLocationCode, String message) {

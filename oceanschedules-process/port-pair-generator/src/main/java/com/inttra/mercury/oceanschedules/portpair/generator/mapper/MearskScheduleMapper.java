@@ -9,6 +9,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.CarrierConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.service.EnrichmentService;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.APIClient;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.country.CountryClient;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.geography.GeographyClient;
@@ -29,11 +30,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
@@ -55,6 +51,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
     private final CountryClient countryClient;
     private final CarrierConfig maerskCarrierConfig;
     private static final Map<String, String> unLocReplacementMap = Map.of("COSPC", "COCTG","COCNR", "COCTG");
+    private final EnrichmentService enrichmentService;
 
 
     @Inject
@@ -62,12 +59,13 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                                  GeographyClient geographyClient,
                                  CountryClient countryClient,
                                  NetworkParticipantClient networkParticipantClient,
-                                 @Named("maersk")  CarrierConfig maerskCarrierConfig){
+                                 @Named("maersk")  CarrierConfig maerskCarrierConfig,EnrichmentService enrichmentService){
         this.networkParticipantClient=networkParticipantClient;
         this.config=config;
         this.geographyClient=geographyClient;
         this.countryClient=countryClient;
         this.maerskCarrierConfig=maerskCarrierConfig;
+        this.enrichmentService=enrichmentService;
     }
 
     @Override
@@ -163,6 +161,7 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                             inttraSchedule.setScheduleType("transshipment");
                         }
                         setScheduleIdInttraSchedule(inttraSchedule);
+                        enrichmentService.trimSpaces(inttraSchedule);
                     } catch (Exception e) {
                         log.error("Did not create INTTRA Schedule from Maersk Schedule: {}", transportSchedule, e);
                     }

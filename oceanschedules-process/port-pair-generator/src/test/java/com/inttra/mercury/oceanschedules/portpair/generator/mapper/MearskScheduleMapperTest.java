@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.CarrierConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.config.PortPairGeneratorConfig;
 import com.inttra.mercury.oceanschedules.portpair.generator.elastic.PreFetchElasticIndexer;
+import com.inttra.mercury.oceanschedules.portpair.generator.mapper.service.EnrichmentService;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.APIClient;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.country.CountryClient;
 import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.geography.GeographyClient;
@@ -32,12 +33,13 @@ public class MearskScheduleMapperTest {
     ScheduleGeneratorProcessor scheduleGeneratorProcessor;
     PreFetchElasticIndexer elasticPreFetchElasticIndexer;
     DynamoService dynamoService;
-
+    EnrichmentService enrichmentService;
 
     @Before
     public void setUp(){
         elasticPreFetchElasticIndexer = mock(PreFetchElasticIndexer.class);
         dynamoService = mock(DynamoService.class);
+        enrichmentService = mock(EnrichmentService.class);
         S3WorkspaceService s3WorkspaceService = mock(S3WorkspaceService.class);
         PortPairGeneratorConfig config = mock(PortPairGeneratorConfig.class);
         APIClient apiClient = mock(APIClient.class);
@@ -47,9 +49,9 @@ public class MearskScheduleMapperTest {
         CarrierConfig maerskCarrierConfig = new CarrierConfig();
         maerskCarrierConfig.setName("maersk");
         maerskCarrierConfig.setScacs(Arrays.asList("MAEU", "MAEI"));
-        mearskScheduleMapper = new MearskScheduleMapper(config, apiClient, geographyClient, countryClient, networkParticipantClient, maerskCarrierConfig);
+        mearskScheduleMapper = new MearskScheduleMapper(config, apiClient, geographyClient, countryClient, networkParticipantClient, maerskCarrierConfig,enrichmentService);
         Set<InttraSchedulesMapper> inttraMappers = new HashSet<>();
-        inttraMappers.add(new MearskScheduleMapper(config, apiClient, geographyClient, countryClient, networkParticipantClient, maerskCarrierConfig));
+        inttraMappers.add(new MearskScheduleMapper(config, apiClient, geographyClient, countryClient, networkParticipantClient, maerskCarrierConfig,enrichmentService));
         scheduleGeneratorProcessor = new ScheduleGeneratorProcessor(inttraMappers, s3WorkspaceService, config, elasticPreFetchElasticIndexer,dynamoService);
         Optional<NetworkParticipant> networkParticipant = Optional.of(new NetworkParticipant(10, "Mearsk", "1101", 2202));
         when(networkParticipantClient.getByScacCode("MAEU")).thenReturn(networkParticipant);
