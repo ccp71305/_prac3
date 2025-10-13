@@ -30,12 +30,11 @@ import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.when;
 
 public class RegistrationDetailServiceTest {
@@ -109,7 +108,7 @@ public class RegistrationDetailServiceTest {
     catch (IllegalArgumentException iae) {
 
     }
-    verifyZeroInteractions(registrationDao);
+    verifyNoInteractions(registrationDao);
   }
 
   @Test
@@ -121,7 +120,7 @@ public class RegistrationDetailServiceTest {
     catch (IllegalArgumentException iae) {
 
     }
-    verifyZeroInteractions(registrationDao);
+    verifyNoInteractions(registrationDao);
   }
 
   @Test
@@ -164,8 +163,8 @@ public class RegistrationDetailServiceTest {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-        argument.setVersion(1);
-        argument.setHashKey(UUID.randomUUID().toString());
+  argument.setVersion(1);
+  argument.setRegistrationId(UUID.randomUUID().toString());
         return argument;
       }
     };
@@ -195,7 +194,7 @@ public class RegistrationDetailServiceTest {
             .version(1)
             .build();
 
-    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+  when(registrationDao.save(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
@@ -221,7 +220,7 @@ public class RegistrationDetailServiceTest {
             .version(3)
             .build();
 
-    when(registrationDao.update(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
+  when(registrationDao.save(any(RegistrationDetail.class))).then(new Answer<RegistrationDetail>() {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
@@ -281,17 +280,17 @@ public class RegistrationDetailServiceTest {
   @Test
   public void deleteRegistration() throws DBRecordNotFoundException {
     String registrationId = UUID.randomUUID().toString();
+    when(registrationDao.exists(registrationId)).thenReturn(true);
     registrationDetailService.delete(registrationId);
-    RegistrationDetail registrationDetail = RegistrationDetail.builder().registrationId(registrationId).build();
-    verify(registrationDao, times(1)).deleteById(eq(registrationDetail));
+    verify(registrationDao, times(1)).deleteById(eq(registrationId));
+    verify(registrationDao, times(1)).exists(eq(registrationId));
     verifyNoMoreInteractions(registrationDao);
   }
 
   @Test(expected = NotFoundException.class)
   public void deleteRegistrationException() throws DBRecordNotFoundException {
     String registrationId = UUID.randomUUID().toString();
-    doThrow(new DBRecordNotFoundException("No records found"))
-            .when(registrationDao).deleteById(any(RegistrationDetail.class));
+    when(registrationDao.exists(registrationId)).thenReturn(false);
     registrationDetailService.delete(registrationId);
   }
 

@@ -2,9 +2,8 @@ package com.inttra.mercury.registration.common;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.name.Names;
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
 import com.inttra.mercury.registration.config.RegistrationConfig;
+import com.inttra.mercury.registration.config.RegistrationEmailConfig;
 import com.inttra.mercury.security.XSSFilter;
 import com.inttra.mercury.security.XSSInterceptor;
 import io.dropwizard.core.setup.Environment;
@@ -66,7 +65,6 @@ public class ApplicationModule extends AbstractModule {
                 .build();
         bind(ExecutorService.class).annotatedWith(Names.named(NAME)).toInstance(processExecutor);
 
-        bind(EmailSenderConfig.class).toInstance(registrationConfig.getEmailSenderConfig());
-        bind(EmailTemplatesLoader.class).toInstance(new EmailTemplatesLoader(emailTemplateList));
+        bind(RegistrationEmailConfig.class).toInstance(registrationConfig.getEmailSenderConfig());
     }
 }

@@ -145,8 +145,8 @@ public class RegistrationServiceTest {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-        argument.setVersion(1);
-        argument.setHashKey(UUID.randomUUID().toString());
+  argument.setVersion(1);
+  argument.setRegistrationId(UUID.randomUUID().toString());
         return argument;
       }
     };
@@ -193,8 +193,8 @@ public class RegistrationServiceTest {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-        argument.setVersion(1);
-        argument.setHashKey(UUID.randomUUID().toString());
+  argument.setVersion(1);
+  argument.setRegistrationId(UUID.randomUUID().toString());
         return argument;
       }
     };

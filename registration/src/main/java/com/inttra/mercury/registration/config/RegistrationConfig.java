@@ -1,8 +1,6 @@
 package com.inttra.mercury.registration.config;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.email.module.EmailSenderConfig;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,10 +19,10 @@ public class RegistrationConfig extends ApplicationConfiguration {
 
     @Valid
     @NotNull
-    private DynamoDbConfig dynamoDbConfig;
+    private RegistrationDynamoConfig dynamoDbConfig;
 
     @NotNull
-    private EmailSenderConfig emailSenderConfig;
+    private RegistrationEmailConfig emailSenderConfig;
 
     @NotNull
     private EnvironmentConfig environmentConfig;
