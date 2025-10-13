@@ -403,7 +403,7 @@ public class CargoValidationsTest {
     public void testPrimaryImoCodeNull() {
         ValidationContext context = mock(ValidationContext.class);
         DangerousGoods dangerous0 = new DangerousGoods();
-        dangerous0.setUndgNumber("123");
+        dangerous0.setUndgNumber("1234");
         dangerous0.setShippingName("shippingName");
         dangerous0.setCode(null);
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
@@ -416,7 +416,7 @@ public class CargoValidationsTest {
     public void testPrimaryImoCodeNotNullButEmpty() {
         ValidationContext context = mock(ValidationContext.class);
         DangerousGoods dangerous0 = new DangerousGoods();
-        dangerous0.setUndgNumber("123");
+        dangerous0.setUndgNumber("1234");
         dangerous0.setShippingName("shippingName");
         dangerous0.setCode("");
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
@@ -429,7 +429,7 @@ public class CargoValidationsTest {
     public void testPrimaryImoCodeNotNullButBlank() {
         ValidationContext context = mock(ValidationContext.class);
         DangerousGoods dangerous0 = new DangerousGoods();
-        dangerous0.setUndgNumber("123");
+        dangerous0.setUndgNumber("1234");
         dangerous0.setShippingName("shippingName");
         dangerous0.setCode(" ");
         List<ValidationError> errors0 = ValidationSupport.mustBeJsr303Valid(dangerous0, context);
