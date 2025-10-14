@@ -13,7 +13,8 @@ import java.util.Base64;
 public class SpotRatesConverter implements DynamoDBTypeConverter<String, SpotRates> {
 
     private static final ObjectMapper om = new ObjectMapper();
-    private static final long MAX_CONTRACT_SIZE = 1024 * 300; // Max Size dynamoDB can accept is 400KB.
+    // Max Size dynamoDB can accept is 400KB.
+    private static final long MAX_CONTRACT_SIZE = 1024 * 300;
     private static final Charset CHARSET_UTF8 = Charset.forName("UTF-8");
     static {
         om.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

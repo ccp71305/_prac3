@@ -7,7 +7,9 @@ import java.util.Scanner;
 public class SharedUtil {
     public static final String SLASH = "/";
     public static final String EMPTY_RESULT = "";
-
+    private SharedUtil(){
+          throw new IllegalStateException("Utility class");
+    }
     public static String joinWithSlash(String source, String appendedValue) {
         if (!source.endsWith(SLASH)) {
             source = source + SLASH;

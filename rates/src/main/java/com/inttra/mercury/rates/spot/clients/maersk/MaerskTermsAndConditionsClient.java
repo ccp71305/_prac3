@@ -9,10 +9,10 @@ import java.util.Map;
 import java.util.Objects;
 
 public class MaerskTermsAndConditionsClient {
-    private final static String SERVICE_NAME = "maersk-terms-and-conditions";
+    private static final String SERVICE_NAME = "maersk-terms-and-conditions";
     private final ExternalServiceDefinition termsDefinition;
     private final Map<String, String> languageTermsAndConditions;
-
+        private static final String CHINESE_SUFFIX = "-chinese";
     @Inject
     public MaerskTermsAndConditionsClient(@Named(SERVICE_NAME) final ExternalServiceDefinition termsDefinition) {
         this.termsDefinition = termsDefinition;
@@ -22,12 +22,12 @@ public class MaerskTermsAndConditionsClient {
         languageTermsAndConditions.put("en", uri);
         languageTermsAndConditions.put("es", uri + "-spanish");
         languageTermsAndConditions.put("pt", uri + "-portuguese");
-        languageTermsAndConditions.put("zh-cn", uri + "-chinese");
-        languageTermsAndConditions.put("zh-hk", uri + "-chinese");
-        languageTermsAndConditions.put("zh-tw", uri + "-chinese");
-        languageTermsAndConditions.put("zh_cn", uri + "-chinese");
-        languageTermsAndConditions.put("zh_hk", uri + "-chinese");
-        languageTermsAndConditions.put("zh_tw", uri + "-chinese");
+        languageTermsAndConditions.put("zh-cn", uri + CHINESE_SUFFIX);
+        languageTermsAndConditions.put("zh-hk", uri + CHINESE_SUFFIX);
+        languageTermsAndConditions.put("zh-tw", uri + CHINESE_SUFFIX);
+        languageTermsAndConditions.put("zh_cn", uri + CHINESE_SUFFIX);
+        languageTermsAndConditions.put("zh_hk", uri + CHINESE_SUFFIX);
+        languageTermsAndConditions.put("zh_tw", uri + CHINESE_SUFFIX);
     }
 
     public String getUrl() {
