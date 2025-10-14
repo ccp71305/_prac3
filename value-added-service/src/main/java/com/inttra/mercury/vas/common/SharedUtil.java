@@ -17,7 +17,9 @@ public class SharedUtil {
     private static final String EMPTY_OBJ = "{}";
     private static final ObjectMapper objectMapper = new ObjectMapper();
     private static final ObjectWriter writer = objectMapper.writer();
-
+    private SharedUtil(){
+        throw new IllegalStateException("Utility class");
+    }
     /**
      * Join two strings together separated by a slash "/"
      * Ensuring that only one slash exists between the two strings

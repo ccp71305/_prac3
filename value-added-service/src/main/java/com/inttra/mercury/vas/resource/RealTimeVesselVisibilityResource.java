@@ -71,7 +71,6 @@ public class RealTimeVesselVisibilityResource {
                                                     required = true) @NotNull RoutingsRequest routingsRequest) {
 
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
-        //return new Gson().fromJson(DummyData.ROUTINGS, RoutingsResponse.class);
         return vesslVisibilityClientService.getRoutings(routingsRequest, actor);
     }
 }

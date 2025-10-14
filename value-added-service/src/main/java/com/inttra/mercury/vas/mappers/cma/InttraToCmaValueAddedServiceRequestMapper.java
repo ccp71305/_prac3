@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrierValueAddedServiceRequestMapper<CmaValueAddedServiceRequest> {
-    private final static LocalTime LOCAL_START_OF_DAY = LocalTime.of(0, 0, 0, 0);
+    private static final LocalTime LOCAL_START_OF_DAY = LocalTime.of(0, 0, 0, 0);
     private final NetworkParticipantClient networkParticipantClient;
 
     @Inject
@@ -82,7 +82,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
         }
         String cmaShippingId = networkParticipant.getIdentifier()
                 .stream()
-                .filter(id -> id.getType().equals("externalCompanyId"))
+                .filter(id -> "externalCompanyId".equals(id.getType()))
                 .findFirst()
                 .map(ParticipantIdentifier::getValue)
                 .orElse(null);
@@ -228,8 +228,7 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
                             .map(inttraContainer -> {
                                 Cargo cargo = new Cargo();
                                 cargo.setCommodityCode(inttraContainer.getHsCode());
-                                //commented as part of moving to CMA VAS V2 ION-2755
-                               // cargo.setEquipmentSizeType(inttraContainer.getIsoCode());
+                                //commented as part of moving to CMA VAS V2 ION-2755 
                                 cargo.setHazardous(inttraContainer.isHazardous());
                                 cargo.setOversize(inttraContainer.isOverSized());
                                 //renamed as part of moving to CMA VAS V2 ION-2755 - start
@@ -257,13 +256,10 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
     private WeightUom mapCmaWeightUom(com.inttra.mercury.vas.model.inttra.constants.WeightUom inttraWeightUom) {
         WeightUom cmaWeightUom = null;
         if (inttraWeightUom != null) {
-            switch (inttraWeightUom) {
-                case KG:
-                    cmaWeightUom = WeightUom.KG;
-                    break;
-                case LBS:
-                    cmaWeightUom = WeightUom.LB;
-                    break;
+            if (inttraWeightUom == com.inttra.mercury.vas.model.inttra.constants.WeightUom.KG){
+                cmaWeightUom = WeightUom.KG;
+            } else if (inttraWeightUom == com.inttra.mercury.vas.model.inttra.constants.WeightUom.LBS){
+                cmaWeightUom = WeightUom.LB;
             }
         }
         return cmaWeightUom;
@@ -272,13 +268,10 @@ public class InttraToCmaValueAddedServiceRequestMapper implements InttraToCarrie
     private VolumeUom mapCmaVolumeUom(com.inttra.mercury.vas.model.inttra.constants.VolumeUom inttraVolumeUom) {
         VolumeUom cmaVolumeUom = null;
         if (inttraVolumeUom != null) {
-            switch (inttraVolumeUom) {
-                case CBM:
-                    cmaVolumeUom = VolumeUom.CM;
-                    break;
-                case CFT:
-                    cmaVolumeUom = VolumeUom.CF;
-                    break;
+            if(inttraVolumeUom == com.inttra.mercury.vas.model.inttra.constants.VolumeUom.CBM){
+                cmaVolumeUom = VolumeUom.CM;
+            } else if (inttraVolumeUom == com.inttra.mercury.vas.model.inttra.constants.VolumeUom.CFT){
+                cmaVolumeUom = VolumeUom.CF;
             }
         }
         return cmaVolumeUom;

@@ -103,5 +103,4 @@ shipping-instruction/native-libs/sqlite4java-win32-x64-1.0.392.dll
 shipping-instruction/native-libs/sqlite4java-win32-x86-1.0.392.dll
 value-added-service/generated/swagger-ui/value-added-service-api-1.0.json
 .run/Booking.run.xml
-.vscode/launch.json
-.vscode/settings.json
+.vscode/

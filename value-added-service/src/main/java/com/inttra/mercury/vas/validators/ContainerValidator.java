@@ -22,7 +22,7 @@ public class ContainerValidator {
     }
 
     public void validateContainers(List<Container> containers, List<String> errorMessages) {
-        if (containers == null || containers.size() == 0) {
+        if (containers == null || containers.isEmpty()) {
             errorMessages.add(CONTAINER_IS_REQUIRED);
         } else {
             containers.stream()

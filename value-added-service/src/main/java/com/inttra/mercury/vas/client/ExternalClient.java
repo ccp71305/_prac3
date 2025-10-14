@@ -92,15 +92,16 @@ public class ExternalClient {
      */
     WebTarget createWebTargetWithParameters(final String url, final MultivaluedMap<String, String> params) {
         WebTarget target = client.target(url);
-        if (params != null) {
-            for (Map.Entry<String, List<String>> entry : params.entrySet()) {
-                if (entry.getKey() != null && entry.getValue() != null && entry.getValue().size() > 0) {
-                    for (String value : entry.getValue()) {
-                        target = target.queryParam(entry.getKey(), value);
-                    }
+        if(params == null){
+            return target;
+        } 
+        for (Map.Entry<String, List<String>> entry : params.entrySet()) {
+            if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
+                for (String value : entry.getValue()) {
+                    target = target.queryParam(entry.getKey(), value);
                 }
             }
-        }
+        } 
         return target;
     }
 
@@ -135,6 +136,7 @@ public class ExternalClient {
             try {
                 return CharStreams.toString(new InputStreamReader((InputStream) obj, Charsets.UTF_8));
             } catch (IOException e) {
+                log.error("Error reading response from InputStream", e);
                 return "<Error Reading Response>";
             }
         }

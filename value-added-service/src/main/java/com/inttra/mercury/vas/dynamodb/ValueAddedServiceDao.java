@@ -21,7 +21,7 @@ import java.util.List;
 
 @Slf4j
 public class ValueAddedServiceDao extends DynamoDBCrudRepository<DynamoDBValueAddedService, DynamoHashKey<String>> {
-    private final static int DAYS_TO_EXPIRE = 400;
+    private static final int DAYS_TO_EXPIRE = 400;
 
     @Inject
     public ValueAddedServiceDao(DynamoDBMapper dynamoDBMapper,
