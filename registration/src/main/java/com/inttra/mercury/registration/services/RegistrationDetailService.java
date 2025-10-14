@@ -1,19 +1,21 @@
 package com.inttra.mercury.registration.services;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
 import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.model.RegistrationDetail;
+import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.ws.rs.NotFoundException;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
+
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class RegistrationDetailService {
@@ -35,7 +37,7 @@ public class RegistrationDetailService {
 
     public RegistrationDetail update(RegistrationDetail registrationDetailToUpdate) {
         try {
-            registrationDao.update(registrationDetailToUpdate);
+            registrationDao.save(registrationDetailToUpdate);
             return registrationDao.getRegistrationDetailByID(registrationDetailToUpdate.getRegistrationId());
         }
         catch (ConditionalCheckFailedException ccfe) {
@@ -177,14 +179,16 @@ public class RegistrationDetailService {
     }
 
     public List<RegistrationDetail> findAll(List<RegistrationDetail> keys) {
-        return registrationDao.findAll(keys);
+        List<RegistrationEntityId> entityIds = keys.stream()
+            .map(registrationDetail -> RegistrationEntityId.of(registrationDetail.getRegistrationId()))
+            .collect(Collectors.toList());
+        return registrationDao.findAll(entityIds);
     }
 
     public void delete(String registrationId) {
-        try {
-            registrationDao.deleteById(RegistrationDetail.builder().registrationId(registrationId).build());
-        } catch (DBRecordNotFoundException e) {
+        if (!registrationDao.exists(registrationId)) {
             throw new NotFoundException("No registration found with id:" + registrationId);
         }
+        registrationDao.deleteById(registrationId);
     }
 }

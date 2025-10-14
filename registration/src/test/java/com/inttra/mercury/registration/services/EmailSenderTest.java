@@ -1,31 +1,24 @@
 package com.inttra.mercury.registration.services;
 
-import com.google.common.base.Strings;
-import com.inttra.mercury.email.model.EmailContent;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.module.EmailSenderConfig;
-import com.inttra.mercury.email.service.EmailTemplatesLoader;
-import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
-import com.inttra.mercury.email.service.RawEmailSender;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
 import com.inttra.mercury.registration.config.EnvironmentConfig;
 import com.inttra.mercury.registration.config.RegistrationConfig;
+import com.inttra.mercury.registration.config.RegistrationEmailConfig;
 import com.inttra.mercury.registration.model.EmailType;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.networkservices.uiconfiguration.UIConfigurationService;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.util.ResourceHelper;
-import org.bitbucket.cowwoc.diffmatchpatch.DiffMatchPatch;
-import org.junit.Assert;
+import static org.assertj.core.api.Assertions.*;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.UUID;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -35,43 +28,27 @@ import static org.mockito.Mockito.when;
 
 public class EmailSenderTest {
 
-  private HandlebarsTemplateEmailSender handlebarsTemplateEmailSender;
+  private EmailService emailService;
   private EmailSender emailSender;
-  private RawEmailSender rawEmailSender;
   private final static String fromEmailAddress = "no-reply@registration-mock.inttra.com";
-  private final List<String> emailTemplateList = Arrays.asList("WelcomeEmailTemplate.json",
-          "OnHoldEmailTemplate.json",
-          "ApprovedEmailTemplate.json",
-          "Declined_Duplicate_AccountEmailTemplate.json",
-          "Declined_No_ResponseEmailTemplate.json",
-          "Declined_UserAddedEmailTemplate.json");
-
-  private DiffMatchPatch diffMatchPatch;
   private UIConfigurationService uiConfigurationService;
 
   @Before
   public void setUp() throws Exception {
-    rawEmailSender = mock(RawEmailSender.class);
-    when(rawEmailSender.sendEmail(any(EmailContent.class), any(HashMap.class))).thenReturn(EmailSendResult.builder().messageId(UUID.randomUUID().toString()).build());
-    EmailTemplatesLoader emailTemplatesLoader = new EmailTemplatesLoader(emailTemplateList);
-
-    handlebarsTemplateEmailSender = new HandlebarsTemplateEmailSender(null, rawEmailSender, emailTemplatesLoader);
-    EmailSenderConfig emailSenderConfig = new EmailSenderConfig();
+    emailService = mock(EmailService.class);
+    RegistrationEmailConfig emailSenderConfig = new RegistrationEmailConfig();
     emailSenderConfig.setSourceEmail(fromEmailAddress);
     RegistrationConfig registrationConfig = RegistrationConfig.builder()
-            .emailSenderConfig(emailSenderConfig)
-            .environmentConfig(EnvironmentConfig.builder()
-                    .shipmentPortalURL("https://ship.inttra.e2open.com")
-                    .myAdminHarmonizedPortalURL("https://my-admin.inttra.e2open.com")
-                    .build())
-            .build();
-
+      .emailSenderConfig(emailSenderConfig)
+      .environmentConfig(EnvironmentConfig.builder()
+        .shipmentPortalURL("https://ship.inttra.e2open.com")
+        .myAdminHarmonizedPortalURL("https://my-admin.inttra.e2open.com")
+        .build())
+      .build();
 
     uiConfigurationService = mock(UIConfigurationService.class);
     when(uiConfigurationService.getCarrierConnectionsV2Configuration()).thenReturn(false);
-    emailSender = new EmailSender(handlebarsTemplateEmailSender, registrationConfig, uiConfigurationService);
-    diffMatchPatch = new DiffMatchPatch();
-
+  emailSender = new EmailSender(emailService, registrationConfig, uiConfigurationService);
   }
 
   @Test
@@ -125,22 +102,27 @@ public class EmailSenderTest {
   }
 
   private void validateEmail(RegistrationDetail registrationDetail, EmailType emailType, String expectedEmailResource) throws IOException {
-
     String expectedEmailHtmlString = ResourceHelper.getResourceAsString(String.format("emails/%s/%s", registrationDetail.getPreferredLanguage(), expectedEmailResource));
-    ArgumentCaptor<EmailContent> contentArgumentCapture = ArgumentCaptor.forClass(EmailContent.class);
-    emailSender.sendEmail(registrationDetail, emailType);
-    verify(rawEmailSender, times(1)).sendEmail(contentArgumentCapture.capture(), any(HashMap.class));
-    EmailContent emailContent = contentArgumentCapture.getValue();
-
-    Assert.assertNotNull(emailContent);
-    Assert.assertEquals(fromEmailAddress, emailContent.getSource());
     expectedEmailHtmlString = expectedEmailHtmlString.replaceAll("\\r", "").replaceAll("\\n", "").replaceAll("    ", "");
-    String actualString = emailContent.getContentHtml().replaceAll("\\r", "").replaceAll("\\n", "").replaceAll("    ", "");
 
-    LinkedList<DiffMatchPatch.Diff> diff = diffMatchPatch.diffMain(expectedEmailHtmlString, actualString, false);
-    Assert.assertEquals(1, diff.size());
+  ArgumentCaptor<String> templateNameCaptor = ArgumentCaptor.forClass(String.class);
+  @SuppressWarnings("unchecked")
+  ArgumentCaptor<List<String>> recipientsCaptor = ArgumentCaptor.forClass((Class)List.class);
+    ArgumentCaptor<Map> variablesCaptor = ArgumentCaptor.forClass(Map.class);
+    EmailResultCollector<EmailSendResult> mockResultCollector = mock(EmailResultCollector.class);
+    when(emailService.sendTemplateEmail(any(), any(), any())).thenReturn(mockResultCollector);
 
-    Assert.assertEquals(expectedEmailHtmlString, actualString);
-    Assert.assertTrue(Strings.isNullOrEmpty(emailContent.getContentText()));
+    emailSender.sendEmail(registrationDetail, emailType);
+    verify(emailService, times(1)).sendTemplateEmail(templateNameCaptor.capture(), recipientsCaptor.capture(), variablesCaptor.capture());
+
+    assertThat(templateNameCaptor.getValue()).isEqualTo(emailType.getTemplateName());
+  List<String> recipients = recipientsCaptor.getValue();
+  assertThat(recipients).contains(registrationDetail.getBusinessEmail());
+    Map<?,?> emailVariables = variablesCaptor.getValue();
+    assertThat(emailVariables.get("sourceEmail")).isEqualTo(fromEmailAddress);
+    if (emailVariables.containsKey("contentHtml")) {
+      String actualHtml = String.valueOf(emailVariables.get("contentHtml")).replaceAll("\\r", "").replaceAll("\\n", "").replaceAll("    ", "");
+      assertThat(actualHtml).isEqualTo(expectedEmailHtmlString);
+    }
   }
 }

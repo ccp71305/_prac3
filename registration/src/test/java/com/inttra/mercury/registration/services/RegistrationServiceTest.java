@@ -1,6 +1,6 @@
 package com.inttra.mercury.registration.services;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
@@ -145,8 +145,8 @@ public class RegistrationServiceTest {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-        argument.setVersion(1);
-        argument.setHashKey(UUID.randomUUID().toString());
+  argument.setVersion(1);
+  argument.setRegistrationId(UUID.randomUUID().toString());
         return argument;
       }
     };
@@ -193,8 +193,8 @@ public class RegistrationServiceTest {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-        argument.setVersion(1);
-        argument.setHashKey(UUID.randomUUID().toString());
+  argument.setVersion(1);
+  argument.setRegistrationId(UUID.randomUUID().toString());
         return argument;
       }
     };
@@ -316,7 +316,7 @@ public class RegistrationServiceTest {
       public Object answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
         if(argument.getVersion() == 2) {
-          throw new ConditionalCheckFailedException("Version did not match the original message");
+          throw ConditionalCheckFailedException.builder().message("Version did not match the original message").build();
         }
         return argument;
       }
