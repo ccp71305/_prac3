@@ -56,7 +56,14 @@ import com.inttra.mercury.domainwhitelist.persistence.DomainWhitelistMapper;
 import com.inttra.mercury.domainwhitelist.resource.DomainWhitelistResource;
 import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
 import com.inttra.mercury.dynamodb.DynamoTableCommand;
-import com.inttra.mercury.eblproviders.resource.EblProviderResource;
+import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
+import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
+import com.inttra.mercury.eblproviders.persistence.mapper.EBLProviderMapper;
+import com.inttra.mercury.eblproviders.resource.CarrierEBLProviderConnectionResource;
+import com.inttra.mercury.eblproviders.resource.CarrierEBLProviderResource;
+import com.inttra.mercury.eblproviders.resource.EBLProviderResource;
+import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
+import com.inttra.mercury.eblproviders.service.EBLProviderService;
 import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.excel.module.ExcelModule;
@@ -171,245 +178,251 @@ import static com.inttra.mercury.controller.StandardExceptionMappers.ILLEGAL_ARG
  */
 public class NetworkServices {
 
-    /**
-     * Main entry point to the service application.
-     *
-     * @param args program argument, passed along as-is to the service.
-     * @throws Exception if something goes wrong.
-     */
-    public static void main(final String[] args) throws Exception {
-        List<Class<?>> myBatisMappersForReadOnlyConnection = new ArrayList<>(Arrays.asList(
-                DatabaseHealthCheckMapper.class,
-                IntegrationProfileFormatReadOnlyMapper.class,
-                CustomLocationMapperReadOnly.class,
-                PartnerCustomLocationMapperReadOnly.class,
-                LocationAliasReadOnlyMapper.class,
-                ParticipantAliasReadOnlyMapper.class,
-                CarrierServiceMapper.class,
-                CountryToContinentMapper.class,
-                ContainerTypeMapper.class,
-                PackageTypeMapper.class,
-                HSCodeMapper.class,
-                UserReadOnlyMapper.class,
-                GlobalCompanyReadOnlyMapper.class,
-                com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class,
-                StatusEventCodeMapper.class,
-                RewardsReadOnlyMapper.class,
-                OptionalValidationDefinitionMapper.class,
-                ModuleReadOnlyMapper.class,
-                CountryMapperReadOnly.class,
-                NetworkParticipantReadOnlyMapper.class,
-                DGSMapper.class,
-                DGSPackageTypeMapper.class,
-                NetworkParticipantEntitlementsReadOnlyMapper.class,
-                AuditTrailReadOnlyMapper.class));
+        /**
+         * Main entry point to the service application.
+         *
+         * @param args program argument, passed along as-is to the service.
+         * @throws Exception if something goes wrong.
+         */
+        public static void main(final String[] args) throws Exception {
+                List<Class<?>> myBatisMappersForReadOnlyConnection = new ArrayList<>(Arrays.asList(
+                                DatabaseHealthCheckMapper.class,
+                                IntegrationProfileFormatReadOnlyMapper.class,
+                                CustomLocationMapperReadOnly.class,
+                                PartnerCustomLocationMapperReadOnly.class,
+                                LocationAliasReadOnlyMapper.class,
+                                ParticipantAliasReadOnlyMapper.class,
+                                CarrierServiceMapper.class,
+                                CountryToContinentMapper.class,
+                                ContainerTypeMapper.class,
+                                PackageTypeMapper.class,
+                                HSCodeMapper.class,
+                                UserReadOnlyMapper.class,
+                                GlobalCompanyReadOnlyMapper.class,
+                                com.inttra.mercury.user.persistence.mercury.UserReadOnlyMapper.class,
+                                StatusEventCodeMapper.class,
+                                RewardsReadOnlyMapper.class,
+                                OptionalValidationDefinitionMapper.class,
+                                ModuleReadOnlyMapper.class,
+                                CountryMapperReadOnly.class,
+                                NetworkParticipantReadOnlyMapper.class,
+                                DGSMapper.class,
+                                DGSPackageTypeMapper.class,
+                                NetworkParticipantEntitlementsReadOnlyMapper.class,
+                                AuditTrailReadOnlyMapper.class,
+                                CarrierEBLProviderConnectionReadMapper.class));
 
+                List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
+                                GLVParticipantMapper.class,
+                                ConnectionsMapper.class,
+                                PartnershipMapper.class,
+                                GeographyMapper.class,
+                                GeographyManagementMapper.class,
+                                FormatMapper.class,
+                                UIConfigurationMapper.class,
+                                CountryMapper.class,
+                                SubdivisionMapper.class,
+                                LocationMapper.class,
+                                CustomLocationMapper.class,
+                                IntegrationProfileMapper.class,
+                                PartnerCustomLocationMapper.class,
+                                LocationAliasMapper.class,
+                                GlobalCompanyMapper.class,
+                                NetworkParticipantMapper.class,
+                                NetworkParticipantEntitlementsMapper.class,
+                                LegacyUserMapper.class,
+                                LegacyUserReadOnlyMapper.class,
+                                RewardsMapper.class,
+                                UserMapper.class,
+                                ConnectionsMapper.class,
+                                IntegrationProfileFormatMapper.class,
+                                ConnectionRuleMapper.class,
+                                CarrierConnectionMapper.class,
+                                CustomizationConfigurationMapper.class,
+                                ConnectionNotificationMapper.class,
+                                ProviderConfigurationMapper.class,
+                                ProviderInvocationMapper.class,
+                                GeographyStagingMapper.class,
+                                GeographyFileDetailsMapper.class,
+                                GeographyStagingAuditMapper.class,
+                                AuditTrailMapper.class,
+                                DomainWhitelistMapper.class,
+                                PaymentTermsMapper.class,
+                                EORIValidationResultMapper.class,
+                                CarrierEBLProviderConnectionMapper.class,
+                                EBLProviderMapper.class);
 
-        List<Class<?>> myBatisMappersForPrimaryConnection = Arrays.asList(ParticipantAliasMapper.class,
-                GLVParticipantMapper.class,
-                ConnectionsMapper.class,
-                PartnershipMapper.class,
-                GeographyMapper.class,
-                GeographyManagementMapper.class,
-                FormatMapper.class,
-                UIConfigurationMapper.class,
-                CountryMapper.class,
-                SubdivisionMapper.class,
-                LocationMapper.class,
-                CustomLocationMapper.class,
-                IntegrationProfileMapper.class,
-                PartnerCustomLocationMapper.class,
-                LocationAliasMapper.class,
-                GlobalCompanyMapper.class,
-                NetworkParticipantMapper.class,
-                NetworkParticipantEntitlementsMapper.class,
-                LegacyUserMapper.class,
-                LegacyUserReadOnlyMapper.class,
-                RewardsMapper.class,
-                UserMapper.class,
-                ConnectionsMapper.class,
-                IntegrationProfileFormatMapper.class,
-                ConnectionRuleMapper.class,
-                CarrierConnectionMapper.class,
-                CustomizationConfigurationMapper.class,
-                ConnectionNotificationMapper.class,
-                ProviderConfigurationMapper.class,
-                ProviderInvocationMapper.class,
-                GeographyStagingMapper.class,
-                GeographyFileDetailsMapper.class,
-                GeographyStagingAuditMapper.class,
-                AuditTrailMapper.class,
-                DomainWhitelistMapper.class,
-                PaymentTermsMapper.class,
-                EORIValidationResultMapper.class);
+                // Add mapper classes to XlogDB
+                List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
 
-        // Add mapper classes to XlogDB
-        List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
+                // Add mapper classes to inttraDB
+                List<Class<?>> inttraDBMapperClasses = Arrays.asList(
+                                InttraGlobalCompanyMapper.class,
+                                InttraGlobalCompanyMapper.class,
+                                ParticipantAliasInttraMapper.class,
+                                LocationAliasInttraMapper.class,
+                                ConnectionInttraMapper.class,
+                                SharedAliasInttraMapper.class,
+                                IntegrationProfileFormatInttraMapper.class,
+                                com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
+                                com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class,
+                                AuditTrailInttraMapper.class,
+                                PartnershipInttraMapper.class,
+                                ConnectionRuleInttraMapper.class,
+                                ConnectionInttraMigrationMapper.class);
 
-        // Add mapper classes to inttraDB
-        List<Class<?>> inttraDBMapperClasses = Arrays.asList(
-                InttraGlobalCompanyMapper.class,
-                InttraGlobalCompanyMapper.class,
-                ParticipantAliasInttraMapper.class,
-                LocationAliasInttraMapper.class,
-                ConnectionInttraMapper.class,
-                SharedAliasInttraMapper.class,
-                IntegrationProfileFormatInttraMapper.class,
-                com.inttra.mercury.networkparticipant.persistence.inttra.mapper.oracle.InttraCompanyMapper.class,
-                com.inttra.mercury.user.persistence.inttra.InttraUserMapper.class,
-                AuditTrailInttraMapper.class,
-                PartnershipInttraMapper.class,
-                ConnectionRuleInttraMapper.class,
-                ConnectionInttraMigrationMapper.class);
+                List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
+                                NetworkParticipantResource.class,
+                                CountryResource.class,
+                                SubdivisionResource.class,
+                                LocationResource.class,
+                                CustomLocationResource.class,
+                                PartnerCustomLocationResource.class,
+                                GeographyResource.class,
+                                GeographyManagementResource.class,
+                                FormatResource.class,
+                                IntegrationProfileResource.class,
+                                IntegrationProfileFormatResource.class,
+                                SubscriptionsResource.class,
+                                MessageRegisterResource.class,
+                                UIConfigurationResource.class,
+                                LocationAliasResource.class,
+                                ParticipantAliasResource.class,
+                                CarrierEBLProviderConnectionResource.class,
+                                CarrierEBLProviderResource.class,
+                                EBLProviderResource.class,
+                                ConnectionsResource.class,
+                                CarrierServiceResource.class,
+                                CarrierServiceAutocompleteResource.class,
+                                ContainerTypeResource.class,
+                                TradeLaneResource.class,
+                                CountryContinentResource.class,
+                                PackageTypeResource.class,
+                                PartnershipResource.class,
+                                HSCodeResource.class,
+                                BlacklistEmailResource.class,
+                                SubscriptionIPFResource.class,
+                                OptionalValidationResource.class,
+                                UMSServiceResource.class,
+                                XlogServiceResource.class,
+                                UserServiceResource.class,
+                                GlobalCompanyResource.class,
+                                UserResource.class,
+                                ComplianceScreeningResource.class,
+                                CompanyResource.class,
+                                StatusEventCodeResource.class,
+                                RewardsResource.class,
+                                ModuleResource.class,
+                                CustomerConnectionsResource.class,
+                                ConnectionRulesResource.class,
+                                CarrierConnectionsResource.class,
+                                DGSResource.class,
+                                ProviderConfigurationResource.class,
+                                ProviderResource.class,
+                                WaveBLResource.class,
+                                AuditTrailResource.class,
+                                DomainWhitelistResource.class,
+                                PaymentTermsResource.class,
+                                EORIServiceResource.class));
 
-        List<Class<?>> resourceList = new ArrayList<>(Arrays.asList(
-                NetworkParticipantResource.class,
-                CountryResource.class,
-                SubdivisionResource.class,
-                LocationResource.class,
-                CustomLocationResource.class,
-                PartnerCustomLocationResource.class,
-                GeographyResource.class,
-                GeographyManagementResource.class,
-                FormatResource.class,
-                IntegrationProfileResource.class,
-                IntegrationProfileFormatResource.class,
-                SubscriptionsResource.class,
-                MessageRegisterResource.class,
-                UIConfigurationResource.class,
-                LocationAliasResource.class,
-                ParticipantAliasResource.class,
-                EblProviderResource.class,
-                ConnectionsResource.class,
-                CarrierServiceResource.class,
-                CarrierServiceAutocompleteResource.class,
-                ContainerTypeResource.class,
-                TradeLaneResource.class,
-                CountryContinentResource.class,
-                PackageTypeResource.class,
-                PartnershipResource.class,
-                HSCodeResource.class,
-                BlacklistEmailResource.class,
-                SubscriptionIPFResource.class,
-                OptionalValidationResource.class,
-                UMSServiceResource.class,
-                XlogServiceResource.class,
-                UserServiceResource.class,
-                GlobalCompanyResource.class,
-                UserResource.class,
-                ComplianceScreeningResource.class,
-                CompanyResource.class,
-                StatusEventCodeResource.class,
-                RewardsResource.class,
-                ModuleResource.class,
-                CustomerConnectionsResource.class,
-                ConnectionRulesResource.class,
-                CarrierConnectionsResource.class,
-                DGSResource.class,
-                ProviderConfigurationResource.class,
-                ProviderResource.class,
-                WaveBLResource.class,
-                AuditTrailResource.class,
-                DomainWhitelistResource.class,
-                PaymentTermsResource.class,
-                EORIServiceResource.class));
+                List<Task> taskList = new ArrayList<>(Arrays.asList(
+                                new CountryMasterDataUpload(),
+                                new SubdivisionMasterDataUpload(),
+                                new LocationMasterDataUpload()));
 
-        List<Task> taskList = new ArrayList<>(Arrays.asList(
-                new CountryMasterDataUpload(),
-                new SubdivisionMasterDataUpload(),
-                new LocationMasterDataUpload()));
+                // Collection myBatisInterceptorCollection =
+                // Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
+                // Interception is no longer used (Moving away from MariaDB drivers)
 
+                List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
+                                MercuryCompanyService.class,
+                                MercuryUserService.class,
+                                RewardsService.class,
+                                ParticipantAliasService.class,
+                                LocationAliasService.class,
+                                ParticipantAliasMercuryService.class,
+                                LocationAliasMercuryService.class,
+                                PartnershipService.class,
+                                ConnectionService.class,
+                                ConnectionRulesService.class,
+                                ConnectionRuleDao.class,
+                                ConnectionRulesMigrationService.class,
+                                CarrierConnectionRequestsMigrationService.class, 
+                                                CarrierEBLProviderConnectionService.class, EBLProviderService.class);
 
-        //Collection myBatisInterceptorCollection = Arrays.asList(AuroraDBLoadBalancingInterceptor.class);
-        // Interception is no longer used (Moving away from MariaDB drivers)
+                List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
+                                com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
+                                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class,
+                                LocationAliasInttraService.class,
+                                PartnershipInttraService.class,
+                                ConnectionInttraService.class);
 
-        List<Class<?>> transactionalServicesForMercuryDB = Arrays.asList(CompanyService.class,
-                                                                        MercuryCompanyService.class,
-                                                                        MercuryUserService.class,
-                                                                        RewardsService.class,
-                                                                        ParticipantAliasService.class,
-                                                                        LocationAliasService.class,
-                                                                        ParticipantAliasMercuryService.class,
-                                                                        LocationAliasMercuryService.class,
-                                                                        PartnershipService.class,
-                                                                        ConnectionService.class,
-                                                                        ConnectionRulesService.class,
-                                                                        ConnectionRuleDao.class,
-                                                                        ConnectionRulesMigrationService.class,
-                                                                        CarrierConnectionRequestsMigrationService.class);
+                List<String> emailTemplatesList = new ArrayList<>();
+                emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
+                emailTemplatesList.addAll(ConnectionsEmailConstants.CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST);
+                emailTemplatesList.addAll(NetworkParticipantConstants.NETWORK_PARTICIPANT_NOTIFICATION_TEMPLATE_LIST);
 
+                InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
+                                .configurationClass(NetworkServicesConfig.class)
+                                .command(new DynamoTableCommand())
+                                .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
+                                .resources(resourceList)
+                                .tasks(taskList)
+                                .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(), e))
+                                // With ReadOnly Connection
+                                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                                                .name("mySql-aurora-network-readonly")
+                                                .jdbcHelper(JdbcHelper.MySQL)
+                                                .dataSourceFactory(c.getReadOnlyDatabase())
+                                                .environment(e)
+                                                .mybatisMapperClasses(myBatisMappersForReadOnlyConnection)
+                                                .build())
+                                // With Primary Connection
+                                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                                                .name("mySql-aurora-network-primary")
+                                                .jdbcHelper(JdbcHelper.MySQL)
+                                                .dataSourceFactory(c.getDatabase())
+                                                .environment(e)
+                                                .mybatisMapperClasses(myBatisMappersForPrimaryConnection)
+                                                .transactionalServiceClasses(transactionalServicesForMercuryDB)
+                                                .build())
+                                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                                                .name("oracle-xlog")
+                                                .jdbcHelper(JdbcHelper.Oracle_Service)
+                                                .dataSourceFactory(c.getXlogDatabase())
+                                                .environment(e)
+                                                .mybatisMapperClasses(xlogDBMapperClasses)
+                                                .transactionalServiceClasses(
+                                                                Collections.singletonList(XlogService.class))
+                                                .build())
 
-        List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
-                com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
-                UserService.class, InttraUserService.class, ParticipantAliasInttraService.class, LocationAliasInttraService.class,
-                PartnershipInttraService.class,
-                ConnectionInttraService.class);
+                                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
+                                                .name("oracle-inttradb")
+                                                .jdbcHelper(JdbcHelper.Oracle_Service)
+                                                .dataSourceFactory(c.getInttraDatabase())
+                                                .environment(e)
+                                                .mybatisMapperClasses(inttraDBMapperClasses)
+                                                .transactionalServiceClasses(transactionalServiceForInttraDB)
+                                                .build())
 
-        List<String> emailTemplatesList = new ArrayList<>();
-        emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
-        emailTemplatesList.addAll(ConnectionsEmailConstants.CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST);
-        emailTemplatesList.addAll(NetworkParticipantConstants.NETWORK_PARTICIPANT_NOTIFICATION_TEMPLATE_LIST);
+                                .moduleGenerator((c, e) -> new ServerModule(c, e))
+                                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
+                                .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
+                                .moduleGenerator((c, e) -> new ServiceDefinitionModule(c, e))
+                                .moduleGenerator((c, e) -> new SubscriptionModule(c))
+                                .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
+                                .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
+                                .moduleGenerator((c, e) -> new ProviderModule(c, e))
+                                .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
+                                .moduleGenerator((c, e) -> new GeographyModule(c, e))
+                                .moduleGenerator((c, e) -> new ExternalServiceModule(c.getExternalService(), e))
+                                .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
+                                .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
+                                .postSetupHook((c, e, i) -> ExcelModule
+                                                .startTempFilePurgeProcessor(c.getExcelConfiguration(), e, i))
+                                .build();
 
-
-        InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
-                .configurationClass(NetworkServicesConfig.class)
-                .command(new DynamoTableCommand())
-                .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
-                .resources(resourceList)
-                .tasks(taskList)
-                .moduleGenerator((c, e) -> new LocalCacheModule(c.getCustomLocationCacheConfig(),e))
-                // With ReadOnly Connection
-                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("mySql-aurora-network-readonly")
-                        .jdbcHelper(JdbcHelper.MySQL)
-                        .dataSourceFactory(c.getReadOnlyDatabase())
-                        .environment(e)
-                        .mybatisMapperClasses(myBatisMappersForReadOnlyConnection)
-                        .build())
-                // With Primary Connection
-                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("mySql-aurora-network-primary")
-                        .jdbcHelper(JdbcHelper.MySQL)
-                        .dataSourceFactory(c.getDatabase())
-                        .environment(e)
-                        .mybatisMapperClasses(myBatisMappersForPrimaryConnection)
-                        .transactionalServiceClasses(transactionalServicesForMercuryDB)
-                        .build())
-                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("oracle-xlog")
-                        .jdbcHelper(JdbcHelper.Oracle_Service)
-                        .dataSourceFactory(c.getXlogDatabase())
-                        .environment(e)
-                        .mybatisMapperClasses(xlogDBMapperClasses)
-                        .transactionalServiceClasses(Collections.singletonList(XlogService.class))
-                        .build())
-
-                .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
-                        .name("oracle-inttradb")
-                        .jdbcHelper(JdbcHelper.Oracle_Service)
-                        .dataSourceFactory(c.getInttraDatabase())
-                        .environment(e)
-                        .mybatisMapperClasses(inttraDBMapperClasses)
-                        .transactionalServiceClasses(transactionalServiceForInttraDB)
-                        .build())
-
-                .moduleGenerator((c, e) -> new ServerModule(c, e))
-                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
-                .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
-                .moduleGenerator((c, e) -> new ServiceDefinitionModule(c,e))
-                .moduleGenerator((c, e) -> new SubscriptionModule(c))
-                .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
-                .moduleGenerator((c, e) -> new CarrierConnectionsModule(c, e))
-                .moduleGenerator((c, e) -> new ProviderModule(c, e))
-                .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
-                .moduleGenerator((c, e) -> new GeographyModule(c, e))
-                .moduleGenerator((c, e) -> new ExternalServiceModule(c.getExternalService(), e))
-                .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
-                .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
-                .postSetupHook((c, e, i) -> ExcelModule.startTempFilePurgeProcessor(c.getExcelConfiguration(), e, i))
-                .build();
-
-        server.run(args);
-    }
+                server.run(args);
+        }
 }
