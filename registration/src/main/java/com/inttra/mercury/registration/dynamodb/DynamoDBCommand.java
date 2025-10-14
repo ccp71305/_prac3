@@ -1,11 +1,16 @@
 package com.inttra.mercury.registration.dynamodb;
 
+import com.inttra.mercury.cloudsdk.aws.config.AwsCredentialsProviderWrapper;
+import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
 import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
 import com.inttra.mercury.cloudsdk.database.util.DynamoDbAdminUtil;
 import com.inttra.mercury.registration.config.RegistrationConfig;
+import com.inttra.mercury.registration.model.Constants;
 import io.dropwizard.core.cli.ConfiguredCommand;
 import io.dropwizard.core.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeDefinition;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
@@ -27,11 +32,9 @@ public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
     
     @Override
     protected void run(Bootstrap<RegistrationConfig> bootstrap, Namespace namespace, RegistrationConfig config) throws Exception {
-        // Map RegistrationConfig to DynamoDbClientConfig
-        DynamoDbClientConfig clientConfig = mapToClientConfig(config);
         
-        try (DynamoDbClient dynamoDbClient = createDynamoDbClient(clientConfig)) {
-            String tableName = clientConfig.getTablePrefix() + "RegistrationDetail";
+        try (DynamoDbClient dynamoDbClient = createDynamoDbClient()) {
+            String tableName = config.getDynamoDbConfig().getEnvironment() + "_" + "RegistrationDetail";
             
             // Create key schema and attribute definitions manually for cloud-sdk
             List<KeySchemaElement> keySchema = List.of(
@@ -72,19 +75,19 @@ public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
                 false  // not pay-per-request
             );
             
-            // 2. Add GSI if not exists (REG_STATUS_SUBMITTED_ON_INDEX)
+            // 2. Add GSI if not exists (REGISTRATION_STATUS_SUBMITTED_ON_INDEX)
             DynamoDbAdminUtil.addGlobalSecondaryIndexIfNotExists(
                 dynamoDbClient,
                 tableName,
-                "REG_STATUS_SUBMITTED_ON_INDEX",
+                Constants.REG_STATUS_SUBMITTED_ON_INDEX_NAME,
                 "registrationStatus",
                 ScalarAttributeType.S,
                 "submittedOn",
                 ScalarAttributeType.S,
                 "ALL",
                 null,
-                clientConfig.getReadCapacityUnits() != null ? clientConfig.getReadCapacityUnits() : 10L,
-                clientConfig.getWriteCapacityUnits() != null ? clientConfig.getWriteCapacityUnits() : 10L
+                config.getDynamoDbConfig().getReadCapacityUnits() != null ? config.getDynamoDbConfig().getReadCapacityUnits() : 10L,
+                config.getDynamoDbConfig().getWriteCapacityUnits() != null ? config.getDynamoDbConfig().getWriteCapacityUnits() : 10L
             );
             
             // 3. Enable TTL
@@ -105,15 +108,17 @@ public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
         }
     }
     
-    private DynamoDbClient createDynamoDbClient(DynamoDbClientConfig config) {
+    private DynamoDbClient createDynamoDbClient() {
         
         return DynamoDbClient.builder()
-            .region(software.amazon.awssdk.regions.Region.US_EAST_1) // Configure as needed
+            .region(Region.US_EAST_1)
             .build();
     }
     
     private DynamoDbClientConfig mapToClientConfig(RegistrationConfig config) {
         return DynamoDbClientConfig.builder()
+            .region(AwsRegionWrapper.of(String.valueOf(Region.US_EAST_1)))
+            .credentialsProvider(AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create()))
             .tablePrefix(config.getDynamoDbConfig().getEnvironment() + "_")
             .readCapacityUnits(config.getDynamoDbConfig().getReadCapacityUnits())
             .writeCapacityUnits(config.getDynamoDbConfig().getWriteCapacityUnits())

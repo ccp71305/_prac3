@@ -12,6 +12,8 @@ import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.registration.config.AuditConverter;
+import com.inttra.mercury.registration.converters.MessageLogListConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -309,5 +311,15 @@ public class RegistrationDetail implements EntityId {
     @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
     public OffsetDateTime getApprovedOn() {
         return approvedOn;
+    }
+    
+    @DynamoDbConvertedBy(MessageLogListConverter.class)
+    public List<MessageLog> getActivityMessageLogs() {
+        return activityMessageLogs;
+    }
+    
+    @DynamoDbConvertedBy(AuditConverter.class)
+    public Audit getAudit() {
+        return audit;
     }
 }

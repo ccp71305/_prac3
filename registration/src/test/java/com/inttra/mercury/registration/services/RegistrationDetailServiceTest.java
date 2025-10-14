@@ -1,9 +1,8 @@
 package com.inttra.mercury.registration.services;
 
-import com.amazonaws.services.dynamodbv2.model.AmazonDynamoDBException;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.RegistrationStatus;
@@ -19,6 +18,7 @@ import org.mockito.stubbing.Answer;
 
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.SecurityContext;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -177,10 +177,10 @@ public class RegistrationDetailServiceTest {
     verifyNoMoreInteractions(registrationDao);
   }
 
-  @Test(expected = AmazonDynamoDBException.class)
+  @Test(expected = DynamoDbException.class)
   public void saveException() throws IOException {
     RegistrationDetail registrationRequest = JsonSupport.fromJson(ResourceHelper.getResourceAsString("registrationdetails/request.json"), RegistrationDetail.class);
-    when(registrationDao.save(registrationRequest)).thenThrow(new AmazonDynamoDBException("Amazon DB Exception"));
+    when(registrationDao.save(registrationRequest)).thenThrow(DynamoDbException.builder().message("Amazon DB Exception").build());
     registrationDetailService.save(registrationRequest);
   }
 
@@ -278,7 +278,7 @@ public class RegistrationDetailServiceTest {
   }
 
   @Test
-  public void deleteRegistration() throws DBRecordNotFoundException {
+  public void deleteRegistration() {
     String registrationId = UUID.randomUUID().toString();
     when(registrationDao.exists(registrationId)).thenReturn(true);
     registrationDetailService.delete(registrationId);
@@ -288,7 +288,7 @@ public class RegistrationDetailServiceTest {
   }
 
   @Test(expected = NotFoundException.class)
-  public void deleteRegistrationException() throws DBRecordNotFoundException {
+  public void deleteRegistrationException() {
     String registrationId = UUID.randomUUID().toString();
     when(registrationDao.exists(registrationId)).thenReturn(false);
     registrationDetailService.delete(registrationId);

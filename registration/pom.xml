@@ -12,7 +12,7 @@
     <version>1.0</version>
 
     <properties>
-        <mercury.commons.version>1.0.5-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.6-SNAPSHOT</mercury.commons.version>
         <mercury.dynamodbclient.version>1.R.01.018</mercury.dynamodbclient.version>
         <mercury.emailsender.version>1.R.01.018</mercury.emailsender.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
@@ -108,39 +108,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!--<dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>5.10.0</version>
-            <scope>test</scope>
-        </dependency>-->
-        <!-- JUnit Platform Dependencies -->
-        <!--<dependency>
-            <groupId>org.junit.platform</groupId>
-            <artifactId>junit-platform-commons</artifactId>
-            <version>1.10.0</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.platform</groupId>
-            <artifactId>junit-platform-engine</artifactId>
-            <version>1.10.0</version>
-            <scope>test</scope>
-        </dependency>-->
-
-        <!-- Testcontainers for integration testing -->
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>1.19.0</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>localstack</artifactId>
-            <version>1.19.0</version>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
     <build>
         <plugins>
