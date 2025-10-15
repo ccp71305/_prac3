@@ -83,25 +83,29 @@ public class AppianwayIntegrator {
     }
 
     private void sendSubscription(String rootWorkflow, String workflowId, String fileName, String ceId, Action action, String subscriptionId) {
-        log.info("Message with workflowId:{} sent to {}", rootWorkflow, action.getRefId());
-        IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
-        MetaData metaData = buildMetaData(rootWorkflow, workflowId, configuration.getS3WorkspaceConfig().getBucket(),
-                fileName,
-                COMPONENT_NAME,
-                CONTEXT_CODE,
-                action.getRefId(),
-                integrationProfileFormat.getFormatId(),
-                integrationProfileFormat.getIntegrationProfileId(),
-                ceId,
-                action.getActionType(),
-                subscriptionId
-        );
-        log.debug(Json.toJsonString(metaData));
-        String queueName = configuration.getSqsDistributorConfig().getQueueUrl();
-        if (action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
-            queueName = configuration.getSqsRestDistributorConfig().getQueueUrl();
+        if (action.getRefId() != null) {
+            log.info("Message with workflowId:{} sent to {}", rootWorkflow, action.getRefId());
+            IntegrationProfileFormat integrationProfileFormat = integrationProfileFormatService.getIntegrationProfileFormat(action.getRefId());
+            MetaData metaData = buildMetaData(rootWorkflow, workflowId, configuration.getS3WorkspaceConfig().getBucket(),
+                    fileName,
+                    COMPONENT_NAME,
+                    CONTEXT_CODE,
+                    action.getRefId(),
+                    integrationProfileFormat.getFormatId(),
+                    integrationProfileFormat.getIntegrationProfileId(),
+                    ceId,
+                    action.getActionType(),
+                    subscriptionId
+            );
+            log.debug(Json.toJsonString(metaData));
+            String queueName = configuration.getSqsDistributorConfig().getQueueUrl();
+            if (action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
+                queueName = configuration.getSqsRestDistributorConfig().getQueueUrl();
+            }
+            sqsClient.sendMessage(queueName, Json.toJsonString(metaData));
+        } else {
+            log.info("Message with workflowId:{} could not be sent to target as action ref was null", rootWorkflow);
         }
-        sqsClient.sendMessage(queueName, Json.toJsonString(metaData));
     }
 
     private MetaData buildMetaData(String rootWorkflowId, String workflowId, String bucket, String fileName,
