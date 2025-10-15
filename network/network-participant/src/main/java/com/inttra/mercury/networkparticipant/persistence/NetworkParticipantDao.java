@@ -180,7 +180,7 @@ public class NetworkParticipantDao {
                 networkFunction.setNetworkParticipantId(networkParticipant.getId());
                 networkFunction.setLastModifiedBy(networkParticipant.getLastModifiedBy());
                 networkFunction.setLastModifiedDateUtc(new Date());
-                mapper.upsert(networkFunction);
+                mapper.upsertNetworkFunction(networkFunction);
             }
         }
 
@@ -363,5 +363,29 @@ public class NetworkParticipantDao {
     public Contact updateCompanyContact( Contact contactToUpdate, int networkParticipantId) {
         mapper.updateCompanyContact(contactToUpdate);
         return mapper.getContact(networkParticipantId);
+    }
+
+    public NetworkFunction getFunction(int networkParticipantId) {
+        return mapper.getFunction(networkParticipantId);
+    }
+
+    public List<NetworkFunction> getAllNetworkFunctionsByNpID(int networkParticipantId) {
+        return mapper.getAllNetworkFunctionsById(networkParticipantId);
+    }
+
+    public void deleteNetworkFunction(int id, String functionCode) {
+        mapper.deleteNetworkFunctionFromAPI(id, functionCode);
+    }
+
+    public void updateNetworkFunction(NetworkFunction networkFunction){
+        mapper.updateNetworkFunction(networkFunction);
+    }
+
+    public void insertNetworkFunction(NetworkFunction networkFunction){
+        mapper.insertNetworkFunctionFromAPI(networkFunction);
+    }
+
+    public NetworkParticipant selectById(int Id){
+        return mapper.selectById(Id);
     }
 }

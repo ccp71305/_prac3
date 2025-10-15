@@ -23,6 +23,8 @@ import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.networkparticipant.model.NetworkFunction;
 import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
@@ -30,6 +32,7 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.BeanValidator;
+import jakarta.validation.Valid;
 import jakarta.ws.rs.core.StreamingOutput;
 import lombok.extern.slf4j.Slf4j;
 
@@ -636,5 +639,163 @@ public class NetworkParticipantService {
         }
 
         return excelWriter.getWorkBookAsStreaming();
+    }
+
+    public void insertNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, NetworkFunction networkFunction) {
+        // Validate the function code using the enum helper method
+        if (!NetworkFunctionCodeType.isValidFunctionCode(String.valueOf(networkFunction.getFunctionCode()))) {
+            throw new WebApplicationException(String.format("Provided FunctionCode: %s is not Valid", networkFunction.getFunctionCode()), Response.Status.BAD_REQUEST);
+        }
+
+        // Get NetworkParticipant by id
+        NetworkParticipant networkParticipantFromDb =networkParticipantDao.selectById(networkParticipantId);
+
+        // Fixed null check - check the object itself first, then its properties
+        if (networkParticipantFromDb == null) {
+            throw new NotFoundException("No NetworkParticipant found with the given NetworkParticipantId: " + networkParticipantId);
+        }
+
+        // Get all NetworkFunctions for the participant from DB
+        List<NetworkFunction> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+
+        // Check if the function code already exists for the participant
+        for (NetworkFunction nfFromDB : allNetworkFunctionsFromDB) {
+            if(nfFromDB.getFunctionCode().equals(networkFunction.getFunctionCode())) {
+                throw new WebApplicationException(String.format("NetworkFunction with functionCode: %s already exists for networkParticipantId: %s",
+                    networkFunction.getFunctionCode(), networkParticipantFromDb.getId()), Response.Status.BAD_REQUEST);
+            }
+        }
+
+        // Set audit fields for the new network function
+        networkFunction.setActive(networkFunction.isActive());
+        networkFunction.setLastModifiedBy(loggedInUser.getId());
+        networkFunction.setLastModifiedDateUtc(new Date());
+        networkFunction.setNetworkParticipantId(networkParticipantFromDb.getId());
+
+        log.info("Inserting Network Function for networkParticipantId: {}, functionCode: {}",
+            networkFunction.getNetworkParticipantId(), networkFunction.getFunctionCode());
+
+        // Use the new insert method from the mapper
+        networkParticipantDao.insertNetworkFunction(networkFunction);
+
+        log.info("Successfully inserted NetworkFunction for networkParticipantId: {}, functionCode: {}",
+            networkFunction.getNetworkParticipantId(), networkFunction.getFunctionCode());
+    }
+
+
+    public List<NetworkFunction> updateNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, String functionCode, boolean functionCodeActiveflag){
+
+        // Get NetworkParticipant by id
+        NetworkParticipant networkParticipantFromDb =networkParticipantDao.selectById(networkParticipantId);
+
+        // Validate the function code using the enum helper method
+        if (!NetworkFunctionCodeType.isValidFunctionCode(String.valueOf(functionCode))) {
+            throw new WebApplicationException(String.format("Provided FunctionCode: %s is not Valid", functionCode), Response.Status.BAD_REQUEST);
+        }
+
+        // Fixed null check - check the object itself first, then its properties
+        if (networkParticipantFromDb == null) {
+            throw new NotFoundException("No NetworkParticipant found with the given NetworkParticipantId: " + networkParticipantId);
+        }
+
+        // Get all NetworkFunctions for the participant from DB
+        List<NetworkFunction> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+
+        NetworkFunction networkFunctionFromDB = null;
+
+        // Find the matching network function from DB for comparison
+        for (NetworkFunction nfFromDB : allNetworkFunctionsFromDB) {
+            if(String.valueOf(nfFromDB.getFunctionCode()).equals(functionCode)) {
+                networkFunctionFromDB = nfFromDB;
+                break;
+            }
+        }
+
+        // If function code doesn't exist in DB, throw exception
+        if (networkFunctionFromDB == null) {
+            throw new NotFoundException(String.format("NetworkFunction with functionCode: %s not found for networkParticipantId: %s",
+                functionCode, networkParticipantId));
+        }
+
+        // Compare the network function from DB with the request
+        boolean hasChanges = false;
+        StringBuilder changeLog = new StringBuilder();
+
+        // Compare active status
+        if (networkFunctionFromDB.isActive() != functionCodeActiveflag) {
+            changeLog.append(String.format("Active: %s -> %s; ",
+                networkFunctionFromDB.isActive(), functionCodeActiveflag));
+            networkFunctionFromDB.setActive(functionCodeActiveflag);
+            hasChanges = true;
+        }
+
+        // Only proceed with update if there are actual changes
+        if (hasChanges) {
+            // Set audit fields for the update
+            networkFunctionFromDB.setLastModifiedBy(loggedInUser.getId());
+            networkFunctionFromDB.setLastModifiedDateUtc(new Date());
+            networkFunctionFromDB.setNetworkParticipantId(networkParticipantFromDb.getId());
+
+            log.info("Updating Network Function for networkParticipantId: {}, functionCode: {} - Changes: {}",
+                networkParticipantId, functionCode, changeLog.toString());
+
+            // Use the new update method from the mapper
+            networkParticipantDao.updateNetworkFunction(networkFunctionFromDB);
+
+            log.info("Successfully updated NetworkFunction for networkParticipantId: {}, functionCode: {}",
+                networkParticipantId, functionCode);
+        } else {
+            log.error("No changes detected for NetworkFunction with functionCode: {} and networkParticipantId: {} - DB and request values are identical",
+                functionCode, networkParticipantId);
+            throw new WebApplicationException(String.format("No changes detected for NetworkFunction with functionCode: %s and networkParticipantId: %s - DB and request values are identical",
+                functionCode, networkParticipantId), Response.Status.BAD_REQUEST);
+        }
+
+        return networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+    }
+
+    public void deleteNetworkFunction(Integer networkParticipantId, String functionCode) {
+        // Check for NP present for given inttraCompanyId
+        if(networkParticipantId == null){
+            throw new NotFoundException("InttraCompanyId Cannot Be Empty");
+        }
+
+        //Check provided function code is valid
+        if (!NetworkFunctionCodeType.isValidFunctionCode(String.valueOf(functionCode))) {
+            throw new WebApplicationException(String.format("Provided FunctionCode: %s is not Valid", functionCode), Response.Status.BAD_REQUEST);
+        }
+
+        // Get NetworkParticipant by id
+        NetworkParticipant networkParticipant =networkParticipantDao.selectById(networkParticipantId);
+
+
+        if (networkParticipant == null || Strings.isNullOrEmpty(String.valueOf(networkParticipantId))) {
+            throw new NotFoundException("No NetworkParticipant found with the given networkParticipantId: " + networkParticipantId);
+        }
+
+        // Get all NetworkFunctions for the participant
+        List<NetworkFunction> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+        if (allNetworkFunctionsFromDB.isEmpty()) {
+            throw new NotFoundException("No NetworkFunction found with the given networkParticipantId: " + networkParticipantId);
+        }
+
+        boolean isFunctioncodePresent = false;
+        for(NetworkFunction eachNF : allNetworkFunctionsFromDB){
+
+            if(String.valueOf(eachNF.getFunctionCode()).equals(functionCode)){
+                // Delete the requested Network Function
+                isFunctioncodePresent = true;
+            }
+        }
+
+        if(isFunctioncodePresent){
+            log.info("Delete Network Function for networkParticipantId: {}, functionCode: {}", networkParticipantId, functionCode);
+            networkParticipantDao.deleteNetworkFunction(networkParticipant.getId() ,functionCode);
+        }
+        else {
+            log.error("No NetworkFunction found with the given functionCode: {} for networkParticipantId: {}", functionCode, networkParticipantId);
+            throw new WebApplicationException(String.format("NetworkFunction with functionCode: %s not found for networkParticipantId: %s",
+                functionCode, networkParticipantId));
+        }
     }
 }
