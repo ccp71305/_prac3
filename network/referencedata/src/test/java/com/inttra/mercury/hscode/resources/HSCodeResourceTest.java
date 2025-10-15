@@ -1,14 +1,17 @@
 package com.inttra.mercury.hscode.resources;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.hscode.persistence.mapper.aurora.HSCodeMapper;
 import org.junit.*;
+import org.junit.experimental.categories.Category;
 
 import java.util.Collections;
 
 import static org.junit.Assert.*;
 
+@Category(IntegrationTest.class)
 public class HSCodeResourceTest {
 
     private static HSCodeResource instance;

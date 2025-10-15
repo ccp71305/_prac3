@@ -1,6 +1,7 @@
 package com.inttra.mercury.globalCompany.service;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyRepository;
 import com.inttra.mercury.globalcompany.persistence.InttraGlobalCompanyMapper;
@@ -22,6 +23,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 import org.mockito.Mock;
 
 import jakarta.ws.rs.core.SecurityContext;
@@ -39,6 +41,7 @@ import static org.mockito.Mockito.mock;
 /**
  * Test for Network Participant Resource
  */
+@Category(IntegrationTest.class)
 public class GlobalCompanyServiceTest {
 
     @Mock

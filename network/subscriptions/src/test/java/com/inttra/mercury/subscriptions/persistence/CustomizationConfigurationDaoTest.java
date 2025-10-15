@@ -1,6 +1,7 @@
 package com.inttra.mercury.subscriptions.persistence;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.subscriptions.model.ContextCode;
 import com.inttra.mercury.subscriptions.model.CustomizationConfiguration;
@@ -10,11 +11,13 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+@Category(IntegrationTest.class)
 public class CustomizationConfigurationDaoTest {
 
     private static CustomizationConfigurationDao dao;

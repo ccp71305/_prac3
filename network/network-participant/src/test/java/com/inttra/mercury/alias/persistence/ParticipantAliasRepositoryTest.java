@@ -3,17 +3,20 @@ package com.inttra.mercury.alias.persistence;
 import com.inttra.mercury.alias.model.Alias;
 import com.inttra.mercury.alias.model.OwnerEntityType;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 
+@Category(IntegrationTest.class)
 public class ParticipantAliasRepositoryTest {
 
     private static ParticipantAliasRepository participantAliasRepository;

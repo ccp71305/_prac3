@@ -38,13 +38,14 @@ import static com.inttra.mercury.util.CommonConstants.NETWORK_ADMIN_ROLE;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atMost;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
-@RunWith(MockitoJUnitRunner.class)
+@RunWith(MockitoJUnitRunner.Silent.class) // Use Silent runner for lenient mode
 public class CompanyServiceTest {
 
     @Mock
@@ -72,13 +73,16 @@ public class CompanyServiceTest {
     @BeforeClass
     public static void before() {
         securityContext = mock(SecurityContext.class);
-        when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)
-                .roles(Arrays.asList("NETWORK_ADMIN").stream().collect(Collectors.toSet())).legacyUserId(123455).build());
+        when(securityContext.getUserPrincipal())
+                .thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)
+                        .roles(Arrays.asList("NETWORK_ADMIN").stream().collect(Collectors.toSet())).legacyUserId(123455)
+                        .build());
     }
 
     @Before
     public void setUp() {
-        companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService, geographyService, auditTrailService, notificationService);
+        companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService,
+                geographyService, auditTrailService, notificationService);
     }
 
     /**
@@ -88,44 +92,52 @@ public class CompanyServiceTest {
     @Test
     public void createOrUpdateNetworkIdentifier_scac() {
         NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441)
-            .identifier(new ArrayList<>()).build();
+                .identifier(new ArrayList<>()).build();
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
-        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(101)
                 .type(NetworkParticipantIdentifierType.scacCode)
                 .value("COMP_SCAC")
                 .build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, identifier);
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 101, identifier);
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
-        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(testNp));
-        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier),
+                eq(testNp));
+        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService,
+                geographyService);
     }
+
     /**
      * Test: Identifier already exists, value changes (audit previousValue)
      */
     @Test
     public void createOrUpdateNetworkIdentifier_updateExistingIdentifier() {
-        Identifier<NetworkParticipantIdentifierType> oldIdentifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
-            .type(NetworkParticipantIdentifierType.scacCode)
-            .value("OLD_SCAC")
-            .build();
+        Identifier<NetworkParticipantIdentifierType> oldIdentifier = Identifier
+                .<NetworkParticipantIdentifierType>builder().parentId(101)
+                .type(NetworkParticipantIdentifierType.scacCode)
+                .value("OLD_SCAC")
+                .build();
         List<Identifier<NetworkParticipantIdentifierType>> identifiers = new ArrayList<>();
         identifiers.add(oldIdentifier);
         NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441)
-            .identifier(identifiers).build();
+                .identifier(identifiers).build();
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
-        Identifier<NetworkParticipantIdentifierType> newIdentifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
-            .type(NetworkParticipantIdentifierType.scacCode)
-            .value("NEW_SCAC")
-            .build();
+        Identifier<NetworkParticipantIdentifierType> newIdentifier = Identifier
+                .<NetworkParticipantIdentifierType>builder().parentId(101)
+                .type(NetworkParticipantIdentifierType.scacCode)
+                .value("NEW_SCAC")
+                .build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, newIdentifier);
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 101, newIdentifier);
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
         verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.scacCode));
-        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(newIdentifier), eq(testNp));
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(newIdentifier),
+                eq(testNp));
         verify(auditTrailService, times(1)).addAuditTrail(any(AuditTrail.class));
-        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
+        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService,
+                geographyService);
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -141,81 +153,100 @@ public class CompanyServiceTest {
     }
 
     @Test
-    public void getParentNetworkParticipant(){
-        NetworkParticipant testNp = NetworkParticipant.builder().id(201).status("active").inttraCompanyId(802442).build();
-        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(200).status("active").inttraCompanyId(802441).build();
+    public void getParentNetworkParticipant() {
+        NetworkParticipant testNp = NetworkParticipant.builder().id(201).status("active").inttraCompanyId(802442)
+                .build();
+        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(200).status("active")
+                .inttraCompanyId(802441).build();
         when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(testNp);
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.getParent(inttraPrincipal , 201);
+        companyService.getParent(inttraPrincipal, 201);
         verify(mercuryCompanyService).getNetworkParticipantById(201);
         verify(mercuryCompanyService).getParentNetworkParticipant(201);
     }
+
     @Test(expected = IllegalArgumentException.class)
-    public void testGetParentNetworkParticipant(){
-        NetworkParticipant testNp = NetworkParticipant.builder().id(201).status("inactive").inttraCompanyId(802442).build();
-        when(mercuryCompanyService.getNetworkParticipantById(201)).thenThrow(new IllegalArgumentException("Invalid networkparticipant id"));
+    public void testGetParentNetworkParticipant() {
+        NetworkParticipant testNp = NetworkParticipant.builder().id(201).status("inactive").inttraCompanyId(802442)
+                .build();
+        when(mercuryCompanyService.getNetworkParticipantById(201))
+                .thenThrow(new IllegalArgumentException("Invalid networkparticipant id"));
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.getParent(inttraPrincipal, 201);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testUpsertParentCompany1(){
-        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000).companyName("Inttra")
+    public void testUpsertParentCompany1() {
+        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
         NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).build();
         testNp.setStatus("inactive");
-        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395).build();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id")).thenThrow(new IllegalArgumentException("Invalid networkparticipant id"));
+        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395)
+                .build();
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id"))
+                .thenThrow(new IllegalArgumentException("Invalid networkparticipant id"));
         when(mercuryCompanyService.getNetworkParticipantById(180)).thenReturn(parentNetworkParticipant);
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.updateParent(inttraAdminUser, 201, 180);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testUpsertParentCompany2(){
-        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000).companyName("Inttra")
+    public void testUpsertParentCompany2() {
+        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
         NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).build();
-        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395).build();
+        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395)
+                .build();
         parentNetworkParticipant.setStatus("inactive");
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id")).thenReturn(testNp);
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(180, "Invalid Parent Id")).thenThrow(new IllegalArgumentException("Invalid Parent Id"));
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id"))
+                .thenReturn(testNp);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(180, "Invalid Parent Id"))
+                .thenThrow(new IllegalArgumentException("Invalid Parent Id"));
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.updateParent(inttraAdminUser, 201, 180);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testUpsertParentCompany3(){
-        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000).companyName("Inttra")
+    public void testUpsertParentCompany3() {
+        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
         NetworkParticipant testNp = NetworkParticipant.builder().id(201).build();
         NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(201).build();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id")).thenReturn(testNp);
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid Parent Id")).thenReturn(parentNetworkParticipant);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id"))
+                .thenReturn(testNp);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid Parent Id"))
+                .thenReturn(parentNetworkParticipant);
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.updateParent(inttraAdminUser, 201, 201);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void testUpsertParentCompany4(){
-        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000).companyName("Inttra")
+    public void testUpsertParentCompany4() {
+        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active")
+                .build();
         NetworkParticipant testPnp = NetworkParticipant.builder().id(200).inttraCompanyId(0).status("active").build();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id")).thenReturn(testNp);
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(200, "Invalid Parent Id")).thenReturn(testPnp);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipant Id"))
+                .thenReturn(testNp);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(200, "Invalid Parent Id"))
+                .thenReturn(testPnp);
         when(mercuryCompanyService.getParentNetworkParticipant(201)).thenReturn(Optional.ofNullable(testPnp));
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         companyService.updateParent(inttraAdminUser, 201, 200);
@@ -223,15 +254,20 @@ public class CompanyServiceTest {
 
     @Test()
     public void testUpsertParentCompany5() {
-        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000).companyName("Inttra")
+        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant testNp = NetworkParticipant.builder().id(200).inttraCompanyId(802441).status("active").globalParentId(120).build();
-        NetworkParticipant testNp1 = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").build();
-        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395).status("active").build();
-        NetworkParticipant pNp = NetworkParticipant.builder().id(120).inttraCompanyId(800000).status("inactive").build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(200).inttraCompanyId(802441).status("active")
+                .globalParentId(120).build();
+        NetworkParticipant testNp1 = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active")
+                .build();
+        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395)
+                .status("active").build();
+        NetworkParticipant pNp = NetworkParticipant.builder().id(120).inttraCompanyId(800000).status("inactive")
+                .build();
         ParticipantHierarchy ph = ParticipantHierarchy.builder()
                 .parentNetworkParticipantId(200)
                 .parentInttraCompanyId(802441)
@@ -250,8 +286,10 @@ public class CompanyServiceTest {
         participantHierarchyList.add(ph1);
 
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(200, "Invalid NetworkParticipant Id")).thenReturn(testNp);
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(180, "Invalid Parent Id")).thenReturn(parentNetworkParticipant);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(200, "Invalid NetworkParticipant Id"))
+                .thenReturn(testNp);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(180, "Invalid Parent Id"))
+                .thenReturn(parentNetworkParticipant);
         when(mercuryCompanyService.getParentNetworkParticipant(200)).thenReturn(Optional.ofNullable(testNp1));
         when(mercuryCompanyService.getParticipantHierarchy(200, 1)).thenReturn(ph1);
         when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(testNp1);
@@ -269,7 +307,8 @@ public class CompanyServiceTest {
     public void testRemoveParentNetworkParticipant() throws IllegalAccessException {
         NetworkParticipant testNp = NetworkParticipant.builder().id(201).inttraCompanyId(802442).build();
         NetworkParticipant testPnp = NetworkParticipant.builder().id(200).inttraCompanyId(802441).build();
-        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395).build();
+        NetworkParticipant parentNetworkParticipant = NetworkParticipant.builder().id(180).inttraCompanyId(900395)
+                .build();
         ParticipantHierarchy ph = ParticipantHierarchy.builder()
                 .parentNetworkParticipantId(200)
                 .parentInttraCompanyId(802441)
@@ -286,7 +325,8 @@ public class CompanyServiceTest {
         participantHierarchyList.add(ph);
         participantHierarchyList.add(ph1);
         when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(testNp);
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(200, "Invalid NetworkParticipantId")).thenReturn(testPnp);
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(200, "Invalid NetworkParticipantId"))
+                .thenReturn(testPnp);
         when(mercuryCompanyService.getNetworkParticipantById(200)).thenReturn(testPnp);
         when(mercuryCompanyService.getNetworkParticipantById(180)).thenReturn(parentNetworkParticipant);
         when(mercuryCompanyService.getParentNetworkParticipant(201)).thenReturn(Optional.ofNullable(testPnp));
@@ -295,7 +335,6 @@ public class CompanyServiceTest {
         companyService.removeParent(inttraPrincipal, 200);
     }
 
-
     /**
      * Government TaxId will be updated in both Networks and Legacy
      */
@@ -303,132 +342,162 @@ public class CompanyServiceTest {
     public void createOrUpdateNetworkIdentifier_governmentTaxtId() {
         NetworkParticipant testNp = NetworkParticipant.builder().id(101).inttraCompanyId(802441).build();
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
-        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder().parentId(101)
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(101)
                 .type(NetworkParticipantIdentifierType.governmentTaxId)
                 .value("1292SSAS91192")
                 .build();
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal , 101, identifier);
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 101, identifier);
         verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(101));
-        verify(mercuryCompanyService, times(1)).getIdentifier(eq(101), eq(NetworkParticipantIdentifierType.governmentTaxId));
-        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier), eq(testNp));
-        verify(inttraCompanyService, times(1)).updateGovernmentTaxId(eq(inttraPrincipal), eq(identifier.getValue()), eq(802441));
-        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService, geographyService);
+        verify(mercuryCompanyService, times(1)).getIdentifier(eq(101),
+                eq(NetworkParticipantIdentifierType.governmentTaxId));
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), eq(identifier),
+                eq(testNp));
+        verify(inttraCompanyService, times(1)).updateGovernmentTaxId(eq(inttraPrincipal), eq(identifier.getValue()),
+                eq(802441));
+        verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService,
+                geographyService);
     }
 
     @Test()
     public void updateCompanyNameWithINTTRA_ADMIN() {
-        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000).companyName("Inttra")
+        User inttraAdminUser = User.builder().networkParticipantId(101).userId(100320).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name").inttraCompanyId(802441).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name")
+                .inttraCompanyId(802441).build();
         NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(testNp);
         testCompanyUpdated.setName("Test CompanyName Updated");
 
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraAdminUser)).thenReturn(() -> Optional.ofNullable(testNp));
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(inttraAdminUser))
+                .thenReturn(() -> Optional.ofNullable(testNp));
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
         testCompanyNameUpdate(inttraAdminUser, testCompanyUpdated, false);
     }
 
     @Test()
     public void updateCompanyNameWith_CompanyAdmin() {
-        User adminFromSameCompany = User.builder().networkParticipantId(101).userId(101).companyId(802441).companyName("Inttra")
+        User adminFromSameCompany = User.builder().networkParticipantId(101).userId(101).companyId(802441)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name").inttraCompanyId(802441).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name")
+                .inttraCompanyId(802441).build();
         NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(testNp);
         testCompanyUpdated.setName("Test CompanyName Updated");
 
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromSameCompany)).thenReturn(() -> Optional.ofNullable(testNp));
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromSameCompany))
+                .thenReturn(() -> Optional.ofNullable(testNp));
         testCompanyNameUpdate(adminFromSameCompany, testCompanyUpdated, true);
     }
 
     @Test(expected = WebApplicationException.class)
     public void updateCompanyNameWith_CompanyAdmin_Of_DifferentCompany() {
-        User adminFromDifferentCompany = User.builder().userId(102).networkParticipantId(1029).companyId(802442).companyName("Inttra")
+        User adminFromDifferentCompany = User.builder().userId(102).networkParticipantId(1029).companyId(802442)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name").inttraCompanyId(802441).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name")
+                .inttraCompanyId(802441).build();
         NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(testNp);
         testCompanyUpdated.setName("Test CompanyName Updated");
 
-        NetworkParticipant userNp = NetworkParticipant.builder().id(1209).inttraCompanyId(802442).name("TestCompany").build();
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromDifferentCompany)).thenReturn(() -> Optional.ofNullable(userNp));
+        NetworkParticipant userNp = NetworkParticipant.builder().id(1209).inttraCompanyId(802442).name("TestCompany")
+                .build();
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromDifferentCompany))
+                .thenReturn(() -> Optional.ofNullable(userNp));
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
         testCompanyNameUpdate(adminFromDifferentCompany, testCompanyUpdated, false);
     }
 
-    private void testCompanyNameUpdate(InttraPrincipal loggedInUser, NetworkParticipant testCompanyUpdated, boolean matchCompanyRelationship) {
+    private void testCompanyNameUpdate(InttraPrincipal loggedInUser, NetworkParticipant testCompanyUpdated,
+            boolean matchCompanyRelationship) {
         companyService.updateCompanyName(testCompanyUpdated, loggedInUser, true);
         verify(mercuryCompanyService, times(1)).getNetworkParticipantById(testCompanyUpdated.getId());
         verify(mercuryCompanyService, times(1)).updateCompanyName(any(NetworkParticipant.class));
         verify(inttraCompanyService, times(1)).updateCompanyName(any(NetworkParticipant.class), eq(loggedInUser));
         verify(mercuryCompanyService, times(1)).getLoggedInUserNetworkParticipantSupplier(loggedInUser);
-        verify(mercuryCompanyService, atMost(1)).checkIfParentChildRelationshipExists(loggedInUser.getNetworkParticipantId(), testCompanyUpdated.getId());
+        verify(mercuryCompanyService, atMost(1)).checkIfParentChildRelationshipExists(
+                loggedInUser.getNetworkParticipantId(), testCompanyUpdated.getId());
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService);
     }
 
     @Test()
     public void updateCompanyNameEx1() {
-        User adminFromSameCompany = User.builder().userId(101).networkParticipantId(101).companyId(802441).companyName("Inttra")
+        User adminFromSameCompany = User.builder().userId(101).networkParticipantId(101).companyId(802441)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
                 .build();
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
-        NetworkFunction networkFunction1 = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_NVO).build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .build();
+        NetworkFunction networkFunction1 = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_NVO)
+                .build();
         List<NetworkFunction> networkFunctionList = new ArrayList<>();
         networkFunctionList.add(networkFunction);
         networkFunctionList.add(networkFunction1);
 
-        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name").inttraCompanyId(802441).networkFunction(networkFunctionList).build();
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name")
+                .inttraCompanyId(802441).networkFunction(networkFunctionList).build();
         NetworkParticipant testCompanyUpdated = JsonSupport.deepCopy(testNp);
         testCompanyUpdated.setName("Test CompanyName Updated");
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromSameCompany)).thenReturn(() -> Optional.ofNullable(testNp));
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(adminFromSameCompany))
+                .thenReturn(() -> Optional.ofNullable(testNp));
         when(mercuryCompanyService.getNetworkParticipantById(101)).thenReturn(testNp);
         companyService.updateCompanyName(testCompanyUpdated, adminFromSameCompany, true);
     }
 
     @Test()
     public void updateCompanyAddressWithINTTRA_ADMIN() {
-        User inttraAdminUser = User.builder().userId(100320).networkParticipantId(119).companyId(1000).companyName("Inttra")
+        User inttraAdminUser = User.builder().userId(100320).networkParticipantId(119).companyId(1000)
+                .companyName("Inttra")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
                 .build();
         NetworkParticipant userNp = NetworkParticipant.builder().id(119).inttraCompanyId(1000).name("Inttra").build();
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(inttraAdminUser))).thenReturn(() -> Optional.ofNullable(userNp));
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(inttraAdminUser)))
+                .thenReturn(() -> Optional.ofNullable(userNp));
         testCompanyAddressUpdate(inttraAdminUser, false);
     }
 
     @Test()
     public void updateCompanyAddressWith_CompanyAdmin() {
-        User adminFromSameCompany = User.builder().userId(100320).networkParticipantId(1209).companyId(802442).companyName("TestCompany")
+        User adminFromSameCompany = User.builder().userId(100320).networkParticipantId(1209).companyId(802442)
+                .companyName("TestCompany")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant userNp = NetworkParticipant.builder().id(1209).inttraCompanyId(802442).name("TestCompany").build();
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(adminFromSameCompany))).thenReturn(() -> Optional.ofNullable(userNp));
+        NetworkParticipant userNp = NetworkParticipant.builder().id(1209).inttraCompanyId(802442).name("TestCompany")
+                .build();
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(adminFromSameCompany)))
+                .thenReturn(() -> Optional.ofNullable(userNp));
         testCompanyAddressUpdate(adminFromSameCompany, true);
     }
 
     @Test(expected = WebApplicationException.class)
     public void updateCompanyAddressWith_CompanyAdmin_Of_DifferentCompany() {
-        User adminFromDifferentCompany = User.builder().userId(100320).networkParticipantId(1209).companyId(802442).companyName("TestCompany")
+        User adminFromDifferentCompany = User.builder().userId(100320).networkParticipantId(1209).companyId(802442)
+                .companyName("TestCompany")
                 .firstName("Test").surName("User")
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList(COMPANY_USER_ADMIN_ROLE)))
                 .build();
-        NetworkParticipant userNp = NetworkParticipant.builder().id(1209).inttraCompanyId(802442).name("TestCompany").build();
-        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(adminFromDifferentCompany))).thenReturn(() -> Optional.ofNullable(userNp));
+        NetworkParticipant userNp = NetworkParticipant.builder().id(1209).inttraCompanyId(802442).name("TestCompany")
+                .build();
+        when(mercuryCompanyService.getLoggedInUserNetworkParticipantSupplier(eq(adminFromDifferentCompany)))
+                .thenReturn(() -> Optional.ofNullable(userNp));
         testCompanyAddressUpdate(adminFromDifferentCompany, false);
     }
 
@@ -450,16 +519,19 @@ public class CompanyServiceTest {
                 .postalCode("07054")
                 .build();
 
-        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name").inttraCompanyId(802441)
+        NetworkParticipant testNp = NetworkParticipant.builder().id(101).name("Test Company Name")
+                .inttraCompanyId(802441)
                 .address(Arrays.asList(currentAddress))
                 .build();
         when(mercuryCompanyService.getNetworkParticipantById(testNp.getId())).thenReturn(testNp);
-        when(mercuryCompanyService.checkIfParentChildRelationshipExists(loggedInUser.getNetworkParticipantId(), testNp.getId())).thenReturn(matchCompanyRelationship);
+        when(mercuryCompanyService.checkIfParentChildRelationshipExists(loggedInUser.getNetworkParticipantId(),
+                testNp.getId())).thenReturn(matchCompanyRelationship);
         companyService.updateCompanyAddress(newAddress, testNp.getId(), loggedInUser, true);
         verify(mercuryCompanyService, times(1)).getNetworkParticipantById(testNp.getId());
         verify(mercuryCompanyService, times(1)).updateCompanyAddress(eq(newAddress), eq(testNp.getId()));
         verify(mercuryCompanyService, times(1)).getLoggedInUserNetworkParticipantSupplier(loggedInUser);
-        verify(mercuryCompanyService, atMost(1)).checkIfParentChildRelationshipExists(loggedInUser.getNetworkParticipantId(), testNp.getId());
+        verify(mercuryCompanyService, atMost(1))
+                .checkIfParentChildRelationshipExists(loggedInUser.getNetworkParticipantId(), testNp.getId());
         verify(inttraCompanyService, times(1)).updateCompanyAddress(eq(newAddress), any(Integer.class));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService);
     }

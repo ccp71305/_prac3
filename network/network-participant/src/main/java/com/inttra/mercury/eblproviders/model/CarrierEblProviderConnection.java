@@ -27,7 +27,6 @@ import java.util.List;
  * providers.
  */
 @Data
-@lombok.EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

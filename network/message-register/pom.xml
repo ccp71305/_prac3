@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <groupId>com.inttra.mercury</groupId>
     <modelVersion>4.0.0</modelVersion>
@@ -41,8 +40,8 @@
                     <artifactId>aws-java-sdk-dynamodb</artifactId>
                 </exclusion>
                 <exclusion>
-                        <groupId>com.inttra.mercury</groupId>
-                        <artifactId>commons</artifactId>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -52,7 +51,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.0.0-M3</version>
                 <configuration>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
                 </configuration>
@@ -60,7 +58,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>3.0.0-M3</version>
                 <configuration>
                     <includes>
                         <include>**/*.java</include>

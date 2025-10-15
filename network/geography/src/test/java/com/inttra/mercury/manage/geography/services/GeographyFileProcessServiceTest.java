@@ -1,6 +1,7 @@
 package com.inttra.mercury.manage.geography.services;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.CountryIdentifierType;
@@ -40,6 +41,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.io.File;
 import java.io.IOException;
@@ -48,6 +50,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+@Category(IntegrationTest.class)
 public class GeographyFileProcessServiceTest {
 
     private GeographyStagingDetailDao geographyStagingDetailDao;

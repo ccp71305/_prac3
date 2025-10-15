@@ -3,6 +3,7 @@ package com.inttra.mercury.providers.common.service;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
@@ -22,6 +23,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import jakarta.ws.rs.core.SecurityContext;
 import java.util.Arrays;
@@ -34,6 +36,7 @@ import static com.inttra.mercury.providers.ebl.testProvider.service.TestProvider
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@Category(IntegrationTest.class)
 public class ProviderInvocationServiceTest {
 
     private static TestProviderInvocationService testProviderInvocationService;

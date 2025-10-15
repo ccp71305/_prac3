@@ -26,7 +26,6 @@ import java.util.List;
  * such as name, code, active status, and audit timestamps.
  */
 @Data
-@lombok.EqualsAndHashCode(callSuper = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
