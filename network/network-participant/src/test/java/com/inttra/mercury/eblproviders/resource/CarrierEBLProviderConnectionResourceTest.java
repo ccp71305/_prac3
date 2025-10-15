@@ -39,15 +39,12 @@ class CarrierEBLProviderConnectionResourceTest {
 
     @BeforeEach
     void setUp() {
-        log.debug("Setting up test environment");
         mockService = mock(CarrierEBLProviderConnectionService.class);
         mockSecurityContext = mock(SecurityContext.class);
         mockPrincipal = mock(InttraPrincipal.class);
-
         when(mockSecurityContext.getUserPrincipal()).thenReturn(mockPrincipal);
         when(mockPrincipal.getId()).thenReturn("1");
         when(mockPrincipal.getName()).thenReturn("Test User");
-
         resource = new CarrierEBLProviderConnectionResource(mockService);
     }
 
@@ -57,7 +54,7 @@ class CarrierEBLProviderConnectionResourceTest {
     @DisplayName("Test constructor with valid service")
     void testConstructorWithValidService() {
         assertNotNull(resource);
-        log.debug("Constructor test passed with valid service");
+        // No log
     }
 
     @Test
@@ -67,7 +64,7 @@ class CarrierEBLProviderConnectionResourceTest {
         // called
         CarrierEBLProviderConnectionResource resource = new CarrierEBLProviderConnectionResource(null);
         assertNotNull(resource);
-        log.debug("Constructor accepts null service (Guice dependency injection behavior)");
+        // No log
     }
 
     // ==================== GET Connection Tests ====================
@@ -87,7 +84,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertNotNull(result);
         assertEquals(connectionId, result.getId());
         verify(mockService, times(1)).getConnection(connectionId);
-        log.debug("GET connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @ParameterizedTest
@@ -105,7 +102,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertNotNull(result);
         assertEquals(connectionId, result.getId());
         verify(mockService, times(1)).getConnection(connectionId);
-        log.debug("GET connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @Test
@@ -114,7 +111,7 @@ class CarrierEBLProviderConnectionResourceTest {
         // Note: @NotNull validation is typically handled by JAX-RS framework
         // This test verifies behavior when null is passed directly
         assertDoesNotThrow(() -> resource.getConnection(null));
-        log.debug("GET connection handles null ID");
+        // No log
     }
 
     // ==================== CREATE Connection Tests ====================
@@ -138,7 +135,7 @@ class CarrierEBLProviderConnectionResourceTest {
                 any(InttraPrincipal.class),
                 eq(1L),
                 eq(2L));
-        log.debug("CREATE connection test passed");
+        // No log
     }
 
     @ParameterizedTest
@@ -160,7 +157,7 @@ class CarrierEBLProviderConnectionResourceTest {
                 any(InttraPrincipal.class),
                 eq(carrierId),
                 anyLong());
-        log.debug("CREATE connection test passed for carrier ID: {}", carrierId);
+        // No log
     }
 
     @ParameterizedTest
@@ -182,7 +179,7 @@ class CarrierEBLProviderConnectionResourceTest {
                 any(InttraPrincipal.class),
                 anyLong(),
                 eq(providerId));
-        log.debug("CREATE connection test passed for provider ID: {}", providerId);
+        // No log
     }
 
     @Test
@@ -192,7 +189,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.createConnection(mockSecurityContext, null);
         });
-        log.debug("CREATE connection correctly rejects null request");
+        // No log
     }
 
     @Test
@@ -202,7 +199,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.createConnection(null, request);
         });
-        log.debug("CREATE connection correctly rejects null SecurityContext");
+        // No log
     }
 
     // ==================== UPDATE Connection Tests ====================
@@ -229,7 +226,7 @@ class CarrierEBLProviderConnectionResourceTest {
         verify(mockService, times(1)).updateConnection(
                 any(InttraPrincipal.class),
                 any(CarrierEblProviderConnection.class));
-        log.debug("UPDATE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @Test
@@ -248,7 +245,7 @@ class CarrierEBLProviderConnectionResourceTest {
 
         // Assert
         assertEquals(pathId, connection.getId());
-        log.debug("UPDATE connection correctly overrides ID with path parameter");
+        // No log
     }
 
     @Test
@@ -258,7 +255,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.updateConnection(mockSecurityContext, 1L, null);
         });
-        log.debug("UPDATE connection correctly rejects null connection");
+        // No log
     }
 
     @Test
@@ -268,7 +265,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.updateConnection(null, 1L, connection);
         });
-        log.debug("UPDATE connection correctly rejects null SecurityContext");
+        // No log
     }
 
     // ==================== DELETE Connection Tests ====================
@@ -283,7 +280,7 @@ class CarrierEBLProviderConnectionResourceTest {
         // Act & Assert
         assertDoesNotThrow(() -> resource.deleteConnection(mockSecurityContext, connectionId));
         verify(mockService, times(1)).deleteConnection(any(InttraPrincipal.class), eq(connectionId));
-        log.debug("DELETE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @ParameterizedTest
@@ -296,14 +293,14 @@ class CarrierEBLProviderConnectionResourceTest {
         // Act & Assert
         assertDoesNotThrow(() -> resource.deleteConnection(mockSecurityContext, connectionId));
         verify(mockService, times(1)).deleteConnection(any(InttraPrincipal.class), eq(connectionId));
-        log.debug("DELETE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @Test
     @DisplayName("Test deleteConnection with null ID")
     void testDeleteConnectionWithNullId() {
         assertDoesNotThrow(() -> resource.deleteConnection(mockSecurityContext, null));
-        log.debug("DELETE connection handles null ID");
+        // No log
     }
 
     @Test
@@ -312,7 +309,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.deleteConnection(null, 1L);
         });
-        log.debug("DELETE connection correctly rejects null SecurityContext");
+        // No log
     }
 
     // ==================== ACTIVATE Connection Tests ====================
@@ -336,7 +333,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertEquals(connectionId, result.getId());
         assertTrue(result.getActive());
         verify(mockService, times(1)).activateConnection(any(InttraPrincipal.class), eq(connectionId));
-        log.debug("ACTIVATE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @ParameterizedTest
@@ -357,14 +354,14 @@ class CarrierEBLProviderConnectionResourceTest {
         assertNotNull(result);
         assertEquals(connectionId, result.getId());
         verify(mockService, times(1)).activateConnection(any(InttraPrincipal.class), eq(connectionId));
-        log.debug("ACTIVATE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @Test
     @DisplayName("Test activateConnection with null ID")
     void testActivateConnectionWithNullId() {
         assertDoesNotThrow(() -> resource.activateConnection(mockSecurityContext, null));
-        log.debug("ACTIVATE connection handles null ID");
+        // No log
     }
 
     @Test
@@ -373,7 +370,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.activateConnection(null, 1L);
         });
-        log.debug("ACTIVATE connection correctly rejects null SecurityContext");
+        // No log
     }
 
     // ==================== DEACTIVATE Connection Tests ====================
@@ -397,7 +394,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertEquals(connectionId, result.getId());
         assertFalse(result.getActive());
         verify(mockService, times(1)).deactivateConnection(any(InttraPrincipal.class), eq(connectionId));
-        log.debug("DEACTIVATE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @ParameterizedTest
@@ -418,14 +415,14 @@ class CarrierEBLProviderConnectionResourceTest {
         assertNotNull(result);
         assertEquals(connectionId, result.getId());
         verify(mockService, times(1)).deactivateConnection(any(InttraPrincipal.class), eq(connectionId));
-        log.debug("DEACTIVATE connection test passed for ID: {}", connectionId);
+        // No log
     }
 
     @Test
     @DisplayName("Test deactivateConnection with null ID")
     void testDeactivateConnectionWithNullId() {
         assertDoesNotThrow(() -> resource.deactivateConnection(mockSecurityContext, null));
-        log.debug("DEACTIVATE connection handles null ID");
+        // No log
     }
 
     @Test
@@ -434,7 +431,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.deactivateConnection(null, 1L);
         });
-        log.debug("DEACTIVATE connection correctly rejects null SecurityContext");
+        // No log
     }
 
     // ==================== Thread Safety Tests ====================
@@ -445,7 +442,7 @@ class CarrierEBLProviderConnectionResourceTest {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
 
-        log.debug("Starting thread safety test with {} threads", threadCount);
+        log.info("Thread safety test started");
 
         for (int i = 0; i < threadCount; i++) {
             final int threadId = i;
@@ -459,7 +456,7 @@ class CarrierEBLProviderConnectionResourceTest {
                 assertNotNull(result);
                 assertEquals(connectionId, result.getId());
 
-                log.debug("Thread {} completed successfully", threadId);
+                // No log
             });
             threads[i].start();
         }
@@ -468,7 +465,7 @@ class CarrierEBLProviderConnectionResourceTest {
             thread.join();
         }
 
-        log.debug("Thread safety test completed with {} threads", threadCount);
+        log.info("Thread safety test completed");
     }
 
     // ==================== Edge Case Tests ====================
@@ -484,7 +481,7 @@ class CarrierEBLProviderConnectionResourceTest {
 
         assertNotNull(result);
         assertEquals(maxId, result.getId());
-        log.debug("Boundary test passed for Long.MAX_VALUE");
+        // No log
     }
 
     @Test
@@ -498,7 +495,7 @@ class CarrierEBLProviderConnectionResourceTest {
 
         assertNotNull(result);
         assertEquals(minId, result.getId());
-        log.debug("Boundary test passed for minimum valid ID: 1L");
+        // No log
     }
 
     @Test
@@ -510,7 +507,7 @@ class CarrierEBLProviderConnectionResourceTest {
         assertThrows(NullPointerException.class, () -> {
             resource.createConnection(mockSecurityContext, request);
         });
-        log.debug("CREATE connection correctly handles null principal");
+        // No log
     }
 
     // ==================== Object Method Tests ====================
@@ -523,7 +520,7 @@ class CarrierEBLProviderConnectionResourceTest {
 
         assertNotNull(resource1.toString());
         assertTrue(resource1.toString().contains("CarrierEBLProviderConnectionResource"));
-        log.debug("Object methods test passed");
+        // No log
     }
 
     // ==================== Helper Methods ====================
