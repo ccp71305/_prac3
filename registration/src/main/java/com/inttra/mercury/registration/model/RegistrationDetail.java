@@ -18,6 +18,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
@@ -225,6 +226,7 @@ public class RegistrationDetail implements EntityId {
      * Returns the registration ID (primary key)
      */
     @DynamoDbPartitionKey
+    @DynamoDbAttribute("registrationId") 
     @JsonIgnore
     public String getHashKey() {
         return registrationId;
@@ -266,6 +268,9 @@ public class RegistrationDetail implements EntityId {
     /**
      * GSI partition key for RegStatusSubmittedOnIndex
      * Configured to project assignedToUserId attribute to match legacy behavior
+     *
+     * Note: The Enhanced Client discovers index keys via annotations on the actual bean properties.
+     * Therefore, we annotate the real getter used for the attribute name "registrationStatus".
      */
     @GsiConfig(
         indexName = REG_STATUS_SUBMITTED_ON_INDEX_NAME,
@@ -273,15 +278,34 @@ public class RegistrationDetail implements EntityId {
         projectedAttributes = {"assignedToUserId"}
     )
     @DynamoDbSecondaryPartitionKey(indexNames = REG_STATUS_SUBMITTED_ON_INDEX_NAME)
+    public RegistrationStatus getRegistrationStatus() {
+        return registrationStatus;
+    }
+
+    /**
+     * Helper method previously used for GSI mapping. Ignored by Enhanced Client to avoid schema conflicts.
+     */
+    @DynamoDbIgnore
     @JsonIgnore
     public RegistrationStatus getRegistrationStatusForGSI() {
         return registrationStatus;
     }
-    
+
     /**
      * GSI sort key for RegStatusSubmittedOnIndex
+     *
+     * Note: Annotate the actual bean getter for "submittedOn" so TableSchema.fromBean picks it up.
      */
     @DynamoDbSecondarySortKey(indexNames = REG_STATUS_SUBMITTED_ON_INDEX_NAME)
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    public OffsetDateTime getSubmittedOn() {
+        return submittedOn;
+    }
+
+    /**
+     * Helper method previously used for GSI mapping. Ignored by Enhanced Client to avoid schema conflicts.
+     */
+    @DynamoDbIgnore
     @JsonIgnore
     public OffsetDateTime getSubmittedOnForGSI() {
         return submittedOn;
@@ -297,13 +321,6 @@ public class RegistrationDetail implements EntityId {
         return expiresOn;
     }
     
-    /**
-     * Getter for submittedOn with custom converter for DynamoDB serialization
-     */
-    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
-    public OffsetDateTime getSubmittedOn() {
-        return submittedOn;
-    }
     
     /**
      * Getter for approvedOn with custom converter for DynamoDB serialization
