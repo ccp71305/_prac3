@@ -4,6 +4,7 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.connections.model.LOAFile;
 import com.inttra.mercury.connections.model.PaymentRegistrationRequest;
 import com.inttra.mercury.connections.model.carrierconnections.CarrierConnectionRequest;
@@ -54,6 +55,7 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.NotFoundException;
@@ -81,6 +83,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @Slf4j
+@Category(IntegrationTest.class)
 public class CarrierConnectionServiceTest {
 
     private NetworkParticipantService networkParticipantService;

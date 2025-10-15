@@ -1,6 +1,7 @@
 package com.inttra.mercury.providers.common.service;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
@@ -25,6 +26,7 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -33,7 +35,7 @@ import java.util.Map;
 
 import static org.mockito.Mockito.mock;
 
-
+@Category(IntegrationTest.class)
 public class ProviderConfigurationServiceTest {
 
     private static NetworkParticipantReadService networkParticipantService;

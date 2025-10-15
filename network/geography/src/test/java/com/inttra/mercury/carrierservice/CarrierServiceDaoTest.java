@@ -2,6 +2,7 @@ package com.inttra.mercury.carrierservice;
 
 import com.google.common.collect.ImmutableSet;
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
@@ -13,6 +14,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -24,6 +26,7 @@ import java.util.stream.Stream;
 import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Category(IntegrationTest.class)
 public class CarrierServiceDaoTest {
     private static CarrierServiceDao carrierServiceDao;
     private static TestDataMapper testDataMapper;

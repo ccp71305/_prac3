@@ -1,6 +1,7 @@
 package com.inttra.mercury.carrierservice;
 
 import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.ServicePort;
 import com.inttra.mercury.carrierservice.persistence.CarrierServiceDao;
@@ -13,6 +14,7 @@ import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.junit.experimental.categories.Category;
 
 import jakarta.ws.rs.WebApplicationException;
 import java.io.IOException;
@@ -22,6 +24,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Category(IntegrationTest.class)
 public class CarrierServiceResourceTest {
     private static CarrierServiceDao carrierServiceDao;
     private static GeographyDao geographyDao;

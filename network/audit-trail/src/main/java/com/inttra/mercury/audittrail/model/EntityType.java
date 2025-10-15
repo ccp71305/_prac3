@@ -15,6 +15,8 @@ public enum EntityType {
     ParticipantHierarchy("ParticipantHierarchy"),
     CompanyDomainWhitelist("CompanyDomainWhitelist"),
     PaymentTerms("PaymentTerms"),
+    CarrierEblProviderConnection("CarrierEblProviderConnection"),
+    EBLProvider("EBLProvider"),
     User("User");
 
     @Getter
@@ -25,7 +27,8 @@ public enum EntityType {
     }
 
     public static EntityType fromTypeCode(String typeCode) {
-        return Arrays.stream(EntityType.values()).filter(entityType -> typeCode.equalsIgnoreCase(entityType.getTypeCode()))
+        return Arrays.stream(EntityType.values())
+                .filter(entityType -> typeCode.equalsIgnoreCase(entityType.getTypeCode()))
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Invalid entity type"));
     }
 
