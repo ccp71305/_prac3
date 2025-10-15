@@ -61,7 +61,6 @@ public class CarrierEblProviderConnection extends ComparableObject<CarrierEblPro
     /**
      * Indicates if this carrier-provider connection is currently active
      */
-    @NotNull(message = "Active status cannot be null")
     @CompareField(displayName = "Active")
     private Boolean active;
 

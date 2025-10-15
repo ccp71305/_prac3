@@ -58,7 +58,6 @@ public class EBLProvider extends ComparableObject<EBLProvider> {
     /**
      * Indicates if this eBL provider is currently active
      */
-    @NotNull(message = "Active status cannot be null")
     @CompareField(displayName = "Active")
     private Boolean active;
 
