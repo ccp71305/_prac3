@@ -41,17 +41,17 @@ public class S3WorkspaceService {
     }
 
     /**
-     * Get content of the file in a bucket, using ISO_8859_1 charset
+     * Get content of the file in a bucket, using UTF-8 charset
      *
      * @param bucket - The name of the bucket to place the new object in.
      * @param fileName - The name (key) of the object to retrieve
-     * @return String - Content of object using ISO_8859_1 charset
+     * @return String - Content of object using UTF-8 charset
      * @throws AmazonServiceException - Service could not handle valid request
      * @throws SdkClientException - All other errors with request or service
      * @throws IOException - IO error while retrieving contents of S3 object
      */
     public String getEncodedContent(String bucket, String fileName) throws AmazonServiceException, SdkClientException, IOException {
-        return getContent(bucket, fileName, StandardCharsets.ISO_8859_1);
+        return getContent(bucket, fileName, StandardCharsets.UTF_8);
     }
 
     /**
