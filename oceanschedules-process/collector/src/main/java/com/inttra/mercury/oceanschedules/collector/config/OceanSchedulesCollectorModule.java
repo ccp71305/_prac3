@@ -22,6 +22,7 @@ import com.inttra.mercury.oceanschedules.collector.client.external.msc.MscClient
 import com.inttra.mercury.oceanschedules.collector.client.external.neptune.NeptuneClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.swire.SwireClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.sealead.SealeadClient;
+import com.inttra.mercury.oceanschedules.collector.client.external.wisetech.WisetechClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.zim.ZimClient;
 import com.inttra.mercury.oceanschedules.collector.client.external.evergreen.EvergreenClient;
 import com.inttra.mercury.oceanschedules.process.common.config.AWSClientConfiguration;
@@ -86,6 +87,8 @@ public class OceanSchedulesCollectorModule extends AbstractModule {
             externalClientBinder.addBinding().to(HmmClient.class);
         }else if ("evergreen".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
             externalClientBinder.addBinding().to(EvergreenClient.class);
-        }
+        }else if ("wisetech".equalsIgnoreCase(configuration.getExternalServiceDefinition().getName())) {
+        externalClientBinder.addBinding().to(WisetechClient.class);
+    }
     }
  }
