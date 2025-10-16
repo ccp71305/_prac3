@@ -108,7 +108,7 @@ public class UserOfacResourceTest {
                 databaseRule.getInstance(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService,applicationConfiguration,templateEmailSender);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(1000).loginName("joecoder@dev.org")
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org").lastLogin(new Date()).userStatus("ACTIVE").build();

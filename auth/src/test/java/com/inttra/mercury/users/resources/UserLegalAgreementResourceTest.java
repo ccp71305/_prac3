@@ -128,7 +128,7 @@ public class UserLegalAgreementResourceTest {
                 databaseRule.getInstance(XlogService.class), inttraUserDao, mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
         userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService,applicationConfiguration,templateEmailSender);
 
         userLegalAgreementResource = new UserLegalAgreementResource(userDao, legalAgreementDao, ptuiUserService, uiConfigurationService);
 

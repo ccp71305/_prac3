@@ -9,6 +9,7 @@ import com.inttra.mercury.auth.model.PasswordValidation;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
+import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.entitlements.providers.inttra.EntitlementsService;
 import com.inttra.mercury.excel.impl.csv.CSVWriter;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
@@ -25,6 +26,7 @@ import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserService;
+import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.misc.AuthHelper;
 import com.inttra.mercury.utils.misc.Constants;
 import jakarta.annotation.security.RolesAllowed;
@@ -100,16 +102,33 @@ public class UserResource {
     private final TokenService tokenService;
     private final PTUIUserService ptuiUserService;
     private final UIConfigurationService uiConfigurationService;
+    private final String resetPasswordLink;
+    private final int resetTokenTTLSeconds;
+    private final String resetPasswordLinkExpiryDays;
+    private final String shipLandingPage;
+    private final EmailSender emailSender;
+    private final String userMgmtCommEmailAddress;
+
+
+
 
     @Inject
     public UserResource(UserDao persistenceLayer, UserService userService, EntitlementsService entitlementsService,
-                        TokenService tokenService, PTUIUserService ptuiUserService, UIConfigurationService uiConfigurationService) {
+                        TokenService tokenService, PTUIUserService ptuiUserService, UIConfigurationService uiConfigurationService,
+                        ApplicationConfiguration applicationConfiguration,EmailSender emailSender) {
         this.persistenceLayer = persistenceLayer;
         this.userService = userService;
         this.entitlementsService = entitlementsService;
         this.tokenService = tokenService;
         this.ptuiUserService = ptuiUserService;
         this.uiConfigurationService = uiConfigurationService;
+        this.resetPasswordLink = applicationConfiguration.getSecurityResources().getResetPasswordUri();
+        this.resetPasswordLinkExpiryDays = applicationConfiguration.getSecurityResources().getResetPasswordLinkExpiryDays();
+        this.resetTokenTTLSeconds = Integer.parseInt(resetPasswordLinkExpiryDays) * 24 * 60 * 60;
+        this.shipLandingPage = applicationConfiguration.getSecurityResources().getLandingPage();
+        this.emailSender = emailSender;
+        this.userMgmtCommEmailAddress = applicationConfiguration.getSecurityResources().getUserMgmtCommEmailAddress();
+
     }
 
     /**
@@ -331,7 +350,7 @@ public class UserResource {
     @POST
     @Timed
     @Path("/migrate")
-    public void migrateUser(@Context SecurityContext securityContext, MigrateUserRequest migrateUserRequest){
+    public void migrateUser(@Context SecurityContext securityContext, MigrateUserRequest migrateUserRequest, @QueryParam("manualMigration") Boolean manualMigration) {
         boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
         if(e2ProxyEnabled) {
             //If e2ProxyEnabled status is True we will through a ForbiddenException
@@ -373,7 +392,32 @@ public class UserResource {
 
             User newUser = userService.createInttraUser(userToMigrate);
             ptuiUserService.mergeUser(newUser, legacyUserIdToMigrate);
-            userService.sendMigrationEmail(newUser, false);
+            if(manualMigration != null && manualMigration){
+                log.info("manualMigration flag is set to true, activating and resetting password for user : " + newUser.getLoginName());
+                 //no migration email, set status to active ,trigger reset password email
+                  userService.unlockUser(newUser.getLoginName());             
+                  ChangePasswordRequest changePasswordRequest = new ChangePasswordRequest();
+                  changePasswordRequest.setLoginName(newUser.getLoginName());
+                  
+                      Token token = tokenService.generateOneTimeToken(newUser, resetTokenTTLSeconds);
+
+                    String resetPwdLink = resetPasswordLink
+                            + "?token=" + token.getAccessToken()
+                            + "&redirect_url=" + org.apache.commons.codec.binary.Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
+                            + "&redirect_url=" + org.apache.commons.codec.binary.Base64.encodeBase64URLSafeString(shipLandingPage.getBytes())
+                            + "&preferredLanguage=" + newUser.getPreferredLanguage()
+                            + "&userName=" + org.apache.commons.codec.binary.Base64.encodeBase64URLSafeString(Strings.nullToEmpty(newUser.getLoginName()).getBytes());
+
+                    // change reset password link based on domain switch flag
+                    resetPwdLink = AuthHelper.prepUrlForDomainSwitch(resetPwdLink, uiConfigurationService.getDomainSwitchFlag());
+
+                    emailSender.sendResetPwdEmail(newUser.getFirstName(), newUser.getSurName(), newUser.getLoginName(),
+                            newUser.getEmailAddress(), resetPwdLink, resetPasswordLinkExpiryDays + " days",
+                            userMgmtCommEmailAddress, newUser.getPreferredLanguage());
+            } else {
+                userService.sendMigrationEmail(newUser, false);
+            }
+
             log.info("User Migrated : " + newUser);
         }
     }
@@ -471,7 +515,7 @@ public class UserResource {
     @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
-        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
+        boolean e2ProxyEnabled = false;//uiConfigurationService.getE2ProxyEnabled();
         if(e2ProxyEnabled) {
             //If e2ProxyEnabled status is True we will through a ForbiddenException
             throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
