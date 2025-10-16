@@ -50,7 +50,8 @@ public class GuiceDatabaseRule extends ExternalResource {
         services = Arrays.asList(serviceNames);
     }
 
-    public GuiceDatabaseRule(boolean startDynamo, List<Class> dynamoTables, Collection<Class<?>> mappers, Collection<Module> modules, String... serviceNames) {
+    public GuiceDatabaseRule(boolean startDynamo, List<Class> dynamoTables, Collection<Class<?>> mappers,
+            Collection<Module> modules, String... serviceNames) {
         this.mappers = mappers;
         this.modules = modules;
         services = Arrays.asList(serviceNames);
@@ -87,7 +88,7 @@ public class GuiceDatabaseRule extends ExternalResource {
             }
         });
 
-        if(startDynamo) {
+        if (startDynamo) {
             DynamoDbConfig dynamoDbConfig = DynamoDbConfig.builder()
                     .regionEndpoint(String.format("http://localhost:%d", serverSupport.getDynamoServerPort()))
                     .environment("development")
@@ -117,12 +118,17 @@ public class GuiceDatabaseRule extends ExternalResource {
 
     @Override
     protected void after() {
-        mySqlLauncher.close();
+        try {
+            mySqlLauncher.close();
+        } catch (Exception e) {
+            // ignore - server may have already shut down
+        }
+
         if (startDynamo) {
             try {
                 serverSupport.stop();
             } catch (Exception e) {
-                e.printStackTrace();
+                // ignore - server may have already shut down
             }
         }
     }

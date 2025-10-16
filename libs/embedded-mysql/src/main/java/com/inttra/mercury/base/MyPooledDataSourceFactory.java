@@ -2,12 +2,15 @@ package com.inttra.mercury.base;
 
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+
 import org.apache.ibatis.datasource.pooled.PooledDataSourceFactory;
 
 import java.util.Properties;
 
 @Builder
 @Data
+@EqualsAndHashCode(callSuper = false)
 public class MyPooledDataSourceFactory extends PooledDataSourceFactory {
 
     private String url;
