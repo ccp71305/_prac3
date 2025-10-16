@@ -113,6 +113,9 @@ import com.inttra.mercury.message.resources.FormatResource;
 import com.inttra.mercury.messageRegister.resources.MessageRegisterResource;
 import com.inttra.mercury.module.persistence.mapper.aurora.ModuleReadOnlyMapper;
 import com.inttra.mercury.module.resources.ModuleResource;
+import com.inttra.mercury.monitoring.persistence.StatusMapper;
+import com.inttra.mercury.monitoring.service.StatusService;
+import com.inttra.mercury.monitoring.resources.StatusResource;
 import com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
@@ -250,7 +253,7 @@ public class NetworkServices {
                                 PaymentTermsMapper.class,
                                 EORIValidationResultMapper.class,
                                 CarrierEBLProviderConnectionMapper.class,
-                                EBLProviderMapper.class);
+                                EBLProviderMapper.class, StatusMapper.class);
 
                 // Add mapper classes to XlogDB
                 List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -323,7 +326,8 @@ public class NetworkServices {
                                 AuditTrailResource.class,
                                 DomainWhitelistResource.class,
                                 PaymentTermsResource.class,
-                                EORIServiceResource.class));
+                                EORIServiceResource.class,
+                                StatusResource.class));
 
                 List<Task> taskList = new ArrayList<>(Arrays.asList(
                                 new CountryMasterDataUpload(),
@@ -348,7 +352,9 @@ public class NetworkServices {
                                 ConnectionRuleDao.class,
                                 ConnectionRulesMigrationService.class,
                                 CarrierConnectionRequestsMigrationService.class, 
-                                                CarrierEBLProviderConnectionService.class, EBLProviderService.class);
+                                CarrierEBLProviderConnectionService.class,
+                                EBLProviderService.class,
+                                StatusService.class);
 
                 List<Class<?>> transactionalServiceForInttraDB = Arrays.asList(
                                 com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService.class,
@@ -417,6 +423,7 @@ public class NetworkServices {
                                 .moduleGenerator((c, e) -> new ExcelModule(c.getExcelConfiguration(), e))
                                 .moduleGenerator((c, e) -> new GeographyModule(c, e))
                                 .moduleGenerator((c, e) -> new ExternalServiceModule(c.getExternalService(), e))
+                                .moduleGenerator((c, e) -> new MonitoringModule(c, e))
                                 .exceptionMappers(NetworkServiceExceptionMapper.getExceptionMappers())
                                 .postSetupHook(CarrierConnectionsModule::startConnectionNotificationServiceListener)
                                 .postSetupHook((c, e, i) -> ExcelModule
