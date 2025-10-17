@@ -67,6 +67,7 @@ public class RegistrationDetail implements EntityId {
      */
     @DynamoDbField("registrationId")
     @Projections(type = {DASHBOARD})
+    @lombok.Getter(lombok.AccessLevel.NONE) // Use a manually written getter below
     private String registrationId;
     
     @DynamoDbField("version")
@@ -223,12 +224,12 @@ public class RegistrationDetail implements EntityId {
     }
     
     /**
-     * Returns the registration ID (primary key)
+     * Returns the registration ID (primary key).
+     * Manually written to add DynamoDB annotations for Enhanced Client compatibility.
      */
     @DynamoDbPartitionKey
-    @DynamoDbAttribute("registrationId") 
-    @JsonIgnore
-    public String getHashKey() {
+    @DynamoDbAttribute("registrationId")
+    public String getRegistrationId() {
         return registrationId;
     }
     

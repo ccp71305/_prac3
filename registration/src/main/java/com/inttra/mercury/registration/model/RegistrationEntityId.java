@@ -25,4 +25,12 @@ public class RegistrationEntityId implements EntityId {
         entityId.registrationId = registrationId;
         return entityId;
     }
+    
+    /**
+     * Called from AbstractDynamoRepository#extractPartitionKeyValue() to extract the partition key value.
+     * @return registrationId
+     */
+    public String getPartitionKey() {
+        return this.registrationId;
+    }
 }

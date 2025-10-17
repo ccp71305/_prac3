@@ -125,7 +125,7 @@ public class RegistrationDao {
      * Creates a new RegistrationDetail instance with only export fields populated.
      * This simulates DynamoDB projection expression by manually copying only the fields
      * that are annotated with @Projections(type = {EXPORT}).
-     *
+     * <p>
      * Based on RegistrationDetail fields marked with EXPORT projection:
      * companyName, companyRole, scacCode, streetAddress, streetAddress2, countryName,
      * subdivisionName, cityName, postalCode, taxId, firstName, lastName, businessEmail,

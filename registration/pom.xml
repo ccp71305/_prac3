@@ -43,11 +43,6 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.inttra.mercury</groupId>
             <artifactId>email-sender</artifactId>
             <version>${mercury.emailsender.version}</version>
         </dependency>
@@ -107,6 +102,33 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- DynamoDB Integration Test Framework -->
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-integration-test</artifactId>
+            <version>${mercury.commons.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <!-- Exclude logback to avoid version conflict with Dropwizard's logback 1.4.x -->
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- AWS SDK v1 DynamoDB - Force newer version for DynamoDB Local 2.5.3 compatibility
+             DynamoDB Local 2.5.3 needs aws-java-sdk-dynamodb:1.12.721+ (for OnDemandThroughput class)
+             but dynamo-client brings in 1.12.638. Force the newer version for test scope. -->
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-dynamodb</artifactId>
+            <version>1.12.721</version>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
     <build>
@@ -117,7 +139,12 @@
                 <version>${maven-shade-plugin.version}</version>
                 <configuration>
                     <finalName>registration-${project.version}</finalName>
-                    <createDependencyReducedPom>true</createDependencyReducedPom>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                    <artifactSet>
+                        <includes>
+                            <include>*:*</include>
+                        </includes>
+                    </artifactSet>
                     <filters>
                         <filter>
                             <artifact>*:*</artifact>
@@ -155,7 +182,34 @@
                 <version>3.1.2</version>
                 <configuration>
                     <useModulePath>false</useModulePath>
+                    <!-- Add SQLite native library path for DynamoDB Local -->
+                    <systemPropertyVariables>
+                        <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
+                    </systemPropertyVariables>
                 </configuration>
+            </plugin>
+            <!-- Copy SQLite native libraries for DynamoDB Local -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <id>copy-native-libs</id>
+                        <phase>process-test-resources</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/native-libs</outputDirectory>
+                            <overWriteReleases>false</overWriteReleases>
+                            <overWriteSnapshots>false</overWriteSnapshots>
+                            <overWriteIfNewer>true</overWriteIfNewer>
+                            <includeTypes>dll,so,dylib</includeTypes>
+                            <stripVersion>true</stripVersion>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -177,4 +231,124 @@
         </plugins>
     </build>
 
+    <profiles>
+        <profile>
+            <id>integration-test-jetty12</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <dependencies>
+                <!-- Override commons to exclude Jetty 11 -->
+                <dependency>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
+                    <version>${mercury.commons.version}</version>
+                    <exclusions>
+                        <!-- Exclude Jetty 11.x from commons to use Jetty 12.x for integration tests -->
+                        <exclusion>
+                            <groupId>org.eclipse.jetty</groupId>
+                            <artifactId>*</artifactId>
+                        </exclusion>
+                        <exclusion>
+                            <groupId>io.dropwizard</groupId>
+                            <artifactId>dropwizard-jetty</artifactId>
+                        </exclusion>
+                        <exclusion>
+                            <groupId>io.dropwizard.metrics</groupId>
+                            <artifactId>metrics-jetty11</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <!-- Override dynamo-integration-test to exclude any Jetty it brings -->
+                <dependency>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>dynamo-integration-test</artifactId>
+                    <version>${mercury.commons.version}</version>
+                    <scope>test</scope>
+                    <exclusions>
+                        <exclusion>
+                            <groupId>ch.qos.logback</groupId>
+                            <artifactId>logback-classic</artifactId>
+                        </exclusion>
+                        <exclusion>
+                            <groupId>ch.qos.logback</groupId>
+                            <artifactId>logback-core</artifactId>
+                        </exclusion>
+                        <!-- Exclude Jetty from dynamo-integration-test for integration tests -->
+                        <exclusion>
+                            <groupId>org.eclipse.jetty</groupId>
+                            <artifactId>*</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <!-- Jetty 12.x for DynamoDB Local 2.5.3 -->
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-server</artifactId>
+                    <version>12.0.8</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-util</artifactId>
+                    <version>12.0.8</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-http</artifactId>
+                    <version>12.0.8</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.eclipse.jetty</groupId>
+                    <artifactId>jetty-io</artifactId>
+                    <version>12.0.8</version>
+                    <scope>test</scope>
+                </dependency>
+                <!-- ANTLR runtime compatible with DynamoDB Local lexer (use 4.10.1 which supports ATN v4) -->
+                <dependency>
+                    <groupId>org.antlr</groupId>
+                    <artifactId>antlr4-runtime</artifactId>
+                    <version>4.10.1</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <!-- Skip unit tests in this profile (only run integration tests) -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <version>3.1.2</version>
+                        <configuration>
+                            <skip>true</skip>
+                        </configuration>
+                    </plugin>
+                    <!-- Maven Failsafe Plugin for Integration Tests -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>3.1.2</version>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>integration-test</goal>
+                                    <goal>verify</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                            <systemPropertyVariables>
+                                <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

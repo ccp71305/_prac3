@@ -7,6 +7,8 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cloudsdk.email.api.EmailService;
 import io.dropwizard.core.setup.Environment;
+import lombok.extern.slf4j.Slf4j;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -14,6 +16,7 @@ import java.util.List;
  * Guice module for binding EmailService to SesEmailServiceImpl using cloud-sdk-aws.
  * @since 1.0
  */
+@Slf4j
 public final class CloudSdkEmailSenderModule extends AbstractModule {
     private final RegistrationConfig registrationConfig;
     private final Environment environment;
@@ -50,7 +53,8 @@ public final class CloudSdkEmailSenderModule extends AbstractModule {
     @Singleton
     public EmailService provideEmailService() {
         // Use the overloaded factory method that accepts a list of template files.
-        // If the list is empty, factory falls back to default loader behavior.
+        // If the list is empty, the factory falls back to default loader behavior.
+        log.info("Creating EmailService with templates list {}", emailTemplateList);
         return EmailClientFactory.createDefaultSesClient(emailTemplateList);
     }
 }
