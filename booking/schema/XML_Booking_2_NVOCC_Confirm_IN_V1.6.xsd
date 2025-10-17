@@ -1,0 +1,1739 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2012 (x64) (http://www.altova.com) by Terra Technology (Terra Technology) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:altova="http://www.altova.com/xml-schema-extensions" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:element name="AnswerBookingSubmission">
+		<xs:annotation>
+			<xs:documentation>Comment describing your root element</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Header" type="ExternalHeaderType"/>
+				<xs:element name="Transactions" type="TransactionsType"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="ExternalHeaderType">
+		<xs:sequence>
+			<xs:element name="SenderId">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ReceiverId">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+						<xs:enumeration value="INTTRA"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DateTimeStamp" type="xs:dateTime"/>
+			<xs:element name="ID">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="14"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="SchemaVersion">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="1.0"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="TransactionsType">
+		<xs:sequence>
+			<xs:element name="Transaction" type="TransactionBodyType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="TransactionBodyType">
+		<xs:sequence>
+			<xs:element name="Properties" type="ConfirmPropertiesType"/>
+			<xs:element name="Details" type="DetailsType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConfirmPropertiesType">
+		<xs:sequence>
+			<xs:element name="TransactionStatus">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="ConditionallyAccepted"/>
+						<xs:enumeration value="Confirmed"/>
+						<xs:enumeration value="Declined"/>
+						<xs:enumeration value="Pending"/>
+						<xs:enumeration value="Replaced"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TransactionVersion">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="2.0"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TransactionSource">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:enumeration value="I-LINK"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TransactionSplitIndicator" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+							<altova:example value="false"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DocumentIdentifier" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DocumentRevisionNumber" type="xs:integer" minOccurs="0"/>
+			<xs:element name="InttraReferenceNumber" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ConfirmedWith" type="ContactInformationType"/>
+			<xs:element name="DateTime" type="HdrDateTimeCodeType" maxOccurs="2"/>
+			<xs:element name="MovementType" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="DoorToDoor"/>
+						<xs:enumeration value="DoorToPort"/>
+						<xs:enumeration value="PortToDoor"/>
+						<xs:enumeration value="PortToPort"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TransportService" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="FCL"/>
+						<xs:enumeration value="LCL"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CarrierReasonForSplitting" type="SplitInstructionTypeType" minOccurs="0"/>
+			<xs:element name="CarrierReasonForPending" type="PendingInstructionTypeType" minOccurs="0"/>
+			<xs:element name="CarrierComments" type="HdrTxtInstructionTypeType" minOccurs="0" maxOccurs="4"/>
+			<xs:element name="CustomsClearanceInstructions" type="BookingFilingStatusType" minOccurs="0"/>
+			<xs:element name="CustomsDeclarationInformation" type="CustomsDeclarationInformationType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="NatureOfCargo" minOccurs="0" maxOccurs="6">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:enumeration value="EnvironmentalPollutant"/>
+						<xs:enumeration value="Hazardous"/>
+						<xs:enumeration value="NonContainerized"/>
+						<xs:enumeration value="TemperatureControlled"/>
+						<xs:enumeration value="RoRo"/>
+						<xs:enumeration value="BreakBulk"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Location" type="ConfirmLocationDateTimeType" minOccurs="0" maxOccurs="4"/>
+			<xs:element name="ReferenceInformation" type="ReferenceInformationType" minOccurs="0" maxOccurs="98"/>
+			<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
+			<xs:element name="TransportationDetails" type="TransportationDetailsType" minOccurs="0" maxOccurs="99"/>
+			<xs:element name="Party" type="ConfirmPartiesType" maxOccurs="13"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ContactInformationType">
+		<xs:sequence>
+			<xs:element name="Type">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="InformationContact"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Name">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CommunicationDetails" type="CoordinatesType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="CoordinatesType">
+		<xs:sequence>
+			<xs:element name="Phone" minOccurs="0" maxOccurs="9">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Fax" minOccurs="0" maxOccurs="9">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Email" minOccurs="0" maxOccurs="9">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="HdrDateTimeCodeType">
+		<xs:simpleContent>
+			<xs:extension base="xs:dateTime">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="Date"/>
+							<xs:enumeration value="DateTime"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="DateType" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="ShipmentInstructionDueDate"/>
+							<xs:enumeration value="TransactionDate"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="SplitInstructionTypeType">
+		<xs:sequence>
+			<xs:element name="ParentBookingNumber" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="SplitBookingSequence" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ReasonForSplittingInformation" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ReasonForSplittingIndicator" minOccurs="0" maxOccurs="3">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="DocumentationSplit"/>
+						<xs:enumeration value="PerContainerRelease"/>
+						<xs:enumeration value="ContainerRolled"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PendingInstructionTypeType">
+		<xs:sequence>
+			<xs:element name="ReasonForPending" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ReasonForPendingIndicator" minOccurs="0" maxOccurs="4">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="ChargeVerification"/>
+						<xs:enumeration value="EquipmentAvailabilityVerification"/>
+						<xs:enumeration value="HazardousCommodityVerification"/>
+						<xs:enumeration value="SlotsAvailabilityVerification"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="HdrTxtInstructionTypeType">
+		<xs:sequence>
+			<xs:element name="Category">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="CarrierReasonForAmending"/>
+						<xs:enumeration value="CarrierTermsAndConditions"/>
+						<xs:enumeration value="GeneralCarrierComments"/>
+						<xs:enumeration value="VesselRateOfExchangeInfo"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Text">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BookingFilingStatusType">
+		<xs:sequence>
+			<xs:element name="Filer">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="NotCarrier"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="FilerID" minOccurs="0">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="FileIDType"/>
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FileIDType">
+		<xs:simpleContent>
+			<xs:extension base="FileIDSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="SCAC"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="CustomsDeclarationInformationType">
+		<xs:sequence>
+			<xs:element name="CustomsDeclarationInfoValue">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="45"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="CCN"/>
+					<xs:enumeration value="UCR"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="ConfirmLocationDateTimeType">
+		<xs:complexContent>
+			<xs:extension base="ConfirmLocationDateTimeType1">
+				<xs:sequence>
+					<xs:element name="DateTime" type="LocationDateType" minOccurs="0" maxOccurs="2"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmLocationDateTimeType1">
+		<xs:sequence>
+			<xs:element name="Type">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="PlaceOfAcceptance"/>
+						<xs:enumeration value="PortOfEntry"/>
+						<xs:enumeration value="FirstUSPort"/>
+						<xs:enumeration value="LastNonUSPort"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Identifier" type="BookingLocationIdentifierType"/>
+			<xs:element name="Name" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="256"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CountryName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CountryCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="LocationDateType">
+		<xs:simpleContent>
+			<xs:extension base="xs:dateTime">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="Date"/>
+							<xs:enumeration value="DateTime"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="DateType" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="EstimatedArrival"/>
+							<xs:enumeration value="AMSFilingDueDate"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ReferenceInformationType">
+		<xs:sequence>
+			<xs:element name="Value">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="BillOfLadingNumber"/>
+					<xs:enumeration value="BookingNumber"/>
+					<xs:enumeration value="ConsigneeReferenceNumber"/>
+					<xs:enumeration value="ContractNumber"/>
+					<xs:enumeration value="ContractLineItemNumber"/>
+					<xs:enumeration value="ContractPartyReferenceNumber"/>
+					<xs:enumeration value="FreightForwarderRefNumber"/>
+					<xs:enumeration value="FreightTariffNumber"/>
+					<xs:enumeration value="INTTRAReferenceNumber"/>
+					<xs:enumeration value="OutboundBookingAgentRefNumber"/>
+					<xs:enumeration value="PurchaseOrderNumber"/>
+					<xs:enumeration value="ShipperReferenceNumber"/>
+					<xs:enumeration value="VehicleIdentificationNumber"/>
+					<xs:enumeration value="LocalBookingNumber"/>
+					<xs:enumeration value="ContainerReleaseNumber"/>
+					<xs:enumeration value="HouseBillOfLadingNumber"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="ExportLicenseType">
+		<xs:sequence>
+			<xs:element name="Value">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="DateTime" type="ReferenceInformationDateType" minOccurs="0" maxOccurs="2"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ReferenceInformationDateType">
+		<xs:simpleContent>
+			<xs:extension base="xs:dateTime">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="Date"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="DateType" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="ExpiryDate"/>
+							<xs:enumeration value="IssueDate"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="TransportationDetailsType">
+		<xs:sequence>
+			<xs:element name="ConveyanceInformation" type="ConveyanceInformationType" minOccurs="0"/>
+			<xs:element name="Location" type="ConfirmLocationDateTimeType2" minOccurs="0" maxOccurs="2"/>
+		</xs:sequence>
+		<xs:attribute name="TransportMode" use="optional">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="InLandWaterTransport"/>
+					<xs:enumeration value="MaritimeTransport"/>
+					<xs:enumeration value="Rail-RoadTransport"/>
+					<xs:enumeration value="Rail-WaterTransport"/>
+					<xs:enumeration value="RailTransport"/>
+					<xs:enumeration value="Road-WaterTransport"/>
+					<xs:enumeration value="RoadTransport"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="TransportStage" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="PreCarriage"/>
+					<xs:enumeration value="Main"/>
+					<xs:enumeration value="OnCarriage"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="ConveyanceInformationType">
+		<xs:sequence>
+			<xs:element name="Type" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="Barge"/>
+						<xs:enumeration value="ContainerShip"/>
+						<xs:enumeration value="OceanVessel"/>
+						<xs:enumeration value="Rail"/>
+						<xs:enumeration value="Road"/>
+						<xs:enumeration value="Ship"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Identifier" type="BookingConveyanceIdentifierType" minOccurs="0" maxOccurs="3"/>
+			<xs:element name="RegistrationCountryCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="OperatorIdentifier" minOccurs="0">
+				<xs:complexType>
+					<xs:complexContent>
+						<xs:extension base="BookingConveyanceOperatorIDType"/>
+					</xs:complexContent>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BookingConveyanceIdentifierType">
+		<xs:simpleContent>
+			<xs:extension base="BookingConveyanceIdentifierSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="LloydsCode"/>
+							<xs:enumeration value="VesselName"/>
+							<xs:enumeration value="VoyageNumber"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmLocationDateTimeType2">
+		<xs:complexContent>
+			<xs:extension base="ConfirmLocationDateTimeType3">
+				<xs:sequence>
+					<xs:element name="DateTime" type="LocationDateType1" minOccurs="0" maxOccurs="2"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmLocationDateTimeType3">
+		<xs:sequence>
+			<xs:element name="Type">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="PortOfLoad"/>
+						<xs:enumeration value="PortOfDischarge"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Identifier" type="BookingLocationIdentifierType"/>
+			<xs:element name="Name" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="256"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CountryName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CountryCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BookingConveyanceOperatorIDType">
+		<xs:simpleContent>
+			<xs:extension base="BookingConveyanceOperatorIDSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="SCACCode"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="LocationDateType1">
+		<xs:simpleContent>
+			<xs:extension base="xs:dateTime">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="Date"/>
+							<xs:enumeration value="DateTime"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="DateType" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="EstimatedArrival"/>
+							<xs:enumeration value="EstimatedDepartureDate"/>
+							<xs:enumeration value="LatestDelivery"/>
+							<xs:enumeration value="ClosingDate"/>
+							<xs:enumeration value="EarliestDeparture"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmPartiesType">
+		<xs:complexContent>
+			<xs:extension base="ConfirmPartiesType1">
+				<xs:sequence>
+					<xs:element name="Contacts" type="ContactInformationType1" minOccurs="0" maxOccurs="9"/>
+					<xs:element name="ChargeCategory" type="ConfirmChargeCategoryType" minOccurs="0" maxOccurs="6"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmPartiesType1">
+		<xs:sequence>
+			<xs:element name="Role">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="Carrier"/>
+						<xs:enumeration value="Consignee"/>
+						<xs:enumeration value="Shipper"/>
+						<xs:enumeration value="ContractParty"/>
+						<xs:enumeration value="FreightPayer"/>
+						<xs:enumeration value="Forwarder"/>
+						<xs:enumeration value="FirstAdditionalNotifyParty"/>
+						<xs:enumeration value="SecondAdditionalNotifyParty"/>
+						<xs:enumeration value="MainNotifyParty"/>
+						<xs:enumeration value="MessageRecipient"/>
+						<xs:enumeration value="Booker"/>
+						<xs:enumeration value="BookingOffice"/>
+						<xs:enumeration value="CustomsBroker"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Name" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Identifier" type="BookingPartyIdentifierType" minOccurs="0"/>
+			<xs:element name="Address" type="PartyAddressType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BookingPartyIdentifierType">
+		<xs:simpleContent>
+			<xs:extension base="BookingPartyIdentifierSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="DUNSNumber"/>
+							<xs:enumeration value="INTTRACompanyID"/>
+							<xs:enumeration value="PartnerAlias"/>
+							<xs:enumeration value="PassThroughCode"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="PartyAddressType">
+		<xs:sequence>
+			<xs:element name="StreetAddress" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="210"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CityName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="30"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="PostalCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="17"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CountryCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+						<xs:pattern value="[A-Z]{2}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CountryName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ContactInformationType1">
+		<xs:sequence>
+			<xs:element name="Type">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="InformationContact"/>
+						<xs:enumeration value="NotificationContact"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Name">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CommunicationDetails" type="CoordinatesType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConfirmChargeCategoryType">
+		<xs:attribute name="ChargeType" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="AllCharges"/>
+					<xs:enumeration value="AdditionalCharges"/>
+					<xs:enumeration value="OceanFreight"/>
+					<xs:enumeration value="DestinationHaulageCharges"/>
+					<xs:enumeration value="DestinationTerminalHandling"/>
+					<xs:enumeration value="OriginHaulageCharges"/>
+					<xs:enumeration value="OriginTerminalHandling"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="DetailsType">
+		<xs:sequence>
+			<xs:element name="GoodsDetails" type="ConfirmGoodDetailsType" minOccurs="0" maxOccurs="999"/>
+			<xs:element name="EquipmentDetails" type="ConfirmEquipmentDetailsType" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConfirmGoodDetailsType">
+		<xs:sequence>
+			<xs:element name="LineNumber" minOccurs="1">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="1"/>
+						<xs:maxInclusive value="99999"/>
+						<xs:totalDigits value="5"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="OuterPack" type="ConfirmOuterPackType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConfirmOuterPackType">
+		<xs:complexContent>
+			<xs:extension base="ConfirmOuterPackType1">
+				<xs:sequence>
+					<xs:element name="DetailsReferenceInformation" type="ReferenceInformationType1" minOccurs="0" maxOccurs="9"/>
+					<xs:element name="ExportLicense" type="ExportLicenseType" minOccurs="0"/>
+					<xs:element name="HazardousGoods" type="ConfirmHazardousGoodsType" minOccurs="0" maxOccurs="99"/>
+					<xs:element name="OutOfGaugeDimensions" type="DimensionsType" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmOuterPackType1">
+		<xs:sequence>
+			<xs:element name="NumberOfPackages" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="1"/>
+						<xs:maxInclusive value="99999999"/>
+						<xs:totalDigits value="8"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="PackageTypeCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="17"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="PackageTypeDescription" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="GoodGrossVolume" type="GrossVolumeType" minOccurs="0"/>
+			<xs:element name="GoodGrossWeight" type="GrossWeightType" minOccurs="0"/>
+			<xs:element name="CommodityClassification" type="BookingCommodityClassificationType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="GoodsDescription" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CustomsDeclarationInformation" type="CustomsDeclarationInformationType" minOccurs="0" maxOccurs="2"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="GoodGrossVolumeType">
+		<xs:simpleContent>
+			<xs:extension base="xs:decimal">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="FTQ"/>
+							<xs:enumeration value="MTQ"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="GoodGrossWeightType">
+		<xs:simpleContent>
+			<xs:extension base="xs:decimal">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="KGM"/>
+							<xs:enumeration value="LBS"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ReferenceInformationType1">
+		<xs:sequence>
+			<xs:element name="Value">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="StockKeepingUnit"/>
+					<xs:enumeration value="VehicleIdentificationNumber"/>
+					<xs:enumeration value="PurchaseOrderNumber"/>
+					<xs:enumeration value="ShipmentIdentifyingNumber"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="TemperatureType">
+		<xs:simpleContent>
+			<xs:extension base="TemperatureSimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="CEL"/>
+							<xs:enumeration value="FAH"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="AirflowType">
+		<xs:simpleContent>
+			<xs:extension base="AirflowSimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="CBM"/>
+							<xs:enumeration value="CBF"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="ControlledAtmosphereType">
+		<xs:simpleContent>
+			<xs:extension base="ControlledAtmosphereSimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="Percent"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="Gas" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="CarbonDioxide"/>
+							<xs:enumeration value="Nitrogen"/>
+							<xs:enumeration value="Oxygen"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="GeneralInformationType">
+		<xs:sequence>
+			<xs:element name="Text">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConfirmHazardousGoodsType">
+		<xs:sequence>
+			<xs:element name="IMOClassCode" maxOccurs="3">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="7"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="IMDGPageNumber" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="7"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="HazardCodeVersionNumber" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="10"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="PackingGroupCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="GreatDanger"/>
+						<xs:enumeration value="MediumDanger"/>
+						<xs:enumeration value="MinorDanger"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="UNDGNumber">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="4"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="FlashpointTemperature" type="TemperatureType" minOccurs="0"/>
+			<xs:element name="EMSNumber" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="6"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TremCardNumber" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="10"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ProperShippingName">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="TransportInLimitedQuantities" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="TechnicalName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EmptyUncleanedReceptacle" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="MarinePollutantStatus" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="MarinePollutant"/>
+						<xs:enumeration value="NotMarinePollutant"/>
+						<xs:enumeration value="SevereMarinePollutant"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="InhalantHazard" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="AggregationState" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="Solid"/>
+						<xs:enumeration value="Liquid"/>
+						<xs:enumeration value="Gas"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="HazardousGoodsComments" type="InstructionTypeType" minOccurs="0" maxOccurs="4"/>
+			<xs:element name="IntermedBulkContainerCode" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="17"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EmergencyResponseContact" type="HazardousContactInformationType" minOccurs="0"/>
+			<xs:element name="HazardousGoodsWeight" type="GrossWeightType" minOccurs="0"/>
+			<xs:element name="HazardousGoodsVolume" type="HazardousGrossVolumeType" minOccurs="0"/>
+			<xs:element name="HazardousGoodsRadioactivity" type="RadioactivityType" minOccurs="0"/>
+			<xs:element name="HazardousGoodsAcidConcentrtn" type="SolutionConcentrationType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="InstructionTypeType">
+		<xs:sequence>
+			<xs:element name="Category">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="GeneralHazmatComments"/>
+						<xs:enumeration value="RadioactiveGoodsAdditionalInstructions"/>
+						<xs:enumeration value="RegulatoryInformation"/>
+						<xs:enumeration value="HazmatPlacardInformation"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Text">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="HazardousContactInformationType">
+		<xs:sequence>
+			<xs:element name="Type">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="HazardousMaterialsContact"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Name">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="CommunicationDetails" type="HazardousCoordinatesType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="HazardousCoordinatesType">
+		<xs:sequence>
+			<xs:element name="Phone">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="GrossWeightType">
+		<xs:simpleContent>
+			<xs:extension base="GrossWeightSimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="KGM"/>
+							<xs:enumeration value="LBS"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="GrossVolumeType">
+		<xs:simpleContent>
+			<xs:extension base="GrossVolumeSimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="FTQ"/>
+							<xs:enumeration value="MTQ"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="HazardousGrossVolumeType">
+		<xs:simpleContent>
+			<xs:extension base="GrossVolumeSimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="FTQ"/>
+							<xs:enumeration value="MTQ"/>
+							<xs:enumeration value="GAL"/>
+							<xs:enumeration value="LTR"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="RadioactivityType">
+		<xs:simpleContent>
+			<xs:extension base="RadioactivitySimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="MegaBecquerels"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="SolutionConcentrationType">
+		<xs:simpleContent>
+			<xs:extension base="SolutionConcentrationSImpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="PercantageOfAcidvsWater"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="DimensionsType">
+		<xs:sequence>
+			<xs:element name="Length" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal">
+						<xs:totalDigits value="15"/>
+						<xs:fractionDigits value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Width" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal">
+						<xs:totalDigits value="15"/>
+						<xs:fractionDigits value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Height" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal">
+						<xs:totalDigits value="15"/>
+						<xs:fractionDigits value="3"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="UOM" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="Feet"/>
+					<xs:enumeration value="Meter"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="ConfirmEquipmentDetailsType">
+		<xs:sequence>
+			<xs:element name="EquipmentIdentifier" type="EquipmentIdentifierTypeWithLength" minOccurs="0"/>
+			<xs:element name="EquipmentType" type="EquipmentTypeType"/>
+			<xs:element name="NumberOfEquipment" minOccurs="1">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:totalDigits value="15"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ImportExportHaulage" type="ImportExportHaulageType" minOccurs="0"/>
+			<xs:element name="EquipmentGrossWeight" type="GrossWeightType" minOccurs="0"/>
+			<xs:element name="EquipmentGrossVolume" type="GrossVolumeType" minOccurs="0"/>
+			<xs:element name="EquipmentHumidity" type="EquipmentHumidityType" minOccurs="0"/>
+			<xs:element name="EquipmentAirFlow" type="AirflowType" minOccurs="0"/>
+			<xs:element name="EquipmentGasLevel" type="ControlledAtmosphereType" minOccurs="0" maxOccurs="3"/>
+			<xs:element name="EquipmentDetailsDimensions" type="DimensionsType" minOccurs="0"/>
+			<xs:element name="NonActiveReefer" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EquipmentTemperature" type="TemperatureType" minOccurs="0"/>
+			<xs:element name="SpecialHandling" type="TemperatureControlInstructionsType" minOccurs="0"/>
+			<xs:element name="EquipmentComments" type="InstructionTypeType1" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="CustomsDeclarationInformation" type="CustomsDeclarationInformationType" minOccurs="0" maxOccurs="2"/>
+			<xs:element name="StowageInstructions" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="AboveDeck"/>
+						<xs:enumeration value="BelowDeck"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="SpecialServiceRequest" minOccurs="0" maxOccurs="6">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="EquipmentCleanRequested"/>
+						<xs:enumeration value="FoodGradeEquipmentRequest"/>
+						<xs:enumeration value="EquipmentSweepRequested"/>
+						<xs:enumeration value="FumigationRequired"/>
+						<xs:enumeration value="GarmentOnHanger"/>
+						<xs:enumeration value="HeavyWeightEquipment"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EquipmentReferenceInformation" type="EquipmentReferenceInformationType" minOccurs="0" maxOccurs="9"/>
+			<xs:element name="EquipmentParty" type="ConfirmEquipmentPartyType" minOccurs="0" maxOccurs="9"/>
+		</xs:sequence>
+		<xs:attribute name="EquipmentSupplier">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="CarrierSupplied"/>
+					<xs:enumeration value="ShipperSupplied"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="FullEmptyIndicator">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="Empty"/>
+					<xs:enumeration value="Full"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="EquipmentIdentifierTypeWithLength">
+		<xs:simpleContent>
+			<xs:extension base="EquipmentIdentifierSimpleTypeWithLength">
+				<xs:attribute name="EquipmentIdentifierType">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="ActualContainerNumber"/>
+							<xs:enumeration value="LogicalContainerNumber"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="EquipmentIdentifierSimpleTypeWithLength">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="17"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="EquipmentTypeType">
+		<xs:sequence>
+			<xs:element name="EquipmentTypeCode">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="4"/>
+						<xs:maxLength value="4"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="EquipmentDescription" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ImportExportHaulageType">
+		<xs:sequence>
+			<xs:element name="CargoMovementType" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="FCL/FCL"/>
+						<xs:enumeration value="FCL/LCL"/>
+						<xs:enumeration value="RRBU"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="HaulageArrangements">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="CarrierExportHaulageCarrierImportHaulage"/>
+						<xs:enumeration value="CarrierExportHaulageMerchantImportHaulage"/>
+						<xs:enumeration value="MerchantExportHaulageCarrierImportHaulage"/>
+						<xs:enumeration value="MerchantExportHaulageMerchantImportHaulage"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="GrossWeightSimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GrossVolumeSimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EquipmentHumiditySimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:fractionDigits value="2"/>
+			<xs:totalDigits value="18"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="EquipmentHumidityType">
+		<xs:simpleContent>
+			<xs:extension base="EquipmentHumiditySimpleType">
+				<xs:attribute name="UOM" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="PercentOfMoistureInAir"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="AirflowSimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ControlledAtmosphereSimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TemperatureSimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="3"/>
+			<xs:fractionDigits value="1"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="TemperatureControlInstructionsType">
+		<xs:sequence>
+			<xs:element name="EquipmentControlledAtmosphere" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="SuperFreezerService" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="GensetRequired" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Humidity" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="InTransitColdSterilization" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:appinfo>
+						<altova:exampleValues>
+							<altova:example value="true"/>
+						</altova:exampleValues>
+					</xs:appinfo>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="NumberOfTemperatureProbes" type="xs:integer" minOccurs="0"/>
+			<xs:element name="NumberOfUSDProbes" type="xs:integer" minOccurs="0"/>
+			<xs:element name="TemperatureVariance" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="512"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="VentSetting" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="Open"/>
+						<xs:enumeration value="Closed"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="EquipmentReferenceInformationType">
+		<xs:sequence>
+			<xs:element name="Value">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:token">
+					<xs:enumeration value="CustomerLoadPreference"/>
+					<xs:enumeration value="PurchaseOrderNumber"/>
+					<xs:enumeration value="VehicleIdentificationNumber"/>
+					<xs:enumeration value="ContainerReleaseNumber"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="ConfirmEquipmentPartyType">
+		<xs:complexContent>
+			<xs:extension base="ConfirmEquipmentPartyType1">
+				<xs:sequence>
+					<xs:element name="DateTime" type="ConfirmEqPartyDateTimeCodeType" minOccurs="0" maxOccurs="2"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ConfirmEquipmentPartyType1">
+		<xs:sequence>
+			<xs:element name="Role">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="ShipFromDoor"/>
+						<xs:enumeration value="ShipToDoor"/>
+						<xs:enumeration value="Subcontractor"/>
+						<xs:enumeration value="IntermediateStopOff"/>
+						<xs:enumeration value="EmptyPickUp"/>
+						<xs:enumeration value="FullDropOFF"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Name" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="35"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Identifier" type="BookingPartyIdentifierType" minOccurs="0"/>
+			<xs:element name="Address" type="PartyAddressType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ConfirmEqPartyDateTimeCodeType">
+		<xs:simpleContent>
+			<xs:extension base="ConfirmEqPartyDateTimeCodeSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="Date"/>
+							<xs:enumeration value="DateTime"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="DateType" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="EstimatedDeliveryShipTo"/>
+							<xs:enumeration value="EarliestDropOffFullEquToCarrier"/>
+							<xs:enumeration value="LatestFullEquDeliveredToCarrier"/>
+							<xs:enumeration value="EmptyEquPositionedAtShipFrom"/>
+							<xs:enumeration value="PickupAtIntermedExpStopOff"/>
+							<xs:enumeration value="PickupAtShipFrom"/>
+							<xs:enumeration value="EarliestEmptyEquPickUp"/>
+							<xs:enumeration value="EstPositionAtIntermedExpStopOff"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="RadioactivitySimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SolutionConcentrationSImpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FileIDSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="4"/>
+			<xs:maxLength value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="BookingLocationIdentifierType">
+		<xs:simpleContent>
+			<xs:extension base="BookingLocationIdentifierSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="UNLOC"/>
+							<xs:enumeration value="PartnerAlias"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="BookingLocationIdentifierSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="25"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BookingConveyanceIdentifierSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BookingConveyanceOperatorIDSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="4"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="BookingPartyIdentifierSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DateTimeCodeTypeSimpleType">
+		<xs:restriction base="xs:dateTime"/>
+	</xs:simpleType>
+	<xs:complexType name="IdentifierComplexType">
+		<xs:simpleContent>
+			<xs:extension base="IdentifierSimpleType"/>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="IdentifierSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+			<xs:enumeration value="DUNSNumber"/>
+			<xs:enumeration value="INTTRACompanyID"/>
+			<xs:enumeration value="PartnerAlias"/>
+			<xs:enumeration value="PassThroughCode"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="BookingCommodityClassificationType">
+		<xs:simpleContent>
+			<xs:extension base="CommodityClassificationSimpleType">
+				<xs:attribute name="Type" use="required">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:enumeration value="USHTS"/>
+							<xs:enumeration value="SchedB"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:simpleType name="CommodityClassificationSimpleType">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="35"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="HumiditySimpleType">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="18"/>
+			<xs:fractionDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="InstructionTypeType1">
+		<xs:sequence>
+			<xs:element name="Category">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:enumeration value="GeneralEquipmentComments"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Text">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="1024"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="ConfirmEqPartyDateTimeCodeSimpleType">
+		<xs:restriction base="xs:dateTime"/>
+	</xs:simpleType>
+</xs:schema>
