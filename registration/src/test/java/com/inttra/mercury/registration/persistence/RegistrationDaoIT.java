@@ -1,6 +1,8 @@
 package com.inttra.mercury.registration.persistence;
 
+import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
+import com.inttra.mercury.cloudsdk.database.model.ReflectionEntityMapper;
 import com.inttra.mercury.registration.model.CompanyRole;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
@@ -12,15 +14,20 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
+import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.services.dynamodb.model.GlobalSecondaryIndex;
+import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
+import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.Projection;
 import software.amazon.awssdk.services.dynamodb.model.ProjectionType;
+import software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughput;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -58,20 +65,20 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
         final GlobalSecondaryIndex gsi = GlobalSecondaryIndex.builder()
                 .indexName(GSI_NAME)
                 .keySchema(
-                        software.amazon.awssdk.services.dynamodb.model.KeySchemaElement.builder()
+                        KeySchemaElement.builder()
                                 .attributeName("registrationStatus")
-                                .keyType(software.amazon.awssdk.services.dynamodb.model.KeyType.HASH)
+                                .keyType(KeyType.HASH)
                                 .build(),
-                        software.amazon.awssdk.services.dynamodb.model.KeySchemaElement.builder()
+                        KeySchemaElement.builder()
                                 .attributeName("submittedOn")
-                                .keyType(software.amazon.awssdk.services.dynamodb.model.KeyType.RANGE)
+                                .keyType(KeyType.RANGE)
                                 .build()
                 )
                 .projection(Projection.builder()
                         .projectionType(ProjectionType.INCLUDE)
                         .nonKeyAttributes("assignedToUserId")
                         .build())
-                .provisionedThroughput(software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughput.builder()
+                .provisionedThroughput(ProvisionedThroughput.builder()
                         .readCapacityUnits(5L)
                         .writeCapacityUnits(5L)
                         .build())
@@ -87,21 +94,22 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
         // Create Enhanced Client table reference
         table = enhancedClient.table(
                 TABLE_NAME,
-                software.amazon.awssdk.enhanced.dynamodb.TableSchema.fromBean(RegistrationDetail.class)
+                TableSchema.fromBean(RegistrationDetail.class)
         );
 
-        // Create repository following the pattern from EnhancedDynamoRepositoryIT
-        final com.inttra.mercury.cloudsdk.database.model.ReflectionEntityMapper<RegistrationDetail, RegistrationEntityId> mapper =
-                new com.inttra.mercury.cloudsdk.database.model.ReflectionEntityMapper<>(
+        // Create a repository following the pattern from EnhancedDynamoRepositoryIT
+        final ReflectionEntityMapper<RegistrationDetail, RegistrationEntityId> mapper =
+                new ReflectionEntityMapper<>(
                         RegistrationDetail.class,
                         "registrationId",  // partition key
                         null              // no sort key
                 );
         
-        final com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig repositoryConfig =
-                com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig.builder()
-                        .domainType(RegistrationDetail.class)
-                        .build();
+        final DynamoRepositoryConfig repositoryConfig =
+            DynamoRepositoryConfig.builder()
+                .domainType(RegistrationDetail.class)
+                .isFindAllUnpaginatedScanEnabled(true)
+                .build();
         
         final EnhancedDynamoRepository<RegistrationDetail, RegistrationEntityId> repository =
                 new EnhancedDynamoRepository<>(
@@ -147,20 +155,24 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
             final RegistrationDetail registration = createTestRegistration("REG-002");
 
             // When: First save
-            final RegistrationDetail firstSave = registrationDao.saveIfNotExist(registration);
+            final Optional<RegistrationDetail> firstSaveOpt = registrationDao.saveIfNotExist(registration);
 
-            // Then: Should succeed
-            assertThat(firstSave).isNotNull();
-            assertThat(firstSave.getRegistrationId()).isEqualTo("REG-002");
+            // Then: Should succeed and be present
+            assertThat(firstSaveOpt).isPresent();
+            assertThat(firstSaveOpt.get().getRegistrationId()).isEqualTo("REG-002");
 
-            // When: Try to save again
+            // When: Try to save again with modified fields
             final RegistrationDetail modified = createTestRegistration("REG-002");
             modified.setCompanyName("Modified Company");
-            final RegistrationDetail secondSave = registrationDao.saveIfNotExist(modified);
+            final Optional<RegistrationDetail> secondSaveOpt = registrationDao.saveIfNotExist(modified);
 
-            // Then: Should return existing (not modified)
-            assertThat(secondSave).isNotNull();
-            assertThat(secondSave.getCompanyName()).isEqualTo("Test Company");
+            // Then: Should be empty since item already exists
+            assertThat(secondSaveOpt).isEmpty();
+
+            // And persisted item should remain with original values
+            final RegistrationDetail persisted = registrationDao.getRegistrationDetailByID("REG-002");
+            assertThat(persisted).isNotNull();
+            assertThat(persisted.getCompanyName()).isEqualTo("Test Company");
         }
 
         @Test
