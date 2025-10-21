@@ -218,6 +218,17 @@
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
+            <artifactId>monitoring</artifactId>
+            <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.inttra.mercury</groupId>
+                    <artifactId>commons</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
             <artifactId>xlog</artifactId>
             <version>1.0.0</version>
             <exclusions>

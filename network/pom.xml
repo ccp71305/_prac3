@@ -139,5 +139,6 @@
         <module>audit-trail</module>
         <module>models-interfaces</module>
         <module>external-service</module>
+        <module>monitoring</module>
     </modules>
 </project>
