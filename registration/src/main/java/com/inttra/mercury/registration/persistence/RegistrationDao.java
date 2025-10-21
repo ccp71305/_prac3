@@ -2,12 +2,12 @@ package com.inttra.mercury.registration.persistence;
 
 import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
 import com.inttra.mercury.cloudsdk.database.api.QuerySpec;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
 import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
 import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.ProjectionType;
-import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.services.Utils;
 import lombok.extern.slf4j.Slf4j;
@@ -15,20 +15,19 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
 public class RegistrationDao {
     
     private static final int SCAN_LIMIT = 1000;
-    private final DatabaseRepository<RegistrationDetail, RegistrationEntityId> repository;
+    private final DatabaseRepository<RegistrationDetail, DefaultPartitionKey<String>> repository;
     private final String exportProjections;
     private final String dashboardProjections;
     
-    public RegistrationDao(DatabaseRepository<RegistrationDetail, RegistrationEntityId> repository) {
+    public RegistrationDao(DatabaseRepository<RegistrationDetail, DefaultPartitionKey<String>> repository) {
         this.repository = repository;
         this.exportProjections = Utils.getProjectionString(ProjectionType.EXPORT);
         this.dashboardProjections = Utils.getProjectionString(ProjectionType.DASHBOARD);
@@ -36,22 +35,24 @@ public class RegistrationDao {
     }
     
     public List<RegistrationDetail> getIndexedRegistrationDetails(RegistrationStatus registrationStatus, int numberOfDaysOld) {
-        Map<String, CloudAttributeValue> expressionAttributeValues = new HashMap<>();
-        expressionAttributeValues.put(":statusValue", CloudAttributeValue.ofString(registrationStatus.name()));
-        expressionAttributeValues.put(":submittedOn", CloudAttributeValue.ofString(getDateOlderThan(numberOfDaysOld).toString()));
-        
+        // Build threshold and express it as a sort-key condition on the GSI: submittedOn >=
+        // threshold
+        final OffsetDateTime threshold = getDateOlderThan(numberOfDaysOld);
+
         QuerySpec querySpec = DefaultQuerySpec.builder()
-            .tableName("RegistrationDetail")
-            .indexName(Constants.REG_STATUS_SUBMITTED_ON_INDEX_NAME)
-            .partitionKeyName("registrationStatus")
-            .partitionKeyValue(CloudAttributeValue.ofString(registrationStatus.name()))
-            .queryExpression("registrationStatus = :statusValue and submittedOn >= :submittedOn")
-            .expressionAttributeValues(expressionAttributeValues)
-            .consistentRead(false)
-            .build();
-        
+                .tableName("RegistrationDetail")
+                .indexName(Constants.REG_STATUS_SUBMITTED_ON_INDEX_NAME)
+                .partitionKeyName("registrationStatus")
+                .partitionKeyValue(CloudAttributeValue.ofString(registrationStatus.name()))
+                // Use sort-key condition so DynamoDB applies it as a key condition (server-side)
+                .sortKeyName("submittedOn")
+                .sortKeyCondition(">=")
+                .sortKeyValue(CloudAttributeValue.ofString(threshold.toString()))
+                .build();
+
         List<RegistrationDetail> resultList = repository.query(querySpec);
         return resultList != null ? resultList : Collections.emptyList();
+
     }
     
     public RegistrationDetail getRegistrationDetailByID(String registrationId) {
@@ -70,7 +71,9 @@ public class RegistrationDao {
         return repository.save(registrationDetail);
     }
     
-    public RegistrationDetail saveIfNotExist(RegistrationDetail registrationDetail) {
+    public Optional<RegistrationDetail> saveIfNotExist(RegistrationDetail registrationDetail) {
+        // repository.saveIfNotExist returns Optional: present when put succeeded,
+        // empty when conditional put failed (item already exists).
         return repository.saveIfNotExist(registrationDetail);
     }
     
@@ -83,15 +86,18 @@ public class RegistrationDao {
     }
     
     public void deleteById(String registrationId) {
-        repository.deleteById(RegistrationEntityId.of(registrationId));
+        repository.deleteById(new DefaultPartitionKey<>(registrationId));
     }
     
     public boolean exists(String registrationId) {
-        return repository.exists(RegistrationEntityId.of(registrationId));
+        return repository.exists(new DefaultPartitionKey<>(registrationId));
     }
     
-    public List<RegistrationDetail> findAll(List<RegistrationEntityId> registrationDetailIds) {
-        return repository.findAll(registrationDetailIds);
+    public List<RegistrationDetail> findAll(List<String> registrationIds) {
+        final List<DefaultPartitionKey<String>> ids = registrationIds.stream()
+            .map(DefaultPartitionKey::new)
+            .collect(Collectors.toList());
+        return repository.findAll(ids);
     }
     
     public List<RegistrationDetail> findAll() {
@@ -106,78 +112,8 @@ public class RegistrationDao {
      * @return List of RegistrationDetail entities with export projections applied
      */
     public List<RegistrationDetail> export() {
-        // Get all registrations and apply export projection filtering
-        List<RegistrationDetail> allRegistrations = repository.findAll();
-        
-        if (allRegistrations == null || allRegistrations.isEmpty()) {
-            return allRegistrations;
-        }
-        
-        log.info("Export retrieved {} registrations, applying export projection filtering", allRegistrations.size());
-        
-        // Apply export projection filtering by creating new instances with only export fields
-        return allRegistrations.stream()
-            .map(this::createExportProjection)
-            .collect(Collectors.toList());
+        return repository.export(exportProjections, SCAN_LIMIT);
     }
-    
-    /**
-     * Creates a new RegistrationDetail instance with only export fields populated.
-     * This simulates DynamoDB projection expression by manually copying only the fields
-     * that are annotated with @Projections(type = {EXPORT}).
-     *
-     * Based on RegistrationDetail fields marked with EXPORT projection:
-     * companyName, companyRole, scacCode, streetAddress, streetAddress2, countryName,
-     * subdivisionName, cityName, postalCode, taxId, firstName, lastName, businessEmail,
-     * phoneNumber, preferredLanguage, jobLevel, jobFunction, termsOfServiceChecked,
-     * communicationConsentChecked, inttraCompanyId, registrationStatus, submittedOn,
-     * assignedToUserId, assignedToUser, activityMessageLogs, logMessage, approvedOn
-     */
-    private RegistrationDetail createExportProjection(RegistrationDetail original) {
-        if (original == null) {
-            return null;
-        }
-        
-        // Build a new instance with only export fields populated
-        return RegistrationDetail.builder()
-            // Basic company information (EXPORT fields)
-            .companyName(original.getCompanyName())
-            .companyRole(original.getCompanyRole())
-            .scacCode(original.getScacCode())
-            .streetAddress(original.getStreetAddress())
-            .streetAddress2(original.getStreetAddress2())
-            .countryName(original.getCountryName())
-            .subdivisionName(original.getSubdivisionName())
-            .cityName(original.getCityName())
-            .postalCode(original.getPostalCode())
-            .taxId(original.getTaxId())
-            
-            // Contact information (EXPORT fields)
-            .firstName(original.getFirstName())
-            .lastName(original.getLastName())
-            .businessEmail(original.getBusinessEmail())
-            .phoneNumber(original.getPhoneNumber())
-            .preferredLanguage(original.getPreferredLanguage())
-            .jobLevel(original.getJobLevel())
-            .jobFunction(original.getJobFunction())
-            
-            // Agreements (EXPORT fields)
-            .termsOfServiceChecked(original.isTermsOfServiceChecked())
-            .communicationConsentChecked(original.isCommunicationConsentChecked())
-            
-            // System fields (EXPORT fields)
-            .inttraCompanyId(original.getInttraCompanyId())
-            .registrationStatus(original.getRegistrationStatus())
-            .submittedOn(original.getSubmittedOn())
-            .assignedToUserId(original.getAssignedToUserId())
-            .assignedToUser(original.getAssignedToUser())
-            .activityMessageLogs(original.getActivityMessageLogs())
-            .logMessage(original.getLogMessage())
-            .approvedOn(original.getApprovedOn())
-            
-            .build();
-    }
-    
     
     private OffsetDateTime getDateOlderThan(int numberOfDays) {
         return OffsetDateTime.now(Clock.systemUTC()).minusDays(numberOfDays)

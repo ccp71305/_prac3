@@ -6,7 +6,6 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.registration.exceptions.AssigneeMismatchException;
 import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.model.RegistrationDetail;
-import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import lombok.extern.slf4j.Slf4j;
@@ -179,8 +178,8 @@ public class RegistrationDetailService {
     }
 
     public List<RegistrationDetail> findAll(List<RegistrationDetail> keys) {
-        List<RegistrationEntityId> entityIds = keys.stream()
-            .map(registrationDetail -> RegistrationEntityId.of(registrationDetail.getRegistrationId()))
+        List<String> entityIds = keys.stream()
+            .map(RegistrationDetail::getRegistrationId)
             .collect(Collectors.toList());
         return registrationDao.findAll(entityIds);
     }

@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.stream.Collectors;
 
@@ -217,6 +218,9 @@ public class RegistrationService {
         registrationDetail.setExpiresOn(calcExpiresOn(registrationDetail.getAudit().getCreatedDateUtc()));
         registrationDetail.addToMessageLog(Constants.LOG_MESSAGE_SUBMITTED, registrationDetail.getAudit());
         registrationDetail.setSubmittedOn(OffsetDateTime.now(Clock.systemUTC()));
+        
+        // Set primary key for the Registration
+        registrationDetail.setRegistrationId(UUID.randomUUID().toString());
 
         if (!(registrationDetail.getCompanyRole() == CompanyRole.Carrier_NVO ||
                 registrationDetail.getCompanyRole() == CompanyRole.Carrier_VO) &&

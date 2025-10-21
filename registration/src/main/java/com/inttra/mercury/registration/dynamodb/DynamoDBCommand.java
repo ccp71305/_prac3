@@ -8,6 +8,7 @@ import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.model.Constants;
 import io.dropwizard.core.cli.ConfiguredCommand;
 import io.dropwizard.core.setup.Bootstrap;
+import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -24,6 +25,7 @@ import java.util.List;
 /**
  * Dropwizard command for initializing DynamoDB tables and indexes for Registration using cloud-sdk-aws.
  */
+@Slf4j
 public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
     
     public DynamoDBCommand() {
@@ -104,7 +106,7 @@ public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
                 StreamViewType.KEYS_ONLY
             );
             
-            System.out.println("DynamoDB table initialization completed successfully for: " + tableName);
+            log.info("DynamoDB table initialization completed successfully for: {}", tableName);
         }
     }
     

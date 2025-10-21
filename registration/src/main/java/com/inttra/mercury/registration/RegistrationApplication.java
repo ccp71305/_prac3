@@ -1,9 +1,9 @@
 package com.inttra.mercury.registration;
 
 import com.inttra.mercury.InttraServer;
-import com.inttra.mercury.registration.common.CloudSdkEmailSenderModule;
+import com.inttra.mercury.registration.common.RegistrationEmailSenderModule;
 import com.inttra.mercury.registration.common.ApplicationModule;
-import com.inttra.mercury.registration.common.CloudSdkDynamoModule;
+import com.inttra.mercury.registration.common.RegistrationDynamoModule;
 import com.inttra.mercury.registration.common.ServiceDefinitionModule;
 import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.dynamodb.DynamoDBCommand;
@@ -29,10 +29,10 @@ public class RegistrationApplication {
             .configurationClass(RegistrationConfig.class)
             .command(new DynamoDBCommand())
             .resources(resourceList)
-            .moduleGenerator(CloudSdkDynamoModule::new)
+            .moduleGenerator(RegistrationDynamoModule::new)
             .moduleGenerator((c, e) -> new ServiceDefinitionModule(c))
             .moduleGenerator(ApplicationModule::new)
-            .moduleGenerator(CloudSdkEmailSenderModule::new)
+            .moduleGenerator(RegistrationEmailSenderModule::new)
             .build();
         server.run(args);
     }
