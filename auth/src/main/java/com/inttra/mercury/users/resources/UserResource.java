@@ -515,7 +515,7 @@ public class UserResource {
     @Timed
     @Path("/activate")
     public void activateUser(ChangePasswordRequest changePasswordRequest){
-        boolean e2ProxyEnabled = false;//uiConfigurationService.getE2ProxyEnabled();
+        boolean e2ProxyEnabled = uiConfigurationService.getE2ProxyEnabled();
         if(e2ProxyEnabled) {
             //If e2ProxyEnabled status is True we will through a ForbiddenException
             throw new ForbiddenException(E2_PROXY_ENABLED_MESSAGE);
