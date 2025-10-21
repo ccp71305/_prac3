@@ -2,12 +2,12 @@ package com.inttra.mercury.registration.persistence;
 
 import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
 import com.inttra.mercury.cloudsdk.database.api.QuerySpec;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
 import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
 import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
 import com.inttra.mercury.registration.model.ProjectionType;
-import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.services.Utils;
 import lombok.extern.slf4j.Slf4j;
@@ -17,16 +17,17 @@ import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class RegistrationDao {
     
     private static final int SCAN_LIMIT = 1000;
-    private final DatabaseRepository<RegistrationDetail, RegistrationEntityId> repository;
+    private final DatabaseRepository<RegistrationDetail, DefaultPartitionKey<String>> repository;
     private final String exportProjections;
     private final String dashboardProjections;
     
-    public RegistrationDao(DatabaseRepository<RegistrationDetail, RegistrationEntityId> repository) {
+    public RegistrationDao(DatabaseRepository<RegistrationDetail, DefaultPartitionKey<String>> repository) {
         this.repository = repository;
         this.exportProjections = Utils.getProjectionString(ProjectionType.EXPORT);
         this.dashboardProjections = Utils.getProjectionString(ProjectionType.DASHBOARD);
@@ -85,15 +86,18 @@ public class RegistrationDao {
     }
     
     public void deleteById(String registrationId) {
-        repository.deleteById(RegistrationEntityId.of(registrationId));
+        repository.deleteById(new DefaultPartitionKey<>(registrationId));
     }
     
     public boolean exists(String registrationId) {
-        return repository.exists(RegistrationEntityId.of(registrationId));
+        return repository.exists(new DefaultPartitionKey<>(registrationId));
     }
     
-    public List<RegistrationDetail> findAll(List<RegistrationEntityId> registrationDetailIds) {
-        return repository.findAll(registrationDetailIds);
+    public List<RegistrationDetail> findAll(List<String> registrationIds) {
+        final List<DefaultPartitionKey<String>> ids = registrationIds.stream()
+            .map(DefaultPartitionKey::new)
+            .collect(Collectors.toList());
+        return repository.findAll(ids);
     }
     
     public List<RegistrationDetail> findAll() {

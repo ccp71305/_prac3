@@ -5,15 +5,17 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.inttra.mercury.cloudsdk.aws.config.AwsCredentialsProviderWrapper;
 import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
 import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
 import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.factory.DynamoRepositoryFactory;
 import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
 import com.inttra.mercury.registration.config.RegistrationConfig;
 import com.inttra.mercury.registration.model.RegistrationDetail;
-import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
+import com.inttra.mercury.registration.config.RegistrationDynamoConfig;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
@@ -30,8 +32,8 @@ import software.amazon.awssdk.regions.Region;
  * +-----------------------------+
  *             ↓
  * +-----------------------------+       +-----------------------------+
- * | provideDynamoDbClientConfig |       | provideDynamoRepositoryConfig |
- * | → DynamoDbClientConfig      |       | → DynamoRepositoryConfig      |
+ * | provideDynamoDbClientConfig |       | DynamoRepositoryConfig      |
+ * | → DynamoDbClientConfig      |       | (direct binding)            |
  * +-----------------------------+       +-----------------------------+
  *             ↓                              ↓
  *             +-------------------------------+
@@ -50,15 +52,17 @@ import software.amazon.awssdk.regions.Region;
  *             +-------------------------------+
  *
  * Each arrow represents a dependency injected into the next layer.
- * This setup ensures modularity, testability, and environment-aware configuration
+ * DynamoRepositoryConfig uses direct binding as it has no dependencies and static values.
+ * DynamoDbClientConfig uses @Provides as it has dependencies and runtime configuration.
+ * This setup ensures modularity, testability, and environment-aware configuration.
  */
 @Slf4j
-public class CloudSdkDynamoModule extends AbstractModule {
+public class RegistrationDynamoModule extends AbstractModule {
 
     private final RegistrationConfig config;
     private final Environment environment;
 
-    public CloudSdkDynamoModule(RegistrationConfig config, Environment environment) {
+    public RegistrationDynamoModule(RegistrationConfig config, Environment environment) {
         this.config = config;
         this.environment = environment;
     }
@@ -67,55 +71,77 @@ public class CloudSdkDynamoModule extends AbstractModule {
     protected void configure() {
         // Bind configuration
         bind(RegistrationConfig.class).toInstance(config);
+        
+        // Direct binding for DynamoRepositoryConfig (no dependencies, static values)
+        bind(DynamoRepositoryConfig.class).toInstance(
+            DynamoRepositoryConfig.builder()
+                .domainType(RegistrationDetail.class)
+                .isFindAllUnpaginatedScanEnabled(true) // align with 1.x behavior
+                .build()
+        );
     }
 
     /**
      * Provides the configuration for the DynamoDB client used in handling database operations.
      * The configuration includes settings such as the AWS region, credential provider, table prefix,
      * read and write capacity units, and read consistency mode.
+     * 
+     * <p>Configuration precedence:
+     * <ul>
+     *   <li><b>Region</b>: Uses config value if present, otherwise defaults to US_EAST_1</li>
+     *   <li><b>Endpoint</b>: Uses config value if present, otherwise uses AWS default</li>
+     * </ul>
      *
      * @param registrationConfig the configuration object containing settings specific to the registration
      *                           application, including DynamoDB-related configurations such as the environment,
-     *                           read capacity units, and write capacity units.
+     *                           read capacity units, write capacity units, and optional region/endpoint overrides.
      * @return a configured {@link DynamoDbClientConfig} instance with the specified settings including region,
      *         credential provider, and table-specific configurations.
      */
     @Provides
     @Singleton
     public DynamoDbClientConfig provideDynamoDbClientConfig(RegistrationConfig registrationConfig) {
-        return DynamoDbClientConfig.builder()
-            .region(AwsRegionWrapper.of(String.valueOf(Region.US_EAST_1)))
+        final RegistrationDynamoConfig dynamoConfig = registrationConfig.getDynamoDbConfig();
+        
+        // Determine region: use config value or default to US_EAST_1
+        final String regionValue = (dynamoConfig.getRegion() != null && !dynamoConfig.getRegion().trim().isEmpty())
+            ? dynamoConfig.getRegion()
+            : Region.US_EAST_1.id();
+        
+        log.info("Configuring DynamoDB client with region: {}", regionValue);
+        
+        final DynamoDbClientConfig.Builder configBuilder = DynamoDbClientConfig.builder()
+            .region(AwsRegionWrapper.of(regionValue))
             .credentialsProvider(AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create()))
-            .tablePrefix(registrationConfig.getDynamoDbConfig().getEnvironment() + "_")
-            .readCapacityUnits(registrationConfig.getDynamoDbConfig().getReadCapacityUnits())
-            .writeCapacityUnits(registrationConfig.getDynamoDbConfig().getWriteCapacityUnits())
-            .consistentRead(false) // Default to eventual consistency
-            .build();
-    }
-
-    /**
-     * Provides a configuration object for the DynamoDB repository that defines settings
-     * specific to operations involving the RegistrationDetail domain entity.
-     * <p>
-     * The configuration sets the domain type of the repository to RegistrationDetail and
-     * enables unpaginated scan functionality in alignment with prior version behavior.
-     *
-     * @return a DynamoRepositoryConfig instance configured for the RegistrationDetail domain entity
-     *         with unpaginated scan functionality enabled
-     */
-    @Provides
-    @Singleton
-    public DynamoRepositoryConfig provideDynamoRepositoryConfig() {
-        return DynamoRepositoryConfig.builder()
-            .domainType(RegistrationDetail.class)
-            .isFindAllUnpaginatedScanEnabled(true) // align with 1.x behavior
-            .build();
+            .tablePrefix(dynamoConfig.getEnvironment() + "_")
+            .readCapacityUnits(dynamoConfig.getReadCapacityUnits())
+            .writeCapacityUnits(dynamoConfig.getWriteCapacityUnits())
+            .consistentRead(false); // Default to eventual consistency
+        
+        // Apply endpoint override if configured (for local DynamoDB testing)
+        if (dynamoConfig.getEndpointOverride() != null && !dynamoConfig.getEndpointOverride().trim().isEmpty()) {
+            try {
+                final java.net.URI endpointUri = java.net.URI.create(dynamoConfig.getEndpointOverride());
+                configBuilder.endpointOverride(endpointUri);
+                log.info("Using DynamoDB endpoint override: {}", endpointUri);
+            } catch (IllegalArgumentException e) {
+                log.error("Invalid endpoint override URI: {}. Using default AWS endpoint.", 
+                    dynamoConfig.getEndpointOverride(), e);
+            }
+        }
+        
+        return configBuilder.build();
     }
 
     /**
      * Provides an instance of an EnhancedDynamoRepository for managing DynamoDB operations
      * related to the RegistrationDetail domain entity. Configures the repository with the
      * specified DynamoDbClientConfig and DynamoRepositoryConfig.
+     * <p>
+     *
+     * The table name is dynamically retrieved from the {@link com.inttra.mercury.cloudsdk.database.annotation.Table}
+     * annotation on the {@link RegistrationDetail} class.
+     * </p>
      *
      * @param clientConfig the configuration for the DynamoDB client, including table prefix, region,
      *                     and other client-specific settings
@@ -123,16 +149,27 @@ public class CloudSdkDynamoModule extends AbstractModule {
      *                         and other repository-specific settings
      * @return an EnhancedDynamoRepository instance configured for the RegistrationDetail entity and the
      *         corresponding table
+     * @throws IllegalStateException if the @Table annotation is not present on RegistrationDetail class
      */
     @Provides
     @Singleton
-    public EnhancedDynamoRepository<RegistrationDetail, RegistrationEntityId> provideEnhancedRepository(
+    public EnhancedDynamoRepository<RegistrationDetail, DefaultPartitionKey<String>> provideEnhancedRepository(
         DynamoDbClientConfig clientConfig,
         DynamoRepositoryConfig repositoryConfig) {
         
-        final String tableName = clientConfig.getTablePrefix() + "RegistrationDetail";
+        // Dynamically fetch table name from @Table annotation
+        final Table tableAnnotation = RegistrationDetail.class.getAnnotation(Table.class);
         
-        log.info("Creating enhanced repository for table: {}", tableName);
+        if (tableAnnotation == null) {
+            throw new IllegalStateException("@Table annotation not found on RegistrationDetail class");
+        }
+        
+        final String baseTableName = tableAnnotation.name();
+        final String tableName = clientConfig.getTablePrefix() + baseTableName;
+        
+        log.info("Creating enhanced repository for table: {} (base: {}, prefix: {})", 
+            tableName, baseTableName, clientConfig.getTablePrefix());
+        
         return DynamoRepositoryFactory.createEnhancedRepository(
             clientConfig,
             tableName,
@@ -153,8 +190,8 @@ public class CloudSdkDynamoModule extends AbstractModule {
      */
     @Provides
     @Singleton
-    public DatabaseRepository<RegistrationDetail, RegistrationEntityId> provideDatabaseRepository(
-        EnhancedDynamoRepository<RegistrationDetail, RegistrationEntityId> enhancedRepository) {
+    public DatabaseRepository<RegistrationDetail, DefaultPartitionKey<String>> provideDatabaseRepository(
+        EnhancedDynamoRepository<RegistrationDetail, DefaultPartitionKey<String>> enhancedRepository) {
         return enhancedRepository;
     }
 
@@ -171,7 +208,7 @@ public class CloudSdkDynamoModule extends AbstractModule {
     @Provides
     @Singleton
     public RegistrationDao provideRegistrationDao(
-        DatabaseRepository<RegistrationDetail, RegistrationEntityId> repository) {
+        DatabaseRepository<RegistrationDetail, DefaultPartitionKey<String>> repository) {
         log.info("Creating RegistrationDao ..");
         return new RegistrationDao(repository);
     }

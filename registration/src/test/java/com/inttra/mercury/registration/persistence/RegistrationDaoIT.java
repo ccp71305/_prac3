@@ -1,12 +1,12 @@
 package com.inttra.mercury.registration.persistence;
 
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
 import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
 import com.inttra.mercury.cloudsdk.database.model.ReflectionEntityMapper;
 import com.inttra.mercury.registration.model.CompanyRole;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
-import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.test.dynamodb.BaseDynamoDbIT;
 import org.junit.jupiter.api.BeforeEach;
@@ -97,21 +97,17 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
                 TableSchema.fromBean(RegistrationDetail.class)
         );
 
-        // Create a repository following the pattern from EnhancedDynamoRepositoryIT
-        final ReflectionEntityMapper<RegistrationDetail, RegistrationEntityId> mapper =
-                new ReflectionEntityMapper<>(
-                        RegistrationDetail.class,
-                        "registrationId",  // partition key
-                        null              // no sort key
-                );
-        
+        // Create a repository
         final DynamoRepositoryConfig repositoryConfig =
             DynamoRepositoryConfig.builder()
                 .domainType(RegistrationDetail.class)
                 .isFindAllUnpaginatedScanEnabled(true)
                 .build();
         
-        final EnhancedDynamoRepository<RegistrationDetail, RegistrationEntityId> repository =
+        final ReflectionEntityMapper<RegistrationDetail, DefaultPartitionKey<String>> mapper =
+                new ReflectionEntityMapper<>(RegistrationDetail.class, "registrationId", null);
+        
+        final EnhancedDynamoRepository<RegistrationDetail, DefaultPartitionKey<String>> repository =
                 new EnhancedDynamoRepository<>(
                         dynamoDbClient,
                         enhancedClient,
@@ -407,9 +403,9 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
             registrationDao.save(createTestRegistration("REG-FINDBY-002"));
             registrationDao.save(createTestRegistration("REG-FINDBY-003"));
 
-            final List<RegistrationEntityId> ids = Arrays.asList(
-                    RegistrationEntityId.of("REG-FINDBY-001"),
-                    RegistrationEntityId.of("REG-FINDBY-003")
+            final List<String> ids = Arrays.asList(
+                    "REG-FINDBY-001",
+                    "REG-FINDBY-003"
             );
 
             // When
@@ -425,9 +421,9 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
         @DisplayName("should return empty list when finding by non-existent IDs")
         void shouldReturnEmptyListForNonExistentIds() {
             // Given
-            final List<RegistrationEntityId> ids = Arrays.asList(
-                    RegistrationEntityId.of("NON-EXISTENT-001"),
-                    RegistrationEntityId.of("NON-EXISTENT-002")
+            final List<String> ids = Arrays.asList(
+                    "REG-FINDBY-001",
+                    "REG-FINDBY-003"
             );
 
             // When

@@ -17,7 +17,7 @@ import java.util.List;
  * @since 1.0
  */
 @Slf4j
-public final class CloudSdkEmailSenderModule extends AbstractModule {
+public final class RegistrationEmailSenderModule extends AbstractModule {
     private final RegistrationConfig registrationConfig;
     private final Environment environment;
     /**
@@ -33,7 +33,7 @@ public final class CloudSdkEmailSenderModule extends AbstractModule {
             "Declined_UserAddedEmailTemplate.json"
     );
 
-    public CloudSdkEmailSenderModule(final RegistrationConfig registrationConfig, final Environment environment) {
+    public RegistrationEmailSenderModule(final RegistrationConfig registrationConfig, final Environment environment) {
         if (registrationConfig == null) {
             throw new IllegalArgumentException("registrationConfig must not be null");
         }
@@ -42,11 +42,6 @@ public final class CloudSdkEmailSenderModule extends AbstractModule {
         }
         this.registrationConfig = registrationConfig;
         this.environment = environment;
-    }
-
-    @Override
-    protected void configure() {
-        bind(RegistrationConfig.class).toInstance(registrationConfig);
     }
 
     @Provides

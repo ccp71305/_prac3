@@ -3,6 +3,7 @@ package com.inttra.mercury.registration.services;
 import com.inttra.mercury.registration.model.Audit;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
 import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
 import com.inttra.mercury.cloudsdk.database.model.ReflectionEntityMapper;
@@ -11,7 +12,6 @@ import com.inttra.mercury.registration.exceptions.VersionMismatchException;
 import com.inttra.mercury.registration.model.CompanyRole;
 import com.inttra.mercury.registration.model.Constants;
 import com.inttra.mercury.registration.model.RegistrationDetail;
-import com.inttra.mercury.registration.model.RegistrationEntityId;
 import com.inttra.mercury.registration.model.RegistrationStatus;
 import com.inttra.mercury.registration.persistence.RegistrationDao;
 import com.inttra.mercury.test.dynamodb.BaseDynamoDbIT;
@@ -111,20 +111,16 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         );
 
         // Create repository and DAO
-        final ReflectionEntityMapper<RegistrationDetail, RegistrationEntityId> mapper =
-                new ReflectionEntityMapper<>(
-                        RegistrationDetail.class,
-                        "registrationId",
-                        null
-                );
-        
         final DynamoRepositoryConfig repositoryConfig =
             DynamoRepositoryConfig.builder()
                 .domainType(RegistrationDetail.class)
                 .isFindAllUnpaginatedScanEnabled(true)
                 .build();
         
-        final EnhancedDynamoRepository<RegistrationDetail, RegistrationEntityId> repository =
+        final ReflectionEntityMapper<RegistrationDetail, DefaultPartitionKey<String>> mapper =
+                new ReflectionEntityMapper<>(RegistrationDetail.class, "registrationId", null);
+        
+        final EnhancedDynamoRepository<RegistrationDetail, DefaultPartitionKey<String>> repository =
                 new EnhancedDynamoRepository<>(
                         dynamoDbClient,
                         enhancedClient,

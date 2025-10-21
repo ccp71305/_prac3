@@ -1,11 +1,9 @@
 package com.inttra.mercury.registration.model;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.inttra.mercury.cloudsdk.database.annotation.DynamoDbField;
 import com.inttra.mercury.cloudsdk.database.annotation.DynamoDBStream;
 import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
-import com.inttra.mercury.cloudsdk.database.api.id.EntityId;
 import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
 import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
 import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
@@ -45,10 +43,11 @@ import static com.inttra.mercury.registration.model.ProjectionType.DASHBOARD;
 import static com.inttra.mercury.registration.model.ProjectionType.EXPORT;
 
 /**
- * Cloud-SDK compatible registration detail entity for DynamoDB operations.
- *
- * Migrated from AWS SDK 1.x RegistrationDetail to use cloud-sdk-api interfaces
- * and cloud-sdk-aws implementations.
+ * Registration detail entity for DynamoDB operations.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client
+ * The entity uses standard AWS DynamoDB annotations for mapping.
+ * </p>
  *
  * @since 1.0
  */
@@ -60,151 +59,120 @@ import static com.inttra.mercury.registration.model.ProjectionType.EXPORT;
 @DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @DynamoDbBean
-public class RegistrationDetail implements EntityId {
+public class RegistrationDetail {
     
     /**
      * Primary key - auto-generated registration ID
      */
-    @DynamoDbField("registrationId")
     @Projections(type = {DASHBOARD})
     @lombok.Getter(lombok.AccessLevel.NONE) // Use a manually written getter below
     private String registrationId;
     
-    @DynamoDbField("version")
     @Projections(type = {DASHBOARD})
     private Integer version;
     
-    @DynamoDbField("companyName")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String companyName;
     
-    @DynamoDbField("companyRole")
     @NotNull()
     @Projections(type = {DASHBOARD, EXPORT})
     private CompanyRole companyRole;
     
-    @DynamoDbField("scacCode")
     @Projections(type = {DASHBOARD, EXPORT})
     private String scacCode;
     
-    @DynamoDbField("streetAddress")
     @NotBlank()
     @Size(max = 40)
     @Projections(type = {DASHBOARD, EXPORT})
     private String streetAddress;
     
-    @DynamoDbField("streetAddress2")
     @Size(max = 40)
     @Projections(type = {DASHBOARD, EXPORT})
     private String streetAddress2;
     
-    @DynamoDbField("countryCode")
     @NotBlank()
     @Projections(type = {DASHBOARD})
     private String countryCode;
     
-    @DynamoDbField("countryName")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String countryName;
     
-    @DynamoDbField("subdivisionName")
     @Projections(type = {DASHBOARD, EXPORT})
     private String subdivisionName;
     
-    @DynamoDbField("cityCode")
     @Projections(type = {DASHBOARD})
     private String cityCode;
     
-    @DynamoDbField("cityName")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String cityName;
     
-    @DynamoDbField("postalCode")
     @Projections(type = {DASHBOARD, EXPORT})
     private String postalCode;
     
-    @DynamoDbField("taxId")
     @Projections(type = {DASHBOARD, EXPORT})
     private String taxId;
     
-    @DynamoDbField("firstName")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String firstName;
     
-    @DynamoDbField("lastName")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String lastName;
     
-    @DynamoDbField("businessEmail")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String businessEmail;
     
-    @DynamoDbField("phoneNumber")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String phoneNumber;
     
-    @DynamoDbField("preferredLanguage")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String preferredLanguage;
     
-    @DynamoDbField("jobLevel")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String jobLevel;
     
-    @DynamoDbField("jobFunction")
     @NotBlank()
     @Projections(type = {DASHBOARD, EXPORT})
     private String jobFunction;
     
-    @DynamoDbField("termsOfServiceChecked")
     @Projections(type = {DASHBOARD, EXPORT})
     private boolean termsOfServiceChecked;
     
-    @DynamoDbField("communicationConsentChecked")
     @Projections(type = {DASHBOARD, EXPORT})
     private boolean communicationConsentChecked;
     
-    @DynamoDbField("inttraCompanyId")
     @Projections(type = {DASHBOARD, EXPORT})
     private String inttraCompanyId;
     
     /**
      * Global Secondary Index - Registration Status and Submitted On
      */
-    @DynamoDbField("registrationStatus")
     @Projections(type = {DASHBOARD, EXPORT})
     private RegistrationStatus registrationStatus;
     
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
-    @DynamoDbField("submittedOn")
     @Projections(type = {DASHBOARD, EXPORT})
     private OffsetDateTime submittedOn;
     
-    @DynamoDbField("audit")
     @Projections(type = {DASHBOARD})
     private Audit audit;
     
-    @DynamoDbField("assignedToUserId")
     @Projections(type = {DASHBOARD, EXPORT})
     private String assignedToUserId;
     
-    @DynamoDbField("assignedToUser")
     @Projections(type = {DASHBOARD, EXPORT})
     private String assignedToUser;
     
-    @DynamoDbField("expiresOn")
     private Date expiresOn;
     
-    @DynamoDbField("activityMessageLogs")
     @Projections(type = {DASHBOARD, EXPORT})
     private List<MessageLog> activityMessageLogs;
     
@@ -213,15 +181,8 @@ public class RegistrationDetail implements EntityId {
     private String logMessage;
     
     @JsonSerialize(using = OffsetDateTimeSerializer.class)
-    @DynamoDbField("approvedOn")
     @Projections(type = {EXPORT})
     private OffsetDateTime approvedOn;
-    
-    @Override
-    @JsonIgnore
-    public boolean isValid() {
-        return registrationId != null && !registrationId.trim().isEmpty();
-    }
     
     /**
      * Returns the registration ID (primary key).
