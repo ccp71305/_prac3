@@ -141,7 +141,7 @@ public class UserRolesResourceTest {
 
 
         userResource = new UserResource(userDao, userService,
-                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
+                databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService,applicationConfiguration,templateEmailSender);
 
         user = User.builder().userId(1).firstName("Joe").surName("Coder").companyId(800002).loginName("joecoder@dev.org").legacyUserId(100)
                 .emailAddress("joe.coder@dev.org").primaryPhone("+1 (973) 906 3906").companyName("dev org")

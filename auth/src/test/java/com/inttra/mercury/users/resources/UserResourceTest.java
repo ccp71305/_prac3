@@ -190,7 +190,7 @@ public class UserResourceTest {
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
                 mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao, mock(RestrictedPartyScreeningService.class),domainWhiteListService);
 
-        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService);
+        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService,applicationConfiguration,templateEmailSender);
 
         userRoles.add("NETWORK_USER");
         userRoles.add("OCEANSCHEDULE_USER");
@@ -487,14 +487,14 @@ public class UserResourceTest {
     @Test
     public void migrateUser() {
         when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
-        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
+        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build(),false);
         Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
     }
 
     @Test(expected = ForbiddenException.class)
     public void migrateUserWhenE2proxyEnabledIsTrue() {
         when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(true);
-        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build());
+        userResource.migrateUser(securityContext, MigrateUserRequest.builder().loginName("CU200000").newLoginName("migrated@inttra.com").newPassword("e*a77$yZpzzKHS12").build(),false);
         Assert.assertEquals(123456, userService.getUserByLogin("migrated@inttra.com").getLegacyUserId().intValue());
     }
 
