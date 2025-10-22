@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 import software.amazon.awssdk.services.dynamodb.model.GlobalSecondaryIndex;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
 import software.amazon.awssdk.services.dynamodb.model.KeyType;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Integration test for {@link RegistrationDao}.
@@ -104,16 +106,12 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
                 .isFindAllUnpaginatedScanEnabled(true)
                 .build();
         
-        final ReflectionEntityMapper<RegistrationDetail, DefaultPartitionKey<String>> mapper =
-                new ReflectionEntityMapper<>(RegistrationDetail.class, "registrationId", null);
-        
         final EnhancedDynamoRepository<RegistrationDetail, DefaultPartitionKey<String>> repository =
                 new EnhancedDynamoRepository<>(
                         dynamoDbClient,
                         enhancedClient,
                         TABLE_NAME,
                         RegistrationDetail.class,
-                        mapper,
                         repositoryConfig
                 );
         
@@ -198,10 +196,11 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
             final RegistrationDetail registration = createTestRegistration("REG-003");
             registrationDao.save(registration);
 
-            // When: Update and save
-            registration.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
-            registration.setInttraCompanyId("COMPANY-123");
-            final RegistrationDetail updated = registrationDao.save(registration);
+            // When: Fetch back (to get version), update and save
+            final RegistrationDetail fetched = registrationDao.getRegistrationDetailByID("REG-003");
+            fetched.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
+            fetched.setInttraCompanyId("COMPANY-123");
+            final RegistrationDetail updated = registrationDao.save(fetched);
 
             // Then: Verify update
             assertThat(updated.getRegistrationStatus()).isEqualTo(RegistrationStatus.COMPANY_CREATED);
@@ -443,13 +442,13 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
         void shouldExportWithProjectionFiltering() {
             // Given: Create registrations with both EXPORT and non-EXPORT fields
             final RegistrationDetail reg1 = createTestRegistration("REG-EXPORT-001");
-            reg1.setVersion(1); // DASHBOARD field, not in EXPORT
+            // Version is auto-managed by @DynamoDbVersionAttribute (DASHBOARD field, not in EXPORT)
             reg1.setCountryCode("US"); // DASHBOARD field, not in EXPORT
             reg1.setApprovedOn(OffsetDateTime.now(Clock.systemUTC())); // EXPORT field
             registrationDao.save(reg1);
 
             final RegistrationDetail reg2 = createTestRegistration("REG-EXPORT-002");
-            reg2.setVersion(2);
+            // Version is auto-managed by @DynamoDbVersionAttribute
             reg2.setCountryCode("GB");
             registrationDao.save(reg2);
 
@@ -498,18 +497,22 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
             registration.setRegistrationStatus(RegistrationStatus.SUBMITTED);
             registrationDao.save(registration);
 
-            // When: Transition through multiple statuses
-            registration.setRegistrationStatus(RegistrationStatus.PENDING_OFAC);
-            registrationDao.save(registration);
+            // When: Transition through multiple statuses (fetch after each save to get version)
+            RegistrationDetail current = registrationDao.getRegistrationDetailByID("REG-TRANSITION-001");
+            current.setRegistrationStatus(RegistrationStatus.PENDING_OFAC);
+            registrationDao.save(current);
             
-            registration.setRegistrationStatus(RegistrationStatus.OFAC_PASSED);
-            registrationDao.save(registration);
+            current = registrationDao.getRegistrationDetailByID("REG-TRANSITION-001");
+            current.setRegistrationStatus(RegistrationStatus.OFAC_PASSED);
+            registrationDao.save(current);
             
-            registration.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
-            registrationDao.save(registration);
+            current = registrationDao.getRegistrationDetailByID("REG-TRANSITION-001");
+            current.setRegistrationStatus(RegistrationStatus.COMPANY_CREATED);
+            registrationDao.save(current);
             
-            registration.setRegistrationStatus(RegistrationStatus.COMPLETED);
-            final RegistrationDetail completed = registrationDao.save(registration);
+            current = registrationDao.getRegistrationDetailByID("REG-TRANSITION-001");
+            current.setRegistrationStatus(RegistrationStatus.COMPLETED);
+            final RegistrationDetail completed = registrationDao.save(current);
 
             // Then: Verify final status
             assertThat(completed.getRegistrationStatus()).isEqualTo(RegistrationStatus.COMPLETED);
@@ -592,14 +595,19 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
             final RegistrationDetail copy2 = registrationDao.getRegistrationDetailByID("REG-CONCURRENT-001");
             copy2.setAssignedToUserId("USER-001");
             
-            // Save both (last write wins in DynamoDB without conditional writes)
+            // Save first update
             registrationDao.save(copy1);
-            registrationDao.save(copy2);
+            
+            // Second save will fail due to version mismatch (optimistic locking)
+            // This demonstrates @DynamoDbVersionAttribute protecting against concurrent modifications
+            assertThatThrownBy(() -> registrationDao.save(copy2))
+                    .isInstanceOf(ConditionalCheckFailedException.class)
+                    .hasMessageContaining("conditional request failed");
 
-            // Then: Verify last write
+            // Then: Verify only first write succeeded
             final RegistrationDetail retrieved = registrationDao.getRegistrationDetailByID("REG-CONCURRENT-001");
-            assertThat(retrieved.getAssignedToUserId()).isEqualTo("USER-001");
-            // inttraCompanyId from copy1 would be overwritten
+            assertThat(retrieved.getInttraCompanyId()).isEqualTo("COMPANY-001");
+            assertThat(retrieved.getAssignedToUserId()).isNull(); // copy2 failed to save
         }
     }
 
@@ -614,7 +622,7 @@ class RegistrationDaoIT extends BaseDynamoDbIT {
     private RegistrationDetail createTestRegistration(String registrationId) {
         return RegistrationDetail.builder()
                 .registrationId(registrationId)
-                .version(1)
+                // Note: version is NOT set here - DynamoDB will auto-assign it on save
                 .companyName("Test Company")
                 .companyRole(CompanyRole.Shipper)
                 .streetAddress("123 Test Street")

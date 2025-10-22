@@ -649,7 +649,17 @@ public class RegistrationService {
 
     private RegistrationDetail sendEmail(InttraPrincipal loggedInUser, RegistrationDetail persistedRegistrationDetail, EmailType emailType) {
 
-        RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
+        log.debug("sendEmail called for registrationId: {}, version: {}, emailType: {}",
+                persistedRegistrationDetail.getRegistrationId(),
+                persistedRegistrationDetail.getVersion(),
+                emailType);
+
+        if (persistedRegistrationDetail.getVersion() == null) {
+            log.error("persistedRegistrationDetail has null version! registrationId: {}", 
+                    persistedRegistrationDetail.getRegistrationId());
+        }
+
+        final RegistrationDetail registrationDetailToUpdate = RegistrationDetail.builder()
                 .registrationId(persistedRegistrationDetail.getRegistrationId())
                 .version(persistedRegistrationDetail.getVersion())
                 .build();

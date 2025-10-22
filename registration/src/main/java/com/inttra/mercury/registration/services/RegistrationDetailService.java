@@ -35,12 +35,28 @@ public class RegistrationDetailService {
     }
 
     public RegistrationDetail update(RegistrationDetail registrationDetailToUpdate) {
+        if (registrationDetailToUpdate == null) {
+            throw new IllegalArgumentException("RegistrationDetail cannot be null");
+        }
+        if (registrationDetailToUpdate.getVersion() == null) {
+            final String errorMessage = String.format(
+                "Version is null for registrationId: %s. This indicates the object was not properly loaded from database before update.",
+                registrationDetailToUpdate.getRegistrationId()
+            );
+            log.error(errorMessage);
+            throw new IllegalArgumentException(errorMessage);
+        }
+        
         try {
             registrationDao.save(registrationDetailToUpdate);
             return registrationDao.getRegistrationDetailByID(registrationDetailToUpdate.getRegistrationId());
         }
         catch (ConditionalCheckFailedException ccfe) {
-            String errorMessage = String.format("Version Number mismatch during registration update for registrationId: %s", registrationDetailToUpdate.getRegistrationId());
+            final String errorMessage = String.format(
+                "Version Number mismatch during registration update for registrationId: %s, version provided: %d",
+                registrationDetailToUpdate.getRegistrationId(),
+                registrationDetailToUpdate.getVersion()
+            );
             log.error(errorMessage, ccfe);
             throw new VersionMismatchException(errorMessage);
         }
@@ -75,7 +91,7 @@ public class RegistrationDetailService {
         RegistrationDetail registrationDetail = get(registrationId);
 
         if(versionNumber != null && registrationDetail.getVersion() != versionNumber) {
-            throw new VersionMismatchException("Version number provided did not database version. please refresh and try again");
+            throw new VersionMismatchException("Version number provided did not match database version. please refresh and try again");
         }
 
         if(!Strings.isNullOrEmpty(assigneeId) && !assigneeId.equalsIgnoreCase(registrationDetail.getAssignedToUserId())) {
@@ -102,6 +118,9 @@ public class RegistrationDetailService {
         // registrationId
         registrationDetailToUpdate.setRegistrationId(registrationDetailFromDB.getRegistrationId());
 
+        // Version - Required for DynamoDB optimistic locking
+        registrationDetailToUpdate.setVersion(registrationDetailFromDB.getVersion());
+
         // Update Audit log
         registrationDetailToUpdate.setAudit(registrationDetailFromDB.getAudit());
         registrationDetailToUpdate.getAudit().updateLastModified(actor);
@@ -119,6 +138,9 @@ public class RegistrationDetailService {
                                      InttraPrincipal actor) {
         // registrationId
         registrationDetailToUpdate.setRegistrationId(registrationDetailFromDB.getRegistrationId());
+
+        // Version - Required for DynamoDB optimistic locking
+        registrationDetailToUpdate.setVersion(registrationDetailFromDB.getVersion());
 
         // Update Audit log
         registrationDetailToUpdate.setAudit(registrationDetailFromDB.getAudit());
@@ -142,7 +164,17 @@ public class RegistrationDetailService {
     }
 
     public RegistrationDetail save(RegistrationDetail registrationDetail) {
-        return registrationDao.save(registrationDetail);
+        registrationDao.save(registrationDetail);
+        // Fetch back from DB to ensure the version attribute is populated
+        // DynamoDB Enhanced Client may not update the version on the object reference after save
+        final RegistrationDetail saved = registrationDao.getRegistrationDetailByID(registrationDetail.getRegistrationId());
+        if (saved == null) {
+            throw new IllegalStateException("Failed to retrieve registration after save: " + registrationDetail.getRegistrationId());
+        }
+        if (saved.getVersion() == null) {
+            log.warn("Version is still null after save and fetch for registrationId: {}", saved.getRegistrationId());
+        }
+        return saved;
     }
 
     public RegistrationDetail supplementAndUpdate(RegistrationDetail registrationDetailToUpdate, RegistrationDetail registrationDetailFromDB, InttraPrincipal actor) {

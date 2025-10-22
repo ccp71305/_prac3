@@ -163,17 +163,32 @@ public class RegistrationDetailServiceTest {
       @Override
       public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
         RegistrationDetail argument = invocation.getArgument(0, RegistrationDetail.class);
-  argument.setVersion(1);
-  argument.setRegistrationId(UUID.randomUUID().toString());
+        argument.setVersion(1);
+        argument.setRegistrationId(UUID.randomUUID().toString());
         return argument;
       }
     };
     when(registrationDao.save(registrationRequest)).thenAnswer(registrationDetailAnswer);
+    
+    // Mock getRegistrationDetailByID to return the saved registration (needed for version fetch)
+    when(registrationDao.getRegistrationDetailByID(any(String.class))).thenAnswer(new Answer<RegistrationDetail>() {
+      @Override
+      public RegistrationDetail answer(InvocationOnMock invocation) throws Throwable {
+        String regId = invocation.getArgument(0, String.class);
+        RegistrationDetail saved = RegistrationDetail.builder()
+                .registrationId(regId)
+                .version(1)
+                .build();
+        return saved;
+      }
+    });
+    
     RegistrationDetail savedRegistration = registrationDetailService.save(registrationRequest);
     assertNotNull(savedRegistration);
     assertNotNull(savedRegistration.getRegistrationId());
     assertNotNull(savedRegistration.getVersion());
     verify(registrationDao, times(1)).save(any(RegistrationDetail.class));
+    verify(registrationDao, times(1)).getRegistrationDetailByID(any(String.class));
     verifyNoMoreInteractions(registrationDao);
   }
 

@@ -10,12 +10,11 @@ import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.registration.config.AuditConverter;
-import com.inttra.mercury.registration.converters.MessageLogListConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.extensions.annotations.DynamoDbVersionAttribute;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
@@ -292,13 +291,8 @@ public class RegistrationDetail {
         return approvedOn;
     }
     
-    @DynamoDbConvertedBy(MessageLogListConverter.class)
-    public List<MessageLog> getActivityMessageLogs() {
-        return activityMessageLogs;
-    }
-    
-    @DynamoDbConvertedBy(AuditConverter.class)
-    public Audit getAudit() {
-        return audit;
+    @DynamoDbVersionAttribute
+    public Integer getVersion() {
+        return version;
     }
 }
