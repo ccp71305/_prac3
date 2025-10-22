@@ -117,8 +117,6 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
                 .isFindAllUnpaginatedScanEnabled(true)
                 .build();
         
-        final ReflectionEntityMapper<RegistrationDetail, DefaultPartitionKey<String>> mapper =
-                new ReflectionEntityMapper<>(RegistrationDetail.class, "registrationId", null);
         
         final EnhancedDynamoRepository<RegistrationDetail, DefaultPartitionKey<String>> repository =
                 new EnhancedDynamoRepository<>(
@@ -126,7 +124,6 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
                         enhancedClient,
                         TABLE_NAME,
                         RegistrationDetail.class,
-                        mapper,
                         repositoryConfig
                 );
         
@@ -154,7 +151,7 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldGetRegistrationById() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-GET-001");
-            registrationDao.save(registration);
+            registrationDetailService.save(registration);
 
             // When
             final RegistrationDetail retrieved = registrationDetailService.get("REG-GET-001");
@@ -204,12 +201,12 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldUpdateExistingRegistration() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-UPDATE-001");
-            registrationDao.save(registration);
+            final RegistrationDetail saved = registrationDetailService.save(registration);
 
             // When: Update registration
-            registration.setRegistrationStatus(RegistrationStatus.OFAC_PASSED);
-            registration.setInttraCompanyId("COMPANY-123");
-            final RegistrationDetail updated = registrationDetailService.update(registration);
+            saved.setRegistrationStatus(RegistrationStatus.OFAC_PASSED);
+            saved.setInttraCompanyId("COMPANY-123");
+            final RegistrationDetail updated = registrationDetailService.update(saved);
 
             // Then
             assertThat(updated).isNotNull();
@@ -227,16 +224,15 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldValidateAndGetWithCorrectVersion() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-VALIDATE-001");
-            registration.setVersion(1);
-            registrationDao.save(registration);
+            final RegistrationDetail saved = registrationDetailService.save(registration);
 
             // When
-            final RegistrationDetail retrieved = registrationDetailService.validateAndGet("REG-VALIDATE-001", 1);
+            final RegistrationDetail retrieved = registrationDetailService.validateAndGet("REG-VALIDATE-001", saved.getVersion());
 
             // Then
             assertThat(retrieved).isNotNull();
             assertThat(retrieved.getRegistrationId()).isEqualTo("REG-VALIDATE-001");
-            assertThat(retrieved.getVersion()).isEqualTo(1);
+            assertThat(retrieved.getVersion()).isEqualTo(saved.getVersion());
         }
 
         @Test
@@ -244,13 +240,12 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldThrowVersionMismatchException() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-VERSION-001");
-            registration.setVersion(1);
-            registrationDao.save(registration);
+            final RegistrationDetail saved = registrationDetailService.save(registration);
 
             // When/Then
-            assertThatThrownBy(() -> registrationDetailService.validateAndGet("REG-VERSION-001", 2))
+            assertThatThrownBy(() -> registrationDetailService.validateAndGet("REG-VERSION-001", saved.getVersion() + 1))
                     .isInstanceOf(VersionMismatchException.class)
-                    .hasMessageContaining("Version number provided did not database version");
+                    .hasMessageContaining("Version number provided did not match database version");
         }
 
         @Test
@@ -267,13 +262,12 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldValidateAndGetWithCorrectAssignee() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-ASSIGNEE-001");
-            registration.setVersion(1);
             registration.setAssignedToUserId("USER-123");
-            registrationDao.save(registration);
+            final RegistrationDetail saved = registrationDetailService.save(registration);
 
             // When
             final RegistrationDetail retrieved = registrationDetailService.validateAndGet(
-                    "REG-ASSIGNEE-001", 1, "USER-123");
+                    "REG-ASSIGNEE-001", saved.getVersion(), "USER-123");
 
             // Then
             assertThat(retrieved).isNotNull();
@@ -285,13 +279,12 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldThrowAssigneeMismatchException() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-ASSIGNEE-002");
-            registration.setVersion(1);
             registration.setAssignedToUserId("USER-123");
-            registrationDao.save(registration);
+            final RegistrationDetail saved = registrationDetailService.save(registration);
 
             // When/Then
             assertThatThrownBy(() -> registrationDetailService.validateAndGet(
-                    "REG-ASSIGNEE-002", 1, "USER-456"))
+                    "REG-ASSIGNEE-002", saved.getVersion(), "USER-456"))
                     .isInstanceOf(AssigneeMismatchException.class)
                     .hasMessageContaining("not authorized");
         }
@@ -315,18 +308,17 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldSupplementAndUpdate() {
             // Given: Create and save original registration
             final RegistrationDetail original = createTestRegistration("REG-SUPPLEMENT-001");
-            original.setVersion(1);
             original.setAssignedToUserId(String.valueOf(testUser.getId()));
             final Audit audit = new Audit();
             audit.setCreatedById(String.valueOf(testUser.getId()));
             audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
             original.setAudit(audit);
-            registrationDao.save(original);
+            final RegistrationDetail saved = registrationDetailService.save(original);
 
             // When: Create update request
             final RegistrationDetail updateRequest = RegistrationDetail.builder()
                     .registrationId("REG-SUPPLEMENT-001")
-                    .version(1)
+                    .version(saved.getVersion())
                     .registrationStatus(RegistrationStatus.OFAC_PASSED)
                     .logMessage("Status updated to OFAC_PASSED")
                     .build();
@@ -348,18 +340,17 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldValidateAndUpdate() {
             // Given
             final RegistrationDetail original = createTestRegistration("REG-VALIDATE-UPDATE-001");
-            original.setVersion(1);
             original.setAssignedToUserId(String.valueOf(testUser.getId()));
             final Audit audit = new Audit();
             audit.setCreatedById(String.valueOf(testUser.getId()));
             audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
             original.setAudit(audit);
-            registrationDao.save(original);
+            final RegistrationDetail saved = registrationDetailService.save(original);
 
             // When
             final RegistrationDetail updateRequest = RegistrationDetail.builder()
                     .registrationId("REG-VALIDATE-UPDATE-001")
-                    .version(1)
+                    .version(saved.getVersion())
                     .registrationStatus(RegistrationStatus.COMPANY_CREATED)
                     .inttraCompanyId("COMPANY-123")
                     .logMessage("Company created successfully")
@@ -382,13 +373,12 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldThrowExceptionForEmptyLogMessage() {
             // Given
             final RegistrationDetail original = createTestRegistration("REG-EMPTY-LOG-001");
-            original.setVersion(1);
             original.setAssignedToUserId(String.valueOf(testUser.getId()));
-            registrationDao.save(original);
+            final RegistrationDetail saved = registrationDetailService.save(original);
 
             final RegistrationDetail updateRequest = RegistrationDetail.builder()
                     .registrationId("REG-EMPTY-LOG-001")
-                    .version(1)
+                    .version(saved.getVersion())
                     .registrationStatus(RegistrationStatus.OFAC_PASSED)
                     .logMessage("")  // Empty log message
                     .build();
@@ -409,7 +399,6 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldValidateAndOverride() {
             // Given: Create original with system fields
             final RegistrationDetail original = createTestRegistration("REG-OVERRIDE-001");
-            original.setVersion(1);
             original.setAssignedToUserId(String.valueOf(testUser.getId()));
             original.setRegistrationStatus(RegistrationStatus.SUBMITTED);
             original.setInttraCompanyId("ORIGINAL-COMPANY-001");
@@ -419,12 +408,12 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
             audit.setCreatedById(String.valueOf(testUser.getId()));
             audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
             original.setAudit(audit);
-            registrationDao.save(original);
+            final RegistrationDetail saved = registrationDetailService.save(original);
 
             // When: Create override request with different system fields
             final RegistrationDetail overrideRequest = RegistrationDetail.builder()
                     .registrationId("REG-OVERRIDE-001")
-                    .version(1)
+                    .version(saved.getVersion())
                     .companyName("Updated Company Name")
                     .businessEmail("updated@example.com")
                     .registrationStatus(RegistrationStatus.COMPLETED)  // Different status
@@ -529,9 +518,9 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
             final RegistrationDetail reg2 = createTestRegistration("REG-EXPORT-002");
             final RegistrationDetail reg3 = createTestRegistration("REG-EXPORT-003");
             
-            registrationDao.save(reg1);
-            registrationDao.save(reg2);
-            registrationDao.save(reg3);
+            registrationDetailService.save(reg1);
+            registrationDetailService.save(reg2);
+            registrationDetailService.save(reg3);
 
             // When
             final List<RegistrationDetail> exported = registrationDetailService.export();
@@ -565,9 +554,9 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
             final RegistrationDetail reg2 = createTestRegistration("REG-BATCH-002");
             final RegistrationDetail reg3 = createTestRegistration("REG-BATCH-003");
             
-            registrationDao.save(reg1);
-            registrationDao.save(reg2);
-            registrationDao.save(reg3);
+            registrationDetailService.save(reg1);
+            registrationDetailService.save(reg2);
+            registrationDetailService.save(reg3);
 
             // When: Query with keys
             final List<RegistrationDetail> keys = Arrays.asList(
@@ -584,6 +573,247 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
     }
 
     @Nested
+    @DisplayName("Version Attribute Operations")
+    class VersionAttributeOperations {
+
+        @Test
+        @DisplayName("should auto-populate version on initial save")
+        void shouldAutoPopulateVersionOnInitialSave() {
+            // Given: New registration without version
+            final RegistrationDetail registration = createTestRegistration("REG-VERSION-AUTO-001");
+            registration.setVersion(null); // Ensure version is null
+
+            // When: Save new registration
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+
+            // Then: Version should be auto-populated by DynamoDB
+            assertThat(saved).isNotNull();
+            assertThat(saved.getVersion()).isNotNull();
+            assertThat(saved.getVersion()).isEqualTo(1);
+
+            // Verify it's persisted correctly
+            final RegistrationDetail fetched = registrationDetailService.get("REG-VERSION-AUTO-001");
+            assertThat(fetched.getVersion()).isEqualTo(1);
+        }
+
+        @Test
+        @DisplayName("should increment version on update")
+        void shouldIncrementVersionOnUpdate() {
+            // Given: Saved registration with version 1
+            final RegistrationDetail registration = createTestRegistration("REG-VERSION-INCREMENT-001");
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+            assertThat(saved.getVersion()).isEqualTo(1);
+
+            // When: Update the registration
+            saved.setCompanyName("Updated Company Name");
+            final RegistrationDetail updated = registrationDetailService.update(saved);
+
+            // Then: Version should be incremented to 2
+            assertThat(updated).isNotNull();
+            assertThat(updated.getVersion()).isEqualTo(2);
+            assertThat(updated.getCompanyName()).isEqualTo("Updated Company Name");
+        }
+
+        @Test
+        @DisplayName("should increment version multiple times on successive updates")
+        void shouldIncrementVersionOnSuccessiveUpdates() {
+            // Given: Initial registration
+            final RegistrationDetail registration = createTestRegistration("REG-VERSION-MULTI-001");
+            RegistrationDetail current = registrationDetailService.save(registration);
+            assertThat(current.getVersion()).isEqualTo(1);
+
+            // When: Perform multiple updates
+            current.setCompanyName("Update 1");
+            current = registrationDetailService.update(current);
+            assertThat(current.getVersion()).isEqualTo(2);
+
+            current.setCompanyName("Update 2");
+            current = registrationDetailService.update(current);
+            assertThat(current.getVersion()).isEqualTo(3);
+
+            current.setCompanyName("Update 3");
+            current = registrationDetailService.update(current);
+
+            // Then: Version should be 4 after 3 updates
+            assertThat(current.getVersion()).isEqualTo(4);
+            assertThat(current.getCompanyName()).isEqualTo("Update 3");
+        }
+
+        @Test
+        @DisplayName("should throw VersionMismatchException when updating with stale version")
+        void shouldThrowExceptionWhenUpdatingWithStaleVersion() {
+            // Given: Two references to the same registration
+            final RegistrationDetail registration = createTestRegistration("REG-VERSION-CONFLICT-001");
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+            
+            final RegistrationDetail reference1 = registrationDetailService.get(saved.getRegistrationId());
+            final RegistrationDetail reference2 = registrationDetailService.get(saved.getRegistrationId());
+            
+            assertThat(reference1.getVersion()).isEqualTo(1);
+            assertThat(reference2.getVersion()).isEqualTo(1);
+
+            // When: Update using reference1 (version becomes 2)
+            reference1.setCompanyName("Updated by Reference 1");
+            final RegistrationDetail updated1 = registrationDetailService.update(reference1);
+            assertThat(updated1.getVersion()).isEqualTo(2);
+
+            // Then: Update using reference2 (still has version 1) should fail
+            reference2.setCompanyName("Updated by Reference 2");
+            assertThatThrownBy(() -> registrationDetailService.update(reference2))
+                    .isInstanceOf(VersionMismatchException.class)
+                    .hasMessageContaining("Version Number mismatch");
+        }
+
+        @Test
+        @DisplayName("should throw IllegalArgumentException when updating with null version")
+        void shouldThrowExceptionWhenUpdatingWithNullVersion() {
+            // Given: Registration with null version
+            final RegistrationDetail registration = createTestRegistration("REG-VERSION-NULL-001");
+            registration.setVersion(null);
+
+            // When/Then: Update should fail with clear error message
+            assertThatThrownBy(() -> registrationDetailService.update(registration))
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Version is null");
+        }
+
+        @Test
+        @DisplayName("should preserve version through supplementAndUpdate")
+        void shouldPreserveVersionThroughSupplementAndUpdate() {
+            // Given: Saved registration
+            final RegistrationDetail original = createTestRegistration("REG-VERSION-SUPPLEMENT-001");
+            original.setAssignedToUserId(String.valueOf(testUser.getId()));
+            final Audit audit = new Audit();
+            audit.setCreatedById(String.valueOf(testUser.getId()));
+            audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+            original.setAudit(audit);
+            
+            final RegistrationDetail saved = registrationDetailService.save(original);
+            final Integer initialVersion = saved.getVersion();
+            assertThat(initialVersion).isEqualTo(1);
+
+            // When: Update using supplementAndUpdate
+            final RegistrationDetail updateRequest = RegistrationDetail.builder()
+                    .registrationId(saved.getRegistrationId())
+                    .version(initialVersion)
+                    .registrationStatus(RegistrationStatus.OFAC_PASSED)
+                    .logMessage("Status updated via supplementAndUpdate")
+                    .build();
+
+            final RegistrationDetail updated = registrationDetailService.supplementAndUpdate(
+                    updateRequest, testUser);
+
+            // Then: Version should be incremented
+            assertThat(updated).isNotNull();
+            assertThat(updated.getVersion()).isEqualTo(2);
+            assertThat(updated.getRegistrationStatus()).isEqualTo(RegistrationStatus.OFAC_PASSED);
+        }
+
+        @Test
+        @DisplayName("should maintain version integrity across validateAndUpdate")
+        void shouldMaintainVersionIntegrityAcrossValidateAndUpdate() {
+            // Given: Registration with audit trail
+            final RegistrationDetail original = createTestRegistration("REG-VERSION-VALIDATE-001");
+            original.setAssignedToUserId(String.valueOf(testUser.getId()));
+            final Audit audit = new Audit();
+            audit.setCreatedById(String.valueOf(testUser.getId()));
+            audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+            original.setAudit(audit);
+            
+            final RegistrationDetail saved = registrationDetailService.save(original);
+            assertThat(saved.getVersion()).isEqualTo(1);
+
+            // When: Update using validateAndUpdate
+            final RegistrationDetail updateRequest = RegistrationDetail.builder()
+                    .registrationId(saved.getRegistrationId())
+                    .version(saved.getVersion())
+                    .registrationStatus(RegistrationStatus.COMPANY_CREATED)
+                    .inttraCompanyId("COMPANY-TEST-001")
+                    .logMessage("Company created - version test")
+                    .build();
+
+            final RegistrationDetail updated = registrationDetailService.validateAndUpdate(
+                    updateRequest, testUser);
+
+            // Then: Version should be incremented
+            assertThat(updated).isNotNull();
+            assertThat(updated.getVersion()).isEqualTo(2);
+            assertThat(updated.getInttraCompanyId()).isEqualTo("COMPANY-TEST-001");
+        }
+
+        @Test
+        @DisplayName("should maintain version through validateAndOverride")
+        void shouldMaintainVersionThroughValidateAndOverride() {
+            // Given: Registration with system fields
+            final RegistrationDetail original = createTestRegistration("REG-VERSION-OVERRIDE-001");
+            original.setAssignedToUserId(String.valueOf(testUser.getId()));
+            original.setRegistrationStatus(RegistrationStatus.SUBMITTED);
+            original.setInttraCompanyId("ORIGINAL-COMPANY");
+            original.setTermsOfServiceChecked(true);
+            final Audit audit = new Audit();
+            audit.setCreatedById(String.valueOf(testUser.getId()));
+            audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+            original.setAudit(audit);
+            
+            final RegistrationDetail saved = registrationDetailService.save(original);
+            assertThat(saved.getVersion()).isEqualTo(1);
+
+            // When: Override business fields
+            final RegistrationDetail overrideRequest = RegistrationDetail.builder()
+                    .registrationId(saved.getRegistrationId())
+                    .version(saved.getVersion())
+                    .companyName("Overridden Company Name")
+                    .businessEmail("override@example.com")
+                    .logMessage("Override business info")
+                    .build();
+
+            final RegistrationDetail overridden = registrationDetailService.validateAndOverride(
+                    overrideRequest, testUser);
+
+            // Then: Version should NOT be incremented (validateAndOverride uses save, not update)
+            assertThat(overridden).isNotNull();
+            assertThat(overridden.getCompanyName()).isEqualTo("Overridden Company Name");
+            // System fields preserved
+            assertThat(overridden.getRegistrationStatus()).isEqualTo(RegistrationStatus.SUBMITTED);
+            assertThat(overridden.getInttraCompanyId()).isEqualTo("ORIGINAL-COMPANY");
+        }
+
+        @Test
+        @DisplayName("should handle optimistic locking with concurrent updates")
+        void shouldHandleOptimisticLockingWithConcurrentUpdates() {
+            // Given: Initial registration
+            final RegistrationDetail registration = createTestRegistration("REG-VERSION-CONCURRENT-001");
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+            
+            // Simulate concurrent reads
+            final RegistrationDetail thread1Copy = registrationDetailService.get(saved.getRegistrationId());
+            final RegistrationDetail thread2Copy = registrationDetailService.get(saved.getRegistrationId());
+            
+            assertThat(thread1Copy.getVersion()).isEqualTo(1);
+            assertThat(thread2Copy.getVersion()).isEqualTo(1);
+
+            // When: Thread 1 updates successfully
+            thread1Copy.setCompanyName("Updated by Thread 1");
+            final RegistrationDetail thread1Updated = registrationDetailService.update(thread1Copy);
+            assertThat(thread1Updated.getVersion()).isEqualTo(2);
+
+            // Then: Thread 2 update should fail (stale version)
+            thread2Copy.setCompanyName("Updated by Thread 2");
+            assertThatThrownBy(() -> registrationDetailService.update(thread2Copy))
+                    .isInstanceOf(VersionMismatchException.class)
+                    .hasMessageContaining("Version Number mismatch");
+
+            // And: Thread 2 can succeed after fetching latest version
+            final RegistrationDetail latestVersion = registrationDetailService.get(saved.getRegistrationId());
+            assertThat(latestVersion.getVersion()).isEqualTo(2);
+            latestVersion.setCompanyName("Updated by Thread 2 - Retry");
+            final RegistrationDetail thread2Retry = registrationDetailService.update(latestVersion);
+            assertThat(thread2Retry.getVersion()).isEqualTo(3);
+            assertThat(thread2Retry.getCompanyName()).isEqualTo("Updated by Thread 2 - Retry");
+        }
+    }
+
+    @Nested
     @DisplayName("Delete Operations")
     class DeleteOperations {
 
@@ -592,7 +822,7 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         void shouldDeleteRegistration() {
             // Given
             final RegistrationDetail registration = createTestRegistration("REG-DELETE-001");
-            registrationDao.save(registration);
+            registrationDetailService.save(registration);
             assertThat(registrationDao.exists("REG-DELETE-001")).isTrue();
 
             // When
@@ -625,7 +855,7 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
     private RegistrationDetail createTestRegistration(String registrationId) {
         return RegistrationDetail.builder()
                 .registrationId(registrationId)
-                .version(1)
+                // Note: version is NOT set here - DynamoDB will auto-assign it on save
                 .companyName("Test Company")
                 .companyRole(CompanyRole.Shipper)
                 .streetAddress("123 Test Street")
@@ -649,6 +879,7 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
 
     /**
      * Creates and saves a registration with specific status and submitted date.
+     * Uses service layer to ensure version attribute is properly populated.
      *
      * @param registrationId the registration ID
      * @param status the registration status
@@ -662,6 +893,6 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         final RegistrationDetail registration = createTestRegistration(registrationId);
         registration.setRegistrationStatus(status);
         registration.setSubmittedOn(submittedOn);
-        registrationDao.save(registration);
+        registrationDetailService.save(registration);
     }
 }

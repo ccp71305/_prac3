@@ -20,6 +20,7 @@ import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain;
 
 /**
  * Guice module for cloud-sdk DynamoDB configuration and repository setup.
@@ -102,14 +103,28 @@ public class RegistrationDynamoModule extends AbstractModule {
     @Singleton
     public DynamoDbClientConfig provideDynamoDbClientConfig(RegistrationConfig registrationConfig) {
         final RegistrationDynamoConfig dynamoConfig = registrationConfig.getDynamoDbConfig();
-        
-        // Determine region: use config value or default to US_EAST_1
-        final String regionValue = (dynamoConfig.getRegion() != null && !dynamoConfig.getRegion().trim().isEmpty())
-            ? dynamoConfig.getRegion()
-            : Region.US_EAST_1.id();
-        
+
+        // Determine region: use config value, else AWS default provider chain, else us-east-1
+        String regionValue = null;
+        if (dynamoConfig.getRegion() != null && !dynamoConfig.getRegion().trim().isEmpty()) {
+            regionValue = dynamoConfig.getRegion();
+        } else {
+            try {
+                DefaultAwsRegionProviderChain regionProvider = new DefaultAwsRegionProviderChain();
+                Region resolved = regionProvider.getRegion();
+                if (resolved != null) {
+                    regionValue = resolved.id();
+                } else {
+                    regionValue = Region.US_EAST_1.id();
+                }
+            } catch (Exception e) {
+                log.warn("Could not resolve AWS region from default provider chain, defaulting to us-east-1", e);
+                regionValue = Region.US_EAST_1.id();
+            }
+        }
+
         log.info("Configuring DynamoDB client with region: {}", regionValue);
-        
+
         final DynamoDbClientConfig.Builder configBuilder = DynamoDbClientConfig.builder()
             .region(AwsRegionWrapper.of(regionValue))
             .credentialsProvider(AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create()))
@@ -117,7 +132,7 @@ public class RegistrationDynamoModule extends AbstractModule {
             .readCapacityUnits(dynamoConfig.getReadCapacityUnits())
             .writeCapacityUnits(dynamoConfig.getWriteCapacityUnits())
             .consistentRead(false); // Default to eventual consistency
-        
+
         // Apply endpoint override if configured (for local DynamoDB testing)
         if (dynamoConfig.getEndpointOverride() != null && !dynamoConfig.getEndpointOverride().trim().isEmpty()) {
             try {
@@ -129,7 +144,7 @@ public class RegistrationDynamoModule extends AbstractModule {
                     dynamoConfig.getEndpointOverride(), e);
             }
         }
-        
+
         return configBuilder.build();
     }
 
