@@ -6,6 +6,7 @@ import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.EBLProvider;
 import com.inttra.mercury.eblproviders.persistence.EBLProviderDao;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.WebApplicationException;
@@ -25,6 +26,7 @@ public class EBLProviderService {
 
     private final EBLProviderDao eblProviderDao;
     private final AuditTrailService auditTrailService;
+    private final NetworkParticipantReadService networkParticipantReadService;
 
     /**
      * Constructor for dependency injection using Google Guice
@@ -32,9 +34,12 @@ public class EBLProviderService {
      * @param eblProviderDao DAO for database operations
      */
     @Inject
-    public EBLProviderService(final EBLProviderDao eblProviderDao, final AuditTrailService auditTrailService) {
+    public EBLProviderService(final EBLProviderDao eblProviderDao,
+            final AuditTrailService auditTrailService,
+            final NetworkParticipantReadService networkParticipantReadService) {
         this.eblProviderDao = eblProviderDao;
         this.auditTrailService = auditTrailService;
+        this.networkParticipantReadService = networkParticipantReadService;
     }
 
     /**
@@ -354,4 +359,19 @@ public class EBLProviderService {
                     Response.Status.BAD_REQUEST);
         }
     }
+
+    /**
+     * Get all active eBL providers connected to a carrier by
+     * carrierNetworkParticipantId.
+     * 
+     * @param carrierNetworkParticipantId the carrier network participant ID
+     * @return list of connected active eBL providers
+     */
+    public List<EBLProvider> getCarrierConnectedEBLProviders(@NotNull Long carrierNetworkParticipantId) {
+        log.debug("Retrieving carrier-connected eBL providers for carrierNetworkParticipantId: {}",
+                carrierNetworkParticipantId);
+        networkParticipantReadService.validateAndGetCarrierNetworkParticipant(carrierNetworkParticipantId);
+        return eblProviderDao.findCarrierConnectedEBLProviders(carrierNetworkParticipantId);
+    }
+
 }

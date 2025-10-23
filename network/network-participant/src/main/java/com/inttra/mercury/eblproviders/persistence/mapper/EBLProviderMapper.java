@@ -26,6 +26,7 @@ public interface EBLProviderMapper {
          * ==========================================
          */
         String TABLE = "Network.EBLProvider";
+        String CARRIER_EBL_PROVIDER_TABLE = "Network.carrier_ebl_provider";
         String BASE_COLUMNS = "id, name, code, active, created, lastModified";
 
         /**
@@ -110,5 +111,12 @@ public interface EBLProviderMapper {
         @Select("SELECT CASE WHEN EXISTS (SELECT 1 FROM " + TABLE
                         + " WHERE id = #{id} AND active = 1) THEN 1 ELSE 0 END")
         boolean existsAndActive(@Param("id") Long id);
+
+        @Select("SELECT p.* FROM " + TABLE
+                        + " p JOIN " + CARRIER_EBL_PROVIDER_TABLE
+                        + " c ON p.id = c.ebl_provider_id WHERE c.carrier_network_participant_id = #{carrierNetworkParticipantId} AND p.active = 1 and c.active = 1")
+        @org.apache.ibatis.annotations.ResultMap("EBLProviderResult")
+        List<EBLProvider> findCarrierConnectedEBLProviders(
+                        @Param("carrierNetworkParticipantId") Long carrierNetworkParticipantId);
 
 }

@@ -12,8 +12,8 @@ public interface CarrierEBLProviderConnectionReadMapper {
     @Select("""
             SELECT
                 id.value as scacCode,
-                GROUP_CONCAT(DISTINCT ep.name ORDER BY ep.name SEPARATOR ',') as eblProviderNames,
-                GROUP_CONCAT(DISTINCT ep.code ORDER BY ep.code SEPARATOR ',') as eblProviderCodes
+                GROUP_CONCAT(DISTINCT ep.name ORDER BY ep.id SEPARATOR ',') as eblProviderNames,
+                GROUP_CONCAT(DISTINCT ep.code ORDER BY ep.id SEPARATOR ',') as eblProviderCodes
             FROM Network.Carrier_EBLProvider_Connection cec
             INNER JOIN Network.NetworkParticipant np ON (cec.carrierNetworkParticipantId = np.Id)
             INNER JOIN Network.Identifier id ON (np.Id = id.NetworkParticipantId and id.type = 'scacCode')

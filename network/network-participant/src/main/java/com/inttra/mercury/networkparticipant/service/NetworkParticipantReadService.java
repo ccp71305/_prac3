@@ -7,6 +7,9 @@ import com.inttra.mercury.model.ParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ModuleType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
+
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -14,7 +17,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The class is specifically defined to be used by other services for read purposes only.
+ * The class is specifically defined to be used by other services for read
+ * purposes only.
  * Do not include any NetworkParticipant modifying functionality
  */
 @Slf4j
@@ -60,5 +64,30 @@ public class NetworkParticipantReadService {
 
     public SubscriptionIPF getSubscriptionIPF(String ipfId) {
         return networkParticipantService.getSubscriptionIPF(ipfId);
+    }
+
+    /**
+     * Validate carrier network participant ID using network participant read
+     * service
+     * 
+     * @param carrierNetworkParticipantId the ID to validate
+     */
+    public Optional<NetworkParticipant> validateAndGetCarrierNetworkParticipant(Long carrierNetworkParticipantId) {
+        if (carrierNetworkParticipantId == null || carrierNetworkParticipantId <= 0) {
+            throw new WebApplicationException("Invalid carrier network participant ID: " + carrierNetworkParticipantId,
+                    Response.Status.BAD_REQUEST);
+        }
+
+        // Validate that the network participant exists
+        Optional<NetworkParticipant> participant = getNetworkParticipantById(carrierNetworkParticipantId.intValue());
+
+        if (participant.isEmpty()) {
+            throw new WebApplicationException("Network participant not found with ID: " + carrierNetworkParticipantId,
+                    Response.Status.BAD_REQUEST);
+        } else if (!participant.get().hasCarrierFunctions()) {
+            throw new WebApplicationException("Network participant with ID: " + carrierNetworkParticipantId +
+                    " does not have carrier functions", Response.Status.BAD_REQUEST);
+        }
+        return participant;
     }
 }

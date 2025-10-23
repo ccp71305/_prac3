@@ -120,7 +120,9 @@ class CarrierEBLProviderConnectionMapperTest {
     void testNoExtraPublicMethods() {
         Method[] methods = CarrierEBLProviderConnectionMapper.class.getDeclaredMethods();
         List<String> names = Arrays.stream(methods).map(Method::getName).sorted().toList();
-        List<String> expected = List.of("findById", "insert", "update", "deleteById", "activate", "deactivate").stream()
+        List<String> expected = List
+                .of("findById", "findByCarrierAndProvider", "insert", "update", "deleteById", "activate", "deactivate")
+                .stream()
                 .sorted().toList();
         assertEquals(expected, names);
     }
@@ -264,7 +266,8 @@ class CarrierEBLProviderConnectionMapperTest {
     void testThreadSafety() throws InterruptedException {
         final int threadCount = 15;
         CountDownLatch latch = new CountDownLatch(threadCount);
-        Set<String> expected = Set.of("findById", "insert", "update", "deleteById", "activate", "deactivate");
+        Set<String> expected = Set.of("findById", "findByCarrierAndProvider", "insert", "update", "deleteById",
+                "activate", "deactivate");
         for (int t = 0; t < threadCount; t++) {
             final int threadId = t;
             new Thread(() -> {

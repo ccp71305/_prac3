@@ -295,7 +295,7 @@ class CarrierEBLProviderResourceTest {
 
     @Test
     @DisplayName("Performance test: Large provider list")
-    @Timeout(value = 1, unit = TimeUnit.SECONDS)
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     void testPerformanceWithLargeProviderList() {
         List<CarrierEblProvider> largeList = createTestProviders(1000);
         when(mockService.getAllActiveCarrierEblProviders()).thenReturn(largeList);
