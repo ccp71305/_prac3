@@ -30,9 +30,9 @@ public class WisetechClient extends ExternalClient {
     public static final String SERVICE_CONFIG_NAME = "wisetech";
     public static final String CARRIER_CODE = "CarrierCode";
 
-    public static final String PAST_DATE = "pastDate";
-    public static final String CURRENT_DATE = "currentDate";
-    public static final List<String[]> WISETECH_DATE_TYPE_VALUES = List.of(new String[]{"56", PAST_DATE}, new String[]{"56", CURRENT_DATE});
+    public static final String PAST_RANGE = "pastRange";
+    public static final String FUTURE_RANGE = "futureRange";
+    public static final List<String[]> WISETECH_DATE_TYPE_VALUES = List.of(new String[]{"56", PAST_RANGE}, new String[]{"56", FUTURE_RANGE});
     public static final String WISETECH_REQUEST_FROM_DATE = "EtdFrom";
     public static final String WISETECH_REQUEST_TO_DATE = "EtdTo";
     protected final GenericType<String> RESPONSE_TYPE = new GenericType<>() {
@@ -70,10 +70,10 @@ public class WisetechClient extends ExternalClient {
             try {
                 String fromDate = null;
                 String toDate = null;
-                if (dateTypeValue[1].equals(PAST_DATE)) {
+                if (dateTypeValue[1].equals(PAST_RANGE)) {
                     fromDate = currentDate.minusDays(Long.parseLong(dateTypeValue[0])).format(WISETECH_REQUEST_DATE_FORMATTER);
                     toDate = currentDate.format(WISETECH_REQUEST_DATE_FORMATTER);
-                } else if (dateTypeValue[1].equals(CURRENT_DATE)) {
+                } else if (dateTypeValue[1].equals(FUTURE_RANGE)) {
                     fromDate = currentDate.format(WISETECH_REQUEST_DATE_FORMATTER);
                     toDate = currentDate.plusDays(Long.parseLong(dateTypeValue[0])).format(WISETECH_REQUEST_DATE_FORMATTER);
                 }

@@ -117,6 +117,20 @@ portPairGeneratorConfig:
     - name: evergreen
       scacs:
         - EGLV
+    - name: wisetech
+      scacs:
+        - OOLU
+        - ECUW
+        - WAIC
+        - NAQA
+        - WECC
+        - NCLU
+        - SMLM
+        - LMCU
+        - BGFU
+        - GETU
+        - TRBR
+        - SLSD
   dynamoConfig:
     dynamoTable: inttra2_qa_schedules_pro_staging
     region: us-east-1
