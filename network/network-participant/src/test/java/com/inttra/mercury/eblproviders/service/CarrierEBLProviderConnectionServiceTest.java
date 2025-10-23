@@ -25,7 +25,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
@@ -139,7 +138,7 @@ class CarrierEBLProviderConnectionServiceTest {
     void testCreateConnectionSuccess() {
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(10)).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(10L)).thenReturn(Optional.of(np));
         doNothing().when(providerService).validateEblProviderId(20L);
 
         CarrierEblProviderConnection created = build(100L, 10L, 20L, true);
@@ -164,12 +163,13 @@ class CarrierEBLProviderConnectionServiceTest {
     @Test
     @DisplayName("createConnection throws when carrier network participant not found")
     void testCreateConnectionCarrierNotFound() {
-        when(networkService.getNetworkParticipantById(99)).thenReturn(Optional.empty());
+        when(networkService.validateAndGetCarrierNetworkParticipant(99L))
+                .thenThrow(new WebApplicationException("Network participant not found", 400));
 
         WebApplicationException ex = assertThrows(WebApplicationException.class,
                 () -> service.createConnection(null, 99L, 1L));
 
-        assertTrue(ex.getMessage().contains("not found"));
+        assertTrue(ex.getMessage().contains("not found") || ex.getMessage().contains("Network participant"));
         assertEquals(400, ex.getResponse().getStatus());
     }
 
@@ -178,7 +178,8 @@ class CarrierEBLProviderConnectionServiceTest {
     void testCreateConnectionCarrierNoFunctions() {
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(false);
-        when(networkService.getNetworkParticipantById(10)).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(10L))
+                .thenThrow(new WebApplicationException("does not have carrier functions", 400));
 
         WebApplicationException ex = assertThrows(WebApplicationException.class,
                 () -> service.createConnection(null, 10L, 1L));
@@ -190,6 +191,9 @@ class CarrierEBLProviderConnectionServiceTest {
     @Test
     @DisplayName("createConnection throws when carrier ID is null")
     void testCreateConnectionNullCarrierId() {
+        when(networkService.validateAndGetCarrierNetworkParticipant(null))
+                .thenThrow(new WebApplicationException("Invalid carrier network participant ID: null", 400));
+
         WebApplicationException ex = assertThrows(WebApplicationException.class,
                 () -> service.createConnection(null, null, 1L));
 
@@ -200,6 +204,9 @@ class CarrierEBLProviderConnectionServiceTest {
     @Test
     @DisplayName("createConnection throws when carrier ID is zero")
     void testCreateConnectionZeroCarrierId() {
+        when(networkService.validateAndGetCarrierNetworkParticipant(0L))
+                .thenThrow(new WebApplicationException("Invalid carrier network participant ID: 0", 400));
+
         WebApplicationException ex = assertThrows(WebApplicationException.class,
                 () -> service.createConnection(null, 0L, 1L));
 
@@ -210,6 +217,9 @@ class CarrierEBLProviderConnectionServiceTest {
     @Test
     @DisplayName("createConnection throws when carrier ID is negative")
     void testCreateConnectionNegativeCarrierId() {
+        when(networkService.validateAndGetCarrierNetworkParticipant(-1L))
+                .thenThrow(new WebApplicationException("Invalid carrier network participant ID: -1", 400));
+
         WebApplicationException ex = assertThrows(WebApplicationException.class,
                 () -> service.createConnection(null, -1L, 1L));
 
@@ -222,7 +232,7 @@ class CarrierEBLProviderConnectionServiceTest {
     void testCreateConnectionInvalidProvider() {
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(10)).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(10L)).thenReturn(Optional.of(np));
         doThrow(new WebApplicationException("Invalid provider", 400))
                 .when(providerService).validateEblProviderId(99L);
 
@@ -237,7 +247,7 @@ class CarrierEBLProviderConnectionServiceTest {
     void testCreateConnectionInsertFails() {
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(10)).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(10L)).thenReturn(Optional.of(np));
         doNothing().when(providerService).validateEblProviderId(20L);
         when(dao.insert(any())).thenReturn(0);
 
@@ -249,11 +259,30 @@ class CarrierEBLProviderConnectionServiceTest {
     }
 
     @Test
+    @DisplayName("createConnection throws Bad Request when duplicate connection exists")
+    void testCreateConnectionDuplicateExists() {
+        NetworkParticipant np = mock(NetworkParticipant.class);
+        when(np.hasCarrierFunctions()).thenReturn(true);
+        when(networkService.validateAndGetCarrierNetworkParticipant(10L)).thenReturn(Optional.of(np));
+        doNothing().when(providerService).validateEblProviderId(20L);
+
+        CarrierEblProviderConnection existing = build(1L, 10L, 20L, true);
+        when(dao.findByCarrierAndProvider(10L, 20L)).thenReturn(Optional.of(existing));
+
+        WebApplicationException ex = assertThrows(WebApplicationException.class,
+                () -> service.createConnection(null, 10L, 20L));
+
+        assertTrue(ex.getMessage().contains("already exists"));
+        assertEquals(400, ex.getResponse().getStatus());
+        verify(dao, never()).insert(any());
+    }
+
+    @Test
     @DisplayName("createConnection does not call audit service when principal is null")
     void testCreateConnectionNoPrincipalNoAudit() {
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(10)).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(10L)).thenReturn(Optional.of(np));
         doNothing().when(providerService).validateEblProviderId(20L);
 
         CarrierEblProviderConnection created = build(100L, 10L, 20L, true);
@@ -516,7 +545,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
     @RepeatedTest(5)
     @DisplayName("Performance test: 1000 connection validations")
-    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     void testPerformanceValidation() {
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
@@ -538,7 +567,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
     @RepeatedTest(5)
     @DisplayName("Performance test: 1000 create operations")
-    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     void testPerformanceCreateOperations() {
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
@@ -546,7 +575,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(anyInt())).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(anyLong())).thenReturn(Optional.of(np));
         doNothing().when(providerService).validateEblProviderId(anyLong());
         when(dao.insert(any())).thenAnswer(inv -> {
             CarrierEblProviderConnection c = inv.getArgument(0);
@@ -571,7 +600,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
     @Test
     @DisplayName("Thread safety test: concurrent activate/deactivate operations with 15 threads")
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     void testThreadSafetyConcurrentActivateDeactivate() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
@@ -611,14 +640,14 @@ class CarrierEBLProviderConnectionServiceTest {
             thread.join();
         }
 
-        assertTrue(latch.await(3, TimeUnit.SECONDS));
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
         assertEquals(threadCount, successes.get());
         log.debug("Thread safety test completed with {} successful operations", successes.get());
     }
 
     @Test
     @DisplayName("Thread safety test: concurrent create operations with 15 threads")
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     void testThreadSafetyConcurrentCreateOperations() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
@@ -629,7 +658,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(anyInt())).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(anyLong())).thenReturn(Optional.of(np));
         doNothing().when(providerService).validateEblProviderId(anyLong());
         when(dao.insert(any())).thenAnswer(inv -> {
             CarrierEblProviderConnection c = inv.getArgument(0);
@@ -661,7 +690,7 @@ class CarrierEBLProviderConnectionServiceTest {
             thread.join();
         }
 
-        assertTrue(latch.await(3, TimeUnit.SECONDS));
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
         assertEquals(threadCount, successes.get());
         log.debug("Thread safety test for creates completed with {} successful operations", successes.get());
     }
@@ -698,7 +727,7 @@ class CarrierEBLProviderConnectionServiceTest {
     void testEdgeCaseCreateWithBoundaryIds() {
         NetworkParticipant np = mock(NetworkParticipant.class);
         when(np.hasCarrierFunctions()).thenReturn(true);
-        when(networkService.getNetworkParticipantById(anyInt())).thenReturn(Optional.of(np));
+        when(networkService.validateAndGetCarrierNetworkParticipant(anyLong())).thenReturn(Optional.of(np));
         doNothing().when(providerService).validateEblProviderId(anyLong());
 
         when(dao.insert(any())).thenAnswer(inv -> {

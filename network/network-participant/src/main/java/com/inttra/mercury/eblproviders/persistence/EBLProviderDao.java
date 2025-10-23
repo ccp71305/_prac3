@@ -140,4 +140,15 @@ public class EBLProviderDao {
         return eblProviderMapper.existsAndActive(id);
     }
 
+    /**
+     * Find all eBL providers connected to a specific carrier
+     * 
+     * @param carrierNetworkParticipantId the carrier network participant ID
+     * @return list of connected eBL providers
+     */
+    public List<EBLProvider> findCarrierConnectedEBLProviders(@NotNull Long carrierNetworkParticipantId) {
+        log.debug("Finding eBL providers connected to carrier ID: {}", carrierNetworkParticipantId);
+        return eblProviderMapper.findCarrierConnectedEBLProviders(carrierNetworkParticipantId);
+    }
+
 }

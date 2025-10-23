@@ -113,4 +113,17 @@ public class CarrierEBLProviderConnectionDao {
         return carrierEBLProviderConnectionReadMapper.findAllActiveCarrierEblProviders();
     }
 
+    /**
+     * Find a connection by carrier and provider ids
+     *
+     * @param carrierNetworkParticipantId carrier id
+     * @param eblProviderId               ebl provider id
+     * @return Optional of connection if exists
+     */
+    public Optional<CarrierEblProviderConnection> findByCarrierAndProvider(Long carrierNetworkParticipantId,
+            Long eblProviderId) {
+        log.debug("Finding connection for carrier {} and provider {}", carrierNetworkParticipantId, eblProviderId);
+        return carrierEBLProviderConnectionMapper.findByCarrierAndProvider(carrierNetworkParticipantId, eblProviderId);
+    }
+
 }

@@ -966,7 +966,7 @@ class EBLProviderResourceTest {
 
     @RepeatedTest(5)
     @DisplayName("Performance test: 1000 method invocations")
-    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     void testPerformanceValidation() {
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;

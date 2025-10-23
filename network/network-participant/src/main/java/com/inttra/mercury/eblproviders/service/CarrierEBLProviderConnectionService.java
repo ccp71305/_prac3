@@ -76,8 +76,18 @@ public class CarrierEBLProviderConnectionService {
                 carrierNetworkParticipantId, eblProviderId);
 
         // Validate input parameters
-        validateCarrierNetworkParticipantId(carrierNetworkParticipantId);
+        networkParticipantReadService.validateAndGetCarrierNetworkParticipant(carrierNetworkParticipantId);
         validateEblProviderId(eblProviderId);
+
+        // Check for existing connection to prevent duplicates
+        Optional<CarrierEblProviderConnection> existing = carrierEBLProviderConnectionDao.findByCarrierAndProvider(
+                carrierNetworkParticipantId, eblProviderId);
+        if (existing.isPresent()) {
+            log.warn("Attempt to create duplicate connection for carrier {} and provider {}",
+                    carrierNetworkParticipantId, eblProviderId);
+            throw new WebApplicationException("Connection already exists for carrier and provider",
+                    Response.Status.BAD_REQUEST);
+        }
 
         CarrierEblProviderConnection connection = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(carrierNetworkParticipantId)
@@ -207,31 +217,6 @@ public class CarrierEBLProviderConnectionService {
         addAuditTrails(inttraPrincipal, previous, updated);
 
         return updated;
-    }
-
-    /**
-     * Validate carrier network participant ID using network participant read
-     * service
-     * 
-     * @param carrierNetworkParticipantId the ID to validate
-     */
-    private void validateCarrierNetworkParticipantId(Long carrierNetworkParticipantId) {
-        if (carrierNetworkParticipantId == null || carrierNetworkParticipantId <= 0) {
-            throw new WebApplicationException("Invalid carrier network participant ID: " + carrierNetworkParticipantId,
-                    Response.Status.BAD_REQUEST);
-        }
-
-        // Validate that the network participant exists
-        Optional<NetworkParticipant> participant = networkParticipantReadService
-                .getNetworkParticipantById(carrierNetworkParticipantId.intValue());
-
-        if (participant.isEmpty()) {
-            throw new WebApplicationException("Network participant not found with ID: " + carrierNetworkParticipantId,
-                    Response.Status.BAD_REQUEST);
-        } else if (!participant.get().hasCarrierFunctions()) {
-            throw new WebApplicationException("Network participant with ID: " + carrierNetworkParticipantId +
-                    " does not have carrier functions", Response.Status.BAD_REQUEST);
-        }
     }
 
     /**
