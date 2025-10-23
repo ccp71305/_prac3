@@ -1,0 +1,51 @@
+[
+  {
+    "Carrier": {
+      "Code": "WTCH",
+      "Name": "Wisetech Carrier"
+    },
+    "Legs": [
+      {
+        "Voyage": {
+          "Code": "001W",
+          "Vessel": {
+            "ImoNumber": "9123456",
+            "CallSign": "ABC123",
+            "VesselName": "WISETECH OCEAN"
+          },
+          "TradeLane": {
+            "Code": "FE1",
+            "Name": "Far East Service 1"
+          },
+          "Operator": {
+            "Code": "WTOP",
+            "Name": "Wisetech Operator"
+          }
+        },
+        "LoadPort": {
+          "Unloco": "CNSHA",
+          "Name": "Shanghai"
+        },
+        "Etd": "2025-10-20T08:00:00",
+        "DischargePort": {
+          "Unloco": "USNYC",
+          "Name": "New York"
+        },
+        "Eta": "2025-11-15T14:30:00",
+        "LegType": "Sea",
+        "DepartureReference": null,
+        "DepartureReferenceProvider": null,
+        "Co2eKgPerTeu": 125.5,
+        "Co2eKgPerTonne": 8.3
+      }
+    ],
+    "TransitTime": 26,
+    "CtoCutOff": "2025-10-18T16:00:00",
+    "DocCutOff": "2025-10-19T10:00:00",
+    "VgmCutOff": "2025-10-19T12:00:00",
+    "CfsCutOff": "2025-10-18T14:00:00",
+    "HazCutOff": "2025-10-18T12:00:00",
+    "ReeferCutOff": "2025-10-18T18:00:00",
+    "CtoAvailable": "true"
+  }
+]
