@@ -1,0 +1,21 @@
+externalServiceDefinition:
+  name: wisetech
+  uri: https://gss.wisegrid.net/api/v2/routes/search
+  method: GET
+  headers:
+    Authorization: ${awsps:/inttra2/qa/oceanschedules/wisetech/authorization}
+  retry: 1
+  scacs:
+     - OOLU
+     - ECUW
+     - WAIC
+     - NAQA
+     - WECC
+     - NCLU
+     - SMLM
+     - LMCU
+     - BGFU
+     - GETU
+     - TRBR
+     - SLSD
+  jobIntervalMinutes: 10 # How often to run the job in minutes

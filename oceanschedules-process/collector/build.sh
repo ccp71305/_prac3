@@ -51,6 +51,9 @@ do
    if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-evergreen.yaml ]]; then
             cp ${app_dir}/conf/${i}/externalserviceconfig-evergreen.yaml ${bld_dir}/externalserviceconfig-evergreen.yaml_${i}_conf
    fi
+   if [[ -f ${app_dir}/conf/${i}/externalserviceconfig-wisetech.yaml ]]; then
+            cp ${app_dir}/conf/${i}/externalserviceconfig-wisetech.yaml ${bld_dir}/externalserviceconfig-wisetech.yaml_${i}_conf
+   fi
 done
 
 cd $bld_dir

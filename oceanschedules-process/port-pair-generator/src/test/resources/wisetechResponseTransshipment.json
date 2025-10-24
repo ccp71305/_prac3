@@ -1,0 +1,117 @@
+[
+  {
+    "Carrier": {
+      "Code": "WTCH",
+      "Name": "Wisetech Carrier"
+    },
+    "Legs": [
+      {
+        "Voyage": {
+          "Code": "002E",
+          "Vessel": {
+            "ImoNumber": "9234567",
+            "CallSign": "DEF456",
+            "VesselName": "WISETECH PACIFIC"
+          },
+          "TradeLane": {
+            "Code": "TP1",
+            "Name": "Trans Pacific 1"
+          },
+          "Operator": {
+            "Code": "WTOP",
+            "Name": "Wisetech Operator"
+          }
+        },
+        "LoadPort": {
+          "Unloco": "CNSHA",
+          "Name": "Shanghai"
+        },
+        "Etd": "2025-10-20T08:00:00",
+        "DischargePort": {
+          "Unloco": "SGSIN",
+          "Name": "Singapore"
+        },
+        "Eta": "2025-10-27T14:00:00",
+        "LegType": "Sea",
+        "DepartureReference": null,
+        "DepartureReferenceProvider": null,
+        "Co2eKgPerTeu": 85.2,
+        "Co2eKgPerTonne": 5.6
+      },
+      {
+        "Voyage": {
+          "Code": "F001",
+          "Vessel": {
+            "ImoNumber": "9111111",
+            "CallSign": "FDR123",
+            "VesselName": "FEEDER VESSEL"
+          },
+          "TradeLane": {
+            "Code": "LOCAL",
+            "Name": "Local Feeder Service"
+          },
+          "Operator": {
+            "Code": "FEED",
+            "Name": "Feeder Operator"
+          }
+        },
+        "LoadPort": {
+          "Unloco": "SGSIN",
+          "Name": "Singapore"
+        },
+        "Etd": "2025-10-28T06:00:00",
+        "DischargePort": {
+          "Unloco": "USOAK",
+          "Name": "Oakland"
+        },
+        "Eta": "2025-10-29T10:00:00",
+        "LegType": "Feeder",
+        "DepartureReference": null,
+        "DepartureReferenceProvider": null,
+        "Co2eKgPerTeu": 25.5,
+        "Co2eKgPerTonne": 2.1
+      },
+      {
+        "Voyage": {
+          "Code": "003W",
+          "Vessel": {
+            "ImoNumber": "9345678",
+            "CallSign": "GHI789",
+            "VesselName": "WISETECH ATLANTIC"
+          },
+          "TradeLane": {
+            "Code": null,
+            "Name": "Atlantic Express"
+          },
+          "Operator": {
+            "Code": "WTOP",
+            "Name": "Wisetech Operator"
+          }
+        },
+        "LoadPort": {
+          "Unloco": "USOAK",
+          "Name": "Oakland"
+        },
+        "Etd": "2025-10-30T18:00:00",
+        "DischargePort": {
+          "Unloco": "USNYC",
+          "Name": "New York"
+        },
+        "Eta": "2025-11-10T16:30:00",
+        "LegType": "Sea",
+        "DepartureReference": null,
+        "DepartureReferenceProvider": null,
+        "Co2eKgPerTeu": 95.8,
+        "Co2eKgPerTonne": 6.3
+      }
+    ],
+    "TransitTime": 21,
+    "CtoCutOff": "2025-10-18T16:00:00",
+    "DocCutOff": "2025-10-19T10:00:00",
+    "VgmCutOff": "2025-10-19T12:00:00",
+    "CfsCutOff": "2025-10-18T14:00:00",
+    "HazCutOff": "2025-10-18T12:00:00",
+    "ReeferCutOff": "2025-10-18T18:00:00",
+    "CtoAvailable": "true"
+  }
+]
