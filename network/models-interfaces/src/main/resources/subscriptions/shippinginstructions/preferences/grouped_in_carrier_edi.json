@@ -130,5 +130,11 @@
     "attDisplayName": "MPCI Identification Code",
     "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_MPCI_IDENTIFICATION_CODE",
     "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_MPCI_IDENTIFICATION_CODE"
+  },
+  {
+    "attName": "send_issue_to_party",
+    "attDisplayName": "Send Issue To Party",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SEND_ISSUE_TO_PARTY",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SEND_ISSUE_TO_PARTY"
   }
 ]

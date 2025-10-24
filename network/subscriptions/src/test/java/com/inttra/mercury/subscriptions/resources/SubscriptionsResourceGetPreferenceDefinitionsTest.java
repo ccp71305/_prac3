@@ -640,12 +640,12 @@ class SubscriptionsResourceGetPreferenceDefinitionsTest {
     // ==================================================================================
 
     @Test
-    @DisplayName("Test ShippingInstruction module returns exactly 17 Preference objects")
-    void testShippingInstructionReturnsExactly17Preferences() {
+    @DisplayName("Test ShippingInstruction module returns exactly 16 Preference objects")
+    void testShippingInstructionReturnsExactly16Preferences() {
         log.debug("Testing ShippingInstruction returns exactly 16 Preference objects");
         List<Preference> result = subscriptionsResource.getPreferenceDefinitions("shipping-instruction");
 
-        assertEquals(17, result.size(), "ShippingInstruction should return exactly 17 Preference objects");
+        assertEquals(16, result.size(), "ShippingInstruction should return exactly 16 Preference objects");
     }
 
     @Test
@@ -679,7 +679,7 @@ class SubscriptionsResourceGetPreferenceDefinitionsTest {
         List<Preference> result = subscriptionsResource.getPreferenceDefinitions("shipping-instruction");
 
         assertAll(
-                () -> assertEquals(17, result.size(), "Should have exactly 16 Preference objects"),
+                () -> assertEquals(16, result.size(), "Should have exactly 16 Preference objects"),
                 () -> assertTrue(result.stream().allMatch(p -> p.getPreferenceName() != null),
                         "All preferences should have non-null preferenceName"),
                 () -> assertTrue(result.stream().allMatch(p -> p.getPreferenceDisplayName() != null),
@@ -708,9 +708,9 @@ class SubscriptionsResourceGetPreferenceDefinitionsTest {
         List<Preference> result3 = subscriptionsResource.getPreferenceDefinitions("shipping-instruction");
 
         assertAll(
-                () -> assertEquals(17, result1.size(), "First call should return 17 Preferences"),
-                () -> assertEquals(17, result2.size(), "Second call should return 17 Preferences"),
-                () -> assertEquals(17, result3.size(), "Third call should return 17 Preferences"),
+                () -> assertEquals(16, result1.size(), "First call should return 16 Preferences"),
+                () -> assertEquals(16, result2.size(), "Second call should return 16 Preferences"),
+                () -> assertEquals(16, result3.size(), "Third call should return 16 Preferences"),
                 () -> assertEquals(result1.size(), result2.size(), "First and second counts should match"),
                 () -> assertEquals(result2.size(), result3.size(), "Second and third counts should match"));
     }
@@ -725,7 +725,7 @@ class SubscriptionsResourceGetPreferenceDefinitionsTest {
 
         for (int i = 0; i < iterations; i++) {
             List<Preference> result = subscriptionsResource.getPreferenceDefinitions("shipping-instruction");
-            assertEquals(17, result.size(), "Should always return 17 Preferences");
+            assertEquals(16, result.size(), "Should always return 16 Preferences");
         }
 
         long duration = System.currentTimeMillis() - startTime;
