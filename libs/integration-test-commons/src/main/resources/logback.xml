@@ -1,17 +1,46 @@
-<configuration>
+<configuration debug="false">
 
+    <!-- Suppress Logback's own initialization/configuration debug messages -->
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+
+    <!-- Console appender with minimal output for integration tests -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
             <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
-    <root level="debug">
+    <!-- Suppress noisy Flyway warnings during integration tests -->
+    <logger name="org.flywaydb.core.internal" level="ERROR"/>
+    <logger name="org.flywaydb.core.internal.command" level="INFO"/>
+    <logger name="org.flywaydb.core.internal.dbsupport" level="ERROR"/>
+    <logger name="org.flywaydb.core.internal.dbsupport.JdbcTemplate" level="ERROR"/>
+    <logger name="org.flywaydb.core.internal.metadatatable.MetaDataTableImpl" level="ERROR"/>
+    <logger name="org.flywaydb.core.internal.command.DbRepair" level="ERROR"/>
+    <logger name="org.flywaydb.core.internal.command.DbMigrate" level="ERROR"/>
+
+
+    <!-- Suppress MyBatis debug/info messages -->
+    <logger name="org.apache.ibatis" level="ERROR"/>
+    <logger name="org.apache.ibatis.transaction" level="ERROR"/>
+    <logger name="org.apache.ibatis.transaction.jdbc.JdbcTransaction" level="ERROR"/>
+    <logger name="org.apache.ibatis.datasource" level="ERROR"/>
+    <logger name="org.apache.ibatis.datasource.pooled.PooledDataSource" level="ERROR"/>
+
+
+    <!-- Suppress MariaDB4j process errors (expected during shutdown) -->
+    <logger name="ch.vorburger.exec.ManagedProcess" level="OFF"/>
+    <logger name="ch.vorburger.mariadb4j.Util" level="ERROR"/>
+    <logger name="ch.vorburger.mariadb4j.DB" level="ERROR"/>
+
+
+
+    <!-- Keep application logs visible at INFO level -->
+    <logger name="com.inttra.mercury" level="INFO"/>
+
+    <!-- Root logger at INFO level for integration tests -->
+    <root level="INFO">
         <appender-ref ref="STDOUT" />
     </root>
-
-    <logger name="org.flywaydb.core" level="info">
-        <appender-ref ref="STDOUT" />
-    </logger>
 
 </configuration>
