@@ -14,6 +14,7 @@ import com.inttra.mercury.common.Subscription.Action;
 import com.inttra.mercury.common.Subscription.ActionType;
 import com.inttra.mercury.common.Subscription.Subscription;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -76,7 +77,9 @@ public class AppianwayIntegrator {
                 subscriptionTargets.add(action.getActionType() +"_" + action.getRefId());
                 if (action.getActionType().equals(ActionType.EDI) || action.getActionType().equals(ActionType.EDI_WEBHOOK)) {
                     sendSubscription(rootWorkflow, workflowId, fileName, keyId, action, subscription.getHashKey());
-                    ipfs.add(Integer.valueOf(action.getRefId()));
+                    if (StringUtils.isNotEmpty(action.getRefId()) && StringUtils.isNumeric(action.getRefId())) {
+                        ipfs.add(Integer.valueOf(action.getRefId()));
+                    }
                 }
             }
         }
