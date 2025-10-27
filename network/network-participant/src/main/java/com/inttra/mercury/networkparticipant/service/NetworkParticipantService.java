@@ -65,6 +65,9 @@ public class NetworkParticipantService {
     public static final int MAX_ITERATIONS_FOR_EXPORTS = 40;
     public static final int BATCH_SIZE_FOR_EXPORTS = 500;
     public static final String COMPANY_EXPORT_SHEET_NAME = "Company";
+    public static final String FLAG_TRUE = "true";
+    public static final String FLAG_FALSE = "false";
+
 
     private final EntitlementsDao entitlementsDao;
     private final GLVParticipantDao glvParticipantDao;
@@ -683,7 +686,12 @@ public class NetworkParticipantService {
     }
 
 
-    public List<NetworkFunction> updateNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, String functionCode, boolean functionCodeActiveflag){
+    public List<NetworkFunction> updateNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, String functionCode, String functionCodeActiveFlag){
+        //check for the flag provided
+        if (!FLAG_TRUE.equalsIgnoreCase(functionCodeActiveFlag) && !FLAG_FALSE.equalsIgnoreCase(functionCodeActiveFlag)) {
+            throw new WebApplicationException("Invalid value for 'active'. Must be 'true' or 'false'.", Response.Status.BAD_REQUEST);
+        }
+        boolean functionCodeActiveflag = Boolean.valueOf(functionCodeActiveFlag);
 
         // Get NetworkParticipant by id
         NetworkParticipant networkParticipantFromDb =networkParticipantDao.selectById(networkParticipantId);

@@ -9,19 +9,17 @@ import java.util.List;
 
 public interface CarrierEBLProviderConnectionReadMapper {
 
-    @Select("""
-            SELECT
-                id.value as scacCode,
-                GROUP_CONCAT(DISTINCT ep.name ORDER BY ep.id SEPARATOR ',') as eblProviderNames,
-                GROUP_CONCAT(DISTINCT ep.code ORDER BY ep.id SEPARATOR ',') as eblProviderCodes
-            FROM Network.Carrier_EBLProvider_Connection cec
-            INNER JOIN Network.NetworkParticipant np ON (cec.carrierNetworkParticipantId = np.Id)
-            INNER JOIN Network.Identifier id ON (np.Id = id.NetworkParticipantId and id.type = 'scacCode')
-            INNER JOIN Network.EBLProvider ep ON (cec.eblProviderId = ep.id)
-            WHERE cec.active = 1 AND ep.active = 1
-            GROUP BY id.value, cec.carrierNetworkParticipantId
-            ORDER BY id.value
-            """)
+    @Select("SELECT\n" +
+            "    id.value as scacCode,\n" +
+            "    GROUP_CONCAT(DISTINCT ep.name ORDER BY ep.id SEPARATOR ',') as eblProviderNames,\n" +
+            "    GROUP_CONCAT(DISTINCT ep.code ORDER BY ep.id SEPARATOR ',') as eblProviderCodes\n" +
+            "FROM Network.Carrier_EBLProvider_Connection cec\n" +
+            "INNER JOIN Network.NetworkParticipant np ON (cec.carrierNetworkParticipantId = np.Id)\n" +
+            "INNER JOIN Network.Identifier id ON (np.Id = id.NetworkParticipantId and id.type = 'scacCode')\n" +
+            "INNER JOIN Network.EBLProvider ep ON (cec.eblProviderId = ep.id)\n" +
+            "WHERE cec.active = 1 AND ep.active = 1\n" +
+            "GROUP BY id.value, cec.carrierNetworkParticipantId\n" +
+            "ORDER BY id.value")
     @Results(id = "CarrierEblProviderResult", value = {
             @Result(property = "carrierScac", column = "scacCode"),
             @Result(property = "eblProviders", column = "eblProviderNames", javaType = List.class, typeHandler = StringListTypeHandler.class),

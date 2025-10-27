@@ -735,7 +735,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Carrier_VO";
-        boolean newActiveFlag = false;
+        String newActiveFlag = "false";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -777,7 +777,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String invalidFunctionCode = "INVALID_CODE";
-        boolean activeFlag = true;
+        String activeFlag = "true";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -799,7 +799,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 999;
         String functionCode = "Carrier_VO";
-        boolean activeFlag = true;
+        String activeFlag = "true";
 
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
@@ -817,7 +817,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Shipper";
-        boolean activeFlag = true;
+        String activeFlag = "true";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -848,7 +848,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Forwarder";
-        boolean newActiveFlag = false;
+        String newActiveFlag = "false";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -882,7 +882,7 @@ public class NetworkParticipantServiceTest {
         assertThat(capturedFunction.getNetworkParticipantId()).isEqualTo(networkParticipantId);
         assertThat(capturedFunction.getLastModifiedBy()).isEqualTo(inttraPrincipal.getId());
         assertThat(capturedFunction.getLastModifiedDateUtc()).isNotNull();
-        assertThat(capturedFunction.isActive()).isEqualTo(newActiveFlag);
+        assertThat(capturedFunction.isActive()).isEqualTo(Boolean.valueOf(newActiveFlag));
         assertThat(capturedFunction.getFunctionCode()).isEqualTo(NetworkFunctionCodeType.Forwarder);
     }
 
@@ -891,7 +891,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Carrier_VO";
-        boolean newActiveFlag = true;
+        String newActiveFlag = "true";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -926,7 +926,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Carrier_VO";
-        boolean newActiveFlag = false;
+        String newActiveFlag = "false";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -969,7 +969,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String invalidFunctionCode = "INVALID";
-        boolean activeFlag = true;
+        String activeFlag = "false";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -994,7 +994,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Shipper";
-        boolean newActiveFlag = false;
+        String newActiveFlag = "false";
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
@@ -1027,7 +1027,7 @@ public class NetworkParticipantServiceTest {
         // Arrange
         int networkParticipantId = 200;
         String functionCode = "Carrier_VO";
-        boolean activeFlag = false; // Change this to false to create a difference with the existing function
+        String activeFlag = "false";// Change this to false to create a difference with the existing function
 
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
