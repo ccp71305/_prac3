@@ -136,5 +136,11 @@
     "attDisplayName": "Send Issue To Party",
     "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SEND_ISSUE_TO_PARTY",
     "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_SEND_ISSUE_TO_PARTY"
+  },
+  {
+    "attName": "send_party_identification_code",
+    "attDisplayName": "Send Party Identification Code",
+    "preferenceName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PARTY_IDENTIFICATION_CODE",
+    "preferenceDisplayName": "SI_PREFERENCE_GRP_INCLUDE_FIELDS_PARTY_IDENTIFICATION_CODE"
   }
 ]
