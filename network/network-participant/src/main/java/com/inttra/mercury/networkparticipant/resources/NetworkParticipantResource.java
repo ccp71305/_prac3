@@ -546,10 +546,12 @@ public class NetworkParticipantResource {
     @Path("/{networkParticipantId}/networkfunction/{functionCode}")
     @RolesAllowed({"NETWORK_ADMIN"})
     @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
-    public List<NetworkFunction> updateNetworkFunction(@Context SecurityContext context,
-                                          @PathParam("networkParticipantId") int networkParticipantId,
-                                          @PathParam("functionCode") String functionCode,
-                                          @QueryParam("active") boolean functionCodeActiveflag)
+    public List<NetworkFunction> updateNetworkFunction(
+        @Context SecurityContext context,
+        @NotNull @Valid @PathParam("networkParticipantId") Integer networkParticipantId,
+        @NotNull @Valid @PathParam("functionCode") String functionCode,
+        @NotNull @Valid @QueryParam("active") String functionCodeActiveflag)
+
     {
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
