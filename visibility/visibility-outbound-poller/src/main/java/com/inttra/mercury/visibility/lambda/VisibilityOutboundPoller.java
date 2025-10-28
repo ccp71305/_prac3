@@ -43,8 +43,7 @@ public class VisibilityOutboundPoller {
         this(HandlerSupport.newSQSClient(),
                 HandlerSupport.getOutboundIpfSqsUrl(),
                 HandlerSupport.getDbUrl(),
-                HandlerSupport.getDbUserSsmPath(),
-                HandlerSupport.getDbPwdSsmPath(),
+                HandlerSupport.getDbSsmRootPath(),
                 HandlerSupport.getInttraLogLevel()
         );
     }
@@ -52,8 +51,7 @@ public class VisibilityOutboundPoller {
     public VisibilityOutboundPoller(AmazonSQS sqsClient,
                                     String outboundIpfSqsUrl,
                                     String dbUrl,
-                                    String dbUserSsmPath,
-                                    String dbPwdSsmPath,
+                                    String dbSSMRootPath,
                                     String inttraLogLevel) {
         LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
 
@@ -62,8 +60,8 @@ public class VisibilityOutboundPoller {
         this.sqsClient = sqsClient;
         this.outboundIpfSqsUrl = outboundIpfSqsUrl;
         this.dbUrl = dbUrl;
-        this.dbUser = HandlerSupport.resolveSsmPath(dbUserSsmPath);
-        this.dbPasswrod = HandlerSupport.resolveSsmPath(dbPwdSsmPath);
+        this.dbUser = HandlerSupport.resolveSsmPath(dbSSMRootPath+"/user");
+        this.dbPasswrod = HandlerSupport.resolveSsmPath(dbSSMRootPath+"/password");
     }
 
     public void handleRequest(ScheduledEvent scheduledEvent) {

@@ -21,8 +21,7 @@ public class HandlerSupport {
     private static final Logger log = LoggerFactory.getLogger(HandlerSupport.class);
     public static final int AWS_CLIENT_MAX_RETRY = 3;
     public static final String OUTBOUND_IPF_SQS_URL = "outboundIpfSqs";
-    public static final String DB_USER = "dbUser";
-    public static final String DB_PWD = "dbPassword";
+    public static final String DB_SSM_ROOT = "dbSSMRoot";
     public static final String DB_URL = "dbUrl";
     public static final String INTTRA_LOG_LEVEL = "inttraLogLevel";
     public static final AWSSimpleSystemsManagement SSMClient = AWSSimpleSystemsManagementClientBuilder.standard().build();
@@ -33,12 +32,10 @@ public class HandlerSupport {
     public static String getDbUrl() {
         return getenv(DB_URL, x -> x);
     }
-    public static String getDbUserSsmPath() {
-        return getenv(DB_USER, x -> x);
+    public static String getDbSsmRootPath() {
+        return getenv(DB_SSM_ROOT, x -> x);
     }
-    public static String getDbPwdSsmPath() {
-        return getenv(DB_PWD, x -> x);
-    }
+
     public static String getInttraLogLevel() {
         return getenv(INTTRA_LOG_LEVEL, x -> x);
     }
