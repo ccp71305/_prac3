@@ -82,23 +82,37 @@ public class Country implements Searchable {
 
     @JsonIgnore
     public String getSearchString() {
-        String result = "|" + this.standardName;
-        String resultString = result + "|" + WHITE_SPACE_CHARS.matcher(result).replaceAll("|");
+        StringBuilder resultString = new StringBuilder();
+        // Add standardName to the search string
+        resultString.append(formatWithWhitespaceVariants(this.standardName));
 
-        if (this.aka != null && this.aka.size() > 0) {
-            StringBuilder akaString = new StringBuilder();
-            this.getAka().forEach(aka -> akaString.append("|" + aka.getValue()));
-            resultString = resultString + "|" + WHITE_SPACE_CHARS.matcher(akaString.toString()).replaceAll("|");
+        // Add aka values
+        if (this.aka != null && !this.aka.isEmpty()) {
+            for (Aka aka : this.getAka()) {
+                resultString.append(formatWithWhitespaceVariants(aka.getValue()));
+            }
         }
 
-        if (this.identifiers != null && this.identifiers.size() > 0) {
-            StringBuilder identifierString = new StringBuilder();
-            this.getIdentifiers().forEach(identifier -> identifierString.append("|" + identifier.getValue()));
-            resultString = resultString + "|" + WHITE_SPACE_CHARS.matcher(identifierString.toString()).replaceAll("|");
+        // Add identifier values
+        if (this.identifiers != null && !this.identifiers.isEmpty()) {
+            for (GeographyIdentifier<CountryIdentifierType> identifier : this.getIdentifiers()) {
+                resultString.append(formatWithWhitespaceVariants(identifier.getValue()));
+            }
         }
 
-        resultString = BRACES_CHARS.matcher(resultString).replaceAll("");
-        return resultString.toUpperCase();
+        // Remove any braces from the result and convert to upper case for consistency
+        return BRACES_CHARS.matcher(resultString).replaceAll("").toUpperCase();
+    }
+
+    /**
+     * Helper method to format a value with both its original and whitespace-replaced variant (if different).
+     */
+    private static String formatWithWhitespaceVariants(String value) {
+        if (value == null){
+            return "";
+        }
+        String replaced = WHITE_SPACE_CHARS.matcher(value).replaceAll("|");
+        return !value.equals(replaced) ? "|" + value + "|" + replaced : "|" + value;
     }
 
     @JsonIgnore
