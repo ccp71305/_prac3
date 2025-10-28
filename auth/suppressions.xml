@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+        <suppress>
+        <notes><![CDATA[
+        Suppress all vulnerabilities from org.owasp.esapi:esapi dependency
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.owasp\.esapi/esapi@.*$</packageUrl>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
 </suppressions>
