@@ -48,7 +48,7 @@ public class SiDetailReport extends Report {
     private static final int DASHBOARD_SHEET_INITIAL_OFFSET = 2;
     private static final String SHEET_NAME_SUMMARY = "Summary";
     private static final String  SHEET_NAME_DETAIL = "Details";
-    private static final String  SHEET_NAME_DASHBOARD = "DashBoard";
+    private static final String  SHEET_NAME_DASHBOARD = "Dashboard";
     private static final String REPORT_FILE_NAME = "SIDetailsReport";
     private List<String> emailTypeFromParametesList= new ArrayList<>();
     private static final String EMAIL_TYPE_CUSTOMER = "SID_CUS";
