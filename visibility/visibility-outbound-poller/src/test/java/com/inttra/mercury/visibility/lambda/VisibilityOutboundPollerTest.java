@@ -28,8 +28,7 @@ import static org.mockito.Mockito.verify;
 public class VisibilityOutboundPollerTest  {
     private final String SQS_URL = "sqsUrl";
     private final String DB_URL = "dbUrl";
-    private final String DB_USER_PATH = "pathToDbUser";
-    private final String DB_PWD_PATH = "pathToDbPwd";
+    private final String DB_ROOT_PATH = "pathToRoot";
     private final String LOG_LEVEL = "DEBUG";
 
     @Mock
@@ -67,8 +66,7 @@ public class VisibilityOutboundPollerTest  {
                         amazonSQS,
                         SQS_URL,
                         DB_URL,
-                        DB_USER_PATH,
-                        DB_PWD_PATH,
+                        DB_ROOT_PATH,
                         LOG_LEVEL
                 );
                 poller.handleRequest(new ScheduledEvent());
@@ -88,8 +86,7 @@ public class VisibilityOutboundPollerTest  {
                     amazonSQS,
                     SQS_URL,
                     DB_URL,
-                    DB_USER_PATH,
-                    DB_PWD_PATH,
+                    DB_ROOT_PATH,
                     LOG_LEVEL
             );
             poller.handleRequest(new ScheduledEvent());

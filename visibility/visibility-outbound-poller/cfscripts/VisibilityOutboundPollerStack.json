@@ -95,15 +95,10 @@
       "Description": "Subnet 4 for the Lambda",
       "Type": "String"
     },
-    "DbUser": {
-      "Description": "SSM Path to DB user",
+    "DbSSMRoot": {
+      "Description": "SSM Parameter root path for database credentials",
       "Type": "String",
-      "Default": "mercuryservices/db/user"
-    },
-    "DbPassword": {
-      "Description": "SSM Path to DB password",
-      "Type": "String",
-      "Default": "mercuryservices/db/password"
+      "Default": "mercuryservices/db"
     },
     "DbUrl": {
       "Description": "URL to Aurora DB",
@@ -233,11 +228,8 @@
             "outboundIpfSqs": {
               "Fn::Sub": "https://sqs.${Region}.amazonaws.com/${AccountId}/${Account}_${Environment}_${SQSName}"
             },
-            "dbUser": {
-              "Fn::Sub": "/${Account}/${prefix}/${DbUser}"
-            },
-            "dbPassword": {
-              "Fn::Sub": "/${Account}/${prefix}/${DbPassword}"
+            "dbSSMRoot": {
+              "Fn::Sub": "/${Account}/${prefix}/${DbSSMRoot}"
             },
             "dbUrl": {
               "Fn::Sub": "${DbUrl}"
