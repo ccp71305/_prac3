@@ -1,5 +1,7 @@
 package com.inttra.mercury;
 
+import com.inttra.mercury.auth.config.AuthDynamoModule;
+import com.inttra.mercury.auth.config.AuthEmailSenderModule;
 import com.inttra.mercury.auth.config.DynamoTableCommand;
 import com.inttra.mercury.auth.config.LocalCacheModule;
 import com.inttra.mercury.auth.config.RPSModule;
@@ -14,8 +16,6 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly
 import com.inttra.mercury.clients.resources.ClientResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.entitlements.persistence.mapper.aurora.EntitlementsMapper;
 import com.inttra.mercury.legalagreement.persistence.mapper.aurora.LegalAgreementMapper;
 import com.inttra.mercury.legalagreement.resources.LegalAgreementResource;
@@ -137,8 +137,8 @@ public class AuthService {
                         .mybatisMapperClasses(inttraDBMapperClasses)
                         .build())
                 .moduleGenerator((c,e) -> new AuthApplicationModule(c, e))
-                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
-                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                .moduleGenerator(AuthEmailSenderModule::new)
+                .moduleGenerator(AuthDynamoModule::new)
                 .moduleGenerator((c, e) -> new SSOModule(c, e)) // Add SSOModule.
                 .moduleGenerator((c, e) -> new RPSModule(c, e))
                 .moduleGenerator((c, e) -> new LocalCacheModule(e))

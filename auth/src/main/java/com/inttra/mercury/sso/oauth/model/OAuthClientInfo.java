@@ -1,9 +1,6 @@
 package com.inttra.mercury.sso.oauth.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Strings;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -12,7 +9,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import net.minidev.json.annotate.JsonIgnore;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,51 +19,49 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * OAuth client configuration information.
+ * <p>
+ * Uses AWS SDK v2 annotations for DynamoDB mapping.
+ * </p>
+ */
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
 @EqualsAndHashCode
 @Builder
-@DynamoDBDocument
+@DynamoDbBean
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class OAuthClientInfo {
 
-    @DynamoDBAttribute
     @NotBlank
     private String clientId;
 
-    @DynamoDBAttribute
     @NotBlank
     private String clientSecret;
 
-    @DynamoDBAttribute
     @NotBlank
     private String redirectUri;
 
-    @DynamoDBAttribute
     @NotBlank
     private String scope;
 
-    @DynamoDBTypeConvertedEnum
     @NotNull
     private ClientAuthenticationMethodType authenticationMethodType;
 
     @NotNull
-    @DynamoDBAttribute
     private String idTokenSigningAlgorithmSupported;
 
-    @DynamoDBAttribute
     private String userIdentifierKeyName;
 
-
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     @JsonIgnore
     public JWSAlgorithm getIdTokenSigningAlgorithm() {
         return !Strings.isNullOrEmpty(idTokenSigningAlgorithmSupported) ?
                 JWSAlgorithm.parse(idTokenSigningAlgorithmSupported) : null;
     }
 
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     @JsonIgnore
     public List<String> getScopes() {
         if(!Strings.isNullOrEmpty(this.scope)) {

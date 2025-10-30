@@ -5,7 +5,6 @@ import com.google.inject.Binder;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.common.AuthKeyStore;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
@@ -54,7 +53,7 @@ public class SSOModule extends AbstractModule {
 
     private SamlConfig samlConfig;
     private Environment environment;
-    private DynamoDbConfig dynamoDbConfig;
+    private AuthDynamoConfig dynamoDbConfig;
 
     private StaticBasicParserPool parserPool;
     private MetadataManager metadataManager = null;

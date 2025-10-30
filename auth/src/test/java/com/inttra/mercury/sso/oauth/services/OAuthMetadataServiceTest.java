@@ -32,6 +32,8 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -85,7 +87,7 @@ public class OAuthMetadataServiceTest {
               });
       OAuthMetadata oAuthMetadata = oAuthMetadataService.createOrUpdateStaticMetadata(loggedInUser, testProviderMetadataJson, OAuthMetadataType.PROVIDER.name());
       Assert.assertNotNull(oAuthMetadata);
-      verify(metadataDao, times(1)).findOne(any());
+      verify(metadataDao, times(1)).findById(anyString(), anyString());
       verify(metadataDao, times(1)).save(any(OAuthMetadata.class));
       verifyNoMoreInteractions(metadataDao, hostEvaluationService);
     }
@@ -94,14 +96,14 @@ public class OAuthMetadataServiceTest {
     public void createOrUpdateStaticMetadataEx() throws IOException {
       String testProviderMetadataJson = ResourceHelper.getResourceAsString("sso/oauth/metadata/provider/metadata_google.json");
       InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-      OAuthMetadata oAuthMetadata = oAuthMetadataService.createOrUpdateStaticMetadata(loggedInUser, testProviderMetadataJson, "invalidtype");
+      oAuthMetadataService.createOrUpdateStaticMetadata(loggedInUser, testProviderMetadataJson, "invalidtype");
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void createOrUpdateStaticMetadataEx2() {
       String testProviderMetadataJson = "{\"key\": \"invalid\"}";
       InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-      OAuthMetadata oAuthMetadata = oAuthMetadataService.createOrUpdateStaticMetadata(loggedInUser, testProviderMetadataJson, OAuthMetadataType.PROVIDER.name());
+      oAuthMetadataService.createOrUpdateStaticMetadata(loggedInUser, testProviderMetadataJson, OAuthMetadataType.PROVIDER.name());
     }
 
     @Test
@@ -127,7 +129,7 @@ public class OAuthMetadataServiceTest {
                       });
       OAuthMetadata oAuthMetadata = oAuthMetadataService.createOrUpdateDynamicMetadataForProvider(loggedInUser, issuerPayload);
       Assert.assertNotNull(oAuthMetadata);
-      verify(metadataDao, times(1)).findOne(any());
+      verify(metadataDao, times(1)).findById(anyString(), anyString());
       verify(metadataDao, times(1)).save(any(OAuthMetadata.class));
       verifyNoMoreInteractions(metadataDao, hostEvaluationService);
     }
@@ -136,42 +138,38 @@ public class OAuthMetadataServiceTest {
     public void createOrUpdateDynamicMetadataEx() throws IOException {
       String issuerPayload = "";
       InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-      OAuthMetadata oAuthMetadata = oAuthMetadataService.createOrUpdateDynamicMetadataForProvider(loggedInUser, issuerPayload);
+      oAuthMetadataService.createOrUpdateDynamicMetadataForProvider(loggedInUser, issuerPayload);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void createOrUpdateDynamicMetadataEx2() throws IOException {
       String issuerPayload = "{ \"issuer\" : \"\"}";
       InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-      OAuthMetadata oAuthMetadata = oAuthMetadataService.createOrUpdateDynamicMetadataForProvider(loggedInUser, issuerPayload);
+      oAuthMetadataService.createOrUpdateDynamicMetadataForProvider(loggedInUser, issuerPayload);
     }
 
     @Test
     public void get() throws Exception {
       String id = "https://accounts.provider.com";
-      OAuthMetadata oAuthMetadata = OAuthMetadata.builder()
-              .id(id)
-              .metadataType(OAuthMetadataType.PROVIDER)
-              .build();
       OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
-      when(metadataDao.findOne(oAuthMetadata)).thenReturn(Optional.ofNullable(expectedOAuthMetadata));
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()))).thenReturn(Optional.ofNullable(expectedOAuthMetadata));
       OAuthMetadata actualOAuthMetadata = oAuthMetadataService.get(id, OAuthMetadataType.PROVIDER.name());
       Assert.assertNotNull(actualOAuthMetadata);
       Assert.assertEquals(expectedOAuthMetadata, actualOAuthMetadata);
-      verify(metadataDao, times(1)).findOne(any(OAuthMetadata.class));
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
       verifyNoMoreInteractions(metadataDao);
     }
 
     @Test(expected = NotFoundException.class)
     public void getEx() throws Exception {
       String id = "https://accounts.provider.com";
-      OAuthMetadata actualOAuthMetadata = oAuthMetadataService.get(id, OAuthMetadataType.PROVIDER.name());
+      oAuthMetadataService.get(id, OAuthMetadataType.PROVIDER.name());
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void getEx2() throws Exception {
       String id = "";
-      OAuthMetadata actualOAuthMetadata = oAuthMetadataService.get(id, OAuthMetadataType.PROVIDER.name());
+      oAuthMetadataService.get(id, OAuthMetadataType.PROVIDER.name());
     }
 
     @Test
@@ -184,11 +182,11 @@ public class OAuthMetadataServiceTest {
               .metadataType(OAuthMetadataType.PROVIDER)
               .referrerHostList(Arrays.asList("google.com", "oauth.com"))
               .build();
-      when(metadataDao.findOne(any(OAuthMetadata.class)))
+      when(metadataDao.findById(anyString(), anyString()))
               .thenReturn(Optional.ofNullable(expectedOAuthMetadata));
-      when(metadataDao.update(any(OAuthMetadata.class))).thenAnswer(new Answer<OAuthMetadata>() {
+      doAnswer(new Answer<Void>() {
         @Override
-        public OAuthMetadata answer(InvocationOnMock invocation) throws Throwable {
+        public Void answer(InvocationOnMock invocation) throws Throwable {
           OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
           Assert.assertNotNull(oAuthMetadata);
           Assert.assertNotNull(oAuthMetadata.getReferrerHostList());
@@ -197,12 +195,12 @@ public class OAuthMetadataServiceTest {
           Assert.assertTrue(oAuthMetadata.getReferrerHostList().contains("oauth.com"));
           Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedDateUtc());
           Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedById());
-          return oAuthMetadata;
+          return null;
         }
-      });
+      }).when(metadataDao).update(any(OAuthMetadata.class));
       OAuthMetadata oAuthMetadataResponse = oAuthMetadataService.addReferrer(loggedInUser, referrerRequest, true);
       Assert.assertNotNull(oAuthMetadataResponse);
-      verify(metadataDao, times(3)).findOne(any(OAuthMetadata.class));
+      verify(metadataDao, times(3)).findById(anyString(), anyString());
       verify(metadataDao, times(1)).update(any(OAuthMetadata.class));
       verifyNoMoreInteractions(metadataDao);
     }
@@ -276,23 +274,23 @@ public class OAuthMetadataServiceTest {
 
     private void executeAddAuthenticationProviderFunc(Optional<OAuthMetadata> oAuthMetadataByIdType, Optional<OAuthMetadata> oAuthMetadataByProviderName, ProviderUpdateRequest providerUpdateRequest) {
         InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
-        when(metadataDao.findOne(any(OAuthMetadata.class))).thenReturn(oAuthMetadataByIdType);
+        when(metadataDao.findById(anyString(), anyString())).thenReturn(oAuthMetadataByIdType);
         when(metadataDao.findByAuthenticationProviderName(anyString())).thenReturn(oAuthMetadataByProviderName);
-        when(metadataDao.update(any(OAuthMetadata.class))).thenAnswer(new Answer<OAuthMetadata>() {
+        doAnswer(new Answer<Void>() {
             @Override
-            public OAuthMetadata answer(InvocationOnMock invocation) throws Throwable {
+            public Void answer(InvocationOnMock invocation) throws Throwable {
                 OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
                 Assert.assertNotNull(oAuthMetadata);
                 Assert.assertFalse(Strings.isNullOrEmpty(oAuthMetadata.getAuthenticationProviderName()));
                 Assert.assertEquals(providerUpdateRequest.getProviderName(), oAuthMetadata.getAuthenticationProviderName());
                 Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedDateUtc());
                 Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedById());
-                return oAuthMetadata;
+                return null;
             }
-        });
+        }).when(metadataDao).update(any(OAuthMetadata.class));
         OAuthMetadata oAuthMetadataResponse = oAuthMetadataService.addOrUpdateAuthenticationProviderName(loggedInUser, providerUpdateRequest);
         Assert.assertNotNull(oAuthMetadataResponse);
-        verify(metadataDao, times(3)).findOne(any(OAuthMetadata.class));
+        verify(metadataDao, times(3)).findById(anyString(), anyString());
         verify(metadataDao, times(1)).update(any(OAuthMetadata.class));
         verify(metadataDao, times(1)).findByAuthenticationProviderName(providerUpdateRequest.getProviderName());
         verifyNoMoreInteractions(metadataDao);
@@ -309,12 +307,12 @@ public class OAuthMetadataServiceTest {
               .clientId(testClientId)
               .clientSecret(testClientSecret)
               .build();
-      when(metadataDao.findOne(any(OAuthMetadata.class)))
+      when(metadataDao.findById(anyString(), anyString()))
               .thenReturn(Optional.ofNullable(expectedOAuthMetadata));
 
-      when(metadataDao.update(any(OAuthMetadata.class))).thenAnswer(new Answer<OAuthMetadata>() {
+      doAnswer(new Answer<Void>() {
         @Override
-        public OAuthMetadata answer(InvocationOnMock invocation) throws Throwable {
+        public Void answer(InvocationOnMock invocation) throws Throwable {
           OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
           Assert.assertNotNull(oAuthMetadata);
           Assert.assertNotNull(oAuthMetadata.getClientInfo());
@@ -322,12 +320,12 @@ public class OAuthMetadataServiceTest {
           Assert.assertEquals(testClientSecret, encryptor.decrypt(oAuthMetadata.getClientInfo().getClientSecret()));
           Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedDateUtc());
           Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedById());
-          return oAuthMetadata;
+          return null;
         }
-      });
+      }).when(metadataDao).update(any(OAuthMetadata.class));
       OAuthMetadata oAuthMetadataResponse = oAuthMetadataService.addClientInfo(loggedInUser, clientInfo, id, OAuthMetadataType.PROVIDER.name());
       Assert.assertNotNull(oAuthMetadataResponse);
-      verify(metadataDao, times(2)).findOne(any(OAuthMetadata.class));
+      verify(metadataDao, times(2)).findById(anyString(), anyString());
       verify(metadataDao, times(1)).update(any(OAuthMetadata.class));
       verifyNoMoreInteractions(metadataDao);
     }
@@ -336,20 +334,19 @@ public class OAuthMetadataServiceTest {
     public void addClientInfoEx() {
       String testClientId = "TestClientId";
       String testClientSecret = "TestPassword";
-      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
       String id = "https://accounts.provider.com";
       OAuthClientInfo clientInfo = OAuthClientInfo.builder()
               .clientId(testClientId)
               .clientSecret(testClientSecret)
               .build();
-      OAuthMetadata oAuthMetadataResponse = oAuthMetadataService.addClientInfo(loggedInUser, clientInfo, id, OAuthMetadataType.CLIENT.name());
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      oAuthMetadataService.addClientInfo(loggedInUser, clientInfo, id, OAuthMetadataType.CLIENT.name());
     }
 
     @Test
     public void getClientInfo() throws Exception {
       String testClientId = "TestClientId";
       String testClientSecret = "TestPassword";
-      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
       String id = "https://accounts.provider.com";
       OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
       OAuthClientInfo clientInfo = OAuthClientInfo.builder()
@@ -357,13 +354,13 @@ public class OAuthMetadataServiceTest {
               .clientSecret(encryptor.encrypt(testClientSecret))
               .build();
       expectedOAuthMetadata.setClientInfo(clientInfo);
-      when(metadataDao.findOne(any(OAuthMetadata.class)))
+      when(metadataDao.findById(anyString(), anyString()))
               .thenReturn(Optional.ofNullable(expectedOAuthMetadata));
       OAuthClientInfo actualClientInfo = oAuthMetadataService.getClientInfo(id, OAuthMetadataType.PROVIDER.name());
       Assert.assertNotNull(actualClientInfo);
       Assert.assertEquals(testClientId, actualClientInfo.getClientId());
       Assert.assertEquals(testClientSecret, actualClientInfo.getClientSecret());
-      verify(metadataDao, times(1)).findOne(any(OAuthMetadata.class));
+      verify(metadataDao, times(1)).findById(anyString(), anyString());
     }
 
     @Test
@@ -372,22 +369,22 @@ public class OAuthMetadataServiceTest {
       InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
       String id = "https://accounts.provider.com";
       OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
-      when(metadataDao.findOne(any(OAuthMetadata.class)))
+      when(metadataDao.findById(anyString(), anyString()))
               .thenReturn(Optional.ofNullable(expectedOAuthMetadata));
-      when(metadataDao.update(any(OAuthMetadata.class))).thenAnswer(new Answer<OAuthMetadata>() {
+      doAnswer(new Answer<Void>() {
         @Override
-        public OAuthMetadata answer(InvocationOnMock invocation) throws Throwable {
+        public Void answer(InvocationOnMock invocation) throws Throwable {
           OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
           Assert.assertNotNull(oAuthMetadata);
           Assert.assertEquals(activate, oAuthMetadata.getActiveFlag());
           Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedDateUtc());
           Assert.assertNotNull(oAuthMetadata.getAudit().getLastModifiedById());
-          return oAuthMetadata;
+          return null;
         }
-      });
+      }).when(metadataDao).update(any(OAuthMetadata.class));
       OAuthMetadata oAuthMetadataResponse = oAuthMetadataService.updateStatus(loggedInUser, id, OAuthMetadataType.PROVIDER.name(), activate);
       Assert.assertNotNull(oAuthMetadataResponse);
-      verify(metadataDao, times(2)).findOne(any(OAuthMetadata.class));
+      verify(metadataDao, times(2)).findById(anyString(), anyString());
       verify(metadataDao, times(1)).update(any(OAuthMetadata.class));
       verifyNoMoreInteractions(metadataDao);
     }

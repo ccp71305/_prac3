@@ -50,7 +50,9 @@ public class OAuthMetadataService {
                 .build();
 
         // Get Metadata from DB.
-        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findOne(oAuthMetadataFromRequest).orElse(null);
+        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findById(
+                oAuthMetadataFromRequest.getId(), 
+                oAuthMetadataFromRequest.getMetadataType()).orElse(null);
 
         oAuthMetadataFromRequest.setOidcMetadata(metadata);
         // Update existing entry
@@ -83,7 +85,9 @@ public class OAuthMetadataService {
                 .build();
 
         // Get Metadata from DB.
-        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findOne(oAuthMetadataFromRequest).orElse(null);
+        OAuthMetadata oAuthMetadataFromDB = oAuthMetadataDao.findById(
+                oAuthMetadataFromRequest.getId(), 
+                oAuthMetadataFromRequest.getMetadataType()).orElse(null);
 
         // New entry
         if(oAuthMetadataFromDB != null) {
@@ -143,7 +147,7 @@ public class OAuthMetadataService {
     }
 
     private OAuthMetadata get(OAuthMetadata oAuthMetadata) {
-        return oAuthMetadataDao.findOne(oAuthMetadata)
+        return oAuthMetadataDao.findById(oAuthMetadata.getId(), oAuthMetadata.getMetadataType())
                 .orElseThrow(() -> new NotFoundException(String.format("No metadata found for id: %s and metadatatype: %s", oAuthMetadata.getId(), oAuthMetadata.getMetadataType())));
     }
 
@@ -306,13 +310,12 @@ public class OAuthMetadataService {
     }
 
     public Optional<OAuthMetadata> getAuthorizationProviderMetadata(String providerId) {
-        return oAuthMetadataDao.findOne(OAuthMetadata.builder().id(providerId)
-                .metadataType(OAuthMetadataType.PROVIDER).build());
+        return oAuthMetadataDao.findById(providerId, OAuthMetadataType.PROVIDER.name());
     }
 
     private Optional<OAuthMetadata> getMetadataForHost(String hostName, OAuthMetadataType oAuthMetadataType) {
         String id = hostEvaluationService.getIdForHost(hostName);
         return Strings.isNullOrEmpty(id) ? Optional.empty() :
-                oAuthMetadataDao.findOne(OAuthMetadata.builder().id(id).metadataType(oAuthMetadataType).build());
+                oAuthMetadataDao.findById(id, oAuthMetadataType.name());
     }
 }

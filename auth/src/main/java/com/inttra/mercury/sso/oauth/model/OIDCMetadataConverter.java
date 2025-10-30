@@ -1,39 +1,49 @@
 package com.inttra.mercury.sso.oauth.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.inttra.mercury.sso.oauth.common.OAuthUtils;
 import net.minidev.json.JSONObject;
 import net.minidev.json.parser.ParseException;
+import software.amazon.awssdk.enhanced.dynamodb.AttributeConverter;
+import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
+import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
-public class OIDCMetadataConverter implements DynamoDBTypeConverter<String, JSONObject> {
+/**
+ * Converter for OIDC metadata JSON objects.
+ * <p>
+ * Uses AWS SDK v2 AttributeConverter interface.
+ * </p>
+ */
+public final class OIDCMetadataConverter implements AttributeConverter<JSONObject> {
 
-
-    /**
-     * Turns an object of type T into an object of type S.
-     *
-     * @param object
-     */
     @Override
-    public String convert(JSONObject jsonObject) {
-        if(jsonObject != null) {
-            return jsonObject.toJSONString();
+    public AttributeValue transformFrom(JSONObject jsonObject) {
+        if (jsonObject == null) {
+            return null;
         }
-        return null;
+        final String jsonString = jsonObject.toJSONString();
+        return AttributeValue.builder().s(jsonString).build();
     }
 
-    /**
-     * Turns an object of type S into an object of type T.
-     *
-     * @param object
-     */
     @Override
-    public JSONObject unconvert(String object) {
+    public JSONObject transformTo(AttributeValue attributeValue) {
+        if (attributeValue == null || attributeValue.s() == null) {
+            return null;
+        }
         try {
-            return OAuthUtils.getJsonParser().parse(object, JSONObject.class);
+            return OAuthUtils.getJsonParser().parse(attributeValue.s(), JSONObject.class);
         } catch (ParseException e) {
             return null;
         }
     }
 
+    @Override
+    public EnhancedType<JSONObject> type() {
+        return EnhancedType.of(JSONObject.class);
+    }
 
+    @Override
+    public AttributeValueType attributeValueType() {
+        return AttributeValueType.S;
+    }
 }

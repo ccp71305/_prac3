@@ -1,17 +1,9 @@
 package com.inttra.mercury.sso.saml.model;
 
-
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.sso.saml.services.metadata.MetadataHelper;
 import lombok.AllArgsConstructor;
@@ -20,59 +12,87 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
+import software.amazon.awssdk.services.dynamodb.model.ProjectionType;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.HashSet;
 import java.util.List;
 
+/**
+ * SAML metadata entity for DynamoDB operations.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client with cloud-sdk annotations.
+ * </p>
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "SAMLMetadata")
-public class SAMLMetadata implements DynamoHashKey<String> {
+@Table(name = "SAMLMetadata")
+@DynamoDbBean
+public class SAMLMetadata {
 
     public static final String IDENTITY_PROVIDER_NAME_INDEX = "IDENTITY_PROVIDER_NAME_INDEX";
 
-    @DynamoDBHashKey(attributeName = "entityId")
     @NotNull
     private String entityId;
 
-    @DynamoDBAttribute
-    @DynamoDBTypeConvertedEnum
     @NotNull
     private EntityDescriptorType entityDescriptorType;
 
-    @DynamoDBAttribute
     private List<String> referrerHostList;
 
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = IDENTITY_PROVIDER_NAME_INDEX)
     private String idpProviderName;
 
-
-    @DynamoDBTypeConverted(converter = EntityDescriptorConverter.class)
     @NotNull
     private String entityDescriptor;
 
-    @DynamoDBAttribute
     private Audit audit;
 
-    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean activeFlag;
 
-    @Override
-    public String getHashKey() {
+    /**
+     * Returns the partition key (entity ID).
+     *
+     * @return the entity ID
+     */
+    @DynamoDbPartitionKey
+    public String getEntityId() {
         return entityId;
     }
 
-    @Override
-    public void setHashKey(String hashKey) {
-        this.entityId = hashKey;
+    /**
+     * GSI partition key for IDENTITY_PROVIDER_NAME_INDEX.
+     *
+     * @return the IDP provider name
+     */
+    @GsiConfig(
+        indexName = IDENTITY_PROVIDER_NAME_INDEX,
+        projection = ProjectionType.ALL
+    )
+    @DynamoDbSecondaryPartitionKey(indexNames = IDENTITY_PROVIDER_NAME_INDEX)
+    public String getIdpProviderName() {
+        return idpProviderName;
+    }
+
+    /**
+     * Entity descriptor with Base64 encoding.
+     *
+     * @return the entity descriptor
+     */
+    @DynamoDbConvertedBy(EntityDescriptorConverter.class)
+    public String getEntityDescriptor() {
+        return entityDescriptor;
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public EntityDescriptor getEntityDescriptorObject() {
         try {
             return MetadataHelper.unmarshallMetdata(this.entityDescriptor);
@@ -82,19 +102,19 @@ public class SAMLMetadata implements DynamoHashKey<String> {
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public boolean isActive(){
         return activeFlag == null ? false : activeFlag.booleanValue();
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public boolean hasReferrerHostList() {
         return this.referrerHostList != null && !referrerHostList.isEmpty();
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public EntityReferrer getEntityReferrer() {
         return EntityReferrer.builder()
                 .entityId(entityId)

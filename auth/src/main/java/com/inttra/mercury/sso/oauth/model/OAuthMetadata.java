@@ -1,82 +1,111 @@
 package com.inttra.mercury.sso.oauth.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.sso.common.model.Audit;
 import com.inttra.mercury.validator.EnumValidator;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import net.minidev.json.JSONObject;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSortKey;
+import software.amazon.awssdk.services.dynamodb.model.ProjectionType;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
+/**
+ * OAuth metadata entity for DynamoDB operations.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client with cloud-sdk annotations.
+ * Composite key: id (partition key) + metadataType (sort key).
+ * </p>
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "OAuthMetadata")
-public class OAuthMetadata implements DynamoHashAndSortKey<String, String> {
+@Table(name = "OAuthMetadata")
+@DynamoDbBean
+public class OAuthMetadata {
 
     public static final String AUTHENTICATION_PROVIDER_NAME_INDEX = "AUTHENTICATION_PROVIDER_NAME_INDEX";
 
-    @DynamoDBHashKey(attributeName = "id")
     @NotBlank
     private String id;
 
-    @DynamoDBAttribute
     private List<String> referrerHostList;
 
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = AUTHENTICATION_PROVIDER_NAME_INDEX)
     private String authenticationProviderName;
 
     @NotNull
-    @DynamoDBRangeKey(attributeName = "metadataType")
-    @DynamoDBAttribute
     @EnumValidator(enumType = OAuthMetadataType.class, message = "Invalid OAuthMetadataType")
     private String metadataType;
 
-    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean isDynamic;
 
-    @DynamoDBTypeConverted(converter = OIDCMetadataConverter.class)
     private JSONObject oidcMetadata;
 
-    @DynamoDBAttribute
     private OAuthClientInfo clientInfo;
 
-    @DynamoDBAttribute
     private Audit audit;
 
-    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean activeFlag;
 
-    @DynamoDBIgnore
-    public static OAuthMetadataBuilder builder() {
-        return new OAuthMetadataBuilder();
-    }
-
-    @Override
-    public String getHashKey() {
+    /**
+     * Returns the partition key (ID).
+     *
+     * @return the ID
+     */
+    @DynamoDbPartitionKey
+    public String getId() {
         return id;
     }
 
-    @Override
-    public void setHashKey(String hashKey) {
-        this.id = hashKey;
+    /**
+     * Returns the sort key (metadata type).
+     *
+     * @return the metadata type
+     */
+    @DynamoDbSortKey
+    public String getMetadataType() {
+        return metadataType;
     }
 
-    @Override
-    public String getSortKey() {
-        return this.metadataType;
+    /**
+     * GSI partition key for AUTHENTICATION_PROVIDER_NAME_INDEX.
+     *
+     * @return the authentication provider name
+     */
+    @GsiConfig(
+        indexName = AUTHENTICATION_PROVIDER_NAME_INDEX,
+        projection = ProjectionType.KEYS_ONLY
+    )
+    @DynamoDbSecondaryPartitionKey(indexNames = AUTHENTICATION_PROVIDER_NAME_INDEX)
+    public String getAuthenticationProviderName() {
+        return authenticationProviderName;
     }
 
-    @Override
-    public void setSortKey(String sortKey) {
-        this.setMetadataType(sortKey);
+    /**
+     * OIDC metadata as JSON object.
+     *
+     * @return the OIDC metadata
+     */
+    @DynamoDbConvertedBy(OIDCMetadataConverter.class)
+    public JSONObject getOidcMetadata() {
+        return oidcMetadata;
+    }
+
+    @DynamoDbIgnore
+    public static OAuthMetadataBuilder builder() {
+        return new OAuthMetadataBuilder();
     }
 
     public static class OAuthMetadataBuilder {

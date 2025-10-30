@@ -1,51 +1,58 @@
 package com.inttra.mercury.auth.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.converter.SamlDetailConverter;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
+import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSortKey;
 
 import java.util.Map;
 
+/**
+ * SAML message detail entity with a composite key (hashKey + entityId) and TTL support.
+ * Stores SAML message state with automatic expiration.
+ */
 @Data
-@JsonIgnoreProperties(ignoreUnknown=true)
+@JsonIgnoreProperties(ignoreUnknown = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@DynamoDBTable(tableName = "samlmessagedetail")
-public class SamlMessageDetail implements DynamoTTL, DynamoHashAndSortKey<String, String> {
+@Table(name = "samlmessagedetail")
+@DynamoDbBean
+public class SamlMessageDetail {
 
-    @DynamoDBHashKey(attributeName = "hashKey")
     private String hashKey;
-
-    @DynamoDBRangeKey(attributeName = "entityId")
     private String entityId;
-
-    @DynamoDBAttribute
     private String messageType;
-
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = SamlDetailConverter.class)
     private Map<String, String> details;
-
-    @DynamoDBAttribute(attributeName = DynamoTTL.TTL_ON_ATTRIBUTE_NAME)
     private Long ttlInEpochSeconds;
 
-    @Override
-    public String getSortKey() {
-        return entityId;
+    @DynamoDbPartitionKey
+    public String getHashKey() {
+        return hashKey;
     }
 
-    @Override
-    public void setSortKey(String sortKey) {
-        this.setEntityId(sortKey);
+    @DynamoDbSortKey
+    public String getEntityId() {
+        return entityId;
+    }
+    
+    @DynamoDbConvertedBy(SamlDetailConverter.class)
+    public Map<String, String> getDetails() {
+        return details;
+    }
+
+    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    @DynamoDbAttribute("ttl")
+    public Long getTtlInEpochSeconds() {
+        return ttlInEpochSeconds;
     }
 }

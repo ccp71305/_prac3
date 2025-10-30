@@ -2,6 +2,7 @@ package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
+import com.inttra.mercury.auth.config.AuthDynamoConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
@@ -9,7 +10,6 @@ import com.inttra.mercury.auth.config.XlogConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.security.model.TextEncryptionConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
@@ -43,7 +43,7 @@ public class AuthServiceConfig extends ApplicationConfiguration
     
     @Valid
     @NotNull
-    private DynamoDbConfig dynamoDbConfig;
+    private AuthDynamoConfig dynamoDbConfig;
 
     @NotNull
     private XlogConfig xlogConfig;
@@ -116,11 +116,11 @@ public class AuthServiceConfig extends ApplicationConfiguration
     }
 
 
-    public DynamoDbConfig getDynamoDbConfig() {
+    public AuthDynamoConfig getDynamoDbConfig() {
         return dynamoDbConfig;
     }
 
-    public void setDynamoDbConfig(DynamoDbConfig dynamoDbConfig) {
+    public void setDynamoDbConfig(AuthDynamoConfig dynamoDbConfig) {
         this.dynamoDbConfig = dynamoDbConfig;
     }
 

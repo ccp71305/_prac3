@@ -1,33 +1,54 @@
 package com.inttra.mercury.auth.model.converter;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.introspect.AnnotatedMember;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
-import com.fasterxml.jackson.databind.util.NameTransformer;
 import com.inttra.mercury.auth.model.Token;
+import software.amazon.awssdk.enhanced.dynamodb.AttributeConverter;
+import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
+import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
-public class TokenConverter implements DynamoDBTypeConverter<String, Token> {
-    private static final ObjectMapper om = new ObjectMapper();
+import static com.inttra.mercury.util.JsonSupport.OBJECT_MAPPER;
+
+/**
+ * Converter for Token objects to/from DynamoDB AttributeValue.
+ * Uses JSON serialization to store Token as a string attribute.
+ *
+ */
+public final class TokenConverter implements AttributeConverter<Token> {
 
     @Override
-    public Token unconvert(String s) {
-        try {
-            return om.readValue(s, Token.class);
+    public AttributeValue transformFrom(Token token) {
+        if (token == null) {
+            return null;
         }
-        catch (Exception e) {
-            throw new IllegalArgumentException(e);
+        try {
+            final String json = OBJECT_MAPPER.writeValueAsString(token);
+            return AttributeValue.builder().s(json).build();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Failed to serialize Token", e);
         }
     }
 
     @Override
-    public String convert(Token token) {
+    public Token transformTo(AttributeValue attributeValue) {
+        if (attributeValue == null || attributeValue.s() == null) {
+            return null;
+        }
         try {
-            return om.writeValueAsString(token);
+            return OBJECT_MAPPER.readValue(attributeValue.s(), Token.class);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Failed to deserialize Token", e);
         }
-        catch (Exception e) {
-            throw new IllegalArgumentException(e);
-        }
+    }
+
+    @Override
+    public EnhancedType<Token> type() {
+        return EnhancedType.of(Token.class);
+    }
+
+    @Override
+    public AttributeValueType attributeValueType() {
+        return AttributeValueType.S;
     }
 }
 

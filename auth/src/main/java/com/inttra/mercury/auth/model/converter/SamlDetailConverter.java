@@ -1,37 +1,52 @@
 package com.inttra.mercury.auth.model.converter;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverter;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.inttra.mercury.util.JsonSupport;
+import software.amazon.awssdk.enhanced.dynamodb.AttributeConverter;
+import software.amazon.awssdk.enhanced.dynamodb.AttributeValueType;
+import software.amazon.awssdk.enhanced.dynamodb.EnhancedType;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+
 import java.util.Map;
 
-public class SamlDetailConverter implements DynamoDBTypeConverter<String, Map<String, String>> {
+/**
+ * AttributeConverter for Map<String, String> to/from JSON serialization.
+ * Converts Map to JSON string for storage in DynamoDB.
+ */
+public class SamlDetailConverter implements AttributeConverter<Map<String, String>> {
 
-    private static final ObjectMapper om = new ObjectMapper();
-    /**
-     * Turns an object of type Map<String, String> into JSON String.
-     *
-     * @param elements
-     */
     @Override
-    public String convert(Map<String, String> elements) {
+    public AttributeValue transformFrom(Map<String, String> input) {
+        if (input == null) {
+            return null;
+        }
         try {
-            return om.writeValueAsString(elements);
+            final String json = JsonSupport.toJson(input);
+            return AttributeValue.builder().s(json).build();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to serialize Map to JSON", e);
         }
     }
 
-    /**
-     * Turns a JSON String into an object of type Map<String, String>.
-     *
-     * @param mappedString
-     */
     @Override
-    public Map<String, String> unconvert(String mappedString) {
-        try {
-            return om.readValue(mappedString, Map.class);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+    @SuppressWarnings("unchecked")
+    public Map<String, String> transformTo(AttributeValue attributeValue) {
+        if (attributeValue == null || attributeValue.s() == null) {
+            return null;
         }
+        try {
+            return JsonSupport.fromJson(attributeValue.s(), Map.class);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to deserialize JSON to Map", e);
+        }
+    }
+
+    @Override
+    public EnhancedType<Map<String, String>> type() {
+        return EnhancedType.mapOf(String.class, String.class);
+    }
+
+    @Override
+    public AttributeValueType attributeValueType() {
+        return AttributeValueType.S;
     }
 }
