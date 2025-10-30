@@ -1,5 +1,6 @@
 package com.inttra.mercury.eblproviders.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.inttra.mercury.audittrail.model.AuditTrail;
@@ -66,11 +67,13 @@ public class CarrierEblProviderConnection extends ComparableObject<CarrierEblPro
     /**
      * Timestamp when the connection was created
      */
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private Date created;
 
     /**
      * Timestamp when the connection was last modified
      */
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private Date lastModified;
 
     @Override
