@@ -125,6 +125,10 @@ public class EBLProviderService {
                     Response.Status.BAD_REQUEST);
         }
 
+        if (provider.getActive() == null) {
+            provider.setActive(true); // Default to active if not specified
+        }
+
         // Verify provider exists and capture previous state for audit
         EBLProvider previous = getProvider(provider.getId());
 

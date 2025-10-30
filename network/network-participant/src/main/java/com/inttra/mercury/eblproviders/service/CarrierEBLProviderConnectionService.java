@@ -122,6 +122,10 @@ public class CarrierEBLProviderConnectionService {
                     Response.Status.BAD_REQUEST);
         }
 
+        if (connection.getActive() == null) {
+            connection.setActive(true); // Default to active if not specified
+        }
+
         // Verify connection exists and capture previous
         CarrierEblProviderConnection previous = getConnection(connection.getId());
 
