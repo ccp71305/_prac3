@@ -787,6 +787,11 @@ public class NetworkParticipantService {
             throw new NotFoundException("No NetworkFunction found with the given networkParticipantId: " + networkParticipantId);
         }
 
+        //check if network function is having only one function code
+        if(allNetworkFunctionsFromDB.size() == 1){
+            throw new WebApplicationException("Cannot delete the only NetworkFunction associated with the NetworkParticipantId: " + networkParticipantId, Response.Status.BAD_REQUEST);
+        }
+
         boolean isFunctioncodePresent = false;
         for(NetworkFunction eachNF : allNetworkFunctionsFromDB){
 
