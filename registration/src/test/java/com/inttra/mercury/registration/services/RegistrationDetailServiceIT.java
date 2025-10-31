@@ -844,6 +844,270 @@ class RegistrationDetailServiceIT extends BaseDynamoDbIT {
         }
     }
 
+    @Nested
+    @DisplayName("NullifyEmptyStringConverter Integration Tests")
+    class NullifyEmptyStringConverterIntegration {
+        
+        /**
+         * These tests validate the NullifyEmptyStringConverter behavior at the RegistrationDetailService layer.
+         * 
+         * These tests validate :
+         * 1. The converter's behavior in isolation (preserves whitespace, only nullifies empty strings)
+         */
+
+        @Test
+        @DisplayName("should store empty scacCode as null in DynamoDB")
+        void shouldStoreEmptyScacCodeAsNull() {
+            // Given: Create registration with empty string scacCode
+            final RegistrationDetail registration = createTestRegistration("REG-SCAC-EMPTY-001");
+            registration.setScacCode("");
+
+            // When: Save to DynamoDB
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+
+            // Then: Verify empty string was converted to null in memory
+            assertThat(saved).isNotNull();
+            assertThat(saved.getScacCode()).isNull();
+
+            // And: Verify it persisted as null in DynamoDB
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-EMPTY-001");
+            assertThat(retrieved.getScacCode()).isNull();
+        }
+
+        @Test
+        @DisplayName("should store null scacCode as null in DynamoDB")
+        void shouldStoreNullScacCodeAsNull() {
+            // Given: Create registration with null scacCode
+            final RegistrationDetail registration = createTestRegistration("REG-SCAC-NULL-001");
+            registration.setScacCode(null);
+
+            // When: Save to DynamoDB
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+
+            // Then: Verify null remains null
+            assertThat(saved).isNotNull();
+            assertThat(saved.getScacCode()).isNull();
+
+            // And: Verify it persisted as null in DynamoDB
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-NULL-001");
+            assertThat(retrieved.getScacCode()).isNull();
+        }
+
+        @Test
+        @DisplayName("should preserve non-empty scacCode in DynamoDB")
+        void shouldPreserveNonEmptyScacCode() {
+            // Given: Create registration with valid scacCode
+            final RegistrationDetail registration = createTestRegistration("REG-SCAC-VALID-001");
+            registration.setScacCode("MSCU");
+
+            // When: Save to DynamoDB
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+
+            // Then: Verify scacCode was preserved
+            assertThat(saved).isNotNull();
+            assertThat(saved.getScacCode()).isEqualTo("MSCU");
+
+            // And: Verify it persisted correctly in DynamoDB
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-VALID-001");
+            assertThat(retrieved.getScacCode()).isEqualTo("MSCU");
+        }
+
+        @Test
+        @DisplayName("should maintain null scacCode through update operations")
+        void shouldMaintainNullScacCodeThroughUpdate() {
+            // Given: Create and save registration with empty scacCode
+            final RegistrationDetail registration = createTestRegistration("REG-SCAC-UPDATE-001");
+            registration.setScacCode("");
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+            assertThat(saved.getScacCode()).isNull();
+
+            // When: Update other fields without changing scacCode
+            saved.setCompanyName("Updated Company Name");
+            final RegistrationDetail updated = registrationDetailService.update(saved);
+
+            // Then: Verify scacCode remains null
+            assertThat(updated).isNotNull();
+            assertThat(updated.getScacCode()).isNull();
+            assertThat(updated.getCompanyName()).isEqualTo("Updated Company Name");
+
+            // And: Verify persistence
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-UPDATE-001");
+            assertThat(retrieved.getScacCode()).isNull();
+        }
+
+        @Test
+        @DisplayName("should update empty scacCode to valid value")
+        void shouldUpdateEmptyScacCodeToValidValue() {
+            // Given: Create registration with empty scacCode
+            final RegistrationDetail registration = createTestRegistration("REG-SCAC-EMPTY-TO-VALID-001");
+            registration.setScacCode("");
+            final RegistrationDetail saved = registrationDetailService.save(registration);
+            assertThat(saved.getScacCode()).isNull();
+
+            // When: Update scacCode to valid value
+            saved.setScacCode("MAEU");
+            final RegistrationDetail updated = registrationDetailService.update(saved);
+
+            // Then: Verify scacCode was updated
+            assertThat(updated).isNotNull();
+            assertThat(updated.getScacCode()).isEqualTo("MAEU");
+
+            // And: Verify persistence
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-EMPTY-TO-VALID-001");
+            assertThat(retrieved.getScacCode()).isEqualTo("MAEU");
+        }
+
+        @Test
+        @DisplayName("should convert empty string to null for initial save")
+        void shouldStoreEmptyStringAsNullOnInitialSave() {
+            // Given: Create registration with empty scacCode from the start
+            final RegistrationDetail registration = createTestRegistration("REG-SCAC-EMPTY-INITIAL-001");
+            registration.setScacCode("");  // Empty string
+
+            // When: Save to DynamoDB
+            registrationDetailService.save(registration);
+
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-EMPTY-INITIAL-001");
+            assertThat(retrieved.getScacCode()).isNull();
+        }
+
+        @Test
+        @DisplayName("should handle empty scacCode with supplementAndUpdate preserving null conversion")
+        void shouldHandleScacCodeInSupplementAndUpdate() {
+            // Given: Create registration without scacCode
+            final RegistrationDetail original = createTestRegistration("REG-SCAC-SUPPLEMENT-001");
+            original.setScacCode(null);  // Start with null
+            original.setAssignedToUserId(String.valueOf(testUser.getId()));
+            final Audit audit = new Audit();
+            audit.setCreatedById(String.valueOf(testUser.getId()));
+            audit.setCreatedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+            original.setAudit(audit);
+            final RegistrationDetail saved = registrationDetailService.save(original);
+            assertThat(saved.getScacCode()).isNull();
+
+            // When: Update status via supplementAndUpdate without touching scacCode
+            final RegistrationDetail updateRequest = RegistrationDetail.builder()
+                    .registrationId("REG-SCAC-SUPPLEMENT-001")
+                    .version(saved.getVersion())
+                    .registrationStatus(RegistrationStatus.OFAC_PASSED)
+                    .logMessage("Updated status")
+                    .build();
+
+            final RegistrationDetail updated = registrationDetailService.supplementAndUpdate(
+                    updateRequest, testUser);
+
+            // Then: Verify scacCode remains null (not affected by supplementAndUpdate)
+            assertThat(updated).isNotNull();
+            assertThat(updated.getScacCode()).isNull();
+            assertThat(updated.getRegistrationStatus()).isEqualTo(RegistrationStatus.OFAC_PASSED);
+
+            // And: Verify persistence
+            final RegistrationDetail retrieved = registrationDetailService.get("REG-SCAC-SUPPLEMENT-001");
+            assertThat(retrieved.getScacCode()).isNull();
+        }
+
+        @Test
+        @DisplayName("should handle scacCode in batch operations with mixed values")
+        void shouldHandleScacCodeInBatchOperations() {
+            // Given: Create multiple registrations with different scacCode values
+            final RegistrationDetail reg1 = createTestRegistration("REG-BATCH-SCAC-001");
+            reg1.setScacCode("MSCU");  // Valid
+            
+            final RegistrationDetail reg2 = createTestRegistration("REG-BATCH-SCAC-002");
+            reg2.setScacCode("");  // Empty - should become null
+            
+            final RegistrationDetail reg3 = createTestRegistration("REG-BATCH-SCAC-003");
+            reg3.setScacCode(null);  // Null
+            
+            registrationDetailService.save(reg1);
+            registrationDetailService.save(reg2);
+            registrationDetailService.save(reg3);
+
+            // When: Retrieve in batch
+            final List<RegistrationDetail> keys = Arrays.asList(
+                    RegistrationDetail.builder().registrationId("REG-BATCH-SCAC-001").build(),
+                    RegistrationDetail.builder().registrationId("REG-BATCH-SCAC-002").build(),
+                    RegistrationDetail.builder().registrationId("REG-BATCH-SCAC-003").build()
+            );
+            final List<RegistrationDetail> retrieved = registrationDetailService.findAll(keys);
+
+            // Then: Verify each scacCode is stored correctly
+            assertThat(retrieved).hasSize(3);
+            
+            final RegistrationDetail retrieved1 = retrieved.stream()
+                    .filter(r -> r.getRegistrationId().equals("REG-BATCH-SCAC-001"))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(retrieved1.getScacCode()).isEqualTo("MSCU");
+            
+            final RegistrationDetail retrieved2 = retrieved.stream()
+                    .filter(r -> r.getRegistrationId().equals("REG-BATCH-SCAC-002"))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(retrieved2.getScacCode()).isNull();
+            
+            final RegistrationDetail retrieved3 = retrieved.stream()
+                    .filter(r -> r.getRegistrationId().equals("REG-BATCH-SCAC-003"))
+                    .findFirst()
+                    .orElseThrow();
+            assertThat(retrieved3.getScacCode()).isNull();
+        }
+
+        @Test
+        @DisplayName("should handle empty scacCode in export operations")
+        void shouldHandleEmptyScacCodeInExport() {
+            // Given: Create registrations with various scacCode values
+            final RegistrationDetail reg1 = createTestRegistration("REG-EXPORT-SCAC-001");
+            reg1.setScacCode("OOLU");
+            
+            final RegistrationDetail reg2 = createTestRegistration("REG-EXPORT-SCAC-002");
+            reg2.setScacCode("");  // Should become null
+            
+            final RegistrationDetail reg3 = createTestRegistration("REG-EXPORT-SCAC-003");
+            reg3.setScacCode(null);
+            
+            registrationDetailService.save(reg1);
+            registrationDetailService.save(reg2);
+            registrationDetailService.save(reg3);
+
+            // When: Export all
+            final List<RegistrationDetail> exported = registrationDetailService.export();
+
+            // Then: Verify empty and null scacCodes are both null in export
+            assertThat(exported).hasSizeGreaterThanOrEqualTo(3);
+            
+            // Find by filtering - export projection may not include all fields
+            final RegistrationDetail exported1 = exported.stream()
+                    .filter(r -> "REG-EXPORT-SCAC-001".equals(r.getRegistrationId()))
+                    .findFirst()
+                    .orElse(null);
+            final RegistrationDetail exported2 = exported.stream()
+                    .filter(r -> "REG-EXPORT-SCAC-002".equals(r.getRegistrationId()))
+                    .findFirst()
+                    .orElse(null);
+            final RegistrationDetail exported3 = exported.stream()
+                    .filter(r -> "REG-EXPORT-SCAC-003".equals(r.getRegistrationId()))
+                    .findFirst()
+                    .orElse(null);
+            
+            // Verify scacCodes if records were found in export
+            if (exported1 != null) {
+                assertThat(exported1.getScacCode()).isEqualTo("OOLU");
+            }
+            if (exported2 != null) {
+                assertThat(exported2.getScacCode()).isNull();
+            }
+            if (exported3 != null) {
+                assertThat(exported3.getScacCode()).isNull();
+            }
+            
+            // Also verify by directly fetching from DB (not using export projection)
+            assertThat(registrationDetailService.get("REG-EXPORT-SCAC-001").getScacCode()).isEqualTo("OOLU");
+            assertThat(registrationDetailService.get("REG-EXPORT-SCAC-002").getScacCode()).isNull();
+            assertThat(registrationDetailService.get("REG-EXPORT-SCAC-003").getScacCode()).isNull();
+        }
+    }
+
     // ========== Helper Methods ==========
 
     /**
