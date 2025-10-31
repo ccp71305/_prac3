@@ -1,39 +1,25 @@
 package com.inttra.mercury.dgs.persistence;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.dgs.model.DGSDetails;
-import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
 import com.inttra.mercury.dgs.service.DGSService;
-import com.inttra.mercury.packagetype.persistence.mapper.aurora.DGSPackageTypeMapper;
-import com.inttra.mercury.packagetype.persistence.mapper.aurora.PackageTypeMapper;
+import com.inttra.mercury.referencedata.base.ReferenceDataIntegrationTestBase;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import jakarta.ws.rs.WebApplicationException;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Category(IntegrationTest.class)
-public class DGSDaoTest {
+public class DGSDaoTest extends ReferenceDataIntegrationTestBase {
     private static DGSService persistenceLayer;
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(DGSMapper.class,PackageTypeMapper.class, DGSPackageTypeMapper.class),
-            Collections.emptyList(),
-            ServiceName.REFERENCE_DATA
-    );
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(DGSService.class);
+        persistenceLayer = getInstance(DGSService.class);
     }
 
     @Test
@@ -68,10 +54,10 @@ public class DGSDaoTest {
 
     @Test
     public void testValidDGSDetails() {
-        DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120","b");
+        DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120", "b");
         assertThat(details).isNotNull();
-        assertThat(details).hasFieldOrPropertyWithValue("undgNumber","1120")
-                .hasFieldOrPropertyWithValue("variant","b");
+        assertThat(details).hasFieldOrPropertyWithValue("undgNumber", "1120")
+                .hasFieldOrPropertyWithValue("variant", "b");
         assertThat(details).hasFieldOrProperty("technicalNameRequired");
     }
 
@@ -79,9 +65,8 @@ public class DGSDaoTest {
     public void testInValidDGSDetails() {
         try {
             DGSDetails details = persistenceLayer.getDGSByUndgNumberAndVariant("1120", null);
-        }
-        catch (WebApplicationException e) {
-            assertThat(e).hasFieldOrPropertyWithValue("message","Multiple rows found for UNDG Number : 1120");
+        } catch (WebApplicationException e) {
+            assertThat(e).hasFieldOrPropertyWithValue("message", "Multiple rows found for UNDG Number : 1120");
         }
     }
 }
