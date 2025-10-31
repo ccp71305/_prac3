@@ -117,7 +117,10 @@ public class PartyEnrichment {
             }
             removeInvalidPartyIdentifier(party);
         }
-
+        //ION-13748
+        if(party.getAddress() != null && party.getAddress().getCity() != null && party.getAddress().getCity().length() > 35) {
+            party.getAddress().setCity(party.getAddress().getCity().substring(0,35));
+        }
         //resolves country code for both coded and non coded parties
         setCountryCode(party);
         return party;

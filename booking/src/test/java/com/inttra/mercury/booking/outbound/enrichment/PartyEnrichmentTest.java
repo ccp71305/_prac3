@@ -149,7 +149,7 @@ public class PartyEnrichmentTest {
         assertNotNull(contract.getTransactionParties().get(0).getAddress().getCountry().getCountryName());
         assertEquals(enrichedCarrier.getPartyResolvedAlias(),carrierScac);
         assertNull(contract.getTransactionParties().get(1).getAddress());
-
+        assertTrue(contract.getTransactionParties().get(0).getAddress().getCity().length() <= 35);
     }
 
     @Test
@@ -375,6 +375,41 @@ public class PartyEnrichmentTest {
        assertEquals("Default City", contract.calcEquipment().get(0).getHaulage().getPoints().get(0).getHaulageParty().getAddress().getCity());
 
     }
+    @Test
+    public void testEnrichHaulageParties_WithCityNameTooLong() {
+        BookingRequestContract contract = new BookingRequestContract();
+        EnrichedAttributes enrichedAttributes = new EnrichedAttributes();
+        Integer ownerNetworkParticipantId = 12345;
 
+        Address validAddress = Address.builder()
+                .city(TestSupport.genRandomString("CITY_", 70))
+                .country(Country.builder().countryName("USA").build())
+                .build();
+
+        TransactionParty haulageParty = TransactionParty.builder()
+                .partyRole(PartyRole.ShipFrom.toString())
+                .address(validAddress)
+                .build();
+        
+        enrichedAttributes.addTransactionParty(haulageParty);
+
+        contract.getEquipments().add(Equipment.builder()
+                .haulage(EquipmentHaulage.builder()
+                        .points(List.of(HaulagePoint.builder()
+                                .haulageParty(haulageParty)
+                                .build()))
+                        .build())
+                .build());
+
+        GeographyService geographyService = mock(GeographyService.class);
+        NetworkParticipantServiceImpl networkParticipantService = mock(NetworkParticipantServiceImpl.class);
+        ParticipantsAliasService participantsAliasService = mock(ParticipantsAliasServiceCacheImpl.class);
+
+        PartyEnrichment enrichment = new PartyEnrichment(networkParticipantService, participantsAliasService, geographyService);
+        enrichment.enrichHaulageParties(contract, enrichedAttributes, ownerNetworkParticipantId, true);
+
+        assertNotNull(contract.calcEquipment().get(0).getHaulage().getPoints().get(0).getHaulageParty().getAddress().getCity());
+        assertTrue(contract.calcEquipment().get(0).getHaulage().getPoints().get(0).getHaulageParty().getAddress().getCity().length() <= 35);
+    }
 
 }

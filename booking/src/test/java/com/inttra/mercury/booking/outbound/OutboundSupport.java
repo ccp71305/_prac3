@@ -65,7 +65,7 @@ public class OutboundSupport {
         return com.inttra.mercury.booking.model.Common.Artifacts.Address.builder()
             .street01(TestSupport.genRandomString("STREET1_"))
             .street02(TestSupport.genRandomString("STREET2_"))
-            .city(TestSupport.genRandomString("CITY_"))
+            .city(TestSupport.genRandomString("CITY_", 70))
             .state(TestSupport.genRandomString("STATE_"))
             .postalCode(TestSupport.genRandomString("POSTCODE_"))
             .country(Country.builder().countryCodeValue("US").countryCodeType(CountryCodeType.ISO).countryName("United States").build())
