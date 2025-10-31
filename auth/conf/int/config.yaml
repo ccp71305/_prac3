@@ -73,6 +73,9 @@ inttraDatabase:
 
 dynamoDbConfig:
   environment: inttra_int_auth
+  region: us-east-1
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
   sseEnabled: false
 
 logging:

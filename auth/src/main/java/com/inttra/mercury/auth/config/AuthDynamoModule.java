@@ -64,25 +64,7 @@ public class AuthDynamoModule extends AbstractModule {
     @Singleton
     public DynamoDbClientConfig provideDynamoDbClientConfig(AuthServiceConfig config) {
         final AuthDynamoConfig dynamoConfig = config.getDynamoDbConfig();
-        
-        // Determine region: use config value, else AWS default provider chain, else us-east-1
-        String regionValue = null;
-        if (dynamoConfig.getRegion() != null && !dynamoConfig.getRegion().trim().isEmpty()) {
-            regionValue = dynamoConfig.getRegion();
-        } else {
-            try {
-                DefaultAwsRegionProviderChain regionProvider = new DefaultAwsRegionProviderChain();
-                Region resolved = regionProvider.getRegion();
-                if (resolved != null) {
-                    regionValue = resolved.id();
-                } else {
-                    regionValue = Region.US_EAST_1.id();
-                }
-            } catch (Exception e) {
-                log.warn("Could not resolve AWS region from default provider chain, defaulting to us-east-1", e);
-                regionValue = Region.US_EAST_1.id();
-            }
-        }
+        final String regionValue = resolveRegion(dynamoConfig);
         
         log.info("Configuring DynamoDB client with region: {}", regionValue);
         
@@ -108,158 +90,137 @@ public class AuthDynamoModule extends AbstractModule {
         return configBuilder.build();
     }
     
-    // TokenWrapper Repository
-    @Provides
-    @Singleton
-    public DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> provideTokenRepository(
-        DynamoDbClientConfig clientConfig) {
+    /**
+     * Resolves AWS region in the following order:
+     * 1. From AWS default provider chain (environment variables, config files, IAM role)
+     * 2. From configuration as fallback
+     *
+     * @param dynamoConfig the DynamoDB configuration
+     * @return the resolved region ID
+     */
+    private String resolveRegion(final AuthDynamoConfig dynamoConfig) {
+        try {
+            final DefaultAwsRegionProviderChain regionProvider = new DefaultAwsRegionProviderChain();
+            final Region resolved = regionProvider.getRegion();
+            if (resolved != null) {
+                log.info("Resolved region from AWS provider chain: {}", resolved.id());
+                return resolved.id();
+            }
+        } catch (Exception e) {
+            log.warn("Could not resolve AWS region from default provider chain, using configured region", e);
+        }
         
-        final Table tableAnnotation = TokenWrapper.class.getAnnotation(Table.class);
+        log.info("Using region from configuration: {}", dynamoConfig.getRegion());
+        return dynamoConfig.getRegion();
+    }
+    
+    /**
+     * Creates a DynamoDB repository for a domain type with a partition key.
+     *
+     * @param clientConfig the DynamoDB client configuration
+     * @param domainType the domain class type
+     * @param enableUnpaginatedScan whether to enable unpaginated findAll scan operations
+     * @param <T> the domain type
+     * @return the configured repository with DefaultPartitionKey
+     */
+    private <T> DatabaseRepository<T, DefaultPartitionKey<String>> createPartitionKeyRepository(
+            final DynamoDbClientConfig clientConfig,
+            final Class<T> domainType,
+            final boolean enableUnpaginatedScan) {
+        
+        final Table tableAnnotation = domainType.getAnnotation(Table.class);
         if (tableAnnotation == null) {
-            throw new IllegalStateException("@Table annotation not found on TokenWrapper class");
+            throw new IllegalStateException("@Table annotation not found on " + domainType.getSimpleName() + " class");
         }
         
         final String tableName = clientConfig.getTablePrefix() + tableAnnotation.name();
         final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
-            .domainType(TokenWrapper.class)
-            .isFindAllUnpaginatedScanEnabled(true)
+            .domainType(domainType)
+            .isFindAllUnpaginatedScanEnabled(enableUnpaginatedScan)
             .build();
-        log.info("Creating TokenWrapper repository for table: {}", tableName);
+        
+        log.info("Creating {} repository for table: {}", domainType.getSimpleName(), tableName);
+        
         return DynamoRepositoryFactory.createEnhancedRepository(
             clientConfig,
             tableName,
-            TokenWrapper.class,
+            domainType,
+            repositoryConfig
+        );
+    }
+    
+    /**
+     * Creates a DynamoDB repository for a domain type with a composite key.
+     *
+     * @param clientConfig the DynamoDB client configuration
+     * @param domainType the domain class type
+     * @param enableUnpaginatedScan whether to enable unpaginated findAll scan operations
+     * @param <T> the domain type
+     * @return the configured repository with DefaultCompositeKey
+     */
+    private <T> DatabaseRepository<T, DefaultCompositeKey<String, String>> createCompositeKeyRepository(
+            final DynamoDbClientConfig clientConfig,
+            final Class<T> domainType,
+            final boolean enableUnpaginatedScan) {
+        
+        final Table tableAnnotation = domainType.getAnnotation(Table.class);
+        if (tableAnnotation == null) {
+            throw new IllegalStateException("@Table annotation not found on " + domainType.getSimpleName() + " class");
+        }
+        
+        final String tableName = clientConfig.getTablePrefix() + tableAnnotation.name();
+        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
+            .domainType(domainType)
+            .isFindAllUnpaginatedScanEnabled(enableUnpaginatedScan)
+            .build();
+        
+        log.info("Creating {} repository for table: {}", domainType.getSimpleName(), tableName);
+        
+        return DynamoRepositoryFactory.createEnhancedRepository(
+            clientConfig,
+            tableName,
+            domainType,
             repositoryConfig
         );
     }
     
     @Provides
     @Singleton
-    public TokenDao provideTokenDao(DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> repository) {
+    public TokenDao provideTokenDao(final DynamoDbClientConfig clientConfig) {
+        final DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> repository = 
+            createPartitionKeyRepository(clientConfig, TokenWrapper.class, true);
         return new TokenDao(repository);
     }
     
-    // SAMLMetadata Repository
     @Provides
     @Singleton
-    public DatabaseRepository<SAMLMetadata, DefaultPartitionKey<String>> provideSAMLMetadataRepository(
-        DynamoDbClientConfig clientConfig) {
-        
-        final Table tableAnnotation = SAMLMetadata.class.getAnnotation(Table.class);
-        if (tableAnnotation == null) {
-            throw new IllegalStateException("@Table annotation not found on SAMLMetadata class");
-        }
-        
-        final String tableName = clientConfig.getTablePrefix() + tableAnnotation.name();
-        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
-            .domainType(SAMLMetadata.class)
-            .isFindAllUnpaginatedScanEnabled(true)
-            .build();
-        log.info("Creating SAMLMetadata repository for table: {}", tableName);
-        return DynamoRepositoryFactory.createEnhancedRepository(
-            clientConfig,
-            tableName,
-            SAMLMetadata.class,
-            repositoryConfig
-        );
-    }
-    
-    @Provides
-    @Singleton
-    public SamlMetadataDao provideSamlMetadataDao(DatabaseRepository<SAMLMetadata, DefaultPartitionKey<String>> repository) {
+    public SamlMetadataDao provideSamlMetadataDao(final DynamoDbClientConfig clientConfig) {
+        final DatabaseRepository<SAMLMetadata, DefaultPartitionKey<String>> repository = 
+            createPartitionKeyRepository(clientConfig, SAMLMetadata.class, true);
         return new SamlMetadataDao(repository);
     }
     
-    // OAuthMetadata Repository
     @Provides
     @Singleton
-    public DatabaseRepository<OAuthMetadata, DefaultCompositeKey<String, String>> provideOAuthMetadataRepository(
-        DynamoDbClientConfig clientConfig) {
-        
-        final Table tableAnnotation = OAuthMetadata.class.getAnnotation(Table.class);
-        if (tableAnnotation == null) {
-            throw new IllegalStateException("@Table annotation not found on OAuthMetadata class");
-        }
-        
-        final String tableName = clientConfig.getTablePrefix() + tableAnnotation.name();
-        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
-            .domainType(OAuthMetadata.class)
-            .isFindAllUnpaginatedScanEnabled(true)
-            .build();
-        log.info("Creating OAuthMetadata repository for table: {}", tableName);
-        return DynamoRepositoryFactory.createEnhancedRepository(
-            clientConfig,
-            tableName,
-            OAuthMetadata.class,
-            repositoryConfig
-        );
-    }
-    
-    @Provides
-    @Singleton
-    public OAuthMetadataDao provideOAuthMetadataDao(DatabaseRepository<OAuthMetadata, DefaultCompositeKey<String, String>> repository) {
+    public OAuthMetadataDao provideOAuthMetadataDao(final DynamoDbClientConfig clientConfig) {
+        final DatabaseRepository<OAuthMetadata, DefaultCompositeKey<String, String>> repository = 
+            createCompositeKeyRepository(clientConfig, OAuthMetadata.class, true);
         return new OAuthMetadataDao(repository);
     }
     
-    // SSOMessageDetail Repository
     @Provides
     @Singleton
-    public DatabaseRepository<SSOMessageDetail, DefaultCompositeKey<String, String>> provideSSOMessageDetailRepository(
-        DynamoDbClientConfig clientConfig) {
-        
-        final Table tableAnnotation = SSOMessageDetail.class.getAnnotation(Table.class);
-        if (tableAnnotation == null) {
-            throw new IllegalStateException("@Table annotation not found on SSOMessageDetail class");
-        }
-        
-        final String tableName = clientConfig.getTablePrefix() + tableAnnotation.name();
-        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
-            .domainType(SSOMessageDetail.class)
-            .isFindAllUnpaginatedScanEnabled(false)
-            .build();
-        log.info("Creating SSOMessageDetail repository for table: {}", tableName);
-        return DynamoRepositoryFactory.createEnhancedRepository(
-            clientConfig,
-            tableName,
-            SSOMessageDetail.class,
-            repositoryConfig
-        );
-    }
-    
-    @Provides
-    @Singleton
-    public SSOMessageDetailDao provideSSOMessageDetailDao(DatabaseRepository<SSOMessageDetail, DefaultCompositeKey<String, String>> repository) {
+    public SSOMessageDetailDao provideSSOMessageDetailDao(final DynamoDbClientConfig clientConfig) {
+        final DatabaseRepository<SSOMessageDetail, DefaultCompositeKey<String, String>> repository = 
+            createCompositeKeyRepository(clientConfig, SSOMessageDetail.class, false);
         return new SSOMessageDetailDao(repository);
     }
     
-    // SamlMessageDetail Repository
     @Provides
     @Singleton
-    public DatabaseRepository<SamlMessageDetail, DefaultCompositeKey<String, String>> provideSamlMessageDetailRepository(
-        DynamoDbClientConfig clientConfig) {
-        
-        final Table tableAnnotation = SamlMessageDetail.class.getAnnotation(Table.class);
-        if (tableAnnotation == null) {
-            throw new IllegalStateException("@Table annotation not found on SamlMessageDetail class");
-        }
-        
-        final String tableName = clientConfig.getTablePrefix() + tableAnnotation.name();
-        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
-            .domainType(SamlMessageDetail.class)
-            .isFindAllUnpaginatedScanEnabled(false)
-            .build();
-        log.info("Creating SamlMessageDetail repository for table: {}", tableName);
-        return DynamoRepositoryFactory.createEnhancedRepository(
-            clientConfig,
-            tableName,
-            SamlMessageDetail.class,
-            repositoryConfig
-        );
-    }
-    
-    @Provides
-    @Singleton
-    public SamlMessageDetailDao provideSamlMessageDetailDao(DatabaseRepository<SamlMessageDetail, DefaultCompositeKey<String, String>> repository) {
+    public SamlMessageDetailDao provideSamlMessageDetailDao(final DynamoDbClientConfig clientConfig) {
+        final DatabaseRepository<SamlMessageDetail, DefaultCompositeKey<String, String>> repository = 
+            createCompositeKeyRepository(clientConfig, SamlMessageDetail.class, false);
         return new SamlMessageDetailDao(repository);
     }
 }

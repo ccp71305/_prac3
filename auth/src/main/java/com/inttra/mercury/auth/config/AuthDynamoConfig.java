@@ -49,9 +49,10 @@ public class AuthDynamoConfig {
     
     /**
      * AWS region for DynamoDB.
-     * Optional: If not specified, defaults to us-east-1.
      * Example values: "us-east-1", "us-west-2", "eu-west-1"
+     * This is used as fallback if AWS region cannot be determined from environment.
      */
+    @NotBlank
     private String region;
     
     /**

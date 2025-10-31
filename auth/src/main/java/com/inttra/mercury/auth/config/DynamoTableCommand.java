@@ -2,6 +2,10 @@ package com.inttra.mercury.auth.config;
 
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.TokenWrapper;
+import com.inttra.mercury.cloudsdk.aws.config.AwsCredentialsProviderWrapper;
+import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
+import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
+import com.inttra.mercury.cloudsdk.database.factory.DynamoRepositoryFactory;
 import com.inttra.mercury.cloudsdk.database.util.DynamoDbAdminUtil;
 import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
@@ -9,7 +13,9 @@ import io.dropwizard.core.cli.ConfiguredCommand;
 import io.dropwizard.core.setup.Bootstrap;
 import lombok.extern.slf4j.Slf4j;
 import net.sourceforge.argparse4j.inf.Namespace;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeDefinition;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
@@ -18,6 +24,7 @@ import software.amazon.awssdk.services.dynamodb.model.ProvisionedThroughput;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 import software.amazon.awssdk.services.dynamodb.model.StreamViewType;
 
+import java.net.URI;
 import java.util.List;
 
 /**
@@ -43,7 +50,9 @@ public class DynamoTableCommand extends ConfiguredCommand<AuthServiceConfig> {
         final AuthDynamoConfig dynamoConfig = config.getDynamoDbConfig();
         final String tablePrefix = dynamoConfig.getEnvironment() + "_";
         
-        try (DynamoDbClient dynamoDbClient = createDynamoDbClient()) {
+        final DynamoDbClientConfig clientConfig = createDynamoDbClientConfig(dynamoConfig);
+        
+        try (DynamoDbClient dynamoDbClient = createDynamoDbClient(clientConfig)) {
             
             // 1. TokenWrapper table
             createTokenWrapperTable(dynamoDbClient, tablePrefix, dynamoConfig);
@@ -62,6 +71,82 @@ public class DynamoTableCommand extends ConfiguredCommand<AuthServiceConfig> {
             
             log.info("DynamoDB table initialization completed successfully for Auth service");
         }
+    }
+    
+    /**
+     * Creates a DynamoDbClient using the cloud-sdk configuration.
+     * This uses the same client creation pattern as the cloud-sdk factory.
+     *
+     * @param config the DynamoDB client configuration
+     * @return configured DynamoDbClient
+     */
+    private DynamoDbClient createDynamoDbClient(final DynamoDbClientConfig config) {
+        var builder = DynamoDbClient.builder()
+            .region(config.getRegion().getRegionDelegate())
+            .credentialsProvider(config.getCredentialsProvider().getCredentialProviderDelegate());
+        
+        // Apply endpoint override if configured
+        if (config.getEndpointOverride() != null) {
+            builder.endpointOverride(config.getEndpointOverride());
+        }
+        
+        // Apply HTTP client if configured
+        if (config.getHttpClient() != null) {
+            builder.httpClient(config.getHttpClient().getTypedClient());
+        }
+        
+        return builder.build();
+    }
+    
+    /**
+     * Creates a DynamoDbClientConfig from AuthDynamoConfig using cloud-sdk API.
+     *
+     * @param dynamoConfig the auth DynamoDB configuration
+     * @return configured DynamoDbClientConfig
+     */
+    private DynamoDbClientConfig createDynamoDbClientConfig(final AuthDynamoConfig dynamoConfig) {
+        // Determine region: use config value, else AWS default provider chain, else us-east-1
+        String regionValue = null;
+        if (dynamoConfig.getRegion() != null && !dynamoConfig.getRegion().trim().isEmpty()) {
+            regionValue = dynamoConfig.getRegion();
+        } else {
+            try {
+                DefaultAwsRegionProviderChain regionProvider = new DefaultAwsRegionProviderChain();
+                Region resolved = regionProvider.getRegion();
+                if (resolved != null) {
+                    regionValue = resolved.id();
+                } else {
+                    regionValue = Region.US_EAST_1.id();
+                }
+            } catch (Exception e) {
+                log.warn("Could not resolve AWS region from default provider chain, defaulting to us-east-1", e);
+                regionValue = Region.US_EAST_1.id();
+            }
+        }
+        
+        log.info("Configuring DynamoDB client for table initialization with region: {}", regionValue);
+        
+        final DynamoDbClientConfig.Builder configBuilder = DynamoDbClientConfig.builder()
+            .region(AwsRegionWrapper.of(regionValue))
+            .credentialsProvider(AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create()))
+            .tablePrefix(dynamoConfig.getEnvironment() + "_")
+            .readCapacityUnits(dynamoConfig.getReadCapacityUnits())
+            .writeCapacityUnits(dynamoConfig.getWriteCapacityUnits())
+            .consistentRead(false); // Default to eventual consistency
+        
+        // Apply endpoint override if configured
+        if (dynamoConfig.getEndpointOverride() != null && !dynamoConfig.getEndpointOverride().trim().isEmpty()) {
+            try {
+                final URI endpointUri = URI.create(dynamoConfig.getEndpointOverride());
+                configBuilder.endpointOverride(endpointUri);
+                log.info("Using DynamoDB endpoint override: {}", endpointUri);
+            } catch (IllegalArgumentException e) {
+                log.error("Invalid endpoint override URI: {}. Using default AWS endpoint.",
+                    dynamoConfig.getEndpointOverride(), e);
+            }
+        }
+        
+        return configBuilder.build();
     }
     
     /**
@@ -379,11 +464,5 @@ public class DynamoTableCommand extends ConfiguredCommand<AuthServiceConfig> {
         );
         
         log.info("SamlMessageDetail table created/verified with TTL: {}", tableName);
-    }
-    
-    private DynamoDbClient createDynamoDbClient() {
-        return DynamoDbClient.builder()
-            .region(Region.US_EAST_1)
-            .build();
     }
 }

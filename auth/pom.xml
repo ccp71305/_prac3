@@ -18,7 +18,7 @@
     <properties>
         <build.number>1.0</build.number>
         <oracle.version>19.14.0.0</oracle.version>
-        <mercury.commons.version>1.0.9-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.10-SNAPSHOT</mercury.commons.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
         <sqlite4java.version>1.0.392</sqlite4java.version>
@@ -56,6 +56,7 @@
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
             <!-- to address ch.qos.logback/logback-core@1.4.14 CVE-2025-11226 vulnerability -->
+            <!-- TODO move this to commons as that is the best place to control -->
             <exclusions>
                 <exclusion>
                     <groupId>ch.qos.logback</groupId>

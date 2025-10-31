@@ -1,8 +1,6 @@
 package com.inttra.mercury.auth.config;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.cloudsdk.email.api.EmailService;
 import com.inttra.mercury.cloudsdk.email.factory.EmailClientFactory;
@@ -27,7 +25,7 @@ public final class AuthEmailSenderModule extends AbstractModule {
      * Immutable list of email template resource filenames to be loaded by the EmailClientFactory.
      * These correspond to Handlebars/JSON template definition files packaged with the application.
      */
-    private final List<String> emailTemplateList = Arrays.asList(
+    private static final List<String> EMAIL_TEMPLATE_LIST = Arrays.asList(
             "ActivateUserEmailTemplate.json",
             "MigrateUserEmailTemplate.json",
             "ChangePasswordConfirmationEmailTemplate.json",
@@ -46,12 +44,9 @@ public final class AuthEmailSenderModule extends AbstractModule {
         this.environment = environment;
     }
 
-    @Provides
-    @Singleton
-    public EmailService provideEmailService() {
-        // Use the overloaded factory method that accepts a list of template files.
-        // If the list is empty, the factory falls back to default loader behavior.
-        log.info("Creating EmailService with templates list {}", emailTemplateList);
-        return EmailClientFactory.createDefaultSesClient(emailTemplateList);
+    @Override
+    protected void configure() {
+        log.info("Creating EmailService with templates list {}", EMAIL_TEMPLATE_LIST);
+        bind(EmailService.class).toInstance(EmailClientFactory.createDefaultSesClient(EMAIL_TEMPLATE_LIST));
     }
 }
