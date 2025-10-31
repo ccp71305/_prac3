@@ -6,6 +6,7 @@ import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
 import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.NullifyEmptyStringConverter;
 import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -294,5 +295,10 @@ public class RegistrationDetail {
     @DynamoDbVersionAttribute
     public Integer getVersion() {
         return version;
+    }
+    
+    @DynamoDbConvertedBy(NullifyEmptyStringConverter.class)
+    public String getScacCode() {
+        return scacCode;
     }
 }
