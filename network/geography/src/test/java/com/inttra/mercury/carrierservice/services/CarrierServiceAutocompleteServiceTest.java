@@ -1,23 +1,19 @@
 package com.inttra.mercury.carrierservice.services;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.carrierservice.TestDataMapper;
 import com.inttra.mercury.carrierservice.model.CarrierService;
 import com.inttra.mercury.carrierservice.model.CarrierServiceAutocomplete;
 import com.inttra.mercury.carrierservice.model.Direction;
 import com.inttra.mercury.carrierservice.model.ServicePort;
-import com.inttra.mercury.carrierservice.persistence.CarrierServiceMapper;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.base.GeographyIntegrationTestBase;
 import com.inttra.mercury.geography.model.Continent;
 import org.junit.Before;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -28,25 +24,19 @@ import static java.util.stream.Collectors.toList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Category(IntegrationTest.class)
-public class CarrierServiceAutocompleteServiceTest {
+public class CarrierServiceAutocompleteServiceTest extends GeographyIntegrationTestBase {
 
         private static final int COUNTRY_ID_BELGIUM = 1863;
         private static final int COUNTRY_ID_MEXICO = 1999;
         private static final int COUNTRY_ID_JAPAN = 1956;
-
-        @ClassRule
-        public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-                        Arrays.asList(CarrierServiceMapper.class, TestDataMapper.class),
-                        Collections.emptyList(),
-                        ServiceName.NETWORK_PARTICIPANT);
 
         private static TestDataMapper testDataMapper;
         private static CarrierServiceAutocompleteService carrierServiceAutocompleteService;
 
         @BeforeClass
         public static void beforeAll() {
-                testDataMapper = databaseRule.getInstance(TestDataMapper.class);
-                carrierServiceAutocompleteService = databaseRule.getInstance(CarrierServiceAutocompleteService.class);
+                testDataMapper = getInstance(TestDataMapper.class);
+                carrierServiceAutocompleteService = getInstance(CarrierServiceAutocompleteService.class);
 
                 testDataMapper.setupCountryToContinent(COUNTRY_ID_MEXICO, Continent.NA);
                 testDataMapper.setupCountryToContinent(COUNTRY_ID_JAPAN, Continent.AS);

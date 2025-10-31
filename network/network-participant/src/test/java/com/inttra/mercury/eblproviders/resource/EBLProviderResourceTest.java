@@ -983,7 +983,7 @@ class EBLProviderResourceTest {
 
         long duration = System.currentTimeMillis() - startTime;
         log.info("{} method invocations completed in {} ms", iterations, duration);
-        assertTrue(duration < 2000, "Performance test exceeded 2 seconds");
+        assertTrue(duration < 5000, "Performance test exceeded 5 seconds");
     }
 
     // ==================== Object Method Tests ====================

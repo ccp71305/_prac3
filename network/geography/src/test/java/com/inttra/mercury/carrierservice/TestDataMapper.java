@@ -9,19 +9,21 @@ import org.apache.ibatis.annotations.Param;
 
 public interface TestDataMapper {
 
-    @Insert({"INSERT INTO CountryContinents (countryId, continentCode) VALUES (#{countryId}, #{continentCode})"})
+    @Insert({
+            "INSERT IGNORE INTO CountryContinents (countryId, continentCode) VALUES (#{countryId}, #{continentCode})" })
     void setupCountryToContinent(@Param("countryId") int countryId, @Param("continentCode") Continent continent);
 
-    @Insert({"INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (#{id}, #{name}, #{carrierParticipantId})"})
+    @Insert({
+            "INSERT INTO CarrierService (id, name, carrierParticipantId) VALUES (#{id}, #{name}, #{carrierParticipantId})" })
     void insert(CarrierService service);
 
-    @Insert({"INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime)",
-            "VALUES (#{serviceId}, #{countryId}, #{locationId}, #{direction}, #{portOrder}, #{transitTime})"})
+    @Insert({ "INSERT INTO CarrierServicePort (serviceId, countryId, locationId, direction, portOrder, transitTime)",
+            "VALUES (#{serviceId}, #{countryId}, #{locationId}, #{direction}, #{portOrder}, #{transitTime})" })
     void insertPort(ServicePort servicePort);
 
-    @Delete({"DELETE FROM CarrierService"})
+    @Delete({ "DELETE FROM CarrierService" })
     void truncateServices();
 
-    @Delete({"DELETE FROM CarrierServicePort"})
+    @Delete({ "DELETE FROM CarrierServicePort" })
     void truncatePorts();
 }
