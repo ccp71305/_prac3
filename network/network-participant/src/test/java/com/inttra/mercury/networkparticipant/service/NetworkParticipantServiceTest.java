@@ -59,6 +59,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.inOrder;
 
 @RunWith(MockitoJUnitRunner.class)
 public class NetworkParticipantServiceTest {
@@ -1155,7 +1156,13 @@ public class NetworkParticipantServiceTest {
             .functionCode(NetworkFunctionCodeType.Carrier_VO)
             .active(true)
             .build();
+        NetworkFunction networkFunction2 = NetworkFunction.builder()
+                .functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .active(true)
+                .build();
+
         networkFunctions.add(networkFunction);
+        networkFunctions.add(networkFunction2);
 
         when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
         when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
@@ -1170,48 +1177,76 @@ public class NetworkParticipantServiceTest {
         verifyNoMoreInteractions(networkParticipantDao);
     }
 
-    @Test
-    public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
-        // Arrange
-        int networkParticipantId = 200;
-        String functionCode = NetworkFunctionCodeType.Carrier_VO.name();
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+@Test
+public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
+    // Arrange
+    int networkParticipantId = 200;
+    String functionCode = NetworkFunctionCodeType.Carrier_VO.name();
+    NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
             .inttraCompanyId(802441)
             .status("Active")
             .build();
 
-        List<NetworkFunction> networkFunctions = new ArrayList<>();
-        NetworkFunction networkFunction = NetworkFunction.builder()
+    NetworkFunction networkFunction = NetworkFunction.builder()
             .functionCode(NetworkFunctionCodeType.Carrier_VO)
             .active(true)
             .build();
-        networkFunctions.add(networkFunction);
+    NetworkFunction networkFunction2 = NetworkFunction.builder()
+            .functionCode(NetworkFunctionCodeType.Shipper)
+            .active(true)
+            .build();
+    List<NetworkFunction> networkFunctions = new ArrayList<>();
+    networkFunctions.add(networkFunction);
+    networkFunctions.add(networkFunction2);
 
-        // Mock the DAO calls but don't try to mock the static method
+    when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+    when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
+
+    ArgumentCaptor<Integer> idCaptor = ArgumentCaptor.forClass(Integer.class);
+    ArgumentCaptor<String> codeCaptor = ArgumentCaptor.forClass(String.class);
+
+    // Act
+
+    networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCode);
+
+    // Assert
+    InOrder inOrder = inOrder(networkParticipantDao);
+    inOrder.verify(networkParticipantDao).selectById(networkParticipantId);
+    inOrder.verify(networkParticipantDao).getAllNetworkFunctionsByNpID(networkParticipantId);
+    inOrder.verify(networkParticipantDao).deleteNetworkFunction(idCaptor.capture(), codeCaptor.capture());
+
+    assertThat(idCaptor.getValue()).isEqualTo(networkParticipantId);
+    assertThat(codeCaptor.getValue()).isEqualTo(functionCode);
+
+    verifyNoMoreInteractions(networkParticipantDao);
+}
+
+    @Test(expected = WebApplicationException.class)
+    public void deleteNetworkFunction_shouldFailWhenOnlyOneFunctionExists() {
+        // Arrange
+        int networkParticipantId = 200;
+        String functionCode = NetworkFunctionCodeType.Carrier_VO.name();
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+                .id(networkParticipantId)
+                .inttraCompanyId(802441)
+                .status("Active")
+                .build();
+
+        NetworkFunction networkFunction = NetworkFunction.builder()
+                .functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .active(true)
+                .build();
+        List<NetworkFunction> networkFunctions = new ArrayList<>();
+        networkFunctions.add(networkFunction); // Only one function
+
         when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
         when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
-
-        // Capture the arguments passed to deleteNetworkFunction
-        ArgumentCaptor<Integer> idCaptor = ArgumentCaptor.forClass(Integer.class);
-        ArgumentCaptor<String> codeCaptor = ArgumentCaptor.forClass(String.class);
 
         // Act
         networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCode);
 
-        // Assert
-        // Verify the correct sequence of method calls
-        InOrder inOrder = Mockito.inOrder(networkParticipantDao);
-        inOrder.verify(networkParticipantDao).selectById(networkParticipantId);
-        inOrder.verify(networkParticipantDao).getAllNetworkFunctionsByNpID(networkParticipantId);
-        inOrder.verify(networkParticipantDao).deleteNetworkFunction(idCaptor.capture(), codeCaptor.capture());
-
-        // Verify that the correct values were passed to the DAO method
-        Assert.assertEquals(Integer.valueOf(networkParticipantId), idCaptor.getValue());
-        Assert.assertEquals(functionCode, codeCaptor.getValue());
-
-        // Verify no other interactions happened with the DAO
-        verifyNoMoreInteractions(networkParticipantDao);
+        // Assert - exception expected
     }
 
     @Test
