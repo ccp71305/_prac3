@@ -12,7 +12,7 @@
     <version>1.0</version>
 
     <properties>
-        <mercury.commons.version>1.0.10-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.11-SNAPSHOT</mercury.commons.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <jackson-dataformat-csv>2.13.4</jackson-dataformat-csv>
         <maven.compiler.version>3.12.1</maven.compiler.version>
@@ -121,6 +121,12 @@
             <artifactId>aws-java-sdk-core</artifactId>
             <version>1.12.484</version>
             <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>jackson-databind</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
     </dependencies>
