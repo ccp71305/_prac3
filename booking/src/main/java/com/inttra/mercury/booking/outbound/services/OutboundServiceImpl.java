@@ -711,6 +711,8 @@ public class OutboundServiceImpl implements OutboundService {
                             copyOfContract = enrichmentService.enrich(copyOfContract, enrichedAttributes, subscription,
                                     0, false,false,false);
                         }
+                        // Exclude City from Haulage Party Address if not configured in subscription - After Enrichment as Address supplementation happens during Enrichment
+                        ServiceHelper.excludeCityFromHaulagePartyAddress(copyOfContract, Booking.getWorkflowId(metaData), subscription);
 
                         if (subscription.concatenateHeaderPartyNames()) {
                             copyOfContract.getTransactionParties().stream().filter(Objects::nonNull).forEach(hdrParty -> {

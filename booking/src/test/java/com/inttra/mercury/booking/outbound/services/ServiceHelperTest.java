@@ -2,6 +2,10 @@ package com.inttra.mercury.booking.outbound.services;
 
 import com.inttra.mercury.booking.TestSupport;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.EquipmentHaulage;
+import com.inttra.mercury.booking.model.Common.Artifacts.HaulagePoint;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.GoodsReference;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.GoodsReferenceType;
 import com.inttra.mercury.booking.networkservices.subscription.model.SubscriptionPreferences;
@@ -19,6 +23,7 @@ import org.mockito.Mockito;
 import org.testng.Assert;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -377,4 +382,36 @@ public class ServiceHelperTest {
 
     }
 
+    @Test
+    public void testExcludeCityFromHaulagePartyAddress() {
+        // Setup contract with equipment, haulage, haulage point, party, and address with city
+        BookingRequestContract contract = new BookingRequestContract();
+        EquipmentHaulage haulage = EquipmentHaulage.builder().build();
+        TransactionParty party = new TransactionParty();
+        com.inttra.mercury.booking.model.Common.Artifacts.Address address = new com.inttra.mercury.booking.model.Common.Artifacts.Address();
+        address.setCity("TestCity");
+        party.setPartyRole("Consignee");
+        party.setAddress(address);
+        HaulagePoint point = HaulagePoint.builder().haulageParty(party).build();
+        haulage.setPoints(Collections.singletonList(point));
+        Equipment equipment = Equipment.builder().haulage(haulage).build();
+        contract.setEquipments(Collections.singletonList(equipment));
+
+        // Case 1: Preference does NOT include HaulageParty City Name
+        Map<String, String> preferences = new HashMap<>();
+        preferences.put("BK_Include_BookingEnhancements", "CustomsBroker");
+        Subscription subscription = Subscription.builder().preferences(preferences).build();
+        ServiceHelper.excludeCityFromHaulagePartyAddress(contract, "workflow1", subscription);
+        // City should be removed
+        Assert.assertNull(contract.getEquipments().get(0).getHaulage().getPoints().get(0).getHaulageParty().getAddress().getCity());
+
+        // Case 2: Preference DOES include HaulageParty City Name
+        address.setCity("TestCity"); // Reset city
+        preferences.put("BK_Include_BookingEnhancements", "HaulageParty City Name");
+        subscription = Subscription.builder().preferences(preferences).build();
+        ServiceHelper.excludeCityFromHaulagePartyAddress(contract, "workflow2", subscription);
+        // City should remain
+        Assert.assertEquals(contract.getEquipments().get(0).getHaulage().getPoints().get(0).getHaulageParty().getAddress().getCity(), "TestCity");
+    }
 }
+

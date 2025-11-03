@@ -1131,7 +1131,7 @@ public class OutboundServiceTest {
                 eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
                 eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false), eq(null), eq(false));
 
-        verify(metaData, times(10)).getWorkflowId();
+        verify(metaData, times(11)).getWorkflowId();
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
                 integrationProfileService, formatService, outboundEmailSender, blacklistEmailService, eventLogger,
