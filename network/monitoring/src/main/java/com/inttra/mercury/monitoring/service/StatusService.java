@@ -26,6 +26,7 @@ public class StatusService {
 
     public ApplicationStatus insertApplicationStatus(ApplicationStatus applicationStatus, InttraPrincipal inttraPrincipal) {
         LocalDateTime now = LocalDateTime.now();
+        applicationStatus.setApplicationName(applicationStatus.getApplicationName().trim()); //trim Leading and trailing spaces
         applicationStatus.setCreatedDate(now);
         applicationStatus.setLastModifiedDate(now);
         applicationStatus.setCreatedBy(inttraPrincipal.calcFullName());
@@ -68,7 +69,7 @@ public class StatusService {
         }
 
         if (StringUtils.isNotEmpty(applicationStatus.getApplicationName())) {
-            existingStatus.setApplicationName(applicationStatus.getApplicationName());
+            existingStatus.setApplicationName(applicationStatus.getApplicationName().trim());
         }
         if (applicationStatus.getActive() != null) {
             existingStatus.setActive(applicationStatus.getActive());

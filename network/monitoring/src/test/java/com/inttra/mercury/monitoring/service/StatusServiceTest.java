@@ -37,7 +37,7 @@ public class StatusServiceTest {
         principal.setCompanyName("Inttra Dev");
         principal.setCompanyId(1000);
 
-        status = new ApplicationStatus();
+        status = ApplicationStatus.builder().build();
         status.setId(1);
         status.setApplicationName("Booking");
         status.setStatus("RUNNING");
@@ -64,7 +64,7 @@ public class StatusServiceTest {
 
     @Test
     public void testGetApplicationStatusWithFilter() {
-        ApplicationStatus other = new ApplicationStatus();
+        ApplicationStatus other = ApplicationStatus.builder().build();
         other.setApplicationName("OtherApp");
         other.setStatus("STOPPED");
         other.setActive(false);
@@ -99,7 +99,7 @@ public class StatusServiceTest {
 
     @Test
     public void testUpdateApplicationStatusUpdates() {
-        ApplicationStatus update = new ApplicationStatus();
+        ApplicationStatus update = ApplicationStatus.builder().build();
         update.setId(1);
         update.setApplicationName("UpdatedApp");
         update.setStatus("STOPPED");
@@ -120,7 +120,7 @@ public class StatusServiceTest {
 
     @Test(expected = WebApplicationException.class)
     public void testUpdateApplicationStatusNotFound() {
-        ApplicationStatus update = new ApplicationStatus();
+        ApplicationStatus update = ApplicationStatus.builder().build();
         update.setId(99);
 
         when(statusDao.getApplicationStatusByID(99)).thenReturn(null);
