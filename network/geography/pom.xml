@@ -60,6 +60,7 @@
                         <include>**/*.java</include>
                     </includes>
                     <groups>com.inttra.mercury.base.IntegrationTest</groups>
+                    <runOrder>alphabetical</runOrder>
                 </configuration>
                 <executions>
                     <execution>

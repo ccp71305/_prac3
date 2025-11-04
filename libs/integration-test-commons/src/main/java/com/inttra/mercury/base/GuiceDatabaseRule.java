@@ -99,6 +99,15 @@ public class GuiceDatabaseRule extends ExternalResource {
     }
 
     /**
+     * MySQL only with specific services, isolated mode.
+     */
+    public GuiceDatabaseRule(boolean startDynamo, List<Class<?>> dynamoTables, Collection<Class<?>> mappers,
+            Collection<Module> modules, String... serviceNames) {
+        this.databaseConfig = new DatabaseConfig(mappers, modules, Arrays.asList(serviceNames), false);
+        this.dynamoConfig = new DynamoConfig(startDynamo, dynamoTables);
+    }
+
+    /**
      * Full configuration constructor.
      */
     public GuiceDatabaseRule(DatabaseConfig databaseConfig, DynamoConfig dynamoConfig) {

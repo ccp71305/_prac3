@@ -39,7 +39,6 @@ public class CarrierEBLProviderResource {
         @Timed
         @Path("/carrier/eblproviders")
         public List<CarrierEblProvider> findAllCarrierEblProvider() {
-                log.info("REST request to get all active carrier eBL providers");
                 List<CarrierEblProvider> providers = carrierEBLProviderConnectionService
                                 .getAllActiveCarrierEblProviders();
                 log.debug("Retrieved {} active carrier eBL providers", providers.size());

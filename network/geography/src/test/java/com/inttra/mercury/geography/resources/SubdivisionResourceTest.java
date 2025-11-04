@@ -1,23 +1,18 @@
 package com.inttra.mercury.geography.resources;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.base.GeographyIntegrationTestBase;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
 import com.inttra.mercury.geography.persistence.SubdivisionDao;
-import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
@@ -28,9 +23,11 @@ import static org.mockito.Mockito.when;
 /**
  * Test Class for Subdivision Resource
  * Created by rnd001 on 2/23/2017.
+ * Extends GeographyIntegrationTestBase for shared database instance
+ * optimization.
  */
 @Category(IntegrationTest.class)
-public class SubdivisionResourceTest {
+public class SubdivisionResourceTest extends GeographyIntegrationTestBase {
     private static final SubdivisionDao mockSubdivisionDao = mock(SubdivisionDao.class);
 
     private static SubdivisionResource instance;
@@ -38,22 +35,14 @@ public class SubdivisionResourceTest {
     private static Subdivision expectedSubdivisionResult = null;
     private static List<Subdivision> expectedSubdivisionResultList = null;
 
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-          Collections.singleton(SubdivisionMapper.class),
-          Collections.emptyList(),
-            ServiceName.GEOGRAPHY
-    );
-
     @BeforeClass
     public static void before() throws IOException {
-        instance = databaseRule.getInstance(SubdivisionResource.class);
+        instance = getInstance(SubdivisionResource.class);
 
         instance = new SubdivisionResource(mockSubdivisionDao);
 
         GeographyIdentifier<SubdivisionIdentifierType> subdivisionIdentifierTypeIdentifier = new GeographyIdentifier<SubdivisionIdentifierType>();
-//        subdivisionIdentifierTypeIdentifier.setId(identifier_id);
+        // subdivisionIdentifierTypeIdentifier.setId(identifier_id);
         subdivisionIdentifierTypeIdentifier.setValue("NJ");
         subdivisionIdentifierTypeIdentifier.setType(SubdivisionIdentifierType.ISO3166_2);
 
@@ -68,22 +57,23 @@ public class SubdivisionResourceTest {
         akaList.add(aka);
 
         expectedSubdivisionResult = Subdivision.builder().id(1)
-              .standardName("New Jersey")
-              .countryReference(1)
-              .status("active")
-              .identifiers(identifierList)
-              .aka(akaList).build();
+                .standardName("New Jersey")
+                .countryReference(1)
+                .status("active")
+                .identifiers(identifierList)
+                .aka(akaList).build();
 
         expectedSubdivisionResultList = new ArrayList<Subdivision>();
         expectedSubdivisionResultList.add(expectedSubdivisionResult);
         expectedSubdivisionResultList.add(expectedSubdivisionResult);
 
         when(mockSubdivisionDao.getSubdivisionById(eq(1)))
-              .thenReturn(expectedSubdivisionResult);
-        when(mockSubdivisionDao.getSubdivision(eq(Subdivision.builder().standardName("New Jersey").identifiers(new ArrayList<>()).aka(new ArrayList<Aka>()).build())))
-              .thenReturn(expectedSubdivisionResultList);
+                .thenReturn(expectedSubdivisionResult);
+        when(mockSubdivisionDao.getSubdivision(eq(Subdivision.builder().standardName("New Jersey")
+                .identifiers(new ArrayList<>()).aka(new ArrayList<Aka>()).build())))
+                .thenReturn(expectedSubdivisionResultList);
         when(mockSubdivisionDao.addNewSubdivision(eq(expectedSubdivisionResult)))
-              .thenReturn(expectedSubdivisionResult);
+                .thenReturn(expectedSubdivisionResult);
 
     }
 
@@ -102,7 +92,8 @@ public class SubdivisionResourceTest {
     @Test
     public void getSubdivision() throws Exception {
         instance.addNewSubdivision(expectedSubdivisionResult);
-        List<Subdivision> subdivision = instance.getSubdivision(expectedSubdivisionResult.getStandardName(), 0, null, null, null, null, null);
+        List<Subdivision> subdivision = instance.getSubdivision(expectedSubdivisionResult.getStandardName(), 0, null,
+                null, null, null, null);
         assertEquals(subdivision.get(0).getStandardName(), expectedSubdivisionResult.getStandardName());
     }
 

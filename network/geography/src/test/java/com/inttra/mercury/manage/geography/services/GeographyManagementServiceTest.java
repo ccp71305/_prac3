@@ -25,8 +25,11 @@ import com.inttra.mercury.util.ResourceHelper;
 import org.apache.commons.io.FileUtils;
 import org.apache.ibatis.io.Resources;
 import org.apache.poi.util.TempFile;
+import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -45,9 +48,13 @@ import java.util.UUID;
 
 import static junit.framework.TestCase.assertEquals;
 import static junit.framework.TestCase.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -84,10 +91,12 @@ public class GeographyManagementServiceTest {
 
     @Before
     public void setUp() {
-      geographyManagementService = new GeographyManagementService(geographyMasterService, auditService, geographyStagingDetailDao,
-                                                                  geographyFileDetailsDao,
-                                                                  geographyFileProcessService, amazonS3, importValidationService,
-                                                                  "s3-bucket");
+        when(inttraPrincipal.calcFullName()).thenReturn("Test User");
+        geographyManagementService = new GeographyManagementService(geographyMasterService, auditService,
+                geographyStagingDetailDao,
+                geographyFileDetailsDao,
+                geographyFileProcessService, amazonS3, importValidationService,
+                "s3-bucket");
     }
 
     @Test
@@ -113,23 +122,40 @@ public class GeographyManagementServiceTest {
         verify(geographyMasterService).getBatchedLocations(5000, 3);
     }
 
-
     /**
      * Test GeographyData file upload with invalid file format
      * expect IllegalArgumentException
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void uploadInvalidFileFormat() throws Exception {
-        uploadGeographyData("importfiles/geoMasterinvalidfile.json");
+    @Test
+    public void uploadInvalidFileFormat() {
+        try {
+            uploadGeographyData("importfiles/geoMasterinvalidfile.json");
+            Assert.fail("Expected IllegalArgumentException but got none");
+        } catch (Exception e) {
+            if (e instanceof IllegalArgumentException) {
+                assertTrue(true);
+            } else {
+                Assert.fail("Expected IllegalArgumentException but got " + e.getClass().getSimpleName());
+            }
+        }
     }
 
     /**
      * Test GeographyData file upload with invalid file size
      * expect IllegalArgumentException
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void uploadEmptyFile() throws Exception {
-        uploadGeographyData("importfiles/geomasteruploademptyfile.xlsx");
+    @Test
+    public void uploadEmptyFile() {
+        try {
+            uploadGeographyData("importfiles/geomasteruploademptyfile.xlsx");
+            Assert.fail("Expected IllegalArgumentException but got none");
+        } catch (Exception e) {
+            if (e instanceof IllegalArgumentException) {
+                assertTrue(true);
+            } else {
+                Assert.fail("Expected IllegalArgumentException but got " + e.getClass().getSimpleName());
+            }
+        }
     }
 
     /**
@@ -137,9 +163,18 @@ public class GeographyManagementServiceTest {
      * File extension is .xlsx but file content is not in xlsx format
      * expect IllegalArgumentException
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void uploadInvalidFileData() throws Exception {
-        uploadGeographyData("importfiles/geomasterinvalidfileformat.xlsx");
+    @Test
+    public void uploadInvalidFileData() {
+        try {
+            uploadGeographyData("importfiles/geomasterinvalidfileformat.xlsx");
+            Assert.fail("Expected IllegalArgumentException but got none");
+        } catch (Exception e) {
+            if (e instanceof IllegalArgumentException) {
+                assertTrue(true);
+            } else {
+                Assert.fail("Expected IllegalArgumentException but got " + e.getClass().getSimpleName());
+            }
+        }
     }
 
     /**
@@ -150,14 +185,16 @@ public class GeographyManagementServiceTest {
     public void uploadValidFile() throws Exception {
         uploadGeographyData("importfiles/geographyvalidfile.xlsx");
         verify(amazonS3, times(1)).putObject(anyString(), anyString(), any(File.class));
-        verify(auditService, times(2)).addGeographyStagingAudit(eq(inttraPrincipal), any(ImportedFileDetails.class), anyString());
+        verify(auditService, times(2)).addGeographyStagingAudit(eq(inttraPrincipal), any(ImportedFileDetails.class),
+                anyString());
         verify(importValidationService, times(1)).initiateValidation();
         verifyNoMoreInteractions(amazonS3, auditService, importValidationService);
     }
 
     private void uploadGeographyData(String resourceFilePath) throws Exception {
         String fileName = Paths.get(resourceFilePath).getFileName().toString();
-        geographyManagementService.uploadGeographyData(inttraPrincipal, ResourceHelper.getResource(resourceFilePath), fileName, 1024);
+        geographyManagementService.uploadGeographyData(inttraPrincipal, ResourceHelper.getResource(resourceFilePath),
+                fileName, 1024);
     }
 
     @Test
@@ -165,7 +202,6 @@ public class GeographyManagementServiceTest {
         geographyManagementService.initiateImportValidations();
         verify(importValidationService, times(1)).initiateValidation();
     }
-
 
     /**
      * Test to get compared staging & master table value.
@@ -192,7 +228,6 @@ public class GeographyManagementServiceTest {
         assertEquals(detail.getStagingDetail(), stagingDetail);
         verify(geographyStagingDetailDao, times(1)).getGeographyStagingDetail(stagingId);
     }
-
 
     /**
      * Test to get compared staging & master table value.
@@ -229,7 +264,8 @@ public class GeographyManagementServiceTest {
                 .build();
 
         when(geographyStagingDetailDao.getGeographyStagingDetail(stagingId)).thenReturn(Optional.of(stagingDetail));
-        when(geographyMasterService.getSubdivisionById(stagingDetail.getSubdivisionId())).thenReturn(Optional.of(subdivision));
+        when(geographyMasterService.getSubdivisionById(stagingDetail.getSubdivisionId()))
+                .thenReturn(Optional.of(subdivision));
 
         ComparedGeographyDetail detail = geographyManagementService.getComparedGeographyData(stagingId);
 
@@ -274,8 +310,9 @@ public class GeographyManagementServiceTest {
                 .subdivisionReference(1)
                 .countryReference(1)
                 .standardName("Location 1")
-                .identifiers(Arrays.asList(com.inttra.mercury.geography.model.GeographyIdentifier.<LocationIdentifierType>builder()
-                                                   .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
+                .identifiers(Arrays
+                        .asList(com.inttra.mercury.geography.model.GeographyIdentifier.<LocationIdentifierType>builder()
+                                .type(LocationIdentifierType.ISO3166Alpha3).value("784").build()))
                 .aka(Arrays.asList())
                 .build();
 
@@ -290,10 +327,9 @@ public class GeographyManagementServiceTest {
         verify(geographyMasterService, times(1)).getLocationById(stagingDetail.getLocationId());
     }
 
-
     @Test
     public void getGeographyData() {
-        GeographyType geographyType = GeographyType.Country ;
+        GeographyType geographyType = GeographyType.Country;
         String fileName = null;
         GeographyImportStatus importStatus = GeographyImportStatus.STAGED;
         int batchSize = 10;
@@ -301,16 +337,18 @@ public class GeographyManagementServiceTest {
 
         GeographyStagingDetails expectedDetails = GeographyStagingDetails.builder().build();
 
-        when(geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, offset))
+        when(geographyStagingDetailDao.getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize,
+                offset))
                 .thenReturn(expectedDetails);
 
-        GeographyStagingDetails actualDetails = geographyManagementService.getGeographyData(geographyType, fileName, importStatus, batchSize, offset);
+        GeographyStagingDetails actualDetails = geographyManagementService.getGeographyData(geographyType, fileName,
+                importStatus, batchSize, offset);
 
         assertEquals(expectedDetails, actualDetails);
-        verify(geographyStagingDetailDao, times(1)).getGeographyStagingDetails(geographyType, fileName, importStatus, batchSize, offset);
+        verify(geographyStagingDetailDao, times(1)).getGeographyStagingDetails(geographyType, fileName, importStatus,
+                batchSize, offset);
         verifyNoMoreInteractions(geographyStagingDetailDao);
     }
-
 
     /**
      * Test GeographyData file upload with valid file.
@@ -326,17 +364,20 @@ public class GeographyManagementServiceTest {
         InputStream fileInputStream = new FileInputStream(tempFile);
 
         GeographyFileDetails fileDetails = GeographyFileDetails.builder()
-                                                        .fileName(fileName)
-                                                        .importUser(inttraPrincipal.calcFullName())
-                                                        .status(GeographyFileStatus.SUBMITTED)
-                                                        .build();
+                .fileName(fileName)
+                .importUser(inttraPrincipal.calcFullName())
+                .status(GeographyFileStatus.SUBMITTED)
+                .build();
         // when(geographyFileProcessService.insertGeographyFileDetails(fileDetails)).thenReturn(Optional.ofNullable(fileDetails));
 
-        geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName, FileUtils.sizeOf(tempFile));
+        geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName,
+                FileUtils.sizeOf(tempFile));
 
         verify(amazonS3, times(1)).putObject(anyString(), anyString(), any(File.class));
         verify(geographyFileDetailsDao, times(1)).insertGeographyFileDetails(any(GeographyFileDetails.class));
-        // verify(geographyFileProcessService, times(1)).initiateProcessFile(any(InttraPrincipal.class), any(GeographyFileDetails.class), any(File.class));
+        verify(geographyFileProcessService, timeout(1000)).processFileImports(anyString(), nullable(Integer.class),
+                any(File.class));
+
         verifyNoMoreInteractions(amazonS3, geographyFileProcessService);
     }
 

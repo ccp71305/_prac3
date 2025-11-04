@@ -118,9 +118,7 @@ public class EBLProviderResource {
             @Context SecurityContext secContxt,
             @PathParam("providerId") @NotNull Long providerId,
             @Valid @NotNull EBLProvider provider) {
-        log.info("REST request to update eBL provider with ID: {} - Data: {}",
-                providerId, JsonSupport.toJson(provider));
-
+        
         if (providerId == null || providerId <= 0) {
             throw new WebApplicationException("Invalid provider ID", Response.Status.BAD_REQUEST);
         }

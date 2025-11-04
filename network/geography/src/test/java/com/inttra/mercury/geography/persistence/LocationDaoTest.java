@@ -1,50 +1,39 @@
 package com.inttra.mercury.geography.persistence;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.base.GeographyIntegrationTestBase;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
-import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
-
 /**
  * LocationDaoTest - Test for Location resource persistence via ILocationDao
+ * Extends GeographyIntegrationTestBase for shared database instance
+ * optimization.
  */
 @Category(IntegrationTest.class)
-public class LocationDaoTest {
+public class LocationDaoTest extends GeographyIntegrationTestBase {
 
     public static final int COUNTRY_REFERENCE = 2072;
     private static LocationDao persistenceLayer;
     private static List<Integer> locationIds = null;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(LocationMapper.class),
-            Collections.emptyList(),
-            ServiceName.GEOGRAPHY
-    );
-
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(LocationDao.class);
+        persistenceLayer = getInstance(LocationDao.class);
         locationIds = new ArrayList<>();
     }
 
@@ -57,6 +46,7 @@ public class LocationDaoTest {
 
     /**
      * Unit test for adding new Location & Get Location by Id
+     * 
      * @throws IOException
      * @throws ParseException
      */
@@ -83,13 +73,12 @@ public class LocationDaoTest {
         functionList.add(function);
 
         Location location1 = persistenceLayer.addNewLocation(Location.builder()
-              .countryReference(COUNTRY_REFERENCE)
-              .standardName("Elizabeth Port")
-              .status("active")
-              .identifiers(identifierList)
-              .aka(akaList)
-              .functions(functionList).build()
-        );
+                .countryReference(COUNTRY_REFERENCE)
+                .standardName("Elizabeth Port")
+                .status("active")
+                .identifiers(identifierList)
+                .aka(akaList)
+                .functions(functionList).build());
 
         locationIds.add(location1.getId());
 
@@ -103,14 +92,16 @@ public class LocationDaoTest {
         assertEquals(location.getFunctions().get(0).getFunctionCode(), "port");
     }
 
-     /**
+    /**
      * Unit test for getting location by Standard Name
+     * 
      * @throws IOException
      * @throws ParseException
      */
     @Test
     public void getLocation() throws IOException, ParseException {
-        Location location1 = persistenceLayer.addNewLocation(Location.builder().standardName("Location").countryReference(COUNTRY_REFERENCE).subdivisionReference(1).build());
+        Location location1 = persistenceLayer.addNewLocation(Location.builder().standardName("Location")
+                .countryReference(COUNTRY_REFERENCE).subdivisionReference(1).build());
 
         locationIds.add(location1.getId());
 
@@ -141,14 +132,13 @@ public class LocationDaoTest {
         functionList.add(function);
 
         Location location1 = persistenceLayer.addNewLocation(Location.builder()
-              .countryReference(COUNTRY_REFERENCE)
-              .subdivisionReference(1)
-              .standardName("Elizabeth Port")
-              .status("active")
-              .identifiers(identifierList)
-              .aka(akaList)
-              .functions(functionList).build()
-        );
+                .countryReference(COUNTRY_REFERENCE)
+                .subdivisionReference(1)
+                .standardName("Elizabeth Port")
+                .status("active")
+                .identifiers(identifierList)
+                .aka(akaList)
+                .functions(functionList).build());
 
         locationIds.add(location1.getId());
 
@@ -166,7 +156,8 @@ public class LocationDaoTest {
 
     @Test
     public void deleteLocation() throws IOException, ParseException {
-        Location location1 = persistenceLayer.addNewLocation(Location.builder().standardName("Location").countryReference(COUNTRY_REFERENCE).subdivisionReference(1).build());
+        Location location1 = persistenceLayer.addNewLocation(Location.builder().standardName("Location")
+                .countryReference(COUNTRY_REFERENCE).subdivisionReference(1).build());
 
         int result = persistenceLayer.deleteLocation(location1.getId());
         assertEquals(1, result);
