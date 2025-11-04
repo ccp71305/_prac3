@@ -1,31 +1,19 @@
 package com.inttra.mercury.statuseventcode.resource;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
-import com.inttra.mercury.statuseventcode.persistence.mapper.aurora.StatusEventCodeMapper;
+import com.inttra.mercury.referencedata.base.ReferenceDataIntegrationTestBase;
 import org.junit.Assert;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
-import java.util.Collections;
-
 @Category(IntegrationTest.class)
-public class StatusEventCodeResourceTest {
+public class StatusEventCodeResourceTest extends ReferenceDataIntegrationTestBase {
     private static StatusEventCodeResource instance;
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(StatusEventCodeMapper.class),
-            Collections.emptyList(),
-            ServiceName.REFERENCE_DATA
-    );
 
     @BeforeClass
     public static void before() {
-        instance = databaseRule.getInstance(StatusEventCodeResource.class);
+        instance = getInstance(StatusEventCodeResource.class);
     }
 
     @Test

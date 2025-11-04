@@ -72,8 +72,6 @@ public class CarrierEBLProviderConnectionService {
     public CarrierEblProviderConnection createConnection(InttraPrincipal inttraPrincipal,
             @NotNull Long carrierNetworkParticipantId,
             @NotNull Long eblProviderId) {
-        log.info("Creating connection between carrier ID: {} and eBL provider ID: {}",
-                carrierNetworkParticipantId, eblProviderId);
 
         // Validate input parameters
         networkParticipantReadService.validateAndGetCarrierNetworkParticipant(carrierNetworkParticipantId);
@@ -103,8 +101,6 @@ public class CarrierEBLProviderConnectionService {
             throw new WebApplicationException("Failed to create connection",
                     Response.Status.INTERNAL_SERVER_ERROR);
         }
-
-        log.info("Successfully created connection with ID: {}", connection.getId());
 
         addAuditTrails(inttraPrincipal, null, connection);
 

@@ -2,9 +2,7 @@ package com.inttra.mercury.rewards.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.base.NetworkParticipantIntegrationTestBase;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -14,11 +12,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
-import com.inttra.mercury.rewards.persistence.mapper.RewardsMapper;
-import com.inttra.mercury.rewards.persistence.mapper.RewardsReadOnlyMapper;
 import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;
 import com.inttra.mercury.rewards.persistence.model.GTAEnrollmentRequest;
 import com.inttra.mercury.rewards.persistence.model.Reward;
@@ -31,9 +25,7 @@ import com.inttra.mercury.validator.EmailValidator;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 import org.mockito.Mock;
 
 import jakarta.ws.rs.NotFoundException;
@@ -46,7 +38,6 @@ import java.io.InputStreamReader;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -57,8 +48,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
-@Category(IntegrationTest.class)
-public class RewardsServiceTest {
+/**
+ * RewardsServiceTest - Integration test for RewardsService.
+ * Extends NetworkParticipantIntegrationTestBase for shared database instance
+ * optimization.
+ */
+public class RewardsServiceTest extends NetworkParticipantIntegrationTestBase {
 
     @Mock
     private static RewardsDao rewardsDao;
@@ -69,47 +64,45 @@ public class RewardsServiceTest {
     private static Reward reward;
     private static NetworkParticipantDao npDao;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(RewardsMapper.class, RewardsReadOnlyMapper.class,TestDataMapper.class, NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class),
-            Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT
-    );
-
     @BeforeClass
     public static void setUp() throws Exception {
-        npDao = databaseRule.getInstance(NetworkParticipantDao.class);
+        npDao = getInstance(NetworkParticipantDao.class);
         NetworkParticipant networkParticipant = npDao.addNetworkParticipant(buildNetworkParticipant(1234));
-        rewardsDao = databaseRule.getInstance(RewardsDao.class);
-        TestDataMapper testDataMapper = databaseRule.getInstance(TestDataMapper.class);
+        rewardsDao = getInstance(RewardsDao.class);
+        TestDataMapper testDataMapper = getInstance(TestDataMapper.class);
         reward = Reward.builder().companyId("1234").companyName("Test Company").currentTier(RewardTier.Silver)
-                .recordType(RewardType.InttraCompany).segmentType("Level 2").earnedRewards(1000).currentTier(RewardTier.Silver).nextTier(RewardTier.Gold.name())
+                .recordType(RewardType.InttraCompany).segmentType("Level 2").earnedRewards(1000)
+                .currentTier(RewardTier.Silver).nextTier(RewardTier.Gold.name())
                 .earnedRewards(20).maxGTARegistrationCount(2).build();
-        testDataMapper.setupRewards(reward,"testuser");
+        testDataMapper.setupRewards(reward, "testuser");
         emailValidator = new EmailValidator();
         rewardsService = new RewardsService(rewardsDao, emailValidator);
         given(securityContext.getUserPrincipal()).willReturn(User.builder().companyId(1000).build());
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234").emailAddress("test2@test.com").firstName("FN").lastName("LN").build();
-        RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234")
+                .emailAddress("test2@test.com").firstName("FN").lastName("LN").build();
+        RewardEnrollment rewardEnrollment = rewardsService
+                .addGTAEnrollmentForCompany((InttraPrincipal) securityContext.getUserPrincipal(), enrollmentRequest);
         enrollmentDetail = EnrollmentDetail.builder().enrolledEmailAddress("test@test.com").enrollmentId(5).build();
         networkParticipant = npDao.addNetworkParticipant(buildNetworkParticipant(456));
-        Reward rewardAdditional = Reward.builder().companyId("456").companyName("Test Company").currentTier(RewardTier.Silver)
-                .recordType(RewardType.InttraCompany).segmentType("Level 1").earnedRewards(1000).currentTier(RewardTier.Silver).nextTier(RewardTier.Gold.name())
+        Reward rewardAdditional = Reward.builder().companyId("456").companyName("Test Company")
+                .currentTier(RewardTier.Silver)
+                .recordType(RewardType.InttraCompany).segmentType("Level 1").earnedRewards(1000)
+                .currentTier(RewardTier.Silver).nextTier(RewardTier.Gold.name())
                 .earnedRewards(20).maxGTARegistrationCount(2).build();
-        testDataMapper.setupRewards(rewardAdditional,"testuser");
+        testDataMapper.setupRewards(rewardAdditional, "testuser");
     }
 
     @Test
     public void getRewardsByCompany() throws Exception {
         Reward rewardRec = rewardsService.getRewardsForCompany("1234");
-        assertNotEquals(null,rewardRec);
-        assertEquals("Test Company",rewardRec.getCompanyName());
+        assertNotEquals(null, rewardRec);
+        assertEquals("Test Company", rewardRec.getCompanyName());
     }
 
     @Test
     public void getRewardsByCompanyNullScenario() throws Exception {
         Reward rewardRec = rewardsService.getRewardsForCompany("5678");
-        assertEquals(null,rewardRec);
+        assertEquals(null, rewardRec);
     }
 
     @Test(expected = NotFoundException.class)
@@ -120,85 +113,113 @@ public class RewardsServiceTest {
     @Test
     public void getGTAEnrollmentForCompany() throws Exception {
         RewardEnrollment rewardEnrollment = rewardsService.getGTAEnrollmentForCompany("1234");
-        assertEquals(reward.getMaxGTARegistrationCount(),rewardEnrollment.getGtaTrainingEnrollment().getMaxRegistrationCount());
-        assertNotNull(rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
+        assertEquals(reward.getMaxGTARegistrationCount(),
+                rewardEnrollment.getGtaTrainingEnrollment().getMaxRegistrationCount());
+        assertNotNull(
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
     }
 
     @Test(expected = WebApplicationException.class)
     public void addGTAEnrollmentForCompanyMaxCount() throws Exception {
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("456").emailAddress("test1@test.com").build();
-        RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("456")
+                .emailAddress("test1@test.com").build();
+        RewardEnrollment rewardEnrollment = rewardsService
+                .addGTAEnrollmentForCompany((InttraPrincipal) securityContext.getUserPrincipal(), enrollmentRequest);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void addGTAEnrollmentForCompanyInvalidEmail() throws Exception {
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234").emailAddress("test1test.com").build();
-        RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234")
+                .emailAddress("test1test.com").build();
+        RewardEnrollment rewardEnrollment = rewardsService
+                .addGTAEnrollmentForCompany((InttraPrincipal) securityContext.getUserPrincipal(), enrollmentRequest);
     }
 
     @Test(expected = WebApplicationException.class)
     public void addGTAEnrollmentForCompanyDuplicateEmail() throws Exception {
-        EnrollmentDetail enrolledEmailAddresses = rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name()).get(0);
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234").emailAddress(enrolledEmailAddresses.getEnrolledEmailAddress()).build();
-        RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
+        EnrollmentDetail enrolledEmailAddresses = rewardsDao.getGTAEnrollments("1234", RewardType.InttraCompany.name())
+                .get(0);
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("1234")
+                .emailAddress(enrolledEmailAddresses.getEnrolledEmailAddress()).build();
+        RewardEnrollment rewardEnrollment = rewardsService
+                .addGTAEnrollmentForCompany((InttraPrincipal) securityContext.getUserPrincipal(), enrollmentRequest);
     }
 
     @Test
     public void addGTAEnrollmentForCompany() throws Exception {
-        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("456").emailAddress("test1@test.com").firstName("FirstName").
-                                                        lastName("LastName").build();
-        RewardEnrollment rewardEnrollment = rewardsService.addGTAEnrollmentForCompany((InttraPrincipal)securityContext.getUserPrincipal(),enrollmentRequest);
-        assertEquals("test1@test.com", rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
-        assertEquals("FirstName", rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getFirstName());
-        assertEquals("LastName", rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getLastName());
+        GTAEnrollmentRequest enrollmentRequest = GTAEnrollmentRequest.builder().inttraCompanyId("456")
+                .emailAddress("test1@test.com").firstName("FirstName").lastName("LastName").build();
+        RewardEnrollment rewardEnrollment = rewardsService
+                .addGTAEnrollmentForCompany((InttraPrincipal) securityContext.getUserPrincipal(), enrollmentRequest);
+        assertEquals("test1@test.com",
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
+        assertEquals("FirstName",
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getFirstName());
+        assertEquals("LastName",
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getLastName());
     }
 
     @Test
     public void updateGTAEnrollment() throws Exception {
-        enrollmentDetail = rewardsDao.getGTAEnrollments("1234",RewardType.InttraCompany.name()).get(0);
+        enrollmentDetail = rewardsDao.getGTAEnrollments("1234", RewardType.InttraCompany.name()).get(0);
         enrollmentDetail.setEnrolledEmailAddress("updated@test.com");
         enrollmentDetail.setFirstName("First Name");
         enrollmentDetail.setLastName("Last Name");
-        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(),"1234", enrollmentDetail);
-        assertEquals("updated@test.com",rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
-        assertEquals("First Name",rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getFirstName());
-        assertEquals("Last Name",rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getLastName());
+        RewardEnrollment rewardEnrollment = rewardsService
+                .updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetail);
+        assertEquals("updated@test.com",
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getEnrolledEmailAddress());
+        assertEquals("First Name",
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getFirstName());
+        assertEquals("Last Name",
+                rewardEnrollment.getGtaTrainingEnrollment().getEnrollmentDetails().get(0).getLastName());
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void updateGTAInvalidEnrollment() throws Exception {
-        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder().enrolledEmailAddress("test112@test.com").enrollmentId(500).build();
-        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
+        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder().enrolledEmailAddress("test112@test.com")
+                .enrollmentId(500).build();
+        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment(
+                (InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void updateGTAInvalidEnrollmentInvalidEmail() throws Exception {
-        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder().enrolledEmailAddress("test112@antichef.net").enrollmentId(5).build();
-        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
+        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder()
+                .enrolledEmailAddress("test112@antichef.net").enrollmentId(5).build();
+        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment(
+                (InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void updateGTAInvalidEnrollmentEmailAlreadyPresent() throws Exception {
-        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder().enrolledEmailAddress("test@test.com").enrollmentId(6).build();
-        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment((InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
+        EnrollmentDetail enrollmentDetailUpdated = EnrollmentDetail.builder().enrolledEmailAddress("test@test.com")
+                .enrollmentId(6).build();
+        RewardEnrollment rewardEnrollment = rewardsService.updateGTAEnrollment(
+                (InttraPrincipal) securityContext.getUserPrincipal(), "1234", enrollmentDetailUpdated);
     }
 
     @Test
     public void loadRewardsInvalidFile() throws Exception {
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
-                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold|ABC")).build();
-        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
-        assertEquals(false,uploadResponse.isSuccess());
-        assertEquals("Invalid number of fields in the input",uploadResponse.getError());
+                .rewards(Arrays
+                        .asList("1234|RS Logistics|'Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold|ABC"))
+                .build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
+        assertEquals(false, uploadResponse.isSuccess());
+        assertEquals("Invalid number of fields in the input", uploadResponse.getError());
     }
 
     @Test
     public void loadRewardsInvalidInput() throws Exception {
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
-                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|20-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
-        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
-        assertEquals(false,uploadResponse.isSuccess());
-        assertEquals("Invalid input data",uploadResponse.getError());
+                .rewards(Arrays.asList("1234|RS Logistics|'Level 1|1-99|20-06-01 00:00:00.000000|Silver|86|14|Gold"))
+                .build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
+        assertEquals(false, uploadResponse.isSuccess());
+        assertEquals("Invalid input data", uploadResponse.getError());
     }
 
     @Test
@@ -206,80 +227,93 @@ public class RewardsServiceTest {
         NetworkParticipant networkParticipant = npDao.addNetworkParticipant(buildNetworkParticipant(789));
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
                 .rewards(Arrays.asList("789|RSL|Level 1|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold",
-                                        "5678|ABC Logistics|Level 2|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold")).build();
-        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
-        assertEquals(true,uploadResponse.isSuccess());
-        assertEquals(null,uploadResponse.getError());
-        assertEquals(1,uploadResponse.getBatchNumber());
-        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
-        assertEquals(2,uploadResponse.getNumberOfRecordsProcessed());
+                        "5678|ABC Logistics|Level 2|1-99|2021-06-01 00:00:00.000000|Silver|86|14|Gold"))
+                .build();
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
+        assertEquals(true, uploadResponse.isSuccess());
+        assertEquals(null, uploadResponse.getError());
+        assertEquals(1, uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany, uploadResponse.getRecordType());
+        assertEquals(2, uploadResponse.getNumberOfRecordsProcessed());
         Reward companyReward = rewardsService.getRewardsForCompany("789");
-        assertEquals("Level 1",companyReward.getSegmentType());
-        assertEquals("RSL",companyReward.getCompanyName());
+        assertEquals("Level 1", companyReward.getSegmentType());
+        assertEquals("RSL", companyReward.getCompanyName());
     }
 
     @Test
     public void loadRewardsWithFileInputBatch() throws Exception {
-        List<List<String>> rewardsList = getResourceAsString("networkparticipant/rewards/inttra_rewards_program_inttra_id.txt");
+        List<List<String>> rewardsList = getResourceAsString(
+                "networkparticipant/rewards/inttra_rewards_program_inttra_id.txt");
 
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
                 .rewards(rewardsList.get(0)).build();
-        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
-        assertEquals(true,uploadResponse.isSuccess());
-        assertEquals(null,uploadResponse.getError());
-        assertEquals(1,uploadResponse.getBatchNumber());
-        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
-        assertEquals(5,uploadResponse.getNumberOfRecordsProcessed());
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
+        assertEquals(true, uploadResponse.isSuccess());
+        assertEquals(null, uploadResponse.getError());
+        assertEquals(1, uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany, uploadResponse.getRecordType());
+        assertEquals(5, uploadResponse.getNumberOfRecordsProcessed());
 
         uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
                 .rewards(rewardsList.get(1)).build();
-        uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
 
-        assertEquals(true,uploadResponse.isSuccess());
-        assertEquals(null,uploadResponse.getError());
-        assertEquals(1,uploadResponse.getBatchNumber());
-        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
-        assertEquals(5,uploadResponse.getNumberOfRecordsProcessed());
+        assertEquals(true, uploadResponse.isSuccess());
+        assertEquals(null, uploadResponse.getError());
+        assertEquals(1, uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany, uploadResponse.getRecordType());
+        assertEquals(5, uploadResponse.getNumberOfRecordsProcessed());
     }
 
     @Test
     public void loadRewardsWithErrorBatch() throws Exception {
-        List<List<String>> rewardsList = getResourceAsString("networkparticipant/rewards/inttra_rewards_program_inttra_id_error.txt");
+        List<List<String>> rewardsList = getResourceAsString(
+                "networkparticipant/rewards/inttra_rewards_program_inttra_id_error.txt");
 
         UploadRequest uploadRequest = UploadRequest.builder().batchNumber(1).rewardType(RewardType.InttraCompany)
                 .rewards(rewardsList.get(0)).build();
-        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
-        assertEquals(true,uploadResponse.isSuccess());
-        assertEquals(null,uploadResponse.getError());
-        assertEquals(1,uploadResponse.getBatchNumber());
-        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
-        assertEquals(5,uploadResponse.getNumberOfRecordsProcessed());
+        UploadResponse uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
+        assertEquals(true, uploadResponse.isSuccess());
+        assertEquals(null, uploadResponse.getError());
+        assertEquals(1, uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany, uploadResponse.getRecordType());
+        assertEquals(5, uploadResponse.getNumberOfRecordsProcessed());
 
         uploadRequest = UploadRequest.builder().batchNumber(2).rewardType(RewardType.InttraCompany)
                 .rewards(rewardsList.get(1)).build();
-        uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),uploadRequest);
+        uploadResponse = rewardsService.loadRewards((InttraPrincipal) securityContext.getUserPrincipal(),
+                uploadRequest);
 
-        assertEquals(false,uploadResponse.isSuccess());
-        assertEquals("Invalid input data",uploadResponse.getError());
-        assertEquals(2,uploadResponse.getBatchNumber());
-        assertEquals(RewardType.InttraCompany,uploadResponse.getRecordType());
-        assertEquals(0,uploadResponse.getNumberOfRecordsProcessed());
+        assertEquals(false, uploadResponse.isSuccess());
+        assertEquals("Invalid input data", uploadResponse.getError());
+        assertEquals(2, uploadResponse.getBatchNumber());
+        assertEquals(RewardType.InttraCompany, uploadResponse.getRecordType());
+        assertEquals(0, uploadResponse.getNumberOfRecordsProcessed());
     }
 
-    private interface TestDataMapper {
-        @Insert({"INSERT INTO Rewards (companyId, companyName, recordType,segmentType,currentTier,earnedRewards,nextTier,lastCalculatedDate,markForDelete,createdDate,createdBy,lastModifiedDate,lastModifiedBy) " +
-                "VALUES (#{reward.companyId}, #{reward.companyName}, #{reward.recordType}, #{reward.segmentType},#{reward.currentTier},#{reward.earnedRewards},#{reward.nextTier},CURRENT_TIMESTAMP,0,CURRENT_TIMESTAMP,#{user},CURRENT_TIMESTAMP,#{user})"})
-        void setupRewards(@Param("reward") Reward reward,@Param("user") String user);
+    public interface TestDataMapper {
+        @Insert({
+                "INSERT INTO Rewards (companyId, companyName, recordType,segmentType,currentTier,earnedRewards,nextTier,lastCalculatedDate,markForDelete,createdDate,createdBy,lastModifiedDate,lastModifiedBy) "
+                        +
+                        "VALUES (#{reward.companyId}, #{reward.companyName}, #{reward.recordType}, #{reward.segmentType},#{reward.currentTier},#{reward.earnedRewards},#{reward.nextTier},CURRENT_TIMESTAMP,0,CURRENT_TIMESTAMP,#{user},CURRENT_TIMESTAMP,#{user})" })
+        void setupRewards(@Param("reward") Reward reward, @Param("user") String user);
     }
 
     protected static NetworkParticipant buildNetworkParticipant(int inttraCompanyId) {
-        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States")
+                .build();
 
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
-        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
-                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com")
+                .department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111")
+                .preferredLanguage("English")
                 .lastModifiedBy("Admin").build();
 
         ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(1).build();
@@ -312,12 +346,13 @@ public class RewardsServiceTest {
         identifiers.add(networkParticipantIdentifierTypeIdentifier3);
         identifiers.add(networkParticipantIdentifierTypeIdentifier4);
 
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
         NetworkParticipant np = new NetworkParticipant();
-        np.setName("name"+inttraCompanyId);
+        np.setName("name" + inttraCompanyId);
         np.setAddress(addresses);
         np.setContact(contact);
         np.setIdentifier(identifiers);

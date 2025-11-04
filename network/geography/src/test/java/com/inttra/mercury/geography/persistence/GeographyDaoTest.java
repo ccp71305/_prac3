@@ -2,10 +2,10 @@ package com.inttra.mercury.geography.persistence;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.carrierservice.persistence.CountryToContinentMapper;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.carrierservice.TestDataMapper;
+import com.inttra.mercury.geography.base.GeographyIntegrationTestBase;
+import com.inttra.mercury.geography.model.Continent;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.model.Geography;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
@@ -14,13 +14,11 @@ import com.inttra.mercury.geography.model.LocationFunction;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
-import com.inttra.mercury.geography.persistence.mapper.aurora.GeographyMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.LocationMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.model.Aka;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
@@ -29,7 +27,6 @@ import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -42,33 +39,18 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-
 /**
  * GeographyDaoTest - Test for Geography API
  */
 @Category(IntegrationTest.class)
-public class GeographyDaoTest {
+public class GeographyDaoTest extends GeographyIntegrationTestBase {
 
     private static GeographyDao persistenceLayer;
-    private static Date epochDate = new Date( 1 * 1000 );
-
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(
-                    GeographyMapper.class,
-                    CountryToContinentMapper.class,
-                    LocationMapper.class,
-                    SubdivisionMapper.class,
-                    CountryMapper.class
-            ),
-            Collections.emptyList(),
-            ServiceName.GEOGRAPHY,
-            ServiceName.NETWORK_PARTICIPANT
-    );
+    private static Date epochDate = new Date(1 * 1000);
     private static CountryMapper countryMapper;
     private static SubdivisionMapper subMapper;
     private static LocationMapper locMapper;
+    private static TestDataMapper testDataMapper;
     private static Map<Integer, Location> locations = new HashMap<>();
     private static Country testCountry;
     private static Subdivision testSubDiv;
@@ -76,10 +58,14 @@ public class GeographyDaoTest {
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(GeographyDao.class);
-        countryMapper = databaseRule.getInstance(CountryMapper.class);
-        subMapper = databaseRule.getInstance(SubdivisionMapper.class);
-        locMapper = databaseRule.getInstance(LocationMapper.class);
+        persistenceLayer = getInstance(GeographyDao.class);
+        countryMapper = getInstance(CountryMapper.class);
+        subMapper = getInstance(SubdivisionMapper.class);
+        locMapper = getInstance(LocationMapper.class);
+        testDataMapper = getInstance(TestDataMapper.class);
+
+        // Set up test data for CountryContinents table
+        testDataMapper.setupCountryToContinent(2075, Continent.NA); // US -> North America
 
         testCountry = Country
                 .builder()
@@ -96,33 +82,31 @@ public class GeographyDaoTest {
 
         subMapper.insert(testSubDiv);
 
-        names = new String[]{"King's Landing", "Dorne", "Winterfell", "Eyrie",
-                "Harrenhall", "Storm's End", "Highgarden"};
+        names = new String[] { "King's Landing", "Dorne", "Winterfell", "Eyrie",
+                "Harrenhall", "Storm's End", "Highgarden" };
         Map<String, String> nameToFunction = ImmutableMap.of("Dorne", "seaport");
 
-        List<Location> locs = Arrays.stream(names).map(name ->
-                Location.builder()
-                        .standardName(name)
-                        .countryReference(testCountry.getId())
-                        .subdivisionReference(testSubDiv.getId())
-                        .identifiers(Arrays.asList(
-                                GeographyIdentifier.<LocationIdentifierType>builder()
-                                        .type(LocationIdentifierType.UNLOCODE)
-                                        .value(name.substring(0, 2).toUpperCase())
-                                        .effectiveFromUtc(new Date())
-                                        .effectiveUntilUtc(null)
-                                        .build())
-                        ).aka(Arrays.asList(
-                                Aka.builder()
-                                        .value(name.substring(0, 2).toUpperCase())
-                                        .status("Active")
-                                        .build()))
-                        .functions(Arrays.asList(LocationFunction.builder()
-                                .functionCode(nameToFunction.getOrDefault(name, "road"))
-                                .active(true)
+        List<Location> locs = Arrays.stream(names).map(name -> Location.builder()
+                .standardName(name)
+                .countryReference(testCountry.getId())
+                .subdivisionReference(testSubDiv.getId())
+                .identifiers(Arrays.asList(
+                        GeographyIdentifier.<LocationIdentifierType>builder()
+                                .type(LocationIdentifierType.UNLOCODE)
+                                .value(name.substring(0, 2).toUpperCase())
+                                .effectiveFromUtc(new Date())
+                                .effectiveUntilUtc(null)
                                 .build()))
-                        .build()
-        ).collect(Collectors.toList());
+                .aka(Arrays.asList(
+                        Aka.builder()
+                                .value(name.substring(0, 2).toUpperCase())
+                                .status("Active")
+                                .build()))
+                .functions(Arrays.asList(LocationFunction.builder()
+                        .functionCode(nameToFunction.getOrDefault(name, "road"))
+                        .active(true)
+                        .build()))
+                .build()).collect(Collectors.toList());
 
         for (Location loc : locs) {
             locMapper.insert(loc);
@@ -145,7 +129,8 @@ public class GeographyDaoTest {
             final String locationCode1 = names[0].substring(0, 2).toUpperCase();
 
             List<Geography> geographies = persistenceLayer.getAll();
-            GeographyIdentifier<LocationIdentifierType> identifier1 = GeographyIdentifier.<LocationIdentifierType>builder()
+            GeographyIdentifier<LocationIdentifierType> identifier1 = GeographyIdentifier
+                    .<LocationIdentifierType>builder()
                     .parentId(geographies.get(1).getLocationId())
                     .type(LocationIdentifierType.UNLOCODE)
                     .value(locationCode1)
@@ -155,7 +140,8 @@ public class GeographyDaoTest {
             locMapper.insertIdentifiers(identifier1);
 
             Location location1 = locations.get(geographies.get(1).getLocationId());
-            List<GeographyIdentifier<LocationIdentifierType>> idList1 = Arrays.asList(location1.getIdentifiers().get(0), identifier1);
+            List<GeographyIdentifier<LocationIdentifierType>> idList1 = Arrays.asList(location1.getIdentifiers().get(0),
+                    identifier1);
             location1.setIdentifiers(idList1);
         } catch (IOException e) {
             e.printStackTrace();
@@ -191,9 +177,9 @@ public class GeographyDaoTest {
             assertEquals(loc.getId(), geo.getLocationId());
             String locationName = loc.getStandardName();
             if (loc.getAka() != null && loc.getAka().size() > 0) {
-               locationName = locationName + " (" + loc.getAka().get(0).getValue() + ")";
+                locationName = locationName + " (" + loc.getAka().get(0).getValue() + ")";
             }
-            assertEquals(locationName , geo.getLocationName());
+            assertEquals(locationName, geo.getLocationName());
             assertEquals(testSubDiv.getStandardName(), geo.getSubdivisionName());
             assertEquals(testCountry.getStandardName(), geo.getCountryName());
             assertEquals(loc.getIdentifiers().size(), geo.getIdentifiers().size());
@@ -235,9 +221,9 @@ public class GeographyDaoTest {
         locMapper.insertIdentifiers(identifier);
 
         Location location = locations.get(geography.get(0).getLocationId());
-        List<GeographyIdentifier<LocationIdentifierType>> idList = Arrays.asList(location.getIdentifiers().get(0), identifier);
+        List<GeographyIdentifier<LocationIdentifierType>> idList = Arrays.asList(location.getIdentifiers().get(0),
+                identifier);
         location.setIdentifiers(idList);
-
 
         /**
          * Search for latest when more than one locationcode exists
@@ -248,56 +234,63 @@ public class GeographyDaoTest {
 
         assertThat(geography.get(0).getFunctions()).isNotEmpty();
 
-        //TODO: Commenting out effective date based functionality - after the logic change of keeping 2 identifiers active for the same entity.
+        // TODO: Commenting out effective date based functionality - after the logic
+        // change of keeping 2 identifiers active for the same entity.
 
         /**
          * Start Date is inclusive
-
-        geography = persistenceLayer
-                .getByLocationCode(locationCode2,
-                        LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault())));
-        assertEquals(names[0], geography.get(0).getLocationName());
-        assertEquals(1, geography.get(0).getIdentifiers().size());
-
-        for (GeographyIdentifier<LocationIdentifierType> ident : geography.get(0).getIdentifiers()) {
-            assertEquals(locationCode2, ident.getValue());
-            assertEquals(start, ident.getEffectiveFromUtc());
-            assertEquals(end, ident.getEffectiveUntilUtc());
-        }
-
-        /**
+         * 
+         * geography = persistenceLayer
+         * .getByLocationCode(locationCode2,
+         * LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault())));
+         * assertEquals(names[0], geography.get(0).getLocationName());
+         * assertEquals(1, geography.get(0).getIdentifiers().size());
+         * 
+         * for (GeographyIdentifier<LocationIdentifierType> ident :
+         * geography.get(0).getIdentifiers()) {
+         * assertEquals(locationCode2, ident.getValue());
+         * assertEquals(start, ident.getEffectiveFromUtc());
+         * assertEquals(end, ident.getEffectiveUntilUtc());
+         * }
+         * 
+         * /**
          * End date one off case.
-
-        geography = persistenceLayer
-                .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())).minusDays(1));
-        assertEquals(names[0], geography.get(0).getLocationName());
-        assertEquals(1, geography.get(0).getIdentifiers().size());
-
-        for (GeographyIdentifier<LocationIdentifierType> ident : geography.get(0).getIdentifiers()) {
-            assertEquals(locationCode2, ident.getValue());
-            assertEquals(start, ident.getEffectiveFromUtc());
-            assertEquals(end, ident.getEffectiveUntilUtc());
-        }
-
-        /**
+         * 
+         * geography = persistenceLayer
+         * .getByLocationCode(locationCode2,
+         * LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())).minusDays(1));
+         * assertEquals(names[0], geography.get(0).getLocationName());
+         * assertEquals(1, geography.get(0).getIdentifiers().size());
+         * 
+         * for (GeographyIdentifier<LocationIdentifierType> ident :
+         * geography.get(0).getIdentifiers()) {
+         * assertEquals(locationCode2, ident.getValue());
+         * assertEquals(start, ident.getEffectiveFromUtc());
+         * assertEquals(end, ident.getEffectiveUntilUtc());
+         * }
+         * 
+         * /**
          * End Date is exclusive.
-
-        geography = persistenceLayer
-                .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())));
-        assertEquals(0, geography.size());
-
-
-        /**
+         * 
+         * geography = persistenceLayer
+         * .getByLocationCode(locationCode2,
+         * LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault())));
+         * assertEquals(0, geography.size());
+         * 
+         * 
+         * /**
          * Out of Bounds Checking.
-
-        geography = persistenceLayer
-                .getByLocationCode(locationCode2, LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault()).plusDays(1)));
-        assertEquals(0, geography.size());
-
-        geography = persistenceLayer
-                .getByLocationCode(locationCode2, LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault()).minusDays(1)));
-        assertEquals(0, geography.size());
-        */
+         * 
+         * geography = persistenceLayer
+         * .getByLocationCode(locationCode2,
+         * LocalDate.from(end.toInstant().atZone(ZoneId.systemDefault()).plusDays(1)));
+         * assertEquals(0, geography.size());
+         * 
+         * geography = persistenceLayer
+         * .getByLocationCode(locationCode2,
+         * LocalDate.from(start.toInstant().atZone(ZoneId.systemDefault()).minusDays(1)));
+         * assertEquals(0, geography.size());
+         */
 
     }
 
@@ -334,23 +327,23 @@ public class GeographyDaoTest {
 
     @Test
     public void shouldGetGeographyByLocationFunction() {
-        //given set up in @Before
-        //when
+        // given set up in @Before
+        // when
         List<Geography> seaport = persistenceLayer.getAllByFunction("seaport");
 
-        //then
+        // then
         assertThat(seaport).isNotEmpty().hasSize(1);
         assertThat(seaport.get(0).getLocationName()).isEqualTo("Dorne");
     }
 
     @Test
     public void shouldGetGeographyByLocationId() {
-        //given set up in @Before
+        // given set up in @Before
         locations.keySet().forEach(locationId -> {
-            //when
+            // when
             Optional<Geography> geography = persistenceLayer.getById(locationId);
 
-            //then
+            // then
             assertThat(geography).isPresent();
             assertThat(geography.get().getCountryId()).isEqualTo(testCountry.getId());
             assertThat(geography.get().getLocationId()).isEqualTo(locationId);

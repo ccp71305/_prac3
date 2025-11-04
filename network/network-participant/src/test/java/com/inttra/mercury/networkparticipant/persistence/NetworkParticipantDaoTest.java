@@ -1,8 +1,6 @@
 package com.inttra.mercury.networkparticipant.persistence;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
-import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.base.NetworkParticipantIntegrationTestBase;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
 import com.inttra.mercury.networkparticipant.model.Contact;
@@ -12,20 +10,15 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
-import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -38,12 +31,13 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-
 /**
- * NetworkParticipantDaoTest - Test class for Network Participant Persistence via NetworkParticipantDao
+ * NetworkParticipantDaoTest - Test class for Network Participant Persistence
+ * via NetworkParticipantDao.
+ * Extends NetworkParticipantIntegrationTestBase for shared database instance
+ * optimization.
  */
-@Category(IntegrationTest.class)
-public class NetworkParticipantDaoTest {
+public class NetworkParticipantDaoTest extends NetworkParticipantIntegrationTestBase {
 
     private static List<Integer> npIds = null;
 
@@ -52,13 +46,6 @@ public class NetworkParticipantDaoTest {
     }
 
     private static NetworkParticipantDao persistenceLayer;
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class),
-            Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT
-    );
 
     @AfterClass
     public static void after() {
@@ -69,7 +56,7 @@ public class NetworkParticipantDaoTest {
 
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(NetworkParticipantDao.class);
+        persistenceLayer = getInstance(NetworkParticipantDao.class);
         npIds = new ArrayList<>();
     }
 
@@ -77,7 +64,8 @@ public class NetworkParticipantDaoTest {
     public void getNetworkParticipantbyId() throws Exception {
         NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
 
-        final NetworkParticipant networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant1.getId());
+        final NetworkParticipant networkParticipant = persistenceLayer
+                .getNetworkParticipantById(networkParticipant1.getId());
         final int networkParticipantId = networkParticipant.getId();
         assertEquals(networkParticipant1.getId(), networkParticipantId);
     }
@@ -88,7 +76,8 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant networkParticipant2 = addNetworkParticipant("Sample Corporation2");
         addNetworkParticipant("Sample Corporation3");
 
-        final List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipants(asList(networkParticipant1.getId(), networkParticipant2.getId()));
+        final List<NetworkParticipant> networkParticipants = persistenceLayer
+                .getNetworkParticipants(asList(networkParticipant1.getId(), networkParticipant2.getId()));
         assertThat(networkParticipants).hasSize(2);
 
         assertThat(networkParticipants.get(0).getId()).isEqualTo(networkParticipant1.getId());
@@ -97,20 +86,23 @@ public class NetworkParticipantDaoTest {
 
     @Test
     public void getNetworkParticipant() throws Exception {
-        String npName = "testName_"+ UUID.randomUUID().toString().substring(0, 5);
+        String npName = "testName_" + UUID.randomUUID().toString().substring(0, 5);
         NetworkParticipant networkParticipant1 = addNetworkParticipant(npName);
 
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
-        NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes.builder()
+        NetworkParticipantSearchAttributes networkParticipantSearchAttributes = NetworkParticipantSearchAttributes
+                .builder()
                 .name(npName)
                 .matchExactName(true)
                 .includeInactive(false)
                 .networkFunctions(networkFunctions)
                 .build();
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(networkParticipantSearchAttributes);
+        List<NetworkParticipant> networkParticipants = persistenceLayer
+                .getNetworkParticipant(networkParticipantSearchAttributes);
 
         NetworkParticipant actualNetworkParticipant = networkParticipants.get(0);
         assertEquals(networkParticipant1.getId(), actualNetworkParticipant.getId());
@@ -127,11 +119,12 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant searchBy = new NetworkParticipant();
         searchBy.setName("Nike%");
         searchBy.setHeadquarter(true);
-        List<NetworkParticipant> networkParticipants = persistenceLayer.getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
-                .name("Nike")
-                .matchExactName(false)
-                .includeInactive(false)
-                .build());
+        List<NetworkParticipant> networkParticipants = persistenceLayer
+                .getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                        .name("Nike")
+                        .matchExactName(false)
+                        .includeInactive(false)
+                        .build());
         assertThat(networkParticipants).hasSize(1);
         NetworkParticipant matchingParticipant = networkParticipants.get(0);
         assertThat(matchingParticipant.getName()).isEqualTo(participant.getName());
@@ -141,33 +134,36 @@ public class NetworkParticipantDaoTest {
     @Test
     public void searchNetworkParticipant_MatchExactName() throws IOException, ParseException {
         String npName1 = UUID.randomUUID().toString().substring(0, 10);
-        String npName2 = npName1.substring(0,5);
+        String npName2 = npName1.substring(0, 5);
 
         NetworkParticipant networkParticipant1 = addNetworkParticipant(npName1);
         NetworkParticipant networkParticipant2 = addNetworkParticipant(npName2);
 
-        List<NetworkParticipant> networkParticipantWithOutExactMatch = persistenceLayer.getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
-                .name(npName2)
-                .matchExactName(false)
-                .includeInactive(false)
-                .build());
+        List<NetworkParticipant> networkParticipantWithOutExactMatch = persistenceLayer
+                .getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                        .name(npName2)
+                        .matchExactName(false)
+                        .includeInactive(false)
+                        .build());
 
         assertNotNull(networkParticipantWithOutExactMatch);
         assertEquals(2, networkParticipantWithOutExactMatch.size());
-        List<Integer> networkParticipantIdList = networkParticipantWithOutExactMatch.stream().map(NetworkParticipant::getId).collect(Collectors.toList());
+        List<Integer> networkParticipantIdList = networkParticipantWithOutExactMatch.stream()
+                .map(NetworkParticipant::getId).collect(Collectors.toList());
         assertTrue(networkParticipantIdList.contains(networkParticipant1.getId()));
         assertTrue(networkParticipantIdList.contains(networkParticipant2.getId()));
 
-
-        List<NetworkParticipant> networkParticipantWithExactMatch = persistenceLayer.getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
-                .name(npName2)
-                .matchExactName(true)
-                .includeInactive(false)
-                .build());
+        List<NetworkParticipant> networkParticipantWithExactMatch = persistenceLayer
+                .getNetworkParticipant(NetworkParticipantSearchAttributes.builder()
+                        .name(npName2)
+                        .matchExactName(true)
+                        .includeInactive(false)
+                        .build());
 
         assertNotNull(networkParticipantWithExactMatch);
         assertEquals(1, networkParticipantWithExactMatch.size());
-        networkParticipantIdList = networkParticipantWithExactMatch.stream().map(NetworkParticipant::getId).collect(Collectors.toList());
+        networkParticipantIdList = networkParticipantWithExactMatch.stream().map(NetworkParticipant::getId)
+                .collect(Collectors.toList());
         assertFalse(networkParticipantIdList.contains(networkParticipant1.getId()));
         assertTrue(networkParticipantIdList.contains(networkParticipant2.getId()));
 
@@ -180,7 +176,7 @@ public class NetworkParticipantDaoTest {
         NetworkParticipant networkParticipant1 = addNetworkParticipant("Sample Corporation");
 
         final List<NetworkParticipant> networkParticipants1 = persistenceLayer.getAllActiveNetworkParticipants();
-        assertEquals(networkParticipants.size()+1, networkParticipants1.size());
+        assertEquals(networkParticipants.size() + 1, networkParticipants1.size());
     }
 
     @Test
@@ -209,18 +205,17 @@ public class NetworkParticipantDaoTest {
 
         networkParticipant.setName("Sample Update");
         NetworkParticipant networkParticipant1 = persistenceLayer.upsertNetworkParticipant(networkParticipant);
-        assertEquals("Sample Update" , networkParticipant1.getName());
+        assertEquals("Sample Update", networkParticipant1.getName());
     }
 
     @Test
     public void upsertNetworkIdentifier() throws Exception {
-        Identifier<NetworkParticipantIdentifierType> identifier =
-                Identifier.<NetworkParticipantIdentifierType>builder()
-                        .parentId(125)
-                        .type(NetworkParticipantIdentifierType.scacCode)
-                        .value("MSCU")
-                        .effectiveFromUtc(Date.from(Instant.now()))
-                        .build();
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(125)
+                .type(NetworkParticipantIdentifierType.scacCode)
+                .value("MSCU")
+                .effectiveFromUtc(Date.from(Instant.now()))
+                .build();
         persistenceLayer.upsertNetworkIdentifier(identifier);
     }
 
@@ -231,17 +226,20 @@ public class NetworkParticipantDaoTest {
         networkParticipant.setName("Sample Update");
         persistenceLayer.updateGlobalId(networkParticipant);
         NetworkParticipant updatedNP = persistenceLayer.getNetworkParticipantById(networkParticipant.getId());
-        assertEquals("12345" , updatedNP.getGlobalId());
+        assertEquals("12345", updatedNP.getGlobalId());
     }
 
     protected static NetworkParticipant buildNetworkParticipant(String name) {
-        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").type(Address.AddressType.Primary).build();
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States")
+                .type(Address.AddressType.Primary).build();
 
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
-        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
-                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com")
+                .department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111")
+                .preferredLanguage("English")
                 .lastModifiedBy("Admin").build();
 
         ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(1).build();
@@ -274,7 +272,8 @@ public class NetworkParticipantDaoTest {
         identifiers.add(networkParticipantIdentifierTypeIdentifier3);
         identifiers.add(networkParticipantIdentifierTypeIdentifier4);
 
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
@@ -298,6 +297,6 @@ public class NetworkParticipantDaoTest {
         networkParticipant.setStatus("Inactive");
         persistenceLayer.upsertNetworkParticipant(networkParticipant);
         networkParticipant = persistenceLayer.getNetworkParticipantById(networkParticipant.getId());
-        assertEquals("Inactive" , networkParticipant.getStatus());
+        assertEquals("Inactive", networkParticipant.getStatus());
     }
 }

@@ -71,9 +71,6 @@ public class CarrierEBLProviderConnectionResource {
     @POST
     public CarrierEblProviderConnection createConnection(@Context SecurityContext secContxt,
             @NotNull CarrierEblProviderConnectionRequest request) {
-        log.info("POST request to create connection - carrier ID: {}, eBL provider ID: {}",
-                request.getCarrierNetworkParticipantId(), request.getEblProviderId());
-
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
 
         CarrierEblProviderConnection connection = carrierEBLProviderConnectionService

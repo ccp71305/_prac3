@@ -1,12 +1,10 @@
 package com.inttra.mercury.networkparticipant.resources;
 
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.base.NetworkParticipantIntegrationTestBase;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfile;
 import com.inttra.mercury.integrationprofile.model.IntegrationProfileAttribute;
-import com.inttra.mercury.integrationprofile.persistence.mapper.aurora.IntegrationProfileMapper;
 import com.inttra.mercury.integrationprofile.resources.IntegrationProfileResource;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
@@ -18,16 +16,10 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsReadOnlyMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
-import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
@@ -36,7 +28,6 @@ import jakarta.ws.rs.core.SecurityContext;
 import java.sql.Date;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
@@ -54,11 +45,11 @@ import static org.mockito.Mockito.when;
 /**
  * Test for Network Participant Resource
  * Created by rnd001 on 2/23/2017.
- * <p>
- * TODO: get rid of database spin-up, this is resource test!
+ * Extends NetworkParticipantIntegrationTestBase for shared database instance
+ * optimization.
  */
 @Category(IntegrationTest.class)
-public class NetworkParticipantResourceTest {
+public class NetworkParticipantResourceTest extends NetworkParticipantIntegrationTestBase {
 
     private static NetworkParticipantResource instance;
     private static IntegrationProfileResource ipResource;
@@ -67,23 +58,17 @@ public class NetworkParticipantResourceTest {
 
     private static SecurityContext securityContext = null;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class, GLVParticipantMapper.class,
-                    NetworkParticipantEntitlementsMapper.class, NetworkParticipantEntitlementsReadOnlyMapper.class, IntegrationProfileMapper.class),
-            Collections.emptyList(),
-            new String[] {ServiceName.NETWORK_PARTICIPANT, ServiceName.INTEGRATION_PROFILE}
-    );
-
     @BeforeClass
     public static void before() {
-        instance = databaseRule.getInstance(NetworkParticipantResource.class);
-        ipResource = databaseRule.getInstance(IntegrationProfileResource.class);
-        ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200).integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
+        instance = getInstance(NetworkParticipantResource.class);
+        ipResource = getInstance(IntegrationProfileResource.class);
+        ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200)
+                .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
                         .code("ediId")
                         .value("CA2000").build()))
                 .build());
-        ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200).integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
+        ipResource.addIntegrationProfile(IntegrationProfile.builder().networkParticipantId(200)
+                .integrationProfileAttributes(Collections.singletonList(IntegrationProfileAttribute.builder()
                         .code("mftId")
                         .value("ftpId").build()))
                 .build());
@@ -102,7 +87,8 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getNetworkParticipant() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Get Test", true));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Get Test", true));
         npIds.add(networkParticipant.getId());
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, networkParticipant.getName(),
                 null, null, null, null, null, false, false, null, null, null, null);
@@ -115,14 +101,16 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getNetworkParticipant_Registered() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant np1 = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Participant Unregistered", false));
-        NetworkParticipant np2 = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Participant Registered", true));
+        NetworkParticipant np1 = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Participant Unregistered", false));
+        NetworkParticipant np2 = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Participant Registered", true));
 
         npIds.add(np1.getId());
         npIds.add(np2.getId());
 
         List<NetworkParticipant> participants = instance.getNetworkParticipant(null, "Participant%",
-                null, null, null, null, null, false, false, null, null, null , null);
+                null, null, null, null, null, false, false, null, null, null, null);
         NetworkParticipant actualNetworkParticipant = participants.get(0);
         assertEquals(np2.getId(), actualNetworkParticipant.getId());
         assertEquals(np2.getName(), actualNetworkParticipant.getName());
@@ -132,7 +120,8 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getAllNetworkParticipant() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", true));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Jeff Corporation", true));
         npIds.add(networkParticipant.getId());
         try {
             List<NetworkParticipant> allNetworkParticipants = instance.getNetworkParticipant(null, null, null,
@@ -147,7 +136,8 @@ public class NetworkParticipantResourceTest {
     public void testRoleforRegisteredFlag() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(false);
         try {
-            NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", true));
+            NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                    buildNetworkParticipant("Jeff Corporation", true));
             npIds.add(networkParticipant.getId());
         } catch (WebApplicationException wae) {
             assertEquals(403, wae.getResponse().getStatus());
@@ -167,23 +157,26 @@ public class NetworkParticipantResourceTest {
     @Test
     public void deleteNetworkParticipant() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Jeff Corporation", false));
         instance.deleteNetworkParticipant(networkParticipant.getId());
     }
 
     @Test
     public void updateNetworkParticipant() throws Exception {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Jeff Corporation", false));
         npIds.add(networkParticipant.getId());
         networkParticipant.setName("Sample Update");
-        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(securityContext, networkParticipant, networkParticipant.getId());
+        NetworkParticipant networkParticipant1 = instance.updateNetworkParticipant(securityContext, networkParticipant,
+                networkParticipant.getId());
         assertEquals("Sample Update", networkParticipant1.getName());
     }
 
     @Test
     public void participantsTreeTest() {
-        //given
+        // given
         final int inttraCompanyId = 1000;
         final int globalParentId = 2000;
         final String name = "ABC";
@@ -199,7 +192,7 @@ public class NetworkParticipantResourceTest {
         user.setCompanyId(inttraCompanyId);
         given(securityContext.getUserPrincipal()).willReturn(user);
 
-        //when
+        // when
         List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
                 .getParticipantsTree(securityContext, name, null);
 
@@ -212,7 +205,7 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void participantsTreeTestWithInttraCompanyId() {
-        //given
+        // given
         final int inttraCompanyId = 1000;
         final int globalParentId = 2000;
         final String name = "ABC";
@@ -228,7 +221,7 @@ public class NetworkParticipantResourceTest {
         user.setCompanyId(inttraCompanyId);
         given(securityContext.getUserPrincipal()).willReturn(user);
 
-        //when
+        // when
         List<NetworkParticipant> participantsTree = new NetworkParticipantResource(networkParticipantService)
                 .getParticipantsTree(securityContext, name, 1000);
 
@@ -240,12 +233,15 @@ public class NetworkParticipantResourceTest {
     }
 
     private NetworkParticipant buildNetworkParticipant(String name, boolean registered) {
-        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").type(Address.AddressType.Primary).build();
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States")
+                .type(Address.AddressType.Primary).build();
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
-        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
-                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com")
+                .department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111")
+                .preferredLanguage("English")
                 .lastModifiedBy("Admin").build();
 
         Identifier<NetworkParticipantIdentifierType> networkParticipantIdentifierTypeIdentifier = new Identifier<NetworkParticipantIdentifierType>();
@@ -269,24 +265,27 @@ public class NetworkParticipantResourceTest {
 
     @Test
     public void migrateModule() {
-        NetworkParticipant networkParticipant = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migrated(1).build());
+        NetworkParticipant networkParticipant = instance.migrateModule(120,
+                ParticipantModule.builder().module("Booking").migrated(1).build());
         Assert.assertEquals(1, networkParticipant.getModuleStatus().size());
         Assert.assertEquals("Booking", networkParticipant.getModuleStatus().get(0).getModule());
         Assert.assertEquals(1, networkParticipant.getModuleStatus().get(0).getMigrated());
 
-
-        NetworkParticipant networkParticipant1 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migrated(2).build());
+        NetworkParticipant networkParticipant1 = instance.migrateModule(120,
+                ParticipantModule.builder().module("Booking").migrated(2).build());
         Assert.assertEquals(1, networkParticipant1.getModuleStatus().size());
         Assert.assertEquals("Booking", networkParticipant1.getModuleStatus().get(0).getModule());
         Assert.assertEquals(2, networkParticipant1.getModuleStatus().get(0).getMigrated());
 
-        NetworkParticipant networkParticipant2 = instance.unmigrateModule(120, ParticipantModule.builder().module("Booking").build());
+        NetworkParticipant networkParticipant2 = instance.unmigrateModule(120,
+                ParticipantModule.builder().module("Booking").build());
         Assert.assertEquals(0, networkParticipant2.getModuleStatus().size());
 
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.DAY_OF_YEAR, 10);
 
-        NetworkParticipant networkParticipant3 = instance.migrateModule(120, ParticipantModule.builder().module("Booking").migrated(3).migratedDate(calendar.getTime()).build());
+        NetworkParticipant networkParticipant3 = instance.migrateModule(120,
+                ParticipantModule.builder().module("Booking").migrated(3).migratedDate(calendar.getTime()).build());
         Assert.assertEquals(1, networkParticipant3.getModuleStatus().size());
         Assert.assertEquals("Booking", networkParticipant3.getModuleStatus().get(0).getModule());
         Assert.assertEquals(3, networkParticipant3.getModuleStatus().get(0).getMigrated());
@@ -344,18 +343,15 @@ public class NetworkParticipantResourceTest {
         testIdentifierFailure(null, "");
     }
 
-
     private void testIdentifierSuccess(IdentifierType identifierType, String identifierValue) {
         IdentifierType.validateIdentifierValue(identifierType, identifierValue);
     }
 
-
     private void testIdentifierFailure(IdentifierType identifierType, String identifierValue) {
-        try{
+        try {
             IdentifierType.validateIdentifierValue(identifierType, identifierValue);
             Assert.fail("This is not suppose to happen");
-        }
-        catch (IllegalArgumentException illegalArgumentException) {
+        } catch (IllegalArgumentException illegalArgumentException) {
             // This is expected.
         }
     }
@@ -363,7 +359,8 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getEntitlementsByIdentifier() {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Jeff Corporation", false));
 
         final int networkParticipantId = networkParticipant.getId();
 
@@ -374,7 +371,8 @@ public class NetworkParticipantResourceTest {
 
         instance.addEntitlement(entitlement1);
 
-        List<Entitlement> entitlementList = instance.getEntitlementsByIdentifier(IdentifierType.NetworkParticipantId, String.valueOf(networkParticipantId));
+        List<Entitlement> entitlementList = instance.getEntitlementsByIdentifier(IdentifierType.NetworkParticipantId,
+                String.valueOf(networkParticipantId));
         Assert.assertNotNull(entitlementList);
         Assert.assertFalse(entitlementList.isEmpty());
 
@@ -386,7 +384,8 @@ public class NetworkParticipantResourceTest {
     @Test
     public void getEntitlementsByFTP() {
         when(securityContext.isUserInRole("NETWORK_ADMIN")).thenReturn(true);
-        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext, buildNetworkParticipant("Jeff Corporation", false));
+        NetworkParticipant networkParticipant = instance.addNetworkParticipant(securityContext,
+                buildNetworkParticipant("Jeff Corporation", false));
 
         final int networkParticipantId = networkParticipant.getId();
 
@@ -419,11 +418,10 @@ public class NetworkParticipantResourceTest {
     }
 
     private void getEntitlementsByIdentifierException(IdentifierType identifierType, String identifierValue) {
-        try{
+        try {
             instance.getEntitlementsByIdentifier(identifierType, identifierValue);
             Assert.fail("This is not expected");
-        }
-        catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException ex) {
             // this is expected
         }
     }

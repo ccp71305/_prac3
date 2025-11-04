@@ -1,48 +1,38 @@
 package com.inttra.mercury.geography.persistence;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.geography.base.GeographyIntegrationTestBase;
 import com.inttra.mercury.geography.model.GeographyIdentifier;
 import com.inttra.mercury.geography.model.Subdivision;
 import com.inttra.mercury.geography.model.SubdivisionIdentifierType;
-import com.inttra.mercury.geography.persistence.mapper.aurora.SubdivisionMapper;
 import com.inttra.mercury.model.Aka;
-import com.inttra.mercury.model.Identifier;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 
-
 /**
- * SubdivisionDaoTest - Test for Country Resource Persistence via ISubdivisionDao
+ * SubdivisionDaoTest - Test for Country Resource Persistence via
+ * ISubdivisionDao
+ * Extends GeographyIntegrationTestBase for shared database instance
+ * optimization.
  */
 @Category(IntegrationTest.class)
-public class SubdivisionDaoTest {
+public class SubdivisionDaoTest extends GeographyIntegrationTestBase {
 
     private static SubdivisionDao persistenceLayer;
     private static List<Integer> subdivisionIds = null;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(SubdivisionMapper.class),
-            Collections.emptyList(),
-            ServiceName.GEOGRAPHY
-    );
-
     @BeforeClass
     public static void before() {
-        persistenceLayer = databaseRule.getInstance(SubdivisionDao.class);
+        persistenceLayer = getInstance(SubdivisionDao.class);
         subdivisionIds = new ArrayList<>();
     }
 
@@ -53,9 +43,9 @@ public class SubdivisionDaoTest {
         }
     }
 
-
     /**
      * Unit test for adding Sub Division
+     * 
      * @throws IOException
      * @throws ParseException
      */
@@ -87,19 +77,18 @@ public class SubdivisionDaoTest {
         List<Aka> akaList = new ArrayList<Aka>();
         akaList.add(aka);
 
-        Subdivision subdivision =
-              persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1)
-              .standardName("New Jersey")
-              .status("active")
-              .identifiers(identifierList)
-              .aka(akaList).build()
-        );
+        Subdivision subdivision = persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1)
+                .standardName("New Jersey")
+                .status("active")
+                .identifiers(identifierList)
+                .aka(akaList).build());
         subdivisionIds.add(subdivision.getId());
-        return  subdivision;
+        return subdivision;
     }
 
     /**
      * Unit test for getting Subdivision resource by id
+     * 
      * @throws IOException
      * @throws ParseException
      */
@@ -121,14 +110,17 @@ public class SubdivisionDaoTest {
 
     /**
      * Unit test for getting Subdivision resource by Standard Name
+     * 
      * @throws IOException
      * @throws ParseException
      */
     @Test
     public void getSubdivision() throws IOException, ParseException {
-        persistenceLayer.addNewSubdivision(Subdivision.builder().countryReference(1).standardName("Subdivision").build());
+        persistenceLayer
+                .addNewSubdivision(Subdivision.builder().countryReference(1).standardName("Subdivision").build());
 
-        List<Subdivision> subdivisions = persistenceLayer.getSubdivision(Subdivision.builder().standardName("Subdivision").countryReference(1).build());
+        List<Subdivision> subdivisions = persistenceLayer
+                .getSubdivision(Subdivision.builder().standardName("Subdivision").countryReference(1).build());
         assertEquals(subdivisions.get(0).getStandardName(), "Subdivision");
     }
 

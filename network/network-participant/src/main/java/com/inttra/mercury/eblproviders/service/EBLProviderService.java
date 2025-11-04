@@ -73,8 +73,7 @@ public class EBLProviderService {
 
     @Transactional
     public EBLProvider createProvider(InttraPrincipal inttraPrincipal, @NotNull String name, @NotNull String code) {
-        log.info("Creating eBL provider with name: {} and code: {}", name, code);
-
+        
         // Validate input parameters
         validateProviderName(name);
         validateProviderCode(code);
@@ -147,9 +146,6 @@ public class EBLProviderService {
             throw new WebApplicationException("Failed to update eBL provider",
                     Response.Status.INTERNAL_SERVER_ERROR);
         }
-
-        log.info("Successfully updated eBL provider with ID: {}", provider.getId());
-
         EBLProvider updated = getProvider(provider.getId());
 
         addAuditTrails(inttraPrincipal, previous, updated);

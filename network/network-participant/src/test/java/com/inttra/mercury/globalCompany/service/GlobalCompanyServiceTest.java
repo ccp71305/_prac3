@@ -1,7 +1,7 @@
 package com.inttra.mercury.globalCompany.service;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.base.NetworkParticipantIntegrationTestBase;
 import com.inttra.mercury.db.migration.ServiceName;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyRepository;
 import com.inttra.mercury.globalcompany.persistence.InttraGlobalCompanyMapper;
@@ -40,9 +40,11 @@ import static org.mockito.Mockito.mock;
 
 /**
  * Test for Network Participant Resource
+ * Extends NetworkParticipantIntegrationTestBase for shared database instance
+ * optimization.
  */
 @Category(IntegrationTest.class)
-public class GlobalCompanyServiceTest {
+public class GlobalCompanyServiceTest extends NetworkParticipantIntegrationTestBase {
 
     @Mock
     private static GlobalCompanyRepository repository = mock(GlobalCompanyRepository.class);
@@ -54,29 +56,23 @@ public class GlobalCompanyServiceTest {
     private static NetworkParticipantDao npDao;
     private static NetworkParticipant networkParticipant;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Arrays.asList(InttraGlobalCompanyMapper.class, NetworkParticipantMapper.class, NetworkParticipantReadOnlyMapper.class),
-            Collections.emptyList(),
-            ServiceName.NETWORK_PARTICIPANT
-    );
-
     @BeforeClass
     public static void before() {
-        npDao = databaseRule.getInstance(NetworkParticipantDao.class);
+        npDao = getInstance(NetworkParticipantDao.class);
         networkParticipant = npDao.addNetworkParticipant(buildNetworkParticipant(1234));
-        service = new GlobalCompanyService(repository,inttraService,npDao);
-        resource = new GlobalCompanyResource(service,networkParticipantService);
+        service = new GlobalCompanyService(repository, inttraService, npDao);
+        resource = new GlobalCompanyResource(service, networkParticipantService);
     }
 
     @Test
     public void mapGlobalCompanyId() throws Exception {
         NetworkParticipant networkParticipantNew = NetworkParticipant.builder().id(networkParticipant.getId())
-                    .lastModifiedBy("00009")
-                    .lastModifiedDateUtc(new Date()).globalId("1234").build();
-        service.mapGlobalCompany(networkParticipant,networkParticipantNew);
-        NetworkParticipant networkParticipantAfterUpdate = npDao.getNetworkParticipantById(networkParticipantNew.getId());
-        assertEquals("1234",networkParticipantAfterUpdate.getGlobalId());
+                .lastModifiedBy("00009")
+                .lastModifiedDateUtc(new Date()).globalId("1234").build();
+        service.mapGlobalCompany(networkParticipant, networkParticipantNew);
+        NetworkParticipant networkParticipantAfterUpdate = npDao
+                .getNetworkParticipantById(networkParticipantNew.getId());
+        assertEquals("1234", networkParticipantAfterUpdate.getGlobalId());
     }
 
     @Test
@@ -86,19 +82,23 @@ public class GlobalCompanyServiceTest {
                 .lastModifiedDateUtc(new Date()).globalId("1234").build();
         npDao.updateGlobalId(networkParticipantNew);
         networkParticipantNew.setGlobalId(null);
-        service.mapGlobalCompany(networkParticipant,networkParticipantNew);
-        NetworkParticipant networkParticipantAfterUpdate = npDao.getNetworkParticipantById(networkParticipantNew.getId());
-        assertEquals(null,networkParticipantAfterUpdate.getGlobalId());
+        service.mapGlobalCompany(networkParticipant, networkParticipantNew);
+        NetworkParticipant networkParticipantAfterUpdate = npDao
+                .getNetworkParticipantById(networkParticipantNew.getId());
+        assertEquals(null, networkParticipantAfterUpdate.getGlobalId());
     }
 
     protected static NetworkParticipant buildNetworkParticipant(int inttraCompanyId) {
-        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States").build();
+        Address address = Address.builder().city("Parsippany").subdivision("New Jersey").country("United States")
+                .build();
 
         List<Address> addresses = new ArrayList<>();
         addresses.add(address);
 
-        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com").department("Shipping")
-                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111").preferredLanguage("English")
+        Contact contact = Contact.builder().firstName("firstName").surname("surName").emailAddress("a@b.com")
+                .department("Shipping")
+                .fax("+1 111 111 1111").primaryPhone("+1 111 111 1111").mobilePhone("+1 111 111 1111")
+                .preferredLanguage("English")
                 .lastModifiedBy("Admin").build();
 
         ParticipantModule participantModule = ParticipantModule.builder().module("Booking").migrated(1).build();
@@ -131,12 +131,13 @@ public class GlobalCompanyServiceTest {
         identifiers.add(networkParticipantIdentifierTypeIdentifier3);
         identifiers.add(networkParticipantIdentifierTypeIdentifier4);
 
-        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).build();
+        NetworkFunction networkFunction = NetworkFunction.builder().functionCode(NetworkFunctionCodeType.Carrier_VO)
+                .build();
         List<NetworkFunction> networkFunctions = new ArrayList<>();
         networkFunctions.add(networkFunction);
 
         NetworkParticipant np = new NetworkParticipant();
-        np.setName("name"+inttraCompanyId);
+        np.setName("name" + inttraCompanyId);
         np.setAddress(addresses);
         np.setContact(contact);
         np.setIdentifier(identifiers);

@@ -1,33 +1,21 @@
 package com.inttra.mercury.containertype.resources;
 
-import com.inttra.mercury.base.GuiceDatabaseRule;
 import com.inttra.mercury.base.IntegrationTest;
-import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
-import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.referencedata.base.ReferenceDataIntegrationTestBase;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-
-import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 
 @Category(IntegrationTest.class)
-public class ContainerTypeResourceTest {
+public class ContainerTypeResourceTest extends ReferenceDataIntegrationTestBase {
 
     private static ContainerTypeResource instance;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            Collections.singleton(ContainerTypeMapper.class),
-            Collections.emptyList(),
-            ServiceName.REFERENCE_DATA
-    );
-
     @BeforeClass
     public static void before() {
-        instance = databaseRule.getInstance(ContainerTypeResource.class);
+        instance = getInstance(ContainerTypeResource.class);
     }
 
     @Test
