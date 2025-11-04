@@ -31,7 +31,7 @@ public class StatusResourceTest {
         principal.setCompanyId(1000);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
 
-        status = new ApplicationStatus();
+        status = ApplicationStatus.builder().build();
         status.setId(1);
         status.setApplicationName("Booking");
         status.setStatus("RUNNING");
@@ -45,7 +45,7 @@ public class StatusResourceTest {
 
     @Test
     public void testGetApplicationStatusById() {
-        ApplicationStatus bookingUIStatus = new ApplicationStatus();
+        ApplicationStatus bookingUIStatus = ApplicationStatus.builder().build();
         bookingUIStatus.setId(2);
         bookingUIStatus.setApplicationName("Booking-UI");
         bookingUIStatus.setStatus("RUNNING");

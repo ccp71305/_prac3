@@ -54,9 +54,9 @@ public class StatusResource {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         validateInttraCompany(inttraPrincipal);
         validateApplicationName(applicationStatus);
+        validateStatus(applicationStatus);
         return statusService.insertApplicationStatus(applicationStatus, inttraPrincipal);
     }
-
 
 
     @GET
@@ -76,6 +76,8 @@ public class StatusResource {
     public ApplicationStatus updateApplicationStatus(@Context SecurityContext securityContext, @PathParam("id") Integer id, ApplicationStatus applicationStatus) {
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
         validateInttraCompany(inttraPrincipal);
+        validateApplicationName(applicationStatus);
+        validateStatus(applicationStatus);
 
         if (!Objects.equals(id, applicationStatus.getId())) {
             throw new WebApplicationException("ID in path does not match ID in ApplicationStatus object", HttpStatus.SC_BAD_REQUEST);
@@ -104,16 +106,23 @@ public class StatusResource {
     }
 
     private void validateApplicationName(ApplicationStatus applicationStatus) {
-        if (StringUtils.isEmpty(applicationStatus.getApplicationName())) {
+        if (StringUtils.isBlank(applicationStatus.getApplicationName())) {
             throw new WebApplicationException("ApplicationName cannot be empty.", HttpStatus.SC_BAD_REQUEST);
         }
 
         List<ApplicationStatus> list = statusService.getAllApplicationStatus();
         boolean exist = list.stream()
-                            .anyMatch(s -> applicationStatus.getApplicationName().equalsIgnoreCase(s.getApplicationName()));
+                            .anyMatch(s -> applicationStatus.getApplicationName().trim().equalsIgnoreCase(s.getApplicationName())
+                                    && !Objects.equals(applicationStatus.getId(), s.getId()));
 
         if (exist) {
-            throw new WebApplicationException("ApplicationName " + applicationStatus.getApplicationName() +  " already exists.", HttpStatus.SC_BAD_REQUEST);
+            throw new WebApplicationException("ApplicationName " + applicationStatus.getApplicationName().trim() +  " already exists.", HttpStatus.SC_BAD_REQUEST);
+        }
+    }
+
+    private void validateStatus(ApplicationStatus applicationStatus) {
+        if (StringUtils.isBlank(applicationStatus.getStatus())) {
+            throw new WebApplicationException("Application status cannot be empty.", HttpStatus.SC_BAD_REQUEST);
         }
     }
 }
