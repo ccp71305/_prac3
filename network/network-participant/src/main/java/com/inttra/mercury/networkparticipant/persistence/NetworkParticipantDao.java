@@ -15,6 +15,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttri
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
 import com.inttra.mercury.networkparticipant.model.Reward;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionIdentifierUpdate;
 import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantReadOnlyMapper;
@@ -369,7 +370,7 @@ public class NetworkParticipantDao {
         return mapper.getFunction(networkParticipantId);
     }
 
-    public List<NetworkFunction> getAllNetworkFunctionsByNpID(int networkParticipantId) {
+    public List<NetworkFunctionIdentifierUpdate> getAllNetworkFunctionsByNpID(int networkParticipantId) {
         return mapper.getAllNetworkFunctionsById(networkParticipantId);
     }
 
@@ -377,11 +378,11 @@ public class NetworkParticipantDao {
         mapper.deleteNetworkFunctionFromAPI(id, functionCode);
     }
 
-    public void updateNetworkFunction(NetworkFunction networkFunction){
+    public void updateNetworkFunction(NetworkFunctionIdentifierUpdate networkFunction){
         mapper.updateNetworkFunction(networkFunction);
     }
 
-    public void insertNetworkFunction(NetworkFunction networkFunction){
+    public void insertNetworkFunction(NetworkFunctionIdentifierUpdate networkFunction){
         mapper.insertNetworkFunctionFromAPI(networkFunction);
     }
 
