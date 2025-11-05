@@ -18,7 +18,7 @@
     <properties>
         <build.number>1.0</build.number>
         <oracle.version>19.14.0.0</oracle.version>
-        <mercury.commons.version>1.0.10-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.12-SNAPSHOT</mercury.commons.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
         <sqlite4java.version>1.0.392</sqlite4java.version>
@@ -35,34 +35,22 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-            <!-- to address ch.qos.logback/logback-core@1.4.14 CVE-2025-11226 vulnerability -->
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-core</artifactId>
-                <version>1.5.20</version>
-            </dependency>
-            <!-- Force logback-classic to match logback-core version -->
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-classic</artifactId>
-                <version>1.5.20</version>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <dependencies>
+        <!-- Lombok for code generation -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
-            <!-- to address ch.qos.logback/logback-core@1.4.14 CVE-2025-11226 vulnerability -->
-            <!-- TODO move this to commons as that is the best place to control -->
-            <exclusions>
-                <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-core</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <!-- Cloud SDK API Module -->
@@ -164,26 +152,6 @@
             <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
-        <!--<dependency>
-            <groupId>com.amazonaws</groupId>
-            <artifactId>DynamoDBLocal</artifactId>
-            <version>${dynamodb-local.version}</version>
-            <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-server</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-client</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-alpn-client</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>-->
         <dependency>
             <groupId>org.freemarker</groupId>
             <artifactId>freemarker</artifactId>
@@ -297,17 +265,6 @@
             <version>1.1.0</version>
         </dependency>
 
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-core</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
-        </dependency>
-
-
     </dependencies>
     <repositories>
         <repository>
@@ -365,15 +322,6 @@
                 </configuration>
             </plugin>
 
-            <!--<plugin>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
-                <configuration>
-                    <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
-                    <argLine>${surefireArgLine}</argLine>
-                </configuration>
-            </plugin>-->
-
             <!-- Maven Surefire Plugin for Unit Tests -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -384,6 +332,11 @@
                     <systemPropertyVariables>
                         <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
                     </systemPropertyVariables>
+                    <!-- Exclude integration tests from unit test phase -->
+                    <excludes>
+                        <exclude>**/*IT.java</exclude>
+                        <exclude>**/*DaoIT.java</exclude>
+                    </excludes>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
                 </configuration>
             </plugin>
@@ -392,9 +345,12 @@
                 <version>3.2.5</version>
                 <configuration>
                     <includes>
-                        <include>**/*.java</include>
+                        <!-- Include DynamoDB integration tests -->
+                        <include>**/*DaoIT.java</include>
                     </includes>
-                    <groups>com.inttra.mercury.base.IntegrationTest</groups>
+                    <systemPropertyVariables>
+                        <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
+                    </systemPropertyVariables>
                 </configuration>
                 <executions>
                     <execution>
@@ -419,7 +375,7 @@
                         <configuration>
                             <includeScope>test</includeScope>
                             <includeTypes>so,dll,dylib</includeTypes>
-                            <outputDirectory>${project.basedir}/native-libs</outputDirectory>
+                            <outputDirectory>${project.build.directory}/native-libs</outputDirectory>
                         </configuration>
                     </execution>
                 </executions>
