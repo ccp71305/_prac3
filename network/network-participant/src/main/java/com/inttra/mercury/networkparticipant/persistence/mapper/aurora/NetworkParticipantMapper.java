@@ -255,7 +255,7 @@ public interface NetworkParticipantMapper {
 
     @Insert({"INSERT INTO NetworkFunction (networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy)",
         "VALUES (#{networkParticipantId}, #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, #{active}, NOW(), #{lastModifiedBy})"})
-    int insertNetworkFunctionFromAPI(NetworkFunction networkFunction);
+    int insertNetworkFunctionFromAPI(NetworkFunctionIdentifierUpdate networkFunction);
 
     @Update({"UPDATE NetworkParticipant SET globalId = #{globalId},",
           "name = #{name}, name1 = #{name1}, name2 = #{name2},",
@@ -431,10 +431,10 @@ public interface NetworkParticipantMapper {
     int updateCompanyContact(@Param("contact") Contact contact);
 
     @Select("SELECT networkParticipantId, functionCode, active, lastModifiedDate, lastModifiedBy FROM NetworkFunction WHERE networkParticipantId = #{networkParticipantId}")
-    List<NetworkFunction> getAllNetworkFunctionsById(int networkParticipantId);
+    List<NetworkFunctionIdentifierUpdate> getAllNetworkFunctionsById(int networkParticipantId);
 
     @Update("UPDATE NetworkFunction SET " +
         "active = #{active}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
         "WHERE networkParticipantId = #{networkParticipantId} AND functionCode = #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}")
-    int updateNetworkFunction(NetworkFunction networkFunction);
+    int updateNetworkFunction(NetworkFunctionIdentifierUpdate networkFunction);
 }

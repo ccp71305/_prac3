@@ -22,6 +22,7 @@ import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttri
 import com.inttra.mercury.networkparticipant.model.NetworkParticipants;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.ParticipantModule;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionIdentifierUpdate;
 import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantService;
@@ -546,7 +547,7 @@ public class NetworkParticipantResource {
     @Path("/{networkParticipantId}/networkfunction/{functionCode}")
     @RolesAllowed({"NETWORK_ADMIN"})
     @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
-    public List<NetworkFunction> updateNetworkFunction(
+    public List<NetworkFunctionIdentifierUpdate> updateNetworkFunction(
         @Context SecurityContext context,
         @NotNull @Valid @PathParam("networkParticipantId") Integer networkParticipantId,
         @NotNull @Valid @PathParam("functionCode") String functionCode,
@@ -555,7 +556,7 @@ public class NetworkParticipantResource {
     {
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-            List<NetworkFunction> result = networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, functionCode, functionCodeActiveflag);
+            List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, functionCode, functionCodeActiveflag);
             return result;
         } catch (Exception ex) {
             throw new WebApplicationException(String.format("Error while updating for networkParticipantId : %s ," +
@@ -573,7 +574,7 @@ public class NetworkParticipantResource {
     @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
     public Response insertNetworkFunction(@Context SecurityContext context,
                                                        @PathParam("networkParticipantId") int networkParticipantId,
-                                                       @Valid @NotNull NetworkFunction networkFunction) {
+                                                       @Valid @NotNull NetworkFunctionIdentifierUpdate networkFunction) {
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
             networkParticipantService.insertNetworkFunction(networkParticipantId, inttraPrincipal, networkFunction);

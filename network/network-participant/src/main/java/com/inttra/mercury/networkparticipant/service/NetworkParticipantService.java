@@ -24,7 +24,7 @@ import com.inttra.mercury.networkparticipant.model.Reward;
 import com.inttra.mercury.networkparticipant.model.SubModule;
 import com.inttra.mercury.networkparticipant.model.SubModuleEntitlement;
 import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
+import com.inttra.mercury.networkparticipant.model.NetworkFunctionIdentifierUpdate;
 import com.inttra.mercury.networkparticipant.model.export.NetworkParticipantDetails;
 import com.inttra.mercury.networkparticipant.persistence.EntitlementsDao;
 import com.inttra.mercury.networkparticipant.persistence.GLVParticipantDao;
@@ -32,7 +32,6 @@ import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.validator.BeanValidator;
-import jakarta.validation.Valid;
 import jakarta.ws.rs.core.StreamingOutput;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,7 +41,6 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.validation.constraints.NotNull;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -644,7 +642,7 @@ public class NetworkParticipantService {
         return excelWriter.getWorkBookAsStreaming();
     }
 
-    public void insertNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, NetworkFunction networkFunction) {
+    public void insertNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, NetworkFunctionIdentifierUpdate networkFunction) {
         // Validate the function code using the enum helper method
         if (!NetworkFunctionCodeType.isValidFunctionCode(String.valueOf(networkFunction.getFunctionCode()))) {
             throw new WebApplicationException(String.format("Provided FunctionCode: %s is not Valid", networkFunction.getFunctionCode()), Response.Status.BAD_REQUEST);
@@ -659,10 +657,10 @@ public class NetworkParticipantService {
         }
 
         // Get all NetworkFunctions for the participant from DB
-        List<NetworkFunction> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+        List<NetworkFunctionIdentifierUpdate> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
 
         // Check if the function code already exists for the participant
-        for (NetworkFunction nfFromDB : allNetworkFunctionsFromDB) {
+        for (NetworkFunctionIdentifierUpdate nfFromDB : allNetworkFunctionsFromDB) {
             if(nfFromDB.getFunctionCode().equals(networkFunction.getFunctionCode())) {
                 throw new WebApplicationException(String.format("NetworkFunction with functionCode: %s already exists for networkParticipantId: %s",
                     networkFunction.getFunctionCode(), networkParticipantFromDb.getId()), Response.Status.BAD_REQUEST);
@@ -686,7 +684,7 @@ public class NetworkParticipantService {
     }
 
 
-    public List<NetworkFunction> updateNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, String functionCode, String functionCodeActiveFlag){
+    public List<NetworkFunctionIdentifierUpdate> updateNetworkFunction(int networkParticipantId, InttraPrincipal loggedInUser, String functionCode, String functionCodeActiveFlag){
         //check for the flag provided
         if (!FLAG_TRUE.equalsIgnoreCase(functionCodeActiveFlag) && !FLAG_FALSE.equalsIgnoreCase(functionCodeActiveFlag)) {
             throw new WebApplicationException("Invalid value for 'active'. Must be 'true' or 'false'.", Response.Status.BAD_REQUEST);
@@ -707,12 +705,12 @@ public class NetworkParticipantService {
         }
 
         // Get all NetworkFunctions for the participant from DB
-        List<NetworkFunction> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+        List<NetworkFunctionIdentifierUpdate> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
 
-        NetworkFunction networkFunctionFromDB = null;
+        NetworkFunctionIdentifierUpdate networkFunctionFromDB = null;
 
         // Find the matching network function from DB for comparison
-        for (NetworkFunction nfFromDB : allNetworkFunctionsFromDB) {
+        for (NetworkFunctionIdentifierUpdate nfFromDB : allNetworkFunctionsFromDB) {
             if(String.valueOf(nfFromDB.getFunctionCode()).equals(functionCode)) {
                 networkFunctionFromDB = nfFromDB;
                 break;
@@ -782,7 +780,7 @@ public class NetworkParticipantService {
         }
 
         // Get all NetworkFunctions for the participant
-        List<NetworkFunction> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
+        List<NetworkFunctionIdentifierUpdate> allNetworkFunctionsFromDB = networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId);
         if (allNetworkFunctionsFromDB.isEmpty()) {
             throw new NotFoundException("No NetworkFunction found with the given networkParticipantId: " + networkParticipantId);
         }
@@ -793,7 +791,7 @@ public class NetworkParticipantService {
         }
 
         boolean isFunctioncodePresent = false;
-        for(NetworkFunction eachNF : allNetworkFunctionsFromDB){
+        for(NetworkFunctionIdentifierUpdate eachNF : allNetworkFunctionsFromDB){
 
             if(String.valueOf(eachNF.getFunctionCode()).equals(functionCode)){
                 // Delete the requested Network Function
