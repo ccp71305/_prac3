@@ -2,6 +2,7 @@ package com.inttra.mercury.auth.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.converter.SamlDetailConverter;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,7 @@ public class SamlMessageDetail {
     private String entityId;
     private String messageType;
     private Map<String, String> details;
+    @TTL(name="ttl")
     private Long ttlInEpochSeconds;
 
     @DynamoDbPartitionKey

@@ -3,6 +3,7 @@ package com.inttra.mercury.auth.model;
 import com.inttra.mercury.auth.model.converter.TokenConverter;
 import com.inttra.mercury.cloudsdk.database.annotation.DynamoDBStream;
 import com.inttra.mercury.cloudsdk.database.annotation.GsiConfig;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -43,7 +44,8 @@ public class TokenWrapper {
     private long expiresOn;
 
     private String principalDetails;
-
+    
+    @TTL(name="ttl")
     private Long ttl;
 
     public TokenWrapper(Token token) {
