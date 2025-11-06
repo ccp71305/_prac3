@@ -3,32 +3,18 @@ package com.inttra.mercury.auth.config;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import com.inttra.mercury.AuthServiceConfig;
-import com.inttra.mercury.auth.model.SamlMessageDetail;
-import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.persistence.SamlMetadataDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.cloudsdk.aws.config.AwsCredentialsProviderWrapper;
-import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
-import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
-import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
-import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
-import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
-import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
-import com.inttra.mercury.sso.common.model.SSOMessageDetail;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.sso.common.persistence.SSOMessageDetailDao;
-import com.inttra.mercury.sso.oauth.model.OAuthMetadata;
 import com.inttra.mercury.sso.oauth.persistence.OAuthMetadataDao;
-import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import io.dropwizard.core.setup.Environment;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
-
-import java.net.URI;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,10 +30,9 @@ class AuthDynamoModuleTest {
         config = Mockito.mock(AuthServiceConfig.class);
         environment = Mockito.mock(Environment.class);
         
-        
-        // Use a real AuthDynamoConfig with valid values
-    AuthDynamoConfig dynamoConfig = AuthDynamoConfig.builder()
-        .environment("inttra2_prod_auth")
+        // Use a real BaseDynamoConfig with valid values
+        BaseDynamoDbConfig dynamoConfig = BaseDynamoDbConfig.builder()
+                .environment("inttra2_prod_auth")
                 .readCapacityUnits(1L)
                 .writeCapacityUnits(1L)
                 .region("us-east-1")

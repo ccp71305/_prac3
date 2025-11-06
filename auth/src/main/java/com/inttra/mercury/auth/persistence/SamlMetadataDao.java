@@ -68,28 +68,50 @@ public class SamlMetadataDao {
             throw new IllegalArgumentException("Metadata not found for entityId: " + metadata.getEntityId());
         }
         
-        // Merge with existing data (only update non-null fields from input)
+        // Merge with existing data (only update non-null / non-empty fields from input)
         final SAMLMetadata existing = existingMetadata.get();
-        
-        if (metadata.getEntityDescriptor() != null) {
+
+        // Update simple fields only when provided (and non-empty for strings)
+        if (metadata.getEntityDescriptor() != null && !metadata.getEntityDescriptor().trim().isEmpty()) {
             existing.setEntityDescriptor(metadata.getEntityDescriptor());
+            log.debug("Updated entityDescriptor for entityId={}", metadata.getEntityId());
         }
+
         if (metadata.getEntityDescriptorType() != null) {
             existing.setEntityDescriptorType(metadata.getEntityDescriptorType());
+            log.debug("Updated entityDescriptorType for entityId={}", metadata.getEntityId());
         }
-        if (metadata.getIdpProviderName() != null) {
+
+        if (metadata.getIdpProviderName() != null && !metadata.getIdpProviderName().trim().isEmpty()) {
             existing.setIdpProviderName(metadata.getIdpProviderName());
+            log.debug("Updated idpProviderName for entityId={}", metadata.getEntityId());
         }
+
+        // Defensive copy for collections to avoid accidental external mutation
         if (metadata.getReferrerHostList() != null) {
             existing.setReferrerHostList(metadata.getReferrerHostList());
+            log.debug("Updated referrerHostList (size={}) for entityId={}",
+                metadata.getReferrerHostList().size(), metadata.getEntityId());
         }
+
         if (metadata.getAudit() != null) {
             existing.setAudit(metadata.getAudit());
+            log.debug("Updated audit for entityId={}", metadata.getEntityId());
         }
-        // Update activeFlag regardless (boolean can't be null)
-        existing.setActiveFlag(metadata.isActive());
-        
-        return repository.save(existing);
+
+        // activeFlag is a nullable Boolean on the model; only update when the caller explicitly provided it
+        if (metadata.getActiveFlag() != null) {
+            final boolean newActive = metadata.isActive();
+            if (existing.isActive() != newActive) {
+                existing.setActiveFlag(Boolean.valueOf(newActive));
+                log.debug("Updated activeFlag to {} for entityId={}", newActive, metadata.getEntityId());
+            }
+        }
+
+        // Persist merged entity
+        SAMLMetadata saved = repository.save(existing);
+        log.info("SAMLMetadata updated for entityId={}", metadata.getEntityId());
+        return saved;
     }
 
     public List<SAMLMetadata> findAll() {

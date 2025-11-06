@@ -9,12 +9,11 @@ import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.persistence.SamlMessageDetailDao;
 import com.inttra.mercury.auth.persistence.SamlMetadataDao;
 import com.inttra.mercury.auth.persistence.TokenDao;
-import com.inttra.mercury.cloudsdk.aws.config.AwsCredentialsProviderWrapper;
-import com.inttra.mercury.cloudsdk.aws.config.AwsRegionWrapper;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
 import com.inttra.mercury.cloudsdk.database.api.id.DefaultCompositeKey;
 import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
 import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.factory.DynamoRepositoryFactory;
@@ -25,11 +24,6 @@ import com.inttra.mercury.sso.oauth.persistence.OAuthMetadataDao;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
-import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain;
-
-import java.net.URI;
 
 /**
  * Guice module for cloud-sdk DynamoDB configuration and repository setup for Auth service.
@@ -53,6 +47,16 @@ public class AuthDynamoModule extends AbstractModule {
         this.environment = environment;
     }
     
+    /**
+     * Configures the Auth Dynamo DB module by binding required configurations and environment setup.
+     *
+     * This method binds the {@link AuthServiceConfig} instance to the injection context,
+     * making it available wherever it is required as a dependency. It also binds the
+     * {@link Environment} instance, which provides runtime environment information.
+     *
+     * During configuration, a log message is recorded to indicate the initialization of
+     * the Auth Dynamo DB module.
+     */
     @Override
     protected void configure() {
         log.info("Configuring Auth Dynamo DB module ...");
@@ -60,58 +64,21 @@ public class AuthDynamoModule extends AbstractModule {
         bind(Environment.class).toInstance(environment);
     }
     
+    /**
+     * Provides a configured instance of {@link DynamoDbClientConfig} for use in DynamoDB operations.
+     *
+     * @param config the authentication service configuration that contains the parameters needed
+     *               to build the DynamoDB client configuration
+     * @return a {@link DynamoDbClientConfig} instance configured using the settings from the
+     *         provided {@code AuthServiceConfig}
+     */
     @Provides
     @Singleton
     public DynamoDbClientConfig provideDynamoDbClientConfig(AuthServiceConfig config) {
-        final AuthDynamoConfig dynamoConfig = config.getDynamoDbConfig();
-        final String regionValue = resolveRegion(dynamoConfig);
-        
-        log.info("Configuring DynamoDB client with region: {}", regionValue);
-        
-        final DynamoDbClientConfig.Builder configBuilder = DynamoDbClientConfig.builder()
-            .region(AwsRegionWrapper.of(regionValue))
-            .credentialsProvider(AwsCredentialsProviderWrapper.of(DefaultCredentialsProvider.create()))
-            .tablePrefix(dynamoConfig.getEnvironment() + "_")
-            .readCapacityUnits(dynamoConfig.getReadCapacityUnits())
-            .writeCapacityUnits(dynamoConfig.getWriteCapacityUnits())
-            .consistentRead(false); // Default to eventual consistency
-        
-        // Apply endpoint override if configured
-        if (dynamoConfig.getEndpointOverride() != null && !dynamoConfig.getEndpointOverride().trim().isEmpty()) {
-            try {
-                final URI endpointUri = URI.create(dynamoConfig.getEndpointOverride());
-                configBuilder.endpointOverride(endpointUri);
-                log.info("Using DynamoDB endpoint override: {}", endpointUri);
-            } catch (IllegalArgumentException e) {
-                log.error("Invalid endpoint override URI: {}. Using default AWS endpoint.",
-                    dynamoConfig.getEndpointOverride(), e);
-            }
-        }
-        return configBuilder.build();
-    }
-    
-    /**
-     * Resolves AWS region in the following order:
-     * 1. From AWS default provider chain (environment variables, config files, IAM role)
-     * 2. From configuration as fallback
-     *
-     * @param dynamoConfig the DynamoDB configuration
-     * @return the resolved region ID
-     */
-    private String resolveRegion(final AuthDynamoConfig dynamoConfig) {
-        try {
-            final DefaultAwsRegionProviderChain regionProvider = new DefaultAwsRegionProviderChain();
-            final Region resolved = regionProvider.getRegion();
-            if (resolved != null) {
-                log.info("Resolved region from AWS provider chain: {}", resolved.id());
-                return resolved.id();
-            }
-        } catch (Exception e) {
-            log.warn("Could not resolve AWS region from default provider chain, using configured region", e);
-        }
-        
-        log.info("Using region from configuration: {}", dynamoConfig.getRegion());
-        return dynamoConfig.getRegion();
+        final BaseDynamoDbConfig dynamoConfig = config.getDynamoDbConfig();
+        return dynamoConfig.toClientConfigBuilder()
+                .consistentRead(false)
+                .build();
     }
     
     /**

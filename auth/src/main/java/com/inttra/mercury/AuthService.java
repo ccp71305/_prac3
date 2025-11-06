@@ -1,8 +1,8 @@
 package com.inttra.mercury;
 
+import com.inttra.mercury.auth.config.AuthDynamoDbAdminCommand;
 import com.inttra.mercury.auth.config.AuthDynamoModule;
 import com.inttra.mercury.auth.config.AuthEmailSenderModule;
-import com.inttra.mercury.auth.config.DynamoTableCommand;
 import com.inttra.mercury.auth.config.LocalCacheModule;
 import com.inttra.mercury.auth.config.RPSModule;
 import com.inttra.mercury.auth.config.SSOModule;
@@ -112,7 +112,7 @@ public class AuthService {
         InttraServer<AuthServiceConfig> server = InttraServer.<AuthServiceConfig>builder()
                 .configurationClass(AuthServiceConfig.class)
                 .resources(resourceList)
-                .command(new DynamoTableCommand())
+                .command(new AuthDynamoDbAdminCommand())
                 .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
                 .moduleGenerator((c, e) -> MyCustomBatisModule.builder()
                                            .name("mysql-aurora-auth-readonly")

@@ -2,11 +2,11 @@ package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.auth.config.AccuityConfig;
-import com.inttra.mercury.auth.config.AuthDynamoConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
@@ -43,7 +43,10 @@ public class AuthServiceConfig extends ApplicationConfiguration
     
     @Valid
     @NotNull
-    private AuthDynamoConfig dynamoDbConfig;
+    @Getter
+    @Setter
+    @JsonProperty("dynamoDbConfig")
+    private BaseDynamoDbConfig dynamoDbConfig;
 
     @NotNull
     private XlogConfig xlogConfig;
@@ -113,15 +116,6 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @JsonProperty("accuityConfig")
     public void setAccuityConfig(AccuityConfig accuityConfig) {
         this.accuityConfig = accuityConfig;
-    }
-
-
-    public AuthDynamoConfig getDynamoDbConfig() {
-        return dynamoDbConfig;
-    }
-
-    public void setDynamoDbConfig(AuthDynamoConfig dynamoDbConfig) {
-        this.dynamoDbConfig = dynamoDbConfig;
     }
 
     @JsonProperty("xlogConfig")
