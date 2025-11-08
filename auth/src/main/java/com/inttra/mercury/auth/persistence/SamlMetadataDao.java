@@ -49,10 +49,12 @@ public class SamlMetadataDao {
     
     /**
      * Updates an existing SAML metadata entry.
-     * This performs a partial update by merging the provided metadata with existing data.
+     * This performs a partial update where only non-null scalar fields are updated.
+     * The underlying repository handles null field skipping automatically.
      *
      * @param metadata the metadata to update (only non-null fields are updated)
      * @return the updated SAMLMetadata
+     * @throws IllegalArgumentException if metadata is null, entityId is null/empty, or metadata not found
      */
     public SAMLMetadata update(SAMLMetadata metadata) {
         if (metadata == null) {
@@ -62,56 +64,15 @@ public class SamlMetadataDao {
             throw new IllegalArgumentException("entityId must not be null or empty");
         }
         
-        // Fetch existing metadata
-        final Optional<SAMLMetadata> existingMetadata = findOne(metadata.getEntityId());
-        if (!existingMetadata.isPresent()) {
+        // Verify entity exists before attempting update
+        if (!repository.exists(new DefaultPartitionKey<>(metadata.getEntityId()))) {
             throw new IllegalArgumentException("Metadata not found for entityId: " + metadata.getEntityId());
         }
         
-        // Merge with existing data (only update non-null / non-empty fields from input)
-        final SAMLMetadata existing = existingMetadata.get();
-
-        // Update simple fields only when provided (and non-empty for strings)
-        if (metadata.getEntityDescriptor() != null && !metadata.getEntityDescriptor().trim().isEmpty()) {
-            existing.setEntityDescriptor(metadata.getEntityDescriptor());
-            log.debug("Updated entityDescriptor for entityId={}", metadata.getEntityId());
-        }
-
-        if (metadata.getEntityDescriptorType() != null) {
-            existing.setEntityDescriptorType(metadata.getEntityDescriptorType());
-            log.debug("Updated entityDescriptorType for entityId={}", metadata.getEntityId());
-        }
-
-        if (metadata.getIdpProviderName() != null && !metadata.getIdpProviderName().trim().isEmpty()) {
-            existing.setIdpProviderName(metadata.getIdpProviderName());
-            log.debug("Updated idpProviderName for entityId={}", metadata.getEntityId());
-        }
-
-        // Defensive copy for collections to avoid accidental external mutation
-        if (metadata.getReferrerHostList() != null) {
-            existing.setReferrerHostList(metadata.getReferrerHostList());
-            log.debug("Updated referrerHostList (size={}) for entityId={}",
-                metadata.getReferrerHostList().size(), metadata.getEntityId());
-        }
-
-        if (metadata.getAudit() != null) {
-            existing.setAudit(metadata.getAudit());
-            log.debug("Updated audit for entityId={}", metadata.getEntityId());
-        }
-
-        // activeFlag is a nullable Boolean on the model; only update when the caller explicitly provided it
-        if (metadata.getActiveFlag() != null) {
-            final boolean newActive = metadata.isActive();
-            if (existing.isActive() != newActive) {
-                existing.setActiveFlag(Boolean.valueOf(newActive));
-                log.debug("Updated activeFlag to {} for entityId={}", newActive, metadata.getEntityId());
-            }
-        }
-
-        // Persist merged entity
-        SAMLMetadata saved = repository.save(existing);
+        // Delegate to repository's update method which handles partial updates
+        final SAMLMetadata updated = repository.update(metadata);
         log.info("SAMLMetadata updated for entityId={}", metadata.getEntityId());
-        return saved;
+        return updated;
     }
 
     public List<SAMLMetadata> findAll() {

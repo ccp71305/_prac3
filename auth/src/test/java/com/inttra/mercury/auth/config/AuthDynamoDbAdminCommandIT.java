@@ -213,8 +213,8 @@ final class AuthDynamoDbAdminCommandIT extends BaseDynamoDbIT {
                 DescribeTimeToLiveRequest.builder().tableName(tableName).build()
             ).timeToLiveDescription();
             
-//            assertThat(ttl.timeToLiveStatus()).hasToString("ENABLED");
-//            assertThat(ttl.attributeName()).isEqualTo("expiresOn");
+            assertThat(ttl.timeToLiveStatus()).hasToString("ENABLED");
+            assertThat(ttl.attributeName()).isEqualTo("expiresOn");
         }
         
         @Test

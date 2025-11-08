@@ -15,6 +15,7 @@ import org.opensaml.xml.io.UnmarshallingException;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnoreNulls;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
 import software.amazon.awssdk.services.dynamodb.model.ProjectionType;
@@ -89,6 +90,11 @@ public class SAMLMetadata {
     @DynamoDbConvertedBy(EntityDescriptorConverter.class)
     public String getEntityDescriptor() {
         return entityDescriptor;
+    }
+
+    @DynamoDbIgnoreNulls
+    public List<String> getReferrerHostList() {
+        return referrerHostList;
     }
 
     @JsonIgnore

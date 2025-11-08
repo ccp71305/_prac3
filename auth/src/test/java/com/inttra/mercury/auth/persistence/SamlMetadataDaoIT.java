@@ -461,11 +461,13 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .entityDescriptor(newDescriptor)
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then
-            assertThat(updated.getEntityDescriptor()).isEqualTo(newDescriptor);
-            assertThat(updated.getIdpProviderName()).isEqualTo("UpdateTestIDP"); // Should preserve
+            // Then: Fetch and verify - only entityDescriptor should change, idpProviderName preserved
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-001");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().getEntityDescriptor()).isEqualTo(newDescriptor);
+            assertThat(retrieved.get().getIdpProviderName()).isEqualTo("UpdateTestIDP");
         }
 
         @Test
@@ -481,10 +483,12 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .idpProviderName("NewIDP")
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then
-            assertThat(updated.getIdpProviderName()).isEqualTo("NewIDP");
+            // Then: Fetch and verify
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-002");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().getIdpProviderName()).isEqualTo("NewIDP");
         }
 
         @Test
@@ -501,10 +505,12 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .activeFlag(false)
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then
-            assertThat(updated.isActive()).isFalse();
+            // Then: Fetch and verify
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-003");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().isActive()).isFalse();
         }
 
         @Test
@@ -521,10 +527,12 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .referrerHostList(Arrays.asList("https://new1.com", "https://new2.com", "https://new3.com"))
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then
-            assertThat(updated.getReferrerHostList()).containsExactly(
+            // Then: Fetch and verify
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-004");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().getReferrerHostList()).containsExactly(
                     "https://new1.com", "https://new2.com", "https://new3.com"
             );
         }
@@ -548,11 +556,13 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .audit(updatedAudit)
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then
-            assertThat(updated.getAudit()).isNotNull();
-            assertThat(updated.getAudit().getLastModifiedBy()).isEqualTo("modifier");
+            // Then: Fetch and verify
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-005");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().getAudit()).isNotNull();
+            assertThat(retrieved.get().getAudit().getLastModifiedBy()).isEqualTo("modifier");
         }
 
         @Test
@@ -568,10 +578,12 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .entityDescriptorType(EntityDescriptorType.SP)
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then
-            assertThat(updated.getEntityDescriptorType()).isEqualTo(EntityDescriptorType.SP);
+            // Then: Fetch and verify
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-006");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().getEntityDescriptorType()).isEqualTo(EntityDescriptorType.SP);
         }
 
         @Test
@@ -584,21 +596,21 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
             existing.setAudit(createAudit("original"));
             samlMetadataDao.save(existing);
 
-            // When: Update only IDP provider name
+            // When: Update only IDP provider name (other scalar fields remain null so they won't be updated)
             final SAMLMetadata update = SAMLMetadata.builder()
                     .entityId("update-entity-007")
                     .idpProviderName("UpdatedPartialIDP")
-                    .activeFlag(false) // Need to set this as update always sets the flag
                     .build();
             
-            final SAMLMetadata updated = samlMetadataDao.update(update);
+            samlMetadataDao.update(update);
 
-            // Then: Only IDP name should change, others preserved
-            assertThat(updated.getIdpProviderName()).isEqualTo("UpdatedPartialIDP");
-            assertThat(updated.getReferrerHostList()).containsExactly("https://keep.com");
-            // Note: activeFlag will be updated as specified since update() always sets it
-            assertThat(updated.isActive()).isFalse();
-            assertThat(updated.getAudit().getCreatedBy()).isEqualTo("original");
+            // Then: Fetch and verify - only IDP name should change, others preserved
+            final Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("update-entity-007");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().getIdpProviderName()).isEqualTo("UpdatedPartialIDP");
+            assertThat(retrieved.get().getReferrerHostList()).containsExactly("https://keep.com");
+            assertThat(retrieved.get().isActive()).isTrue(); // Preserved since activeFlag was null in update
+            assertThat(retrieved.get().getAudit().getCreatedBy()).isEqualTo("original");
         }
 
         @Test
@@ -830,20 +842,24 @@ class SamlMetadataDaoIT extends BaseDynamoDbIT {
                     .entityId("active-entity-004")
                     .activeFlag(false)
                     .build();
-            final SAMLMetadata updated1 = samlMetadataDao.update(update1);
+            samlMetadataDao.update(update1);
 
-            // Then
-            assertThat(updated1.isActive()).isFalse();
+            // Then: Fetch and verify
+            Optional<SAMLMetadata> retrieved = samlMetadataDao.findOne("active-entity-004");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().isActive()).isFalse();
 
             // When: Toggle back to true
             final SAMLMetadata update2 = SAMLMetadata.builder()
                     .entityId("active-entity-004")
                     .activeFlag(true)
                     .build();
-            final SAMLMetadata updated2 = samlMetadataDao.update(update2);
+            samlMetadataDao.update(update2);
 
-            // Then
-            assertThat(updated2.isActive()).isTrue();
+            // Then: Fetch and verify
+            retrieved = samlMetadataDao.findOne("active-entity-004");
+            assertThat(retrieved).isPresent();
+            assertThat(retrieved.get().isActive()).isTrue();
         }
     }
 

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.common.base.Strings;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
 import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
@@ -60,6 +61,7 @@ public class SSOMessageDetail {
 
     private Map<String, String> details;
 
+    @TTL(name="expiresOn")
     private Date expiresOn;
 
     private OffsetDateTime createdDateUtc;

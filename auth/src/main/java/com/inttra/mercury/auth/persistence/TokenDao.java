@@ -34,7 +34,8 @@ public class TokenDao {
     }
 
     public Token updateToken(Token token) {
-        addToken(token);
+        final TokenWrapper tokenWrapper = new TokenWrapper(token);
+        repository.update(tokenWrapper);
         return token;
     }
 

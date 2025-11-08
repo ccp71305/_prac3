@@ -59,7 +59,7 @@ public class OAuthMetadataDao {
      * Only non-null fields from the input metadata are updated, preserving existing values for null fields.
      *
      * @param metadata the metadata object containing the fields to update (id and metadataType required)
-     * @throws IllegalArgumentException if metadata, id, or metadataType is null
+     * @throws IllegalArgumentException if metadata, id, or metadataType is null, or if entity not found
      */
     public void update(OAuthMetadata metadata) {
         if (metadata == null) {
@@ -69,40 +69,15 @@ public class OAuthMetadataDao {
             throw new IllegalArgumentException("id and metadataType must not be null for update operation");
         }
 
-        // Fetch existing entity
-        final Optional<OAuthMetadata> existingOpt = findById(metadata.getId(), metadata.getMetadataType());
-        if (existingOpt.isEmpty()) {
+        // Verify entity exists before attempting update
+        if (!repository.exists(new DefaultCompositeKey<>(metadata.getId(), metadata.getMetadataType()))) {
             throw new IllegalArgumentException(
                     String.format("No OAuthMetadata found with id: %s and metadataType: %s",
                             metadata.getId(), metadata.getMetadataType()));
         }
 
-        final OAuthMetadata existing = existingOpt.get();
-
-        // Merge non-null fields from input into existing entity
-        if (metadata.getOidcMetadata() != null) {
-            existing.setOidcMetadata(metadata.getOidcMetadata());
-        }
-        if (metadata.getActiveFlag() != null) {
-            existing.setActiveFlag(metadata.getActiveFlag());
-        }
-        if (metadata.getIsDynamic() != null) {
-            existing.setIsDynamic(metadata.getIsDynamic());
-        }
-        if (metadata.getReferrerHostList() != null) {
-            existing.setReferrerHostList(metadata.getReferrerHostList());
-        }
-        if (metadata.getAuthenticationProviderName() != null) {
-            existing.setAuthenticationProviderName(metadata.getAuthenticationProviderName());
-        }
-        if (metadata.getClientInfo() != null) {
-            existing.setClientInfo(metadata.getClientInfo());
-        }
-        if (metadata.getAudit() != null) {
-            existing.setAudit(metadata.getAudit());
-        }
-
-        // Save the merged entity
-        repository.save(existing);
+        // Delegate to repository's update method which handles partial updates
+        repository.update(metadata);
+        log.info("OAuthMetadata updated for id={}, metadataType={}", metadata.getId(), metadata.getMetadataType());
     }
 }

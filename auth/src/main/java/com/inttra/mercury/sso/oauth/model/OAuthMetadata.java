@@ -12,6 +12,7 @@ import net.minidev.json.JSONObject;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnoreNulls;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSecondaryPartitionKey;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSortKey;
@@ -101,6 +102,16 @@ public class OAuthMetadata {
     @DynamoDbConvertedBy(OIDCMetadataConverter.class)
     public JSONObject getOidcMetadata() {
         return oidcMetadata;
+    }
+
+    /**
+     * Returns the referrer host list.
+     *
+     * @return the referrer host list
+     */
+    @DynamoDbIgnoreNulls
+    public List<String> getReferrerHostList() {
+        return referrerHostList;
     }
 
     @DynamoDbIgnore
