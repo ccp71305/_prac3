@@ -800,7 +800,7 @@
 	<xs:complexType name="DetailsType">
 		<xs:sequence>
 			<xs:element name="GoodsDetails" type="ConfirmGoodDetailsType" minOccurs="0" maxOccurs="999"/>
-			<xs:element name="EquipmentDetails" type="ConfirmEquipmentDetailsType" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="EquipmentDetails" type="ConfirmEquipmentDetailsType" minOccurs="0" maxOccurs="999"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="ConfirmGoodDetailsType">
