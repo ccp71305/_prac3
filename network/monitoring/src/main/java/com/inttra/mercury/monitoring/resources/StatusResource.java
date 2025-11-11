@@ -32,6 +32,14 @@ public class StatusResource {
         this.statusService = statusService;
     }
 
+    @Path("/current")
+    @GET
+    @Timed
+    public List<ApplicationStatus> getActiveApplicationStatus(){
+                                                    
+        return statusService.getApplicationStatus(null, null, true, true);
+    }
+
 
     @GET
     @Timed
