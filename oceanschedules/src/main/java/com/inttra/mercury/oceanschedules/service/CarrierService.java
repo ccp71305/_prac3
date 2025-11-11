@@ -55,7 +55,7 @@ public class CarrierService {
     public static final String PORT_PAIR_IS_REQUIRED = "Carrier Port Pair is required";
 
     public static final String EMPTY_OR_NULL_NOT_ALLOWED = "Null or Empty value not allowed for scac, loadPortUnCode and destinationPortUnCode";
-    public static final String INVALID_SCAC_CODE_BAD_REQUEST = "Provided Scac code is invalid";
+    public static final String INVALID_SCAC_CODE_BAD_REQUEST = "Missing or Invalid scac code";
     public static final String INVALID_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST = "Provided LoadPortUnCode or DestinationPortUnCode is invalid";
     public static final String SAME_LOAD_AND_DESTINATION_PORT_CODE_BAD_REQUEST = "LoadPortUnCode and DestinationPortUnCode cannot be the same UnCode";
 
@@ -298,9 +298,8 @@ public class CarrierService {
         if (portPair == null) {
             throw new WebApplicationException(PORT_PAIR_IS_REQUIRED, Response.Status.BAD_REQUEST);
         }
-        /*Removing the scac validation since fo API only carriers ,
-         first time portpair addition will fail if validated agaisnt elastic or schedules_pro_staging dynaomo table*/
-       // validateScac(portPair.getScac());
+       
+        validateScac(portPair.getScac());
         validateUnLocCode(portPair.getLoadPortUnCode());
         validateUnLocCode(portPair.getDestinationPortUnCode());
         if (portPair.getLoadPortUnCode().equalsIgnoreCase(portPair.getDestinationPortUnCode())) {
@@ -309,8 +308,11 @@ public class CarrierService {
     }
 
     private void validateScac(String scac) {
-        CarrierData carrierData = null;
-        if (StringUtils.isBlank(scac) || (carrierData = getCarrierByScacCode(scac)) == null || carrierData.getCarrierId() == null) {
+        if (StringUtils.isBlank(scac)) {
+            throw new WebApplicationException(INVALID_SCAC_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
+        }
+        PortPairRequestBuilder builder = portPairBuilderFactory.getBuilder(scac);
+        if (builder == null) {
             throw new WebApplicationException(INVALID_SCAC_CODE_BAD_REQUEST, Response.Status.BAD_REQUEST);
         }
     }
