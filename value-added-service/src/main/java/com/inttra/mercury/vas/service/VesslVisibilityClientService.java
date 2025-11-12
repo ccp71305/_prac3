@@ -108,6 +108,7 @@ public class VesslVisibilityClientService {
         try {
             return vesselVisibilityClient.processContractPartyRequest(scacCode, contractOrTariffNumber, actor);
         } catch (WebApplicationException | MessageBodyProviderNotFoundException webApplicationException) {
+            log.error("Error processing contract request", webApplicationException);
             log.error(webApplicationException.getMessage());
             return Optional.empty();
         }
@@ -119,6 +120,7 @@ public class VesslVisibilityClientService {
         try {
             return routingClient.processRoutingsRequest(request, actor);
         } catch (WebApplicationException | MessageBodyProviderNotFoundException webApplicationException) {
+            log.error("Error processing routing request", webApplicationException);
             log.error(webApplicationException.getMessage());
             return Optional.empty();
         }

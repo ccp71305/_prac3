@@ -2,11 +2,14 @@ package com.inttra.mercury.vas.validators;
 
 import org.apache.commons.lang3.StringUtils;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+@Slf4j
 public class DateValidator {
 
     public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -18,6 +21,7 @@ public class DateValidator {
             try {
                 LocalDate.parse(date, DATE_FORMAT);
             } catch (DateTimeParseException e) {
+                log.error("Error parsing date: {}", date, e);
                 errorMessages.add(String.format(DATE_VALUE_IS_INVALID, date, e.getMessage()));
             }
         }
@@ -28,6 +32,7 @@ public class DateValidator {
             try {
                 LocalDate.parse(date, DATE_FORMAT);
             } catch (DateTimeParseException e) {
+                log.error("Error parsing date: {} for field: {}", date, fieldName, e);
                 errorMessages.add(String.format(INVALID_DATE, date, fieldName, e.getMessage()));
             }
         }

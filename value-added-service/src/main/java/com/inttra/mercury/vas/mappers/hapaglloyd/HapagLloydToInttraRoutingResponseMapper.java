@@ -1,5 +1,12 @@
 package com.inttra.mercury.vas.mappers.hapaglloyd;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.apache.commons.lang3.StringUtils;
+import org.joda.time.format.ISODateTimeFormat;
+
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingDetail;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingId;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLloydRoutingResponse;
@@ -10,15 +17,9 @@ import com.inttra.mercury.vas.model.inttra.ScheduleDetail;
 import com.inttra.mercury.vas.model.inttra.constants.TransportMode;
 import com.inttra.mercury.vas.model.inttra.response.RoutingDetail;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.joda.time.format.ISODateTimeFormat;
 
 import jakarta.ws.rs.core.Response;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class HapagLloydToInttraRoutingResponseMapper {
