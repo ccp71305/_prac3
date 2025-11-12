@@ -5,6 +5,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.monitoring.model.ApplicationStatus;
+import com.inttra.mercury.monitoring.model.ApplicationStatusExternal;
 import com.inttra.mercury.monitoring.service.StatusService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.ws.rs.*;
@@ -35,9 +36,9 @@ public class StatusResource {
     @Path("/current")
     @GET
     @Timed
-    public List<ApplicationStatus> getActiveApplicationStatus(){
-                                                    
-        return statusService.getApplicationStatus(null, null, true, true);
+    public List<ApplicationStatusExternal> getActiveApplicationStatus(){
+        List<ApplicationStatus> activeStatuses = statusService.getApplicationStatus(null, null, true, true);
+        return ApplicationStatusExternal.fromApplicationStatus(activeStatuses);
     }
 
 

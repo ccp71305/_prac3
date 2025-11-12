@@ -2,6 +2,7 @@ package com.inttra.mercury.monitoring.resources;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.monitoring.model.ApplicationStatus;
+import com.inttra.mercury.monitoring.model.ApplicationStatusExternal;
 import com.inttra.mercury.monitoring.service.StatusService;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
@@ -9,6 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -77,6 +79,44 @@ public class StatusResourceTest {
         verify(statusService).insertApplicationStatus(status, principal);
     }
 
+
+    @Test
+    public void testGetActiveApplicationStatus() {
+        ApplicationStatus status1 = ApplicationStatus.builder()
+                .id(1)
+                .applicationName("Booking")
+                .status("UP")
+                .statusDate(LocalDateTime.now())
+                .active(true)
+                .display(true)
+                .build();
+
+        ApplicationStatus status2 = ApplicationStatus.builder()
+                .id(2)
+                .applicationName("Shipment")
+                .status("RUNNING")
+                .statusDate(LocalDateTime.now())
+                .active(true)
+                .display(true)
+                .build();
+
+        List<ApplicationStatus> activeStatuses = Arrays.asList(status1, status2);
+
+        when(statusService.getApplicationStatus(null, null, true, true)).thenReturn(activeStatuses);
+
+        List<ApplicationStatusExternal> result = statusResource.getActiveApplicationStatus();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("Booking", result.get(0).getApplicationName());
+        assertEquals("UP", result.get(0).getStatus());
+        assertEquals("Shipment", result.get(1).getApplicationName());
+        assertEquals("RUNNING", result.get(1).getStatus());
+
+        verify(statusService).getApplicationStatus(null, null, true, true);
+    }
+
+    
 
     @Test
     public void testGetApplicationStatusWithFilters() {
