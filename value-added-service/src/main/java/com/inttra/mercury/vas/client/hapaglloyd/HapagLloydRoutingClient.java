@@ -104,6 +104,7 @@ public class HapagLloydRoutingClient implements ExternalRoutingClient {
                 }
             }
         } catch (WebApplicationException wae) {
+            log.error("WebApplicationException occurred during Routing Request", wae);
             if (null != wae.getResponse()) {
                 RoutingsResponse response = populateErrorResponse(wae.getResponse(), routingRequest);
                 response.getError().setDetail(wae.getMessage());

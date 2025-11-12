@@ -18,8 +18,8 @@
     <properties>
         <swagger.version>1.5.24</swagger.version>
         <swagger.plugin.version>3.1.7</swagger.plugin.version>
-        <mercury.commons.version>1.R.01.013</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.017</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.017</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
         <junit5.version>5.11.3</junit5.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
@@ -54,7 +54,6 @@
             <artifactId>dynamo-client</artifactId>
             <version>${mercury.dynamodbclient.version}</version>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

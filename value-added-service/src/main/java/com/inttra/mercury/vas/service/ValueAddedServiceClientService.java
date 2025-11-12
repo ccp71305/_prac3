@@ -81,6 +81,7 @@ public class ValueAddedServiceClientService {
         try {
             return List.of(valueAddedServiceClient.process(valueAddedServiceRequest, actor));
         } catch (WebApplicationException | MessageBodyProviderNotFoundException webApplicationException) {
+            log.error("Error processing request", webApplicationException);
             log.error(webApplicationException.getMessage());
         }
         return Collections.emptyList();

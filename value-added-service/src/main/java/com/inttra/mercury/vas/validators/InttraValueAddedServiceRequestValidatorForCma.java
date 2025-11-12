@@ -120,6 +120,7 @@ public class InttraValueAddedServiceRequestValidatorForCma implements InttraValu
             try {
                 LocalDate.parse(valueAddedServiceRequest.getDepartureDate(), DEPARTURE_DATE_FORMAT);
             } catch (DateTimeParseException e) {
+                log.error("Error parsing departure date: {}", valueAddedServiceRequest.getDepartureDate(), e);
                 return String.format("Departure Date value '%s' is invalid due to - %s", valueAddedServiceRequest.getDepartureDate(), e.getMessage());
             }
         }
