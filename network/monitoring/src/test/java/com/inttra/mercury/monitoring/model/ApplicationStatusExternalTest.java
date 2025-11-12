@@ -77,7 +77,8 @@ public class ApplicationStatusExternalTest {
         List<ApplicationStatusExternal> result = ApplicationStatusExternal.fromApplicationStatus(applicationStatusList);
 
         // Then
-        assertNull(result);
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
     }
 
     @Test
