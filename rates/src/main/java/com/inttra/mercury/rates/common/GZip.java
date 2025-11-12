@@ -7,7 +7,9 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 public class GZip {
-
+    private GZip(){
+          throw new IllegalStateException("Utility class");
+    }
     public static byte[] compress(final byte[] dataArr) throws IOException {
         try (ByteArrayOutputStream obj = new ByteArrayOutputStream();
              GZIPOutputStream gzip = new GZIPOutputStream(obj);) {

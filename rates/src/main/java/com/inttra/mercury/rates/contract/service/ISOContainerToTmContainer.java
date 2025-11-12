@@ -62,7 +62,7 @@ public class ISOContainerToTmContainer {
             throw new IllegalArgumentException("Empty CSV content not allowed");
         }
         try {
-            Map<String, TMContainer> containerMap = new ConcurrentHashMap<>();
+            Map<String, TMContainer> resultMap = new ConcurrentHashMap<>();
             CsvMapper csvMapper = new CsvMapper();
             csvMapper.enable(CsvParser.Feature.WRAP_AS_ARRAY);
             ObjectReader oReader = csvMapper.readerFor(String[].class);
@@ -73,12 +73,12 @@ public class ISOContainerToTmContainer {
                         !Strings.isNullOrEmpty(values[0]) &&
                         !Strings.isNullOrEmpty(values[1]) &&
                         !Strings.isNullOrEmpty(values[2])) {
-                    containerMap.put(values[0], new TMContainer(values[1], values[2]));
+                    resultMap.put(values[0], new TMContainer(values[1], values[2]));
                 } else {
                     log.warn(String.format("Invalid data %s", Arrays.asList(values)));
                 }
             }
-            return containerMap;
+            return resultMap;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

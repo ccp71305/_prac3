@@ -75,7 +75,7 @@ public class ContainerTypeClient {
                         containerTypeServiceDefinition.getUri(),
                         params,
                         CONTAINER_LIST_TYPE_LIST_TYPE);
-                if (results == null || results.size() == 0) {
+                if (results == null || results.isEmpty()) {
                     return Collections.emptyList();
                 }
                 return results.stream().filter(y -> typeCategories.contains(y.getTypeCategory())).collect(Collectors.toList());

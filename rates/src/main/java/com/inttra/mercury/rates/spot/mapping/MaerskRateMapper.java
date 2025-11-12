@@ -121,7 +121,7 @@ public class MaerskRateMapper {
         List<PriceLineItem> docSurchargeCanonicalPriceLineItemList = new ArrayList<>();
 
         // Doc Surcharges
-        if (maerskPrice.getSurcharges_per_doc() != null && maerskPrice.getSurcharges_per_doc().size() > 0) {
+        if (maerskPrice.getSurcharges_per_doc() != null && !maerskPrice.getSurcharges_per_doc().isEmpty()) {
             for (Surcharge_Per_Doc surchargePerDoc : maerskPrice.getSurcharges_per_doc()) {
                 docSurchargeCanonicalPriceLineItemList.add(mapPriceLineItem(surchargePerDoc.getChargedescription()
                         , ChargeType.SURCHARGE_PER_DOC.toString()
@@ -207,7 +207,7 @@ public class MaerskRateMapper {
 
     private List<DetentionAndDemurrage> mapDemurrageAndDetention(List<ImportDnDConditions> importDnDConditionsList){
         List<DetentionAndDemurrage> mapResult = new ArrayList<>();
-        if(importDnDConditionsList != null && importDnDConditionsList.size() > 0){
+        if(importDnDConditionsList != null && !importDnDConditionsList.isEmpty()){
             mapResult = importDnDConditionsList.stream()
                .map(mapper -> DetentionAndDemurrageMapper.MAPPER.toDetentionAndDemurrage(mapper))
                .collect(Collectors.toList());
@@ -217,7 +217,7 @@ public class MaerskRateMapper {
     
     private List<Penalties> mapPenalties(List<PenaltyFees> penaltyFeesList){
         List<Penalties> mapResult = new ArrayList<>();
-        if(penaltyFeesList != null && penaltyFeesList.size() > 0){
+        if(penaltyFeesList != null && !penaltyFeesList.isEmpty()){
             mapResult = penaltyFeesList.stream()
                 .map(mapper -> PenaltyMapper.MAPPER.mapToPenalties(mapper))
                 .collect(Collectors.toList());

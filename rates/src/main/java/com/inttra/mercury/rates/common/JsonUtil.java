@@ -21,7 +21,9 @@ public final class JsonUtil {
             DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN);
     public static final String EMPTY_OBJ = "{}";
     private static final ObjectMapper objectMapper = new ObjectMapper();
-
+    private JsonUtil(){
+          throw new IllegalStateException("Utility class");
+    }
 
     static {
         // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so

@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class MaerskSpotRatesClient implements SpotRatesClient {
-    private final static String SERVICE_NAME = "maersk-spot-rates";
+    private static final String SERVICE_NAME = "maersk-spot-rates";
     private static final String BRAND_S_DEPARTURE_DATE_S = "%s/brand/%s/departuredate/%s?";
     private static final String INCLUDE_CONTAINER_INFO = "includeContainerInfo";
     private static final String CONTAINERS = "containers";

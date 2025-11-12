@@ -36,7 +36,9 @@ public enum TargetType {
 
     public static TargetType convertEnum(String description) {
         for (TargetType v : values()) {
-            if (v.getDescription().equalsIgnoreCase(description)) return v;
+            if (v.getDescription().equalsIgnoreCase(description)){
+                return v;
+            }
         }
         throw new IllegalArgumentException();
     }
