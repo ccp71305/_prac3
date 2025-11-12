@@ -81,15 +81,13 @@ public class NetworkClient {
     private <P> WebTarget createWebTargetWithParameters(final String url, final MultivaluedMap<String, P> params) {
         WebTarget target = client.target(url);
         if(params == null){
-            return target;
-        }  
-        for (Map.Entry<String, List<P>> entry : params.entrySet()) {
-            if (entry.getKey() == null || entry.getValue() == null || entry.getValue().isEmpty()) {
-                continue;
-            }
-            for (P value : entry.getValue()) {
-                if (value != null) {
-                    target = target.queryParam(entry.getKey(), value);
+            for (Map.Entry<String, List<P>> entry : params.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null && entry.getValue().size() > 0) {
+                    for (P value : entry.getValue()) {
+                        if (value != null) {
+                            target = target.queryParam(entry.getKey(), value);
+                        }
+                    }
                 }
             }
         }
