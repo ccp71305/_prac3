@@ -1,5 +1,30 @@
 package com.inttra.mercury.vas.client.hapaglloyd;
 
+import static jakarta.ws.rs.core.HttpHeaders.AUTHORIZATION;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+
+import org.apache.http.client.methods.HttpPost;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.internal.matchers.apachecommons.ReflectionEquals;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.messaging.logging.EventLogger;
@@ -15,11 +40,6 @@ import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import com.inttra.mercury.vas.validators.InttraRoutingRequestValidatorHapagLloyd;
-import org.apache.http.client.methods.HttpPost;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.internal.matchers.apachecommons.ReflectionEquals;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.SyncInvoker;
@@ -27,22 +47,6 @@ import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ExecutionException;
-
-import static jakarta.ws.rs.core.HttpHeaders.AUTHORIZATION;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 public class HapagLloydRoutingClientTest {
 
@@ -54,7 +58,7 @@ public class HapagLloydRoutingClientTest {
     private RoutingsRequest routingRequest;
     private HapagLloydToInttraRoutingResponseMapper responseMapper;
 
-    @Before
+    @BeforeEach
     public void setUp() throws ExecutionException {
 
         client = mock(ExternalClient.class);
@@ -110,7 +114,7 @@ public class HapagLloydRoutingClientTest {
                 any(MultivaluedMap.class), eq(SyncInvoker::get))).thenReturn(null);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
-        Assert.assertTrue(rtResponse.isEmpty());
+        assertTrue(rtResponse.isEmpty());
     }
 
     @Test
@@ -119,15 +123,15 @@ public class HapagLloydRoutingClientTest {
                 any(MultivaluedHashMap.class), any())).thenReturn(response);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
-        Assert.assertFalse(rtResponse.isEmpty());
+        assertFalse(rtResponse.isEmpty());
         RoutingsResponse routingsResponse = responseMapper.mapResponse(routingResponse, response);
         Collections.sort(routingsResponse.getRoutings());
-        Assert.assertTrue(new ReflectionEquals(routingsResponse, "id").matches(rtResponse.get()));
+        assertTrue(new ReflectionEquals(routingsResponse, "id").matches(rtResponse.get()));
 
         routingResponse.setRoutings(new ArrayList<>());
         when(response.readEntity(any(GenericType.class))).thenReturn(routingResponse);
         routingsResponse = responseMapper.mapResponse(routingResponse, response);
-        Assert.assertTrue(routingsResponse.getRoutings().isEmpty());
+        assertTrue(routingsResponse.getRoutings().isEmpty());
     }
 
     @Test
@@ -143,8 +147,8 @@ public class HapagLloydRoutingClientTest {
                 any(MultivaluedHashMap.class), any())).thenThrow(exception);
         Optional<RoutingsResponse> rtResponse = routingClient.processRoutingsRequest(routingRequest,
                 new InttraPrincipal());
-        Assert.assertFalse(rtResponse.isEmpty());
-        Assert.assertEquals(errorResponse, rtResponse.get().getError());
+        assertFalse(rtResponse.isEmpty());
+        assertEquals(errorResponse, rtResponse.get().getError());
     }
 
     @Test
@@ -163,8 +167,8 @@ public class HapagLloydRoutingClientTest {
                 new InttraPrincipal());
         verify(client, times(1)).makeApiCall(eq(HttpPost.METHOD_NAME), any(String.class), eq(2), any(MultivaluedHashMap.class),
                 any(MultivaluedHashMap.class), any());
-        Assert.assertFalse(rtResponse.isEmpty());
-        Assert.assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
+        assertFalse(rtResponse.isEmpty());
+        assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
                 rtResponse.get().getError().getStatusCode());
     }
 }

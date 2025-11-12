@@ -3,8 +3,8 @@ package com.inttra.mercury.vas.networkservices;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.vas.networkservices.auth.AuthClient;
 import jakarta.ws.rs.client.WebTarget;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.WebApplicationException;
@@ -23,8 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -45,7 +44,7 @@ public class NetworkClientTest {
 
     private NetworkClient networkClient;
 
-    @Before
+    @BeforeEach
     public void setup() throws URISyntaxException {
         MockitoAnnotations.initMocks(this);
         when(client.target(Mockito.anyString())).thenReturn(target);
@@ -57,21 +56,21 @@ public class NetworkClientTest {
         networkClient = new NetworkClient(client, authClient);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getWithNullUrl() {
         final String url = null;
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = new GenericType<>() {
         };
-        networkClient.get(url, params, responseType);
+        assertThrows(IllegalArgumentException.class, () -> networkClient.get(url, params, responseType));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getWithNullResponseType() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         final GenericType<String> responseType = null;
-        networkClient.get(url, params, responseType);
+        assertThrows(IllegalArgumentException.class, () -> networkClient.get(url, params, responseType));
     }
 
     @Test
@@ -101,7 +100,7 @@ public class NetworkClientTest {
         assertNull(actualResult);
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void getWithAnyException() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
@@ -110,7 +109,7 @@ public class NetworkClientTest {
         Mockito.when(
                 builder.get(responseType)).thenThrow(new NullPointerException("Mocked Error"));
 
-        networkClient.get(url, params, responseType);
+        assertThrows(NullPointerException.class, () -> networkClient.get(url, params, responseType));
     }
 
     @Test
@@ -127,7 +126,7 @@ public class NetworkClientTest {
         assertEquals(expectedResult, actualResult);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void getWithExceedRetryException() {
         final String url = "some url";
         final MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
@@ -135,7 +134,7 @@ public class NetworkClientTest {
         };
         Mockito.when(
                 builder.get(Mockito.any(GenericType.class))).thenThrow(new NotFoundException());
-        networkClient.get(url, params, responseType);
+        assertThrows(WebApplicationException.class, () -> networkClient.get(url, params, responseType));
     }
 
     @Test

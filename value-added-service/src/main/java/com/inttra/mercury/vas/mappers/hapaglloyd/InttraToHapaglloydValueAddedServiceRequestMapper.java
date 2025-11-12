@@ -103,7 +103,7 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
         hapagLloydValueAddedServiceRequest.setContainerGroups(containerGroups);
     }
 
-    private CargoType getCargoType(Container container) {
+    public CargoType getCargoType(Container container) {
         if (container.isOverSized()) {
             return CargoType.OOG;
         }
@@ -118,7 +118,7 @@ public class InttraToHapaglloydValueAddedServiceRequestMapper implements InttraT
         return CargoType.DRY;
     }
 
-    private String containerGroupCode(String isoCode) {
+    public String containerGroupCode(String isoCode) {
         String groupCode = containerTypeClient.getContainerType(isoCode).getGroupCode();
         return StringUtils.isNotBlank(groupCode) ? groupCode : isoCode;
     }

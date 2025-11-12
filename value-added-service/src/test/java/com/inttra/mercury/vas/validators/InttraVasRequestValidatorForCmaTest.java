@@ -11,8 +11,8 @@ import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
 import com.inttra.mercury.vas.networkservices.hscode.HSCodeClient;
 import com.inttra.mercury.vas.networkservices.hscode.model.HSCode;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.WebApplicationException;
 import org.mockito.Mock;
@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.inttra.mercury.vas.TestUtil.createInttraVasRequest;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InttraVasRequestValidatorForCmaTest {
     @Mock
@@ -38,7 +38,7 @@ public class InttraVasRequestValidatorForCmaTest {
 
     private InttraValueAddedServiceRequestValidatorForCma inttraVasRequestValidatorForCma;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.initMocks(this);
         inttraVasRequestValidatorForCma = new InttraValueAddedServiceRequestValidatorForCma(

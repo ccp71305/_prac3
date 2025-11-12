@@ -12,9 +12,11 @@ import com.inttra.mercury.vas.model.inttra.response.ErrorResponse;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.validators.InttraContractPartyRequestValidatorHapagLloyd;
 import org.apache.http.client.methods.HttpGet;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.SyncInvoker;
@@ -45,8 +47,8 @@ public class HapagLloydContractClientTest {
     private Response response;
     private HapagLloydContractPartyIdentificator contractPartyIdentificator;
 
-    @Before
-    public void setUp() throws ExecutionException {
+        @BeforeEach
+        public void setUp() throws ExecutionException {
         client = mock(ExternalClient.class);
         HapaglloydAuthClient authClient = mock(HapaglloydAuthClient.class);
         InttraContractPartyRequestValidatorHapagLloyd contractValidator = mock(InttraContractPartyRequestValidatorHapagLloyd.class);
@@ -98,12 +100,12 @@ public class HapagLloydContractClientTest {
     }
 
 
-    @Test
-    public void testEmptyPartyRequest() {
+        @Test
+        public void testEmptyPartyRequest() {
         when(client.makeApiCall(eq(HttpGet.METHOD_NAME), eq(CONTRACT_URI), eq(2), any(MultivaluedMap.class),
                 any(MultivaluedMap.class), eq(SyncInvoker::get))).thenReturn(null);
         Optional<PartyResponse> partyResponse = contractClient.processContractPartyRequest("HLCU", "1234", null);
-        Assert.assertTrue(partyResponse.isEmpty());
+                assertTrue(partyResponse.isEmpty());
     }
 
     @Test
@@ -111,15 +113,15 @@ public class HapagLloydContractClientTest {
         when(client.makeApiCall(eq("GET"), any(String.class), eq(2), any(MultivaluedHashMap.class),
                 any(MultivaluedHashMap.class), any())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
-        Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(contractPartyIdentificator.getName(),
+        assertFalse(response.isEmpty());
+        assertEquals(contractPartyIdentificator.getName(),
                 response.get().getContractPartyIdentificator().getName());
-        Assert.assertEquals(contractPartyIdentificator.getSupplement(),
+        assertEquals(contractPartyIdentificator.getSupplement(),
                 response.get().getContractPartyIdentificator().getSupplement());
     }
 
-    @Test
-    public void testExceptionCase1() {
+        @Test
+        public void testExceptionCase1() {
 
         ErrorResponse errorResponse = ErrorResponse.builder().statusCode(400).build();
         errorResponse.setReasonPhrase("Something went wrong");
@@ -131,12 +133,12 @@ public class HapagLloydContractClientTest {
                 any(MultivaluedHashMap.class), any())).thenThrow(exception);
 
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
-        Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(errorResponse, response.get().getError());
+                assertFalse(response.isEmpty());
+                assertEquals(errorResponse, response.get().getError());
     }
 
-    @Test
-    public void testExceptionCase2() {
+        @Test
+        public void testExceptionCase2() {
 
         ErrorResponse errorResponse = ErrorResponse.builder().statusCode(400).build();
         errorResponse.setReasonPhrase("Something went wrong");
@@ -148,20 +150,20 @@ public class HapagLloydContractClientTest {
                 any(MultivaluedHashMap.class), any())).thenReturn(response);
 
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
-        Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(errorResponse, response.get().getError());
+                assertFalse(response.isEmpty());
+                assertEquals(errorResponse, response.get().getError());
     }
 
-    @Test
-    public void testExceptionCase3() {
+        @Test
+        public void testExceptionCase3() {
         when(response.readEntity(any(GenericType.class))).thenThrow(new RuntimeException());
         when(response.getStatusInfo()).thenReturn(Response.Status.INTERNAL_SERVER_ERROR);
         when(response.getStatus()).thenReturn(500);
         when(client.makeApiCall(eq("GET"), any(String.class), eq(2), any(MultivaluedHashMap.class),
                 any(MultivaluedHashMap.class), any())).thenReturn(response);
         Optional<PartyResponse> response = contractClient.processContractPartyRequest("HLCU", "1234", null);
-        Assert.assertFalse(response.isEmpty());
-        Assert.assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
+        assertFalse(response.isEmpty());
+        assertEquals(Integer.valueOf(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode()),
                 response.get().getError().getStatusCode());
     }
 }

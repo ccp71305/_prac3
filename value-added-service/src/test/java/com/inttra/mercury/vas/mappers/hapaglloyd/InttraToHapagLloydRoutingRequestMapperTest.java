@@ -5,12 +5,11 @@ import com.inttra.mercury.vas.TestUtil;
 import com.inttra.mercury.vas.model.hapaglloyd.constants.Haulage;
 import com.inttra.mercury.vas.model.hapaglloyd.routing.HapagLlyodRoutingRequest;
 import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.WebApplicationException;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class InttraToHapagLloydRoutingRequestMapperTest {
 
@@ -53,9 +52,58 @@ public class InttraToHapagLloydRoutingRequestMapperTest {
                 hapagLlyodRoutingRequest.getContractPartyIdentifier().getSupplement());
     }
 
-    @Test(expected = WebApplicationException.class)
-    public void testEmptyRequest() {
-        mapper = new InttraToHapagLloydRoutingRequestMapper();
-        mapper.mapRequest(null, null);
+        @Test
+        public void testEmptyRequest() {
+                mapper = new InttraToHapagLloydRoutingRequestMapper();
+                assertThrows(WebApplicationException.class, () -> mapper.mapRequest(null, null));
+        }
+
+    @Test
+    public void testMapModeOfTransport_AllBranches() throws Exception {
+        var mapper = new InttraToHapagLloydRoutingRequestMapper();
+        var method = InttraToHapagLloydRoutingRequestMapper.class.getDeclaredMethod("mapModeOfTransport", com.inttra.mercury.vas.model.inttra.constants.TransportMode.class);
+        method.setAccessible(true);
+        for (var mode : com.inttra.mercury.vas.model.inttra.constants.TransportMode.values()) {
+            method.invoke(mapper, mode);
+        }
+        // null branch
+        assertNull(method.invoke(mapper, (Object) null));
+    }
+
+    @Test
+    public void testMapHaulage_AllBranches() throws Exception {
+        var mapper = new InttraToHapagLloydRoutingRequestMapper();
+        var method = InttraToHapagLloydRoutingRequestMapper.class.getDeclaredMethod("mapHaulage", com.inttra.mercury.vas.model.inttra.constants.MovementType.class, String.class);
+        method.setAccessible(true);
+        // Export Door
+        assertEquals("DOOR", method.invoke(mapper, com.inttra.mercury.vas.model.inttra.constants.MovementType.DoorToPort, "Export"));
+        // Export Port
+        assertEquals("CONTAINER_TERMINAL", method.invoke(mapper, com.inttra.mercury.vas.model.inttra.constants.MovementType.PortToPort, "Export"));
+        // Import Door
+        assertEquals("DOOR", method.invoke(mapper, com.inttra.mercury.vas.model.inttra.constants.MovementType.PortToDoor, "Import"));
+        // Import Port
+        assertEquals("CONTAINER_TERMINAL", method.invoke(mapper, com.inttra.mercury.vas.model.inttra.constants.MovementType.PortToPort, "Import"));
+        // null and empty branches
+        assertNull(method.invoke(mapper, null, null));
+        assertNull(method.invoke(mapper, com.inttra.mercury.vas.model.inttra.constants.MovementType.PortToPort, null));
+    }
+
+    @Test
+    public void testMapContainerDetails_AllBranches() throws Exception {
+        var mapper = new InttraToHapagLloydRoutingRequestMapper();
+        var method = InttraToHapagLloydRoutingRequestMapper.class.getDeclaredMethod("mapContainerDetails", java.util.List.class);
+        method.setAccessible(true);
+        // null branch
+        assertNull(method.invoke(mapper, (Object) null));
+        // empty list branch
+        assertNull(method.invoke(mapper, java.util.Collections.emptyList()));
+        // valid list
+        var container = new com.inttra.mercury.vas.model.inttra.Container();
+        container.setIsoCode("20GP");
+        container.setQuantity(1);
+        container.setShipperOwned(true);
+        var result = (java.util.List<?>) method.invoke(mapper, java.util.Collections.singletonList(container));
+        assertNotNull(result);
+        assertEquals(1, result.size());
     }
 }

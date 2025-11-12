@@ -9,9 +9,10 @@ import com.inttra.mercury.vas.model.inttra.request.RoutingsRequest;
 import com.inttra.mercury.vas.model.inttra.response.PartyResponse;
 import com.inttra.mercury.vas.model.inttra.response.RoutingsResponse;
 import org.apache.http.HttpStatus;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.mockito.Mockito;
 
 import jakarta.ws.rs.WebApplicationException;
@@ -29,7 +30,7 @@ public class VesslVisibilityClientServiceTest {
     private HapagLloydRoutingClient routingClient;
 
 
-    @Before
+    @BeforeEach
     public void setup() {
         contractClient = Mockito.mock(HapagLloydContractClient.class);
         routingClient = Mockito.mock(HapagLloydRoutingClient.class);
@@ -42,10 +43,10 @@ public class VesslVisibilityClientServiceTest {
         Set<ExternalRoutingClient> routingClients = new HashSet<>();
         RoutingsRequest request = RoutingsRequest.builder().scacCode("HLCU").build();
         VesslVisibilityClientService service = new VesslVisibilityClientService(contractPartyClients, routingClients);
-        Assert.assertEquals(Integer.valueOf(500),
-                service.getContractParties("HLCU", "123", null).getError().getStatusCode());
-        Assert.assertEquals(Integer.valueOf(500),
-                service.getRoutings(request, null).getError().getStatusCode());
+    assertEquals(Integer.valueOf(500),
+        service.getContractParties("HLCU", "123", null).getError().getStatusCode());
+    assertEquals(Integer.valueOf(500),
+        service.getRoutings(request, null).getError().getStatusCode());
 
         Optional<PartyResponse> partyResponse = Optional.ofNullable(PartyResponse.builder().validityOfContract("2021" +
                 "-12-12").contractPartyIdentificator(PartyIdentificator.builder()
@@ -60,30 +61,30 @@ public class VesslVisibilityClientServiceTest {
         service = new VesslVisibilityClientService(contractPartyClients, routingClients);
 
         PartyResponse partyResponse1 = service.getContractParties("HLCU", "123", null);
-        Assert.assertTrue(partyResponse.isPresent());
-        Assert.assertEquals(partyResponse.get(), partyResponse1);
+    assertTrue(partyResponse.isPresent());
+    assertEquals(partyResponse.get(), partyResponse1);
         verify(contractClient, times(2)).getScacs();
         verify(contractClient, times(1)).processContractPartyRequest("HLCU", "123", null);
 
         when(contractClient.processContractPartyRequest("HLCU", "123", null)).thenThrow(new WebApplicationException());
         partyResponse1 = service.getContractParties("HLCU", "123", null);
-        Assert.assertEquals("Internal Processing Error", partyResponse1.getError().getDetail());
+    assertEquals("Internal Processing Error", partyResponse1.getError().getDetail());
 
         RoutingsRequest routingsRequest = RoutingsRequest.builder().scacCode("HLCU").build();
         RoutingsResponse response = RoutingsResponse.builder().build();
         when(routingClient.processRoutingsRequest(routingsRequest, null)).thenReturn(Optional.ofNullable(response));
         RoutingsResponse response1 = service.getRoutings(routingsRequest, null);
-        Assert.assertEquals(response, response1);
+    assertEquals(response, response1);
         verify(routingClient, times(2)).getScacs();
         verify(routingClient, times(1)).processRoutingsRequest(routingsRequest, null);
 
         when(routingClient.processRoutingsRequest(routingsRequest, null)).thenThrow(new WebApplicationException());
         response1 = service.getRoutings(routingsRequest, null);
-        Assert.assertEquals("Internal Processing Error", response1.getError().getDetail());
+    assertEquals("Internal Processing Error", response1.getError().getDetail());
 
         routingsRequest.setScacCode(null);
         response1 = service.getRoutings(routingsRequest, null);
-        Assert.assertEquals("Invalid Input", response1.getError().getDetail());
-        Assert.assertEquals(HttpStatus.SC_BAD_REQUEST, response1.getError().getStatusCode().intValue());
+    assertEquals("Invalid Input", response1.getError().getDetail());
+    assertEquals(HttpStatus.SC_BAD_REQUEST, response1.getError().getStatusCode().intValue());
     }
 }

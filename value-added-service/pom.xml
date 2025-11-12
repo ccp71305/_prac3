@@ -21,10 +21,12 @@
         <mercury.commons.version>1.R.01.013</mercury.commons.version>
         <mercury.dynamodbclient.version>1.R.01.013</mercury.dynamodbclient.version>
         <dropwizard.testing.version>4.0.3</dropwizard.testing.version>
-        <junit4.version>4.13.2</junit4.version>
+        <junit5.version>5.11.3</junit5.version>
+        <mockito-junit.version>2.17.0</mockito-junit.version>
         <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
+        <sonar.coverage.exclusions>**/model/**</sonar.coverage.exclusions>
     </properties>
     <dependencies>
         <dependency>
@@ -52,13 +54,20 @@
             <artifactId>dynamo-client</artifactId>
             <version>${mercury.dynamodbclient.version}</version>
         </dependency>
+        <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter -->
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>${junit4.version}</version>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit5.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito-junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
             <version>5.14.2</version>

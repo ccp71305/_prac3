@@ -1,30 +1,29 @@
 package com.inttra.mercury.vas.networkservices.auth;
 
-import com.inttra.mercury.auth.model.Token;
-import com.inttra.mercury.config.ServiceDefinition;
-import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.client.Client;
-import jakarta.ws.rs.client.Invocation;
-import jakarta.ws.rs.client.WebTarget;
-import jakarta.ws.rs.core.GenericType;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.ArgumentMatchers;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import com.inttra.mercury.auth.model.Token;
+import com.inttra.mercury.config.ServiceDefinition;
 
-public class AuthClientTest {
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.Invocation;
+import jakarta.ws.rs.client.WebTarget;
+import jakarta.ws.rs.core.GenericType;
+
+public class AuthClientTest implements AutoCloseable {
     private static final String ID = "id";
     private static final String SECRET = "secret";
     private static final String NAME = "name";
@@ -41,12 +40,14 @@ public class AuthClientTest {
     @Spy
     Invocation.Builder builder;
 
-    @Before
+    private AutoCloseable mocks;
+
+    @BeforeEach
     public void setup() {
-        MockitoAnnotations.initMocks(this);
+        mocks = MockitoAnnotations.openMocks(this);
         when(client.target(Mockito.anyString())).thenReturn(webTarget);
         when(webTarget.request()).thenReturn(builder);
-       // when(builder.accept(eq(APPLICATION_JSON))).thenReturn(builder);
+       // when(builder.accept(eq(APPLICATION_JSON))).thenReturn(builder;
         when(builder.header(anyString(),any())).thenReturn(builder);
         ServiceDefinition serviceDefinition = new ServiceDefinition();
         serviceDefinition.setClientId(ID);
@@ -54,6 +55,13 @@ public class AuthClientTest {
         serviceDefinition.setName(NAME);
         serviceDefinition.setUri(AUTH_URL);
         authClient = new AuthClient(client, serviceDefinition);
+    }
+
+    @Override
+    public void close() throws Exception {
+        if (mocks != null) {
+            mocks.close();
+        }
     }
 
     @Test

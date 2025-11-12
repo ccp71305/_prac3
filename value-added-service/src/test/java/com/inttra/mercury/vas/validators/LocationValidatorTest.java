@@ -2,9 +2,9 @@ package com.inttra.mercury.vas.validators;
 
 import com.inttra.mercury.vas.networkservices.geography.GeographyClient;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ public class LocationValidatorTest {
     private GeographyClient geographyClient;
     private List<String> errorMessages;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         geographyClient = Mockito.mock(GeographyClient.class);
         locationValidator = new LocationValidator(geographyClient);
@@ -29,22 +29,22 @@ public class LocationValidatorTest {
     public void testLocation() {
 
         locationValidator.validateLocation(null, "Port of Load", errorMessages);
-        Assert.assertFalse(errorMessages.isEmpty());
-        Assert.assertEquals(String.format(LocationValidator.IS_REQUIRED, "Port of Load"), errorMessages.get(0));
+    assertFalse(errorMessages.isEmpty());
+    assertEquals(String.format(LocationValidator.IS_REQUIRED, "Port of Load"), errorMessages.get(0));
 
         errorMessages.clear();
         when(geographyClient.getLocationByUncode("ABCDE")).thenReturn(null);
         locationValidator.validateLocation("ABCDE", "Port of Load", errorMessages);
-        Assert.assertFalse(errorMessages.isEmpty());
-        Assert.assertEquals(Integer.valueOf(1), Integer.valueOf(errorMessages.size()));
-        Assert.assertTrue(errorMessages.contains(String.format(LocationValidator.INVALID_VALUE, "Port of Load", "ABCDE"
-        )));
+    assertFalse(errorMessages.isEmpty());
+    assertEquals(Integer.valueOf(1), Integer.valueOf(errorMessages.size()));
+    assertTrue(errorMessages.contains(String.format(LocationValidator.INVALID_VALUE, "Port of Load", "ABCDE"
+    )));
 
         errorMessages.clear();
         Geography location = new Geography();
         location.setLocationId(1234);
         when(geographyClient.getLocationByUncode("INCOK")).thenReturn(location);
         locationValidator.validateLocation("INCOK", "Port of Load", errorMessages);
-        Assert.assertTrue(errorMessages.isEmpty());
+    assertTrue(errorMessages.isEmpty());
     }
 }

@@ -4,8 +4,8 @@ import com.google.common.cache.CacheLoader;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.vas.networkservices.NetworkClient;
 import com.inttra.mercury.vas.networkservices.geography.model.Geography;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
@@ -16,8 +16,7 @@ import org.mockito.MockitoAnnotations;
 import java.util.Arrays;
 
 import static com.inttra.mercury.vas.TestUtil.createGeography;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GeographyClientTest {
     @Mock
@@ -28,7 +27,7 @@ public class GeographyClientTest {
 
     private GeographyClient geographyClient;
 
-    @Before
+    @BeforeEach
     public void setup() {
         MockitoAnnotations.initMocks(this);
         ServiceDefinition serviceDefinition = new ServiceDefinition();

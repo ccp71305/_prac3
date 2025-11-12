@@ -1,5 +1,21 @@
 package com.inttra.mercury.vas.mappers.cma;
 
+import static com.inttra.mercury.vas.TestUtil.createContainerType;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.vas.client.cma.CmaAssetClient;
 import com.inttra.mercury.vas.config.ExternalServiceDefinition;
@@ -13,21 +29,6 @@ import com.inttra.mercury.vas.model.inttra.constants.RateLevel;
 import com.inttra.mercury.vas.model.inttra.constants.RateType;
 import com.inttra.mercury.vas.networkservices.container.ContainerTypeClient;
 import com.inttra.mercury.vas.networkservices.container.model.ContainerType;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-
-import static com.inttra.mercury.vas.TestUtil.createContainerType;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 
 public class CmaToInttraValuesAddedServiceResponseMapperTest {
     private final static String CMA_RESPONSE = "{\n" +
@@ -339,9 +340,9 @@ public class CmaToInttraValuesAddedServiceResponseMapperTest {
 
     CmaAssetClient cmaAssetClient;
 
-    @Before
+    @BeforeEach
     public void setup() {
-        MockitoAnnotations.initMocks(this);
+        MockitoAnnotations.openMocks(this);
         ExternalServiceDefinition cmaAssetDef = new ExternalServiceDefinition();
         cmaAssetDef.setUri(URL);
         cmaAssetClient = new CmaAssetClient(cmaAssetDef);
