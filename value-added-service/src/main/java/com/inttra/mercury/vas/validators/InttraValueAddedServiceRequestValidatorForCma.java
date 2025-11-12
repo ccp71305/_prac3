@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Singleton
 public class InttraValueAddedServiceRequestValidatorForCma implements InttraValueAddedServiceRequestValidation {
-    private final static DateTimeFormatter DEPARTURE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter DEPARTURE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private final GeographyClient geographyClient;
     private final ContainerTypeClient containerTypeClient;
     private final HSCodeClient hsCodeClient;

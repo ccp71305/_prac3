@@ -25,33 +25,35 @@ public class DynamoValueAddedServiceTableCommand extends AbstractDynamoCommand<V
                     Namespace namespace,
                     ValueAddedServiceConfig applicationConfig) throws InterruptedException {
         List<DynamoDbTableCreationCommandConfig> vasTableConfigs = applicationConfig.getDynamoDbTableConfig();
-        if (vasTableConfigs != null) {
-            for (DynamoDbTableCreationCommandConfig tableConfig : vasTableConfigs) {
-                Class<?> dynamoDbClass = DYNAMODB_TABLE_CLASS.get(tableConfig.getTableName());
-                if (dynamoDbClass != null) {
-                    List<DynamoDbGsiConfig> globalSecondaryIndexes =
-                            (tableConfig.getGlobalSecondaryIndexes() == null)
-                                    ? Collections.emptyList()
-                                    : tableConfig.getGlobalSecondaryIndexes();
-                    execute((client, dynamoDBMapper) -> {
-                        createTableAndWaitUntilActive(client,
+        if (vasTableConfigs == null || vasTableConfigs.isEmpty()) {
+            log.info("No DynamoDB table configuration found for Value Added Service.");
+            return;
+        } 
+        for (DynamoDbTableCreationCommandConfig tableConfig : vasTableConfigs) {
+            Class<?> dynamoDbClass = DYNAMODB_TABLE_CLASS.get(tableConfig.getTableName());
+            if (dynamoDbClass != null) {
+                List<DynamoDbGsiConfig> globalSecondaryIndexes =
+                        (tableConfig.getGlobalSecondaryIndexes() == null)
+                                ? Collections.emptyList()
+                                : tableConfig.getGlobalSecondaryIndexes();
+                execute((client, dynamoDBMapper) -> {
+                    createTableAndWaitUntilActive(client,
+                            dynamoDBMapper,
+                            dynamoDbClass,
+                            tableConfig.getReadThroughput(),
+                            tableConfig.getWriteThroughput(),
+                            globalSecondaryIndexes);
+                    if (!globalSecondaryIndexes.isEmpty()) {
+                        createGlobalSecondaryIndexesIfNotExist(globalSecondaryIndexes,
+                                client,
                                 dynamoDBMapper,
-                                dynamoDbClass,
-                                tableConfig.getReadThroughput(),
-                                tableConfig.getWriteThroughput(),
-                                globalSecondaryIndexes);
-                        if (globalSecondaryIndexes.size() > 0) {
-                            createGlobalSecondaryIndexesIfNotExist(globalSecondaryIndexes,
-                                    client,
-                                    dynamoDBMapper,
-                                    dynamoDbClass);
-                        }
-                    }, applicationConfig.getDynamoDbConfig());
-                } else {
-                    log.warn("Table name {} does not have an associated class", tableConfig.getTableName());
-                }
+                                dynamoDbClass);
+                    }
+                }, applicationConfig.getDynamoDbConfig());
+            } else {
+                log.warn("Table name {} does not have an associated class", tableConfig.getTableName());
             }
-        }
+        } 
     }
 
 

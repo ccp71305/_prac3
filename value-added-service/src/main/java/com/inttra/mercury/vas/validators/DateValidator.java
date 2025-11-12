@@ -9,7 +9,7 @@ import java.util.List;
 
 public class DateValidator {
 
-    public final static DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     public static final String DATE_VALUE_IS_INVALID = "Date value '%s' is invalid due to - %s";
     public static final String INVALID_DATE = "Date value '%s' for field '%s' is invalid due to - %s";
 

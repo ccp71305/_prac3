@@ -33,7 +33,7 @@ public class HapaglloydToInttraValuesAddedServiceResponseMapper {
     List<ValueAddedServiceProduct> mapValueAddedServiceProducts(String scacCode, List<HapagLloydValueAddedService> hapagLloydValueAddedServiceResponse, String locale) {
 
         if (hapagLloydValueAddedServiceResponse != null
-                && hapagLloydValueAddedServiceResponse.size() > 0) {
+                && !hapagLloydValueAddedServiceResponse.isEmpty()) {
             List<ValueAddedServiceProduct> valueAddedServiceProducts = new ArrayList<>();
             hapagLloydValueAddedServiceResponse
                     .stream()
