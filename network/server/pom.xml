@@ -138,6 +138,7 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>cloud-sdk-aws</artifactId>
             <version>${mercury.commons.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>message-register</artifactId>
