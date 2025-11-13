@@ -52,6 +52,9 @@ inttraDatabase:
 
 dynamoDbConfig:
   environment: inttra2_stress_auth
+  region: us-east-1
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
   sseEnabled: true
 
 logging:

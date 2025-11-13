@@ -3,8 +3,14 @@ package com.inttra.mercury.users.resources;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.model.TokenWrapper;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.persistence.TokenDao;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.base.BaseMyBatisDynamoIT;
+import com.inttra.mercury.base.IntegrationTest;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
+import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.db.migration.ServiceName;
@@ -33,22 +39,23 @@ import com.inttra.mercury.users.service.PasswordValidationService;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
 import com.inttra.mercury.xlog.service.XlogService;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.FixMethodOrder;
 import org.junit.Test;
-import org.junit.runners.MethodSorters;
+import org.junit.experimental.categories.Category;
 import org.mockito.invocation.InvocationOnMock;
 import org.mockito.stubbing.Answer;
 
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collections;
@@ -69,7 +76,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-public class UserResourceTest {
+/**
+ * Integration test for UserResource using AWS SDK 2.x and BaseMyBatisDynamoIT.
+ */
+@Category(IntegrationTest.class)
+public class UserResourceTest extends BaseMyBatisDynamoIT {
 
     public static final String USER_ALREADY_EXISTS_ERROR_MESSAGE = "User Already Exists";
     public static final String MISSING_COMPANY_ID_ERROR_MESSAGE = "Missing Company Id";
@@ -124,58 +135,73 @@ public class UserResourceTest {
     static DomainWhiteListService domainWhiteListService;
 
     protected static UIConfigurationService uiConfigurationService;
-
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            true,
-            Arrays.asList(TokenWrapper.class),
-            Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class,
-                    PTUIUserMapper.class, PTUIUserMapperReadOnly.class),
-            Arrays.asList(),
-            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
-    );
-
+    
+    private static TokenDao tokenDao;
 
     @BeforeClass
-    public static void setUp() {
-        userDao = databaseRule.getInstance(UserDao.class);
+    public static void setUpClass() throws Exception {
+        startDynamoDb();
+        setupMyBatisAndGuice(
+                Arrays.asList(UserMapper.class, UserMapperReadOnly.class, EntitlementsMapper.class,
+                        PTUIUserMapper.class, PTUIUserMapperReadOnly.class),
+                Arrays.asList(),
+                ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH);
+
+        // Initialize services and resources once for all tests
+        userDao = getInstance(UserDao.class);
         emailValidator = new EmailValidator();
-        tokenService = databaseRule.getInstance(TokenService.class);
-        ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
-        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
-        xlogService = databaseRule.getInstance(XlogService.class);
+        ptuiUserService = getInstance(PTUIUserService.class);
+        passwordValidator = getInstance(PasswordValidationService.class);
+        xlogService = getInstance(XlogService.class);
         uiConfigurationService = mock(UIConfigurationService.class);
         inttraUserDao = mock(InttraUserDao.class);
-        domainWhiteListService= mock(DomainWhiteListService.class);
+        domainWhiteListService = mock(DomainWhiteListService.class);
         validatorFactory = Validation.buildDefaultValidatorFactory();
         validator = validatorFactory.getValidator();
 
         applicationConfiguration = mock(AuthServiceConfig.class);
-        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
+        when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
         when(applicationConfiguration.getOfacCheckType()).thenReturn("ACCUITY");
-        when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
+        when(domainWhiteListService.isWhitelistedDomain(any(String.class), any(Integer.class))).thenReturn(true);
 
+        securityContext = getSecurityContext(123, 1000, new HashSet<>(Arrays.asList("NETWORK_ADMIN")));
+        securityContext1 = getSecurityContext(1234, 1000, new HashSet<>(Arrays.asList("USER_MGMT_ADMIN")));
 
-        EmailSender templateEmailSender = mock(EmailSender.class);
+        userRoles.add("NETWORK_USER");
+        userRoles.add("OCEANSCHEDULE_USER");
+        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+    }
 
-        securityContext = getSecurityContext(123,1000, new HashSet<>(Arrays.asList("NETWORK_ADMIN")));
-        securityContext1 = getSecurityContext(1234,1000, new HashSet<>(Arrays.asList("USER_MGMT_ADMIN")));
+    @Before
+    public void setUpTest() throws Exception {
+        // Initialize DynamoDB for each test
+        initializeDynamoDbClients();
+        createTable("token", TokenWrapper.class);
 
-        PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
+                .domainType(TokenWrapper.class)
+                .isFindAllUnpaginatedScanEnabled(true)
+                .build();
+        
+        final DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> tokenRepository =
+                new EnhancedDynamoRepository<>(
+                        dynamoDbClient,
+                        enhancedClient,
+                        "token",
+                        TokenWrapper.class,
+                        repositoryConfig);
+        tokenDao = new TokenDao(tokenRepository);
+        tokenService = new TokenService(tokenDao);
 
-        when(ptuiUserMgmtService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
-            private Random random = new Random();
-            @Override
-            public User answer(InvocationOnMock invocation) throws Throwable {
-                return User.builder().legacyUserId(random.nextInt(50000)).build();
-            }
-        });
-
-        Entitlement entitlement = Entitlement.builder().module("Network").build();
-        List<Entitlement> entitlements = Arrays.asList(entitlement);
-
-        EntitlementsService entitlementsService = mock(EntitlementsService.class);
+        // Update userService and userResource with the new tokenService
+        final EmailSender templateEmailSender = mock(EmailSender.class);
+        final EntitlementsService entitlementsService = mock(EntitlementsService.class);
+        final PTUIUserMgmtService ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
+        
+        // Re-setup mocks for entitlements
+        final Entitlement entitlement = Entitlement.builder().module("Network").build();
+        final List<Entitlement> entitlements = Arrays.asList(entitlement);
         when(entitlementsService.getEntitlements(1000)).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("1000")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("800000")).thenReturn(entitlements);
@@ -184,23 +210,39 @@ public class UserResourceTest {
         when(entitlementsService.getEntitlements("834286")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("806707")).thenReturn(entitlements);
         when(entitlementsService.getEntitlements("809056")).thenReturn(entitlements);
-
         when(entitlementsService.isCompanyEBillOfLadingProvider(879888)).thenReturn(true);
+        
+        when(ptuiUserMgmtService.createUser(any(User.class))).thenAnswer(new Answer<User>() {
+            private final Random random = new Random();
+            @Override
+            public User answer(final InvocationOnMock invocation) throws Throwable {
+                return User.builder().legacyUserId(random.nextInt(50000)).build();
+            }
+        });
 
         userService = new UserService(applicationConfiguration, userDao, entitlementsService, ptuiUserService, ptuiUserMgmtService, tokenService,
-                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao, mock(RestrictedPartyScreeningService.class),domainWhiteListService);
+                mock(AccuityValidationService.class), templateEmailSender, emailValidator, passwordValidator, new CryptoLib(), xlogService, inttraUserDao, mock(RestrictedPartyScreeningService.class), domainWhiteListService);
 
-        userResource = new UserResource(userDao, userService, entitlementsService, databaseRule.getInstance(TokenService.class), ptuiUserService, uiConfigurationService,applicationConfiguration,templateEmailSender);
-
-        userRoles.add("NETWORK_USER");
-        userRoles.add("OCEANSCHEDULE_USER");
-        when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+        userResource = new UserResource(userDao, userService, entitlementsService, tokenService, ptuiUserService, uiConfigurationService, applicationConfiguration, templateEmailSender);
         
-        createUser();
-        user2 = createUser(1000, "joe.coder@e2open.com", "joecoder", "E2OPEN");
-        userCompanyA = createUser(800000, "bill.coder@dhl.com", "bill.coder@dhl.com", "INTTRA");
-        userCompanyA2 = createUser(800000, "cassy.coder@dhl.com", "cassy.coder@dhl.com", "INTTRA");
-        userCompanyB = createUser( 800002, "max.coder@flexport.com", "max.coder@flexport.com", "INTTRA");
+        // Create users with real TokenService after DynamoDB is initialized
+        if (user == null) {
+            createUser();
+            user2 = createUser(1000, "joe.coder@e2open.com", "joecoder", "E2OPEN");
+            userCompanyA = createUser(800000, "bill.coder@dhl.com", "bill.coder@dhl.com", "INTTRA");
+            userCompanyA2 = createUser(800000, "cassy.coder@dhl.com", "cassy.coder@dhl.com", "INTTRA");
+            userCompanyB = createUser(800002, "max.coder@flexport.com", "max.coder@flexport.com", "INTTRA");
+        }
+    }
+
+    @After
+    public void tearDown() {
+        teardownDynamoDb();
+    }
+
+    @AfterClass
+    public static void tearDownClass() {
+        teardownMyBatis();
     }
 
     private static SecurityContext getSecurityContext(int userId, int companyId, Set<String> roles) {

@@ -18,39 +18,109 @@
     <properties>
         <build.number>1.0</build.number>
         <oracle.version>19.14.0.0</oracle.version>
-        <mercury.commons.version>1.R.01.017</mercury.commons.version>
+        <mercury.commons.version>1.0.14-SNAPSHOT</mercury.commons.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <mercury.dynamodbclient.version>1.R.01.017</mercury.dynamodbclient.version>
-        <dynamodb-local.version>2.0.0</dynamodb-local.version>
         <sqlite4java.version>1.0.392</sqlite4java.version>
         <mockito.version>5.10.0</mockito.version>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Importing JUnit BOM for consistent versioning -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>5.12.2</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
+        <!-- Lombok for code generation -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        
         <dependency>
             <groupId>com.inttra.mercury</groupId>
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
         </dependency>
 
+        <!-- Cloud SDK API Module -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>email-sender</artifactId>
-            <version>1.R.01.017</version>
+            <artifactId>cloud-sdk-api</artifactId>
+            <version>${mercury.commons.version}</version>
+        </dependency>
+
+        <!-- Cloud SDK AWS Module -->
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>cloud-sdk-aws</artifactId>
+            <version>${mercury.commons.version}</version>
+        </dependency>
+
+        <!-- DynamoDB Integration Test Framework -->
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>dynamo-integration-test</artifactId>
+            <version>${mercury.commons.version}</version>
+            <scope>test</scope>
             <exclusions>
+                <!-- Exclude logback to avoid version conflict with Dropwizard -->
                 <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
-                    <artifactId>commons</artifactId>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-core</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
+
+        <!-- AWS SDK v1 DynamoDB - For DynamoDB Local 2.5.3 compatibility -->
         <dependency>
-            <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-dynamodb</artifactId>
+            <version>1.12.721</version>
+            <scope>test</scope>
         </dependency>
 
+        <!-- JUnit 5 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Vintage Engine to run JUnit 4 tests with JUnit 5 platform -->
+        <dependency>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- AssertJ for fluent assertions -->
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>3.27.2</version>
+            <scope>test</scope>
+        </dependency>
 
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -81,26 +151,6 @@
             <artifactId>mockito-core</artifactId>
             <version>${mockito.version}</version>
             <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.amazonaws</groupId>
-            <artifactId>DynamoDBLocal</artifactId>
-            <version>${dynamodb-local.version}</version>
-            <scope>test</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-server</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-client</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.eclipse.jetty</groupId>
-                    <artifactId>jetty-alpn-client</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.freemarker</groupId>
@@ -214,6 +264,7 @@
             <artifactId>aws-mysql-jdbc</artifactId>
             <version>1.1.0</version>
         </dependency>
+
     </dependencies>
     <repositories>
         <repository>
@@ -270,12 +321,23 @@
                     <target>${maven.compiler.release}</target>
                 </configuration>
             </plugin>
+
+            <!-- Maven Surefire Plugin for Unit Tests -->
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
                 <configuration>
+                    <useModulePath>false</useModulePath>
+                    <systemPropertyVariables>
+                        <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
+                    </systemPropertyVariables>
+                    <!-- Exclude integration tests from unit test phase -->
+                    <excludes>
+                        <exclude>**/*IT.java</exclude>
+                        <exclude>**/*DaoIT.java</exclude>
+                    </excludes>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
-                    <argLine>${surefireArgLine}</argLine>
                 </configuration>
             </plugin>
             <plugin>
@@ -283,9 +345,12 @@
                 <version>3.2.5</version>
                 <configuration>
                     <includes>
-                        <include>**/*.java</include>
+                        <!-- Include DynamoDB integration tests -->
+                        <include>**/*DaoIT.java</include>
                     </includes>
-                    <groups>com.inttra.mercury.base.IntegrationTest</groups>
+                    <systemPropertyVariables>
+                        <sqlite4java.library.path>${project.build.directory}/native-libs</sqlite4java.library.path>
+                    </systemPropertyVariables>
                 </configuration>
                 <executions>
                     <execution>
@@ -310,7 +375,7 @@
                         <configuration>
                             <includeScope>test</includeScope>
                             <includeTypes>so,dll,dylib</includeTypes>
-                            <outputDirectory>${project.basedir}/native-libs</outputDirectory>
+                            <outputDirectory>${project.build.directory}/native-libs</outputDirectory>
                         </configuration>
                     </execution>
                 </executions>

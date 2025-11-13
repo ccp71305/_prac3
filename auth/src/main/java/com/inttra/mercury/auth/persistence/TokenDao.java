@@ -1,48 +1,54 @@
 package com.inttra.mercury.auth.persistence;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.Token;
 import com.inttra.mercury.auth.model.TokenWrapper;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
-import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.QuerySpec;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
+ * DAO for Token operations using cloud-sdk DatabaseRepository.
  *
  */
-public class TokenDao extends DynamoDBCrudRepository<TokenWrapper, DynamoHashKey<String>> {
+@Slf4j
+public class TokenDao {
     
+    private final DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> repository;
+
     @Inject
-    public TokenDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper,
-                dynamoDBMapperConfig,
-                DynamoRepositoryConfig
-                        .builder()
-                        .domainType(TokenWrapper.class)
-                        .build()
-        );
+    public TokenDao(DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> repository) {
+        this.repository = repository;
     }
 
     public Token addToken(Token token) {
-        TokenWrapper tokenWrapper = new TokenWrapper(token);
-        save(tokenWrapper);
+        final TokenWrapper tokenWrapper = new TokenWrapper(token);
+        repository.save(tokenWrapper);
         return token;
     }
 
     public Token updateToken(Token token) {
-        addToken(token);
+        final TokenWrapper tokenWrapper = new TokenWrapper(token);
+        repository.update(tokenWrapper);
         return token;
     }
 
     public Token getToken(String accessToken) {
-        TokenWrapper wrapper = new TokenWrapper();
-        wrapper.setHashKey(accessToken);
-        return findOne(wrapper).map(x -> x.getToken()).orElse(null);
+        final QuerySpec querySpec = DefaultQuerySpec.builder()
+            .partitionKeyValue(CloudAttributeValue.ofString(accessToken))
+            .consistentRead(true)
+            .build();
+        
+        final List<TokenWrapper> results = repository.query(querySpec);
+        return results != null && !results.isEmpty() 
+            ? results.get(0).getToken() 
+            : null;
     }
 
     public int delete(String clientId) {
@@ -51,10 +57,14 @@ public class TokenDao extends DynamoDBCrudRepository<TokenWrapper, DynamoHashKey
     }
 
     public List<Token> getActiveOneTimeTokensForUser(String principalId) {
-        List<TokenWrapper> tokenWrappers = query(TokenWrapper.TOKEN_PRINCIPAL_ID, principalId, null,"principalId = :hashKeyValue");
-        return tokenWrappers
-                .stream()
-                .map(s -> findOne(s).map(x -> x.getToken()).orElse(null))
-                .collect(Collectors.toList());
+        final QuerySpec querySpec = DefaultQuerySpec.builder()
+            .indexName(TokenWrapper.TOKEN_PRINCIPAL_ID)
+            .partitionKeyValue(CloudAttributeValue.ofString(principalId))
+            .build();
+        
+        final List<TokenWrapper> tokenWrappers = repository.query(querySpec);
+        return tokenWrappers.stream()
+            .map(TokenWrapper::getToken)
+            .collect(Collectors.toList());
     }
 }

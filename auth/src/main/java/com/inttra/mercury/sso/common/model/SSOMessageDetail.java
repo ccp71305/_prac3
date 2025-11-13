@@ -1,26 +1,24 @@
 package com.inttra.mercury.sso.common.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBRangeKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.common.base.Strings;
-import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
-import com.inttra.mercury.dynamo.converter.OffsetDateTimeSerializer;
-import com.inttra.mercury.dynamo.converter.OffsetDateTimeTypeConverter;
-import com.inttra.mercury.dynamo.respository.TimeToLive;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashAndSortKey;
-import com.inttra.mercury.utils.sso.DynamoDBJsonToMapConverter;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
+import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
+import com.inttra.mercury.utils.sso.DynamoDBJsonToMapAttributeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbSortKey;
 
 import jakarta.validation.constraints.NotEmpty;
 import java.net.URLEncoder;
@@ -32,66 +30,95 @@ import java.util.Map;
 
 import static com.inttra.mercury.sso.oauth.common.Constants.DESTINATION_URL;
 
+/**
+ * SSO message detail entity for DynamoDB operations.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client with cloud-sdk annotations.
+ * Composite key: messageId (partition key) + messageType (sort key).
+ * Includes TTL support.
+ * </p>
+ */
 @Data
 @JsonIgnoreProperties(ignoreUnknown=true)
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@DynamoDBTable(tableName = "sso_message_detail")
-public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String, String> {
+@Table(name = "sso_message_detail")
+@DynamoDbBean
+public class SSOMessageDetail {
 
-    @DynamoDBHashKey(attributeName = "messageId")
     @NotEmpty
     private String messageId;
 
-    @DynamoDBAttribute
     @NotEmpty
     private String authenticationProviderId;
 
-    @DynamoDBTypeConvertedEnum
     @NotEmpty
     private SSOType ssoType;
 
-    @DynamoDBRangeKey(attributeName = "messageType")
     @NotEmpty
     private String messageType;
 
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DynamoDBJsonToMapConverter.class)
     private Map<String, String> details;
 
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    @TTL(name="expiresOn")
     private Date expiresOn;
 
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonSerialize(using = OffsetDateTimeSerializer.class)
     private OffsetDateTime createdDateUtc;
 
-
-    @Override
-    @JsonIgnore
-    public String getHashKey() {
+    /**
+     * Returns the partition key (message ID).
+     *
+     * @return the message ID
+     */
+    @DynamoDbPartitionKey
+    public String getMessageId() {
         return messageId;
     }
 
-    @Override
-    public void setHashKey(String hashKey) {
-        this.messageId = hashKey;
+    /**
+     * Returns the sort key (message type).
+     *
+     * @return the message type
+     */
+    @DynamoDbSortKey
+    public String getMessageType() {
+        return messageType;
     }
 
-    @Override
+    /**
+     * Details map with JSON serialization.
+     *
+     * @return the details map
+     */
+    @DynamoDbConvertedBy(DynamoDBJsonToMapAttributeConverter.class)
+    public Map<String, String> getDetails() {
+        return details;
+    }
+
+    /**
+     * TTL attribute in epoch seconds.
+     *
+     * @return the expiration date
+     */
     @JsonIgnore
-    public String getSortKey() {
-        return this.messageType;
+    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    public Date getExpiresOn() {
+        return expiresOn;
     }
 
-    @Override
-    public void setSortKey(String sortKey) {
-        this.messageType = sortKey;
+    /**
+     * Created date with a custom converter.
+     *
+     * @return the created date
+     */
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
+    public OffsetDateTime getCreatedDateUtc() {
+        return createdDateUtc;
     }
 
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     @JsonIgnore
     public String getDestinationUrl() {
         if(details != null && !details.isEmpty()) {
@@ -100,10 +127,10 @@ public class SSOMessageDetail implements TimeToLive, DynamoHashAndSortKey<String
         return null;
     }
 
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     @JsonIgnore
     public String getEncodedDestinationUrl() {
         return Strings.nullToEmpty(URLEncoder.encode(
-            Base64.getEncoder().encodeToString(getDestinationUrl().getBytes(StandardCharsets.UTF_8))));
+            Base64.getEncoder().encodeToString(getDestinationUrl().getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8));
     }
 }

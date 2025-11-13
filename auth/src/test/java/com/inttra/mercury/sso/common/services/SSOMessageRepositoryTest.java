@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -31,11 +32,13 @@ public class SSOMessageRepositoryTest {
     @Test
     public void getSSOMessageDetail() throws IOException {
         SSOMessageDetail messageDetail = ResourceHelper.getJsonResource("sso/common/ssomessagedetail.json", SSOMessageDetail.class);
-        when(messageDetailDao.findOne(any(SSOMessageDetail.class))).thenReturn(Optional.of(messageDetail));
-        Optional<SSOMessageDetail> result = ssoMessageRepository.getSSOMessageDetail("86e7d11ef91b4c5a8ca7b11e251ea76b", "AuthenticationRequest");
+        String messageId = "86e7d11ef91b4c5a8ca7b11e251ea76b";
+        String messageType = "AuthenticationRequest";
+        when(messageDetailDao.findById(eq(messageId), eq(messageType))).thenReturn(Optional.of(messageDetail));
+        Optional<SSOMessageDetail> result = ssoMessageRepository.getSSOMessageDetail(messageId, messageType);
         Assert.assertNotNull(result);
         Assert.assertTrue(result.isPresent());
-        verify(messageDetailDao, times(1)).findOne(any(SSOMessageDetail.class));
+        verify(messageDetailDao, times(1)).findById(eq(messageId), eq(messageType));
         verifyNoMoreInteractions(messageDetailDao);
     }
 

@@ -22,7 +22,7 @@ public final class RandomGenerator {
     }
 
     public static String generate () {
-        String randomNum = new Integer(prng.nextInt()).toString();
+        String randomNum = String.valueOf(prng.nextInt());
         byte[] result =  sha.digest(randomNum.getBytes());
         return hexEncode(result);
     }

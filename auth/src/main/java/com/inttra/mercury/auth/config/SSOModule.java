@@ -2,10 +2,11 @@ package com.inttra.mercury.auth.config;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Binder;
+import com.google.inject.Provides;
 import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.common.AuthKeyManager;
 import com.inttra.mercury.auth.common.AuthKeyStore;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
 import com.inttra.mercury.sso.saml.model.SAMLMetadata;
 import com.inttra.mercury.sso.saml.services.common.X509CredentialImpl;
 import com.inttra.mercury.sso.saml.services.metadata.IDPMetadataProvider;
@@ -52,18 +53,12 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SSOModule extends AbstractModule {
 
-    private SamlConfig samlConfig;
-    private Environment environment;
-    private DynamoDbConfig dynamoDbConfig;
-
-    private StaticBasicParserPool parserPool;
-    private MetadataManager metadataManager = null;
-    private AuthServiceConfig authServiceConfig;
+    private final SamlConfig samlConfig;
+    private final StaticBasicParserPool parserPool;
+    private final AuthServiceConfig authServiceConfig;
 
     public SSOModule(AuthServiceConfig authServiceConfig, Environment environment) {
         this.samlConfig = authServiceConfig.getSamlConfig();
-        this.dynamoDbConfig = authServiceConfig.getDynamoDbConfig();
-        this.environment = environment;
         this.parserPool = new StaticBasicParserPool();
         this.authServiceConfig = authServiceConfig;
     }
@@ -95,58 +90,70 @@ public class SSOModule extends AbstractModule {
             throw new RuntimeException("Error while initialization of parser pool", e);
         }
 
+        // MetadataManager and SecurityPolicyResolver will be provided by @Provides methods
+        // to allow injection of DynamoDbClientConfig
+    }
+    
+    /**
+     * Provides MetadataManager with injected DynamoDbClientConfig.
+     * This allows reuse of the shared DynamoDB client configuration from AuthDynamoModule.
+     *
+     * @param clientConfig the shared DynamoDB client configuration
+     * @param keyManager the authentication key manager
+     * @return configured MetadataManager instance
+     */
+    @Provides
+    public MetadataManager provideMetadataManager(DynamoDbClientConfig clientConfig, 
+                                                  AuthKeyManager keyManager) {
         try {
-            log.info("Loading metadata providers");
-            List<MetadataProvider> metadataProviders = new ArrayList<>();
-            // add IDP metadata provide
+            log.info("Loading metadata providers with shared DynamoDbClientConfig");
+            final List<MetadataProvider> metadataProviders = new ArrayList<>();
+            
+            // add IDP metadata provider
             metadataProviders.add(new IDPMetadataProvider(keyManager, samlConfig));
 
             // add SP Metadata
             metadataProviders.add(new SPMetadataProvider(keyManager, samlConfig));
 
-            // add external sp metadata providers.
-            addExternalMetadataProviders(metadataProviders);
-            metadataManager = new MetadataManager(metadataProviders);
-            metadataManager.setKeyManager(keyManager);
-            metadataManager.refreshMetadata();
-            bind(MetadataManager.class).toInstance(metadataManager);
-
+            // add external sp metadata providers using shared client config
+            addExternalMetadataProviders(metadataProviders, clientConfig);
+            
+            final MetadataManager manager = new MetadataManager(metadataProviders);
+            manager.setKeyManager(keyManager);
+            manager.refreshMetadata();
+            return manager;
         } catch (Exception e) {
             throw new RuntimeException("Error while loading external metadata", e);
         }
-
-        SecurityPolicy securityPolicy = new BasicSecurityPolicy();
-        securityPolicy.getPolicyRules().addAll(getSecurityPolicyRules());
-        bind(SecurityPolicyResolver.class).toInstance(new StaticSecurityPolicyResolver(securityPolicy));
     }
-
-    private AuthKeyManager getNewKeyManager() {
-        try {
-            AuthKeyStore authKeyStore = new AuthKeyStore(samlConfig);
-            return new AuthKeyManager(authKeyStore.getKeyStore(), authKeyStore.getEntityIdPasswordMap(), null);
-        } catch (Exception e) {
-            throw new RuntimeException("Error while creating a new KeyManager", e);
-        }
-    }
-
+    
     /**
-     * Add all the external metadata from the Database.
-     * @param metadataProviders List of Metadataproviders
-     * @throws IOException
+     * Provides SecurityPolicyResolver configured with security policy rules.
+     * Depends on MetadataManager being available.
+     *
+     * @param metadataManager the metadata manager
+     * @return configured SecurityPolicyResolver
      */
-    private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders) throws IOException {
-
-        List<SAMLMetadata> metadataList = new ExternalMetadataProvider(dynamoDbConfig).getAllMetadata();
-        metadataList.forEach(metadata -> metadataProviders.add(new StoredMetadataProvider(metadata, parserPool)));
+    @Provides
+    public SecurityPolicyResolver provideSecurityPolicyResolver(MetadataManager metadataManager) {
+        final SecurityPolicy securityPolicy = new BasicSecurityPolicy();
+        securityPolicy.getPolicyRules().addAll(getSecurityPolicyRules(metadataManager));
+        return new StaticSecurityPolicyResolver(securityPolicy);
     }
+    
+    /**
+     * Provides SecurityPolicyRules for the SecurityPolicy.
+     *
+     * @param metadataManager the metadata manager
+     * @return list of security policy rules
+     */
+    private List<SecurityPolicyRule> getSecurityPolicyRules(MetadataManager metadataManager) {
+        final List<SecurityPolicyRule> securityPolicyRuleList = new ArrayList<>();
 
-    private List<SecurityPolicyRule> getSecurityPolicyRules() {
-        List<SecurityPolicyRule> securityPolicyRuleList = new ArrayList<>();
-
-        List<Credential> allCredentialList = getAllCredentials();
-        CollectionCredentialResolver credResolver = new CollectionCredentialResolver(allCredentialList);
-        KeyInfoCredentialResolver keyInfoResolver = SecurityHelper.buildBasicInlineKeyInfoResolver();
-        SignatureTrustEngine engine = new ExplicitKeySignatureTrustEngine(credResolver, keyInfoResolver);
+        final List<Credential> allCredentialList = getAllCredentials(metadataManager);
+        final CollectionCredentialResolver credResolver = new CollectionCredentialResolver(allCredentialList);
+        final KeyInfoCredentialResolver keyInfoResolver = SecurityHelper.buildBasicInlineKeyInfoResolver();
+        final SignatureTrustEngine engine = new ExplicitKeySignatureTrustEngine(credResolver, keyInfoResolver);
 
         // IssueInstant Rule
         securityPolicyRuleList.add(new IssueInstantRule(samlConfig.getIdp().getClockSkew(), samlConfig.getIdp().getExpiresAfter()));
@@ -157,14 +164,35 @@ public class SSOModule extends AbstractModule {
         //SAML2HTTPPostSimpleSignRule
         securityPolicyRuleList.add(new SAML2HTTPPostSimpleSignRule(engine, this.parserPool, keyInfoResolver));
 
-
         return securityPolicyRuleList;
+    }
+    
+    private AuthKeyManager getNewKeyManager() {
+        try {
+            final AuthKeyStore authKeyStore = new AuthKeyStore(samlConfig);
+            return new AuthKeyManager(authKeyStore.getKeyStore(), authKeyStore.getEntityIdPasswordMap(), null);
+        } catch (Exception e) {
+            throw new RuntimeException("Error while creating a new KeyManager", e);
+        }
+    }
 
+    /**
+     * Add all the external metadata from the Database.
+     * Uses the DynamoDbClientConfig from the injector to reuse the shared configuration.
+     *
+     * @param metadataProviders List of Metadataproviders
+     * @param clientConfig the shared DynamoDB client configuration
+     * @throws IOException if metadata loading fails
+     */
+    private void addExternalMetadataProviders(List<MetadataProvider> metadataProviders, 
+                                             DynamoDbClientConfig clientConfig) throws IOException {
+        final List<SAMLMetadata> metadataList = new ExternalMetadataProvider(clientConfig).getAllMetadata();
+        metadataList.forEach(metadata -> metadataProviders.add(new StoredMetadataProvider(metadata, parserPool)));
     }
 
 
-    private List<Credential> getAllCredentials() {
-        List<Credential> credentialList = new ArrayList<>();
+    private List<Credential> getAllCredentials(MetadataManager metadataManager) {
+        final List<Credential> credentialList = new ArrayList<>();
 
         if (metadataManager == null || metadataManager.getAvailableProviders() == null || metadataManager.getAvailableProviders().isEmpty()) {
             throw new RuntimeException("Metadata manager is not initialized.");

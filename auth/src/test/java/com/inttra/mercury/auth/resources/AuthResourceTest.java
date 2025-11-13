@@ -17,7 +17,8 @@ import com.inttra.mercury.auth.persistence.RolesDao;
 import com.inttra.mercury.auth.persistence.mapper.aurora.RolesMapper;
 import com.inttra.mercury.auth.persistence.mapper.aurora.UserProfilePreferencesMapper;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
-import com.inttra.mercury.base.GuiceDatabaseRule;
+import com.inttra.mercury.auth.persistence.TokenDao;
+import com.inttra.mercury.base.BaseMyBatisDynamoIT;
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.clients.model.ClientRole;
 import com.inttra.mercury.clients.persistence.ClientDao;
@@ -25,6 +26,11 @@ import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapper;
 import com.inttra.mercury.clients.persistence.mapper.aurora.ClientMapperReadOnly;
 import com.inttra.mercury.clients.providers.inttra.ClientService;
 import com.inttra.mercury.clients.resources.ClientResource;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
+import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.PartnerDetail;
 import com.inttra.mercury.config.SecurityResources;
@@ -65,10 +71,11 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.BeforeClass;
-import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
 
@@ -76,7 +83,9 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -93,10 +102,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- *
+ * Integration test for AuthResource using AWS SDK 2.x DynamoDb
+ * combined with MyBatis/MySQL infrastructure.
  */
 @Category(IntegrationTest.class)
-public class AuthResourceTest {
+public class AuthResourceTest extends BaseMyBatisDynamoIT {
 
     public static final String ODEX = "odex_1";
     public static final String CLIENT_SECRET = "Secret";
@@ -142,19 +152,24 @@ public class AuthResourceTest {
 
     static DomainWhiteListService domainWhiteListService;
 
-    @ClassRule
-    public static GuiceDatabaseRule databaseRule = new GuiceDatabaseRule(
-            true,
-            Arrays.asList(TokenWrapper.class),
-            Arrays.asList(ClientMapper.class, ClientMapperReadOnly.class, UserMapper.class, UserMapperReadOnly.class,
-                    EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class,
-                    UserProfilePreferencesMapper.class),
-            Arrays.asList(),
-            ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
-    );
+    private static TokenDao tokenDao;
+    private static DatabaseRepository<TokenWrapper, DefaultPartitionKey<String>> tokenRepository;
 
     @BeforeClass
     public static void before() {
+        // Start DynamoDB Local first
+        startDynamoDb();
+        
+        // Setup MyBatis, MySQL, and Guice infrastructure
+        setupMyBatisAndGuice(
+                Arrays.asList(ClientMapper.class, ClientMapperReadOnly.class, UserMapper.class, UserMapperReadOnly.class,
+                        EntitlementsMapper.class, RolesMapper.class, PTUIUserMapper.class, PTUIUserMapperReadOnly.class,
+                        UserProfilePreferencesMapper.class),
+            List.of(),
+                ServiceName.NETWORK_PARTICIPANT, ServiceName.AUTH
+        );
+        
+        // Setup mocks and services that don't require DynamoDB
         domainWhiteListService= mock(DomainWhiteListService.class);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123).companyId(1000).companyName("Inttra")
@@ -163,29 +178,27 @@ public class AuthResourceTest {
                 .roles(new HashSet<>(Arrays.asList("NETWORK_ADMIN")))
                 .build());
 
-        ClientDao clientDao = databaseRule.getInstance(ClientDao.class);
-        UserDao userDao = databaseRule.getInstance(UserDao.class);
-        AuthServiceConfig applicationConfiguration = new AuthServiceConfig();
-        applicationConfiguration.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
-        EmailClient emailClient = new EmailClient(applicationConfiguration);
-        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), databaseRule.getInstance(EntitlementsService.class), databaseRule.getInstance(ClientService.class));
+        ClientDao clientDao = getInstance(ClientDao.class);
+        AuthServiceConfig appConfig = new AuthServiceConfig();
+        appConfig.setMailConfig(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
+        EmailService mockEmailService = mock(EmailService.class);
+        EmailClient emailClient = new EmailClient(appConfig, mockEmailService);
+        clientResource = new ClientResource(clientDao, new CryptoLib(), new EmailValidator(), emailClient, new TemplateEngine(), getInstance(EntitlementsService.class), getInstance(ClientService.class));
 
-        tokenService = databaseRule.getInstance(TokenService.class);
-        clientService = databaseRule.getInstance(ClientService.class);
-
-        rolesDao = databaseRule.getInstance(RolesDao.class);
+        clientService = getInstance(ClientService.class);
+        rolesDao = getInstance(RolesDao.class);
 
         entitlementsDao = mock(EntitlementsDao.class);
         when(entitlementsDao.getAllEntitlements())
-                .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
+                .thenReturn(Collections.singletonList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
         when(entitlementsDao.getEntitlements(1))
-                .thenReturn(Arrays.asList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
+                .thenReturn(Collections.singletonList(Entitlement.builder().networkParticipantId(1).module("OceanSchedule").rootPath("oceanschedules").build()));
 
         entitlementsService = new EntitlementsService(entitlementsDao);
 
-        ptuiUserService = databaseRule.getInstance(PTUIUserService.class);
-        emailValidator = databaseRule.getInstance(EmailValidator.class);
-        passwordValidator = databaseRule.getInstance(PasswordValidationService.class);
+        ptuiUserService = getInstance(PTUIUserService.class);
+        emailValidator = getInstance(EmailValidator.class);
+        passwordValidator = getInstance(PasswordValidationService.class);
         idpService = mock(IdpService.class);
         spService = mock(SpService.class);
 
@@ -202,37 +215,72 @@ public class AuthResourceTest {
         when(domainWhiteListService.isWhitelistedDomain(any(String.class),any(Integer.class))).thenReturn(true);
 
         jerseyClient = ClientBuilder.newClient();
+    }
 
-        userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
-                mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
-                mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
-
-        userProfilePreferencesService = databaseRule.getInstance(UserProfilePreferencesService.class);
-        authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService, uiConfigurationService);
-        client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
-              .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
-        clientResource.addClient(client);
-        clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build(), ClientRole.builder().clientId(client.getClientId()).role("SUDO_ADMIN").build()));
-
-/*        User user = User.builder().firstName("Joe").surName("Coder").networkParticipantId(1).loginName("devtest@inttra.com").companyId(1000)
-                .emailAddress("devtest@inttra.com").primaryPhone("+1 (973) 906 3906").companyName("dev org").build();
-
-        Set<String> roles = new HashSet<>();
-        roles.add("NETWORK_USER");
-        roles.add("OCEANSCHEDULE_USER");
-
-        user.setRoles(roles);
-        userService.createInttraUser(user);*/
-
-
-        // register client
-        Client newClient = Client.builder()
-                .clientName("TestClient")
-                .companyId(1000)
-                .emailAddress("test@inttra.com")
-                .roles(Arrays.asList("NETWORK_USER").stream().collect(Collectors.toSet()))
+    @Before
+    public void setupDynamoTables() {
+        // Initialize instance DynamoDB clients from static clients
+        initializeDynamoDbClients();
+        
+        // Create DynamoDB table and repository for TokenWrapper before each test
+        createTable("token", TokenWrapper.class);
+        
+        final DynamoRepositoryConfig repositoryConfig = DynamoRepositoryConfig.builder()
+                .domainType(TokenWrapper.class)
+                .isFindAllUnpaginatedScanEnabled(true)
                 .build();
-        newClientCreated = clientResource.registerClient(securityContext, newClient);
+        
+        tokenRepository = new EnhancedDynamoRepository<>(
+                dynamoDbClient,
+                enhancedClient,
+                "token",
+                TokenWrapper.class,
+                repositoryConfig
+        );
+        
+        tokenDao = new TokenDao(tokenRepository);
+        
+        // Now create TokenService and dependent services
+        if (tokenService == null) {
+            tokenService = new TokenService(tokenDao);
+        }
+        
+        // Create userService
+        if (userService == null) {
+            UserDao userDao = getInstance(UserDao.class);
+            userService = new UserService(applicationConfiguration, userDao, mock(EntitlementsService.class), ptuiUserService, mock(PTUIUserMgmtService.class), tokenService,
+                    mock(AccuityValidationService.class), mock(EmailSender.class), emailValidator, passwordValidator, new CryptoLib(),
+                    mock(XlogService.class), mock(InttraUserDao.class), mock(RestrictedPartyScreeningService.class),domainWhiteListService);
+        }
+        
+        // Create authenticationResource
+        if (authenticationResource == null) {
+            userProfilePreferencesService = getInstance(UserProfilePreferencesService.class);
+            authenticationResource = new AuthResource(applicationConfiguration, clientService, tokenService, entitlementsService, userService, rolesDao, ptuiUserService, new I18nService(), userProfilePreferencesService, idpService, spService, uiConfigurationService);
+        }
+        
+        // Create test client data once
+        if (client == null) {
+            client = Client.builder().clientId("3").clientName(ODEX).clientSecret(CLIENT_SECRET).clientType("Application").companyId(1000)
+                  .tokenExpiryType("InactivityTimeout").tokenTtl(3600).status("Active").build();
+            clientResource.addClient(client);
+            clientResource.addClientRole(client.getClientId(), Arrays.asList(ClientRole.builder().clientId(client.getClientId()).role("NETWORK_USER").build(), ClientRole.builder().clientId(client.getClientId()).role("SUDO_ADMIN").build()));
+            
+            // register client
+            Client newClient = Client.builder()
+                    .clientName("TestClient")
+                    .companyId(1000)
+                    .emailAddress("test@inttra.com")
+                    .roles(Arrays.asList("NETWORK_USER").stream().collect(Collectors.toSet()))
+                    .build();
+            newClientCreated = clientResource.registerClient(securityContext, newClient);
+        }
+    }
+    
+    @After
+    public void cleanupDynamoTables() {
+        // Cleanup DynamoDB tables after each test
+        teardownDynamoDb();
     }
 
     @Test

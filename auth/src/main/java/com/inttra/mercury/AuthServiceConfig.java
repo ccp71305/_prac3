@@ -6,10 +6,10 @@ import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.PTUIConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.XlogConfig;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.security.model.TextEncryptionConfig;
 import io.dropwizard.db.DataSourceFactory;
 import lombok.Getter;
@@ -43,7 +43,10 @@ public class AuthServiceConfig extends ApplicationConfiguration
     
     @Valid
     @NotNull
-    private DynamoDbConfig dynamoDbConfig;
+    @Getter
+    @Setter
+    @JsonProperty("dynamoDbConfig")
+    private BaseDynamoDbConfig dynamoDbConfig;
 
     @NotNull
     private XlogConfig xlogConfig;
@@ -113,15 +116,6 @@ public class AuthServiceConfig extends ApplicationConfiguration
     @JsonProperty("accuityConfig")
     public void setAccuityConfig(AccuityConfig accuityConfig) {
         this.accuityConfig = accuityConfig;
-    }
-
-
-    public DynamoDbConfig getDynamoDbConfig() {
-        return dynamoDbConfig;
-    }
-
-    public void setDynamoDbConfig(DynamoDbConfig dynamoDbConfig) {
-        this.dynamoDbConfig = dynamoDbConfig;
     }
 
     @JsonProperty("xlogConfig")

@@ -18,8 +18,7 @@ public class SSOMessageRepository {
     }
 
     public Optional<SSOMessageDetail> getSSOMessageDetail(String messageId, String messageType) {
-        SSOMessageDetail key = SSOMessageDetail.builder().messageId(messageId).messageType(messageType).build();
-        return ssoMessageDetailDao.findOne(key);
+        return ssoMessageDetailDao.findById(messageId, messageType);
     }
 
     public void saveSSOMessageDetail(SSOMessageDetail ssoMessageDetail) {

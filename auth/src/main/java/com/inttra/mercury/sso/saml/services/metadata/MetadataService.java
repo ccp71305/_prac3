@@ -16,8 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.opensaml.saml2.metadata.EntityDescriptor;
 import org.opensaml.saml2.metadata.RoleDescriptor;
 import org.opensaml.xml.io.UnmarshallingException;
-
-;
 import javax.xml.namespace.QName;
 import java.util.ArrayList;
 import java.util.List;
