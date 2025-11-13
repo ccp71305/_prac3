@@ -1,41 +1,38 @@
 package com.inttra.mercury.messageRegister.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import com.inttra.mercury.messageRegister.support.DateToEpochSecond;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
+import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
 import com.inttra.mercury.messageRegister.support.Expires;
-import com.inttra.mercury.messageRegister.support.OffsetDateTimeTypeConverter;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttribute;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
 import java.time.OffsetDateTime;
 import java.util.Date;
 
+/**
+ * Domain model for message register stored in DynamoDB.
+ * Uses AWS SDK 2.x Enhanced Client annotations.
+ */
 @Data
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)
-@DynamoDBTable(tableName = "message_register")
-public class MessageRegister implements Expires, DynamoHashKey<String> {
+@Table(name = "message_register")
+@DynamoDbBean
+public class MessageRegister implements Expires {
 
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime creationTime;
-
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date expirationTime;
-
-    @DynamoDBIgnore
     private String id;
-
-    @DynamoDBAttribute
     private String status;
 
     public MessageRegister(String id, OffsetDateTime creationTime, Date expirationTime, String status) {
@@ -49,17 +46,21 @@ public class MessageRegister implements Expires, DynamoHashKey<String> {
         this.id = id;
     }
 
-
-    @Override
-    @JsonIgnore
-    @DynamoDBHashKey
-    @DynamoDBAttribute(attributeName = "id")
-    public String getHashKey() {
-        return this.id;
+    @DynamoDbPartitionKey
+    @DynamoDbAttribute("id")
+    public String getId() {
+        return id;
     }
 
-    @Override
-    public void setHashKey(String hashKey) {
-        this.id = hashKey;
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
+    public OffsetDateTime getCreationTime() {
+        return creationTime;
+    }
+
+    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    public Date getExpirationTime() {
+        return expirationTime;
     }
 }

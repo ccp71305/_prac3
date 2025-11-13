@@ -5,7 +5,6 @@ import com.google.common.base.Strings;
 import com.google.gson.Gson;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.subscriptions.model.*;
@@ -92,8 +91,7 @@ public class SubscriptionsResource {
         InttraPrincipal actor = (InttraPrincipal) securityContext.getUserPrincipal();
         try {
             return subscriptionsService.updateActiveFlag(actor, hashKey, Boolean.valueOf(activeFlag));
-        }
-        catch (DBRecordNotFoundException ex) {
+        } catch (IllegalArgumentException ex) {
             throw new NotFoundException(ex);
         }
     }
@@ -158,7 +156,7 @@ public class SubscriptionsResource {
 
         try {
             subscriptionsService.deleteSubscriptionById(hashKey);
-        } catch (DBRecordNotFoundException e) {
+        } catch (IllegalArgumentException e) {
             throw new NotFoundException(e);
         }
     }

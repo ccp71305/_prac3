@@ -1,48 +1,56 @@
 package com.inttra.mercury.optionalvalidations.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
+/**
+ * Audit information for optional validation entities.
+ * Uses AWS SDK 2.x Enhanced Client annotations.
+ */
 @Data
-@DynamoDBDocument
+@DynamoDbBean
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Audit {
     private String createdById;
-
     private String createdByType;
-
     private String createdBy;
-
     private String createdByChannel;
-
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime createdDateUtc;
-
     private String lastModifiedById;
-
     private String lastModifiedByType;
-
     private String lastModifiedBy;
-
     private String lastModifiedByChannel;
-
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private OffsetDateTime lastModifiedDateUtc;
+
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
+    public OffsetDateTime getCreatedDateUtc() {
+        return createdDateUtc;
+    }
+
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
+    public OffsetDateTime getLastModifiedDateUtc() {
+        return lastModifiedDateUtc;
+    }
 
     public Audit(InttraPrincipal actor) {
         this(actor, OffsetDateTime.now(Clock.systemUTC()));
@@ -67,5 +75,4 @@ public class Audit {
         setLastModifiedByChannel(actor.getChannel());
         setLastModifiedDateUtc(lastModifiedDateUtc);
     }
-
 }

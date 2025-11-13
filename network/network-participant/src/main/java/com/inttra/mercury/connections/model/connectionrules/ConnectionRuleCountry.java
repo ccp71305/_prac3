@@ -1,7 +1,5 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.connections.model.FieldIdentifier;
@@ -11,6 +9,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
@@ -19,7 +19,7 @@ import jakarta.validation.constraints.Positive;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ConnectionRuleCountry extends FieldIdentifier<ConnectionRuleCountry> {
 
@@ -36,28 +36,28 @@ public class ConnectionRuleCountry extends FieldIdentifier<ConnectionRuleCountry
 
     @Override
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public String toString() {
         return String.format("Id: %s, Name: %s, Code: %s", id, name, code);
     }
 
     @Override
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public String getFieldName() {
         return "connectionRuleCountry";
     }
 
     @Override
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public String getDisplayName() {
         return "Connection Rule Country";
     }
 
     @Override
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public boolean hasSameIdentifier(ConnectionRuleCountry fieldToCompare) {
         return fieldToCompare == null ? false :
                 this.id == fieldToCompare.id;

@@ -4,7 +4,6 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidationDefinition;
@@ -87,11 +86,7 @@ public class OptionalValidationResource {
     @Path("/{hashKey}")
     @RolesAllowed({"NETWORK_ADMIN"})
     public void deleteOptionalValidation(@PathParam("hashKey") @NotNull String hashKey){
-        try {
-            optionalValidationsService.deleteOptionalValidation(hashKey);
-        } catch (DBRecordNotFoundException e) {
-            throw new NotFoundException(e);
-        }
+        optionalValidationsService.deleteOptionalValidation(hashKey);
     }
 
 
@@ -103,7 +98,7 @@ public class OptionalValidationResource {
         try {
             Boolean activeFlagValue = Boolean.valueOf(activeFlag);
             return optionalValidationsService.updateActiveFlag((InttraPrincipal) securityContext.getUserPrincipal(), hashKey, activeFlagValue);
-        } catch (DBRecordNotFoundException e) {
+        } catch (IllegalArgumentException e) {
             throw new NotFoundException(e);
         }
     }

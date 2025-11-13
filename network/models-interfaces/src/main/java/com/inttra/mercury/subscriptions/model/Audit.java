@@ -1,36 +1,43 @@
 package com.inttra.mercury.subscriptions.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import java.time.Clock;
-import java.time.OffsetDateTime;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeSerializer;
+import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
+
+/**
+ * Audit information for subscription entities.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client with cloud-sdk annotations.
+ * </p>
+ */
 @Data
-@DynamoDBDocument
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonIgnoreProperties(ignoreUnknown = true)
+@DynamoDbBean
 public class Audit {
     private String createdById;
     private String createdBy;
 
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonSerialize(using = OffsetDateTimeTypeConverter.class)
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
     private OffsetDateTime createdDateUtc;
 
     private String lastModifiedById;
     private String lastModifiedBy;
     
-    @DynamoDBTypeConverted(converter = OffsetDateTimeTypeConverter.class)
-    @JsonSerialize(using = OffsetDateTimeTypeConverter.class)
+    @JsonSerialize(using = OffsetDateTimeSerializer.class)
     private OffsetDateTime lastModifiedDateUtc;
 
     public Audit(InttraPrincipal actor) {
@@ -47,6 +54,16 @@ public class Audit {
         setLastModifiedById(actor.getId());
         setLastModifiedBy(actor.getName());
         setLastModifiedDateUtc(OffsetDateTime.now(Clock.systemUTC()));
+    }
+    
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    public OffsetDateTime getCreatedDateUtc() {
+        return createdDateUtc;
+    }
+    
+    @DynamoDbConvertedBy(OffsetDateTimeTypeConverter.class)
+    public OffsetDateTime getLastModifiedDateUtc() {
+        return lastModifiedDateUtc;
     }
     
 }

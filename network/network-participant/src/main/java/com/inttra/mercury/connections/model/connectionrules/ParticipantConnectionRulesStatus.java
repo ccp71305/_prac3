@@ -1,6 +1,5 @@
 package com.inttra.mercury.connections.model.connectionrules;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -13,6 +12,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
 
 import jakarta.validation.constraints.Min;
 import java.time.Clock;
@@ -79,7 +79,7 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public static ParticipantConnectionRulesStatusBuilder builderFromAttributes(NetworkParticipantAttribute statusAttribute, NetworkParticipantAttribute statusAuditIdAttribute) {
         if(statusAttribute == null || !NetworkParticipantAttributeType.EnableConnectionRules.getDbKey().equalsIgnoreCase(statusAttribute.getName())) {
             throw new IllegalArgumentException("Invalid Attributes ");
@@ -97,7 +97,7 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public static ParticipantConnectionRulesStatus getDefaultInstance(int networkParticipantId) {
         return ParticipantConnectionRulesStatus.builder()
                 .networkParticipantId(networkParticipantId)
@@ -107,7 +107,7 @@ public class ParticipantConnectionRulesStatus extends ObjectComparison<Participa
     }
 
     @JsonIgnore
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     public NetworkParticipantAttribute getNetworkParticipantAttribute() {
         return NetworkParticipantAttribute.builder()
                 .id(this.participantAttributeId)

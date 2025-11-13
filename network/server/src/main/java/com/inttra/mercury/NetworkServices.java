@@ -52,10 +52,10 @@ import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
 import com.inttra.mercury.dgs.resources.DGSResource;
+import com.inttra.mercury.config.NetworkDynamoModule;
 import com.inttra.mercury.domainwhitelist.persistence.DomainWhitelistMapper;
 import com.inttra.mercury.domainwhitelist.resource.DomainWhitelistResource;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.dynamodb.DynamoTableCommand;
+import com.inttra.mercury.dynamodb.NetworkDynamoDbAdminCommand;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.EBLProviderMapper;
@@ -370,7 +370,7 @@ public class NetworkServices {
 
                 InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                                 .configurationClass(NetworkServicesConfig.class)
-                                .command(new DynamoTableCommand())
+                                .command(new NetworkDynamoDbAdminCommand())
                                 .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
                                 .resources(resourceList)
                                 .tasks(taskList)
@@ -412,7 +412,7 @@ public class NetworkServices {
                                                 .build())
 
                                 .moduleGenerator((c, e) -> new ServerModule(c, e))
-                                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
+                                .moduleGenerator((c, e) -> new NetworkDynamoModule(c, e))
                                 .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
                                 .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
                                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c, e))

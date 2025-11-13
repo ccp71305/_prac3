@@ -25,25 +25,17 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <dependency>
-            <groupId>com.amazonaws</groupId>
-            <artifactId>aws-java-sdk-dynamodb</artifactId>
-            <version>${aws.java.sdk.version}</version>
-        </dependency>
+        <!-- Cloud SDK API Module -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.amazonaws</groupId>
-                    <artifactId>aws-java-sdk-dynamodb</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.inttra.mercury</groupId>
-                    <artifactId>commons</artifactId>
-                </exclusion>
-            </exclusions>
+            <artifactId>cloud-sdk-api</artifactId>
+            <version>${mercury.commons.version}</version>
+        </dependency>
+        <!-- Cloud SDK AWS Module -->
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>cloud-sdk-aws</artifactId>
+            <version>${mercury.commons.version}</version>
         </dependency>
     </dependencies>
     <build>

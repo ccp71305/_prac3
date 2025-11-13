@@ -1,16 +1,13 @@
 package com.inttra.mercury.subscriptions.persistence;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.QuerySpec;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
 import com.inttra.mercury.config.ParameterStoreLookup;
-import com.inttra.mercury.database.DatabaseUtils;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
-import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
 import com.inttra.mercury.security.Encryptor;
 import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.ModuleType;
@@ -36,41 +33,93 @@ import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_S
 import static com.inttra.mercury.subscriptions.model.Subscription.SUBSCRIPTION_SORT_BY_MODULETYPE;
 
 @Slf4j
-public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, DynamoHashKey<String>> {
+public class SubscriptionsDao {
 
+    private final DatabaseRepository<Subscription, DefaultPartitionKey<String>> repository;
     private final ParameterStoreLookup parameterStoreLookup;
     private final Encryptor encryptor;
 
     @Inject
-    public SubscriptionsDao(DynamoDBMapper dynamoDBMapper,
-                            DynamoDBMapperConfig dynamoDBMapperConfig,
+    public SubscriptionsDao(DatabaseRepository<Subscription, DefaultPartitionKey<String>> repository,
                             SubscriptionConfig subscriptionConfig,
-                            ParameterStoreLookup parameterStoreLookup,
-                            AmazonDynamoDB amazonDynamoDB) {
-        super(dynamoDBMapper,
-            dynamoDBMapperConfig,
-            DynamoRepositoryConfig
-                .builder()
-                .domainType(Subscription.class)
-                .build(),
-                amazonDynamoDB
-        );
+                            ParameterStoreLookup parameterStoreLookup) {
+        if (repository == null) {
+            throw new IllegalArgumentException("repository must not be null");
+        }
+        if (subscriptionConfig == null) {
+            throw new IllegalArgumentException("subscriptionConfig must not be null");
+        }
+        if (parameterStoreLookup == null) {
+            throw new IllegalArgumentException("parameterStoreLookup must not be null");
+        }
+        
+        this.repository = repository;
         this.parameterStoreLookup = parameterStoreLookup;
         this.encryptor = createEncryptor(subscriptionConfig);
     }
 
-    @Override
     public Subscription save(Subscription entity) {
         Subscription encryptedSubscription = encryptSubscription(entity);
-        return decryptSubscription(super.save(encryptedSubscription));
+        return decryptSubscription(repository.save(encryptedSubscription));
     }
 
     public List<Subscription> findAll(ModuleType moduleType) {
-        List<Subscription> subscriptions = query(SUBSCRIPTION_MODULE_INDEX,
-            moduleType.name(), null, "moduleType = :hashKeyValue");
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
+        if (moduleType == null) {
+            throw new IllegalArgumentException("moduleType must not be null");
+        }
+        
+        // Key condition alone is enough;
+        QuerySpec querySpec = DefaultQuerySpec.builder()
+            .indexName(SUBSCRIPTION_MODULE_INDEX)
+            .partitionKeyName("moduleType")
+            .partitionKeyValue(CloudAttributeValue.ofString(moduleType.name()))
+            .build();
+            
+        List<Subscription> subscriptions = repository.query(querySpec);
+        return subscriptions.stream()
+                .map(s -> findById(s.getHashKey()).orElse(null))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    public Optional<Subscription> findById(String hashKey) {
+        if (hashKey == null) {
+            throw new IllegalArgumentException("hashKey must not be null");
+        }
+        return repository.findById(new DefaultPartitionKey<>(hashKey))
+                .map(this::decryptSubscription);
+    }
+
+    /**
+     * Deletes a subscription by its hash key.
+     *
+     * @param hashKey the hash key to delete
+     */
+    public void deleteByHashKey(String hashKey) {
+        if (hashKey == null) {
+            throw new IllegalArgumentException("hashKey must not be null");
+        }
+        repository.deleteById(new DefaultPartitionKey<>(hashKey));
+    }
+
+    public List<Subscription> findAll(List<Subscription> subscriptions) {
+        if (subscriptions == null) {
+            return List.of();
+        }
+        List<DefaultPartitionKey<String>> repoKeys = subscriptions.stream()
+                .filter(Objects::nonNull)
+                .map(Subscription::getHashKey)
+                .filter(Objects::nonNull)
+                .map(DefaultPartitionKey::new)
+                .collect(Collectors.toList());
+
+        if (repoKeys.isEmpty()) {
+            return List.of();
+        }
+
+        return repository.findAll(repoKeys).stream()
+                .map(this::decryptSubscription)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 
@@ -85,8 +134,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
                                                     .offSet(searchAttribute.getOffset())
                                                     .build();
 
-        String selectStatement = prepareSelectQueryStatement(searchAttribute);
-        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
+        List<Subscription> subscriptionListFromGSI = executeSearch(searchAttribute);
 
         List<Subscription> results = findAll(subscriptionListFromGSI.stream()
                                                 .filter(Objects::nonNull)
@@ -101,9 +149,7 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
     public List<Subscription> getSubscriptionExportHashValues(SubscriptionSearchAttributes searchAttribute) {
-        String selectStatement = prepareSelectQueryStatement(searchAttribute);
-        List<Subscription> subscriptionListFromGSI = queryWithSelectStatement(selectStatement, null);
-        return subscriptionListFromGSI;
+        return executeSearch(searchAttribute);
     }
 
 
@@ -116,54 +162,106 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
     }
 
     /**
-     * To prepare select query based on subscription search criteria.
-     *
-     * @param searchAttribute
-     * @return List of Subscription
-     * */
-    private String prepareSelectQueryStatement(SubscriptionSearchAttributes searchAttribute) {
-
-        String searchStatement = "Select * from " + this.getOverriddenTableName() + ".";
-
+     * Execute search using cloud-sdk QuerySpec instead of PartiQL.
+     * This method handles complex search criteria by executing multiple queries and merging results.
+     */
+    private List<Subscription> executeSearch(SubscriptionSearchAttributes searchAttribute) {
+        // Search by company IDs (including related companies)
         if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getInttraCompanyId() > 0) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
-                    + " where inttraCompanyId in [ " + searchAttribute.getInttraCompanyId();
-            if (searchAttribute.getIsChildIncluded() && null != searchAttribute.getRelatedCompanyIds()
-                    && searchAttribute.getRelatedCompanyIds().size() > 0) {
-                searchStatement = searchStatement + ", "
-                        + searchAttribute.getRelatedCompanyIds() .stream()
-                                .map(String::valueOf)
-                                .distinct()
-                                .collect(Collectors.joining(","));
+            List<Integer> companyIds = new java.util.ArrayList<>();
+            companyIds.add(searchAttribute.getInttraCompanyId());
+            
+            if (Boolean.TRUE.equals(searchAttribute.getIsChildIncluded()) && searchAttribute.getRelatedCompanyIds() != null) {
+                companyIds.addAll(searchAttribute.getRelatedCompanyIds());
             }
-            searchStatement = searchStatement + " ]";
-
+            
+            return searchByCompanyIds(companyIds, searchAttribute.getModule());
+            
         } else if (searchAttribute.getGlobalId() != null && searchAttribute.getGlobalId() > 0) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_COMPANY_ID_INDEX
-                    + " where inttraCompanyId in [ " + searchAttribute.getGlobalId();
-            if (null != searchAttribute.getRelatedCompanyIds() && searchAttribute.getRelatedCompanyIds().size() > 0) {
-                searchStatement = searchStatement + ", "
-                        + searchAttribute.getRelatedCompanyIds() .stream()
-                                .map(String::valueOf)
-                                .distinct()
-                                .collect(Collectors.joining(","));
+            List<Integer> companyIds = new java.util.ArrayList<>();
+            companyIds.add(searchAttribute.getGlobalId());
+            
+            if (Boolean.TRUE.equals(searchAttribute.getIsChildIncluded()) && searchAttribute.getRelatedCompanyIds() != null) {
+                companyIds.addAll(searchAttribute.getRelatedCompanyIds());
             }
-            searchStatement = searchStatement + " ]";
-
+            
+            return searchByCompanyIds(companyIds, searchAttribute.getModule());
+            
         } else if (!Strings.isNullOrEmpty(searchAttribute.getEdiId())) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_EDI_ID_INDEX;
-            searchStatement = searchStatement + " where ediId = '" + searchAttribute.getEdiId() + "'";
+            return searchByEdiId(searchAttribute.getEdiId(), searchAttribute.getModule());
+            
         } else if (!Strings.isNullOrEmpty(searchAttribute.getFtpId())) {
-            searchStatement = searchStatement + SUBSCRIPTION_MODULE_FTP_ID_INDEX;
-            searchStatement = searchStatement + " where ftpId = '" + searchAttribute.getFtpId() + "'";
+            return searchByFtpId(searchAttribute.getFtpId(), searchAttribute.getModule());
         }
+        
+        return List.of();
+    }
 
-        if (searchAttribute.getModule() != null && !Strings.isNullOrEmpty(searchAttribute.getModule().name())) {
-            searchStatement = searchStatement + " and moduleType = '" + searchAttribute.getModule().name() + "'";
+    /**
+     * Search subscriptions by multiple company IDs using cloud-sdk queries.
+     * Executes one query per company ID and merges results.
+     */
+    private List<Subscription> searchByCompanyIds(List<Integer> companyIds, ModuleType moduleType) {
+        return companyIds.stream()
+                .distinct()
+                .flatMap(companyId -> {
+                    DefaultQuerySpec.Builder queryBuilder = DefaultQuerySpec.builder()
+                            .indexName(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX)
+                            .partitionKeyName("inttraCompanyId")
+                            .partitionKeyValue(CloudAttributeValue.ofNumber(companyId));
+                    
+                    if (moduleType != null) {
+                        queryBuilder.sortKeyName("moduleType")
+                                .sortKeyValue(CloudAttributeValue.ofString(moduleType.name()));
+                    }
+                    
+                    List<Subscription> results = repository.query(queryBuilder.build());
+                    return results.stream();
+                })
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Search subscriptions by EDI ID using cloud-sdk query.
+     */
+    private List<Subscription> searchByEdiId(String ediId, ModuleType moduleType) {
+    QuerySpec querySpec = DefaultQuerySpec.builder()
+        .indexName(SUBSCRIPTION_MODULE_EDI_ID_INDEX)
+        .partitionKeyName("ediId")
+        .partitionKeyValue(CloudAttributeValue.ofString(ediId))
+        .build();
+        
+        List<Subscription> results = repository.query(querySpec);
+        
+        if (moduleType != null) {
+            return results.stream()
+                    .filter(s -> moduleType.equals(s.getModuleType()))
+                    .collect(Collectors.toList());
         }
+        
+        return results;
+    }
 
-        log.info("searchStatement  " + searchStatement);
-        return searchStatement;
+    /**
+     * Search subscriptions by FTP ID using cloud-sdk query.
+     */
+    private List<Subscription> searchByFtpId(String ftpId, ModuleType moduleType) {
+    QuerySpec querySpec = DefaultQuerySpec.builder()
+        .indexName(SUBSCRIPTION_MODULE_FTP_ID_INDEX)
+        .partitionKeyName("ftpId")
+        .partitionKeyValue(CloudAttributeValue.ofString(ftpId))
+        .build();
+        
+        List<Subscription> results = repository.query(querySpec);
+        
+        if (moduleType != null) {
+            return results.stream()
+                    .filter(s -> moduleType.equals(s.getModuleType()))
+                    .collect(Collectors.toList());
+        }
+        
+        return results;
     }
 
     /**
@@ -213,66 +311,86 @@ public class SubscriptionsDao extends DynamoDBCrudRepository<Subscription, Dynam
 
 
     public List<Subscription> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
-        List<Subscription> subscriptions = query(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX,
-            new AttributeValue().withN(String.valueOf(companyId)), new AttributeValue().withS(moduleType.name()),
-            "inttraCompanyId = :hashKeyValue and moduleType = :sortKeyValue");
+        if (moduleType == null) {
+            throw new IllegalArgumentException("moduleType must not be null");
+        }
+        
+        QuerySpec querySpec = DefaultQuerySpec.builder()
+            .indexName(SUBSCRIPTION_MODULE_COMPANY_ID_INDEX)
+            .partitionKeyName("inttraCompanyId")
+            .partitionKeyValue(CloudAttributeValue.ofNumber(companyId))
+            .sortKeyName("moduleType")
+            .sortKeyValue(CloudAttributeValue.ofString(moduleType.name()))
+            .build();
+
+        List<Subscription> subscriptions = repository.query(querySpec);
 
         if (includeInActive) {
-            return subscriptions
-                    .stream()
-                    .map(s -> findOne(s).orElse(null))
+            return subscriptions.stream()
+                    .map(s -> findById(s.getHashKey()).orElse(null))
+                    .filter(Objects::nonNull)
                     .collect(Collectors.toList());
         }
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag()) // get only Active Subscriptions.
+        return subscriptions.stream()
+                .map(s -> findById(s.getHashKey()).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag())
                 .collect(Collectors.toList());
     }
 
     public List<Subscription> findByEdiId(ModuleType moduleType, String ediId, boolean includeInActive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX,
-                new AttributeValue().withS(ediId), null,
-                "ediId = :hashKeyValue");
+        if (moduleType == null) {
+            throw new IllegalArgumentException("moduleType must not be null");
+        }
+        if (ediId == null) {
+            throw new IllegalArgumentException("ediId must not be null");
+        }
+        
+        QuerySpec querySpec = DefaultQuerySpec.builder()
+            .indexName(Subscription.SUBSCRIPTION_MODULE_EDI_ID_INDEX)
+            .partitionKeyName("ediId")
+            .partitionKeyValue(CloudAttributeValue.ofString(ediId))
+            .build();
+
+        List<Subscription> subscriptions = repository.query(querySpec);
 
         if (includeInActive) {
-            return subscriptions
-                    .stream()
-                    .map(s -> findOne(s).orElse(null))
+            return subscriptions.stream()
+                    .map(s -> findById(s.getHashKey()).orElse(null))
                     .filter(s -> s != null && s.getModuleType().equals(moduleType))
                     .collect(Collectors.toList());
         }
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType)) // get only Active Subscriptions.
+        return subscriptions.stream()
+                .map(s -> findById(s.getHashKey()).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType))
                 .collect(Collectors.toList());
     }
 
     public List<Subscription> findByFtpId(ModuleType moduleType, String ftpId, boolean includeInActive) {
-        List<Subscription> subscriptions = query(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX,
-                new AttributeValue().withS(ftpId), null,
-                "ftpId = :hashKeyValue");
+        if (moduleType == null) {
+            throw new IllegalArgumentException("moduleType must not be null");
+        }
+        if (ftpId == null) {
+            throw new IllegalArgumentException("ftpId must not be null");
+        }
+        
+        QuerySpec querySpec = DefaultQuerySpec.builder()
+            .indexName(Subscription.SUBSCRIPTION_MODULE_FTP_ID_INDEX)
+            .partitionKeyName("ftpId")
+            .partitionKeyValue(CloudAttributeValue.ofString(ftpId))
+            .build();
+
+        List<Subscription> subscriptions = repository.query(querySpec);
 
         if (includeInActive) {
-            return subscriptions
-                    .stream()
-                    .map(s -> findOne(s).orElse(null))
+            return subscriptions.stream()
+                    .map(s -> findById(s.getHashKey()).orElse(null))
                     .filter(s -> s != null && s.getModuleType().equals(moduleType))
                     .collect(Collectors.toList());
         }
-        return subscriptions
-                .stream()
-                .map(s -> findOne(s).orElse(null))
-                .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType)) // get only Active Subscriptions.
+        return subscriptions.stream()
+                .map(s -> findById(s.getHashKey()).orElse(null))
+                .filter(s -> s != null && s.getActiveFlag() && s.getModuleType().equals(moduleType))
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public Optional<Subscription> findOne(DynamoHashKey<String> hashKey) {
-        return super.findOne(hashKey).map(subscription -> {
-            return decryptSubscription(subscription);
-        });
     }
 
     private Encryptor createEncryptor(SubscriptionConfig subscriptionConfig) {

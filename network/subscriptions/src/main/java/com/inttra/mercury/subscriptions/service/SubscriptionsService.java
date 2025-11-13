@@ -4,10 +4,6 @@ import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
-import com.inttra.mercury.excel.impl.ExcelWriter;
 import com.inttra.mercury.excel.impl.ResultSheet;
 import com.inttra.mercury.integrationprofileformat.model.SubscriptionIPF;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
@@ -26,9 +22,6 @@ import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
 import com.inttra.mercury.subscriptions.persistence.CustomizationConfigurationDao;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import com.inttra.mercury.util.JsonSupport;
-import jakarta.ws.rs.WebApplicationException;
-import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.StreamingOutput;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
@@ -90,13 +83,13 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     public List<Subscription> findSubscriptionbyFtpId(String ftpId, ModuleType moduleType, boolean includeInActive) {
         return subscriptionsDao.findByFtpId(moduleType, ftpId, includeInActive);
     }
-    public void deleteSubscriptionById(String hashKey)
-            throws DBRecordNotFoundException {
-
-        final Subscription subscription = Subscription.builder()
-                .hashKey(hashKey)
-                .build();
-        subscriptionsDao.deleteById(subscription);
+    public void deleteSubscriptionById(String hashKey) {
+        if (hashKey == null) {
+            throw new IllegalArgumentException("hashKey must not be null");
+        }
+        // Ensure the subscription exists, then delete; mirror updateActiveFlag behaviour for error handling
+        subscriptionsDao.findById(hashKey).ifPresentOrElse(subscription -> subscriptionsDao.deleteByHashKey(hashKey),
+                () -> { throw new IllegalArgumentException(String.format("No subscription found for hashkey %s:", hashKey)); });
     }
 
     public List<Subscription> findAllSubscriptions(ModuleType moduleType) {
@@ -104,34 +97,28 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     }
 
     public List<Subscription> findAllSubscriptions(List<Integer> inttraCompanyIds, ModuleType moduleType, ContextCode contextCode) {
-        List<DynamoHashKey<String>> subscriptionIds = inttraCompanyIds
-                .stream()
-                .map(id -> Subscription.builder()
-                        .inttraCompanyId(id)
-                        .moduleType(moduleType)
-                        .contextCode(contextCode)
-                        .build()
-                )
-                .distinct()
-                .collect(Collectors.toList());
-        return subscriptionsDao.findAll(subscriptionIds);
+        // This method seems to be using composite keys that don't match the actual table structure
+        // Based on the Subscription model, we should query by inttraCompanyId and moduleType
+        return inttraCompanyIds.stream()
+            .flatMap(companyId -> subscriptionsDao.findByModuleAndCompanyId(moduleType, companyId, true).stream())
+            .filter(s -> contextCode == null || (s.getContextCode() != null && s.getContextCode().equals(contextCode)))
+            .distinct()
+            .collect(Collectors.toList());
     }
 
     public Optional<Subscription> findByHashKey(String hashKey) {
-        return subscriptionsDao.findOne(new DynamoHashKeyImpl<String>(hashKey));
+        return subscriptionsDao.findById(hashKey);
     }
 
-    public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws DBRecordNotFoundException {
+    public Subscription updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) {
         Optional<Subscription> subscription = findByHashKey(hashKey);
-        if(!subscription.isPresent()) {
-            throw new DBRecordNotFoundException(String.format("No subscription found for hashkey %s:", hashKey));
-        }
-        else{
+        if (!subscription.isPresent()) {
+            throw new IllegalArgumentException(String.format("No subscription found for hashkey %s:", hashKey));
+        } else {
             Subscription subscriptionToUpdate = subscription.get();
-            if(subscriptionToUpdate.getAudit() == null) {
+            if (subscriptionToUpdate.getAudit() == null) {
                 subscriptionToUpdate.setAudit(new Audit(actor));
-            }
-            else {
+            } else {
                 subscriptionToUpdate.getAudit().updateLastModified(actor);
             }
             subscriptionToUpdate.setActiveFlag(activeFlag);

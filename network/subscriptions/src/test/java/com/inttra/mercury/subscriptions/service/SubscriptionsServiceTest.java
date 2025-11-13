@@ -2,7 +2,6 @@ package com.inttra.mercury.subscriptions.service;
 
 import com.google.common.collect.Lists;
 import com.inttra.mercury.auth.model.User;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantSearchAttributes;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
@@ -25,6 +24,7 @@ import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.ws.rs.core.StreamingOutput;
 import org.junit.Assert;
+import static junit.framework.TestCase.assertNotNull;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
@@ -44,7 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static junit.framework.TestCase.assertNotNull;
+ 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -276,9 +276,8 @@ public class SubscriptionsServiceTest {
     @Test
     public void findByHashKey() {
         String hashKey = activeSubscription.getHashKey();
-        DynamoHashKeyImpl dynamoHashKey = new DynamoHashKeyImpl<String>(hashKey);
-        Mockito.when(subscriptionsDao.findOne(Mockito.eq(dynamoHashKey))).thenReturn(Optional.of(activeSubscription));
-        Subscription subscription = subscriptionsService.findByHashKey(hashKey).orElse(null);
+                Mockito.when(subscriptionsDao.findById(Mockito.eq(hashKey))).thenReturn(Optional.of(activeSubscription));
+                Subscription subscription = subscriptionsService.findByHashKey(hashKey).orElse(null);
         Assert.assertNotNull(subscription);
         Assert.assertEquals(activeSubscription, subscription);
     }

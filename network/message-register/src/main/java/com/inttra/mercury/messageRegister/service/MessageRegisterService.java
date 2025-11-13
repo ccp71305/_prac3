@@ -1,6 +1,5 @@
 package com.inttra.mercury.messageRegister.service;
 
-import com.amazonaws.services.dynamodbv2.model.ConditionalCheckFailedException;
 import com.google.inject.Inject;
 import com.inttra.mercury.messageRegister.dao.MessageRegisterDao;
 import com.inttra.mercury.messageRegister.model.MessageRegister;
@@ -11,6 +10,7 @@ import com.inttra.mercury.messageRegister.model.RegisterStateEnum;
 import com.inttra.mercury.messageRegister.model.RegisterUpdateResponse;
 import com.inttra.mercury.messageRegister.model.RegisterUpdateResponseEnum;
 import lombok.extern.slf4j.Slf4j;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 
 import java.time.OffsetDateTime;
 import java.util.Date;

@@ -1,7 +1,7 @@
 package com.inttra.mercury.messageRegister.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.validator.constraints.NotEmpty;
@@ -15,7 +15,7 @@ public class Configuration {
 
     @Valid
     @NotNull
-    private DynamoDbConfig dynamoDbConfig;
+    private BaseDynamoDbConfig dynamoDbConfig;
 
     @JsonProperty
     @NotEmpty

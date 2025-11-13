@@ -24,10 +24,17 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Cloud SDK API Module -->
         <dependency>
             <groupId>com.inttra.mercury</groupId>
-            <artifactId>dynamo-client</artifactId>
-            <version>${mercury.dynamodbclient.version}</version>
+            <artifactId>cloud-sdk-api</artifactId>
+            <version>${mercury.commons.version}</version>
+        </dependency>
+        <!-- Cloud SDK AWS Module -->
+        <dependency>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>cloud-sdk-aws</artifactId>
+            <version>${mercury.commons.version}</version>
         </dependency>
     </dependencies>
     <build>
