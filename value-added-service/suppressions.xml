@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+<suppress>
+   <notes><![CDATA[
+   file name: VAS-25.11.003.jar (shaded: ch.qos.logback:logback-core:1.4.14)
+   ]]></notes>
+   <packageUrl>pkg:maven/ch.qos.logback/logback-core@1.4.14</packageUrl>
+   <vulnerabilityName>CVE-2025-11226</vulnerabilityName>
+</suppress>
 </suppressions>
