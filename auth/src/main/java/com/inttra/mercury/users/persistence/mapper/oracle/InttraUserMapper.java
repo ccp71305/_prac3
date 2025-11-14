@@ -1,8 +1,11 @@
 package com.inttra.mercury.users.persistence.mapper.oracle;
 
+import com.inttra.mercury.users.model.ESUserContact;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.Param;
 
 import java.math.BigDecimal;
 
@@ -23,5 +26,21 @@ public interface InttraUserMapper {
 
     @Select("SELECT INTTRA.CURRENT_USER_SEQ.NEXTVAL FROM DUAL")
     BigDecimal getCurrentUserSequenceFromDB();
+
+    @Select("SELECT CONTACT_ID FROM INTTRA.ES_USER " +
+            "WHERE USER_ID = #{userId, jdbcType=NUMERIC}")
+    Integer getESContactId(@Param("userId") Integer userId);
+
+    @Update("update INTTRA.es_contact " +
+            "set  " +
+            " first_name = #{esUserContact.firstName, jdbcType=VARCHAR}, " +
+            " middle_name = #{esUserContact.middleName, jdbcType=VARCHAR}, " +
+            " surname = #{esUserContact.surName, jdbcType=VARCHAR}, " +
+            " primary_phone = #{esUserContact.primaryPhone, jdbcType=VARCHAR}, " +
+            " mobile_phone = #{esUserContact.mobilePhone, jdbcType=VARCHAR}, " +
+            " email_address = #{esUserContact.emailAddress, jdbcType=VARCHAR}, " +
+            " fax = #{esUserContact.fax, jdbcType=VARCHAR} " +
+            " where contact_id = #{contactId}")
+    void updateESContact(@Param("esUserContact") ESUserContact esUserContact, @Param("contactId") Integer contactId);
 
 }

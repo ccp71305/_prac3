@@ -1,6 +1,7 @@
 package com.inttra.mercury.users.persistence;
 
 import com.google.inject.Inject;
+import com.inttra.mercury.users.model.ESUserContact;
 import com.inttra.mercury.users.model.InttraCurrentUser;
 import com.inttra.mercury.users.persistence.mapper.oracle.InttraUserMapper;
 
@@ -19,4 +20,17 @@ public class InttraUserDao {
     public BigDecimal getCurrentUserSequenceFromDB() {
         return mapper.getCurrentUserSequenceFromDB();
     }
+
+    public int getESContactDetails(Integer legacyUserId) {
+        Integer esContactId = mapper.getESContactId(legacyUserId);
+        if (esContactId != null) {
+            return esContactId;
+        }
+        return 0;
+    }
+
+    public void updateESContact(ESUserContact esUserContact,Integer contactId) {
+        mapper.updateESContact(esUserContact,contactId);
+    }
+
 }
