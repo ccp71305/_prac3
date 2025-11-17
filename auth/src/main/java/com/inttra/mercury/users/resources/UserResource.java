@@ -81,7 +81,7 @@ public class UserResource {
     private static final int DAY_IN_MS = 1000 * 60 * 60 * 24;
     public static final int INTTRA_COMPANY_ID = 1000;
     public static final String INTTRA_ROLES_CATEGORY = "INTTRA";
-    public static final String COMPANY_CARRIER_FUNCTION = "Carrier_VO";
+    public static final String [] COMPANY_CARRIER_FUNCTION = {"Carrier_VO","Carrier_NVO"};
     public static final String CUSTOMER_ROLES_CATEGORY = "CUSTOMER";
     public static final String USER_STATUS_STAGED = "STAGED";
     public static final String USER_STATUS_SUSPENDED = "SUSPENDED";
