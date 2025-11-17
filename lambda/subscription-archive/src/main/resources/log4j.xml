@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+<log4j:configuration xmlns:log4j="http://jakarta.apache.org/log4j/">
+
+    <root>
+        <priority value="INFO"/>
+        <appender-ref ref="console"/>
+    </root>
+
+    <appender name="console" class="org.apache.log4j.ConsoleAppender">
+        <layout class="org.apache.log4j.PatternLayout">
+            <!-- Structured JSON-style log format -->
+            <param name="ConversionPattern" value="{ &quot;timestamp&quot;: &quot;%d{ISO8601}&quot;, &quot;level&quot;: &quot;%-5p&quot;, &quot;logger&quot;: &quot;%c&quot;, &quot;message&quot;: &quot;%m&quot; }%n"/>
+        </layout>
+    </appender>
+
+    <logger name="com.inttra.mercury.subscriptions.archive.SubscriptionsS3Archiver">
+        <level value="DEBUG"/>
+    </logger>
+
+</log4j:configuration>
