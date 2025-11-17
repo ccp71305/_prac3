@@ -1172,8 +1172,13 @@ public class UserService {
         }
 
         final List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
-        if (!userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))).collect(Collectors.toList());
+
+        if (userCompanyFunctions != null && userCompanyFunctions.stream()
+                .noneMatch(
+                        userCompanyFunction -> Arrays.asList(COMPANY_CARRIER_FUNCTION).contains(userCompanyFunction))) {
+            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)))
+                    .collect(Collectors.toList());
+
         }
 
         if(!entitlementsService.isCompanyEBillOfLadingProvider(inttraCompanyId)) {
@@ -1190,9 +1195,14 @@ public class UserService {
         if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
             legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
         } else {
-            if (userCompanyFunctions.contains(COMPANY_CARRIER_FUNCTION)) {
-                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)).collect(Collectors.toList());
-            } else {
+            if (userCompanyFunctions != null && userCompanyFunctions.stream()
+                    .anyMatch(userCompanyFunction -> Arrays.asList(COMPANY_CARRIER_FUNCTION)
+                            .contains(userCompanyFunction))) {
+                legacyRoles = legacyRoles.stream()
+                        .filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))
+                        .collect(Collectors.toList());
+            }
+            else {
                 legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
             }
         }
