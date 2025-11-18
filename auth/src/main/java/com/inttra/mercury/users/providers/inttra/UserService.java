@@ -1173,12 +1173,13 @@ public class UserService {
 
         final List<String> userCompanyFunctions = userDao.getUserCompanyFunctions(inttraCompanyId);
 
-        if (userCompanyFunctions != null && userCompanyFunctions.stream()
-                .noneMatch(
-                        userCompanyFunction -> Arrays.asList(COMPANY_CARRIER_FUNCTION).contains(userCompanyFunction))) {
-            userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)))
-                    .collect(Collectors.toList());
-
+        if(!INTTRA_COMPANY_ID.equals(inttraPrincipal.getCompanyId())){
+            if (userCompanyFunctions != null && userCompanyFunctions.stream()
+                    .noneMatch(
+                            userCompanyFunction -> Arrays.asList(COMPANY_CARRIER_FUNCTION).contains(userCompanyFunction))) {
+                userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)))
+                        .collect(Collectors.toList());
+            }
         }
 
         if(!entitlementsService.isCompanyEBillOfLadingProvider(inttraCompanyId)) {
@@ -1186,24 +1187,29 @@ public class UserService {
             userRoles = userRoles.stream().filter(userRole -> !CollectionSupport.collectionHas(EBL_PROVIDER_ROLES, userRole.getRole())).collect(Collectors.toList());
         }
 
-        userRoles.addAll(getPTUIRoles(inttraCompanyId, userCompanyFunctions));
+        userRoles.addAll(getPTUIRoles(inttraCompanyId, userCompanyFunctions,inttraPrincipal.getCompanyId()));
         return userRoles;
     }
 
-    private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions) {
+    private List<UserRole> getPTUIRoles(Integer userCompanyId, List<String> userCompanyFunctions, Integer loggedInUserCompanyId) {
         List<UserRole> legacyRoles = ptuiUserService.getLegacyRoles();
         if (userCompanyId.equals(INTTRA_COMPANY_ID)) {
             legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
         } else {
-            if (userCompanyFunctions != null && userCompanyFunctions.stream()
-                    .anyMatch(userCompanyFunction -> Arrays.asList(COMPANY_CARRIER_FUNCTION)
-                            .contains(userCompanyFunction))) {
-                legacyRoles = legacyRoles.stream()
-                        .filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))
-                        .collect(Collectors.toList());
-            }
-            else {
-                legacyRoles = legacyRoles.stream().filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)).collect(Collectors.toList());
+             legacyRoles = legacyRoles.stream().filter(userRole -> !userRole.getCategory().equals(INTTRA_ROLES_CATEGORY)).collect(Collectors.toList());
+
+            if (!INTTRA_COMPANY_ID.equals(loggedInUserCompanyId)) {
+                if (userCompanyFunctions != null && userCompanyFunctions.stream()
+                        .anyMatch(userCompanyFunction -> Arrays.asList(COMPANY_CARRIER_FUNCTION)
+                                .contains(userCompanyFunction))) {
+                    legacyRoles = legacyRoles.stream()
+                            .filter(userRole -> userRole.getCategory().equals(CARRIER_ROLES_CATEGORY))
+                            .collect(Collectors.toList());
+                } else {
+                    legacyRoles = legacyRoles.stream()
+                            .filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY))
+                            .collect(Collectors.toList());
+                }
             }
         }
 
