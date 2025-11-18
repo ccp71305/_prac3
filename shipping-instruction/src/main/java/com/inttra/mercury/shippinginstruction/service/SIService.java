@@ -53,7 +53,7 @@ public class SIService {
 
     @Inject
     public SIService(SIElasticSearchService SIElasticSearchService, EDIReconcileDao ediReconcileDao, SIDraftDao siDraftDao,
-                     NetworkService networkService, SIInttraService siInttraService, SIDao siDao) {
+            NetworkService networkService, SIInttraService siInttraService, SIDao siDao) {
         this.SIElasticSearchService = SIElasticSearchService;
         this.ediReconcileDao = ediReconcileDao;
         this.siDraftDao = siDraftDao;
@@ -129,6 +129,13 @@ public class SIService {
     }
 
     public SIDraftResponse save(SIDraft siDraft) {
+        // Defensive null checks for cargo and parties
+        if (siDraft.getCargo() == null) {
+            siDraft.setCargo(Collections.emptyList());
+        }
+        if (siDraft.getParties() == null) {
+            siDraft.setParties(Collections.emptyList());
+        }
         resolvePackageTypes(siDraft);
         resolveCarrierScac(siDraft);
         calculateSummary(siDraft);
@@ -147,7 +154,10 @@ public class SIService {
 
     public SIDraftResponse updateDraftID(String siDraftID,String draftId){ return  siDraftDao.updateDraftID(siDraftID,draftId);}
 
-    private void resolveCarrierScac(SIDraft siDraft){
+    private void resolveCarrierScac(SIDraft siDraft) {
+        if (siDraft.getParties() == null) {
+            return;
+        }
         Optional<Party> carrierParty = siDraft.getParties().stream()
                 .filter(Objects::nonNull)
                 .filter(party -> party.getRole() == PartyRole.Carrier)
@@ -191,7 +201,7 @@ public class SIService {
                     }
                 }
                 //
-                List<String> hsCodes = cargo.getHsCode();
+                List<String> hsCodes = cargo != null ? cargo.getHsCode() : null;
                 // Only accept first HS Code and only allow 14 chars
                 if (hsCodes != null && !hsCodes.isEmpty()) {
                     String hsCode = cargo.getHsCode().get(0);

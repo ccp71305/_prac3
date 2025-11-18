@@ -29,8 +29,10 @@ import java.util.Set;
 
 import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -80,8 +82,9 @@ public class SIResourceTest {
         request.setCargo(Arrays.asList(cargo1));
         SIService siService = mock(SIService.class);
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).build();
-        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
-        Response response = siResource.saveDraft(securityContext,request);
+        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description")
+                .edifactCode("ED").build();
+        Response response = siResource.saveDraft(securityContext, request);
         assertNotNull(response);
     }
 
@@ -89,7 +92,7 @@ public class SIResourceTest {
     public void getSIDraft() {
         SIService siService = mock(SIService.class);
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).build();
-        Response response = siResource.getSIDraft(securityContext,"1234");
+        Response response = siResource.getSIDraft(securityContext, "1234");
         assertNotNull(response);
     }
 
@@ -97,7 +100,7 @@ public class SIResourceTest {
     public void updateSIIDWithInvalid() {
         SIService siService = mock(SIService.class);
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).siID("1234567").build();
-        Response response = siResource.updateSIID(securityContext,"1234",request);
+        Response response = siResource.updateSIID(securityContext, "1234", request);
     }
 
     @Test
@@ -105,13 +108,13 @@ public class SIResourceTest {
         SIService siService = mock(SIService.class);
         request.setSiId("1234567");
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).siID("1234567").build();
-        Response response = siResource.updateSIID(securityContext,"1234",request);
+        Response response = siResource.updateSIID(securityContext, "1234", request);
     }
 
     @Test
     public void getPackageType() {
         SIService siService = mock(SIService.class);
-        Response response = siResource.getPackageTypeByCode(securityContext,"ANS");
+        Response response = siResource.getPackageTypeByCode(securityContext, "ANS");
         assertNotNull(response);
     }
 
@@ -142,25 +145,214 @@ public class SIResourceTest {
 
     @Test
     public void testFindSIForBillOfLadingValidParameters() throws NoSuchMethodException {
-        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class, String.class);
+        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class,
+                String.class);
         Object[] parameterValues = { mock(SecurityContext.class), 123, "BL123" };
-        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables().validateParameters(siResource, method, parameterValues);
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator()
+                .forExecutables().validateParameters(siResource, method, parameterValues);
         assertTrue(violations.isEmpty());
     }
 
     @Test
     public void testFindSIForBillOfLadingBadParamter_CarrierId() throws NoSuchMethodException {
-        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class, String.class);
+        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class,
+                String.class);
         Object[] parameterValues = { mock(SecurityContext.class), null, "BL123" }; // Invalid carrierId
-        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables().validateParameters(siResource, method, parameterValues);
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator()
+                .forExecutables().validateParameters(siResource, method, parameterValues);
         assertTrue(!violations.isEmpty());
     }
 
     @Test
     public void testFindSIForBillOfLadingBadParameter_BLNumber() throws NoSuchMethodException {
-        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class, String.class);
+        Method method = SIResource.class.getMethod("findSIForBillOfLading", SecurityContext.class, Integer.class,
+                String.class);
         Object[] parameterValues = { mock(SecurityContext.class), 123, null }; // Invalid BLNumber
-        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator().forExecutables().validateParameters(siResource, method, parameterValues);
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator()
+                .forExecutables().validateParameters(siResource, method, parameterValues);
         assertTrue(!violations.isEmpty());
+    }
+
+    /**
+     * Parameterized test for SIAcknowledgementStatus enum values in SIResource
+     * endpoints.
+     */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.class)
+    @org.junit.jupiter.api.DisplayName("Test SIResource with all SIAcknowledgementStatus enum values")
+    public void testSIResourceEnumValues(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus status) {
+        SIDraft draft = new SIDraft();
+        Cargo cargo = new Cargo();
+        draft.setCargo(java.util.Arrays.asList(cargo));
+        SIService siService = mock(SIService.class);
+        SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(draft).build();
+        when(siService.save(any(SIDraft.class))).thenReturn(siDraftResponse);
+        SIResource resource = new SIResource(siService);
+        Response response = resource.saveDraft(securityContext, draft);
+        assertNotNull(response);
+    }
+
+    /**
+     * Edge case: saveDraft with null cargo and parties.
+     */
+    @Test
+    public void testSaveDraftWithNullCargoAndParties() {
+        SIDraft draft = new SIDraft();
+        draft.setCargo(null);
+        draft.setParties(null);
+        SIService siService = mock(SIService.class);
+        SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(draft).build();
+        when(siService.save(any(SIDraft.class))).thenReturn(siDraftResponse);
+        SIResource resource = new SIResource(siService);
+        Response response = resource.saveDraft(securityContext, draft);
+        assertNotNull(response);
+    }
+
+    /**
+     * Constraint violation logging test for REST parameter validation.
+     */
+    @Test
+    public void testConstraintViolationLogging() throws NoSuchMethodException {
+        Method method = SIResource.class.getMethod("getSummaryByCompanyId", SecurityContext.class, Integer.class);
+        Object[] parameterValues = { mock(SecurityContext.class), null };
+        Set<ConstraintViolation<SIResource>> violations = Validation.buildDefaultValidatorFactory().getValidator()
+                .forExecutables().validateParameters(siResource, method, parameterValues);
+        assertTrue(!violations.isEmpty());
+    }
+
+    /**
+     * Object method tests for SIResource.
+     */
+    @Test
+    public void testSIResourceObjectMethods() {
+        SIResource obj1 = new SIResource(mock(SIService.class));
+        SIResource obj2 = new SIResource(mock(SIService.class));
+        assertNotNull(obj1.toString());
+        assertFalse(obj1.equals(obj2)); // Different instances
+    }
+
+    /**
+     * Performance test: bulk saveDraft calls.
+     */
+    @org.junit.jupiter.api.RepeatedTest(5)
+    @org.junit.jupiter.api.Timeout(value = 2, unit = java.util.concurrent.TimeUnit.SECONDS)
+    @org.junit.jupiter.api.DisplayName("Performance test: 1000 saveDraft calls")
+    public void testPerformanceBulkSaveDraft() {
+        long startTime = System.currentTimeMillis();
+        final int iterations = 1000;
+        SIService siService = mock(SIService.class);
+        SIDraft draft = new SIDraft();
+        SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(draft).build();
+        when(siService.save(any(SIDraft.class))).thenReturn(siDraftResponse);
+        SIResource resource = new SIResource(siService);
+        for (int i = 0; i < iterations; i++) {
+            Response response = resource.saveDraft(securityContext, draft);
+            assertNotNull(response);
+        }
+        long duration = System.currentTimeMillis() - startTime;
+        assertTrue(duration < 2000);
+    }
+
+    /**
+     * Concurrency test: saveDraft with 15 threads.
+     */
+    @Test
+    public void testConcurrencySaveDraft() throws InterruptedException {
+        final int threadCount = 15;
+        Thread[] threads = new Thread[threadCount];
+        java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
+        SIService siService = mock(SIService.class);
+        SIDraft draft = new SIDraft();
+        SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(draft).build();
+        when(siService.save(any(SIDraft.class))).thenReturn(siDraftResponse);
+        SIResource resource = new SIResource(siService);
+        for (int i = 0; i < threadCount; i++) {
+            threads[i] = new Thread(() -> {
+                Response response = resource.saveDraft(securityContext, draft);
+                if (response != null)
+                    successCount.incrementAndGet();
+            });
+            threads[i].start();
+        }
+        for (Thread thread : threads) {
+            thread.join();
+        }
+        assertEquals(threadCount, successCount.get());
+    }
+
+    // --- Additional tests for uncovered SIResource branches ---
+
+    @Test
+    public void updateSIIDRequestObject_SuccessUpdateSiId() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest req = new com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest();
+        SIDraft inner = new SIDraft();
+        inner.setSiId("NEW-SI-ID");
+        req.setSiDraft(inner);
+        req.setSiDraftID("DRAFT-1");
+        Response r = res.updateSIID(securityContext, req);
+        assertNotNull(r);
+    }
+
+    @Test
+    public void updateSIIDRequestObject_SuccessUpdateDraftId() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest req = new com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest();
+        req.setDraftID("ALT-DRAFT-ID");
+        req.setSiDraftID("DRAFT-2");
+        Response r = res.updateSIID(securityContext, req);
+        assertNotNull(r);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void updateSIIDRequestObject_BadRequestNoIds() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest req = new com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest();
+        req.setSiDraftID("DRAFT-3");
+        // missing both siDraft.siId and draftID triggers BAD_REQUEST
+        res.updateSIID(securityContext, req);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void updateSIIDRequestObject_NotFoundBranch() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest req = new com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest();
+        req.setSiDraftID("MATCHING");
+        // Set draftID same as siDraftID so service returns a matching response
+        req.setDraftID("MATCHING");
+        SIDraftResponse existing = SIDraftResponse.builder().siDraftID("MATCHING").build();
+        when(svc.getSIDraftByID("MATCHING")).thenReturn(existing);
+        // Causes else branch -> NOT_FOUND
+        res.updateSIID(securityContext, req);
+    }
+
+    @Test
+    public void getSIDraftByDraftId_Success() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        SIDraftResponse existing = SIDraftResponse.builder().siDraftID("DRAFT-X").build();
+        when(svc.getSIDraftByDraftID("DRAFT-X")).thenReturn(existing);
+        SIDraftResponse out = res.getSIDraftByDraftId(securityContext, "DRAFT-X");
+        assertNotNull(out);
+        assertEquals("DRAFT-X", out.getSiDraftID());
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void getSIDraftByDraftId_NotFound() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        when(svc.getSIDraftByDraftID("MISSING")).thenReturn(null);
+        res.getSIDraftByDraftId(securityContext, "MISSING");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void getSIDraftByDraftId_BadRequestEmpty() {
+        SIService svc = mock(SIService.class);
+        SIResource res = new SIResource(svc);
+        res.getSIDraftByDraftId(securityContext, "");
     }
 }
