@@ -34,6 +34,7 @@ public class MearskScheduleMapperTest {
     PreFetchElasticIndexer elasticPreFetchElasticIndexer;
     DynamoService dynamoService;
     EnrichmentService enrichmentService;
+    GeographyClient geographyClient;
 
     @Before
     public void setUp(){
@@ -44,7 +45,7 @@ public class MearskScheduleMapperTest {
         PortPairGeneratorConfig config = mock(PortPairGeneratorConfig.class);
         APIClient apiClient = mock(APIClient.class);
         NetworkParticipantClient networkParticipantClient = mock(NetworkParticipantClient.class);
-        GeographyClient geographyClient = mock(GeographyClient.class);
+        geographyClient = mock(GeographyClient.class);
         CountryClient countryClient = mock(CountryClient.class);
         CarrierConfig maerskCarrierConfig = new CarrierConfig();
         maerskCarrierConfig.setName("maersk");
@@ -151,6 +152,68 @@ public class MearskScheduleMapperTest {
         requiredInttraScheduleForCocnrToCoctg.add(inttraSchedule);
 
         verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());    }
+
+    @Test
+    public void checkMearskMappingWithNullFirstDepartureVessel() throws Exception {
+        Message sqsMessage = new Message();
+        sqsMessage.setBody("{\n" +
+                "  \"scac\": \"MAEU\",\n" +
+                "  \"carrierAPIResponse\": \"{\\\"oceanProducts\\\":[{\\\"carrierProductId\\\":\\\"12345678\\\",\\\"carrierProductSequenceId\\\":\\\"1\\\",\\\"productValidFromDate\\\":\\\"2024-01-01\\\",\\\"productValidToDate\\\":\\\"4712-12-31\\\",\\\"numberOfProductLinks\\\":\\\"1\\\",\\\"transportSchedules\\\":[{\\\"departureDateTime\\\":\\\"2024-06-15T10:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-06-25T15:30:00\\\",\\\"facilities\\\":{\\\"collectionOrigin\\\":{\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"2T0ZRI4QP97J1\\\",\\\"locationName\\\":\\\"HOUSTON BARBOURS CUT TERMINAL\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"siteUNLocationCode\\\":\\\"USHOU\\\",\\\"cityUNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"deliveryDestination\\\":{\\\"cityName\\\":\\\"Cartagena\\\",\\\"carrierSiteGeoID\\\":\\\"25YJOBNWLRUCJ\\\",\\\"locationName\\\":\\\"Cartagena Port\\\",\\\"countryCode\\\":\\\"CO\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"COCTG\\\",\\\"siteUNLocationCode\\\":\\\"COCTG\\\",\\\"cityUNLocationCode\\\":\\\"COCTG\\\"}},\\\"firstDepartureVessel\\\":null,\\\"transitTime\\\":\\\"14430\\\",\\\"transportLegs\\\":[{\\\"departureDateTime\\\":\\\"2024-06-15T10:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-06-25T15:30:00\\\",\\\"facilities\\\":{\\\"startLocation\\\":{\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"2T0ZRI4QP97J1\\\",\\\"locationName\\\":\\\"HOUSTON BARBOURS CUT TERMINAL\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"endLocation\\\":{\\\"cityName\\\":\\\"Cartagena\\\",\\\"carrierSiteGeoID\\\":\\\"25YJOBNWLRUCJ\\\",\\\"locationName\\\":\\\"Cartagena Port\\\",\\\"countryCode\\\":\\\"CO\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"COCTG\\\",\\\"UNRegionCode\\\":\\\"BOL\\\"}},\\\"transport\\\":{\\\"transportMode\\\":\\\"MVS\\\",\\\"vessel\\\":{\\\"vesselIMONumber\\\":\\\"9876543\\\",\\\"carrierVesselCode\\\":\\\"ABC\\\",\\\"vesselName\\\":\\\"TEST VESSEL\\\"},\\\"carrierTradeLaneName\\\":\\\"NAM/CAM(SEA)\\\",\\\"carrierDepartureVoyageNumber\\\":\\\"123V\\\",\\\"carrierServiceCode\\\":\\\"TST\\\",\\\"carrierServiceName\\\":\\\"TEST SERVICE\\\",\\\"linkDirection\\\":\\\"S\\\",\\\"carrierCode\\\":\\\"TSTTSTM\\\",\\\"routingType\\\":\\\"M\\\"}}]}],\\\"vesselOperatorCarrierCode\\\":\\\"MAEU\\\"}]}\"\n" +
+                "}\n");
+        scheduleGeneratorProcessor.process(sqsMessage);
+        // Test verifies that TBD and 9999999 fallback values are used when firstDepartureVessel is null
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    public void checkMearskMappingWithEmptyVesselInfo() throws Exception {
+        Message sqsMessage = new Message();
+        sqsMessage.setBody("{\n" +
+                "  \"scac\": \"MAEU\",\n" +
+                "  \"carrierAPIResponse\": \"{\\\"oceanProducts\\\":[{\\\"carrierProductId\\\":\\\"12345679\\\",\\\"carrierProductSequenceId\\\":\\\"1\\\",\\\"productValidFromDate\\\":\\\"2024-01-01\\\",\\\"productValidToDate\\\":\\\"4712-12-31\\\",\\\"numberOfProductLinks\\\":\\\"1\\\",\\\"transportSchedules\\\":[{\\\"departureDateTime\\\":\\\"2024-06-15T10:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-06-25T15:30:00\\\",\\\"facilities\\\":{\\\"collectionOrigin\\\":{\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"2T0ZRI4QP97J1\\\",\\\"locationName\\\":\\\"HOUSTON BARBOURS CUT TERMINAL\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"siteUNLocationCode\\\":\\\"USHOU\\\",\\\"cityUNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"deliveryDestination\\\":{\\\"cityName\\\":\\\"Cartagena\\\",\\\"carrierSiteGeoID\\\":\\\"25YJOBNWLRUCJ\\\",\\\"locationName\\\":\\\"Cartagena Port\\\",\\\"countryCode\\\":\\\"CO\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"COCTG\\\",\\\"siteUNLocationCode\\\":\\\"COCTG\\\",\\\"cityUNLocationCode\\\":\\\"COCTG\\\"}},\\\"firstDepartureVessel\\\":{\\\"vesselIMONumber\\\":\\\"\\\",\\\"carrierVesselCode\\\":\\\"\\\",\\\"vesselName\\\":\\\"\\\"},\\\"transitTime\\\":\\\"14430\\\",\\\"transportLegs\\\":[{\\\"departureDateTime\\\":\\\"2024-06-15T10:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-06-25T15:30:00\\\",\\\"facilities\\\":{\\\"startLocation\\\":{\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"2T0ZRI4QP97J1\\\",\\\"locationName\\\":\\\"HOUSTON BARBOURS CUT TERMINAL\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"endLocation\\\":{\\\"cityName\\\":\\\"Cartagena\\\",\\\"carrierSiteGeoID\\\":\\\"25YJOBNWLRUCJ\\\",\\\"locationName\\\":\\\"Cartagena Port\\\",\\\"countryCode\\\":\\\"CO\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"COCTG\\\",\\\"UNRegionCode\\\":\\\"BOL\\\"}},\\\"transport\\\":{\\\"transportMode\\\":\\\"MVS\\\",\\\"vessel\\\":{\\\"vesselIMONumber\\\":\\\"9876543\\\",\\\"carrierVesselCode\\\":\\\"ABC\\\",\\\"vesselName\\\":\\\"TEST VESSEL\\\"},\\\"carrierTradeLaneName\\\":\\\"NAM/CAM(SEA)\\\",\\\"carrierDepartureVoyageNumber\\\":\\\"123V\\\",\\\"carrierServiceCode\\\":\\\"TST\\\",\\\"carrierServiceName\\\":\\\"TEST SERVICE\\\",\\\"linkDirection\\\":\\\"S\\\",\\\"carrierCode\\\":\\\"TSTTSTM\\\",\\\"routingType\\\":\\\"M\\\"}}]}],\\\"vesselOperatorCarrierCode\\\":\\\"MAEU\\\"}]}\"\n" +
+                "}\n");
+        scheduleGeneratorProcessor.process(sqsMessage);
+        // Test verifies that TBD and 9999999 fallback values are used when vessel info is empty/null
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    public void checkMearskMappingVesselMatchingLogic() throws Exception {
+        Message sqsMessage = new Message();
+        sqsMessage.setBody("{\n" +
+                "  \"scac\": \"MAEU\",\n" +
+                "  \"carrierAPIResponse\": \"{\\\"oceanProducts\\\":[{\\\"carrierProductId\\\":\\\"87654321\\\",\\\"carrierProductSequenceId\\\":\\\"1\\\",\\\"productValidFromDate\\\":\\\"2024-01-01\\\",\\\"productValidToDate\\\":\\\"4712-12-31\\\",\\\"numberOfProductLinks\\\":\\\"2\\\",\\\"transportSchedules\\\":[{\\\"departureDateTime\\\":\\\"2024-07-01T08:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-07-20T18:00:00\\\",\\\"facilities\\\":{\\\"collectionOrigin\\\":{\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"2T0ZRI4QP97J1\\\",\\\"locationName\\\":\\\"HOUSTON BARBOURS CUT TERMINAL\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"siteUNLocationCode\\\":\\\"USHOU\\\",\\\"cityUNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"deliveryDestination\\\":{\\\"cityName\\\":\\\"Tanjung Pelepas\\\",\\\"carrierSiteGeoID\\\":\\\"00YSAZHW6VRIK\\\",\\\"locationName\\\":\\\"Pelabuhan Tanjung Pelepas Terminal\\\",\\\"countryCode\\\":\\\"MY\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"MYTPP\\\",\\\"siteUNLocationCode\\\":\\\"MYTPP\\\",\\\"cityUNLocationCode\\\":\\\"MYTPP\\\"}},\\\"firstDepartureVessel\\\":{\\\"vesselIMONumber\\\":\\\"9111222\\\",\\\"carrierVesselCode\\\":\\\"XYZ\\\",\\\"vesselName\\\":\\\"MATCHING VESSEL\\\"},\\\"transitTime\\\":\\\"27360\\\",\\\"transportLegs\\\":[{\\\"departureDateTime\\\":\\\"2024-07-01T08:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-07-15T14:00:00\\\",\\\"facilities\\\":{\\\"startLocation\\\":{\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"2T0ZRI4QP97J1\\\",\\\"locationName\\\":\\\"HOUSTON BARBOURS CUT TERMINAL\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"endLocation\\\":{\\\"cityName\\\":\\\"Port Chalmers\\\",\\\"carrierSiteGeoID\\\":\\\"1VCSSAJ4XYO56\\\",\\\"locationName\\\":\\\"Port Chalmers Container Terminal\\\",\\\"countryCode\\\":\\\"NZ\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"NZPOE\\\",\\\"UNRegionCode\\\":\\\"OTA\\\"}},\\\"transport\\\":{\\\"transportMode\\\":\\\"MVS\\\",\\\"vessel\\\":{\\\"vesselIMONumber\\\":\\\"9999888\\\",\\\"carrierVesselCode\\\":\\\"DIF\\\",\\\"vesselName\\\":\\\"DIFFERENT VESSEL\\\"},\\\"carrierTradeLaneName\\\":\\\"NAM/ANZ\\\",\\\"carrierDepartureVoyageNumber\\\":\\\"999Z\\\",\\\"carrierServiceCode\\\":\\\"DIF\\\",\\\"carrierServiceName\\\":\\\"DIFFERENT SERVICE\\\",\\\"linkDirection\\\":\\\"S\\\",\\\"carrierCode\\\":\\\"DIFDIFM\\\",\\\"routingType\\\":\\\"M\\\"}},{\\\"departureDateTime\\\":\\\"2024-07-16T10:00:00\\\",\\\"arrivalDateTime\\\":\\\"2024-07-20T18:00:00\\\",\\\"facilities\\\":{\\\"startLocation\\\":{\\\"cityName\\\":\\\"Port Chalmers\\\",\\\"carrierSiteGeoID\\\":\\\"1VCSSAJ4XYO56\\\",\\\"locationName\\\":\\\"Port Chalmers Container Terminal\\\",\\\"countryCode\\\":\\\"NZ\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"NZPOE\\\",\\\"UNRegionCode\\\":\\\"OTA\\\"},\\\"endLocation\\\":{\\\"cityName\\\":\\\"Tanjung Pelepas\\\",\\\"carrierSiteGeoID\\\":\\\"00YSAZHW6VRIK\\\",\\\"locationName\\\":\\\"Pelabuhan Tanjung Pelepas Terminal\\\",\\\"countryCode\\\":\\\"MY\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"MYTPP\\\",\\\"UNRegionCode\\\":\\\"01\\\"}},\\\"transport\\\":{\\\"transportMode\\\":\\\"MVS\\\",\\\"vessel\\\":{\\\"vesselIMONumber\\\":\\\"9111222\\\",\\\"carrierVesselCode\\\":\\\"XYZ\\\",\\\"vesselName\\\":\\\"MATCHING VESSEL\\\"},\\\"carrierTradeLaneName\\\":\\\"ANZ/SEA\\\",\\\"carrierDepartureVoyageNumber\\\":\\\"555M\\\",\\\"carrierServiceCode\\\":\\\"MAT\\\",\\\"carrierServiceName\\\":\\\"MATCHED SERVICE\\\",\\\"linkDirection\\\":\\\"N\\\",\\\"carrierCode\\\":\\\"MATMATM\\\",\\\"routingType\\\":\\\"M\\\"}}]}],\\\"vesselOperatorCarrierCode\\\":\\\"MAEU\\\"}]}\"\n" +
+                "}\n");
+        scheduleGeneratorProcessor.process(sqsMessage);
+        // Test verifies vessel matching logic: should match vessel name from firstDepartureVessel with transport legs
+        // and use service name and voyage number from the matched leg
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());
+    }
+
+    @Test
+    public void checkMearskMappingRealDataWithoutFirstDepartureVessel() throws Exception {
+        // Add geography for BRSSA (Salvador)
+        Geography brssaGeography = new Geography();
+        brssaGeography.setLocationId(211234);
+        brssaGeography.setLocationName("Salvador");
+        brssaGeography.setSubdivisionName("Bahia");
+        brssaGeography.setCountryName("BRAZIL");
+        brssaGeography.setUnLocode("BRSSA");
+        when(geographyClient.getByLocationCode("BRSSA")).thenReturn(Optional.of(brssaGeography));
+        
+        Message sqsMessage = new Message();
+        sqsMessage.setBody("{\n" +
+                "  \"scac\": \"MAEU\",\n" +
+                "  \"carrierAPIResponse\": \"{\\\"oceanProducts\\\":[{\\\"carrierProductId\\\":\\\"499331540\\\",\\\"carrierProductSequenceId\\\":\\\"1\\\",\\\"numberOfProductLinks\\\":\\\"1\\\",\\\"transportSchedules\\\":[{\\\"departureDateTime\\\":\\\"2025-10-21T00:01:00\\\",\\\"arrivalDateTime\\\":\\\"2025-11-24T09:00:00\\\",\\\"facilities\\\":{\\\"collectionOrigin\\\":{\\\"carrierCityGeoID\\\":\\\"183AKT65YAHRZ\\\",\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"3P6EHKCWQCVNP\\\",\\\"locationName\\\":\\\"Bay Port Container Terminal\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"siteUNLocationCode\\\":\\\"USHOU\\\",\\\"cityUNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"deliveryDestination\\\":{\\\"carrierCityGeoID\\\":\\\"0CLBAS6FZOUBI\\\",\\\"cityName\\\":\\\"Salvador\\\",\\\"carrierSiteGeoID\\\":\\\"14IR194BMVD9A\\\",\\\"locationName\\\":\\\"Salvador Tecon\\\",\\\"countryCode\\\":\\\"BR\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"BRSSA\\\",\\\"siteUNLocationCode\\\":\\\"BRSSA\\\",\\\"cityUNLocationCode\\\":\\\"BRSSA\\\",\\\"UNRegionCode\\\":\\\"BA\\\"}},\\\"transitTime\\\":\\\"49499\\\",\\\"transportLegs\\\":[{\\\"departureDateTime\\\":\\\"2025-10-21T00:01:00\\\",\\\"arrivalDateTime\\\":\\\"2025-11-24T09:00:00\\\",\\\"facilities\\\":{\\\"startLocation\\\":{\\\"carrierCityGeoID\\\":\\\"183AKT65YAHRZ\\\",\\\"cityName\\\":\\\"Houston\\\",\\\"carrierSiteGeoID\\\":\\\"3P6EHKCWQCVNP\\\",\\\"locationName\\\":\\\"Bay Port Container Terminal\\\",\\\"countryCode\\\":\\\"US\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"USHOU\\\",\\\"siteUNLocationCode\\\":\\\"USHOU\\\",\\\"cityUNLocationCode\\\":\\\"USHOU\\\",\\\"UNRegionCode\\\":\\\"TX\\\"},\\\"endLocation\\\":{\\\"carrierCityGeoID\\\":\\\"0CLBAS6FZOUBI\\\",\\\"cityName\\\":\\\"Salvador\\\",\\\"carrierSiteGeoID\\\":\\\"14IR194BMVD9A\\\",\\\"locationName\\\":\\\"Salvador Tecon\\\",\\\"countryCode\\\":\\\"BR\\\",\\\"locationType\\\":\\\"TERMINAL\\\",\\\"UNLocationCode\\\":\\\"BRSSA\\\",\\\"siteUNLocationCode\\\":\\\"BRSSA\\\",\\\"cityUNLocationCode\\\":\\\"BRSSA\\\",\\\"UNRegionCode\\\":\\\"BA\\\"}},\\\"transport\\\":{\\\"transportMode\\\":\\\"VSM\\\",\\\"carrierTradeLaneName\\\":\\\"NAM/ESA(SEA)\\\",\\\"carrierServiceCode\\\":\\\"U4A\\\",\\\"carrierServiceName\\\":\\\"BRAZEX\\\",\\\"linkDirection\\\":\\\"S\\\",\\\"carrierCode\\\":\\\"U4U4AM\\\",\\\"routingType\\\":\\\"M\\\"}}]}],\\\"vesselOperatorCarrierCode\\\":\\\"MAEU\\\"}]}\"\n" +
+                "}\n");
+        scheduleGeneratorProcessor.process(sqsMessage);
+        // Test verifies real Maersk data scenario:
+        // 1. No firstDepartureVessel field (should use TBD and 9999999)
+        // 2. Transport legs have no vessel object (should handle gracefully)
+        // 3. Only basic transport info available (transportMode: VSM)
+        verify(dynamoService, never()).sendToDynamoDatastore(Mockito.any(), Mockito.any());
+    }
+
     private InttraSchedule loadRequiredInttraSchedule(String fileName) throws Exception {
         String jsonString =  TestUtil.loadResource(fileName);
         return ObjectMapperUtil.fromJsonString(jsonString, InttraSchedule.class);

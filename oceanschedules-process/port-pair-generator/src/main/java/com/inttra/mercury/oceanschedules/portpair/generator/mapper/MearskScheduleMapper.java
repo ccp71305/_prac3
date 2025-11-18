@@ -113,14 +113,34 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
                         inttraSchedule.setCarrierName(carrier.getName());
                         inttraSchedule.setNetworkParticipantId(carrier.getId());
                         inttraSchedule.setCarrierId(carrier.getCarrierId());
-                        String firstDepartureVesselImoNumber = transportSchedule.getFirstDepartureVessel()!=null?transportSchedule.getFirstDepartureVessel().getVesselImoNumber():null;
-                        String firstDepartureVesselVesselName = transportSchedule.getFirstDepartureVessel()!=null?transportSchedule.getFirstDepartureVessel().getVesselName():null;
-                        InttraLeg firstLiner = inttraLegs.stream().filter(leg -> firstDepartureVesselVesselName!=null?firstDepartureVesselVesselName.equalsIgnoreCase(leg.getTransportName()):Boolean.FALSE).findFirst().orElse(null);
-                        inttraSchedule.setImoNumber(firstDepartureVesselImoNumber);
-                        inttraSchedule.setVesselName(firstDepartureVesselVesselName);
-                        if (firstLiner != null) {
-                            inttraSchedule.setServiceName(firstLiner.getServiceName());
-                            inttraSchedule.setVoyageNumber(firstLiner.getConveyanceNumber());
+                        
+                        Vessel firstDepartureVessel = transportSchedule.getFirstDepartureVessel();
+                        inttraSchedule.setVesselName((firstDepartureVessel != null && !Strings.isNullOrEmpty(firstDepartureVessel.getVesselName())) 
+                            ? firstDepartureVessel.getVesselName() 
+                            : "TBD");
+                        inttraSchedule.setImoNumber((firstDepartureVessel != null && !Strings.isNullOrEmpty(firstDepartureVessel.getVesselImoNumber())) 
+                            ? firstDepartureVessel.getVesselImoNumber() 
+                            : "9999999");
+                        
+                        InttraLeg matchedLeg = null;
+                        if (firstDepartureVessel != null && !Strings.isNullOrEmpty(firstDepartureVessel.getVesselName())) {
+                            String vesselNameToMatch = firstDepartureVessel.getVesselName();
+                            matchedLeg = inttraLegs.stream()
+                                .filter(leg -> leg != null && leg.getTransportName() != null && 
+                                        vesselNameToMatch.equalsIgnoreCase(leg.getTransportName()))
+                                .findFirst()
+                                .orElse(null);
+                        }
+                        
+                        if (matchedLeg == null) {
+                            matchedLeg = inttraLegs.stream()
+                                .filter(leg -> leg != null && SharedUtil.LINER.equalsIgnoreCase(leg.getTransportType()))
+                                .findFirst()
+                                .orElse(null);
+                        }
+                        if (matchedLeg != null) {
+                            inttraSchedule.setServiceName(matchedLeg.getServiceName());
+                            inttraSchedule.setVoyageNumber(matchedLeg.getConveyanceNumber());
                         }
                         String summaryOriginUnloc = transportSchedule.getFacilities().getCollectionOrigin().getCityUNLocationCode();
                         Geography summaryOriginGeo = getGeographyFromUnLocationCode(summaryOriginUnloc, "Could not find Origin Location From Maersk cityUNLocationCode");
@@ -234,15 +254,27 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
 
         Transport transport = transportLeg.getTransport();
         inttraLeg.setServiceName(transport.getCarrierServiceName());
-        inttraLeg.setTransportType(getInttraTransportType(transport.getTransportMode()));
-        inttraLeg.setConveyanceNumber(transport.getCarrierDepartureVoyageNumber());
+        
+        String transportMode = transport.getTransportMode();
+        String transportType = getInttraTransportType(transportMode);
+        inttraLeg.setTransportType(transportType);
+        
+        String conveyanceNumber = transport.getCarrierDepartureVoyageNumber();
+        if (Strings.isNullOrEmpty(conveyanceNumber) && SharedUtil.LINER.equalsIgnoreCase(transportType)) {
+            conveyanceNumber = "TBD";
+        }
+        inttraLeg.setConveyanceNumber(conveyanceNumber);
 
         Vessel vessel = transport.getVessel();
         if (vessel != null) {
-            inttraLeg.setTransportID(vessel.getVesselImoNumber());
-            inttraLeg.setTransportName(vessel.getVesselName());
-        }else{
-            inttraLeg.setTransportName(getInttraTransportType(transport.getTransportMode()));
+            String vesselImoNumber = vessel.getVesselImoNumber();
+            inttraLeg.setTransportID(!Strings.isNullOrEmpty(vesselImoNumber) ? vesselImoNumber : "9999999");
+            
+            String vesselName = vessel.getVesselName();
+            inttraLeg.setTransportName(!Strings.isNullOrEmpty(vesselName) ? vesselName : "TBD");
+        } else {
+            inttraLeg.setTransportID(null);
+            inttraLeg.setTransportName(transportType != null ? transportType : "UNKNOWN");
         }
 
         String departureUnloc = unLocReplacementMap.containsKey(transportLeg.getFacilities().getStartLocation().getUnLocationCode())?unLocReplacementMap.get(transportLeg.getFacilities().getStartLocation().getUnLocationCode()):transportLeg.getFacilities().getStartLocation().getUnLocationCode();
