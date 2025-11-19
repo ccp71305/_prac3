@@ -1,11 +1,11 @@
 package com.inttra.mercury.manage.geography.services;
 
-import com.amazonaws.services.s3.AmazonS3;
 import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.io.Files;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
 import com.inttra.mercury.excel.impl.Cell;
 import com.inttra.mercury.excel.impl.Column;
 import com.inttra.mercury.excel.impl.ExcelReader;
@@ -47,14 +47,14 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.core.StreamingOutput;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.text.ParseException;
-import java.time.Instant;
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -78,7 +78,6 @@ import static com.inttra.mercury.manage.geography.model.Constants.MAX_ITERATIONS
 import static com.inttra.mercury.manage.geography.model.Constants.MAX_UPLOAD_FILE_SIZE;
 import static com.inttra.mercury.manage.geography.model.Constants.ROW_OFFSET;
 import static com.inttra.mercury.manage.geography.model.Constants.SUBDIVISION_SHEET_NAME;
-import static java.time.temporal.ChronoUnit.MINUTES;
 
 
 @Slf4j
@@ -89,7 +88,7 @@ public class GeographyManagementService {
     private final GeographyStagingDetailDao geographyStagingDetailDao;
     private final GeographyFileDetailsDao geographyFileDetailsDao;
     private final GeographyFileProcessService geographyFileProcessService;
-    private final AmazonS3 amazonS3;
+    private final StorageClient s3Client;
     private final String geo_Management_s3_bucketName;
     private final GeographyStagingAuditService auditService;
 
@@ -101,7 +100,7 @@ public class GeographyManagementService {
                                       GeographyStagingDetailDao geographyStagingDetailDao,
                                       GeographyFileDetailsDao geographyFileDetailsDao,
                                       GeographyFileProcessService geographyFileProcessService,
-                                      AmazonS3 amazonS3,
+                                      StorageClient s3Client,
                                       ImportValidationService importValidationService,
                                       @Named(GEO_MANAGEMENT_FILE_STORAGE) String geo_Management_s3_bucketName) {
         this.importValidationService = importValidationService;
@@ -109,7 +108,7 @@ public class GeographyManagementService {
         this.geographyStagingDetailDao = geographyStagingDetailDao;
         this.geographyFileDetailsDao = geographyFileDetailsDao;
         this.geographyFileProcessService = geographyFileProcessService;
-        this.amazonS3 = amazonS3;
+        this.s3Client = s3Client;
         this.geo_Management_s3_bucketName = geo_Management_s3_bucketName;
         this.auditService = auditService;
     }
@@ -408,12 +407,14 @@ public class GeographyManagementService {
 
     public ImportedFileDetails uploadFileInAmazonS3(File fileToUpload, String fileName) {
         try {
-            String filePath = String.format("%s/%s", Constants.S3_BUCKET_FOLDER, fileName);
-            amazonS3.putObject(geo_Management_s3_bucketName, filePath, fileToUpload);
+            final String filePath = String.format("%s/%s", Constants.S3_BUCKET_FOLDER, fileName);
+            try (final InputStream inputStream = new FileInputStream(fileToUpload)) {
+                s3Client.putObject(geo_Management_s3_bucketName, filePath, inputStream, fileToUpload.length());
+            }
             return ImportedFileDetails.builder().fileName(fileName).s3FileLocation(filePath).build();
         } catch (Exception ex) {
             log.error("Error while uploading file : " + fileName, ex);
-            throw ex;
+            throw new RuntimeException(ex);
         }
     }
 
@@ -485,10 +486,12 @@ public class GeographyManagementService {
 
     private String getS3SignedUrl(String objectKey) {
         try {
-            return amazonS3.generatePresignedUrl(geo_Management_s3_bucketName, objectKey,
-                                                 Date.from(Instant.now()
-                                                                   .plus(FILE_DOWNLOAD_EXPIRATION_IN_MINUTES, MINUTES)))
-                    .toString();
+            return s3Client.generatePresignedUrl(
+                geo_Management_s3_bucketName, 
+                objectKey,
+                Duration.ofMinutes(FILE_DOWNLOAD_EXPIRATION_IN_MINUTES),
+                null
+            );
         } catch (Exception ex) {
             log.error("Error while generating S3 pre-signed url ", ex);
             return null;
@@ -664,13 +667,18 @@ public class GeographyManagementService {
         * 3. Setting file display name and s3 path to fileDetails
         * */
 
-        String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileDetails.getFileName()),
+        final String s3FileName = String.format("%s-%s.xlsx", Files.getNameWithoutExtension(fileDetails.getFileName()),
                                           LocalDateTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("YYYYMMddHHmmss")));
-        String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
+        final String filePath = String.format("%s/%s/%s", Constants.S3_BUCKET_FOLDER,
                                         LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
                                         s3FileName);
 
-        amazonS3.putObject(geo_Management_s3_bucketName, filePath, file);
+        try (final InputStream inputStream = new FileInputStream(file)) {
+            s3Client.putObject(geo_Management_s3_bucketName, filePath, inputStream, file.length());
+        } catch (IOException ex) {
+            log.error("Error while uploading file to S3: " + s3FileName, ex);
+            throw new RuntimeException("Failed to upload file to S3", ex);
+        }
 
         fileDetails.setFileDisplayName(s3FileName);
         fileDetails.setFileS3Path(filePath);

@@ -4,9 +4,9 @@ import com.amazonaws.util.CollectionUtils;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.inttra.mercury.email.model.EmailContent;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.service.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.model.EmailRequest;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,7 +27,7 @@ public class NetworkParticipantNotificationResult {
     private List<String> recipientsWithSuccessFullDeliveries;
     private List<String> recipientsWithFailedDeliveries;
     private List<Exception> exceptions;
-    private EmailContent emailContent;
+    private EmailRequest emailContent;
 
     @JsonIgnore
     private boolean emailContentLoaded;
@@ -53,14 +53,8 @@ public class NetworkParticipantNotificationResult {
                 CollectionUtils.mergeLists(emailResultCollector.getSucceededEmailList(), emailResultCollector.getFailedEmailList())
                         .stream().filter(Objects::nonNull)
                         .findFirst().ifPresent(emailSendResult -> {
-                            if(emailSendResult.getEmailContent() != null) {
-                                this.emailContent = EmailContent.builder()
-                                        .source(emailSendResult.getEmailContent().getSource())
-                                        .subject(emailSendResult.getEmailContent().getSubject())
-                                        .contentHtml(emailSendResult.getEmailContent().getContentHtml())
-                                        .contentText(emailSendResult.getEmailContent().getContentText())
-                                        .replyToAddress(emailSendResult.getEmailContent().getReplyToAddress())
-                                        .build();
+                            if (emailSendResult.getEmailRequest() != null) {
+                                this.emailContent = emailSendResult.getEmailRequest();
                                 this.emailContentLoaded = true;
                             }
                         });

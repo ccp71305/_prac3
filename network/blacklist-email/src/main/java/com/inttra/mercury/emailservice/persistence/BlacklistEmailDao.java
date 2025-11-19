@@ -163,14 +163,10 @@ public class BlacklistEmailDao {
             enhancedRepo.findAll(limit, startKey, null);
         
         if (scanResult != null && scanResult.getItems() != null) {
-            List<BlacklistEmail> finalResults = new ArrayList<>();
-            scanResult.getItems().forEach(result -> {
-                result.setEmailMessageStorageLink(null);
-                finalResults.add(result);
-            });
-            return finalResults;
+            final List<BlacklistEmail> items = scanResult.getItems();
+            return new ArrayList<>(items);
         }
-        
+
         return new ArrayList<>();
     }
 }

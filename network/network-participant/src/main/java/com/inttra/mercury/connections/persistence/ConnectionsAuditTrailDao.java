@@ -51,7 +51,6 @@ public class ConnectionsAuditTrailDao {
 
         QuerySpec querySpec = DefaultQuerySpec.builder()
                 .partitionKeyValue(CloudAttributeValue.ofString(auditTrailId))
-                .filterExpression("auditTrailId = :hashKeyValue")
                 .build();
 
         List<ConnectionsAuditTrail> results = repository.query(querySpec);

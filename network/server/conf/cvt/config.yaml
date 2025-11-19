@@ -92,6 +92,9 @@ inttraDatabase:
 
 dynamoDbConfig:
   environment: inttra2_test_network_service
+  region: us-east-1
+  readCapacityUnits: 5
+  writeCapacityUnits: 5
 
 logging:
   level: ERROR

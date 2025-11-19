@@ -1,6 +1,5 @@
 package com.inttra.mercury.emailservice.service;
 
-import com.amazonaws.services.s3.AmazonS3URI;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -13,8 +12,6 @@ import jakarta.validation.Validator;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -23,7 +20,6 @@ import java.util.stream.Collectors;
 @Singleton
 public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
 
-    private static final Logger logger = LoggerFactory.getLogger(BlacklistEmailService.class);
     private BlacklistEmailDao blacklistEmailDao;
     private static final Integer MAX_COUNT = 200;
     private final S3SignatureService s3SignatureService;
@@ -36,7 +32,7 @@ public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
         this.s3SignatureService = s3SignatureService;
     }
 
-    public List<BlacklistEmail> getFilteredBlackListEmails(List<String> emailAddressList) {
+    public List<BlacklistEmail> getFilteredBlackListWithNonEmptyEmails(List<String> emailAddressList) {
         List<String> distinctEmails = emailAddressList.stream()
             .distinct()
             .filter(Objects::nonNull)
@@ -139,7 +135,7 @@ public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
 
     public List<String> filterBlacklistedEmails(List<String> sourceEmailAddressList) {
         sourceEmailAddressList = sourceEmailAddressList.stream().map(emailAddress -> emailAddress.toLowerCase()).collect(Collectors.toList());
-        List<BlacklistEmail> filteredBlackListEmails = getFilteredBlackListEmails(sourceEmailAddressList);
+        List<BlacklistEmail> filteredBlackListEmails = getFilteredBlackListWithNonEmptyEmails(sourceEmailAddressList);
         if(filteredBlackListEmails != null) {
             List<String> blackListEmails = filteredBlackListEmails.stream().map(BlacklistEmail::getEmailAddress).collect(Collectors.toList());
             sourceEmailAddressList.removeAll(blackListEmails);
@@ -153,7 +149,7 @@ public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
             exclusiveStartKey = exclusiveStartKey.toLowerCase();
         }
         List<BlacklistEmail> scanResults = blacklistEmailDao.scanAll(limit, exclusiveStartKey);
-        if(scanResults != null) {
+        if(scanResults != null & !scanResults.isEmpty()) {
             List<BlacklistEmail> finalResults = new ArrayList<BlacklistEmail>();
             scanResults.forEach((result) -> {
                 result.setEmailMessageStorageLink(null);
@@ -177,13 +173,56 @@ public class BlacklistEmailService implements BlacklistEmailReadOnlyService {
     }
 
     private List<String> generatePresignedURL(List<String> emailMessageStorageLinks){
-        List<String> preSignedUrls = new ArrayList<String>();
+        final List<String> preSignedUrls = new ArrayList<String>();
         // Taking only the first 5 emailMessageStorageLinks
         Collections.reverse(emailMessageStorageLinks);
         emailMessageStorageLinks.stream().limit(5).forEach((emailMessageLink) -> {
-            AmazonS3URI s3URI = new AmazonS3URI(emailMessageLink);
-            preSignedUrls.add(s3SignatureService.getPresignedUrl(s3URI.getBucket(),s3URI.getKey()));
+            final S3UriComponents s3URI = parseS3Uri(emailMessageLink);
+            preSignedUrls.add(s3SignatureService.getPresignedUrl(s3URI.bucket, s3URI.key));
         });
         return preSignedUrls;
+    }
+
+    private S3UriComponents parseS3Uri(String s3Uri) {
+        if (s3Uri == null) {
+            throw new IllegalArgumentException("s3Uri must not be null");
+        }
+        
+        // Handle s3://bucket/key format
+        if (s3Uri.startsWith("s3://")) {
+            final String withoutScheme = s3Uri.substring(5);
+            final int slashIndex = withoutScheme.indexOf('/');
+            if (slashIndex > 0) {
+                return new S3UriComponents(
+                    withoutScheme.substring(0, slashIndex),
+                    withoutScheme.substring(slashIndex + 1)
+                );
+            }
+        }
+        
+        // Handle https://bucket.s3.region.amazonaws.com/key format
+        if (s3Uri.startsWith("https://") && s3Uri.contains(".s3.") && s3Uri.contains(".amazonaws.com/")) {
+            final String withoutScheme = s3Uri.substring(8);
+            final int bucketEnd = withoutScheme.indexOf(".s3.");
+            final int keyStart = withoutScheme.indexOf(".amazonaws.com/");
+            if (bucketEnd > 0 && keyStart > 0) {
+                return new S3UriComponents(
+                    withoutScheme.substring(0, bucketEnd),
+                    withoutScheme.substring(keyStart + 15)
+                );
+            }
+        }
+        
+        throw new IllegalArgumentException("Invalid S3 URI format: " + s3Uri);
+    }
+
+    private static final class S3UriComponents {
+        final String bucket;
+        final String key;
+
+        S3UriComponents(String bucket, String key) {
+            this.bucket = bucket;
+            this.key = key;
+        }
     }
 }
