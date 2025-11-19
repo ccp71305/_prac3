@@ -55,6 +55,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -67,6 +68,7 @@ public class UserServiceTest {
     private UserService userService;
     private EmailValidator emailValidator;
     private UserDao userDao;
+    private InttraUserDao inttraUserDao;
     private AuthServiceConfig applicationConfiguration;
     private PTUIUserService ptuiUserService;
     private PTUIUserMgmtService ptuiUserMgmtService;
@@ -89,6 +91,7 @@ public class UserServiceTest {
 
         emailValidator = mock(EmailValidator.class);
         userDao = mock(UserDao.class);
+        inttraUserDao = mock(InttraUserDao.class);
         ptuiUserService = mock(PTUIUserService.class);
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         entitlementsService = mock(EntitlementsService.class);
@@ -113,7 +116,7 @@ public class UserServiceTest {
         userService = new UserService(applicationConfiguration, userDao,
                 entitlementsService, ptuiUserService, ptuiUserMgmtService,
                 mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
-                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), mock(InttraUserDao.class), rpsService,domainWhiteListService);
+                emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), inttraUserDao, rpsService,domainWhiteListService);
     }
     
     @Test
@@ -324,6 +327,296 @@ public class UserServiceTest {
         exceptionRule.expect(BadRequestException.class);
         exceptionRule.expectMessage("Primary company Updates are not supported");
         userService.addUserCompanies(loggedInUser, requestedUserId, requestedUserCompanies);
+    }
+
+    @Test
+    public void testUpdateUser_EsContactDetailsPresent_NonLegacyUser() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("John")
+                .surName("Doe")
+                .middleName("Michael")
+                .emailAddress("john.doe@example.com")
+                .primaryPhone("123-456-7890")
+                .mobilePhone("098-765-4321")
+                .fax("123-456-7891")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(456)
+                .legacyUserId(123)
+                .legacyUser(false)
+                .companyId(802441)
+                .loginName("john.doe@example.com")
+                .build();
+
+        when(emailValidator.validate("john.doe@example.com")).thenReturn(true);
+        when(domainWhiteListService.isWhitelistedDomain("john.doe@example.com", 802441)).thenReturn(true);
+        when(inttraUserDao.getESContactDetails(123)).thenReturn(1);
+        when(userDao.updateUser(any(User.class))).thenReturn(userToUpdate);
+
+        // Act
+        User result = userService.updateUser(userToUpdate, existingUser);
+
+        // Assert
+        verify(inttraUserDao, times(1)).getESContactDetails(123);
+        verify(inttraUserDao, times(1)).updateESContact(any(), eq(1));
+        verify(userDao, times(1)).updateUser(any(User.class));
+        verify(ptuiUserService, times(0)).updateUser(any(User.class));
+        Assert.assertEquals(userToUpdate, result);
+    }
+
+    @Test
+    public void testUpdateUser_EsContactDetailsNotPresent_NonLegacyUser() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("Jane")
+                .surName("Smith")
+                .emailAddress("jane.smith@example.com")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(789)
+                .legacyUserId(456)
+                .legacyUser(false)
+                .companyId(802442)
+                .loginName("jane.smith@example.com")
+                .build();
+
+        when(emailValidator.validate("jane.smith@example.com")).thenReturn(true);
+        when(domainWhiteListService.isWhitelistedDomain("jane.smith@example.com", 802442)).thenReturn(true);
+        when(inttraUserDao.getESContactDetails(456)).thenReturn(0);
+        when(userDao.updateUser(any(User.class))).thenReturn(userToUpdate);
+
+        // Act
+        User result = userService.updateUser(userToUpdate, existingUser);
+
+        // Assert
+        verify(inttraUserDao, times(1)).getESContactDetails(456);
+        verify(inttraUserDao, times(0)).updateESContact(any(), anyInt());
+        verify(userDao, times(1)).updateUser(any(User.class));
+        verify(ptuiUserService, times(0)).updateUser(any(User.class));
+        Assert.assertEquals(userToUpdate, result);
+    }
+
+    @Test
+    public void testUpdateUser_EsContactDetailsPresent_LegacyUser() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("Bob")
+                .surName("Johnson")
+                .emailAddress("bob.johnson@example.com")
+                .primaryPhone("555-0123")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(101)
+                .legacyUserId(202)
+                .legacyUser(true)
+                .companyId(802443)
+                .loginName("bob.johnson@example.com")
+                .build();
+
+        when(emailValidator.validate("bob.johnson@example.com")).thenReturn(true);
+        when(domainWhiteListService.isWhitelistedDomain("bob.johnson@example.com", 802443)).thenReturn(true);
+        when(inttraUserDao.getESContactDetails(202)).thenReturn(2);
+        when(ptuiUserService.updateUser(any(User.class))).thenReturn(userToUpdate);
+
+        // Act
+        User result = userService.updateUser(userToUpdate, existingUser);
+
+        // Assert
+        verify(inttraUserDao, times(1)).getESContactDetails(202);
+        verify(inttraUserDao, times(1)).updateESContact(any(), eq(2));
+        verify(userDao, times(0)).updateUser(any(User.class));
+        verify(ptuiUserService, times(1)).updateUser(any(User.class));
+        Assert.assertEquals(userToUpdate, result);
+    }
+
+    @Test
+    public void testUpdateUser_EsContactDetailsNotPresent_LegacyUser() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("Alice")
+                .surName("Wilson")
+                .emailAddress("alice.wilson@example.com")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(303)
+                .legacyUserId(404)
+                .legacyUser(true)
+                .companyId(802444)
+                .loginName("alice.wilson@example.com")
+                .build();
+
+        when(emailValidator.validate("alice.wilson@example.com")).thenReturn(true);
+        when(domainWhiteListService.isWhitelistedDomain("alice.wilson@example.com", 802444)).thenReturn(true);
+        when(inttraUserDao.getESContactDetails(404)).thenReturn(0);
+        when(ptuiUserService.updateUser(any(User.class))).thenReturn(userToUpdate);
+
+        // Act
+        User result = userService.updateUser(userToUpdate, existingUser);
+
+        // Assert
+        verify(inttraUserDao, times(1)).getESContactDetails(404);
+        verify(inttraUserDao, times(0)).updateESContact(any(), anyInt());
+        verify(userDao, times(0)).updateUser(any(User.class));
+        verify(ptuiUserService, times(1)).updateUser(any(User.class));
+        Assert.assertEquals(userToUpdate, result);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testUpdateUser_InvalidEmail() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("John")
+                .surName("Doe")
+                .emailAddress("invalid-email")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(456)
+                .legacyUserId(123)
+                .legacyUser(false)
+                .companyId(802441)
+                .loginName("valid@example.com")
+                .build();
+
+        when(emailValidator.validate("invalid-email")).thenReturn(false);
+
+        // Act - This should throw WebApplicationException
+        userService.updateUser(userToUpdate, existingUser);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testUpdateUser_NonWhitelistedDomain() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("John")
+                .surName("Doe")
+                .emailAddress("john@blacklisted.com")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(456)
+                .legacyUserId(123)
+                .legacyUser(false)
+                .companyId(802441)
+                .loginName("john@valid.com")
+                .build();
+
+        when(emailValidator.validate("john@blacklisted.com")).thenReturn(true);
+        when(domainWhiteListService.isWhitelistedDomain("john@blacklisted.com", 802441)).thenReturn(false);
+
+        // Act - This should throw WebApplicationException
+        userService.updateUser(userToUpdate, existingUser);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testUpdateUser_MissingFirstName() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .surName("Doe")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(456)
+                .legacyUserId(123)
+                .legacyUser(false)
+                .companyId(802441)
+                .loginName("john@valid.com")
+                .build();
+
+        // Act - This should throw WebApplicationException due to missing first name
+        userService.updateUser(userToUpdate, existingUser);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testUpdateUser_MissingSurName() {
+        // Arrange
+        User userToUpdate = User.builder()
+                .firstName("John")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(456)
+                .legacyUserId(123)
+                .legacyUser(false)
+                .companyId(802441)
+                .loginName("john@valid.com")
+                .build();
+
+        // Act - This should throw WebApplicationException due to missing surname
+        userService.updateUser(userToUpdate, existingUser);
+    }
+
+    @Test
+    public void testUpdateUser_VerifyESContactBuildingWithAllFields() {
+        // Arrange - User with all possible fields to test buildESContactForUserUpdate
+        User userToUpdate = User.builder()
+                .firstName("John")
+                .surName("Doe")
+                .middleName("Michael")
+                .primaryPhone("123-456-7890")
+                .mobilePhone("098-765-4321")
+                .fax("123-456-7891")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(456)
+                .legacyUserId(123)
+                .legacyUser(false)
+                .companyId(802441)
+                .loginName("john.doe@example.com")
+                .build();
+
+        when(inttraUserDao.getESContactDetails(123)).thenReturn(5);
+        when(userDao.updateUser(any(User.class))).thenReturn(userToUpdate);
+
+        // Act
+        userService.updateUser(userToUpdate, existingUser);
+
+        // Assert
+        verify(inttraUserDao, times(1)).getESContactDetails(123);
+        verify(inttraUserDao, times(1)).updateESContact(any(), eq(5));
+        verify(userDao, times(1)).updateUser(any(User.class));
+
+        // Verify that userId and legacyUserId are set from existingUser
+        Assert.assertEquals((Integer) 456, userToUpdate.getUserId());
+        Assert.assertEquals((Integer) 123, userToUpdate.getLegacyUserId());
+    }
+
+    @Test
+    public void testUpdateUser_VerifyESContactBuildingWithMinimalFields() {
+        // Arrange - User with minimal fields (firstName and surName only)
+        User userToUpdate = User.builder()
+                .firstName("Jane")
+                .surName("Smith")
+                .build();
+
+        User existingUser = User.builder()
+                .userId(789)
+                .legacyUserId(456)
+                .legacyUser(true)
+                .companyId(802442)
+                .loginName("jane.smith@example.com")
+                .build();
+
+        when(inttraUserDao.getESContactDetails(456)).thenReturn(3);
+        when(ptuiUserService.updateUser(any(User.class))).thenReturn(userToUpdate);
+
+        // Act
+        userService.updateUser(userToUpdate, existingUser);
+
+        // Assert
+        verify(inttraUserDao, times(1)).getESContactDetails(456);
+        verify(inttraUserDao, times(1)).updateESContact(any(), eq(3));
+        verify(ptuiUserService, times(1)).updateUser(any(User.class));
+
+        // Verify that userId and legacyUserId are set from existingUser
+        Assert.assertEquals((Integer) 789, userToUpdate.getUserId());
+        Assert.assertEquals((Integer) 456, userToUpdate.getLegacyUserId());
     }
 
     private InttraPrincipal getTestUser() {

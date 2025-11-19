@@ -36,6 +36,7 @@ import com.inttra.mercury.users.model.UserOfacStatus;
 import com.inttra.mercury.users.model.UserRole;
 import com.inttra.mercury.users.model.UserSearchRequest;
 import com.inttra.mercury.users.model.ValidateEmailAddressResponse;
+import com.inttra.mercury.users.model.ESUserContact;
 import com.inttra.mercury.users.persistence.InttraUserDao;
 import com.inttra.mercury.users.persistence.UserDao;
 import com.inttra.mercury.users.providers.ptui.model.PTUIUserDetails;
@@ -121,6 +122,7 @@ public class UserService {
     private static final String USER_STATUS_STAGED = "STAGED" ;
     private static final String COMPANY_USER_ADMIN_ROLE = "COMPANY_USER_ADMIN";
     public static final String IDP_PROVIDER_INTTRA = "INTTRA";
+    private static final String DUMMY_PHONE_NUMBER = "9999999999";
 
     private final UserDao userDao;
     private final EntitlementsService entitlementsService;
@@ -312,11 +314,29 @@ public class UserService {
         validateUserBeforeUpdate(user, existingUser);
         user.setUserId(existingUser.getUserId());
         user.setLegacyUserId(existingUser.getLegacyUserId());
+        //check user present in Oracle
+        int esContactDetailsPresent = inttraUserDao.getESContactDetails(existingUser.getLegacyUserId());
+        if(esContactDetailsPresent>0) {
+            // Build ES_contact and Update
+            inttraUserDao.updateESContact(buildESContactForUserUpdate(user),esContactDetailsPresent);
+        }
         if(existingUser.isLegacyUser()) {
             return ptuiUserService.updateUser(user);
         } else {
             return userDao.updateUser(user);
         }
+    }
+
+    private ESUserContact buildESContactForUserUpdate(User user) {
+        return ESUserContact.builder()
+                .firstName(user.getFirstName())
+                .surName(user.getSurName())
+                .middleName(user.getMiddleName())
+                .primaryPhone(Strings.isNullOrEmpty(user.getPrimaryPhone()) ? DUMMY_PHONE_NUMBER : user.getPrimaryPhone())
+                .mobilePhone(user.getMobilePhone())
+                .emailAddress(user.getEmailAddress())
+                .fax(user.getFax())
+                .build();
     }
 
     public User updateIdpProvider(User user) {
