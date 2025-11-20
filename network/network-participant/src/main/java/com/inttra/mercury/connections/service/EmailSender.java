@@ -11,10 +11,9 @@ import com.inttra.mercury.connections.model.carrierconnections.ConnectionRequest
 import com.inttra.mercury.connections.model.connectionrules.DataField;
 import com.inttra.mercury.connections.model.connectionrules.DataFieldType;
 import com.inttra.mercury.connections.utils.ConnectionsEmailConstants;
-import com.inttra.mercury.email.constants.EmailContants;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.Date;
@@ -29,14 +28,22 @@ import java.util.stream.Collectors;
 
 @Slf4j
 public class EmailSender {
-
-    private TemplateEmailSender templateEmailSender;
-    private MailConfig mailConfig;
+    
+    public static final String REPLY_TO_ADDRESS = "replyToAddress";
+    public static final String HAS_ATTACHMENT = "hasAttachment";
+    public static final String ATTACHMENT_TYPE = "attachmentType";
+    public static final String ATTACHMENT_STREAM = "attachmentStream";
+    public static final String FILE_NAME = "fileName";
+    private final EmailService emailService;
+    private final MailConfig mailConfig;
 
     @Inject
-    public EmailSender(TemplateEmailSender templateEmailSender, ApplicationConfiguration applicationConfiguration) {
-        this.templateEmailSender = templateEmailSender;
+    public EmailSender(EmailService emailService, ApplicationConfiguration applicationConfiguration) {
+        this.emailService = emailService;
         this.mailConfig = applicationConfiguration.getMailConfig();
+        if (this.emailService == null) {
+            throw new IllegalArgumentException("emailService must not be null");
+        }
     }
 
     public boolean sendConnectionRequestCarrierEmail(CarrierConnectionRequest connectionRequest, List<String> recipientEmailAddresses) {
@@ -75,7 +82,7 @@ public class EmailSender {
 
     private boolean sendEmail(String templateName, List<String> recipientEmailAddresses, Map<String, Object> templateVariables) {
         if(recipientEmailAddresses != null && !recipientEmailAddresses.isEmpty()) {
-            EmailResultCollector<EmailSendResult> resultCollector = templateEmailSender.sendTemplateEmail(templateName,
+            EmailResultCollector<EmailSendResult> resultCollector = emailService.sendTemplateEmail(templateName,
                     recipientEmailAddresses, templateVariables);
             if(resultCollector != null && resultCollector.getFailedEmailList() != null && !resultCollector.getFailedEmailList().isEmpty()) {
                 log.error(String.format("Error while sending  %s email : %s", templateName,
@@ -132,7 +139,7 @@ public class EmailSender {
             variables.put(ConnectionsEmailConstants.DATA_FIELDS, emailDataFieldList);
             variables.put(ConnectionsEmailConstants.SERVICE_MODULES, carrierConnectionRequest.getModules());
             variables.put(ConnectionsEmailConstants.FROM_EMAIL_ADDRESS, mailConfig.getSenderEmailAddress());
-            variables.put(EmailContants.REPLY_TO_ADDRESS, mailConfig.getReplyToEmailAddress());
+            variables.put(REPLY_TO_ADDRESS, mailConfig.getReplyToEmailAddress());
 
             variables.put(ConnectionsEmailConstants.CUSTOMER_COMPANY_NAME, customerInfo.getCompanyName());
             variables.put(ConnectionsEmailConstants.CUSTOMER_COMPANY_ID, customerInfo.getInttraCompanyId());
@@ -148,10 +155,10 @@ public class EmailSender {
 
             LOAFile loaFile = carrierConnectionRequest.getLOAFile();
             if(loaFile != null && loaFile.getFile() != null && addLOAAsAttachment) {
-                variables.put(EmailContants.HAS_ATTACHMENT, true);
-                variables.put(EmailContants.ATTACHMENT_TYPE, Files.getFileExtension(loaFile.getFileName()));
-                variables.put(EmailContants.ATTACHMENT_STREAM, loaFile.getFile());
-                variables.put(EmailContants.FILE_NAME, loaFile.getFileName());
+                variables.put(HAS_ATTACHMENT, true);
+                variables.put(ATTACHMENT_TYPE, Files.getFileExtension(loaFile.getFileName()));
+                variables.put(ATTACHMENT_STREAM, loaFile.getFile());
+                variables.put(FILE_NAME, loaFile.getFileName());
             }
 
             if(carrierConnectionRequest.getMappingStatusReasons() != null) {

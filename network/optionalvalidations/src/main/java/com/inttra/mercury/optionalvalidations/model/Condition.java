@@ -1,43 +1,37 @@
 package com.inttra.mercury.optionalvalidations.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
+/**
+ * Condition for optional validation rules.
+ * Uses AWS SDK 2.x Enhanced Client annotations.
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBDocument
+@DynamoDbBean
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Builder
 public class Condition {
 
     @NotNull
-    @DynamoDBTypeConvertedEnum
-    @DynamoDBAttribute
     private TargetType targetType;
 
     @NotNull
-    @DynamoDBTypeConvertedEnum
-    @DynamoDBAttribute
     private Operator operator;
 
     @NotNull
-    @DynamoDBTypeConvertedEnum
-    @DynamoDBAttribute
     private ValueType valueType;
 
-    @NotEmpty
-    @DynamoDBAttribute(attributeName = "values")
+    @NotBlank
     private List<String> values;
-
 }

@@ -1,6 +1,5 @@
 package com.inttra.mercury.rewards.resource;
 
-import com.amazonaws.services.s3.transfer.Upload;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.rewards.persistence.RewardsDao;
 import com.inttra.mercury.rewards.persistence.model.EnrollmentDetail;

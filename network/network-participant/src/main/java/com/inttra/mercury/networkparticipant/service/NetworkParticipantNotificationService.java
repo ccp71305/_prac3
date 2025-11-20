@@ -14,10 +14,9 @@ import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.connections.service.ConnectionSearchService;
-import com.inttra.mercury.email.constants.EmailContants;
-import com.inttra.mercury.email.model.EmailSendResult;
-import com.inttra.mercury.email.service.EmailResultCollector;
-import com.inttra.mercury.email.service.TemplateEmailSender;
+import com.inttra.mercury.cloudsdk.email.legacy.api.EmailResultCollector;
+import com.inttra.mercury.cloudsdk.email.model.EmailSendResult;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
 import com.inttra.mercury.emailservice.service.BlacklistEmailReadOnlyService;
 import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
@@ -65,14 +64,16 @@ import static com.inttra.mercury.subscriptions.Utils.ConditionEvaluator.evaluate
 
 @Slf4j
 public class NetworkParticipantNotificationService {
-
+    
     private static final String CARRIER_NOTIFICATION_PATTERN = "Carrier Notifications (%s)";
     private static final int MAX_BATCHED_NOTIFY_LIMIT = 100;
-
+    public static final String REPLY_TO_ADDRESS = "replyToAddress";
+    public static final String SOURCE_EMAIL = "sourceEmail";
+    
     private SubscriptionReadOnlyService subscriptionReadOnlyService;
     private AuditTrailService auditTrailService;
     private ConnectionSearchService connectionSearchService;
-    private TemplateEmailSender emailSender;
+    private EmailService emailSender;
     private MailConfig mailConfig;
     private GeographyService geographyService;
     private ParticipantAliasService participantAliasService;
@@ -88,7 +89,7 @@ public class NetworkParticipantNotificationService {
                                                  UserReadOnlyService userReadOnlyService,
                                                  ParticipantAliasService participantAliasService,
                                                  AuditTrailService auditTrailService,
-                                                 TemplateEmailSender templateEmailSender,
+                                                 EmailService templateEmailSender,
                                                  ApplicationConfiguration applicationConfiguration,
                                                  ConfigurationReadOnlyService configurationService,
                                                  BlacklistEmailReadOnlyService blacklistEmailService) {
@@ -330,8 +331,8 @@ public class NetworkParticipantNotificationService {
         if(carriersNotified != null && !carriersNotified.isEmpty()) {
             templateVariables.put(EMAIL_PARAM_KEY_CARRIERS_NOTIFIED, carriersNotified);
         }
-        templateVariables.put(EmailContants.REPLY_TO_ADDRESS, mailConfig.getReplyToEmailAddress());
-        templateVariables.put(EmailContants.SOURCE_EMAIL, mailConfig.getSenderEmailAddress());
+        templateVariables.put(REPLY_TO_ADDRESS, mailConfig.getReplyToEmailAddress());
+        templateVariables.put(SOURCE_EMAIL, mailConfig.getSenderEmailAddress());
         return templateVariables;
     }
 }

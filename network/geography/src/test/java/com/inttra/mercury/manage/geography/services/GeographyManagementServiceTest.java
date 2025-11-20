@@ -1,8 +1,7 @@
 package com.inttra.mercury.manage.geography.services;
 
-import ch.qos.logback.core.util.FileUtil;
-import com.amazonaws.services.s3.AmazonS3;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
 import com.inttra.mercury.geography.model.Location;
 import com.inttra.mercury.geography.model.LocationIdentifierType;
 import com.inttra.mercury.geography.model.Subdivision;
@@ -23,13 +22,11 @@ import com.inttra.mercury.manage.geography.persistence.GeographyFileDetailsDao;
 import com.inttra.mercury.manage.geography.persistence.GeographyStagingDetailDao;
 import com.inttra.mercury.util.ResourceHelper;
 import org.apache.commons.io.FileUtils;
-import org.apache.ibatis.io.Resources;
 import org.apache.poi.util.TempFile;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
@@ -48,7 +45,6 @@ import java.util.UUID;
 
 import static junit.framework.TestCase.assertEquals;
 import static junit.framework.TestCase.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -84,7 +80,7 @@ public class GeographyManagementServiceTest {
     private GeographyStagingAuditService auditService;
 
     @Mock
-    private AmazonS3 amazonS3;
+    private StorageClient s3Client;
 
     @Mock
     InttraPrincipal inttraPrincipal;
@@ -95,7 +91,7 @@ public class GeographyManagementServiceTest {
         geographyManagementService = new GeographyManagementService(geographyMasterService, auditService,
                 geographyStagingDetailDao,
                 geographyFileDetailsDao,
-                geographyFileProcessService, amazonS3, importValidationService,
+                geographyFileProcessService, s3Client, importValidationService,
                 "s3-bucket");
     }
 
@@ -184,11 +180,11 @@ public class GeographyManagementServiceTest {
     @Test
     public void uploadValidFile() throws Exception {
         uploadGeographyData("importfiles/geographyvalidfile.xlsx");
-        verify(amazonS3, times(1)).putObject(anyString(), anyString(), any(File.class));
+        verify(s3Client, times(1)).putObject(anyString(), anyString(), any(InputStream.class), any(Long.class));
         verify(auditService, times(2)).addGeographyStagingAudit(eq(inttraPrincipal), any(ImportedFileDetails.class),
                 anyString());
         verify(importValidationService, times(1)).initiateValidation();
-        verifyNoMoreInteractions(amazonS3, auditService, importValidationService);
+        verifyNoMoreInteractions(s3Client, auditService, importValidationService);
     }
 
     private void uploadGeographyData(String resourceFilePath) throws Exception {
@@ -357,13 +353,13 @@ public class GeographyManagementServiceTest {
     @Test
     public void uploadValidFileTest() throws Exception {
 
-        String fileName = "geographyvalidfile.xlsx";
+        final String fileName = "geographyvalidfile.xlsx";
 
-        File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
+        final File tempFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(ResourceHelper.getResource("importfiles/geographyvalidfile.xlsx"), tempFile);
-        InputStream fileInputStream = new FileInputStream(tempFile);
+        final InputStream fileInputStream = new FileInputStream(tempFile);
 
-        GeographyFileDetails fileDetails = GeographyFileDetails.builder()
+        final GeographyFileDetails fileDetails = GeographyFileDetails.builder()
                 .fileName(fileName)
                 .importUser(inttraPrincipal.calcFullName())
                 .status(GeographyFileStatus.SUBMITTED)
@@ -373,12 +369,12 @@ public class GeographyManagementServiceTest {
         geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName,
                 FileUtils.sizeOf(tempFile));
 
-        verify(amazonS3, times(1)).putObject(anyString(), anyString(), any(File.class));
+        verify(s3Client, times(1)).putObject(anyString(), anyString(), any(InputStream.class), any(Long.class));
         verify(geographyFileDetailsDao, times(1)).insertGeographyFileDetails(any(GeographyFileDetails.class));
         verify(geographyFileProcessService, timeout(1000)).processFileImports(anyString(), nullable(Integer.class),
                 any(File.class));
 
-        verifyNoMoreInteractions(amazonS3, geographyFileProcessService);
+        verifyNoMoreInteractions(s3Client, geographyFileProcessService);
     }
 
 }

@@ -1,7 +1,7 @@
 package com.inttra.mercury.user.service.email;
 
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.email.service.HandlebarsTemplateEmailSender;
+import com.inttra.mercury.cloudsdk.email.api.EmailService;
 import lombok.extern.slf4j.Slf4j;
 
 import jakarta.inject.Inject;
@@ -15,12 +15,12 @@ public class EmailSender {
     public static final String MIGRATION_CONF_EMAIL_TEMPLATE_NAME = "MigrationConfirmationEmailTemplate";
     public static final String ACTIVATE_USER_EMAIL_TEMPLATE_NAME = "ActivateUserEmailTemplate";
     public static final String MIGRATE_USER_EMAIL_TEMPLATE_NAME = "MigrateUserEmailTemplate";
-    private final HandlebarsTemplateEmailSender emailSender;
+    private final EmailService emailSender;
     private final String copyToEmailAddress;
 
     @Inject
-    public EmailSender(ApplicationConfiguration applicationConfiguration, HandlebarsTemplateEmailSender handlebarsTemplateEmailSender) {
-        this.emailSender = handlebarsTemplateEmailSender;
+    public EmailSender(ApplicationConfiguration applicationConfiguration, EmailService emailService) {
+        this.emailSender = emailService;
         this.copyToEmailAddress = applicationConfiguration.getMailConfig().getCopyToEmailAddress();
     }
 
@@ -58,8 +58,8 @@ public class EmailSender {
         vars.put("fromEmail", fromEmail);
         vars.put("preferredLanguage", preferredLanguage);
 
-        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, communicationEmail, firstName + " " + lastName, vars);
-        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, copyToEmailAddress, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, java.util.Collections.singletonList(communicationEmail), vars);
+        emailSender.sendTemplateEmail(MIGRATE_USER_EMAIL_TEMPLATE_NAME, java.util.Collections.singletonList(copyToEmailAddress), vars);
     }
 
     private void sendConfirmationEmail(String firstName, String lastName, String loginName, String communicationEmail, String fromEmail, String emailTemplateName, String preferredLanguage) {
@@ -71,7 +71,7 @@ public class EmailSender {
         vars.put("fromEmail", fromEmail);
         vars.put("preferredLanguage", preferredLanguage);
 
-        emailSender.sendTemplateEmail(emailTemplateName, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(emailTemplateName, java.util.Collections.singletonList(communicationEmail), vars);
     }
 
     private void sendPasswordEmail(String firstName, String lastName, String loginName, String communicationEmail, String resetPasswordLink, String resetPasswordLinkExpiryTime, String fromEmail, String templateToUse, String preferredLanguage) {
@@ -85,6 +85,6 @@ public class EmailSender {
         vars.put("fromEmail", fromEmail);
         vars.put("preferredLanguage", preferredLanguage);
 
-        emailSender.sendTemplateEmail(templateToUse, communicationEmail, firstName + " " + lastName, vars);
+        emailSender.sendTemplateEmail(templateToUse, java.util.Collections.singletonList(communicationEmail), vars);
     }
 }

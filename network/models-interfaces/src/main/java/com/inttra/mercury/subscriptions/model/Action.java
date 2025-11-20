@@ -1,17 +1,14 @@
 package com.inttra.mercury.subscriptions.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBConvertedBool;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBDocument;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbIgnore;
 
 import jakarta.validation.constraints.NotNull;
 
@@ -19,37 +16,35 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Action for subscription processing.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client with cloud-sdk annotations.
+ * </p>
+ */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@DynamoDBDocument
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Builder
+@DynamoDbBean
 public class Action {
 
     @NotNull
-    @DynamoDBTypeConvertedEnum
-    @DynamoDBAttribute
     private ActionType actionType;
 
-    @NotEmpty
-    @DynamoDBAttribute
+    @NotBlank
     private String refId;
 
-    @DynamoDBAttribute
     private String ediId;
 
-    @DynamoDBAttribute
     private String envelope;
 
-    @DynamoDBAttribute
     private List<ActionParameter> actionParameters;
 
-    @DynamoDBConvertedBool(DynamoDBConvertedBool.Format.true_false)
     private Boolean secure;
 
-
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     @JsonIgnore
     public List<String> getHeaders() {
         if (null != actionParameters ) {
@@ -62,7 +57,7 @@ public class Action {
         return Collections.emptyList();
     }
 
-    @DynamoDBIgnore
+    @DynamoDbIgnore
     @JsonIgnore
     public List<String> getParameters() {
         if (null != actionParameters ) {

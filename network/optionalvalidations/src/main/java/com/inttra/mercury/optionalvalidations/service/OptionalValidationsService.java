@@ -1,11 +1,8 @@
 package com.inttra.mercury.optionalvalidations.service;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
 import com.google.common.base.Strings;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKeyImpl;
 import com.inttra.mercury.optionalvalidations.model.Audit;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
@@ -70,7 +67,7 @@ public class OptionalValidationsService {
                 optionalValidation.setAudit(new Audit());
             }
             optionalValidation.getAudit().updateLastModified(actor);
-            return optionalValidationsDao.save(optionalValidation, DynamoDBMapperConfig.SaveBehavior.UPDATE_SKIP_NULL_ATTRIBUTES);
+            return optionalValidationsDao.update(optionalValidation);
         }
         return null;
     }
@@ -84,25 +81,30 @@ public class OptionalValidationsService {
     }
 
     public Optional<OptionalValidation> findByHashKey(String hashKey) {
-        return optionalValidationsDao.findOne(new DynamoHashKeyImpl(hashKey));
+        return Optional.ofNullable(optionalValidationsDao.findByHashKey(hashKey));
     }
 
     public List<OptionalValidation> findOptionalValidation(ModuleType moduleType, Integer inttraCompanyId, boolean includeInactive) {
         return optionalValidationsDao.findByModuleAndCompanyId(moduleType, inttraCompanyId, includeInactive);
     }
 
-    public void deleteOptionalValidation(String hashKey) throws DBRecordNotFoundException {
-        optionalValidationsDao.deleteById(new DynamoHashKeyImpl<>(hashKey));
+    public void deleteOptionalValidation(String hashKey) {
+        // Ensure the record exists before attempting delete to provide proper 404 handling
+        Optional<OptionalValidation> existing = findByHashKey(hashKey);
+        if (existing == null || existing.isEmpty()) {
+            throw new jakarta.ws.rs.NotFoundException(String.format("OptionalValidation not found for hashKey %s", hashKey));
+        }
+        optionalValidationsDao.deleteByHashKey(hashKey);
     }
 
-    public OptionalValidation updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) throws DBRecordNotFoundException {
+    public OptionalValidation updateActiveFlag(InttraPrincipal actor, String hashKey, boolean activeFlag) {
         Optional<OptionalValidation> optionalValidation = findByHashKey(hashKey);
         if(optionalValidation.isPresent()) {
             optionalValidation.get().setActiveFlag(activeFlag);
             return update(actor, optionalValidation.get());
         }
         else {
-            throw new DBRecordNotFoundException(String.format("No OptionalValidation found for hashkey %s:", hashKey));
+            throw new IllegalArgumentException(String.format("No OptionalValidation found for hashkey %s:", hashKey));
         }
     }
 

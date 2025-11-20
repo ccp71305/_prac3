@@ -3,7 +3,6 @@ package com.inttra.mercury.emailservice.resource;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
 import com.inttra.mercury.emailservice.model.BlacklistEmail;
 import com.inttra.mercury.emailservice.service.BlacklistEmailService;
 import jakarta.annotation.security.RolesAllowed;
@@ -56,6 +55,14 @@ public class BlacklistEmailResource {
 
     }
 
+    /**
+     * Deletes an email address from the blacklist.
+     *
+     * @param context the security context
+     * @param emailAddress the email address to delete
+     * @return true if the deletion was successful
+     * @throws WebApplicationException with 404 status if the email address is not found
+     */
     @DELETE
     @Timed
     @Path("/delete")
@@ -63,13 +70,8 @@ public class BlacklistEmailResource {
     public boolean deleteFromBlackList(@Context SecurityContext context, @Valid @NotNull @NotEmpty String emailAddress){
         InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
         log.info("Blacklist Email delete initiated by user:"+ inttraPrincipal.getId());
-        try {
-            blacklistEmailService.deleteFromBlackListEmails(emailAddress);
-            return true;
-        }
-        catch (DBRecordNotFoundException  ex){
-            throw new NotFoundException(String.format("EmailAddress not found in db %s",emailAddress));
-        }
+        blacklistEmailService.deleteFromBlackListEmails(emailAddress);
+        return true;
     }
 
     @POST

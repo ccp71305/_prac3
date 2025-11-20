@@ -1,12 +1,12 @@
 package com.inttra.mercury;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
 import com.inttra.mercury.config.DatabaseAppConfig;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.configurationservice.config.UIServiceConfig;
 import com.inttra.mercury.connections.model.ConnectionNotificationServiceConfig;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.excel.config.ExcelConfiguration;
 import com.inttra.mercury.geography.config.CustomLocationCacheConfig;
 import com.inttra.mercury.manage.geography.model.GeographyManagementConfig;
@@ -19,6 +19,11 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Configuration for Network Services application.
+ * Extended to support AWS SDK 2.x DynamoDB configuration via cloud-sdk.
+ *
+ */
 public class NetworkServicesConfig extends ApplicationConfiguration
         implements DatabaseAppConfig {
 
@@ -46,7 +51,11 @@ public class NetworkServicesConfig extends ApplicationConfiguration
     @Setter
     private DataSourceFactory inttraDatabase;
 
-    private DynamoDbConfig dynamoDbConfig;
+    @Valid
+    @Getter
+    @Setter
+    @JsonProperty("dynamoDbConfig")
+    private BaseDynamoDbConfig dynamoDbConfig;
 
     @JsonProperty("subscriptionConfig")
     private SubscriptionConfig subscriptionConfig;
@@ -116,8 +125,14 @@ public class NetworkServicesConfig extends ApplicationConfiguration
         this.subscriptionConfig = config;
     }
 
-    public DynamoDbConfig getDynamoDbConfig() {
+    @JsonProperty("dynamoDbConfig")
+    public BaseDynamoDbConfig getDynamoDbConfig() {
         return this.dynamoDbConfig;
+    }
+
+    @JsonProperty("dynamoDbConfig")
+    public void setDynamoDbConfig(BaseDynamoDbConfig config) {
+        this.dynamoDbConfig = config;
     }
     
     @JsonProperty("customLocationCacheConfig")

@@ -15,12 +15,22 @@
     <properties>
         <app.main.class>com.inttra.mercury.db.migration.DbMigration</app.main.class>
         <maven.compiler.release>17</maven.compiler.release>
-        <mercury.commons.version>1.0.2-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.16-SNAPSHOT</mercury.commons.version>
         <flyway.version>4.2.0</flyway.version>
         <mysql.version>8.0.16</mysql.version>
         <skipTests>true</skipTests>
         <cmd></cmd>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>32.1.3-jre</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>

@@ -1,55 +1,125 @@
 package com.inttra.mercury.optionalvalidations.persistance;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapperConfig;
-import com.amazonaws.services.dynamodbv2.model.AttributeValue;
-import com.google.common.collect.Lists;
 import com.google.inject.Inject;
-import com.inttra.mercury.dynamo.respository.DynamoDBCrudRepository;
-import com.inttra.mercury.dynamo.respository.DynamoRepositoryConfig;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.cloudsdk.database.api.DatabaseRepository;
+import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
+import com.inttra.mercury.cloudsdk.database.api.QuerySpec;
+import com.inttra.mercury.cloudsdk.database.impl.DefaultQuerySpec;
+import com.inttra.mercury.cloudsdk.database.model.CloudAttributeValue;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class OptionalValidationsDao extends DynamoDBCrudRepository<OptionalValidation, DynamoHashKey<String>> {
+/**
+ * Data Access Object for OptionalValidation entities.
+ * Uses AWS SDK 2.x Enhanced Client with cloud-sdk wrapper.
+ */
+@Slf4j
+public class OptionalValidationsDao {
 
-    private static final int DEFAULT_BATCH_SIZE = 25;
+    private final DatabaseRepository<OptionalValidation, DefaultPartitionKey<String>> repository;
 
     @Inject
-    public OptionalValidationsDao(DynamoDBMapper dynamoDBMapper, DynamoDBMapperConfig dynamoDBMapperConfig) {
-        super(dynamoDBMapper,
-                dynamoDBMapperConfig,
-                DynamoRepositoryConfig
-                        .builder()
-                        .domainType(OptionalValidation.class)
-                        .build());
+    public OptionalValidationsDao(DatabaseRepository<OptionalValidation, DefaultPartitionKey<String>> repository) {
+        if (repository == null) {
+            throw new IllegalArgumentException("repository must not be null");
+        }
+        this.repository = repository;
     }
 
-
+    /**
+     * Finds optional validations by module type and company ID.
+     *
+     * @param moduleType the module type
+     * @param companyId the company ID
+     * @param includeInActive whether to include inactive validations
+     * @return list of optional validations matching the criteria
+     */
     public List<OptionalValidation> findByModuleAndCompanyId(ModuleType moduleType, int companyId, boolean includeInActive) {
-        List<OptionalValidation> optionalValidationsKeys = query(OptionalValidation.getIndexName(),
-                new AttributeValue().withS(moduleType.name()), new AttributeValue().withN(String.valueOf(companyId)),
-                "moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue");
-
-
-        List<OptionalValidation> optionalValidationRecords = new ArrayList<>();
-
-        for (List<OptionalValidation> batchedKeys : Lists.partition(optionalValidationsKeys, DEFAULT_BATCH_SIZE)) {
-            optionalValidationRecords.addAll(findAll(batchedKeys.stream().collect(Collectors.toList())));
+        if (moduleType == null) {
+            throw new IllegalArgumentException("moduleType must not be null");
         }
 
-        if(!includeInActive) {
-            return optionalValidationRecords.stream()
+        QuerySpec querySpec = DefaultQuerySpec.builder()
+                .indexName(OptionalValidation.getIndexName())
+                .partitionKeyName("moduleType")
+                .partitionKeyValue(CloudAttributeValue.ofString(moduleType.name()))
+                .sortKeyName("inttraCompanyId")
+                .sortKeyValue(CloudAttributeValue.ofNumber(companyId))
+                .filterExpression("moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue")
+                .build();
+
+        List<OptionalValidation> optionalValidations = repository.query(querySpec);
+
+        if (optionalValidations == null) {
+            return new ArrayList<>();
+        }
+
+        if (!includeInActive) {
+            return optionalValidations.stream()
                     .filter(Objects::nonNull)
-                    .filter(optionalValidation -> optionalValidation.getActiveFlag())
+                    .filter(OptionalValidation::getActiveFlag)
                     .collect(Collectors.toList());
         }
 
-        return optionalValidationRecords;
+        return optionalValidations;
+    }
+
+    /**
+     * Saves an optional validation.
+     *
+     * @param optionalValidation the validation to save
+     * @return the saved validation
+     */
+    public OptionalValidation save(OptionalValidation optionalValidation) {
+        if (optionalValidation == null) {
+            throw new IllegalArgumentException("optionalValidation must not be null");
+        }
+        return repository.save(optionalValidation);
+    }
+
+    /**
+     * Update an existing OptionalValidation using repository.update which
+     * performs a conditional update (or upsert depending on repository semantics).
+     * Returns the updated entity.
+     *
+     * @param optionalValidation entity to update
+     * @return updated entity
+     */
+    public OptionalValidation update(OptionalValidation optionalValidation) {
+        if (optionalValidation == null) {
+            throw new IllegalArgumentException("optionalValidation must not be null");
+        }
+        return repository.update(optionalValidation);
+    }
+
+    /**
+     * Finds an optional validation by its hash key.
+     *
+     * @param hashKey the hash key
+     * @return the optional validation if found
+     */
+    public OptionalValidation findByHashKey(String hashKey) {
+        if (hashKey == null) {
+            throw new IllegalArgumentException("hashKey must not be null");
+        }
+        return repository.findById(new DefaultPartitionKey<>(hashKey)).orElse(null);
+    }
+
+    /**
+     * Deletes an optional validation by its hash key.
+     *
+     * @param hashKey the hash key
+     */
+    public void deleteByHashKey(String hashKey) {
+        if (hashKey == null) {
+            throw new IllegalArgumentException("hashKey must not be null");
+        }
+        repository.deleteById(new DefaultPartitionKey<>(hashKey));
     }
 }

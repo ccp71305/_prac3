@@ -1,10 +1,10 @@
 package com.inttra.mercury;
 
-import com.amazonaws.services.s3.AmazonS3;
-import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.inttra.mercury.cloudsdk.storage.api.StorageClient;
+import com.inttra.mercury.cloudsdk.storage.factory.StorageClientFactory;
 import com.inttra.mercury.configurationservice.config.UIServiceConfig;
 import com.inttra.mercury.configurationservice.service.ConfigurationReadOnlyService;
 import com.inttra.mercury.configurationservice.service.ConfigurationService;
@@ -37,7 +37,8 @@ public class ServerModule extends AbstractModule {
     @Override
     protected void configure() {
         // Generic Binding
-        bind(AmazonS3.class).toInstance(AmazonS3ClientBuilder.defaultClient());
+        final StorageClient s3StorageClient = StorageClientFactory.createDefaultS3Client();
+        bind(StorageClient.class).toInstance(s3StorageClient);
         this.environment.jersey().register(MultiPartFeature.class);
         /**
          * Adding XSS Validation implementation

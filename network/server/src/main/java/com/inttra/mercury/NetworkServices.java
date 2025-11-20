@@ -45,17 +45,16 @@ import com.inttra.mercury.connections.service.ConnectionInttraService;
 import com.inttra.mercury.connections.service.ConnectionRulesMigrationService;
 import com.inttra.mercury.connections.service.ConnectionRulesService;
 import com.inttra.mercury.connections.service.ConnectionService;
-import com.inttra.mercury.connections.utils.ConnectionsEmailConstants;
 import com.inttra.mercury.containertype.persistence.mapper.aurora.ContainerTypeMapper;
 import com.inttra.mercury.containertype.resources.ContainerTypeResource;
 import com.inttra.mercury.database.MyCustomBatisModule;
 import com.inttra.mercury.database.mapper.aurora.DatabaseHealthCheckMapper;
 import com.inttra.mercury.dgs.persistence.mapper.aurora.DGSMapper;
 import com.inttra.mercury.dgs.resources.DGSResource;
+import com.inttra.mercury.config.NetworkDynamoModule;
 import com.inttra.mercury.domainwhitelist.persistence.DomainWhitelistMapper;
 import com.inttra.mercury.domainwhitelist.resource.DomainWhitelistResource;
-import com.inttra.mercury.dynamo.respository.module.DynamoDBModule;
-import com.inttra.mercury.dynamodb.DynamoTableCommand;
+import com.inttra.mercury.dynamodb.NetworkDynamoDbAdminCommand;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.EBLProviderMapper;
@@ -64,7 +63,6 @@ import com.inttra.mercury.eblproviders.resource.CarrierEBLProviderResource;
 import com.inttra.mercury.eblproviders.resource.EBLProviderResource;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
 import com.inttra.mercury.eblproviders.service.EBLProviderService;
-import com.inttra.mercury.email.module.EmailSenderModule;
 import com.inttra.mercury.emailservice.resource.BlacklistEmailResource;
 import com.inttra.mercury.excel.module.ExcelModule;
 import com.inttra.mercury.exception.NetworkServiceExceptionMapper;
@@ -116,7 +114,6 @@ import com.inttra.mercury.module.resources.ModuleResource;
 import com.inttra.mercury.monitoring.persistence.StatusMapper;
 import com.inttra.mercury.monitoring.service.StatusService;
 import com.inttra.mercury.monitoring.resources.StatusResource;
-import com.inttra.mercury.networkparticipant.Utils.NetworkParticipantConstants;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.GLVParticipantMapper;
 import com.inttra.mercury.networkparticipant.persistence.mapper.aurora.NetworkParticipantEntitlementsMapper;
@@ -363,14 +360,11 @@ public class NetworkServices {
                                 PartnershipInttraService.class,
                                 ConnectionInttraService.class);
 
-                List<String> emailTemplatesList = new ArrayList<>();
-                emailTemplatesList.addAll(UserService.EMAIL_TEMPLATE_LIST);
-                emailTemplatesList.addAll(ConnectionsEmailConstants.CARRIER_CONNECTIONS_EMAIL_TEMPLATE_LIST);
-                emailTemplatesList.addAll(NetworkParticipantConstants.NETWORK_PARTICIPANT_NOTIFICATION_TEMPLATE_LIST);
+                
 
                 InttraServer<NetworkServicesConfig> server = InttraServer.<NetworkServicesConfig>builder()
                                 .configurationClass(NetworkServicesConfig.class)
-                                .command(new DynamoTableCommand())
+                                .command(new NetworkDynamoDbAdminCommand())
                                 .exceptionMappers(Arrays.asList(ILLEGAL_ARGUMENT_EXCEPTION_MAPPER))
                                 .resources(resourceList)
                                 .tasks(taskList)
@@ -412,9 +406,8 @@ public class NetworkServices {
                                                 .build())
 
                                 .moduleGenerator((c, e) -> new ServerModule(c, e))
-                                .moduleGenerator((c, e) -> new DynamoDBModule(c.getDynamoDbConfig(), e))
-                                .moduleGenerator((c, e) -> new EmailSenderModule(null, e))
-                                .moduleGenerator((c, e) -> new EmailLoaderModule(emailTemplatesList))
+                                .moduleGenerator((c, e) -> new NetworkDynamoModule(c, e))
+                                .moduleGenerator((c, e) -> new NetworkEmailSenderModule(c, e))
                                 .moduleGenerator((c, e) -> new ServiceDefinitionModule(c, e))
                                 .moduleGenerator((c, e) -> new SubscriptionModule(c))
                                 .moduleGenerator((c, e) -> new NetworkParticipantModule(c, e))
