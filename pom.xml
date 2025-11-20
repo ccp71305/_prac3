@@ -229,5 +229,6 @@
         <module>bill-of-lading</module>
         <module>webbl</module>
         <module>booking-bridge</module>
+        <module>lambda/subscription-archive</module>
     </modules>
 </project>
