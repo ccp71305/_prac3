@@ -230,5 +230,6 @@
         <module>webbl</module>
         <module>booking-bridge</module>
         <module>lambda/subscription-archive</module>
+        <module>lambda/optionalvalidation-archive</module>
     </modules>
 </project>
