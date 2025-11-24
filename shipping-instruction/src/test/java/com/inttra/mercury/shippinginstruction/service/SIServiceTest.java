@@ -11,18 +11,31 @@ import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
+import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
+import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 
+import java.util.Collections;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -54,17 +67,17 @@ public class SIServiceTest {
         SIInttraService siInttraServiceMock = mock(SIInttraService.class);
         SIDao siDaoMock = mock(SIDao.class);
 
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference("REF123");
-        request.setStatus(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.ACCEPTED);
-        com.inttra.mercury.shippinginstruction.model.SIVersion siVersion = new com.inttra.mercury.shippinginstruction.model.SIVersion();
+        request.setStatus(SIAcknowledgementStatus.ACCEPTED);
+        SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("12345");
         when(siDaoMock.findByInttraReferenceNumber("REF123"))
-                .thenReturn(java.util.Collections.singletonList(siVersion));
+                .thenReturn(Collections.singletonList(siVersion));
         when(ediReconcileDaoMock.acceptOrRejectSI("REF123",
-                com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
+                SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
         SIService siService = new SIService(elasticSearchServiceMock, ediReconcileDaoMock, siDraftDaoMock,
                 networkServiceMock, siInttraServiceMock, siDaoMock);
         boolean result = siService.updateSIAcknowledge("REF123", actor, request);
@@ -76,12 +89,12 @@ public class SIServiceTest {
      */
     @Test(expected = jakarta.ws.rs.NotFoundException.class)
     public void testUpdateSIAcknowledgeNotFound() {
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference("NOTFOUND");
         SIDao siDaoMock = mock(SIDao.class);
-        when(siDaoMock.findByInttraReferenceNumber("NOTFOUND")).thenReturn(java.util.Collections.emptyList());
+        when(siDaoMock.findByInttraReferenceNumber("NOTFOUND")).thenReturn(Collections.emptyList());
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDaoMock);
         siService.updateSIAcknowledge("NOTFOUND", actor, request);
     }
@@ -91,15 +104,15 @@ public class SIServiceTest {
      */
     @Test(expected = jakarta.ws.rs.ForbiddenException.class)
     public void testUpdateSIAcknowledgeForbidden() {
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(99999);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference("REF123");
-        com.inttra.mercury.shippinginstruction.model.SIVersion siVersion = new com.inttra.mercury.shippinginstruction.model.SIVersion();
+        SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("12345");
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber("REF123"))
-                .thenReturn(java.util.Collections.singletonList(siVersion));
+                .thenReturn(Collections.singletonList(siVersion));
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDaoMock);
         siService.updateSIAcknowledge("REF123", actor, request);
     }
@@ -109,9 +122,9 @@ public class SIServiceTest {
      */
     @Test(expected = jakarta.ws.rs.NotFoundException.class)
     public void testUpdateSIAcknowledgeNullReference() {
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference(null);
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber(null)).thenReturn(null);
@@ -130,14 +143,14 @@ public class SIServiceTest {
             SIAcknowledgementStatus status) {
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference("ENUMREF");
         request.setStatus(status);
-        com.inttra.mercury.shippinginstruction.model.SIVersion siVersion = new com.inttra.mercury.shippinginstruction.model.SIVersion();
+        SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("12345");
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber("ENUMREF"))
-                .thenReturn(java.util.Collections.singletonList(siVersion));
+                .thenReturn(Collections.singletonList(siVersion));
         EDIReconcileDao ediReconcileDaoMock = mock(EDIReconcileDao.class);
         when(ediReconcileDaoMock.acceptOrRejectSI("ENUMREF", status)).thenReturn(true);
         SIService siService = new SIService(null, ediReconcileDaoMock, null, null, null, siDaoMock);
@@ -148,23 +161,23 @@ public class SIServiceTest {
     /**
      * Language/special character tests for SI reference and status.
      */
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = { "REF-ESPAÑOL", "信息中文", "情報日本語", "REF@#%", "REF123 ",
+    @ParameterizedTest
+    @ValueSource(strings = { "REF-ESPAÑOL", "信息中文", "情報日本語", "REF@#%", "REF123 ",
             " REF456" })
-    @org.junit.jupiter.api.DisplayName("Test updateSIAcknowledge with special/language SI references")
+    @DisplayName("Test updateSIAcknowledge with special/language SI references")
     public void testUpdateSIAcknowledgeSpecialLanguageRefs(String siRef) {
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference(siRef);
-        request.setStatus(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.ACCEPTED);
-        com.inttra.mercury.shippinginstruction.model.SIVersion siVersion = new com.inttra.mercury.shippinginstruction.model.SIVersion();
+        request.setStatus(SIAcknowledgementStatus.ACCEPTED);
+        SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("12345");
         SIDao siDaoMock = mock(SIDao.class);
-        when(siDaoMock.findByInttraReferenceNumber(siRef)).thenReturn(java.util.Collections.singletonList(siVersion));
+        when(siDaoMock.findByInttraReferenceNumber(siRef)).thenReturn(Collections.singletonList(siVersion));
         EDIReconcileDao ediReconcileDaoMock = mock(EDIReconcileDao.class);
         when(ediReconcileDaoMock.acceptOrRejectSI(siRef,
-                com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
+                SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
         SIService siService = new SIService(null, ediReconcileDaoMock, null, null, null, siDaoMock);
         boolean result = siService.updateSIAcknowledge(siRef, actor, request);
         assertTrue(result);
@@ -175,12 +188,12 @@ public class SIServiceTest {
      */
     @Test
     public void testUpdateSIAcknowledgeConstraintLogging() {
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+        SIAcknowledgementRequest request = new SIAcknowledgementRequest();
         request.setSiInttraReference("NOTFOUND");
         SIDao siDaoMock = mock(SIDao.class);
-        when(siDaoMock.findByInttraReferenceNumber("NOTFOUND")).thenReturn(java.util.Collections.emptyList());
+        when(siDaoMock.findByInttraReferenceNumber("NOTFOUND")).thenReturn(Collections.emptyList());
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDaoMock);
         try {
             siService.updateSIAcknowledge("NOTFOUND", actor, request);
@@ -193,27 +206,27 @@ public class SIServiceTest {
     /**
      * Performance test: bulk updateSIAcknowledge calls.
      */
-    @org.junit.jupiter.api.RepeatedTest(5)
-    @org.junit.jupiter.api.Timeout(value = 2, unit = java.util.concurrent.TimeUnit.SECONDS)
-    @org.junit.jupiter.api.DisplayName("Performance test: 1000 updateSIAcknowledge calls")
+    @RepeatedTest(5)
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @DisplayName("Performance test: 1000 updateSIAcknowledge calls")
     public void testPerformanceBulkUpdateSIAcknowledge() {
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.model.SIVersion siVersion = new com.inttra.mercury.shippinginstruction.model.SIVersion();
+        SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("12345");
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber(anyString()))
-                .thenReturn(java.util.Collections.singletonList(siVersion));
+                .thenReturn(Collections.singletonList(siVersion));
         EDIReconcileDao ediReconcileDaoMock = mock(EDIReconcileDao.class);
         when(ediReconcileDaoMock.acceptOrRejectSI(anyString(), any())).thenReturn(true);
         SIService siService = new SIService(null, ediReconcileDaoMock, null, null, null, siDaoMock);
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
         for (int i = 0; i < iterations; i++) {
-            com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+            SIAcknowledgementRequest request = new SIAcknowledgementRequest();
             String ref = "REF" + i;
             request.setSiInttraReference(ref);
-            request.setStatus(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.ACCEPTED);
+            request.setStatus(SIAcknowledgementStatus.ACCEPTED);
             boolean result = siService.updateSIAcknowledge(ref, actor, request);
             assertTrue(result);
         }
@@ -228,24 +241,24 @@ public class SIServiceTest {
     public void testConcurrencyUpdateSIAcknowledge() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
-        java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
-        com.inttra.mercury.auth.model.InttraPrincipal actor = new com.inttra.mercury.auth.model.InttraPrincipal();
+        AtomicInteger successCount = new AtomicInteger(0);
+        InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        com.inttra.mercury.shippinginstruction.model.SIVersion siVersion = new com.inttra.mercury.shippinginstruction.model.SIVersion();
+        SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("12345");
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber(anyString()))
-                .thenReturn(java.util.Collections.singletonList(siVersion));
+                .thenReturn(Collections.singletonList(siVersion));
         EDIReconcileDao ediReconcileDaoMock = mock(EDIReconcileDao.class);
         when(ediReconcileDaoMock.acceptOrRejectSI(anyString(), any())).thenReturn(true);
         SIService siService = new SIService(null, ediReconcileDaoMock, null, null, null, siDaoMock);
         for (int i = 0; i < threadCount; i++) {
             final int idx = i;
             threads[idx] = new Thread(() -> {
-                com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest request = new com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest();
+                SIAcknowledgementRequest request = new SIAcknowledgementRequest();
                 String ref = "REF" + idx;
                 request.setSiInttraReference(ref);
-                request.setStatus(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.ACCEPTED);
+                request.setStatus(SIAcknowledgementStatus.ACCEPTED);
                 boolean result = siService.updateSIAcknowledge(ref, actor, request);
                 if (result)
                     successCount.incrementAndGet();
@@ -292,7 +305,7 @@ public class SIServiceTest {
     /**
      * JUnit Jupiter setup for parameterized tests (testGetCountByStatusEnum)
      */
-    @org.junit.jupiter.api.BeforeEach
+    @BeforeEach
     public void setUpJupiter() {
         SIElasticSearchService = mock(SIElasticSearchService.class);
         ediReconcileDao = mock(EDIReconcileDao.class);
@@ -384,15 +397,15 @@ public class SIServiceTest {
      * Parameterized test for SIAcknowledgementStatus enum values in
      * getCountByStatus logic.
      */
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.class)
-    @org.junit.jupiter.api.DisplayName("Test getCountByStatus for all SIAcknowledgementStatus enum values")
-    public void testGetCountByStatusEnum(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus status) {
-        java.util.List<com.inttra.mercury.shippinginstruction.dao.EDIReconcile> records = java.util.Arrays.asList(
-                new com.inttra.mercury.shippinginstruction.dao.EDIReconcile("", status.name(), ""));
+    @ParameterizedTest
+    @EnumSource(SIAcknowledgementStatus.class)
+    @DisplayName("Test getCountByStatus for all SIAcknowledgementStatus enum values")
+    public void testGetCountByStatusEnum(SIAcknowledgementStatus status) {
+        List<EDIReconcile> records = Arrays.asList(
+                new EDIReconcile("", status.name(), ""));
         try {
-            java.lang.reflect.Method method = siService.getClass().getDeclaredMethod("getCountByStatus",
-                    java.util.List.class, com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.class);
+            Method method = siService.getClass().getDeclaredMethod("getCountByStatus",
+                    List.class, SIAcknowledgementStatus.class);
             method.setAccessible(true);
             long count = (long) method.invoke(siService, records, status);
             assertTrue(count >= 0);
@@ -420,11 +433,11 @@ public class SIServiceTest {
     @Test
     public void testHSCodeLengthConstraint() {
         Cargo cargo = new Cargo();
-        java.util.List<String> hsCodes = java.util.Arrays.asList("12345678901234567890");
+        List<String> hsCodes = Arrays.asList("12345678901234567890");
         cargo.setHsCode(hsCodes);
         SIDraft draft = new SIDraft();
         // Ensure cargo list is not empty and contains our cargo
-        java.util.List<Cargo> cargoList = new java.util.ArrayList<>();
+        List<Cargo> cargoList = new ArrayList<>();
         cargoList.add(cargo);
         draft.setCargo(cargoList);
         given(siDraftDao.save(anyString(), any(SIDraft.class))).willReturn(
@@ -455,9 +468,9 @@ public class SIServiceTest {
     /**
      * Performance test: bulk draft creation.
      */
-    @org.junit.jupiter.api.RepeatedTest(5)
-    @org.junit.jupiter.api.Timeout(value = 6, unit = java.util.concurrent.TimeUnit.SECONDS)
-    @org.junit.jupiter.api.DisplayName("Performance test: 1000 draft saves")
+    @RepeatedTest(5)
+    @Timeout(value = 6, unit = TimeUnit.SECONDS)
+    @DisplayName("Performance test: 1000 draft saves")
     public void testPerformanceBulkDraftSave() {
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
@@ -487,7 +500,7 @@ public class SIServiceTest {
     public void testConcurrencyDraftSave() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
-        java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
+        AtomicInteger successCount = new AtomicInteger(0);
         for (int i = 0; i < threadCount; i++) {
             threads[i] = new Thread(() -> {
                 // Create fresh mocks and SIService instance for each thread to avoid shared
@@ -514,3 +527,4 @@ public class SIServiceTest {
         assertEquals(threadCount, successCount.get());
     }
 }
+

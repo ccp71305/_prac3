@@ -167,8 +167,8 @@ class IndexerTest {
         SIContract contract = new SIContract();
         contract.setSiStateType(SIStateType.ORIGINAL);
         contract.setInttraReference(inttraRef);
-        contract.setReferences(java.util.Collections.emptyList());
-        contract.setParties(java.util.Collections.emptyList());
+        contract.setReferences(Collections.emptyList());
+        contract.setParties(Collections.emptyList());
         SICarriage carriage = SICarriage.builder()
                 .vesselName("VESSEL")
                 .conveyanceNumber("CONVEY-1")

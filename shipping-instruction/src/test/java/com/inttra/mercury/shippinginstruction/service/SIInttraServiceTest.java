@@ -7,10 +7,17 @@ import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetai
 import com.inttra.mercury.shippinginstruction.persistence.SIInttraRepository;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -97,9 +104,9 @@ public class SIInttraServiceTest {
     /**
      * Parameterized test for PackageType codes (simulate enum-like behavior).
      */
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = { "ANS", "ED", "XYZ" })
-    @org.junit.jupiter.api.DisplayName("Test getPackageType for various codes")
+    @ParameterizedTest
+    @ValueSource(strings = { "ANS", "ED", "XYZ" })
+    @DisplayName("Test getPackageType for various codes")
     public void testGetPackageTypeParameterized(String code) {
         SIInttraRepository repo = org.mockito.Mockito.mock(SIInttraRepository.class);
         SIInttraService service = new SIInttraService(repo);
@@ -127,9 +134,9 @@ public class SIInttraServiceTest {
     /**
      * Performance test: bulk getPackageType calls.
      */
-    @org.junit.jupiter.api.RepeatedTest(5)
-    @org.junit.jupiter.api.Timeout(value = 2, unit = java.util.concurrent.TimeUnit.SECONDS)
-    @org.junit.jupiter.api.DisplayName("Performance test: 1000 getPackageType calls")
+    @RepeatedTest(5)
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @DisplayName("Performance test: 1000 getPackageType calls")
     public void testPerformanceBulkGetPackageType() {
         SIInttraRepository repo = org.mockito.Mockito.mock(SIInttraRepository.class);
         SIInttraService service = new SIInttraService(repo);
@@ -153,7 +160,7 @@ public class SIInttraServiceTest {
     public void testConcurrencyGetPackageType() throws InterruptedException {
         final int threadCount = 15;
         final Thread[] threads = new Thread[threadCount];
-        final java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
+        final AtomicInteger successCount = new AtomicInteger(0);
         for (int i = 0; i < threadCount; i++) {
             final int idx = i;
             threads[idx] = new Thread(() -> {

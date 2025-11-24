@@ -8,7 +8,16 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import jakarta.ws.rs.core.GenericType;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Timeout;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -52,14 +61,14 @@ public class NetworkServiceTest {
      */
     @Test
     public void testMultipleNetworkParticipantsException() {
-        java.util.List<NetworkParticipant> multiple = java.util.Arrays.asList(new NetworkParticipant(),
+        List<NetworkParticipant> multiple = Arrays.asList(new NetworkParticipant(),
                 new NetworkParticipant());
         org.mockito.Mockito.when(serviceDefinition.getUri()).thenReturn("MULTI");
         org.mockito.Mockito.when(client.get(
                 org.mockito.Mockito.eq("MULTI"),
                 org.mockito.Mockito.any(),
-                org.mockito.Mockito.any(jakarta.ws.rs.core.GenericType.class)))
-                .thenReturn(java.util.Optional.of(multiple));
+                org.mockito.Mockito.any(GenericType.class)))
+                .thenReturn(Optional.of(multiple));
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
             networkService.getNetworkParticipant("MULTI");
         });
@@ -69,9 +78,9 @@ public class NetworkServiceTest {
     /**
      * Performance test: bulk getNetworkParticipant calls.
      */
-    @org.junit.jupiter.api.RepeatedTest(5)
-    @org.junit.jupiter.api.Timeout(value = 2, unit = java.util.concurrent.TimeUnit.SECONDS)
-    @org.junit.jupiter.api.DisplayName("Performance test: 1000 getNetworkParticipant calls")
+    @RepeatedTest(5)
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @DisplayName("Performance test: 1000 getNetworkParticipant calls")
     public void testPerformanceBulkGetNetworkParticipant() {
         ServiceClient clientMock = org.mockito.Mockito.mock(ServiceClient.class);
         ServiceDefinition defMock = org.mockito.Mockito.mock(ServiceDefinition.class);
@@ -93,7 +102,7 @@ public class NetworkServiceTest {
     public void testConcurrencyGetNetworkParticipant() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
-        java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
+        AtomicInteger successCount = new AtomicInteger(0);
         for (int i = 0; i < threadCount; i++) {
             final String code = "CODE" + i;
             threads[i] = new Thread(() -> {

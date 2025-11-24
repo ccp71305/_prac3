@@ -8,6 +8,7 @@ import com.inttra.mercury.shippinginstruction.model.Common.Cargo;
 import com.inttra.mercury.shippinginstruction.model.Common.Party;
 import com.inttra.mercury.shippinginstruction.model.Common.SIDraft;
 import com.inttra.mercury.shippinginstruction.model.PackageType;
+import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.service.SIInttraService;
@@ -16,8 +17,16 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
@@ -177,10 +186,10 @@ public class SIResourceTest {
      * Parameterized test for SIAcknowledgementStatus enum values in SIResource
      * endpoints.
      */
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.class)
-    @org.junit.jupiter.api.DisplayName("Test SIResource with all SIAcknowledgementStatus enum values")
-    public void testSIResourceEnumValues(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus status) {
+    @ParameterizedTest
+    @EnumSource(SIAcknowledgementStatus.class)
+    @DisplayName("Test SIResource with all SIAcknowledgementStatus enum values")
+    public void testSIResourceEnumValues(SIAcknowledgementStatus status) {
         SIDraft draft = new SIDraft();
         Cargo cargo = new Cargo();
         draft.setCargo(java.util.Arrays.asList(cargo));
@@ -234,9 +243,9 @@ public class SIResourceTest {
     /**
      * Performance test: bulk saveDraft calls.
      */
-    @org.junit.jupiter.api.RepeatedTest(5)
-    @org.junit.jupiter.api.Timeout(value = 2, unit = java.util.concurrent.TimeUnit.SECONDS)
-    @org.junit.jupiter.api.DisplayName("Performance test: 1000 saveDraft calls")
+    @RepeatedTest(5)
+    @Timeout(value = 2, unit = TimeUnit.SECONDS)
+    @DisplayName("Performance test: 1000 saveDraft calls")
     public void testPerformanceBulkSaveDraft() {
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
@@ -260,7 +269,7 @@ public class SIResourceTest {
     public void testConcurrencySaveDraft() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
-        java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
+        AtomicInteger successCount = new AtomicInteger(0);
         SIService siService = mock(SIService.class);
         SIDraft draft = new SIDraft();
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(draft).build();

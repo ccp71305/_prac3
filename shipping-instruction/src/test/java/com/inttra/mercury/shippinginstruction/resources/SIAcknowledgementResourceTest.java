@@ -15,9 +15,13 @@ import org.junit.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotFoundException;
@@ -106,11 +110,11 @@ public class SIAcknowledgementResourceTest {
      * Parameterized test for SIAcknowledgementStatus enum values in
      * updateSIAcknowledge.
      */
-    @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus.class)
-    @org.junit.jupiter.api.DisplayName("Test updateSIAcknowledge for all SIAcknowledgementStatus enum values")
+    @ParameterizedTest
+    @EnumSource(SIAcknowledgementStatus.class)
+    @DisplayName("Test updateSIAcknowledge for all SIAcknowledgementStatus enum values")
     public void testUpdateSIAcknowledgeEnum(
-            com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus status) {
+            SIAcknowledgementStatus status) {
         SIDao dao = org.mockito.Mockito.mock(SIDao.class);
         EDIReconcileDao ediReconcileDao = org.mockito.Mockito.mock(EDIReconcileDao.class);
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, dao);
@@ -209,7 +213,7 @@ public class SIAcknowledgementResourceTest {
     public void testConcurrencyUpdateSIAcknowledge() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
-        java.util.concurrent.atomic.AtomicInteger successCount = new java.util.concurrent.atomic.AtomicInteger(0);
+        AtomicInteger successCount = new AtomicInteger(0);
         for (int i = 0; i < threadCount; i++) {
             threads[i] = new Thread(() -> {
                 SIDao dao = org.mockito.Mockito.mock(SIDao.class);

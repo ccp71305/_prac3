@@ -13,18 +13,26 @@ import com.amazonaws.waiters.Waiter;
 import com.amazonaws.waiters.WaiterParameters;
 import com.amazonaws.waiters.WaiterHandler;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Extended tests for {@link CloudFormationCommand} covering private helper
@@ -39,7 +47,7 @@ class CloudFormationCommandExtendedTest {
         CloudFormationCommand cmd = new CloudFormationCommand();
         Method m = CloudFormationCommand.class.getDeclaredMethod("getResource", String.class);
         m.setAccessible(true);
-        java.lang.reflect.InvocationTargetException ex = assertThrows(java.lang.reflect.InvocationTargetException.class,
+        InvocationTargetException ex = assertThrows(InvocationTargetException.class,
                 () -> m.invoke(cmd, "no_such_resource.yaml"));
         assertTrue(ex.getCause() instanceof IllegalArgumentException);
         assertTrue(ex.getCause().getMessage().contains("no_such_resource.yaml"));
@@ -126,7 +134,7 @@ class CloudFormationCommandExtendedTest {
             }
 
             @Override
-            public java.util.concurrent.Future<Void> runAsync(WaiterParameters<DescribeStacksRequest> param,
+            public Future<Void> runAsync(WaiterParameters<DescribeStacksRequest> param,
                     WaiterHandler handler) {
                 invoked.set(true);
                 return CompletableFuture.completedFuture(null);
