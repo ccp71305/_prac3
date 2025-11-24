@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <suppress>
+        <notes><![CDATA[
+        Logback vulnerability - suppress until upgrade is available
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/ch\.qos\.logback/logback\-(core|classic)@1\.5\.18$</packageUrl>
+        <cve>CVE-2025-11226</cve>
+    </suppress>
 </suppressions>
