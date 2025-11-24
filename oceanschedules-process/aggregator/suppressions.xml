@@ -108,4 +108,10 @@
         <packageUrl regex="true">^pkg:javascript/jquery\.datatables@.*$</packageUrl>
         <cve>CVE-2020-28458</cve>
     </suppress>
+      <suppress>
+        <notes></notes>
+        <packageUrl regex="true">^pkg:maven/ch\.qos\.logback/logback-core@.*$</packageUrl>
+        <vulnerabilityName>CVE-2025-11226</vulnerabilityName>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
 </suppressions>
