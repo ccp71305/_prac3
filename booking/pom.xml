@@ -45,7 +45,7 @@
             <name>booking-model-s3-release</name>
             <url>${booking-model-s3-repo-url}/release</url>
         </repository>
-    </distributionManagement>
+    </distributionManagement>    
     <dependencies>
         <!-- https://mvnrepository.com/artifact/com.amazonaws/aws-java-sdk-datapipeline -->
         <dependency>
@@ -73,10 +73,6 @@
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
             <exclusions>
-                 <exclusion>
-                    <groupId>ch.qos.logback</groupId>
-                    <artifactId>logback-classic</artifactId>
-                </exclusion>
                 <exclusion>
                     <groupId>org.eclipse.jetty</groupId>
                     <artifactId>jetty-server</artifactId>
@@ -192,13 +188,13 @@
         <dependency>
             <groupId>com.inttra.mercury.utils</groupId>
             <artifactId>local-dynamodb</artifactId>
-            <version>1.R.01.002</version>
+            <version>1.R.01.004</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury.utils</groupId>
             <artifactId>local-elasticsearch</artifactId>
-            <version>1.R.01.003</version>
+            <version>1.R.01.004</version>
             <scope>test</scope>
         </dependency>
         <dependency>
