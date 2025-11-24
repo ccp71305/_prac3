@@ -15,7 +15,7 @@
 
     <properties>
         <aws-lambda-java-events.version>3.9.0</aws-lambda-java-events.version>
-        <jackson.databind.version>2.14.2</jackson.databind.version>
+        <jackson.databind.version>2.19.2</jackson.databind.version>
         <jmockit.version>1.49</jmockit.version>
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
@@ -27,6 +27,12 @@
             <groupId>com.inttra.mercury</groupId>
             <artifactId>os-process-common</artifactId>
             <version>1.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-cbor</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>com.inttra.mercury</groupId>
@@ -58,6 +64,12 @@
             <artifactId>jjwt-jackson</artifactId>
             <version>0.11.2</version>
             <scope>runtime</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                    <artifactId>jackson-databind</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 

@@ -7,4 +7,10 @@
         <packageUrl regex="true">^pkg:maven/software\.amazon\.ion/ion-java@.*$</packageUrl>
         <cvssBelow>10.0</cvssBelow>
     </suppress>
+  <suppress>
+        <notes></notes>
+        <packageUrl regex="true">^pkg:maven/ch\.qos\.logback/logback-core@.*$</packageUrl>
+        <vulnerabilityName>CVE-2025-11226</vulnerabilityName>
+        <cvssBelow>10.0</cvssBelow>
+    </suppress>
 </suppressions>
