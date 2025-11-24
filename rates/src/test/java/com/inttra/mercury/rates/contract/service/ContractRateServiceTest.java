@@ -1,6 +1,24 @@
 package com.inttra.mercury.rates.contract.service;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -26,25 +44,9 @@ import com.inttra.mercury.rates.networkservices.subscription.ActionType;
 import com.inttra.mercury.rates.networkservices.subscription.RatesParameters;
 import com.inttra.mercury.rates.networkservices.subscription.Subscription;
 import com.inttra.mercury.rates.networkservices.subscription.SubscriptionClient;
+
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 public class ContractRateServiceTest {
 
@@ -220,88 +222,9 @@ public class ContractRateServiceTest {
             " </FreightCalculationList>\n" +
             "</BatchFreightCalculationList>\n";
 
-    private final String noDataResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-            "<BatchFreightCalculationList>\n" +
-            "\t<RequestFreightCalculationFailed>\n" +
-            "\t\t<ValidationErrors></ValidationErrors>\n" +
-            "\t\t<SearchError>No rate was found</SearchError>\n" +
-            "\t\t<RequestFreightCalculation>\n" +
-            "\t\t\t<UserId>REUIINTTRA</UserId>\n" +
-            "\t\t\t<Password>IN2OPAP</Password>\n" +
-            "\t\t\t<AccessDate>20191204</AccessDate>\n" +
-            "\t\t\t<Reference_ID>1575480244</Reference_ID>\n" +
-            "\t\t\t<ContractName></ContractName>\n" +
-            "\t\t\t<CommodityKeyword1>GDSMX</CommodityKeyword1>\n" +
-            "\t\t\t<LogicalConnection1></LogicalConnection1>\n" +
-            "\t\t\t<CommodityKeyword2></CommodityKeyword2>\n" +
-            "\t\t\t<LogicalConnection2></LogicalConnection2>\n" +
-            "\t\t\t<CommodityKeyword3></CommodityKeyword3>\n" +
-            "\t\t\t<ContainerSize>40</ContainerSize>\n" +
-            "\t\t\t<ContainerType>PC</ContainerType>\n" +
-            "\t\t\t<ContainerISO></ContainerISO>\n" +
-            "\t\t\t<NumberOfContainers>1</NumberOfContainers>\n" +
-            "\t\t\t<RateBasis></RateBasis>\n" +
-            "\t\t\t<ServiceType></ServiceType>\n" +
-            "\t\t\t<ContainerTemperatureCode></ContainerTemperatureCode>\n" +
-            "\t\t\t<PackagingType></PackagingType>\n" +
-            "\t\t\t<StrippingMode></StrippingMode>\n" +
-            "\t\t\t<StuffingMode></StuffingMode>\n" +
-            "\t\t\t<StowageCode></StowageCode>\n" +
-            "\t\t\t<FreightForwarderCode></FreightForwarderCode>\n" +
-            "\t\t\t<HazardCode></HazardCode>\n" +
-            "\t\t\t<TransShip></TransShip>\n" +
-            "\t\t\t<ShipperOwned></ShipperOwned>\n" +
-            "\t\t\t<CarrierCode></CarrierCode>\n" +
-            "\t\t\t<ActualMBF></ActualMBF>\n" +
-            "\t\t\t<ActualValue></ActualValue>\n" +
-            "\t\t\t<Length></Length>\n" +
-            "\t\t\t<LengthUM></LengthUM>\n" +
-            "\t\t\t<Width></Width>\n" +
-            "\t\t\t<WidthUM></WidthUM>\n" +
-            "\t\t\t<Height></Height>\n" +
-            "\t\t\t<HeightUM></HeightUM>\n" +
-            "\t\t\t<Volume></Volume>\n" +
-            "\t\t\t<VolumeUM></VolumeUM>\n" +
-            "\t\t\t<Weight></Weight>\n" +
-            "\t\t\t<WeightUM></WeightUM>\n" +
-            "\t\t\t<PieceCount></PieceCount>\n" +
-            "\t\t\t<PieceCountUM></PieceCountUM>\n" +
-            "\t\t\t<OriginInlandMode></OriginInlandMode>\n" +
-            "\t\t\t<DestinationInlandMode></DestinationInlandMode>\n" +
-            "\t\t\t<OriginType>P</OriginType>\n" +
-            "\t\t\t<Origin>Dalian</Origin>\n" +
-            "\t\t\t<OriginCountry>CHINA</OriginCountry>\n" +
-            "\t\t\t<OriginStateCode></OriginStateCode>\n" +
-            "\t\t\t<OriginZip></OriginZip>\n" +
-            "\t\t\t<OriginVia></OriginVia>\n" +
-            "\t\t\t<OriginViaCountry></OriginViaCountry>\n" +
-            "\t\t\t<OriginViaStateCode></OriginViaStateCode>\n" +
-            "\t\t\t<DestinationType>P</DestinationType>\n" +
-            "\t\t\t<Destination>Antwerpen</Destination>\n" +
-            "\t\t\t<DestinationCountry>BELGIUM</DestinationCountry>\n" +
-            "\t\t\t<DestinationStateCode></DestinationStateCode>\n" +
-            "\t\t\t<DestinationZip></DestinationZip>\n" +
-            "\t\t\t<DestinationVia></DestinationVia>\n" +
-            "\t\t\t<DestinationViaCountry></DestinationViaCountry>\n" +
-            "\t\t\t<DestinationViaStateCode></DestinationViaStateCode>\n" +
-            "\t\t\t<OrgorScac></OrgorScac>\n" +
-            "\t\t\t<TariffNumber></TariffNumber>\n" +
-            "\t\t\t<CommodityNumber></CommodityNumber>\n" +
-            "\t\t\t<LineCodeKeyword1></LineCodeKeyword1>\n" +
-            "\t\t\t<LineCodeLogicalConnection1></LineCodeLogicalConnection1>\n" +
-            "\t\t\t<LineCodeKeyword2></LineCodeKeyword2>\n" +
-            "\t\t\t<LineCodeLogicalConnection2></LineCodeLogicalConnection2>\n" +
-            "\t\t\t<LineCodeKeyword3></LineCodeKeyword3>\n" +
-            "\t\t\t<Incoterm></Incoterm>\n" +
-            "\t\t\t<RateType></RateType>\n" +
-            "\t\t\t<TLINum></TLINum>\n" +
-            "\t\t</RequestFreightCalculation>\n" +
-            "\t</RequestFreightCalculationFailed>\n" +
-            "</BatchFreightCalculationList>";
-
     private final XmlMapper XML_MAPPER = new XmlMapper();
 
-    @Before
+    @BeforeEach
     public void setUp() {
          geographyClient = mock(GeographyClient.class);
          networkParticipantClient = mock(NetworkParticipantClient.class);
@@ -311,7 +234,7 @@ public class ContractRateServiceTest {
     }
 
     public ContractRateServiceTest() {
-        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
+        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategies.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
         timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
         timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -526,7 +449,7 @@ public class ContractRateServiceTest {
         assertNull(rate.getSpecialCharges());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidDate() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse.replace("20130801", "20130899"));
         Geography geography = createGeography();
@@ -547,14 +470,11 @@ public class ContractRateServiceTest {
                 .thenReturn(batchFreightCalculationList);
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        try {
+        WebApplicationException exception = assertThrows(WebApplicationException.class, () -> {
             contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-        } catch (WebApplicationException e) {
-            System.out.println("testInvalidDate:");
-            assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), e.getResponse().getStatus());
-            throw e;
-        }
-        fail("should have thrown an exception");
+        });
+        System.out.println("testInvalidDate:");
+        assertEquals(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), exception.getResponse().getStatus());
     }
 
     @Test
@@ -585,7 +505,7 @@ public class ContractRateServiceTest {
         assertEquals(2, result.size());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testMultipleCallsOneFail() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
@@ -609,53 +529,43 @@ public class ContractRateServiceTest {
 
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        try {
+        WebApplicationException exception = assertThrows(WebApplicationException.class, () -> {
             contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-        } catch (WebApplicationException e) {
-            String message = (e.getCause() == null) ? e.getMessage() : e.getCause().getMessage();
-            System.out.println("Message = " + e.getMessage());
-            System.out.println("Cause = " + e.getCause());
-            assertEquals("Mock error", message);
-            throw e;
-        }
-        fail("should have thrown an exception");
+        });
+        String message = (exception.getCause() == null) ? exception.getMessage() : exception.getCause().getMessage();
+        System.out.println("Message = " + exception.getMessage());
+        System.out.println("Cause = " + exception.getCause());
+        assertEquals("Mock error", message);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidContainerInput() {
         TMContainer tmContainer1 = new TMContainer("PC", "20");
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode + ",1x40XX";
         String commodity = "GDSM";
-        when(isoContainerToTmContainer.getTMContainerFromIsoContainerCode(Mockito.anyString())).thenReturn(tmContainer1,null);
+        when(isoContainerToTmContainer.getTMContainerFromIsoContainerCode(Mockito.anyString())).thenReturn(tmContainer1, (TMContainer) null);
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        try {
+        WebApplicationException exception = assertThrows(WebApplicationException.class, () -> {
             contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-        } catch (WebApplicationException e) {
-            assertTrue(e.getMessage().contains("40XX"));
-            throw e;
-        }
-        fail("should have thrown an exception");
+        });
+        assertTrue(exception.getMessage().contains("40XX"));
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidQuantityInput() {
         String isoCode = "4310";
         String containerRequest = "100000x" + isoCode;
         String commodity = "GDSM";
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        try {
+        WebApplicationException exception = assertThrows(WebApplicationException.class, () -> {
             contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-        } catch (WebApplicationException e) {
-            assertEquals(String.format("Quantity '%s' is invalid. Value should be a valid integer, up to 5 digits", "100000"), e.getMessage());
-            throw e;
-        }
-        fail("should have thrown an exception");
+        });
+        assertEquals(String.format("Quantity '%s' is invalid. Value should be a valid integer, up to 5 digits", "100000"), exception.getMessage());
     }
-
-    @Test
+     @Test
     public void testLeadingSpacesKeyword() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
@@ -665,7 +575,6 @@ public class ContractRateServiceTest {
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode;
         String commodity = "  GDSM";
-        String keyword = "GDSM";
 
         when(isoContainerToTmContainer.getTMContainerFromIsoContainerCode(Mockito.anyString())).thenReturn(tmContainer1);
         when(geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(geography);
@@ -694,7 +603,6 @@ public class ContractRateServiceTest {
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode;
         String commodity = null;
-        String keyword = null;
 
         when(isoContainerToTmContainer.getTMContainerFromIsoContainerCode(Mockito.anyString())).thenReturn(tmContainer1);
         when(geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(geography);
@@ -722,7 +630,6 @@ public class ContractRateServiceTest {
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode;
         String commodity = "GDSM  HAPPY";
-        String keyword = "GDSM";
 
         when(isoContainerToTmContainer.getTMContainerFromIsoContainerCode(Mockito.anyString())).thenReturn(tmContainer1);
         when(geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(geography);
@@ -749,7 +656,6 @@ public class ContractRateServiceTest {
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode;
         String commodity = " HAPPY  GDSM";
-        String keyword = "HAPPY";
 
         when(isoContainerToTmContainer.getTMContainerFromIsoContainerCode(Mockito.anyString())).thenReturn(tmContainer1);
         when(geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(geography);
@@ -764,34 +670,35 @@ public class ContractRateServiceTest {
         assertEquals(0, result.size());
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void missingResourceFile() {
         MockedStatic<SharedUtil> dummyStatic = Mockito.mockStatic(SharedUtil.class);
         try {
             dummyStatic.when(() -> SharedUtil.getResourceAsString(Mockito.any(), Mockito.anyString()))
                     .thenThrow(new IllegalArgumentException("Mocked error"));
 
-            ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+            assertThrows(IllegalArgumentException.class, () -> {
+                new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+            });
         }finally {
             dummyStatic.close();
         }
-
     }
-
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void emptyResourceFile() {
         MockedStatic<SharedUtil> dummyStatic = Mockito.mockStatic(SharedUtil.class);
         try {
             dummyStatic.when(() -> SharedUtil.getResourceAsString(Mockito.any(), Mockito.anyString()))
                     .thenReturn("");
 
-            ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+            assertThrows(IllegalArgumentException.class, () -> {
+                new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
+            });
         }finally {
             dummyStatic.close();
         }
     }
-
-    @Test
+     @Test
     public void tooManyColumnsResourceFile() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
@@ -930,7 +837,7 @@ try {
 }
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testInvalidLocation() {
         TMContainer tmContainer1 = new TMContainer("20", "PC");
         String isoCode = "4310";
@@ -942,17 +849,14 @@ try {
         when(geographyClient.getLocationByUncode(Mockito.anyString())).thenReturn(null);
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-
-        // Verify request failed
-        fail("Should have thrown an exception");
+        assertThrows(WebApplicationException.class, () -> {
+            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+        });
     }
-
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testNoSubscription() {
         Geography geography = createGeography();
         NetworkParticipant networkParticipant = createNetworkParticipant();
-        Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("PC", "20");
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode;
@@ -965,13 +869,11 @@ try {
         when(subscriptionClient.getSubscriptionByInttraCompanyIdAndActiveStatus(Mockito.anyInt(),Mockito.anyBoolean()))
                 .thenReturn(null);
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-
-        // Verify request failed
-        fail("Should have thrown an exception");
+        assertThrows(WebApplicationException.class, () -> {
+            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+        });
     }
-
-    @Test
+     @Test
     public void testHasParentSubscription() {
         BatchFreightCalculationList batchFreightCalculationList = getBatchFreightCalculationList(xmlResponse);
         Geography geography = createGeography();
@@ -999,14 +901,13 @@ try {
         assertEquals(1, result.size());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testNoParentSubscription() {
         Geography geography = createGeography();
         NetworkParticipant childNetworkParticipant = createNetworkParticipant();
         childNetworkParticipant.setGlobalParentId(2);
         NetworkParticipant parentNetworkParticipant = createNetworkParticipant();
         parentNetworkParticipant.setId(2);
-        Subscription subscription = createSubscription();
         TMContainer tmContainer1 = new TMContainer("PC", "20");
         String isoCode = "4310";
         String containerRequest = "1x" + isoCode;
@@ -1020,13 +921,11 @@ try {
                 .thenReturn(null);
 
         ContractRateService contractRateService = new ContractRateService(geographyClient, networkParticipantClient, subscriptionClient, tmClient, isoContainerToTmContainer);
-        contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
-
-        // Verify request failed
-        fail("Should have thrown an exception");
+        assertThrows(WebApplicationException.class, () -> {
+            contractRateService.getRates(1000, commodity, containerRequest, "CNDAL", "BEANR");
+        });
     }
-
-    private Geography createGeography() {
+     private Geography createGeography() {
         Geography geography = new Geography();
         geography.setUnLocode("ABCD");
         geography.setLocationName("ABCD");

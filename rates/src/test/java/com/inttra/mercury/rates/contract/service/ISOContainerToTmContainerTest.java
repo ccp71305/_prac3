@@ -1,11 +1,11 @@
 package com.inttra.mercury.rates.contract.service;
 
-import com.inttra.mercury.rates.common.SharedUtil;
-import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
-import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
-import org.junit.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -13,12 +13,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import com.inttra.mercury.rates.common.SharedUtil;
+import com.inttra.mercury.rates.networkservices.containertype.ContainerTypeClient;
+import com.inttra.mercury.rates.networkservices.containertype.model.ContainerType;
 
 public class ISOContainerToTmContainerTest {
 

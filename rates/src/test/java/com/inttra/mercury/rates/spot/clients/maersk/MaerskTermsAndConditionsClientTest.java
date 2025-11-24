@@ -1,18 +1,19 @@
 package com.inttra.mercury.rates.spot.clients.maersk;
 
-import com.inttra.mercury.rates.config.ExternalServiceDefinition;
-import org.junit.Before;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.inttra.mercury.rates.config.ExternalServiceDefinition;
 
 public class MaerskTermsAndConditionsClientTest {
     private final static String URI = "uri";
 
     private ExternalServiceDefinition externalServiceDefinition;
 
-    @Before
+    @BeforeEach
     public void setup() {
         externalServiceDefinition = new ExternalServiceDefinition();
         externalServiceDefinition.setUri(URI);

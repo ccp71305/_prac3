@@ -1,8 +1,23 @@
 package com.inttra.mercury.rates.contract.client;
 
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategy;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -18,28 +33,9 @@ import com.inttra.mercury.rates.networkservices.subscription.ActionParameterType
 import com.inttra.mercury.rates.networkservices.subscription.ActionType;
 import com.inttra.mercury.rates.networkservices.subscription.RatesParameters;
 import com.inttra.mercury.rates.networkservices.subscription.Subscription;
-import org.junit.Before;
-import org.junit.Test;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.GenericType;
-import jakarta.ws.rs.core.MultivaluedMap;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-
-import java.io.IOException;
-import java.net.SocketTimeoutException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.fail;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 public class TMClientTest {
     private final String xmlResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
@@ -450,14 +446,14 @@ public class TMClientTest {
 
     private ExternalClient externalClient;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         externalClient = mock(ExternalClient.class);
     }
     @Test
     public void convertValidResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
-        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
+        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategies.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
         timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
         timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -493,7 +489,7 @@ public class TMClientTest {
     @Test
     public void convertNoDataResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
-        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
+        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategies.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
         timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
         timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -517,14 +513,13 @@ public class TMClientTest {
     @Test
     public void convertInValidRequestResponse() {
         final XmlMapper XML_MAPPER = new XmlMapper();
-        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategy.UPPER_CAMEL_CASE);
+        XML_MAPPER.setPropertyNamingStrategy(PropertyNamingStrategies.UPPER_CAMEL_CASE);
         JavaTimeModule timeModule = new JavaTimeModule();
         timeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern("yyyyMMdd")));
         timeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         XML_MAPPER.registerModule(timeModule);
         XML_MAPPER.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
-        final ObjectMapper mapper = new ObjectMapper();
         try {
             BatchFreightCalculationList batchFreightCalculationList = XML_MAPPER.readValue(badRequestResponse, BatchFreightCalculationList.class);
 

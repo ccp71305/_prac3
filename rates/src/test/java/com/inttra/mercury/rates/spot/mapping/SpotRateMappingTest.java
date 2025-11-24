@@ -1,5 +1,19 @@
 package com.inttra.mercury.rates.spot.mapping;
 
+import static java.util.Comparator.comparing;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.rates.spot.clients.maersk.MaerskTermsAndConditionsClient;
 import com.inttra.mercury.rates.spot.model.canonical.DetentionAndDemurrage;
 import com.inttra.mercury.rates.spot.model.canonical.DndChargeType;
@@ -14,22 +28,8 @@ import com.inttra.mercury.rates.spot.model.maersk.ImportDnDConditions;
 import com.inttra.mercury.rates.spot.model.maersk.Offer;
 import com.inttra.mercury.rates.spot.model.maersk.Offers;
 import com.inttra.mercury.rates.spot.model.maersk.PenaltyFees;
-import com.inttra.mercury.rates.spot.model.maersk.RouteScheduleFull;
 import com.inttra.mercury.rates.spot.model.maersk.RouteSchedulesWithPrice;
 import com.inttra.mercury.rates.util.TestSupport;
-import org.junit.Before;
-import org.junit.Test;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import static java.util.Comparator.comparing;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 public class SpotRateMappingTest {
   
@@ -37,7 +37,7 @@ public class SpotRateMappingTest {
   private static final String OFFERS_JSON_PAYLOAD_MAERSK = "spotrates/offers.json";
   private MaerskTermsAndConditionsClient tncClientMock;
   
-  @Before
+  @BeforeEach
   public void setUp() {
     tncClientMock = mock(MaerskTermsAndConditionsClient.class);
     when(tncClientMock.getLanguageSpecificUrl(any())).thenReturn("Spotrate TNL");

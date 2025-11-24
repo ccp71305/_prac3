@@ -1,20 +1,22 @@
 package com.inttra.mercury.rates.networkservices.subscription;
 
-import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.rates.common.ServiceCache;
-import com.inttra.mercury.rates.networkservices.NetworkClient;
-import jakarta.ws.rs.core.GenericType;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.Mockito;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import com.inttra.mercury.config.ServiceDefinition;
+import com.inttra.mercury.rates.common.ServiceCache;
+import com.inttra.mercury.rates.networkservices.NetworkClient;
+
+import jakarta.ws.rs.core.GenericType;
 
 public class SubscriptionClientTest {
     private SubscriptionClient subscriptionClient;
@@ -25,7 +27,7 @@ public class SubscriptionClientTest {
     
     ServiceCache<String,List<Subscription>> cachedSubscriptions;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         serviceDefinition = mock(ServiceDefinition.class);
         networkClient = mock(NetworkClient.class);

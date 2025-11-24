@@ -1,24 +1,24 @@
 package com.inttra.mercury.rates.spot.clients;
 
-import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
-import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.rates.networkservices.participant.model.ParticipantIdentifier;
-import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
-
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.ArgumentMatchers;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
+
+import com.inttra.mercury.rates.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.rates.networkservices.participant.model.NetworkParticipant;
+import com.inttra.mercury.rates.networkservices.participant.model.ParticipantIdentifier;
+import com.inttra.mercury.rates.spot.clients.maersk.MaerskSpotRatesClient;
 
 public class SpotRatesClientFactoryTest {
     private final static String TEST_CARRIER_SCAC = "SCAC";
@@ -31,7 +31,7 @@ public class SpotRatesClientFactoryTest {
     private SpotRatesClientFactory spotRatesClientFactory;
 
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         networkParticipantClient = mock(NetworkParticipantClient.class);
         maerskSpotRatesClient = mock(MaerskSpotRatesClient.class);
