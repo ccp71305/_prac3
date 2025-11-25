@@ -32,6 +32,10 @@
                     <artifactId>metrics-guice</artifactId>
                     <groupId>com.palominolabs.metrics</groupId>
                 </exclusion>
+                <exclusion>
+                    <artifactId>tomcat-juli</artifactId>
+                    <groupId>org.apache.tomcat</groupId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
