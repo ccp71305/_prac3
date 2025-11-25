@@ -1,13 +1,14 @@
 package com.inttra.mercury.webbl.networkservices.subscription;
 
 
-import com.inttra.mercury.condition.Condition;
-import com.inttra.mercury.condition.ConditionOperator;
-import com.inttra.mercury.condition.Operator;
+import com.inttra.mercury.networkservices.subscription.model.Condition;
+import com.inttra.mercury.networkservices.subscription.model.ConditionOperator;
+import com.inttra.mercury.networkservices.subscription.model.Operator;
 import com.inttra.mercury.networkservices.subscription.model.Subscription;
+import com.inttra.mercury.networkservices.subscription.model.TargetType;
+import com.inttra.mercury.networkservices.subscription.model.ValueType;
 import com.inttra.mercury.webbl.model.BLVersion;
-import com.inttra.mercury.webbl.model.subscription.TargetType;
-import com.inttra.mercury.webbl.model.subscription.ValueType;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
