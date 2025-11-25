@@ -28,15 +28,15 @@
         <booking-model-s3-repo-url>s3://inttra-deployment/Booking/repo</booking-model-s3-repo-url>
         <jackson.afterburner.version>2.18.1</jackson.afterburner.version>
         <jackson.dataformat.xml.version>2.18.1</jackson.dataformat.xml.version>
-        <mercury.commons.version>1.R.01.014</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.014</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.014</mercury.emailsender.version>
+        <mercury.commons.version>1.R.01.021</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.021</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.021</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <junit5.version>5.11.3</junit5.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
-        <sonar.coverage.exclusions>**/model/**,**/externalwrapper/**,**/booking/dgs/validation/**,**/artifacts/**,
-            **/carrierrule/model/**,**/carrierspotrates/model/**,**/carrierspotrates/resource/**,**/types/**,**/outbound/services/DummyOutboundService.java</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/model/**,**/artifacts/**,
+            **/carrierrule/model/**,**/carrierspotrates/model/**,**/types/**,**/outbound/services/DummyOutboundService.java</sonar.coverage.exclusions>
     </properties>
 
     <distributionManagement>
@@ -45,7 +45,7 @@
             <name>booking-model-s3-release</name>
             <url>${booking-model-s3-repo-url}/release</url>
         </repository>
-    </distributionManagement>
+    </distributionManagement>    
     <dependencies>
         <!-- https://mvnrepository.com/artifact/com.amazonaws/aws-java-sdk-datapipeline -->
         <dependency>
@@ -73,10 +73,6 @@
             <artifactId>commons</artifactId>
             <version>${mercury.commons.version}</version>
             <exclusions>
-                <exclusion>
-                    <groupId>org.apache.httpcomponents.core5</groupId>
-                    <artifactId>httpcore5</artifactId>
-                </exclusion>
                 <exclusion>
                     <groupId>org.eclipse.jetty</groupId>
                     <artifactId>jetty-server</artifactId>
@@ -198,7 +194,7 @@
         <dependency>
             <groupId>com.inttra.mercury.utils</groupId>
             <artifactId>local-elasticsearch</artifactId>
-            <version>1.R.01.003</version>
+            <version>1.R.01.004</version>
             <scope>test</scope>
         </dependency>
         <dependency>
