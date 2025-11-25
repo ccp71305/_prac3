@@ -38,7 +38,7 @@
         <dependency>
             <groupId>io.dropwizard</groupId>
             <artifactId>dropwizard-jdbi3</artifactId>
-            <version>4.0.7</version>
+            <version>4.0.16</version>
         </dependency>
         <dependency>
             <groupId>org.assertj</groupId>
