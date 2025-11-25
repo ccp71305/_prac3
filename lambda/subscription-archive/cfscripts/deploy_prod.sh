@@ -1,3 +1,5 @@
+aws dynamodb update-table --table-name inttra2_pr_network_service_subscriptions --stream-specification StreamEnabled=true,StreamViewType=NEW_AND_OLD_IMAGES
+
 aws cloudformation deploy --template-file ./SubscriptionS3ArchiveStack.json --stack-name SubscriptionS3ArchiveStack-prod \
 --parameter-overrides Account=inttra2 \
 Environment=pr \
@@ -7,7 +9,7 @@ CodeS3Bucket=inttra-deployment \
 CodeS3Key=LAMBDA_CODE_PATH \
 S3ArchiveLambdaRoleArn=arn:aws:iam::642960533737:role/INTTRA2-LAMBDA-PR-SUB-DDB-S3-Archive \
 SendLambdaRoleArn=arn:aws:iam::642960533737:role/INTTRA2-LAMBDA-PR-SUB-DDB-STREAM \
-TableStreamArn=arn:aws:dynamodb:us-east-1:642960533737:table/inttra2_pr_network_service_subscriptions/stream/2025-10-15T13:01:17.006 \
+TableStreamArn=$(aws dynamodb describe-table --table-name inttra2_pr_network_service_subscriptions --query "Table.LatestStreamArn" --output text) \
 TableStreamTopic=arn:aws:sns:us-east-1:642960533737:inttra2_pr_sns_subscriptions_TableStreamTopic \
 ProcessingQueueArn=arn:aws:sqs:us-east-1:642960533737:inttra2-pr-sqs-subscriptions-s3 \
 s3ArchiveBucket=inttra2-pr-s3-subscriptions-s3archive \
