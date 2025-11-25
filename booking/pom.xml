@@ -188,7 +188,7 @@
         <dependency>
             <groupId>com.inttra.mercury.utils</groupId>
             <artifactId>local-dynamodb</artifactId>
-            <version>1.R.01.004</version>
+            <version>1.R.01.002</version>
             <scope>test</scope>
         </dependency>
         <dependency>
