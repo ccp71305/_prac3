@@ -15,8 +15,8 @@
     <packaging>jar</packaging>
 
     <properties>
-        <mercury.commons.version>1.R.01.017</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.017</mercury.dynamodbclient.version>
+        <mercury.commons.version>1.R.01.021</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.021</mercury.dynamodbclient.version>
         <swagger.version>1.5.24</swagger.version>
         <swagger.plugin.version>3.1.7</swagger.plugin.version>
         <dynamodb-local.version>1.11.86</dynamodb-local.version>
@@ -121,7 +121,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
             <artifactId>jackson-dataformat-xml</artifactId>
-            <version>2.17.2</version>
+            <version>2.19.2</version>
         </dependency>
         <dependency>
             <groupId>com.amazonaws</groupId>
