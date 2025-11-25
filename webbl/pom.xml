@@ -15,26 +15,26 @@
     </parent>
 
     <properties>
-        <mercury.commons.version>1.R.01.017</mercury.commons.version>
-        <mercury.dynamodbclient.version>1.R.01.017</mercury.dynamodbclient.version>
-        <mercury.emailsender.version>1.R.01.017</mercury.emailsender.version>
-        <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
-        <maven.compiler.version>3.13.0</maven.compiler.version>
+        <mercury.commons.version>1.R.01.021</mercury.commons.version>
+        <mercury.dynamodbclient.version>1.R.01.021</mercury.dynamodbclient.version>
+        <mercury.emailsender.version>1.R.01.021</mercury.emailsender.version>
+        <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
+        <maven.compiler.version>3.14.1</maven.compiler.version>
         <swagger.version>2.2.20</swagger.version>
         <swagger.plugin.version>2.1.5</swagger.plugin.version>
         <elasticsearch.version>6.6.2</elasticsearch.version>
         <org.testing.version>7.9.0</org.testing.version>
         <assertj-core.version>3.25.3</assertj-core.version>
         <aws-mysql-jdbc.version>1.1.15</aws-mysql-jdbc.version>
-        <snakeyaml.version>2.2</snakeyaml.version>
-        <log4j-core.version>2.23.1</log4j-core.version>
+        <snakeyaml.version>2.5</snakeyaml.version>
+        <log4j-core.version>2.25.2</log4j-core.version>
         <jackson-dataformat-yaml.version>2.17.2</jackson-dataformat-yaml.version>
-        <oracle.ojdbc10.version>19.14.0.0</oracle.ojdbc10.version>
-        <junit.version>5.11.3</junit.version>
-        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
-        <mockito.version>5.14.2</mockito.version>
-        <mockito-junit.version>2.17.0</mockito-junit.version>
-        <assertj.version>3.26.3</assertj.version>
+        <oracle.ojdbc10.version>19.29.0.0</oracle.ojdbc10.version>
+        <junit.version>6.1.0-M1</junit.version>
+        <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
+        <mockito.version>5.20.0</mockito.version>
+        <mockito-junit.version>5.20.0</mockito-junit.version>
+        <assertj.version>4.0.0-M1</assertj.version>
         <sonar.exclusions>**/model/**,**/*Config.*,**/*Application.*</sonar.exclusions>
     </properties>
 

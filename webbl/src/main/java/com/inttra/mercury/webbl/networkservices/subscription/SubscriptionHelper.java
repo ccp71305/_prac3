@@ -1,8 +1,7 @@
 package com.inttra.mercury.webbl.networkservices.subscription;
 
 
-import com.inttra.mercury.condition.ConditionEvaluator;
-import com.inttra.mercury.condition.ConditionOperator;
+import com.inttra.mercury.networkservices.subscription.model.ConditionOperator;
 import com.inttra.mercury.networkservices.subscription.model.Subscription;
 import com.inttra.mercury.webbl.model.BLVersion;
 
