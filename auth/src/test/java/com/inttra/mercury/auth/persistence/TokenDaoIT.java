@@ -468,35 +468,39 @@ class TokenDaoIT extends BaseDynamoDbIT {
     class GSIQueryOperations {
 
         @Test
-        @DisplayName("should query active one-time tokens for user")
+        @DisplayName("should query active one-time tokens for user and return full token data")
         void shouldGetActiveOneTimeTokensForUser() {
             // Given: Multiple tokens for the same user
             final Token token1 = createUserToken(12345, "user-token-001");
             token1.setTokenExpiryType(Token.ONE_TIME_USE);
+            token1.setTokenTtl(300);
             
             final Token token2 = createUserToken(12345, "user-token-002");
             token2.setTokenExpiryType(Token.ONE_TIME_USE);
+            token2.setTokenTtl(300);
             
             final Token token3 = createUserToken(12345, "user-token-003");
             token3.setTokenExpiryType(Token.FIXED_TIMEOUT);
+            token3.setTokenTtl(3600);
             
             tokenDao.addToken(token1);
             tokenDao.addToken(token2);
             tokenDao.addToken(token3);
 
-            // When: Query by principal ID (userId)
+            // When: Query by principal ID (userId) - should query GSI then fetch full tokens
             final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("12345");
 
-            // Then: GSI with KEYS_ONLY projection returns tokens but without full data
-            // The tokens list will contain null elements since token field is not in projection
-            // This tests the actual production behavior with KEYS_ONLY projection
-            assertThat(tokens).isNotEmpty();
-            assertThat(tokens).hasSizeGreaterThanOrEqualTo(3);
-            // Note: Cannot extract accessToken as tokens will be null due to KEYS_ONLY projection
+            // Then: Should return full token objects with all data
+            assertThat(tokens).isNotNull();
+            assertThat(tokens).hasSize(3);
+            assertThat(tokens).extracting(Token::getAccessToken)
+                .containsExactlyInAnyOrder("user-token-001", "user-token-002", "user-token-003");
+            assertThat(tokens).allMatch(token -> token.getUserId() == 12345);
+            assertThat(tokens).allMatch(token -> token.getTokenType().equals("Bearer"));
         }
 
         @Test
-        @DisplayName("should query tokens for client principal")
+        @DisplayName("should query tokens for client principal and return full token data")
         void shouldGetTokensForClientPrincipal() {
             // Given: Client tokens
             final Token clientToken1 = createClientToken("client-001", "client-token-001");
@@ -505,12 +509,15 @@ class TokenDaoIT extends BaseDynamoDbIT {
             tokenDao.addToken(clientToken1);
             tokenDao.addToken(clientToken2);
 
-            // When: Query by client ID
+            // When: Query by client ID - should query GSI then fetch full tokens
             final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("client-001");
 
-            // Then: GSI with KEYS_ONLY projection returns list but tokens are null
-            assertThat(tokens).hasSizeGreaterThanOrEqualTo(2);
-            // Note: Cannot verify clientId as tokens will be null due to KEYS_ONLY projection
+            // Then: Should return full token objects
+            assertThat(tokens).hasSize(2);
+            assertThat(tokens).extracting(Token::getAccessToken)
+                .containsExactlyInAnyOrder("client-token-001", "client-token-002");
+            assertThat(tokens).allMatch(token -> token.getClientId().equals("client-001"));
+            assertThat(tokens).allMatch(token -> token.getGrantType().equals("client_credentials"));
         }
 
         @Test
@@ -524,28 +531,34 @@ class TokenDaoIT extends BaseDynamoDbIT {
         }
 
         @Test
-        @DisplayName("should query multiple tokens with different expiry types")
+        @DisplayName("should query multiple tokens with different expiry types and validate them")
         void shouldQueryTokensWithDifferentExpiryTypes() {
             // Given: Tokens with different expiry types for same user
             final Token fixedToken = createUserToken(54321, "fixed-token-001");
             fixedToken.setTokenExpiryType(Token.FIXED_TIMEOUT);
+            fixedToken.setTokenTtl(3600);
             
             final Token inactivityToken = createUserToken(54321, "inactivity-token-001");
             inactivityToken.setTokenExpiryType(Token.INACTIVITY_TIMEOUT);
+            inactivityToken.setTokenTtl(1800);
             
             final Token oneTimeToken = createUserToken(54321, "onetime-token-001");
             oneTimeToken.setTokenExpiryType(Token.ONE_TIME_USE);
+            oneTimeToken.setTokenTtl(300);
             
             tokenDao.addToken(fixedToken);
             tokenDao.addToken(inactivityToken);
             tokenDao.addToken(oneTimeToken);
 
-            // When
+            // When: Query and get full tokens
             final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("54321");
 
-            // Then: GSI returns list of tokens (but tokens are null due to KEYS_ONLY projection)
-            assertThat(tokens).hasSizeGreaterThanOrEqualTo(3);
-            // Note: Cannot verify expiry types as tokens will be null due to KEYS_ONLY projection
+            // Then: Should return all tokens with full data
+            assertThat(tokens).hasSize(3);
+            assertThat(tokens).extracting(Token::getTokenExpiryType)
+                .containsExactlyInAnyOrder(Token.FIXED_TIMEOUT, Token.INACTIVITY_TIMEOUT, Token.ONE_TIME_USE);
+            assertThat(tokens).extracting(Token::getAccessToken)
+                .containsExactlyInAnyOrder("fixed-token-001", "inactivity-token-001", "onetime-token-001");
         }
 
         @Test
@@ -560,14 +573,185 @@ class TokenDaoIT extends BaseDynamoDbIT {
             tokenDao.addToken(user1Token2);
             tokenDao.addToken(user2Token1);
 
-            // When: Query for user1
+            // When: Query for different users
             final List<Token> user1Tokens = tokenDao.getActiveOneTimeTokensForUser("11111");
             final List<Token> user2Tokens = tokenDao.getActiveOneTimeTokensForUser("22222");
 
-            // Then: Should return correct count for each user (GSI filters by principalId)
-            assertThat(user1Tokens).hasSizeGreaterThanOrEqualTo(2);
-            assertThat(user2Tokens).hasSizeGreaterThanOrEqualTo(1);
-            // Note: Cannot verify userId field as tokens will be null due to KEYS_ONLY projection
+            // Then: Should return correct tokens for each user
+            assertThat(user1Tokens).hasSize(2);
+            assertThat(user1Tokens).extracting(Token::getAccessToken)
+                .containsExactlyInAnyOrder("user1-token-001", "user1-token-002");
+            assertThat(user1Tokens).allMatch(token -> token.getUserId() == 11111);
+            
+            assertThat(user2Tokens).hasSize(1);
+            assertThat(user2Tokens).extracting(Token::getAccessToken)
+                .containsExactly("user2-token-001");
+            assertThat(user2Tokens).allMatch(token -> token.getUserId() == 22222);
+        }
+
+        @Test
+        @DisplayName("should retrieve valid tokens that can be checked for validity")
+        void shouldRetrieveValidTokensForValidityCheck() {
+            // Given: Mix of valid and expired tokens for the same user
+            final Token validToken = createUserToken(33333, "valid-token-001");
+            validToken.setTokenExpiryType(Token.ONE_TIME_USE);
+            validToken.setTokenTtl(3600);
+            validToken.setTokenGeneratedUtc(new Date());
+            
+            final Token expiredToken = createUserToken(33333, "expired-token-001");
+            expiredToken.setTokenExpiryType(Token.ONE_TIME_USE);
+            expiredToken.setTokenTtl(3600);
+            expiredToken.setTokenGeneratedUtc(Date.from(Instant.now().minus(2, ChronoUnit.HOURS)));
+            
+            tokenDao.addToken(validToken);
+            tokenDao.addToken(expiredToken);
+
+            // When: Query tokens
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("33333");
+
+            // Then: Should be able to check validity on returned tokens (no NPE)
+            assertThat(tokens).hasSize(2);
+            
+            final Token retrievedValidToken = tokens.stream()
+                .filter(t -> t.getAccessToken().equals("valid-token-001"))
+                .findFirst()
+                .orElseThrow();
+            assertThat(retrievedValidToken.isValid()).isTrue();
+            
+            final Token retrievedExpiredToken = tokens.stream()
+                .filter(t -> t.getAccessToken().equals("expired-token-001"))
+                .findFirst()
+                .orElseThrow();
+            assertThat(retrievedExpiredToken.isValid()).isFalse();
+        }
+
+        @Test
+        @DisplayName("should handle GSI query with consistent read disabled")
+        void shouldHandleGSIQueryWithEventualConsistency() {
+            // Given: Token just added
+            final Token token = createUserToken(44444, "eventual-consistency-token-001");
+            tokenDao.addToken(token);
+
+            // When: Query via GSI (eventually consistent by default)
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("44444");
+
+            // Then: Should still retrieve the token (in test environment it's immediate)
+            assertThat(tokens).isNotEmpty();
+            assertThat(tokens.get(0).getAccessToken()).isEqualTo("eventual-consistency-token-001");
+        }
+
+        @Test
+        @DisplayName("should filter out null tokens if hashKey is null")
+        void shouldFilterOutNullHashKeys() {
+            // Given: Normal tokens
+            final Token token1 = createUserToken(55555, "filter-test-001");
+            final Token token2 = createUserToken(55555, "filter-test-002");
+            
+            tokenDao.addToken(token1);
+            tokenDao.addToken(token2);
+
+            // When: Query tokens
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("55555");
+
+            // Then: All tokens should be non-null
+            assertThat(tokens).hasSize(2);
+            assertThat(tokens).allMatch(token -> token != null);
+            assertThat(tokens).extracting(Token::getAccessToken)
+                .containsExactlyInAnyOrder("filter-test-001", "filter-test-002");
+        }
+
+        @Test
+        @DisplayName("should handle large number of tokens for a user")
+        void shouldHandleManyTokensForUser() {
+            // Given: Many tokens for the same user
+            final int tokenCount = 10;
+            for (int i = 1; i <= tokenCount; i++) {
+                final Token token = createUserToken(66666, "many-tokens-" + String.format("%03d", i));
+                token.setTokenExpiryType(Token.ONE_TIME_USE);
+                tokenDao.addToken(token);
+            }
+
+            // When: Query all tokens
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser("66666");
+
+            // Then: Should retrieve all tokens with full data
+            assertThat(tokens).hasSize(tokenCount);
+            assertThat(tokens).allMatch(token -> token != null);
+            assertThat(tokens).allMatch(token -> token.getUserId() == 66666);
+            assertThat(tokens).allMatch(token -> token.getTokenExpiryType().equals(Token.ONE_TIME_USE));
+        }
+
+        @Test
+        @DisplayName("should support UserService.fetchOneTimeToken pattern - resend flag scenario")
+        void shouldSupportFetchOneTimeTokenPattern() {
+            // Given: Simulate user update with resend activation email scenario
+            // User has an existing valid one-time token
+            final int userId = 101030;
+            final Token existingToken = createUserToken(userId, "activation-token-101030");
+            existingToken.setTokenExpiryType(Token.ONE_TIME_USE);
+            existingToken.setTokenTtl(86400); // 24 hours
+            existingToken.setTokenGeneratedUtc(new Date());
+            tokenDao.addToken(existingToken);
+
+            // When: UserService.fetchOneTimeToken would call this with resendFlag=true
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser(String.valueOf(userId));
+
+            // Then: Should return non-null tokens that can be validated
+            // This is the exact scenario that was causing NPE in production
+            assertThat(tokens).isNotNull();
+            assertThat(tokens).isNotEmpty();
+            assertThat(tokens.get(0)).isNotNull(); // This was throwing NPE before the fix
+            assertThat(tokens.get(0).isValid()).isTrue(); // This line caused the original NPE
+            assertThat(tokens.get(0).getAccessToken()).isEqualTo("activation-token-101030");
+        }
+
+        @Test
+        @DisplayName("should support UserService.fetchOneTimeToken pattern - expired token scenario")
+        void shouldSupportFetchOneTimeTokenPatternWithExpiredToken() {
+            // Given: User has an expired one-time token
+            final int userId = 101031;
+            final Token expiredToken = createUserToken(userId, "expired-activation-token-101031");
+            expiredToken.setTokenExpiryType(Token.ONE_TIME_USE);
+            expiredToken.setTokenTtl(3600); // 1 hour
+            expiredToken.setTokenGeneratedUtc(Date.from(Instant.now().minus(2, ChronoUnit.HOURS)));
+            tokenDao.addToken(expiredToken);
+
+            // When: Query tokens
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser(String.valueOf(userId));
+
+            // Then: Should return the token but it should be invalid
+            assertThat(tokens).isNotNull();
+            assertThat(tokens).isNotEmpty();
+            assertThat(tokens.get(0)).isNotNull();
+            assertThat(tokens.get(0).isValid()).isFalse();
+            // In real scenario, UserService would generate a new token since this one is invalid
+        }
+
+        @Test
+        @DisplayName("should support UserService.invalidateActiveOTTForUser pattern")
+        void shouldSupportInvalidateActiveOTTForUserPattern() {
+            // Given: User has multiple active tokens
+            final int userId = 101032;
+            final Token token1 = createUserToken(userId, "invalidate-token-001");
+            token1.setTokenExpiryType(Token.ONE_TIME_USE);
+            final Token token2 = createUserToken(userId, "invalidate-token-002");
+            token2.setTokenExpiryType(Token.ONE_TIME_USE);
+            
+            tokenDao.addToken(token1);
+            tokenDao.addToken(token2);
+
+            // When: TokenService.invalidateActiveOTTForUser would iterate over these tokens
+            final List<Token> tokens = tokenDao.getActiveOneTimeTokensForUser(String.valueOf(userId));
+
+            // Then: Should return all tokens with full data for invalidation
+            assertThat(tokens).hasSize(2);
+            assertThat(tokens).allMatch(token -> token != null);
+            assertThat(tokens).allMatch(token -> token.getAccessToken() != null);
+            // TokenService.invalidateTokens would call token.getAccessToken() on each
+            tokens.forEach(token -> {
+                assertThat(token.getAccessToken()).isNotNull();
+                // In real scenario: tokenDao.invalidateToken(token.getAccessToken())
+            });
         }
     }
 
