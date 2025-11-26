@@ -31,6 +31,8 @@
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven.compiler.version>3.13.0</maven.compiler.version>
+        <jersey.version>3.1.11</jersey.version>
+
     </properties>
 
     <dependencies>
