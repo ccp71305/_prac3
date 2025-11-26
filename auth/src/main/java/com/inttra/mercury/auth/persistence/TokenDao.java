@@ -56,6 +56,15 @@ public class TokenDao {
         throw new UnsupportedOperationException();
     }
 
+    /**
+     * Retrieves active one-time tokens for a user by querying the GSI index.
+     * Since the GSI uses KEYS_ONLY projection, this method performs a two-step process:
+     * 1. Query the GSI to get hashKeys (partition keys) for the user's tokens
+     * 2. Query the main table for each hashKey to get the full token data
+     *
+     * @param principalId the principal ID (userId or clientId)
+     * @return list of tokens for the principal, empty list if none found
+     */
     public List<Token> getActiveOneTimeTokensForUser(String principalId) {
         final QuerySpec querySpec = DefaultQuerySpec.builder()
             .indexName(TokenWrapper.TOKEN_PRINCIPAL_ID)
@@ -63,8 +72,14 @@ public class TokenDao {
             .build();
         
         final List<TokenWrapper> tokenWrappers = repository.query(querySpec);
+        
+        // GSI has KEYS_ONLY projection, so we need to query the main table with hashKey
+        // to get the full token data
         return tokenWrappers.stream()
-            .map(TokenWrapper::getToken)
+            .map(TokenWrapper::getHashKey)
+            .filter(hashKey -> hashKey != null)
+            .map(this::getToken)
+            .filter(token -> token != null)
             .collect(Collectors.toList());
     }
 }
