@@ -70,6 +70,10 @@ public class RegistrationDao {
     public RegistrationDetail save(RegistrationDetail registrationDetail) {
         return repository.save(registrationDetail);
     }
+
+    public RegistrationDetail update(RegistrationDetail registrationDetail) {
+        return repository.update(registrationDetail);
+    }
     
     public Optional<RegistrationDetail> saveIfNotExist(RegistrationDetail registrationDetail) {
         // repository.saveIfNotExist returns Optional: present when put succeeded,

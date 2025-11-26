@@ -48,7 +48,7 @@ public class RegistrationDetailService {
         }
         
         try {
-            registrationDao.save(registrationDetailToUpdate);
+            registrationDao.update(registrationDetailToUpdate);
             return registrationDao.getRegistrationDetailByID(registrationDetailToUpdate.getRegistrationId());
         }
         catch (ConditionalCheckFailedException ccfe) {
