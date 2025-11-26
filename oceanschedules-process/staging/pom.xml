@@ -27,6 +27,8 @@
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven.compiler.version>3.13.0</maven.compiler.version>
+        <jersey.version>3.1.11</jersey.version>
+
     </properties>
 
     <dependencies>
@@ -225,22 +227,22 @@
         <dependency>
             <groupId>org.glassfish.jersey.core</groupId>
             <artifactId>jersey-server</artifactId>
-            <version>3.1.8</version>
+            <version>${jersey.version}</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.core</groupId>
             <artifactId>jersey-client</artifactId>
-            <version>3.1.8</version>
+            <version>${jersey.version}</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.media</groupId>
             <artifactId>jersey-media-json-jackson</artifactId>
-            <version>3.1.8</version>
+            <version>${jersey.version}</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.jersey.inject</groupId>
             <artifactId>jersey-hk2</artifactId>
-            <version>3.1.8</version>
+            <version>${jersey.version}</version>
         </dependency>
 <!--        <dependency>-->
 <!--            <groupId>org.jmockit</groupId>-->
