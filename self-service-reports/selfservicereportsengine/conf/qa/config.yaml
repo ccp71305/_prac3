@@ -59,7 +59,7 @@ serviceDefinitions:
     uri: https://api-beta.inttra.com/network/participant/compliance
   - name: user
     uri: https://api-beta.inttra.com/network/user/create
-  - name: blacklist-email
+  - name: blacklist-email-service
     uri: https://api-beta.inttra.com/network/blacklist-email
 
 metrics:

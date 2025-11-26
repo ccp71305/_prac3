@@ -51,7 +51,7 @@ serviceDefinitions:
     uri: https://api.inttra.com/network/reference/participants
   - name: company
     uri: https://api.inttra.com/network/company
-  - name: blacklist-email
+  - name: blacklist-email-service
     uri: https://api.inttra.com/network/blacklist-email
 
 metrics:
