@@ -185,7 +185,13 @@ public class BLDao {
             List<Reference> references = new ArrayList<>();
             while (resultSet.next()) {
                 String value = resultSet.getString("value");
-                ReferenceType refType = ReferenceType.fromValue(resultSet.getInt("reference_type_id"));
+                int refTypeId = resultSet.getInt("reference_type_id");
+                ReferenceType refType;
+                if (refTypeId == 28) {
+                    refType = ReferenceType.INTTRASINumber;
+                } else {
+                    refType = ReferenceType.fromValue(refTypeId);
+                }
                 Date issueDate = resultSet.getDate("issuance_date");
                 Date expiryDate = resultSet.getDate("expiration_date");
                 Reference siReference = new Reference(refType, value, DateFormat.CCYYMMDD,
@@ -217,6 +223,12 @@ public class BLDao {
                 int companyTypeId = resultSet.getInt("company_type_id");
                 TransactionParty party = new TransactionParty();
                 if(companyTypeId != 0)
+                    if (companyTypeId == 28) {
+                        party.setPartyRole(CompanyPartyType.BillOfLadingRecipient);
+                    }
+                else {
+                        party.setPartyRole(CompanyPartyType.fromValue(companyTypeId));
+                    }
                     party.setPartyRole(CompanyPartyType.fromValue(companyTypeId));
                 party.setPartyINTTRACompanyId(resultSet.getString("es_company_id"));
                 party.setPartyName(resultSet.getString("company_name"));
