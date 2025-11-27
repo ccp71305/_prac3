@@ -47,8 +47,8 @@ public class BLFeedTask {
             log.info("bl id -> {}, sequence -> {} ", id, blVersion.getSequenceNumber());
             blDynamoDao.save(blVersion);
         } catch (Exception ex) {
+            log.error(message, ex);
             handleException(message, ex);
-            ex.printStackTrace();
         }
     }
 

@@ -222,14 +222,13 @@ public class BLDao {
             while (resultSet.next()) {
                 int companyTypeId = resultSet.getInt("company_type_id");
                 TransactionParty party = new TransactionParty();
-                if(companyTypeId != 0)
+                if (companyTypeId != 0) {
                     if (companyTypeId == 28) {
                         party.setPartyRole(CompanyPartyType.BillOfLadingRecipient);
-                    }
-                else {
+                    } else {
                         party.setPartyRole(CompanyPartyType.fromValue(companyTypeId));
                     }
-                    party.setPartyRole(CompanyPartyType.fromValue(companyTypeId));
+                }
                 party.setPartyINTTRACompanyId(resultSet.getString("es_company_id"));
                 party.setPartyName(resultSet.getString("company_name"));
                 party.setAddress(resultSet.getString("address"));
