@@ -68,6 +68,7 @@ import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1230,6 +1231,19 @@ public class UserService {
                             .filter(userRole -> userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY))
                             .collect(Collectors.toList());
                 }
+            }else{
+                //Logged in user is INTTRA user. Remove duplicate Legacy roles which may have different category.
+                legacyRoles = legacyRoles.stream()
+                        .sorted(Comparator.comparing(UserRole::getCategory))
+                        .collect(Collectors.toMap(
+                                UserRole::getRole,
+                                userRole -> userRole,
+                                (existing, duplicate) -> existing,
+                                java.util.LinkedHashMap::new
+                        ))
+                        .values()
+                        .stream()
+                        .collect(Collectors.toList());
             }
         }
 
