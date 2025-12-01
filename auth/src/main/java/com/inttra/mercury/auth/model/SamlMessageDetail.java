@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.auth.model.converter.SamlDetailConverter;
 import com.inttra.mercury.cloudsdk.database.annotation.TTL;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
-import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
+import com.inttra.mercury.cloudsdk.database.converter.LongEpochSecondAttributeConverter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -54,7 +54,7 @@ public class SamlMessageDetail {
         return details;
     }
 
-    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    @DynamoDbConvertedBy(LongEpochSecondAttributeConverter.class)
     @DynamoDbAttribute("ttl")
     public Long getTtlInEpochSeconds() {
         return ttlInEpochSeconds;
