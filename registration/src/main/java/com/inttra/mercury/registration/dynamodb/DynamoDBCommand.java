@@ -29,7 +29,7 @@ import java.util.List;
 public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
     
     public DynamoDBCommand() {
-        super("dynamodb-init", "Initializes DynamoDB tables and indexes for Registration using cloud-sdk");
+        super("dynamo-create", "Initializes DynamoDB tables and indexes for Registration using cloud-sdk");
     }
     
     @Override
@@ -86,8 +86,8 @@ public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
                 ScalarAttributeType.S,
                 "submittedOn",
                 ScalarAttributeType.S,
-                "ALL",
-                null,
+                "INCLUDE",
+                List.of("assignedToUserId"),
                 config.getDynamoDbConfig().getReadCapacityUnits() != null ? config.getDynamoDbConfig().getReadCapacityUnits() : 10L,
                 config.getDynamoDbConfig().getWriteCapacityUnits() != null ? config.getDynamoDbConfig().getWriteCapacityUnits() : 10L
             );
