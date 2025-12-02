@@ -29,7 +29,7 @@ import java.util.List;
 public class DynamoDBCommand extends ConfiguredCommand<RegistrationConfig> {
     
     public DynamoDBCommand() {
-        super("dynamodb-create", "Initializes DynamoDB tables and indexes for Registration using cloud-sdk");
+        super("dynamo-create", "Initializes DynamoDB tables and indexes for Registration using cloud-sdk");
     }
     
     @Override
