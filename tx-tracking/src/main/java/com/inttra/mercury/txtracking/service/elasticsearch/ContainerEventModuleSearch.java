@@ -320,7 +320,7 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                         // add outbound details as a separate map
                         if (component.equalsIgnoreCase(OUTBOUND_COMPONENT_KEY) && Strings.isNotBlank(messageId)) {
                             String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3Bucket);
-                            if (!bucket.endsWith("workspace")) {
+                            if (bucket != null && !bucket.endsWith("workspace")) {
                                 Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
                                 Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
                                 Arrays.stream(ES_FIELDS.values())

@@ -1,0 +1,207 @@
+{
+  "took" : 425,
+  "timed_out" : false,
+  "_shards" : {
+    "total" : 455,
+    "successful" : 455,
+    "skipped" : 140,
+    "failed" : 0
+  },
+  "hits" : {
+    "total" : 24,
+    "max_score" : null,
+    "hits" : [
+      {
+        "_index" : "txtrack-event-2025-10-01",
+        "_type" : "event",
+        "_id" : "f_P8n5kBCVULjXBC_24F",
+        "_score" : null,
+        "_source" : {
+          "component" : "visibility-outbound",
+          "eventContent" : {
+            "projections" : {
+              "inftpfilepickuptime" : "2025-10-01 12:37:38.00",
+              "xlogId" : "5280997732"
+            },
+            "messageId" : "d7c4a348-5a7e-44d4-aa4a-dc5a488952bd",
+            "exitStatus" : "success"
+          },
+          "tokens" : {
+            "containerEventOutboundSortKey" : "1759325781656_ce:5506c622-a476-46c8-ba3a-6dc285a34af8",
+            "containerEventId" : "ce:5506c622-a476-46c8-ba3a-6dc285a34af8",
+            "containerEventOutboundS3FileName" : "IGNORED - no outbound generated",
+            "subscriptionHashKey" : "d231e4f2-8cea-4bf8-9ba8-7b6ebced4d96",
+            "containerEventOutboundCustomer" : "899658",
+            "scac" : "EGLV",
+            "containerEventOutboundEdiId" : "BERTLINGLOG038",
+            "billOfLadingReferences" : "503500021578",
+            "carrierBookingReference" : "503500021578",
+            "containerEventOutboundIPFId" : "4643",
+            "statusEventCode" : "VD",
+            "statusEventDate" : "202509302200",
+            "equipmentIdentifier" : "EITU0094831",
+            "statusEventLocation" : "SEGOT",
+            "containerEventOutboundCreateDate" : "2025-10-01 13:36:21.65"
+          },
+          "rootWorkflowId" : "fe9c48a1-cedc-44e9-a383-4f5cfd067be2",
+          "workflowId" : "959bf174-b103-4e79-a0e6-3e4ef248893b",
+          "startTimestamp" : "2025-10-01 13:36:21.70",
+          "timestamp" : "2025-10-01 13:36:21.70",
+          "status" : "success"
+        },
+        "sort" : [
+          1759325781700
+        ]
+      },
+      {
+        "_index" : "txtrack-event-2025-10-09",
+        "_type" : "event",
+        "_id" : "PYRoyZkBCSMgdDHVtgem",
+        "_score" : null,
+        "_source" : {
+          "component" : "visibility-inbound",
+          "eventContent" : {
+            "bucket" : "inttra2-pr-workspace",
+            "projections" : {
+              "originalFileName" : "20251008242745.txt",
+              "documentControlNumber" : "11539096",
+              "inboundS3FileName" : "315_IFTSTA/20251008/carriers/e2591684/20251008242745.txt",
+              "interchangeControlReferenceNumber" : "44680",
+              "mftId" : "e2591684",
+              "inftpfilepickuptime" : "2025-10-08 13:25:30.00",
+              "ediId" : "EGLV",
+              "xlogId" : "5284678401",
+              "integrationProfileId" : "35",
+              "integrationProfileFormatId" : "4290"
+            },
+            "fileName" : "d528fe43-cff7-4999-bb48-13fada6bb88d/2823ee94-6e52-4b0d-9f2a-35ffb0440aed",
+            "messageId" : "04414ea4-b5e3-48d2-acb3-a833d11e6558",
+            "exitStatus" : "success"
+          },
+          "messages" : {
+            "pickUpMessage" : {
+              "messageId": "5681fedb-eccb-40cb-95de-19f5fea708a5",
+              "workflowId": "0a09af33-79af-4e08-b3e4-8f9c40f2a24f",
+              "rootWorkflowId": "d528fe43-cff7-4999-bb48-13fada6bb88d",
+              "parentWorkflowId": "d528fe43-cff7-4999-bb48-13fada6bb88d",
+              "bucket": "inttra2-pr-workspace",
+              "fileName": "d528fe43-cff7-4999-bb48-13fada6bb88d/2823ee94-6e52-4b0d-9f2a-35ffb0440aed",
+              "component": "ce-transformer",
+              "exitStatus": "success",
+              "timestamp": "2025-10-09 14:38:26.71",
+              "projections": {
+                "originalFileName": "20251008242745.txt",
+                "inboundS3FileName": "315_IFTSTA/20251008/carriers/e2591684/20251008242745.txt",
+                "interchangeControlReferenceNumber": "44680",
+                "formatCode": "I_TT_IFTSTA_D99B_V_2_0",
+                "mftId": "e2591684",
+                "s3EventCreationTime": "2025-10-08 13:25:30.62",
+                "inftpfilepickuptime": "2025-10-08 13:25:30.00",
+                "contextCode": "publishContainerEvent",
+                "xlogId": "5284678401",
+                "integrationProfileId": "35",
+                "splitterFileSize": "509",
+                "documentControlNumber": "11539096",
+                "pickupFileName": "315_IFTSTA/20251008/carriers/e2591684/20251008242745.txt",
+                "formatId": "142",
+                "originalFileSize": "7916",
+                "dispatcherStartRunTime": "2025-10-08 13:25:31.53",
+                "ediId": "EGLV",
+                "fileType": "315_IFTSTA",
+                "integrationProfileFormatId": "4290"
+              }
+            }
+          },
+          "tokens" : {
+            "containerEventId" : "ce:b3b2db4b-fa94-4c58-b8a2-886afc8284c6",
+            "statusEventCode" : "VD",
+            "statusEventDate" : "202510010730",
+            "equipmentIdentifier" : "EITU0094831",
+            "statusEventLocation" : "SEGOT",
+            "scac" : "EGLV",
+            "billOfLadingReferences" : "503500023490",
+            "carrierBookingReference" : "503500021578"
+          },
+          "rootWorkflowId" : "d528fe43-cff7-4999-bb48-13fada6bb88d",
+          "workflowId" : "0a09af33-79af-4e08-b3e4-8f9c40f2a24f",
+          "startTimestamp" : "2025-10-09 14:38:26.89",
+          "timestamp" : "2025-10-09 14:38:26.89",
+          "status" : "success"
+        },
+        "sort" : [
+          1760020706890
+        ]
+      },
+      {
+        "_index" : "txtrack-event-2025-10-09",
+        "_type" : "event",
+        "_id" : "jCFtyZkBgmEhcHwxr07u",
+        "_score" : null,
+        "_source" : {
+          "component" : "visibility-matcher",
+          "eventContent" : {
+            "projections" : {
+              "inftpfilepickuptime" : "2025-10-08 13:25:30.00",
+              "xlogId" : "5284678401"
+            },
+            "messageId" : "8077b24c-eb3e-4e27-b9ff-aa1ecb72b14a",
+            "exitStatus" : "success"
+          },
+          "messages" : {
+            "pickUpMessage" : {
+              "messageId": "5681fedb-eccb-40cb-95de-19f5fea708a5",
+              "workflowId": "0a09af33-79af-4e08-b3e4-8f9c40f2a24f",
+              "rootWorkflowId": "d528fe43-cff7-4999-bb48-13fada6bb88d",
+              "parentWorkflowId": "d528fe43-cff7-4999-bb48-13fada6bb88d",
+              "bucket": "inttra2-pr-workspace",
+              "fileName": "d528fe43-cff7-4999-bb48-13fada6bb88d/2823ee94-6e52-4b0d-9f2a-35ffb0440aed",
+              "component": "ce-transformer",
+              "exitStatus": "success",
+              "timestamp": "2025-10-09 14:38:26.71",
+              "projections": {
+                "originalFileName": "20251008242745.txt",
+                "inboundS3FileName": "315_IFTSTA/20251008/carriers/e2591684/20251008242745.txt",
+                "interchangeControlReferenceNumber": "44680",
+                "formatCode": "I_TT_IFTSTA_D99B_V_2_0",
+                "mftId": "e2591684",
+                "s3EventCreationTime": "2025-10-08 13:25:30.62",
+                "inftpfilepickuptime": "2025-10-08 13:25:30.00",
+                "contextCode": "publishContainerEvent",
+                "xlogId": "5284678401",
+                "integrationProfileId": "35",
+                "splitterFileSize": "509",
+                "documentControlNumber": "11539096",
+                "pickupFileName": "315_IFTSTA/20251008/carriers/e2591684/20251008242745.txt",
+                "formatId": "142",
+                "originalFileSize": "7916",
+                "dispatcherStartRunTime": "2025-10-08 13:25:31.53",
+                "ediId": "EGLV",
+                "fileType": "315_IFTSTA",
+                "integrationProfileFormatId": "4290"
+              }
+            }
+      },
+      "tokens" : {
+        "containerEventId" : "ce:b3b2db4b-fa94-4c58-b8a2-886afc8284c6",
+        "statusEventCode" : "VD",
+        "statusEventDate" : "202510010730",
+        "equipmentIdentifier" : "EITU0094831",
+        "statusEventLocation" : "SEGOT",
+        "scac" : "EGLV",
+        "foundMatchingTransactions" : "false",
+        "billOfLadingReferences" : "503500023490",
+        "carrierBookingReference" : "503500021578"
+      },
+      "rootWorkflowId" : "d528fe43-cff7-4999-bb48-13fada6bb88d",
+      "workflowId" : "0a09af33-79af-4e08-b3e4-8f9c40f2a24f",
+      "startTimestamp" : "2025-10-09 14:43:52.88",
+      "timestamp" : "2025-10-09 14:43:52.88",
+      "status" : "success"
+      },
+      "sort" : [
+        1760021032880
+      ]
+      }
+    ]
+  }
+}

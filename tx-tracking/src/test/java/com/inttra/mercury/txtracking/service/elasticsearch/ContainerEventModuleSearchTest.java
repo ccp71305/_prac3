@@ -45,6 +45,7 @@ public class ContainerEventModuleSearchTest {
     SearchResult searchResult;
 
     private final String workspaceURL = "https://workspaceURL";
+    private final String containerOutboundS3FileName = "IGNORED - no outbound generated";
     private MultivaluedMap<String, String> queryParams;
 
     @BeforeClass
@@ -120,6 +121,18 @@ public class ContainerEventModuleSearchTest {
             Map<String, String> itemValues = (Map<String, String>) item;
             assertThat(itemValues).containsEntry("workspaceFileURL", workspaceURL);
         });
+    }
+
+    @Test
+    public void mapSearchResultHitsTpContainerEventWorkflowsOutboundIgnoredTest() throws Exception {
+        doReturn(searchResult).when(elasticSearchUtil).executeSearch(any(SearchSourceBuilder.class));
+        setUpSearchResult("outbound-ignored-ContainerEventSearch.json");
+        doReturn(new MultiSearchResult(new Gson())).when(elasticSearchUtil).executeMultiSearch(any(List.class));
+        GetWorkflowsResult result = containerEventModuleSearch.getSearchResults(queryParams);
+        List<Map<String, Object>> workflows = result.getWorkflows();
+        assertThat(workflows).isNotNull();
+        assertThat(workflows).isNotEmpty();
+
     }
 
 
