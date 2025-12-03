@@ -69,6 +69,10 @@ public class OAuthMetadataService {
             oAuthMetadataFromRequest.setActiveFlag(true);
             oAuthMetadataFromRequest.setIsDynamic(false);
         }
+
+        if(oAuthMetadataFromRequest.getClientInfo() == null) {
+            oAuthMetadataFromRequest.setClientInfo(new OAuthClientInfo());
+        }
         return oAuthMetadataDao.save(oAuthMetadataFromRequest);
     }
 
