@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 @AllArgsConstructor
@@ -19,6 +20,8 @@ public class Customization {
     private CustomizationType customizationType;
 
     private List<CustomizationParameter> parameters;
+
+    private Map<AssertionAttributeKey, String> assertionAttributesKeyNameMapping;
 
     public String getCustomizationNamedParameterValue(String parameterName) {
         if (this.parameters != null && !this.parameters.isEmpty()) {
