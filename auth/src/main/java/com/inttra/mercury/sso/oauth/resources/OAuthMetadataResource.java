@@ -10,6 +10,7 @@ import com.inttra.mercury.sso.oauth.model.ProviderUpdateRequest;
 import com.inttra.mercury.sso.oauth.model.ReferrerRequest;
 import com.inttra.mercury.sso.oauth.services.OAuthMetadataService;
 import jakarta.annotation.security.RolesAllowed;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -18,6 +19,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
 
@@ -162,5 +164,19 @@ public class OAuthMetadataResource {
     @Path("/authprovidernames")
     public List<String> fetchAllAuthenticationProviderNames() {
         return oAuthMetadataService.fetchAllAuthenticationProviderNames();
+    }
+
+    @DELETE
+    @Timed
+    @RolesAllowed({"SSO_ADMIN"})
+    @Path("/{metadataType}/{id}")
+    public Response deleteMetadata(@Context SecurityContext securityContext,
+                                   @NotNull @PathParam("id") String id,
+                                   @NotNull @PathParam("metadataType") String metadataType,
+                                   @QueryParam("idEncoded") boolean idEncoded) {
+        InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+        String requestId = idEncoded ? new String(base64decoder.decode(id)) : id;
+        oAuthMetadataService.deleteMetadata(loggedInUser, requestId, metadataType);
+        return Response.noContent().build();
     }
 }

@@ -389,6 +389,344 @@ public class OAuthMetadataServiceTest {
       verifyNoMoreInteractions(metadataDao);
     }
 
+    /**
+     * Test successful deletion of OAuth metadata with valid id and type.
+     */
+    @Test
+    public void testDeleteMetadataSuccess() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
+      String id = expectedOAuthMetadata.getId(); // Use actual ID from test data
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.ofNullable(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertEquals(id, oAuthMetadata.getId());
+          Assert.assertEquals(OAuthMetadataType.PROVIDER.name(), oAuthMetadata.getMetadataType());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
+    /**
+     * Test deletion of OAuth metadata with CLIENT metadata type.
+     */
+    @Test
+    public void testDeleteMetadataClientType() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "test-client-id";
+      OAuthMetadata expectedOAuthMetadata = OAuthMetadata.builder()
+              .id(id)
+              .metadataType(OAuthMetadataType.CLIENT)
+              .activeFlag(true)
+              .audit(new Audit(loggedInUser))
+              .isDynamic(false)
+              .build();
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.CLIENT.name())))
+              .thenReturn(Optional.of(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertEquals(id, oAuthMetadata.getId());
+          Assert.assertEquals(OAuthMetadataType.CLIENT.name(), oAuthMetadata.getMetadataType());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.CLIENT.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.CLIENT.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
+    /**
+     * Test deletion throws NotFoundException when metadata does not exist.
+     */
+    @Test(expected = NotFoundException.class)
+    public void testDeleteMetadataNotFound() {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://nonexistent.provider.com";
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.empty());
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert - exception expected
+    }
+
+    /**
+     * Test deletion throws IllegalArgumentException when id is null.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeleteMetadataNullId() {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, null, OAuthMetadataType.PROVIDER.name());
+
+      // Assert - exception expected
+    }
+
+    /**
+     * Test deletion throws IllegalArgumentException when id is empty string.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeleteMetadataEmptyId() {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, "", OAuthMetadataType.PROVIDER.name());
+
+      // Assert - exception expected
+    }
+
+    /**
+     * Test deletion throws IllegalArgumentException when id is blank string.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeleteMetadataBlankId() {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, "   ", OAuthMetadataType.PROVIDER.name());
+
+      // Assert - exception expected
+    }
+
+    /**
+     * Test deletion throws IllegalArgumentException when metadataType is null.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeleteMetadataNullType() {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com";
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, null);
+
+      // Assert - exception expected
+    }
+
+    /**
+     * Test deletion throws IllegalArgumentException when metadataType is invalid.
+     */
+    @Test(expected = IllegalArgumentException.class)
+    public void testDeleteMetadataInvalidType() {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com";
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, "INVALID_TYPE");
+
+      // Assert - exception expected
+    }
+
+    /**
+     * Test deletion with special characters in id.
+     */
+    @Test
+    public void testDeleteMetadataSpecialCharactersInId() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com/oauth?param=test&special=@#$%";
+      OAuthMetadata expectedOAuthMetadata = OAuthMetadata.builder()
+              .id(id)
+              .metadataType(OAuthMetadataType.PROVIDER)
+              .activeFlag(true)
+              .audit(new Audit(loggedInUser))
+              .isDynamic(false)
+              .build();
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.of(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertEquals(id, oAuthMetadata.getId());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
+    /**
+     * Test deletion of metadata with client info attached.
+     */
+    @Test
+    public void testDeleteMetadataWithClientInfo() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com";
+      OAuthClientInfo clientInfo = OAuthClientInfo.builder()
+              .clientId("test-client")
+              .clientSecret(encryptor.encrypt("test-secret"))
+              .build();
+      OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
+      expectedOAuthMetadata.setClientInfo(clientInfo);
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.of(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertNotNull(oAuthMetadata.getClientInfo());
+          Assert.assertEquals("test-client", oAuthMetadata.getClientInfo().getClientId());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
+    /**
+     * Test deletion of metadata with referrer hosts.
+     */
+    @Test
+    public void testDeleteMetadataWithReferrerHosts() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com";
+      OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
+      expectedOAuthMetadata.setReferrerHostList(Arrays.asList("google.com", "oauth.com", "test.com"));
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.of(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertNotNull(oAuthMetadata.getReferrerHostList());
+          Assert.assertEquals(3, oAuthMetadata.getReferrerHostList().size());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
+    /**
+     * Test deletion of dynamic metadata.
+     */
+    @Test
+    public void testDeleteDynamicMetadata() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com";
+      OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
+      expectedOAuthMetadata.setIsDynamic(true);
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.of(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertTrue(oAuthMetadata.getIsDynamic());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
+    /**
+     * Test deletion of inactive metadata.
+     */
+    @Test
+    public void testDeleteInactiveMetadata() throws Exception {
+      // Arrange
+      InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+      String id = "https://accounts.provider.com";
+      OAuthMetadata expectedOAuthMetadata = getTestOAuthMetadata();
+      expectedOAuthMetadata.setActiveFlag(false);
+      
+      when(metadataDao.findById(eq(id), eq(OAuthMetadataType.PROVIDER.name())))
+              .thenReturn(Optional.of(expectedOAuthMetadata));
+      
+      doAnswer(new Answer<Void>() {
+        @Override
+        public Void answer(InvocationOnMock invocation) throws Throwable {
+          OAuthMetadata oAuthMetadata = (OAuthMetadata) invocation.getArgument(0);
+          Assert.assertNotNull(oAuthMetadata);
+          Assert.assertFalse(oAuthMetadata.getActiveFlag());
+          return null;
+        }
+      }).when(metadataDao).delete(any(OAuthMetadata.class));
+
+      // Act
+      oAuthMetadataService.deleteMetadata(loggedInUser, id, OAuthMetadataType.PROVIDER.name());
+
+      // Assert
+      verify(metadataDao, times(1)).findById(eq(id), eq(OAuthMetadataType.PROVIDER.name()));
+      verify(metadataDao, times(1)).delete(any(OAuthMetadata.class));
+      verifyNoMoreInteractions(metadataDao);
+    }
+
     private OAuthMetadata getTestOAuthMetadata() throws Exception {
       String testProviderMetadataJson = ResourceHelper.getResourceAsString("sso/oauth/metadata/provider/metadata_google.json");
       JSONObject metadata = OAuthUtils.getJsonParser().parse(testProviderMetadataJson, JSONObject.class);

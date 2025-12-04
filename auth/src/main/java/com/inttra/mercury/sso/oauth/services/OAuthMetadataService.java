@@ -322,4 +322,24 @@ public class OAuthMetadataService {
         return Strings.isNullOrEmpty(id) ? Optional.empty() :
                 oAuthMetadataDao.findById(id, oAuthMetadataType.name());
     }
+
+    /**
+     * Deletes OAuth metadata by id and type.
+     * @param loggedInUser the user performing the delete operation
+     * @param id the metadata id
+     * @param metadataType the metadata type
+     */
+    public void deleteMetadata(InttraPrincipal loggedInUser, String id, String metadataType) {
+        if(Strings.isNullOrEmpty(id) || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Id cannot be blank");
+        }
+        OAuthMetadataType oAuthMetadataType = validateMetadataType(metadataType);
+        OAuthMetadata oAuthMetadata = get(OAuthMetadata.builder()
+                .id(id)
+                .metadataType(oAuthMetadataType)
+                .build());
+        log.info("Deleting OAuth metadata with id={}, metadataType={} by user={}", 
+                id, metadataType, loggedInUser.getName());
+        oAuthMetadataDao.delete(oAuthMetadata);
+    }
 }
