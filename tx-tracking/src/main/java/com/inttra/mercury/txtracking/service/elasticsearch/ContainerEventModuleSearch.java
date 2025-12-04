@@ -320,22 +320,23 @@ public class ContainerEventModuleSearch implements ModuleSearch {
                         // add outbound details as a separate map
                         if (component.equalsIgnoreCase(OUTBOUND_COMPONENT_KEY) && Strings.isNotBlank(messageId)) {
                             String bucket = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3Bucket);
-                            if (bucket != null && !bucket.endsWith("workspace")) {
-                                Map<String, Map<String, String>> outboundTransactionMap = (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
-                                Map<String, String> outboundTransaction = outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
+                            String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName);
+                            if (bucket == null || !bucket.endsWith("workspace")) {
+                                Map<String, Map<String, String>> outboundTransactionMap =
+                                        (Map<String, Map<String, String>>) containerEventResponse.getOrDefault(component, new LinkedHashMap<>());
+                                Map<String, String> outboundTransaction =
+                                        outboundTransactionMap.getOrDefault(messageId, new LinkedHashMap<>());
                                 Arrays.stream(ES_FIELDS.values())
                                         .filter(esField -> esField.isIncludeInResponse() && esField.isOutboundWorkflow())
                                         .forEach(esField -> outboundTransaction.put(esField.name(), getValueFromElasticsearchSource(source, esField)));
                                 outboundTransaction.put(ES_FIELDS.status.name(), status);
-                                if (Strings.isNotBlank(getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName))) {
-                                    String preSignedUrl = "";
+                                if (bucket != null && !bucket.endsWith("workspace") && Strings.isNotBlank(fileName)) {
                                     try {
-                                        String fileName = getValueFromElasticsearchSource(source, ES_FIELDS.containerEventOutboundS3FileName);
-                                        preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, fileName);
+                                        String preSignedUrl = s3SignatureService.getPresignedUrl(bucket, fileName, fileName);
+                                        outboundTransaction.put(WORKSPACE_FILE_URL, preSignedUrl);
                                     } catch (Exception ex) {
                                         log.error("Exception in S3 URL Signature " + ex);
                                     }
-                                    outboundTransaction.put(WORKSPACE_FILE_URL, preSignedUrl);
                                 }
                                 outboundTransactionMap.put(messageId, outboundTransaction);
                                 containerEventResponse.put(component, outboundTransactionMap);
