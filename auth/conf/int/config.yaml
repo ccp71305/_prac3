@@ -187,9 +187,22 @@ samlConfig:
       - spEntityId: https://paycargo.com/
         customizations:
           - customizationType: ExtendedAttributes
-            parameters:
-              - name: suffix
-                value: inttradev
+            # Maps AssertionAttributeKey enum values to SAML attribute names for this SP.
+            # Key: Enum value from AssertionAttributeKey (e.g., COMPANY_ID, FIRST_NAME)
+            # Value: SAML attribute name to be used in the assertion
+            assertionAttributesKeyNameMapping:
+              FIRST_NAME: "FirstName"
+              COMPANY_ID: "CompanyId"
+              LAST_NAME: "LastName"
+              PHONE: "Phone"
+              EMAIL: "Email"
+              
+              COUNTRY: "Country"
+              CITY: "City"
+              STATE: "State"
+              POSTAL_CODE: "PostalCode"
+              STREET_ADDRESS: "StreetAddress"
+            
   sp:
     entityId: https://api-alpha.inttra.com/saml/sp
     privateKey: ${awsps:/inttra/int/mercuryservices/delphiadmin/saml/sp/privatekey}

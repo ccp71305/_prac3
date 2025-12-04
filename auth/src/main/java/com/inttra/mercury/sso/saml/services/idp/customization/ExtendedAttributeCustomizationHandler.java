@@ -1,5 +1,6 @@
 package com.inttra.mercury.sso.saml.services.idp.customization;
 
+import com.inttra.mercury.auth.config.assertion.AssertionAttributeKey;
 import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.config.assertion.CustomizationType;
 import com.inttra.mercury.auth.model.InttraPrincipal;
@@ -10,6 +11,7 @@ import org.opensaml.saml2.core.Attribute;
 import org.opensaml.saml2.core.AttributeStatement;
 
 import java.util.Collections;
+import java.util.Map;
 import java.util.StringJoiner;
 import java.util.regex.Pattern;
 
@@ -50,6 +52,20 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
             Attribute companyIdAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_COMPANY_ID_STR, Attribute.BASIC,
                     Collections.singletonList(user.getCompanyId().toString()));
             attributeStatement.getAttributes().add(companyIdAtt);
+            
+            Map<AssertionAttributeKey, String> attributeKeyNameMapping = this.customization.getAssertionAttributesKeyNameMapping();
+            if (attributeKeyNameMapping != null && !attributeKeyNameMapping.isEmpty()) {
+                  for (Map.Entry<AssertionAttributeKey, String> entry : attributeKeyNameMapping.entrySet()) {
+                      AssertionAttributeKey attributeKey = entry.getKey();
+                      String attributeName = entry.getValue();
+                      Object attributeValue = attributeKey.extractValue(user);
+                      if (attributeValue != null) {
+                          Attribute attribute = SAMLMessageBuilder.buildAttribute(attributeName, Attribute.BASIC,
+                                  Collections.singletonList(attributeValue.toString()));
+                          attributeStatement.getAttributes().add(attribute);
+                      }
+                  }  
+            }
 
             String suffix = this.customization.getCustomizationNamedParameterValue(SUFFIX_PARAMETER_NAME);
             Attribute suffixAtt = SAMLMessageBuilder.buildAttribute(ATTRIBUTE_SUFFIX_STR, Attribute.BASIC,
