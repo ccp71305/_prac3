@@ -21,6 +21,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.nio.file.Paths;
 import java.util.*;
@@ -153,5 +154,92 @@ public class ContainerEventModuleSearchTest {
         });
         Map<String, Object> hitResults = (Map<String, Object>) resultsAsMap.getOrDefault(ElasticSearchUtil.HITS, Collections.emptyMap());
         return (List<Map<String, Object>>) hitResults.getOrDefault(ElasticSearchUtil.HITS, Collections.emptyList());
+    }
+
+    @Test
+    public void testMapListToTransactionWorkflow_matchedBookings() throws Exception {
+        Map<String, Object> source = new HashMap<>();
+        List<Map<String, Object>> bookings = new ArrayList<>();
+        bookings.add(Collections.singletonMap("bookingNumber", "BK1"));
+        bookings.add(Collections.singletonMap("bookingNumber", "BK2"));
+        source.put("matchedBookings", bookings);
+        Map<String, Object> dest = new HashMap<>();
+        Method method = ContainerEventModuleSearch.class.getDeclaredMethod("mapListToTransactionWorkflow", Map.class, String.class, Map.class, String.class);
+        method.setAccessible(true);
+        method.invoke(containerEventModuleSearch, source, "matchedBookings", dest, "matchedBK");
+        assertThat(dest.get("matchedBK")).isEqualTo("BK1,BK2");
+    }
+
+    @Test
+    public void testMapListToTransactionWorkflow_requestedRecipients() throws Exception {
+        Map<String, Object> source = new HashMap<>();
+        List<Map<String, Object>> recipients = new ArrayList<>();
+        recipients.add(Collections.singletonMap("inttraCompanyId", "ID1"));
+        recipients.add(Collections.singletonMap("inttraCompanyId", "ID2"));
+        source.put("requestedRecipients", recipients);
+        Map<String, Object> dest = new HashMap<>();
+        Method method = ContainerEventModuleSearch.class.getDeclaredMethod("mapListToTransactionWorkflow", Map.class, String.class, Map.class, String.class);
+        method.setAccessible(true);
+        method.invoke(containerEventModuleSearch, source, "requestedRecipients", dest, "recipients");
+        assertThat(dest.get("recipients")).isEqualTo("ID1,ID2");
+    }
+
+    @Test
+    public void testMapListToTransactionWorkflow_genericStringList() throws Exception {
+        Map<String, Object> source = new HashMap<>();
+        source.put("matchedShippingInstructions", Arrays.asList("SI1", "SI2"));
+        Map<String, Object> dest = new HashMap<>();
+        Method method = ContainerEventModuleSearch.class.getDeclaredMethod("mapListToTransactionWorkflow", Map.class, String.class, Map.class, String.class);
+        method.setAccessible(true);
+        method.invoke(containerEventModuleSearch, source, "matchedShippingInstructions", dest, "matchedSI");
+        assertThat(dest.get("matchedSI")).isEqualTo("SI1,SI2");
+    }
+
+    @Test
+    public void testMapListToTransactionWorkflow_emptyOrMissingKey() throws Exception {
+        Map<String, Object> source = new HashMap<>();
+        Map<String, Object> dest = new HashMap<>();
+        Method method = ContainerEventModuleSearch.class.getDeclaredMethod("mapListToTransactionWorkflow", Map.class, String.class, Map.class, String.class);
+        method.setAccessible(true);
+        method.invoke(containerEventModuleSearch, source, "matchedBillOfLadings", dest, "matchedBL");
+        assertThat(dest.get("matchedBL")).isEqualTo("");
+    }
+
+    @Test
+    public void testMapListToTransactionWorkflow_nullValues() throws Exception {
+        Map<String, Object> source = new HashMap<>();
+        source.put("matchedBookings", null);
+        Map<String, Object> dest = new HashMap<>();
+        Method method = ContainerEventModuleSearch.class.getDeclaredMethod("mapListToTransactionWorkflow", Map.class, String.class, Map.class, String.class);
+        method.setAccessible(true);
+        method.invoke(containerEventModuleSearch, source, "matchedBookings", dest, "matchedBK");
+        assertThat(dest.get("matchedBK")).isEqualTo("");
+    }
+
+    @Test
+    public void testMapContainerEventDetailsToTransaction_enrichmentPropertiesPresent() throws Exception {
+        Map<String, Object> transactionFlowDetails = new HashMap<>();
+        transactionFlowDetails.put("containerEventId", "eventId");
+        Map<String, Object> enrichmentProperties = new HashMap<>();
+        enrichmentProperties.put("matchedShippingInstructions", Arrays.asList("SI1", "SI2"));
+        enrichmentProperties.put("matchedBillOfLadings", Arrays.asList("BL1", "BL2"));
+        List<Map<String, Object>> bookings = new ArrayList<>();
+        bookings.add(Collections.singletonMap("bookingNumber", "BK1"));
+        bookings.add(Collections.singletonMap("bookingNumber", "BK2"));
+        enrichmentProperties.put("matchedBookings", bookings);
+        List<Map<String, Object>> recipients = new ArrayList<>();
+        recipients.add(Collections.singletonMap("inttraCompanyId", "ID1"));
+        recipients.add(Collections.singletonMap("inttraCompanyId", "ID2"));
+        enrichmentProperties.put("requestedRecipients", recipients);
+        Map<String, Object> containerEvent = new HashMap<>();
+        containerEvent.put("enrichedProperties", enrichmentProperties);
+        doReturn(Optional.of(containerEvent)).when(containerEventService).getContainerEventAsMap("eventId");
+        Method method = ContainerEventModuleSearch.class.getDeclaredMethod("mapContainerEventDetailsToTransaction", Map.class);
+        method.setAccessible(true);
+        method.invoke(containerEventModuleSearch, transactionFlowDetails);
+        assertThat(transactionFlowDetails.get("matchedSI")).isEqualTo("SI1,SI2");
+        assertThat(transactionFlowDetails.get("matchedBL")).isEqualTo("BL1,BL2");
+        assertThat(transactionFlowDetails.get("matchedBK")).isEqualTo("BK1,BK2");
+        assertThat(transactionFlowDetails.get("recipients")).isEqualTo("ID1,ID2");
     }
 }
