@@ -19,9 +19,9 @@ import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCSplitDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCSplitReasonTypeValues;
 import com.inttra.mercury.common.util.CMessageContext;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import java.math.BigDecimal;
@@ -43,7 +43,7 @@ public class ConfirmPendingTransformerTest {
     @Mock
     private BookingService bookingService;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         enrichmentService = mock(EnrichmentService.class);
         bookingLocator = mock(BookingLocator.class);
@@ -82,19 +82,19 @@ public class ConfirmPendingTransformerTest {
 
         ConfirmPendingContractTransformer transformer = new ConfirmPendingContractTransformer(enrichmentService, bookingLocator, bookingSupplementDao);
         BookingDetail bookingDetail = transformer.getBookingMessage(bookingVO);
-        Assert.assertNotNull(bookingDetail);
-        Assert.assertEquals("12345", bookingDetail.getOriginalInttraReferenceNumber());
+        Assertions.assertNotNull(bookingDetail);
+        Assertions.assertEquals("12345", bookingDetail.getOriginalInttraReferenceNumber());
         Contract contract = bookingDetail.getPayload();
 
-        Assert.assertNotNull(contract);
-        Assert.assertEquals(contract.getClass(), ConfirmPendingMessage.class);
-        Assert.assertEquals(contract.getBookingStateValue(), BookingState.CONFIRM);
-        Assert.assertTrue(((ConfirmPendingMessage) contract).getGeneralComments().get(0).length()==2877);
-        Assert.assertEquals(((ConfirmPendingMessage) contract).getSplitDetails().getComments(), "Test Split Specifics");
-        Assert.assertTrue(((ConfirmPendingMessage) contract).getSplitDetails().getSplitReason().size()==1);
-        Assert.assertEquals(((ConfirmPendingMessage) contract).getSplitDetails().getDescription(), "Test Split Description");
-        Assert.assertEquals(contract.getCarrierReferenceNumber(), "BCTESTCUTOFF");
-        Assert.assertEquals(contract.getShipmentId(), "TestShipmentId");
+        Assertions.assertNotNull(contract);
+        Assertions.assertEquals(contract.getClass(), ConfirmPendingMessage.class);
+        Assertions.assertEquals(contract.getBookingStateValue(), BookingState.CONFIRM);
+        Assertions.assertTrue(((ConfirmPendingMessage) contract).getGeneralComments().get(0).length()==2877);
+        Assertions.assertEquals(((ConfirmPendingMessage) contract).getSplitDetails().getComments(), "Test Split Specifics");
+        Assertions.assertTrue(((ConfirmPendingMessage) contract).getSplitDetails().getSplitReason().size()==1);
+        Assertions.assertEquals(((ConfirmPendingMessage) contract).getSplitDetails().getDescription(), "Test Split Description");
+        Assertions.assertEquals(contract.getCarrierReferenceNumber(), "BCTESTCUTOFF");
+        Assertions.assertEquals(contract.getShipmentId(), "TestShipmentId");
         verify(bookingSupplementDao, times(1)).getBookingSupplementDetails(any());
         verify(enrichmentService, times(1)).getEnrichedAttributes(any());
     }

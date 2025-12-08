@@ -8,10 +8,11 @@ import com.inttra.mercury.common.schema.visibility.export.v1.ExportBCPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.util.CMessageContext;
 import org.assertj.core.api.Assertions;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -20,7 +21,7 @@ import java.util.stream.Collectors;
 
 import static org.mockito.Mockito.mock;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class CBookingFeedHandlerTest {
     private CMessageContext messageContext;
     @Mock
@@ -29,7 +30,7 @@ public class CBookingFeedHandlerTest {
     @Mock
     private BookingService bookingService;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         bookingService = mock(BookingService.class);
     }
