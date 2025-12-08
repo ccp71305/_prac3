@@ -20,7 +20,6 @@ import com.inttra.mercury.messageRegister.dao.MessageRegisterDao;
 import com.inttra.mercury.messageRegister.model.MessageRegister;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao;
-import com.inttra.mercury.subscriptions.config.SubscriptionConfig;
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.persistence.SubscriptionsDao;
 import io.dropwizard.core.setup.Environment;
