@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
 @RunWith(JMockit.class)
 public class EdifactCanonicalScheduleResolverTest {
     private static final String RESPONSE_STRING = "{\n" +

@@ -5,25 +5,30 @@ import com.amazonaws.services.sqs.model.Message;
 import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
 import com.amazonaws.services.sqs.model.ReceiveMessageResult;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+@RunWith(MockitoJUnitRunner.class)
 public class SQSListenerTest {
-    @Mocked
+    @Mock
     private SQSClient sqs;
 
-    @Mocked
+    @Mock
     private AmazonSQS amazonSQS;
 
-    @Mocked
+    @Mock
     private Consumer<List<Message>> taskProcessor;
 
     private SQSListener sqsListener;
@@ -53,13 +58,9 @@ public class SQSListenerTest {
     @Test
     public void testSubmitMessageWithEmptyListExitTrue() {
         List<Message> messages = new ArrayList<>();
-        sqsListener.submitMessage(messages);
-        new Verifications() {
-            {
-                sqsListener.shutdown();
-                times = 1;
-            }
-        };
+        SQSListener spyListener = spy(sqsListener);
+        spyListener.submitMessage(messages);
+        verify(spyListener, times(1)).shutdown();
     }
 
     /**
@@ -69,13 +70,9 @@ public class SQSListenerTest {
     public void testSubmitMessageWithEmptyListExitFalse() {
         List<Message> messages = new ArrayList<>();
         SQSListener sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, false);
-        sqsListener.submitMessage(messages);
-        new Verifications() {
-            {
-                sqsListener.shutdown();
-                times = 0;
-            }
-        };
+        SQSListener spyListener = spy(sqsListener);
+        spyListener.submitMessage(messages);
+        verify(spyListener, never()).shutdown();
     }
 
     /**
@@ -84,22 +81,21 @@ public class SQSListenerTest {
     @Test
     public void testSubmitMessage() {
         List<Message> messages = new ArrayList<>();
-        messages.add(new Message());
+        Message message = new Message();
+        message.setReceiptHandle("test-receipt-handle");
+        messages.add(message);
         sqsListener.submitMessage(messages);
-        new Verifications() {{
-            taskProcessor.accept(messages); times = 1;
-            sqs.deleteMessage(queueUrl, anyString); times = 1;
-        }};
+        verify(taskProcessor, times(1)).accept(messages);
+        verify(sqs, times(1)).deleteMessage(anyString(), anyString());
     }
 
     /**
      * Test pollAndExecute - SQS Client throws an Exception
      */
     @Test(expected = Exception.class)
-    public void testPollAndExecuteWithException(@Mocked ReceiveMessageRequest receiveMessageRequest) throws Exception {
-        new Expectations() {{ // an "expectation block"
-            sqs.receiveMessage(receiveMessageRequest); result = new Exception("Faked error");
-        }};
+    public void testPollAndExecuteWithException() throws Exception {
+        ReceiveMessageRequest receiveMessageRequest = mock(ReceiveMessageRequest.class);
+        when(sqs.receiveMessage(receiveMessageRequest)).thenThrow(new Exception("Faked error"));
         sqsListener.pollAndExecute(receiveMessageRequest);
     }
 
@@ -107,20 +103,19 @@ public class SQSListenerTest {
      * Test pollAndExecute - SQS Client return messages
      */
     @Test
-    public void testPollAndExecute(@Mocked ReceiveMessageRequest receiveMessageRequest,
-                                   @Mocked ReceiveMessageResult receiveMessageResult) throws Exception {
+    public void testPollAndExecute() throws Exception {
+        ReceiveMessageRequest receiveMessageRequest = mock(ReceiveMessageRequest.class);
+        ReceiveMessageResult receiveMessageResult = mock(ReceiveMessageResult.class);
         List<Message> messages = new ArrayList<>();
-        messages.add(new Message());
+        Message message = new Message();
+        message.setReceiptHandle("test-receipt-handle");
+        messages.add(message);
 
-        new Expectations() {{
-            sqs.receiveMessage(receiveMessageRequest); result = receiveMessageResult;
-            receiveMessageResult.getMessages(); result = messages;
-        }};
+        when(sqs.receiveMessage(receiveMessageRequest)).thenReturn(receiveMessageResult);
+        when(receiveMessageResult.getMessages()).thenReturn(messages);
         sqsListener.pollAndExecute(receiveMessageRequest);
-        new Verifications() {{
-            taskProcessor.accept(messages); times = 1;
-            sqs.deleteMessage(queueUrl, anyString); times = 1;
-        }};
+        verify(taskProcessor, times(1)).accept(messages);
+        verify(sqs, times(1)).deleteMessage(anyString(), anyString());
     }
 
 
@@ -128,26 +123,19 @@ public class SQSListenerTest {
      * Test startup whn exitOnEmptyQueue = true
      */
     @Test
-    public void testStartupTrueExitOnEmptyQueue(@Mocked ReceiveMessageRequest receiveMessageRequest,
-                                                @Mocked ReceiveMessageResult receiveMessageResult) throws InterruptedException{
+    public void testStartupTrueExitOnEmptyQueue() throws InterruptedException{
         sqsListener = new SQSListener(sqs, waitTimeSeconds, maxNumberOfMessages, queueUrl, taskProcessor, true);
+        ReceiveMessageResult receiveMessageResult = mock(ReceiveMessageResult.class);
         List<Message> messages = new ArrayList<>();
-        messages.add(new Message());
+        Message message = new Message();
+        message.setReceiptHandle("test-receipt-handle");
+        messages.add(message);
 
-        new Expectations() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any);
-            result = receiveMessageResult;
-            receiveMessageResult.getMessages();
-            returns(messages, new ArrayList<>());
-        }};
+        when(sqs.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(receiveMessageResult);
+        when(receiveMessageResult.getMessages()).thenReturn(messages, new ArrayList<>());
         sqsListener.startup();
 
-        new Verifications() {{
-            sqs.receiveMessage((ReceiveMessageRequest) any);
-            times = 2;
-            sqs.receiveMessage((ReceiveMessageRequest) any);
-            sqs.deleteMessage(anyString, anyString);
-            times = 1;
-        }};
+        verify(sqs, times(2)).receiveMessage(any(ReceiveMessageRequest.class));
+        verify(sqs, times(1)).deleteMessage(anyString(), anyString());
     }
 }
