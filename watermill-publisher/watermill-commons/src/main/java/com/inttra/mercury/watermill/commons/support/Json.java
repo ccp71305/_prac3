@@ -22,8 +22,8 @@ public final class Json {
     public static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DEFAULT_DATE_TIME_PATTERN);
     public static final String EMPTY_OBJ = "{}";
     private static final ObjectMapper objectMapper = new ObjectMapper();
-    private static final ObjectWriter writer = objectMapper.writer();
-    private static final ObjectWriter prettyWriter = objectMapper.writerWithDefaultPrettyPrinter();
+    private static ObjectWriter writer;
+    private static ObjectWriter prettyWriter;
 
     static {
         // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so registering the formatter is required here
@@ -31,6 +31,8 @@ public final class Json {
         javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(DATE_FORMATTER));
         objectMapper.registerModule(javaTimeModule);
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        writer = objectMapper.writer();
+        prettyWriter = objectMapper.writerWithDefaultPrettyPrinter();
     }
 
     /**

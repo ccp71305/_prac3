@@ -23,8 +23,10 @@
         <mercury.dynamodbclient.version>1.R.01.021</mercury.dynamodbclient.version>
         <mercury.emailsender.version>1.R.01.021</mercury.emailsender.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <junit5.version>5.11.3</junit5.version>
-        <sonar.coverage.exclusions>**/threaddispatcher/TaskMessage.java</sonar.coverage.exclusions>
+        <junit.version>6.1.0-M1</junit.version>
+        <assertj.version>4.0.0-M1</assertj.version>
+        <mockito.version>5.20.0</mockito.version>
+        <sonar.exclusions>**/model/**,**/*Config.*,**/*Application.*,**/threaddispatcher/TaskMessage.java</sonar.exclusions>
     </properties>
 
     <dependencies>
@@ -64,7 +66,7 @@
        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>${junit5.version}</version>
+            <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -105,7 +107,7 @@
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
-                <version>${junit5.version}</version>
+                <version>${junit.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -130,6 +132,30 @@
                 <groupId>org.glassfish</groupId>
                 <artifactId>javax.el</artifactId>
                 <version>3.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>${assertj.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-core</artifactId>
+                <version>${mockito.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-junit-jupiter</artifactId>
+                <version>${mockito.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-api</artifactId>
+                <version>${junit.version}</version>
+                <scope>test</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>

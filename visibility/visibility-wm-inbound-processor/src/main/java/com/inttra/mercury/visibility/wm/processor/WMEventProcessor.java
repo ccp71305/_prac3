@@ -1,69 +1,55 @@
 package com.inttra.mercury.visibility.wm.processor;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.inject.Inject;
 import com.inttra.mercury.messaging.logging.EventGenerator;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
 import com.inttra.mercury.util.JsonSupport;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEvent;
-import com.inttra.mercury.visibility.common.model.containerEvent.ContainerEventSubmission;
-import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
-import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
-import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
-import com.inttra.mercury.visibility.common.processor.ProcessingConstants;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
 import com.inttra.mercury.visibility.common.processor.exception.ProcessingException;
 import com.inttra.mercury.visibility.common.processor.sqs.SqsMessageHandler;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
-import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
-import com.inttra.mercury.visibility.wm.config.PremiumEventProvider;
-import com.inttra.mercury.visibility.wm.config.VisibilityWMEventApplicationConfig;
 import com.inttra.mercury.visibility.wm.config.WMEventProcessorConfig;
+import com.inttra.mercury.visibility.wm.model.WatermillMessageType;
 import lombok.extern.slf4j.Slf4j;
 
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 public class WMEventProcessor implements StatusEventProcessor<Message> {
-    public static final String COMPONENT = "visibility-wm-inbound-processor";
-    public static final String SHIPPEO = "SHIPPEO";
-    private final ContainerEventValidator containerEventValidator;
-    private final ContainerEventDao containerEventDao;
+    private final String componentName;
     private final EventLogHandler eventLogHandler;
     private final SqsMessageHandler sqsMessageHandler;
     private final WMEventProcessorConfig config;
     private final S3WorkspaceService s3WorkspaceService;
-    private final ObjectMapper objectMapper;
-    private final ParticipantService participantService;
-    private final VisibilityWMEventApplicationConfig visibilityWMEventApplicationConfig;
+    private final Map<WatermillMessageType, MessageTypeProcessor> processorMap;
 
     @Inject
     public WMEventProcessor(SQSClient sqsClient,
                             WMEventProcessorConfig config,
-                            ContainerEventValidator containerEventValidator,
-                            ContainerEventDao containerEventDao,
                             EventLogHandler eventLogHandler,
                             S3WorkspaceService s3WorkspaceService,
-                            ObjectMapper objectMapper,
-                            ParticipantService participantService, VisibilityWMEventApplicationConfig visibilityWMEventApplicationConfig) {
+                            Set<MessageTypeProcessor> messageTypeProcessors) {
+        this.componentName = config.getComponentName();
         this.config = config;
-        this.objectMapper = objectMapper;
-        this.participantService = participantService;
-        this.visibilityWMEventApplicationConfig = visibilityWMEventApplicationConfig;
-        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
-        this.containerEventValidator = containerEventValidator;
-        this.containerEventDao = containerEventDao;
         this.eventLogHandler = eventLogHandler;
         this.s3WorkspaceService = s3WorkspaceService;
+        this.sqsMessageHandler = new SqsMessageHandler(sqsClient, config.getInboundSqsConfig(), config.getThreadPoolConfig(), this::process);
+
+        // Build a map of message type to processor
+        this.processorMap = messageTypeProcessors.stream()
+                .collect(Collectors.toMap(MessageTypeProcessor::getMessageType, processor -> processor));
+
+        log.info("Initialized WMEventProcessor with {} message type processors: {}",
+                processorMap.size(),
+                processorMap.keySet().stream().map(WatermillMessageType::getDescription).collect(Collectors.joining(", ")));
     }
 
     @Override
@@ -85,41 +71,57 @@ public class WMEventProcessor implements StatusEventProcessor<Message> {
     public void process(Message sqsMessage) throws ProcessingException {
         String pickupMessage = sqsMessage.getBody();
         MetaData metaData = JsonSupport.fromJson(pickupMessage, MetaData.class);
-        Map<String, String>  tokens = new HashMap<>();
+        Map<String, String> tokens = new HashMap<>();
         boolean processStatusSuccess = false;
         Exception exception = null;
+
         try {
             String bucketName = metaData.getBucket();
             String fileName = metaData.getFileName();
+            String messageTypeStr = metaData.getProjections().getOrDefault("messageType",
+                    WatermillMessageType.SHIPPEO_CONTAINER_EVENT.getDescription());
             String payload = s3WorkspaceService.getContent(bucketName, fileName, StandardCharsets.UTF_8);
-            ContainerEventSubmission containerEventSubmission = objectMapper.readValue(payload, ContainerEventSubmission.class);
-            if (SHIPPEO.equals(containerEventSubmission.getProvider()) && containerEventSubmission.getRecipients() != null
-                    &&!containerEventSubmission.getRecipients().isEmpty()) {
-                Optional<String> agencyId = containerEventSubmission.getRecipients().stream().findFirst();
-                Optional<PremiumEventProvider> premiumEventProvider = visibilityWMEventApplicationConfig.getPremiumEventProviders().stream().filter(provider -> SHIPPEO.equals(provider.getName())).findFirst();
-                if (premiumEventProvider.isPresent()) {
-                    Optional<NetworkParticipant> participant = participantService.resolveInboundAliasByOwnerId(Integer.parseInt(premiumEventProvider.get().getOwnerNetworkParticipateId()), agencyId.orElse(""));
-                    participant.ifPresent(value -> containerEventSubmission.setRecipients(Collections.singleton(value.getInttraCompanyId())));
-                }
+
+            // Find the message type
+            WatermillMessageType messageType = findMessageType(messageTypeStr);
+
+            // Get the appropriate processor
+            MessageTypeProcessor processor = processorMap.get(messageType);
+            if (processor == null) {
+                throw new ProcessingException(String.format("No processor found for message type: %s", messageTypeStr));
             }
-            ContainerEvent containerEvent = containerEventValidator.validate(containerEventSubmission);
-            tokens = ProcessingConstants.buildContainerEventTokens(containerEvent);
-            containerEvent.setMetaData(metaData);
-            containerEvent = containerEventDao.save(containerEvent);
-            tokens.putIfAbsent("containerEventId", containerEvent.getHashKey());
+
+            log.info("Processing message with type: {} using processor: {}", messageTypeStr, processor.getClass().getSimpleName());
+
+            // Delegate to the specific processor
+            tokens = processor.transformAndProcess(payload, metaData);
             processStatusSuccess = true;
+
         } catch (Exception e) {
             log.error("Failed to process SQS Message {}", sqsMessage, e);
             exception = e;
-        }finally {
-            logEvent( metaData, pickupMessage, tokens, processStatusSuccess,  exception);
+        } finally {
+            logEvent(metaData, pickupMessage, tokens, processStatusSuccess, exception);
         }
+    }
+
+    /**
+     * Find the WatermillMessageType from the string representation
+     */
+    private WatermillMessageType findMessageType(String messageTypeStr) {
+        for (WatermillMessageType type : WatermillMessageType.values()) {
+            if (type.getDescription().equals(messageTypeStr)) {
+                return type;
+            }
+        }
+        log.warn("Unknown message type: {}, defaulting to SHIPPEO_CONTAINER_EVENT", messageTypeStr);
+        return WatermillMessageType.SHIPPEO_CONTAINER_EVENT;
     }
 
     private void logEvent(MetaData metaData, String content, Map<String, String>  tokens, boolean status, Exception exception) {
         tokens = Objects.requireNonNullElse(tokens, new HashMap<>());
         tokens.put(EventGenerator.PICK_UP_QUEUE, config.getInboundSqsConfig().getUrl());
-        eventLogHandler.logEvent(metaData, content, COMPONENT, status, tokens, exception);
+        eventLogHandler.logEvent(metaData, content, componentName, status, tokens, exception);
     }
 }
 

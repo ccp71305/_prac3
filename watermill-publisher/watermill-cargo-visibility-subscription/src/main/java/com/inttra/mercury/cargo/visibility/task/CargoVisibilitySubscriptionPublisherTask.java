@@ -1,0 +1,500 @@
+package com.inttra.mercury.cargo.visibility.task;
+
+import com.amazonaws.services.sqs.model.Message;
+import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
+import com.google.inject.Inject;
+import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionConfig;
+import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
+import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcClient;
+import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
+import com.inttra.mercury.cargo.visibility.model.Location;
+import com.inttra.mercury.cargo.visibility.model.LocationType;
+import com.inttra.mercury.cargo.visibility.model.SubscriptionSource;
+import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
+import com.inttra.mercury.cargo.visibility.model.TransactionParty;
+import com.inttra.mercury.cargo.visibility.model.WatermillBookingDetail;
+import com.inttra.mercury.cargo.visibility.networkservices.participant.ParticipantService;
+import com.inttra.mercury.cargo.visibility.util.TransformationHelper;
+import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.util.JsonSupport;
+import com.inttra.mercury.watermill.commons.logging.EventLogHandler;
+import com.inttra.mercury.watermill.commons.s3.WorkspaceService;
+import com.inttra.mercury.watermill.commons.sqs.SQSClient;
+import com.inttra.mercury.watermill.commons.support.Json;
+import com.inttra.mercury.watermill.commons.task.Task;
+import lombok.extern.slf4j.Slf4j;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class CargoVisibilitySubscriptionPublisherTask implements Task {
+
+    private static final String CARRIER_BOOKING_NUMBER = "\"carrierBookingNumber\"";
+    private static final String ENRICHED_ATTRIBUTES = "\"enrichedAttributes\"";
+    private static final String CARRIER_BOOKING_REFERENCE = "carrierBookingReference";
+    private static final String RECIPIENTS = "recipients";
+    private static final String CLIENT_REFERENCE = "clientReference";
+    private static final String TOKENS_IGNORED = "ignored";
+    private static final String WATERMILL_CARGO_VISIBILITY_PUBLISHER = "watermill-cargo-visibility-publisher";
+    private final WorkspaceService workspaceService;
+    private final SQSClient sqsClient;
+    private final CargoVisibilitySubscriptionGrpcClient grpcClient;
+    private final CargoVisibilitySubscriptionDao subscriptionDao;
+    private final EventLogHandler eventLogHandler;
+    private final ParticipantService participantService;
+    private CargoVisibilitySubscriptionConfig configuration;
+
+
+    @Inject
+    public CargoVisibilitySubscriptionPublisherTask(final WorkspaceService workspaceService,
+                                                    final SQSClient sqsClient,
+                                                    final CargoVisibilitySubscriptionGrpcClient grpcClient,
+                                                    final CargoVisibilitySubscriptionConfig configuration,
+                                                    final CargoVisibilitySubscriptionDao subscriptionDao,
+                                                    final EventLogHandler eventLogHandler,
+                                                    final ParticipantService participantService) {
+        this.workspaceService = workspaceService;
+        this.sqsClient = sqsClient;
+        this.grpcClient = grpcClient;
+        this.configuration = configuration;
+        this.subscriptionDao = subscriptionDao;
+        this.eventLogHandler = eventLogHandler;
+        this.participantService = participantService;
+    }
+
+    // Add protected setter for configuration for test injection
+    protected void setConfiguration(CargoVisibilitySubscriptionConfig config) {
+        this.configuration = config;
+    }
+
+    /**
+     * Executes the task by processing SQS messages containing cargo visibility subscription requests.
+     * Each message is processed individually to handle subscription creation or updates.
+     *
+     * @param messages the list of SQS messages to process
+     * @param queueUrl the URL of the SQS queue
+     */
+    @Override
+    public void execute(List<Message> messages, String queueUrl) {
+        grpcClient.handleStreamTermination();
+        for (Message message : messages) {
+            processMessage(message);
+        }
+    }
+
+    /**
+     * Processes a single SQS message by parsing metadata, retrieving file content from S3,
+     * and delegating to subscription request processing.
+     *
+     * @param message the SQS message to process
+     */
+    private void processMessage(Message message) {
+        final MetaData metaData = parseMetaData(message);
+        log.info("Processing workflowId : {}", metaData.getWorkflowId());
+        String fileContent;
+        try {
+            Map<String,String> tokens = new HashMap<>();
+            fileContent = retrieveFileContent(metaData);
+            log.info("workflowId: {} , s3Payload: {} , Metadata:  {} ", metaData.getWorkflowId(), fileContent, message.getBody());
+            if (fileContent != null) {
+                processSubscriptionRequest(fileContent, metaData, message, tokens);
+            } else {
+                throw new IllegalArgumentException("File content is null for workflowId: " + metaData.getWorkflowId());
+            }
+        } catch (Exception e) {
+            log.error("Exception in Watermill publisher", e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Parses the message body to extract metadata information.
+     *
+     * @param message the SQS message containing metadata in its body
+     * @return the parsed MetaData object
+     */
+    protected MetaData parseMetaData(Message message) {
+        return Json.fromJsonString(message.getBody(), MetaData.class);
+    }
+
+    /**
+     * Retrieves file content from S3 using the bucket and file name from metadata.
+     *
+     * @param metaData the metadata containing S3 bucket and file information
+     * @return the file content as a string
+     */
+    protected String retrieveFileContent(MetaData metaData) throws IOException {
+        return workspaceService.getContent(metaData.getBucket(), metaData.getFileName(), StandardCharsets.ISO_8859_1);
+    }
+
+    /**
+     * Processes subscription request by attempting to parse the file content as either
+     * a SubscriptionRequest (customer-initiated) or a BookingDetail (INTTRA-initiated).
+     * Routes to the appropriate handler based on the parsed type.
+     *
+     * @param fileContent the JSON content retrieved from S3
+     * @param metaData the metadata associated with the message
+     * @param message the original SQS message
+     * @param tokens the map for collecting processing tokens and metadata
+     */
+    private void processSubscriptionRequest(String fileContent, MetaData metaData, Message message, Map<String,String> tokens) {
+        try {
+            // Try parsing as SubscriptionRequest first (customer-initiated)
+            // Check if JSON has carrierBookingNumber field which is unique to CargoVisibilitySubscription
+            if (fileContent.contains(CARRIER_BOOKING_NUMBER)) {
+                try {
+                    CargoVisibilitySubscription subscriptionRequest = Json.fromJsonString(fileContent, CargoVisibilitySubscription.class);
+                    if (subscriptionRequest != null && subscriptionRequest.getCarrierBookingNumber() != null
+                            && subscriptionRequest.getRequestedRecipients() != null && !subscriptionRequest.getRequestedRecipients().isEmpty()) {
+                        log.info("Parsed as SubscriptionRequest for workflowId: {}", metaData.getWorkflowId());
+                        processCustomerInitiatedSubscriptionRequest(subscriptionRequest, message, metaData, tokens);
+                        handleSuccessfulProcessing(metaData, message, tokens);
+                        return;
+                    }
+                } catch (Exception e) {
+                    log.debug("Failed to parse as SubscriptionRequest, trying BookingDetail", e);
+                }
+            }
+
+            // Try parsing as BookingDetail (INTTRA-initiated)
+            // Check if JSON has enrichedAttributes field which is unique to WatermillBookingDetail
+            if (fileContent.contains(ENRICHED_ATTRIBUTES)) {
+                try {
+                    WatermillBookingDetail bookingDetail = Json.fromJsonString(fileContent, WatermillBookingDetail.class);
+                    if (bookingDetail != null && bookingDetail.getBookingNumber().isPresent() && !bookingDetail.getBookingParties().isEmpty()) {
+                        log.info("Parsed as BookingDetail for workflowId: {}", metaData.getWorkflowId());
+                        processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
+                        handleSuccessfulProcessing(metaData, message, tokens);
+                        return;
+                    }
+                } catch (Exception e) {
+                    log.error("Failed to load Subscription with error ", e);
+                }
+            }
+
+            throw new IllegalArgumentException("Invalid payload: neither BookingDetail nor SubscriptionRequest could be parsed.");
+        } catch (Exception ex) {
+            tokens.put("payload", fileContent);
+            handleProcessingError(metaData, message, ex, tokens);
+        }
+    }
+
+    /**
+     * Processes an INTTRA-initiated subscription request from booking details.
+     * Filters eligible recipients and either updates an existing subscription or creates a new one.
+     *
+     * @param bookingDetail the booking detail containing booking information and parties
+     * @param metaData the metadata associated with the message
+     * @param message the original SQS message
+     * @param tokens the map for collecting processing tokens and metadata
+     */
+    private void processInttraInitiatedSubscriptionRequest(WatermillBookingDetail bookingDetail, MetaData metaData, Message message, Map<String,String> tokens) {
+        bookingDetail.getBookingNumber().ifPresent(bookingNumber -> {
+            Set<String> eligibleRecipients = filterEligibleRecipients(bookingDetail.getBookingParties());
+            tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+            Optional<CargoVisibilitySubscription> existingSubscription =
+                    subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber);
+
+            if (existingSubscription.isPresent()) {
+                updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
+            } else {
+                CargoVisibilitySubscription subscription = createInttraSubscription(bookingNumber, eligibleRecipients, bookingDetail);
+                tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
+                tokens.put(RECIPIENTS, String.join(",", eligibleRecipients));
+                publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle());
+            }
+        });
+    }
+
+    /**
+     * Processes a customer-initiated subscription request.
+     * Filters eligible recipients and either updates an existing subscription or creates a new one.
+     *
+     * @param subscriptionRequest the subscription request containing booking number and recipient information
+     * @param message the original SQS message
+     * @param metaData the metadata associated with the message
+     * @param tokens the map for collecting processing tokens and metadata
+     */
+    private void processCustomerInitiatedSubscriptionRequest(CargoVisibilitySubscription subscriptionRequest, Message message,
+                                                             MetaData metaData, Map<String,String> tokens) {
+        String bookingNumber = subscriptionRequest.getCarrierBookingNumber();
+        Set<String> eligibleRecipients = filterEligibleRecipients(subscriptionRequest.getRequestedRecipients());
+        tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+        Optional<CargoVisibilitySubscription> existingSubscription =
+                subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber);
+
+        if (existingSubscription.isPresent()) {
+            updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
+        } else {
+            CargoVisibilitySubscription subscription = createCustomerSubscription(bookingNumber, eligibleRecipients, subscriptionRequest, tokens);
+            publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle());
+        }
+    }
+
+    /**
+     * Filters recipients to include only those eligible for cargo visibility.
+     * Eligibility is determined by checking if the participant has cargo visibility access.
+     *
+     * @param recipients the set of recipient identifiers to filter
+     * @return a set containing only eligible recipients with cargo visibility access
+     */
+    private Set<String> filterEligibleRecipients(Set<String> recipients) {
+        return recipients.stream()
+                .filter(participantService::hasCargoVisibility)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Updates an existing subscription by adding new eligible recipients.
+     * Only performs an update if there are recipients not already in the subscription.
+     * Updates the modification timestamp upon successful addition of new recipients.
+     * No need to publish message as the subscription is already known to INTTRA.
+     *
+     * @param subscription the existing subscription to update
+     * @param eligibleRecipients the set of eligible recipients to potentially add
+     * @param bookingNumber the booking number for logging purposes
+     * @param tokens the map for collecting processing tokens and metadata
+     */
+    protected void updateExistingSubscription(CargoVisibilitySubscription subscription, Set<String> eligibleRecipients, String bookingNumber, Map<String,String> tokens) {
+        Set<String> currentRecipients = subscription.getRequestedRecipients();
+        Set<String> newRecipients = identifyNewRecipients(currentRecipients, eligibleRecipients);
+        tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
+
+        if (!newRecipients.isEmpty()) {
+            Set<String> updatedRecipients = mergeRecipients(currentRecipients, newRecipients);
+            subscription.setRequestedRecipients(updatedRecipients);
+            subscription.setModifiedOn(new Date());
+            subscriptionDao.save(subscription);
+            tokens.put(RECIPIENTS, String.join(",", newRecipients));
+            log.info("Updated requestedRecipients for bookingNumber {} with new recipients: {}", bookingNumber, newRecipients);
+        } else {
+            tokens.put(RECIPIENTS, String.join(",", currentRecipients));
+            tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+            log.info("No new recipients to add for bookingNumber {}, current recipients: {}", bookingNumber, currentRecipients);
+        }
+    }
+
+    /**
+     * Identifies recipients that are new and not already in the current subscription.
+     * Performs a set difference operation to find recipients in requested but not in current.
+     *
+     * @param currentRecipients the set of recipients currently in the subscription (maybe null)
+     * @param requestedRecipients the set of requested recipients to evaluate
+     * @return a set containing only recipients not present in the current subscription
+     */
+    protected Set<String> identifyNewRecipients(Set<String> currentRecipients, Set<String> requestedRecipients) {
+        Set<String> newRecipients = new HashSet<>();
+        if (!requestedRecipients.isEmpty()) {
+            newRecipients.addAll(requestedRecipients);
+            if (currentRecipients != null && !currentRecipients.isEmpty()) {
+                newRecipients.removeAll(currentRecipients);
+            }
+        }
+        return newRecipients;
+    }
+
+    /**
+     * Merges current recipients with new recipients into a single set.
+     * Combines both sets, ensuring no duplicates due to Set semantics.
+     *
+     * @param currentRecipients the existing recipients (maybe null)
+     * @param newRecipients the new recipients to add
+     * @return a set containing all recipients from both inputs
+     */
+    protected Set<String> mergeRecipients(Set<String> currentRecipients, Set<String> newRecipients) {
+        Set<String> updatedRecipients = new HashSet<>();
+        if (currentRecipients != null) {
+            updatedRecipients.addAll(currentRecipients);
+        }
+        updatedRecipients.addAll(newRecipients);
+        return updatedRecipients;
+    }
+
+    /**
+     * Creates a new INTTRA-initiated cargo visibility subscription.
+     * Builds the subscription entity, populates it with booking detail data, and persists it.
+     *
+     * @param bookingNumber the booking number for the subscription
+     * @param eligibleRecipients the set of eligible recipients
+     * @param bookingDetail the booking detail containing carrier and transport information
+     * @return the created CargoVisibilitySubscription
+     */
+    private CargoVisibilitySubscription createInttraSubscription(String bookingNumber, Set<String> eligibleRecipients, WatermillBookingDetail bookingDetail) {
+        CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, eligibleRecipients);
+        populateFromBookingDetail(subscription, bookingDetail);
+        return subscriptionDao.save(subscription);
+    }
+
+    /**
+     * Creates a new customer-initiated cargo visibility subscription.
+     * Builds the subscription entity, populates it with subscription request data, and persists it.
+     *
+     * @param bookingNumber the booking number for the subscription
+     * @param eligibleRecipients the set of eligible recipients
+     * @param subscriptionRequest the subscription request containing carrier and transport information
+     * @param tokens the map for collecting processing tokens and metadata
+     * @return the created CargoVisibilitySubscription
+     */
+    private CargoVisibilitySubscription createCustomerSubscription(String bookingNumber, Set<String> eligibleRecipients,
+                                                                   CargoVisibilitySubscription subscriptionRequest, Map<String, String> tokens) {
+        CargoVisibilitySubscription subscription = buildNewSubscription(bookingNumber, eligibleRecipients);
+        populateFromSubscriptionRequest(subscription, subscriptionRequest);
+        tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+        tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
+        tokens.put(RECIPIENTS, String.join(",", eligibleRecipients));
+        return subscriptionDao.save(subscription);
+    }
+
+    /**
+     * Publishes a subscription created event to the gRPC client.
+     *
+     * @param subscription the subscription to publish
+     * @param metaData the metadata associated with the message
+     * @param messageReceiptHandle the SQS message receipt handle
+     */
+    private void publishSubscriptionCreatedEvent(CargoVisibilitySubscription subscription, MetaData metaData, String messageReceiptHandle) {
+        try {
+            INTTRACWSubscriptionRequestChangeEvent eventMessage = TransformationHelper.buildSubscriptionRequest(subscription);
+            grpcClient.invoke(eventMessage, metaData, messageReceiptHandle);
+            log.info("Published CargoVisibilitySubscriptionRequest event for subscription ID: {}", subscription.getHashKey());
+        } catch (Exception e) {
+            log.error("Failed to publish CargoVisibilitySubscriptionRequest event for subscription ID: {}", subscription.getHashKey(), e);
+        }
+    }
+
+    /**
+     * Builds a new cargo visibility subscription with core attributes.
+     * Generates a unique ID, sets timestamps, calculates expiration date (400 days),
+     * and initializes the subscription in SUBMITTED state.
+     *
+     * @param bookingNumber the booking number for the subscription
+     * @param eligibleRecipients the set of eligible recipients for notifications
+     * @return a new subscription instance with all core attributes initialized
+     */
+    protected CargoVisibilitySubscription buildNewSubscription(String bookingNumber, Set<String> eligibleRecipients) {
+        String id = UUID.randomUUID().toString();
+        Date now = new Date();
+
+        CargoVisibilitySubscription subscription = new CargoVisibilitySubscription();
+        subscription.setHashKey(id);
+        subscription.setCarrierBookingNumber(bookingNumber);
+        subscription.setModifiedOn(now);
+        subscription.setCreatedOn(now);
+        subscription.setExpiresOn(calculateExpirationDate(now));
+        subscription.setRequestedRecipients(eligibleRecipients);
+        subscription.setState(SubscriptionState.SUBMITTED);
+
+        return subscription;
+    }
+
+    /**
+     * Calculates the expiration date for a subscription.
+     * Subscriptions expire 400 days after creation.
+     *
+     * @param creationDate the date when the subscription is created
+     * @return the expiration date (400 days after creation date)
+     */
+    protected Date calculateExpirationDate(Date creationDate) {
+        return new Date(creationDate.getTime() + 400L * 24 * 60 * 60 * 1000); // 400 days expiry
+    }
+
+
+    /**
+     * Populates subscription details from an INTTRA booking detail.
+     * Sets subscription type to INTTRA, extracts transport legs, references,
+     * and carrier information from the booking detail.
+     *
+     * @param subscription the subscription to populate
+     * @param bookingDetail the booking detail containing data to extract
+     */
+    private void populateFromBookingDetail(CargoVisibilitySubscription subscription, WatermillBookingDetail bookingDetail) {
+        subscription.setType(SubscriptionSource.INTTRA);
+        subscription.setTransportLegs(bookingDetail.getPayload().getTransportLegs());
+        subscription.setReferences(bookingDetail.getPayload().getReferences());
+        populateOriginAndDestination(subscription, bookingDetail);
+
+        TransactionParty carrier = bookingDetail.getCarrierParty();
+        if (carrier != null) {
+            subscription.setCarrierName(carrier.getPartyName());
+            subscription.setCarrierScac(bookingDetail.getCarrierScac());
+            subscription.setCarrierIntttraId(carrier.getPartyINTTRACompanyId());
+        }
+    }
+
+    /**
+     * Populates the origin and destination UNLOC codes in the subscription
+     * based on the booking detail's transaction locations.
+     *
+     * @param subscription the subscription to populate
+     * @param bookingDetail the booking detail containing location data
+     */
+    private void populateOriginAndDestination(CargoVisibilitySubscription subscription, WatermillBookingDetail bookingDetail) {
+        Optional<Location> placeOfReceipt = bookingDetail.getPayload().getTransactionLocations()
+                .stream()
+                .filter(location -> location.getLocationType() == LocationType.PlaceOfReceipt)
+                .findFirst();
+
+        Optional<Location> placeOfDelivery = bookingDetail.getPayload().getTransactionLocations()
+                .stream()
+                .filter(location -> location.getLocationType() == LocationType.PlaceOfDelivery)
+                .findFirst();
+
+        placeOfReceipt.ifPresent(location -> subscription.setOriginUNLOC(location.getIdentifierValue()));
+        placeOfDelivery.ifPresent(location -> subscription.setDestinationUNLOC(location.getIdentifierValue()));
+    }
+
+    /**
+     * Populates subscription details from a customer subscription request.
+     * Sets subscription type to CUSTOMER and copies carrier information,
+     * transport legs, and references from the request.
+     *
+     * @param subscription the subscription to populate
+     * @param subscriptionRequest the subscription request containing data to copy
+     */
+    private void populateFromSubscriptionRequest(CargoVisibilitySubscription subscription, CargoVisibilitySubscription subscriptionRequest) {
+        subscription.setType(SubscriptionSource.CUSTOMER);
+        subscription.setCarrierName(subscriptionRequest.getCarrierName());
+        subscription.setCarrierScac(subscriptionRequest.getCarrierScac());
+        subscription.setCarrierIntttraId(subscriptionRequest.getCarrierIntttraId());
+        subscription.setTransportLegs(subscriptionRequest.getTransportLegs());
+        subscription.setReferences(subscriptionRequest.getReferences());
+    }
+
+    /**
+     * Handles processing errors by logging the error, deleting the problematic message from the queue,
+     * and recording the event in the event log for audit and troubleshooting purposes.
+     *
+     * @param metaData the metadata associated with the failed message
+     * @param message the SQS message that failed processing
+     * @param ex the exception that occurred during processing
+     * @param tokens the map containing processing tokens and metadata
+     */
+    protected void handleProcessingError(MetaData metaData, Message message, Exception ex, Map<String,String> tokens) {
+        sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
+        log.error("Transformation Error -> MetaData: {}", metaData, ex);
+        eventLogHandler.logEvent(metaData, JsonSupport.toJsonString(metaData), WATERMILL_CARGO_VISIBILITY_PUBLISHER, false, tokens, ex);
+    }
+
+    /**
+     * Handles successful processing by deleting the message from the queue
+     * and recording the event in the event log for audit purposes.
+     *
+     * @param metaData the metadata associated with the message
+     * @param message the SQS message that was successfully processed
+     * @param tokens the map containing processing tokens and metadata
+     */
+    protected void handleSuccessfulProcessing(MetaData metaData, Message message, Map<String, String> tokens) {
+        sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
+        eventLogHandler.logEvent(metaData, JsonSupport.toJsonString(metaData), WATERMILL_CARGO_VISIBILITY_PUBLISHER, true, tokens, null);
+    }
+}

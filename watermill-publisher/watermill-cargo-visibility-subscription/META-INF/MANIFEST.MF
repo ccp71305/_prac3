@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Created-By: Maven JAR Plugin 3.4.1
+Build-Jdk-Spec: 17
+Main-Class: com.inttra.mercury.cargo.visibility.WatermillCargoVisibilitySubscriptionPublisherApplication
+Implementation-Title: watermill-cargo-visibility-subscription
+Implementation-Version: 1.0.0-SNAPSHOT
+Implementation-Vendor: com.inttra.mercury
+
