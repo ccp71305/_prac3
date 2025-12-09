@@ -35,6 +35,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.StringUtils;
+
 @Singleton
 @Slf4j
 public class MearskScheduleMapper implements InttraSchedulesMapper{
@@ -274,7 +276,11 @@ public class MearskScheduleMapper implements InttraSchedulesMapper{
             inttraLeg.setTransportName(!Strings.isNullOrEmpty(vesselName) ? vesselName : "TBD");
         } else {
             inttraLeg.setTransportID(null);
-            inttraLeg.setTransportName(transportType != null ? transportType : "UNKNOWN");
+            if(StringUtils.isNotEmpty(transportType) && SharedUtil.LINER.equalsIgnoreCase(transportType)){
+                inttraLeg.setTransportName("TBD");
+            }else {
+                 inttraLeg.setTransportName(StringUtils.isNotEmpty(transportType) ? transportType : "UNKNOWN");
+            }
         }
 
         String departureUnloc = unLocReplacementMap.containsKey(transportLeg.getFacilities().getStartLocation().getUnLocationCode())?unLocReplacementMap.get(transportLeg.getFacilities().getStartLocation().getUnLocationCode()):transportLeg.getFacilities().getStartLocation().getUnLocationCode();
