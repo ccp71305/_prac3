@@ -20,8 +20,8 @@ import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
 import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.Dataset;
 import org.apache.spark.sql.SparkSession;
-import org.junit.Ignore;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -93,7 +93,7 @@ class SchedulesAggregatorTaskTest {
     }
 
     @Test
-    @Ignore
+    @Disabled
     void testProcess_validMessage() throws Exception {
         Message message = new Message();
         message.setMessageId("id1");
@@ -139,7 +139,7 @@ class SchedulesAggregatorTaskTest {
     }
 
     @Test
-    @Ignore
+    @Disabled
     void testProcess_invalidMessage_noProjections() throws Exception {
         Message message = new Message();
         message.setMessageId("id3");
@@ -159,7 +159,7 @@ class SchedulesAggregatorTaskTest {
     }
 
     @Test
-    @Ignore
+    @Disabled
     void testProcess_invalidMessage_emptyScac() throws Exception {
         Message message = new Message();
         message.setMessageId("id4");

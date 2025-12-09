@@ -1,9 +1,8 @@
 package com.inttra.mercury.oceanschedules.process.common.eventhandler.model;
 
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
-import mockit.Mock;
-import mockit.MockUp;
 import org.junit.Test;
+import org.mockito.MockedStatic;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -12,6 +11,7 @@ import java.time.ZonedDateTime;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mockStatic;
 
 public class InboundReportLineTest {
     private static final String carrierName = "carrierName";
@@ -40,19 +40,16 @@ public class InboundReportLineTest {
 
     @Test
     public void createReportLine() {
-        new MockUp<ZonedDateTime>() {
-            @Mock
-            public ZonedDateTime now(ZoneId zone) {
-                return zonedNow;
-            }
-        };
+        try (MockedStatic<ZonedDateTime> mockedZonedDateTime = mockStatic(ZonedDateTime.class)) {
+            mockedZonedDateTime.when(() -> ZonedDateTime.now(ZoneId.of("UTC"))).thenReturn(zonedNow);
 
-        InboundReportLine inboundReportLine = new InboundReportLine(carrierName, inboundFile, now,
-                interchangeId, conveyanceReferenceNumber, responseTypeCode);
-        String errorMessage = "some error";
-        String expectedLine = carrierName + "\t" + inboundFile + "\t" + nowStr + "\t" + nowStr + "\t" +
-                interchangeId + "\t" + conveyanceReferenceNumber + "\t" + responseTypeCode + "\t" + errorMessage;
-        assertEquals(expectedLine, inboundReportLine.createReportLine(errorMessage));
+            InboundReportLine inboundReportLine = new InboundReportLine(carrierName, inboundFile, now,
+                    interchangeId, conveyanceReferenceNumber, responseTypeCode);
+            String errorMessage = "some error";
+            String expectedLine = carrierName + "\t" + inboundFile + "\t" + nowStr + "\t" + nowStr + "\t" +
+                    interchangeId + "\t" + conveyanceReferenceNumber + "\t" + responseTypeCode + "\t" + errorMessage;
+            assertEquals(expectedLine, inboundReportLine.createReportLine(errorMessage));
+        }
     }
 
     @Test

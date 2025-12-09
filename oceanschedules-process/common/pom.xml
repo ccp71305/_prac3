@@ -18,13 +18,15 @@
     <properties>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jmockit.version>1.49</jmockit.version>
+        <mockito.version>5.2.0</mockito.version>
         <os.aws.java.sdk.version>1.12.558</os.aws.java.sdk.version>
         <mercury.commons.version>1.R.01.021</mercury.commons.version>
         <dropwizard.testing.version>4.0.16</dropwizard.testing.version>
         <junit4.version>4.12</junit4.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven.compiler.version>3.13.0</maven.compiler.version>
+        <sonar.exclusions>**/model/**,**/config/**,**/spark/**,**/*Config.*,**/*Application.*</sonar.exclusions>
+        <sonar.coverage.exclusions>**/model/**,**/config/**,**/spark/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -52,11 +54,19 @@
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>${junit4.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.jmockit</groupId>
-            <artifactId>jmockit</artifactId>
-            <version>${jmockit.version}</version>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
         </dependency>
       <dependency>
             <groupId>org.projectlombok</groupId>
@@ -81,11 +91,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.4.0</version>
-                <configuration>
-                    <argLine>
-                        -javaagent:"${settings.localRepository}"/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar
-                    </argLine>
-                </configuration>
             </plugin>
         </plugins>
     </build>

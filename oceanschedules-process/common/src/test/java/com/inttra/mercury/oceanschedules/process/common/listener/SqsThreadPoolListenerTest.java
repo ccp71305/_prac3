@@ -4,11 +4,11 @@ import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.SQSConfig;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
 import com.inttra.mercury.oceanschedules.process.common.threading.model.ThreadPoolConfig;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import jakarta.ws.rs.ProcessingException;
 import java.util.Collections;
@@ -17,9 +17,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
+@RunWith(MockitoJUnitRunner.class)
 public class SqsThreadPoolListenerTest {
-    @Mocked
+    @Mock
     SQSClient sqsClient;
 
     SQSConfig sqsConfig;
@@ -52,10 +56,8 @@ public class SqsThreadPoolListenerTest {
         };
 
         List<Message> sqsMessages = Collections.emptyList();
-        new Expectations() {{ // an "expectation block"
-            sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
-            result = sqsMessages;
-        }};
+        when(sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds()))
+                .thenReturn(sqsMessages);
 
         SqsThreadPoolListener sqsThreadPoolListener = new SqsThreadPoolListener(
                 sqsClient,
@@ -63,10 +65,7 @@ public class SqsThreadPoolListenerTest {
                 threadPoolConfig,
                 task);
         sqsThreadPoolListener.start();
-        new Verifications() {{
-            sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
-            times = 2;
-        }};
+        verify(sqsClient, times(2)).receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
     }
 
     @Test
@@ -78,10 +77,8 @@ public class SqsThreadPoolListenerTest {
 
         List<Message> sqsMessages1 = List.of(new Message().withMessageId("id1"));
         List<Message> sqsMessages2 = Collections.emptyList();
-        new Expectations() {{ // an "expectation block"
-            sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
-            returns(sqsMessages1, sqsMessages2, sqsMessages2);
-        }};
+        when(sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds()))
+                .thenReturn(sqsMessages1, sqsMessages2, sqsMessages2);
 
         SqsThreadPoolListener sqsThreadPoolListener = new SqsThreadPoolListener(
                 sqsClient,
@@ -89,10 +86,7 @@ public class SqsThreadPoolListenerTest {
                 threadPoolConfig,
                 task);
         sqsThreadPoolListener.start();
-        new Verifications() {{
-            sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
-            times = 3;
-        }};
+        verify(sqsClient, times(3)).receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
         assertEquals(1, counter.get());
     }
 
@@ -105,10 +99,8 @@ public class SqsThreadPoolListenerTest {
 
         List<Message> sqsMessages1 = List.of(new Message().withMessageId("id1").withReceiptHandle("handle"));
         List<Message> sqsMessages2 = Collections.emptyList();
-        new Expectations() {{ // an "expectation block"
-            sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
-            returns(sqsMessages1, sqsMessages2, sqsMessages2);
-        }};
+        when(sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds()))
+                .thenReturn(sqsMessages1, sqsMessages2, sqsMessages2);
 
         SqsThreadPoolListener sqsThreadPoolListener = new SqsThreadPoolListener(
                 sqsClient,
@@ -116,12 +108,7 @@ public class SqsThreadPoolListenerTest {
                 threadPoolConfig,
                 task);
         sqsThreadPoolListener.start();
-        new Verifications() {{
-            sqsClient.receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
-            times = 3;
-            sqsClient.deleteMessage(sqsConfig.getUrl(), anyString);
-            times = 1;
-        }};
-
+        verify(sqsClient, times(3)).receiveMessage(sqsConfig.getUrl(), sqsConfig.getMessagesPerRead(), sqsConfig.getWaitInSeconds());
+        verify(sqsClient, times(1)).deleteMessage(eq(sqsConfig.getUrl()), anyString());
     }
 }

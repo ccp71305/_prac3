@@ -6,14 +6,14 @@ import com.inttra.mercury.oceanschedules.process.common.model.ActionType;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.model.PortType;
 import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSchedule;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class MappingUtilsTest {
+class MappingUtilsTest {
 
     @Test
     public void testGetObjectMapper() {
@@ -37,14 +37,14 @@ public class MappingUtilsTest {
         spark.setVesselName("Vessel");
         spark.setVoyageNumber("VY123");
         spark.setServiceName("Service");
-        spark.setLoadPortType(PortType.PORT_OF_LOAD.name());
+        spark.setLoadPortType(PortType.PORT_OF_LOAD.getAttribute());
         spark.setLoadPortUnLocCode("LOC1");
         spark.setLoadPortLocationId(10);
         spark.setLoadPortName("LoadPort");
         spark.setLoadPortDepartureDate("2023-01-01 10:00:00");
         spark.setLoadPortArrivalDate("2023-01-01 09:00:00");
         spark.setLoadPortActualArrivalIndicator(true);
-        spark.setDestinationPortType(PortType.PORT_OF_DISCHARGE.name());
+        spark.setDestinationPortType(PortType.PORT_OF_DISCHARGE.getAttribute());
         spark.setDestinationPortUnLocCode("LOC2");
         spark.setDestinationPortLocationId(20);
         spark.setDestinationPortName("DestPort");
@@ -156,7 +156,7 @@ public class MappingUtilsTest {
 
         assertEquals(Long.valueOf(123L), spark.getShortenedScheduleId());
         assertEquals("hash", spark.getHashString());
-        assertEquals("REISSUE", spark.getActionType());
+        assertEquals("Reissue", spark.getActionType());
         assertEquals("SCAC", spark.getScacCode());
         assertEquals(Integer.valueOf(1), spark.getNetworkParticipantId());
         assertEquals(Integer.valueOf(2), spark.getCarrierId());
@@ -168,7 +168,7 @@ public class MappingUtilsTest {
         assertEquals("Service", spark.getServiceName());
         assertTrue(spark.getAllowsRORO());
         assertFalse(spark.getAllowsBreakbulk());
-        assertEquals(PortType.PORT_OF_LOAD.name(), spark.getLoadPortType());
+        assertEquals(PortType.PORT_OF_LOAD.getAttribute(), spark.getLoadPortType());
         assertEquals("LOC1", spark.getLoadPortUnLocCode());
         assertEquals(Integer.valueOf(10), spark.getLoadPortLocationId());
         assertEquals("LoadPort", spark.getLoadPortName());
@@ -176,7 +176,7 @@ public class MappingUtilsTest {
         assertTrue(spark.getLoadPortActualArrivalIndicator());
         assertEquals("2023-01-01 09:00:00", spark.getLoadPortArrivalDate());
         assertTrue(spark.getLoadPortActualArrivalIndicator());
-        assertEquals(PortType.PLACE_OF_DELIVERY.name(), spark.getDestinationPortType());
+        assertEquals(PortType.PLACE_OF_DELIVERY.getAttribute(), spark.getDestinationPortType());
         assertEquals("LOC2", spark.getDestinationPortUnLocCode());
         assertEquals(Integer.valueOf(20), spark.getDestinationPortLocationId());
         assertEquals("DestPort", spark.getDestinationPortName());

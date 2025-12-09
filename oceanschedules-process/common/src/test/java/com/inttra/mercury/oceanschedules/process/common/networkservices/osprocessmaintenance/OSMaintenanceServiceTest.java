@@ -3,10 +3,11 @@ package com.inttra.mercury.oceanschedules.process.common.networkservices.osproce
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.oceanschedules.process.common.listener.model.MetaData;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.NetworkServiceClient;
-import mockit.Expectations;
-import mockit.Mocked;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
@@ -17,21 +18,26 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.when;
+
+@RunWith(MockitoJUnitRunner.class)
 public class OSMaintenanceServiceTest {
     private static final String SCAC = "scac";
     private static final String OS_PROCESS_API_SUCCESS = "Successfully submitted message to SNS";
     private static final String OS_PROCESS_API_FAILURE = "FAILED submitted message to SNS";
 
-    @Mocked
+    @Mock
     private NetworkServiceClient client;
 
-    @Mocked
+    @Mock
     private ServiceDefinition osLoaderProcessDefinition;
 
-    @Mocked
+    @Mock
     private ServiceDefinition osOutboundProcessDefinition;
 
-    @Mocked
+    @Mock
     private ServiceDefinition osAggregatorProcessDefinition;
     private MetaData metaData;
 
@@ -52,14 +58,10 @@ public class OSMaintenanceServiceTest {
                 .exitStatus("exitStatus")
                 .projections(projections)
                 .build();
-        osLoaderProcessDefinition = new ServiceDefinition();
-        osLoaderProcessDefinition.setUri("osLoader");
-
-        osOutboundProcessDefinition = new ServiceDefinition();
-        osOutboundProcessDefinition.setUri("osOutbound");
-
-        osAggregatorProcessDefinition = new ServiceDefinition();
-        osAggregatorProcessDefinition.setUri("osAggregator");
+        
+        lenient().when(osLoaderProcessDefinition.getUri()).thenReturn("http://test-os-loader-url");
+        when(osOutboundProcessDefinition.getUri()).thenReturn("http://test-os-outbound-url");
+        when(osAggregatorProcessDefinition.getUri()).thenReturn("http://test-os-aggregator-url");
 
         osMaintenanceService = new OSMaintenanceService(osLoaderProcessDefinition, osOutboundProcessDefinition, osAggregatorProcessDefinition,client);
     }
@@ -71,10 +73,8 @@ public class OSMaintenanceServiceTest {
     public void testValidStartOceanScheduleAggregatorProcess() {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
-        new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
-            result = apiResult;
-        }};
+        when(client.post(anyString(), any(MetaData.class), any(GenericType.class)))
+                .thenReturn(apiResult);
 
         osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
@@ -84,10 +84,8 @@ public class OSMaintenanceServiceTest {
      */
     @Test(expected = Exception.class)
     public void testSystemFailureStartOceanScheduleLoaderProcess() {
-        new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
-            result = new Exception("Mocked error");
-        }};
+        when(client.post(anyString(), any(MetaData.class), any(GenericType.class)))
+                .thenThrow(new Exception("Mocked error"));
 
         osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
@@ -99,10 +97,8 @@ public class OSMaintenanceServiceTest {
     public void testOSApiFailureStartOceanScheduleLoaderProcess() {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_FAILURE);
 
-        new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
-            result = apiResult;
-        }};
+        when(client.post(anyString(), any(MetaData.class), any(GenericType.class)))
+                .thenReturn(apiResult);
 
         osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
     }
@@ -114,12 +110,10 @@ public class OSMaintenanceServiceTest {
     public void testValidStartOceanScheduleOutboundProcess() {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_SUCCESS);
 
-        new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
-            result = apiResult;
-        }};
+        when(client.post(anyString(), any(MetaData.class), any(GenericType.class)))
+                .thenReturn(apiResult);
 
-        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
+        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
     }
 
     /**
@@ -127,12 +121,10 @@ public class OSMaintenanceServiceTest {
      */
     @Test(expected = Exception.class)
     public void testSystemFailureStartOceanScheduleOutboundProcess() {
-        new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
-            result = new Exception("Mocked error");
-        }};
+        when(client.post(anyString(), any(MetaData.class), any(GenericType.class)))
+                .thenThrow(new Exception("Mocked error"));
 
-        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
+        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
     }
 
     /**
@@ -142,12 +134,10 @@ public class OSMaintenanceServiceTest {
     public void testOSApiFailureStartOceanScheduleOutboundProcess() {
         List<Map> apiResult = createResponse(SCAC, OS_PROCESS_API_FAILURE);
 
-        new Expectations() {{
-            client.post(anyString, (MultivaluedHashMap<String, MetaData>)any, new GenericType<List<Map<String, Map<String, String>>>>(){});
-            result = apiResult;
-        }};
+        when(client.post(anyString(), any(MetaData.class), any(GenericType.class)))
+                .thenReturn(apiResult);
 
-        osMaintenanceService.startOceanScheduleAggregatorProcess(metaData);
+        osMaintenanceService.startOceanScheduleOutboundProcess(metaData);
     }
 
     private List<Map> createResponse(String scac, String status) {

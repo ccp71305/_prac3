@@ -3,15 +3,24 @@ package com.inttra.mercury.oceanschedules.process.common.eventhandler.exception;
 import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.EventHandlerConfig;
 import com.inttra.mercury.oceanschedules.process.common.messaging.SQSClient;
-import mockit.Mocked;
-import mockit.Verifications;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 /**
  *
  *
  */
+@RunWith(MockitoJUnitRunner.class)
 public class QueueExceptionEventHandlerTest {
+
+    @Mock
+    private SQSClient sqsClient;
 
     public QueueExceptionEventHandlerTest() {
     }
@@ -19,67 +28,51 @@ public class QueueExceptionEventHandlerTest {
     /**
      * Test of handle method, of class QueueExceptionEventHandler.
      * null exceptionEvent
-     *
-     * @param sqsClient mock object
      */
     @Test
-    public void testHandleNullExceptionEvent(@Mocked SQSClient sqsClient) {
+    public void testHandleNullExceptionEvent() {
         System.out.println("testHandleNullExceptionEvent");
         ExceptionEvent exceptionEvent = null;
-        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
+        EventHandlerConfig config = new EventHandlerConfig();
+        config.setErrorQueueUrl("test-queue-url");
+        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(config, sqsClient);
 
         instance.handle(exceptionEvent);
-        new Verifications() {
-            {
-                sqsClient.sendMessage(anyString, QueueExceptionEventHandler.NO_MESSAGE_CONTENT);
-                times = 1;
-            }
-        };
-
+        verify(sqsClient, times(1)).sendMessage(anyString(), eq(QueueExceptionEventHandler.NO_MESSAGE_CONTENT));
     }
 
     /**
      * Test of handle method, of class QueueExceptionEventHandler.
      * valid exceptionEvent
-     *
-     * @param sqsClient mock object
      */
     @Test
-    public void testHandleValidExceptionEvent(@Mocked SQSClient sqsClient) {
+    public void testHandleValidExceptionEvent() {
         System.out.println("testHandleValidExceptionEvent");
         Message message = new Message();
         String errorMessage = message.toString();
         ExceptionEvent exceptionEvent = new ExceptionEvent(message, "Something happened");
-        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
+        EventHandlerConfig config = new EventHandlerConfig();
+        config.setErrorQueueUrl("test-queue-url");
+        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(config, sqsClient);
 
         instance.handle(exceptionEvent);
-        new Verifications() {
-            {
-                sqsClient.sendMessage(anyString, errorMessage);
-                times = 1;
-            }
-        };
+        verify(sqsClient, times(1)).sendMessage(anyString(), eq(errorMessage));
     }
 
 
     /**
      * Test of handle method, of class QueueExceptionEventHandler.
      * empty exception event
-     *
-     * @param sqsClient mock object
      */
     @Test
-    public void testMapExceptionEventEmpty(@Mocked SQSClient sqsClient) {
+    public void testMapExceptionEventEmpty() {
         System.out.println("testMapExceptionEventEmpty");
         ExceptionEvent exceptionEvent = new ExceptionEvent(null, null);
-        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(new EventHandlerConfig(), sqsClient);
+        EventHandlerConfig config = new EventHandlerConfig();
+        config.setErrorQueueUrl("test-queue-url");
+        QueueExceptionEventHandler instance = new QueueExceptionEventHandler(config, sqsClient);
         instance.handle(exceptionEvent);
-        new Verifications() {
-            {
-                sqsClient.sendMessage(anyString, QueueExceptionEventHandler.NO_MESSAGE_CONTENT);
-                times = 1;
-            }
-        };
+        verify(sqsClient, times(1)).sendMessage(anyString(), eq(QueueExceptionEventHandler.NO_MESSAGE_CONTENT));
     }
 
 }
