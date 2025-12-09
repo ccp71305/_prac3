@@ -192,16 +192,15 @@ samlConfig:
             # Value: SAML attribute name to be used in the assertion
             assertionAttributesKeyNameMapping:
               FIRST_NAME: "FirstName"
-              COMPANY_ID: "CompanyId"
               LAST_NAME: "LastName"
               PHONE: "Phone"
               EMAIL: "Email"
-              
-              COUNTRY: "Country"
-              CITY: "City"
-              STATE: "State"
-              POSTAL_CODE: "PostalCode"
               STREET_ADDRESS: "StreetAddress"
+              STATE: "State"
+              CITY: "City"
+              COUNTRY: "Country"
+              POSTAL_CODE: "PostalCode"
+              COMPANY_ID: "CompanyId"
             
   sp:
     entityId: https://api-alpha.inttra.com/saml/sp

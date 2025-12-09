@@ -17,6 +17,7 @@ import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
 import com.inttra.mercury.sso.saml.services.idp.customization.AppendIdpNameCustomizationHandler;
+import com.inttra.mercury.sso.saml.services.idp.customization.AssertionCustomizationHandlerFactory;
 import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandler;
 import com.inttra.mercury.sso.saml.services.idp.customization.ExtendedAttributeCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
@@ -328,21 +329,10 @@ public class IdpService extends SamlService {
         List<Customization> customizationList = getCustomizationsForEntityId(recipientEntityId);
         if (customizationList != null && !customizationList.isEmpty()) {
             for (Customization customization : customizationList) {
-                CustomizationHandler customizationHandler =  getCustomizationHandler(customization);
+                CustomizationHandler customizationHandler =  AssertionCustomizationHandlerFactory
+                        .getHandler(customization);
                 customizationHandler.customizeAssertion(loggedInUser, assertion);
             }
-        }
-    }
-
-    private CustomizationHandler getCustomizationHandler(Customization customization) {
-
-        switch (customization.getCustomizationType()) {
-            case AppendIDPNameAsSuffix:
-                return new AppendIdpNameCustomizationHandler(customization);
-            case ExtendedAttributes:
-                return new ExtendedAttributeCustomizationHandler(customization);
-            default:
-                throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
         }
     }
 }
