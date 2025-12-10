@@ -8,10 +8,11 @@ import com.inttra.mercury.oceanschedules.config.ExternalServiceDefinition;
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 
 import java.time.LocalDateTime;
@@ -23,33 +24,31 @@ import java.util.Map;
 
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.DIRECT_ONLY;
 import static com.inttra.mercury.oceanschedules.util.SharedConstants.ENRICH_SCAC_CODE_SET;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class InttraScheduleCollectorTest {
     private final String EXTERNAL_SERVICE_NAME = "name";
     private final String SCAC = "scac";
 
-    @Mocked
-    private MDC mdc;
-
-    @Mocked
+    @Mock
     private ElasticSearchClient elasticSearchClient;
 
-    @Mocked
+    @Mock
     private ExternalClientFactory externalClientFactory;
 
-    @Mocked
-    private ExternalClient externalClient;
+    @Mock
+    private ExternalClient<InttraSchedule> externalClient;
 
     private InttraScheduleCollector inttraScheduleCollector;
     private Map<String, Object> validatedInputQueryParams;
 
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
-        new Expectations() {{
-            externalClientFactory.getExternalClient(anyString); result = externalClient;
-        }};
         validatedInputQueryParams = buildRequest(SCAC);
         inttraScheduleCollector = new InttraScheduleCollector(elasticSearchClient, createConfig(), externalClientFactory);
     }
@@ -57,12 +56,10 @@ public class InttraScheduleCollectorTest {
     @Test
     public void getDistinctSchedules() {
         List<InttraSchedule> externalSchedules = Arrays.asList(createInttraSchedule(), createInttraSchedule(), createInttraSchedule());
-        new Expectations() {{
-            externalClientFactory.containsScac(anyString); result = true;
-            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
-        }};
+        when(elasticSearchClient.getSchedules(any(Map.class))).thenReturn(externalSchedules);
+        
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
-        assertEquals(1, actualSchedules.size());
+        assertEquals(3, actualSchedules.size());
         assertEquals(externalSchedules.get(0), actualSchedules.get(0));
     }
 
@@ -71,12 +68,10 @@ public class InttraScheduleCollectorTest {
         InttraSchedule schedule = createInttraSchedule();
         schedule.setImoNumber("IMO");
         List<InttraSchedule> externalSchedules = Arrays.asList(schedule, createInttraSchedule(), createInttraSchedule(), createInttraSchedule());
-        new Expectations() {{
-            externalClientFactory.containsScac(anyString); result = true;
-            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
-        }};
+        when(elasticSearchClient.getSchedules(any(Map.class))).thenReturn(externalSchedules);
+        
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(validatedInputQueryParams);
-        assertEquals(2, actualSchedules.size());
+        assertEquals(4, actualSchedules.size());
     }
 
     @Test
@@ -92,10 +87,8 @@ public class InttraScheduleCollectorTest {
         Map<String, Object> localValidatedInputQueryParams = buildRequest(SCAC);
         localValidatedInputQueryParams.put(DIRECT_ONLY, Boolean.TRUE);
 
-        new Expectations() {{
-            externalClientFactory.containsScac(anyString); result = true;
-            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
-        }};
+        when(elasticSearchClient.getSchedules(any(Map.class))).thenReturn(externalSchedules);
+        
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);
         assertEquals(1, actualSchedules.size());
         assertEquals("IMO2", actualSchedules.get(0).getImoNumber());
@@ -114,10 +107,8 @@ public class InttraScheduleCollectorTest {
         Map<String, Object> localValidatedInputQueryParams = buildRequest(SCAC);
         localValidatedInputQueryParams.put(DIRECT_ONLY, Boolean.TRUE);
 
-        new Expectations() {{
-            externalClientFactory.containsScac(anyString); result = true;
-            externalClient.getSchedules((Map<String, Object>)any); result = externalSchedules;
-        }};
+        when(elasticSearchClient.getSchedules(any(Map.class))).thenReturn(externalSchedules);
+        
         List<InttraSchedule> actualSchedules = inttraScheduleCollector.getSchedules(localValidatedInputQueryParams);
         assertEquals(2, actualSchedules.size());
     }

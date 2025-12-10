@@ -3,44 +3,47 @@ package com.inttra.mercury.oceanschedules.util.sns;
 import com.amazonaws.AmazonServiceException;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.model.PublishRequest;
-import mockit.Expectations;
-import mockit.Mock;
-import mockit.MockUp;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 public class SNSClientTest {
-    @Mocked
+    @Mock
     private AmazonSNS amazonSNS;
 
     private SNSClient snsClient;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         snsClient = new SNSClient(amazonSNS);
-        new MockUp<AmazonServiceException>() {
-            @Mock
-            int getStatusCode() {
-                return 429;
-            }
-        };
     }
 
     /**
      * Test null target
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void sendMessageWithNullTarget() {
-        snsClient.sendMessage(null, "some data");
+        assertThrows(IllegalArgumentException.class, () -> {
+            snsClient.sendMessage(null, "some data");
+        });
     }
 
     /**
      * Test empty content
      */
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void sendMessageWithEmptyContent() {
-        snsClient.sendMessage("target", "");
+        assertThrows(IllegalArgumentException.class, () -> {
+            snsClient.sendMessage("target", "");
+        });
     }
 
     /**
@@ -48,10 +51,7 @@ public class SNSClientTest {
      */
     @Test
     public void sendMessageNoRetries() {
-        new Expectations() {{
-            amazonSNS.publish((PublishRequest) any);
-            result = null;
-        }};
+        when(amazonSNS.publish(any(PublishRequest.class))).thenReturn(null);
 
         snsClient.sendMessage("target", "some content");
     }
@@ -61,11 +61,12 @@ public class SNSClientTest {
      */
     @Test
     public void sendMessageOneRetry() {
-        new Expectations() {{
-            amazonSNS.publish((PublishRequest) any);
-            result = new AmazonServiceException("mocked error");
-            result = null;
-        }};
+        AmazonServiceException exception = new AmazonServiceException("mocked error");
+        exception.setStatusCode(429);
+        
+        when(amazonSNS.publish(any(PublishRequest.class)))
+                .thenThrow(exception)
+                .thenReturn(null);
 
         snsClient.sendMessage("target", "some content");
     }
@@ -75,12 +76,15 @@ public class SNSClientTest {
      */
     @Test
     public void sendMessageThreeRetry() {
-        new Expectations() {{
-            amazonSNS.publish((PublishRequest) any);
-            result = new AmazonServiceException("mocked error - 1");
-            result = new AmazonServiceException("mocked error - 2");
-            result = null;
-        }};
+        AmazonServiceException exception1 = new AmazonServiceException("mocked error - 1");
+        exception1.setStatusCode(429);
+        AmazonServiceException exception2 = new AmazonServiceException("mocked error - 2");
+        exception2.setStatusCode(429);
+        
+        when(amazonSNS.publish(any(PublishRequest.class)))
+                .thenThrow(exception1)
+                .thenThrow(exception2)
+                .thenReturn(null);
 
         snsClient.sendMessage("target", "some content");
     }
@@ -88,17 +92,24 @@ public class SNSClientTest {
     /**
      * Test failed submission with all failed retries
      */
-    @Test(expected = RuntimeException.class)
+    @Test
     public void sendMessageFail() {
-        new Expectations() {{
-            amazonSNS.publish((PublishRequest) any);
-            result = new AmazonServiceException("mocked error - 1");
-            result = new AmazonServiceException("mocked error - 2");
-            result = new AmazonServiceException("mocked error - 3");
-            result = null;
-        }};
+        AmazonServiceException exception1 = new AmazonServiceException("mocked error - 1");
+        exception1.setStatusCode(429);
+        AmazonServiceException exception2 = new AmazonServiceException("mocked error - 2");
+        exception2.setStatusCode(429);
+        AmazonServiceException exception3 = new AmazonServiceException("mocked error - 3");
+        exception3.setStatusCode(429);
+        
+        when(amazonSNS.publish(any(PublishRequest.class)))
+                .thenThrow(exception1)
+                .thenThrow(exception2)
+                .thenThrow(exception3)
+                .thenReturn(null);
 
-        snsClient.sendMessage("target", "some content");
+        assertThrows(RuntimeException.class, () -> {
+            snsClient.sendMessage("target", "some content");
+        });
     }
 
 }

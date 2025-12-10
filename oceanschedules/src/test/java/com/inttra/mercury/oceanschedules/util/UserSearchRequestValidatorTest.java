@@ -9,10 +9,11 @@ import com.inttra.mercury.oceanschedules.client.networkservices.participant.mode
 import com.inttra.mercury.oceanschedules.config.OceanSchedulesConfig;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
@@ -25,17 +26,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class UserSearchRequestValidatorTest {
 
-    @Mocked
+    @Mock
     CarrierService carrierService;
 
-    @Mocked
+    @Mock
     GeographyClient geographyClient;
 
     OceanSchedulesConfig config;
@@ -64,7 +67,7 @@ public class UserSearchRequestValidatorTest {
     private Map<String, String> portGroups = new HashMap<>();
     private UserSearchRequestValidator userSearchRequestValidator;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         cnsghId.setValue(CNSHA);
         cnshaId.setValue(CNSGH);
@@ -224,11 +227,9 @@ public class UserSearchRequestValidatorTest {
 
     @Test
     public void skipInvalidParameter() {
-        new Expectations() {{
-            carrierService.getScacCodes(); result = carrierScacCodes;
-            geographyClient.getGeoLocationDataByCode(AUMEL); result = Optional.of(AUMEL_GEO);
-            geographyClient.getGeoLocationDataByCode(USNYC); result = Optional.of(USNYC_GEO);
-        }};
+        when(carrierService.getScacCodes()).thenReturn(carrierScacCodes);
+        when(geographyClient.getGeoLocationDataByCode(AUMEL)).thenReturn(Optional.of(AUMEL_GEO));
+        when(geographyClient.getGeoLocationDataByCode(USNYC)).thenReturn(Optional.of(USNYC_GEO));
 
         String INVALID = "INVALID";
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
@@ -282,12 +283,9 @@ public class UserSearchRequestValidatorTest {
 
     @Test
     public void skipInvalidScas() {
-        new Expectations() {{
-            config.getSurroundingPortMapping(); result = portGroups;
-            carrierService.getScacCodes(); result = carrierScacCodes;
-            geographyClient.getGeoLocationDataByCode(AUMEL); result = Optional.of(AUMEL_GEO);
-            geographyClient.getGeoLocationDataByCode(USNYC); result = Optional.of(USNYC_GEO);
-        }};
+        when(carrierService.getScacCodes()).thenReturn(carrierScacCodes);
+        when(geographyClient.getGeoLocationDataByCode(AUMEL)).thenReturn(Optional.of(AUMEL_GEO));
+        when(geographyClient.getGeoLocationDataByCode(USNYC)).thenReturn(Optional.of(USNYC_GEO));
 
         String INVALID = " , INVALID";
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
@@ -297,7 +295,7 @@ public class UserSearchRequestValidatorTest {
         UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
         Map<String, Object>  result = validator.validate(userRequestParams);
         Set<String> validScacs = SharedUtil.getValueFromMap(SharedConstants.ENRICH_SCAC_CODE_SET, result);
-        assertEquals(validScacs.size(), 2);
+        assertEquals(2, validScacs.size());
         assertTrue(validScacs.contains(TestHelper.CMDU));
         assertTrue(validScacs.contains(TestHelper.SUDU));
     }
@@ -307,11 +305,9 @@ public class UserSearchRequestValidatorTest {
      */
     @Test
     public void noScacs() {
-        new Expectations() {{
-            carrierService.getScacCodes(); result = carrierScacCodes;
-            geographyClient.getGeoLocationDataByCode(AUMEL); result = Optional.of(AUMEL_GEO);
-            geographyClient.getGeoLocationDataByCode(USNYC); result = Optional.of(USNYC_GEO);
-        }};
+        when(carrierService.getScacCodes()).thenReturn(carrierScacCodes);
+        when(geographyClient.getGeoLocationDataByCode(AUMEL)).thenReturn(Optional.of(AUMEL_GEO));
+        when(geographyClient.getGeoLocationDataByCode(USNYC)).thenReturn(Optional.of(USNYC_GEO));
 
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
         userRequestParams.remove(SharedConstants.SCACS);
@@ -319,7 +315,7 @@ public class UserSearchRequestValidatorTest {
         Map<String, Object>  result = validator.validate(userRequestParams);
 
         Set<String> validScacs = SharedUtil.getValueFromMap(SharedConstants.ENRICH_SCAC_CODE_SET, result);
-        assertEquals(validScacs.size(), 3);
+        assertEquals(3, validScacs.size());
         assertTrue(validScacs.contains(TestHelper.CMDU));
         assertTrue(validScacs.contains(TestHelper.SUDU));
         assertTrue(validScacs.contains(TestHelper.MAEU));
@@ -331,11 +327,9 @@ public class UserSearchRequestValidatorTest {
      */
     @Test
     public void additionalLocCodes() {
-        new Expectations() {{
-            carrierService.getScacCodes(); result = carrierScacCodes;
-            geographyClient.getGeoLocationDataByCode(CNSHA); result = Optional.of(CNSHA_GEO);
-            geographyClient.getGeoLocationDataByCode(USNYC); result = Optional.of(USNYC_GEO);
-        }};
+        when(carrierService.getScacCodes()).thenReturn(carrierScacCodes);
+        when(geographyClient.getGeoLocationDataByCode(CNSHA)).thenReturn(Optional.of(CNSHA_GEO));
+        when(geographyClient.getGeoLocationDataByCode(USNYC)).thenReturn(Optional.of(USNYC_GEO));
 
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
         userRequestParams.addFirst( SharedConstants.ORIGIN_PORT, CNSHA);
@@ -343,16 +337,14 @@ public class UserSearchRequestValidatorTest {
         UserSearchRequestValidator validator  = new UserSearchRequestValidator(carrierService, geographyClient, config);
         Map<String, Object>  result = validator.validate(userRequestParams);
 
-        assertEquals(((Set)result.get(SharedConstants.ENRICH_ORIGIN_UNLOC_SET)), new HashSet<>(Arrays.asList(CNSHA, CNSGH)));
-        assertEquals(((Set)result.get(SharedConstants.ENRICH_DESTINATION_UNLOC_SET)), new HashSet<>(Arrays.asList(USNYC, USEWR)));
+        assertEquals(new HashSet<>(Arrays.asList(CNSHA, CNSGH)), ((Set)result.get(SharedConstants.ENRICH_ORIGIN_UNLOC_SET)));
+        assertEquals(new HashSet<>(Arrays.asList(USNYC, USEWR)), ((Set)result.get(SharedConstants.ENRICH_DESTINATION_UNLOC_SET)));
     }
 
     @Test
     public void invalidPort() {
-        new Expectations() {{
-            carrierService.getScacCodes(); result = carrierScacCodes;
-            geographyClient.getGeoLocationDataByCode(CNSHA); result = Optional.empty();
-        }};
+        when(carrierService.getScacCodes()).thenReturn(carrierScacCodes);
+        when(geographyClient.getGeoLocationDataByCode(CNSHA)).thenReturn(Optional.empty());
 
         String message = MercuryOSRequestException.MER_OSREQ_EX.INVALID_ORIGIN.getErrorMessage();
         MultivaluedMap<String, String> userRequestParams = createQueryParam();
@@ -362,7 +354,7 @@ public class UserSearchRequestValidatorTest {
             validator.validate(userRequestParams);
             fail("Exception not thrown");
         } catch (MercuryOSRequestException e) {
-            assertEquals(e.getErrorMessage(), message);
+            assertEquals(message, e.getErrorMessage());
         }
 
     }

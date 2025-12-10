@@ -6,10 +6,11 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.GeographyIdentifier;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierAssociation;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
@@ -24,22 +25,26 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class GeographyClientTest {
 
     private static final GenericType<List<Geography>> GEOGRAPHY_LIST_TYPE = new GenericType<List<Geography>>() {
     };
 
-    @Mocked
+    @Mock
     NetworkServiceClient networkServiceClient;
 
     ServiceDefinition geographyServiceDefinition = new ServiceDefinition();
     GeographyClient geographyClient;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp() {
         geographyServiceDefinition.setUri("https://api-alpha.inttra.com/network/reference/geography");
         geographyServiceDefinition.setName("geography");
         geographyClient = new GeographyClient(geographyServiceDefinition, networkServiceClient);
@@ -49,12 +54,13 @@ public class GeographyClientTest {
     public void getGeoLocationDataByCode() {
 
         Map<String, List<Geography>> geoMap = createGeographyList(1, "USNYC");
-        new Expectations() {{
-            networkServiceClient.get(geoMap.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap.values().stream().findFirst().get();
-        }};
+        String key = geoMap.keySet().stream().findFirst().get();
+        List<Geography> value = geoMap.values().stream().findFirst().get();
+        
+        when(networkServiceClient.get(eq(key), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value);
+        
         Optional<Geography> actualGeography = geographyClient.getGeoLocationDataByCode("USNYC");
-        assertEquals(geoMap.values().stream().findFirst().get().get(0), actualGeography.get());
+        assertEquals(value.get(0), actualGeography.get());
     }
 
     @Test
@@ -62,14 +68,18 @@ public class GeographyClientTest {
         Map<String, List<Geography>> geoMap1 = createGeographyList(1, "USNYC");
         Map<String, List<Geography>> geoMap2 = createGeographyList(2, "AUMEL");
         Map<String, List<Geography>> geoMap3 = createGeographyList(3, "SGSIN");
-        new Expectations() {{
-            networkServiceClient.get(geoMap1.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap1.values().stream().findFirst().get();
-            networkServiceClient.get(geoMap2.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap2.values().stream().findFirst().get();
-            networkServiceClient.get(geoMap3.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap3.values().stream().findFirst().get();
-        }};
+        
+        String key1 = geoMap1.keySet().stream().findFirst().get();
+        List<Geography> value1 = geoMap1.values().stream().findFirst().get();
+        String key2 = geoMap2.keySet().stream().findFirst().get();
+        List<Geography> value2 = geoMap2.values().stream().findFirst().get();
+        String key3 = geoMap3.keySet().stream().findFirst().get();
+        List<Geography> value3 = geoMap3.values().stream().findFirst().get();
+        
+        when(networkServiceClient.get(eq(key1), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value1);
+        when(networkServiceClient.get(eq(key2), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value2);
+        when(networkServiceClient.get(eq(key3), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value3);
+        
         Set<String> unLocCodes = new HashSet<>(Arrays.asList("USNYC", "AUMEL", "SGSIN"));
         Map<String, Geography> actualGeographyMap = geographyClient.buildGeographyMap(unLocCodes);
         assertEquals(3, actualGeographyMap.size());
@@ -118,10 +128,11 @@ public class GeographyClientTest {
     @Test
     public void getAllAlternateIdentifiers() {
         Map<String, List<Geography>> geoMap = createGeographyList(1, "USNYC");
-        new Expectations() {{
-            networkServiceClient.get(geoMap.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap.values().stream().findFirst().get();
-        }};
+        String key = geoMap.keySet().stream().findFirst().get();
+        List<Geography> value = geoMap.values().stream().findFirst().get();
+        
+        when(networkServiceClient.get(eq(key), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value);
+        
         Optional<Geography> actualGeography = geographyClient.getGeoLocationDataByCode("USNYC");
         assertEquals(3, actualGeography.get().getIdentifiersAndAssociations().size());
         assertTrue(actualGeography.get().getIdentifiersAndAssociations().contains("USNYC"));
@@ -142,10 +153,11 @@ public class GeographyClientTest {
         geographyIdentifier.setEffectiveUntilUtc(calendar.getTime());
         geoMap.forEach((key, value) -> value.get(0).getIdentifiers().add(geographyIdentifier));
 
-        new Expectations() {{
-            networkServiceClient.get(geoMap.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap.values().stream().findFirst().get();
-        }};
+        String key = geoMap.keySet().stream().findFirst().get();
+        List<Geography> value = geoMap.values().stream().findFirst().get();
+        
+        when(networkServiceClient.get(eq(key), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value);
+        
         Optional<Geography> actualGeography = geographyClient.getGeoLocationDataByCode("USNYC");
         assertEquals(3, actualGeography.get().getIdentifiers().size());
         assertEquals(1, actualGeography.get().getIdentifierAssociations().size());
@@ -165,10 +177,11 @@ public class GeographyClientTest {
         locationIdentifierAssociation.setValue("inactive");
         geoMap.forEach((key, value) -> value.get(0).getIdentifierAssociations().add(locationIdentifierAssociation));
 
-        new Expectations() {{
-            networkServiceClient.get(geoMap.keySet().stream().findFirst().get(), (MultivaluedHashMap) any, GEOGRAPHY_LIST_TYPE);
-            result = geoMap.values().stream().findFirst().get();
-        }};
+        String key = geoMap.keySet().stream().findFirst().get();
+        List<Geography> value = geoMap.values().stream().findFirst().get();
+        
+        when(networkServiceClient.get(eq(key), any(MultivaluedHashMap.class), eq(GEOGRAPHY_LIST_TYPE))).thenReturn(value);
+        
         Optional<Geography> actualGeography = geographyClient.getGeoLocationDataByCode("USNYC");
         assertEquals(2, actualGeography.get().getIdentifiers().size());
         assertEquals(2, actualGeography.get().getIdentifierAssociations().size());
