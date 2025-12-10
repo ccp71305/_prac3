@@ -10,9 +10,14 @@ import com.inttra.mercury.ums.model.user.UserRole;
 import com.inttra.mercury.ums.services.client.UserClient;
 
 import jakarta.inject.Inject;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
+import java.util.TreeSet;
+
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.ums.misc.RequestHelper.getSelectionValuesForPrimaryCompany;
@@ -73,7 +78,8 @@ public class RoleOptionsBuilder extends OptionsBuilder {
                         .name(Strings.isNullOrEmpty(userRole.getName()) ? userRole.getRole() : userRole.getName())
                         .description(userRole.getDescription())
                         .build())
-                .collect(Collectors.toSet());
+                .sorted(Comparator.comparing(Option::getName, Comparator.nullsLast(String::compareToIgnoreCase)))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     /**
@@ -86,6 +92,10 @@ public class RoleOptionsBuilder extends OptionsBuilder {
     @Override
     public Set<Option> getAllOptions(String token, List<String> previousSelectionList, Integer limit, Integer offset, String searchText) {
         // Optimize: single return, correct null/empty check, LIKE (contains) filter only if searchText is not null/empty
+        Comparator<Option> nameComparator = Comparator.comparing(
+            Option::getName,
+            Comparator.nullsLast(String::compareToIgnoreCase)
+        );
         return previousSelectionList.stream()
             .map(primaryCompanyId -> userClient.getUserRolesForCompany(token, primaryCompanyId))
             .flatMap(List::stream)
@@ -102,6 +112,6 @@ public class RoleOptionsBuilder extends OptionsBuilder {
                 .name(userRole.getName())
                 .description(userRole.getDescription())
                 .build())
-            .collect(Collectors.toSet());
+            .collect(Collectors.toCollection(() -> new TreeSet<>(nameComparator)));
     }
 }
