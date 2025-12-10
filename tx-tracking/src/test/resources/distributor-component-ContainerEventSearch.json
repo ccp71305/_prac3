@@ -1,0 +1,49 @@
+{
+  "took": 5,
+  "timed_out": false,
+  "_shards": {
+    "total": 120,
+    "successful": 120,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": 2,
+    "max_score": null,
+    "hits": [
+      {
+        "_index": "txtrack-event-2024-11-28",
+        "_type": "event",
+        "_id": "dist123",
+        "_score": null,
+        "_source": {
+          "eventId": "dist-event-123",
+          "runId": "dist-run-123",
+          "component": "distributor",
+          "timestamp": "2024-11-28 10:00:00.00",
+          "workflowId": "dist-wf-123",
+          "startTimestamp": "2024-11-28 10:00:00.00",
+          "status": "success",
+          "eventContent": {
+            "messageId": "dist-msg-123",
+            "exitStatus": "success",
+            "fileName": "distributor-file.xml",
+            "bucket": "distributor-bucket",
+            "projections": {
+              "outboundEdiId": "DIST_EDI_001",
+              "outboundCustomerId": "DIST_CUST_001",
+              "containerEventOutboundCreateDate": "2024-11-28 10:00:00",
+              "subscriptionHashKey": "DIST_HASH_001",
+              "outboundIntegrationProfileFormatId": "DIST_IPF_001",
+              "containerEventOutboundSortKey": "DIST_SORT_001"
+            }
+          },
+          "tokens": {
+            "s3DeliveryFileName": "customer-delivery-file.xml"
+          }
+        }
+      }
+    ]
+  }
+}
+
