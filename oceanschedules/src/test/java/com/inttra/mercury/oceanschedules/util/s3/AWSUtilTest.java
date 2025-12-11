@@ -2,10 +2,10 @@ package com.inttra.mercury.oceanschedules.util.s3;
 
 import com.amazonaws.AmazonServiceException;
 import com.inttra.mercury.oceanschedules.util.AWSUtil;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class AWSUtilTest {
 

@@ -4,9 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSServiceException;
 import com.inttra.mercury.oceanschedules.service.CarrierService;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.core.Response;
 import java.util.ArrayList;
@@ -15,23 +17,25 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
 
 
 /**
  * Unit tests for the TestCarrierResource class
  * 
  */
+@ExtendWith(MockitoExtension.class)
 public class SubscribedCarrierResourceTest {
 
     private final static ObjectMapper objectMapper = new ObjectMapper();
-    private SubscribedCarrierResource subscribedCarrierResource;
 
-    @Mocked
+    @Mock
     private CarrierService carrierService;
 
-    public SubscribedCarrierResourceTest() {
-    }
+    @InjectMocks
+    private SubscribedCarrierResource subscribedCarrierResource;
 
 
     /**
@@ -42,14 +46,11 @@ public class SubscribedCarrierResourceTest {
     public void testValidRequest() {
         List<CarrierData> osCarriers = createCarrierDataList();
 
-        new Expectations() {{
-            carrierService.getCarriers(); result = osCarriers;
-        }};
+        when(carrierService.getCarriers()).thenReturn(osCarriers);
 
-        subscribedCarrierResource = new SubscribedCarrierResource(carrierService);
         Response response = subscribedCarrierResource.get();
         ArrayList<String> root = (ArrayList<String> )response.getEntity();
-        assertEquals("Expected 200 on successful response", 200, response.getStatus());
+        assertEquals(200, response.getStatus(), "Expected 200 on successful response");
         assertEquals(3, root.size());
     }
 
@@ -58,14 +59,13 @@ public class SubscribedCarrierResourceTest {
      * Issues with accessing network is the only way for a failure to occur
      * MercuryOSServiceException would be thrown in this case (or any unhandled exception)
      */
-    @Test(expected = MercuryOSServiceException.class)
+    @Test
     public void testExceptionReponse() {
-        new Expectations() {{
-            carrierService.getCarriers(); result = new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND);
-        }};
+        when(carrierService.getCarriers()).thenThrow(new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.NO_CARRIER_DATA_FOUND));
 
-        subscribedCarrierResource = new SubscribedCarrierResource(carrierService);
-        Response response = subscribedCarrierResource.get();
+        assertThrows(MercuryOSServiceException.class, () -> {
+            subscribedCarrierResource.get();
+        });
     }
 
     private List<CarrierData> createCarrierDataList() {

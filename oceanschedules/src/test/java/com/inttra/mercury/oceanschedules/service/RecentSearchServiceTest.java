@@ -9,8 +9,11 @@ import com.inttra.mercury.oceanschedules.persistence.userData.model.LocationSear
 import com.inttra.mercury.oceanschedules.persistence.userData.model.ScheduleUserData;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.UserDataType;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -22,17 +25,19 @@ import java.util.Optional;
 
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class RecentSearchServiceTest {
 
     private RecentSearchService recentSearchService;
 
+    @Mock
     private UserDataMapper mockedUserDataMapper;
 
+    @Mock
     private GeographyClient mockedGeoLocationService;
 
     private LocationSearch testLocationSearch = getFakeLocationSearch2();
@@ -42,10 +47,8 @@ public class RecentSearchServiceTest {
     private String testJson;
 
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
-        mockedUserDataMapper = mock(UserDataMapper.class);
-        mockedGeoLocationService = mock(GeographyClient.class);
         recentSearchService = new RecentSearchService(new UserDataDao(mockedUserDataMapper), mockedGeoLocationService);
 
         List<LocationSearch> locationSearches = new ArrayList<>();

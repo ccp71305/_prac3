@@ -4,16 +4,19 @@ import com.inttra.mercury.oceanschedules.model.VesselDetails;
 import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsDao;
 import com.inttra.mercury.oceanschedules.persistence.vesselDetails.ScheduleVesselDetailsMapper;
 import com.inttra.mercury.oceanschedules.persistence.vesselDetails.model.ScheduleVesselDetails;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.Mockito.mock;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class VesselDetailsServiceTest {
 
     /**
@@ -23,11 +26,11 @@ public class VesselDetailsServiceTest {
      */
     private VesselDetailsService vesselDetailsService;
 
+    @Mock
     private ScheduleVesselDetailsMapper mockVesselDetailsMapper;
 
-    @Before
-    public void setUp() throws Exception {
-        mockVesselDetailsMapper = mock(ScheduleVesselDetailsMapper.class);
+    @BeforeEach
+    public void setUp() {
         vesselDetailsService = new VesselDetailsService(new ScheduleVesselDetailsDao(mockVesselDetailsMapper));
     }
 

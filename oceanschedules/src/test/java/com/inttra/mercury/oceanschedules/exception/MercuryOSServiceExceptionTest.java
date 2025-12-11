@@ -1,7 +1,9 @@
 package com.inttra.mercury.oceanschedules.exception;
 
-import junit.framework.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.UUID;
 
@@ -22,7 +24,7 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionEnumOnlyNull() {
         System.out.println("testMercuryOSServiceExceptionEnumOnlyNull");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(null);
-        Assert.assertEquals("Exception errorCode matches ", MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(), mercuryOSServiceException.getErrorCode());
+        assertEquals(MercuryOSServiceException.MER_OSSVC_EX.GENERIC_SERVICE_EXCEPTION.getErrorCode(), mercuryOSServiceException.getErrorCode(), "Exception errorCode matches ");
     }
     
     /*
@@ -33,7 +35,7 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionEnumOnlyInterruptionIdNotProvided() {
         System.out.println("testMercuryOSServiceExceptionEnumOnlyInterruptionIdNotProvided");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
-        Assert.assertNotNull("Exception interruptionId is not null ", mercuryOSServiceException.getInterruptionId());
+        assertNotNull(mercuryOSServiceException.getInterruptionId(), "Exception interruptionId is not null ");
     }
 
     /*
@@ -44,7 +46,7 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionEnumOnlyErrorCode() {
         System.out.println("testMercuryOSServiceExceptionEnumOnlyErrorCode");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        Assert.assertEquals("Exception errorCode matches ", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorCode(), mercuryOSServiceException.getErrorCode());
+        assertEquals(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorCode(), mercuryOSServiceException.getErrorCode(), "Exception errorCode matches ");
     }
 
     /*
@@ -55,7 +57,7 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionEnumOnlyErrorMessage() {
         System.out.println("testMercuryOSServiceExceptionEnumOnlyErrorMessage");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        Assert.assertEquals("Exception errorMessage matches ", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorMessage(), mercuryOSServiceException.getErrorMessage());
+        assertEquals(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorMessage(), mercuryOSServiceException.getErrorMessage(), "Exception errorMessage matches ");
     }
 
     /*
@@ -66,7 +68,7 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionInterruptionIdNull() {
         System.out.println("testMercuryOSServiceExceptionInterruptionIdNull");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(null, MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_CREATE_EXCEPTION);
-        Assert.assertNotNull("Exception interruptionId is not null ", mercuryOSServiceException.getInterruptionId());
+        assertNotNull(mercuryOSServiceException.getInterruptionId(), "Exception interruptionId is not null ");
     }
 
     /*
@@ -78,7 +80,7 @@ public class MercuryOSServiceExceptionTest {
         System.out.println("testMercuryOSServiceExceptionErrorCode");
         UUID uuid = UUID.randomUUID();
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(uuid, MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        Assert.assertEquals("Exception uuid matches ", uuid, mercuryOSServiceException.getInterruptionId());
+        assertEquals(uuid, mercuryOSServiceException.getInterruptionId(), "Exception uuid matches ");
     }
 
     /*
@@ -89,7 +91,7 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionErrorCode() {
         System.out.println("testMercuryOSServiceExceptionErrorCode");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(UUID.randomUUID(), MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        Assert.assertEquals("Exception errorCode matches ", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorCode(), mercuryOSServiceException.getErrorCode());
+        assertEquals(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorCode(), mercuryOSServiceException.getErrorCode(), "Exception errorCode matches ");
     }
 
     /*
@@ -100,6 +102,6 @@ public class MercuryOSServiceExceptionTest {
     public void testMercuryOSServiceExceptionErrorMessage() {
         System.out.println("testMercuryOSServiceExceptionErrorMessage");
         MercuryOSServiceException mercuryOSServiceException = new MercuryOSServiceException(UUID.randomUUID(), MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION);
-        Assert.assertEquals("Exception errorMessage matches ", MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorMessage(), mercuryOSServiceException.getErrorMessage());
+        assertEquals(MercuryOSServiceException.MER_OSSVC_EX.RESOURCE_FETCH_EXCEPTION.getErrorMessage(), mercuryOSServiceException.getErrorMessage(), "Exception errorMessage matches ");
     }
 }

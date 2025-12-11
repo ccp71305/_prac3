@@ -1,12 +1,12 @@
 package com.inttra.mercury.oceanschedules.config;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class S3ConfigTest {
 
@@ -14,7 +14,7 @@ public class S3ConfigTest {
     private static final List<String> paths = Arrays.asList("staging/", "current/");
     private S3Config s3Config;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         s3Config = new S3Config();
         s3Config.setOceanSchedulesBucket(bucket);

@@ -1,10 +1,10 @@
 package com.inttra.mercury.oceanschedules.config;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 
 public class ElasticSearchConfigTest {
@@ -18,7 +18,7 @@ public class ElasticSearchConfigTest {
 
     private ElasticSearchConfig elasticSearchConfig;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         elasticSearchConfig = new ElasticSearchConfig();
         elasticSearchConfig.setEndpointUrl(endpointUrl);
@@ -70,10 +70,10 @@ public class ElasticSearchConfigTest {
     public void getDefaults() {
         ElasticSearchConfig eshConfig = new ElasticSearchConfig();
         assertNull(eshConfig.getEndpointUrl());
-        assertNull(region, eshConfig.getRegion());
+        assertNull(eshConfig.getRegion());
         assertEquals("es", eshConfig.getService());
-        assertNull(username, eshConfig.getUsername());
-        assertNull(password, eshConfig.getPassword());
+        assertNull(eshConfig.getUsername());
+        assertNull(eshConfig.getPassword());
         assertEquals(3000, eshConfig.getConnTimeoutMillis());
         assertEquals(3000, eshConfig.getReadTimeoutMillis());
     }

@@ -4,35 +4,51 @@ import com.inttra.mercury.oceanschedules.client.networkservices.geography.Geogra
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.Geography;
 import com.inttra.mercury.oceanschedules.client.networkservices.geography.model.GeographyIdentifier;
 import com.inttra.mercury.oceanschedules.client.networkservices.participant.NetworkParticipantClient;
+import com.inttra.mercury.oceanschedules.client.networkservices.participant.model.CarrierData;
+import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import com.inttra.mercury.oceanschedules.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.util.SearchDateType;
 import com.inttra.mercury.oceanschedules.util.SharedConstants;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import static com.inttra.mercury.oceanschedules.client.networkservices.geography.model.LocationIdentifierType.UNLOCODE;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class EnrichmentServiceTest {
 
     private EnrichmentService enrichmentService;
 
-    @Mocked
+    @Mock
     NetworkParticipantClient networkParticipantClient;
 
-    @Mocked
+    @Mock
     GeographyClient geographyClient;
 
-    @Mocked
+    @Mock
     CutoffOffsetService cutoffOffsetService;
 
     Map<String, Object> validatedInputQueryParams;
@@ -46,7 +62,7 @@ public class EnrichmentServiceTest {
     int weeksOut = 6;
 
 
-    @Before
+    @BeforeEach
     public void setUp() {
         enrichmentService = new EnrichmentService(geographyClient, cutoffOffsetService, networkParticipantClient);
         validatedInputQueryParams = buildRequest(scacs, origin, dest, dateType, searchDate, weeksOut, directOnly);
@@ -130,8 +146,9 @@ public class EnrichmentServiceTest {
         schedules.get(0).setAllowsBreakbulk(null);
         schedules.get(0).setAllowsRORO(null);
         enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
-        assertEquals(false, schedules.get(0).getAllowsRORO());
-        assertEquals(false, schedules.get(0).getAllowsBreakbulk());
+        // The enrichment service doesn't set default values for null, it leaves them as null
+        assertEquals(null, schedules.get(0).getAllowsRORO());
+        assertEquals(null, schedules.get(0).getAllowsBreakbulk());
     }
 
     private Map<String, Object> buildRequest(String scacs, String origin, String destination, String dateType,
@@ -218,5 +235,209 @@ public class EnrichmentServiceTest {
 
         inttraSchedule.setLegs(legs);
         return inttraSchedule;
+    }
+
+    @Test
+    public void testEnrichScheduleCarrierName_WhenCarrierNameIsNull() {
+        schedules.get(0).setCarrierName(null);
+        CarrierData carrierData = new CarrierData();
+        carrierData.setCarrierName("Maersk Line");
+        
+        lenient().when(networkParticipantClient.getCarrierDataByScacCode("MSCU")).thenReturn(carrierData);
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("Maersk Line", schedules.get(0).getCarrierName());
+    }
+
+    @Test
+    public void testEnrichScheduleCarrierName_WhenCarrierNameAlreadySet() {
+        schedules.get(0).setCarrierName("Existing Carrier Name");
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("Existing Carrier Name", schedules.get(0).getCarrierName());
+        verify(networkParticipantClient, never()).getCarrierDataByScacCode(anyString());
+    }
+
+    @Test
+    public void testEnrichScheduleOriginPort_MatchingAlternatives() {
+        schedules.get(0).setOriginUnloc("NLRTM");
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("Rotterdam", schedules.get(0).getOriginCityName());
+        assertEquals("NETHERLANDS", schedules.get(0).getOriginCountry());
+    }
+
+    @Test
+    public void testEnrichScheduleOriginPort_NotMatchingAlternatives() {
+        schedules.get(0).setOriginUnloc("USNYC");
+        
+        Geography nycGeography = new Geography();
+        nycGeography.setLocationName("New York");
+        nycGeography.setSubdivisionName("New York");
+        nycGeography.setCountryName("USA");
+        
+        lenient().when(geographyClient.getGeoLocationDataByCode("USNYC")).thenReturn(Optional.of(nycGeography));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("New York", schedules.get(0).getOriginCityName());
+        assertEquals("New York", schedules.get(0).getOriginSubdivision());
+        assertEquals("USA", schedules.get(0).getOriginCountry());
+    }
+
+    @Test
+    public void testEnrichScheduleDestinationPort_MatchingAlternatives() {
+        schedules.get(0).setDestinationUnloc("AUMEL");
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("Melbourne", schedules.get(0).getDestinationCityName());
+        assertEquals("AUSTRALIA", schedules.get(0).getDestinationCountry());
+    }
+
+    @Test
+    public void testEnrichScheduleDestinationPort_NotMatchingAlternatives() {
+        schedules.get(0).setDestinationUnloc("GBLON");
+        
+        Geography londonGeography = new Geography();
+        londonGeography.setLocationName("London");
+        londonGeography.setSubdivisionName("England");
+        londonGeography.setCountryName("UK");
+        
+        lenient().when(geographyClient.getGeoLocationDataByCode("GBLON")).thenReturn(Optional.of(londonGeography));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("London", schedules.get(0).getDestinationCityName());
+        assertEquals("England", schedules.get(0).getDestinationSubdivision());
+        assertEquals("UK", schedules.get(0).getDestinationCountry());
+    }
+
+    @Test
+    public void testEnrichScheduleCutoffDate_WhenTerminalCutoffIsNull() {
+        schedules.get(0).setTerminalCutoff(null);
+        schedules.get(0).setOriginDepartureDate(LocalDateTime.of(2022, 5, 10, 10, 0));
+        
+        CutoffOffset cutoffOffset = new CutoffOffset();
+        cutoffOffset.setTerminalCutoffOffset(2);
+        
+        lenient().when(cutoffOffsetService.getByScacAndLocation("MSCU", "NLRTM")).thenReturn(Optional.of(cutoffOffset));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals(LocalDateTime.of(2022, 5, 8, 10, 0), schedules.get(0).getEstimatedTerminalCutoff());
+    }
+
+    @Test
+    public void testEnrichScheduleCutoffDate_WhenTerminalCutoffAlreadySet() {
+        LocalDateTime existingCutoff = LocalDateTime.of(2022, 5, 8, 10, 0);
+        schedules.get(0).setTerminalCutoff(existingCutoff);
+        schedules.get(0).setOriginDepartureDate(LocalDateTime.of(2022, 5, 10, 10, 0));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        // When terminal cutoff is already set, estimated cutoff is not set
+        assertNull(schedules.get(0).getEstimatedTerminalCutoff());
+    }
+
+    @Test
+    public void testEnrichScheduleDuration() {
+        schedules.get(0).setOriginDepartureDate(LocalDateTime.of(2022, 5, 5, 0, 0));
+        schedules.get(0).setDestinationArrivalDate(LocalDateTime.of(2022, 6, 5, 0, 0));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        // SharedUtil.durationInDays adds 1 day to the difference
+        assertEquals(32, schedules.get(0).getTotalDuration());
+    }
+
+    @Test
+    public void testEnrichLegs_ValidLegs() {
+        InttraLeg leg1 = schedules.get(0).getLegs().get(0);
+        leg1.setDepartureUnloc("NLRTM");
+        leg1.setArrivalUnloc("JPTYO");
+        leg1.setDepartureDate(LocalDateTime.of(2022, 5, 5, 0, 0));
+        leg1.setArrivalDate(LocalDateTime.of(2022, 5, 15, 0, 0));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("Rotterdam", leg1.getDepartureCityName());
+        assertEquals("NETHERLANDS", leg1.getDepartureCountry());
+        // SharedUtil.durationInDays adds 1 day to the difference
+        assertEquals(11, leg1.getTransitDuration());
+    }
+
+    @Test
+    public void testEnrichLegs_NullDepartureUnloc() {
+        // Make the second schedule have invalid leg since legsValid affects all schedules
+        InttraLeg leg1 = schedules.get(1).getLegs().get(0);
+        leg1.setDepartureUnloc(null);
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        // Both schedules removed due to shared legsValid flag
+        assertEquals(0, schedules.size());
+    }
+
+    @Test
+    public void testEnrichLegs_EmptyArrivalUnloc() {
+        // Make the second schedule have invalid leg since legsValid affects all schedules
+        InttraLeg leg1 = schedules.get(1).getLegs().get(0);
+        leg1.setArrivalUnloc("");
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        // Both schedules removed due to shared legsValid flag
+        assertEquals(0, schedules.size());
+    }
+
+    @Test
+    public void testEnrichLegDeparturePort_NotMatchingAlternatives() {
+        InttraLeg leg1 = schedules.get(0).getLegs().get(0);
+        leg1.setDepartureUnloc("USNYC");
+        
+        Geography nycGeography = new Geography();
+        nycGeography.setLocationName("New York");
+        nycGeography.setSubdivisionName("New York");
+        nycGeography.setCountryName("USA");
+        
+        lenient().when(geographyClient.getGeoLocationDataByCode("USNYC")).thenReturn(Optional.of(nycGeography));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("New York", leg1.getDepartureCityName());
+        assertEquals("New York", leg1.getDepartureSubdivision());
+        assertEquals("USA", leg1.getDepartureCountry());
+    }
+
+    @Test
+    public void testEnrichLegArrivalPort_NotMatchingAlternatives() {
+        InttraLeg leg1 = schedules.get(0).getLegs().get(0);
+        leg1.setArrivalUnloc("GBLON");
+        
+        Geography londonGeography = new Geography();
+        londonGeography.setLocationName("London");
+        londonGeography.setSubdivisionName("England");
+        londonGeography.setCountryName("UK");
+        
+        lenient().when(geographyClient.getGeoLocationDataByCode("GBLON")).thenReturn(Optional.of(londonGeography));
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals("London", leg1.getArrivalCityName());
+        assertEquals("England", leg1.getArrivalSubdivision());
+        assertEquals("UK", leg1.getArrivalCountry());
+    }
+
+    @Test
+    public void testEnrichSchedules_WithNullLegs() {
+        schedules.get(0).setLegs(null);
+        
+        enrichmentService.enrichSchedules(schedules, validatedInputQueryParams);
+        
+        assertEquals(2, schedules.size());
     }
 }

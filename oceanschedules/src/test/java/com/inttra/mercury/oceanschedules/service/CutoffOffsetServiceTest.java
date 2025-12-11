@@ -4,16 +4,16 @@ import com.inttra.mercury.oceanschedules.model.CutoffOffset;
 import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetDao;
 import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.ScheduleCutoffOffsetMapper;
 import com.inttra.mercury.oceanschedules.persistence.cutoffOffset.model.ScheduleCutoffOffset;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -29,7 +29,7 @@ public class CutoffOffsetServiceTest {
     private List<ScheduleCutoffOffset> testList = new ArrayList<>();
     private ScheduleCutoffOffset testCutoffOffset;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mockMapper = mock(ScheduleCutoffOffsetMapper.class);
         service = new CutoffOffsetService(new ScheduleCutoffOffsetDao(mockMapper));
@@ -72,7 +72,7 @@ public class CutoffOffsetServiceTest {
                 .thenReturn(testList);
         Optional<List<CutoffOffset>> cutoffOffsetList = service.getAll();
         assertTrue(cutoffOffsetList.isPresent());
-        assertEquals("Execpted count is 4", 4, cutoffOffsetList.get().size());
+        assertEquals(4, cutoffOffsetList.get().size(), "Execpted count is 4");
     }
 
     /**
@@ -84,7 +84,7 @@ public class CutoffOffsetServiceTest {
                 .thenReturn(testList);
         Optional<List<CutoffOffset>> cutoffOffsetList = service.getByScac("ANNU");
         assertTrue(cutoffOffsetList.isPresent());
-        assertEquals("Execpted count is 4", 4, cutoffOffsetList.get().size());
+        assertEquals(4, cutoffOffsetList.get().size(), "Execpted count is 4");
     }
 
     /**
@@ -96,7 +96,7 @@ public class CutoffOffsetServiceTest {
                 .thenReturn(testCutoffOffset);
         Optional<CutoffOffset> cutoffOffset = service.getByScacAndLocation("ANNU", "USNYC");
         assertTrue(cutoffOffset.isPresent());
-        assertEquals("Execpted cutoff value is 2", 2, cutoffOffset.get().getTerminalCutoffOffset());
+        assertEquals(2, cutoffOffset.get().getTerminalCutoffOffset(), "Execpted cutoff value is 2");
     }
 
     /**

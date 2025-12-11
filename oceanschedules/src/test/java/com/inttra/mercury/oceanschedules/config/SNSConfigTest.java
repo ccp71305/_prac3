@@ -1,10 +1,10 @@
 package com.inttra.mercury.oceanschedules.config;
 
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SNSConfigTest {
     private static final String loader = "loaderArn";
@@ -12,7 +12,7 @@ public class SNSConfigTest {
     private static final String staging = "stagingArn";
     private SNSConfig snsConfig;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         snsConfig = new SNSConfig();
         snsConfig.setOceanSchedulesLoaderArn(loader);

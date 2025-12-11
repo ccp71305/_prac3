@@ -4,10 +4,11 @@ import com.inttra.mercury.exception.MercuryUuidException;
 import com.inttra.mercury.oceanschedules.exception.MercuryOSRequestException;
 import com.inttra.mercury.oceanschedules.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.service.ScheduleSearchService;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
@@ -17,29 +18,35 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for the ScheduleResource class
  * 
  */
+@ExtendWith(MockitoExtension.class)
 public class ScheduleResourceTest {
     
     private ScheduleResource scheduleResource;
 
-    @Mocked
+    @Mock
     private ScheduleSearchService scheduleSearchService;
 
-    @Mocked
+    @Mock
     private UriInfo uriInfo;
 
-    @Mocked
+    @Mock
     private SecurityContext securityContext;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         scheduleResource = new ScheduleResource(scheduleSearchService);
+        // Stub uriInfo.getQueryParameters() to return empty map by default
+        lenient().when(uriInfo.getQueryParameters()).thenReturn(new jakarta.ws.rs.core.MultivaluedHashMap<>());
     }
     
     /**
@@ -47,31 +54,28 @@ public class ScheduleResourceTest {
      */
     @Test
     public void testGetSchedulesEmptyResponse() {
-        new Expectations() {{
-            scheduleSearchService.getSchedules((MultivaluedMap<String, String>) any);
-            result = Collections.emptyList();
-        }};
+        when(scheduleSearchService.getSchedules(any(MultivaluedMap.class)))
+            .thenReturn(Collections.emptyList());
 
         Response scheduleResponse = scheduleResource.getSchedules(uriInfo, securityContext);
-        assertEquals("Expected 200 on successful response", 200, scheduleResponse.getStatus());
+        assertEquals(200, scheduleResponse.getStatus(), "Expected 200 on successful response");
         List<InttraSchedule> schedules = (List<InttraSchedule>)scheduleResponse.getEntity();
-        assertEquals("Expected No results", 0, schedules.size());
+        assertEquals(0, schedules.size(), "Expected No results");
     }
 
     /**
      * Test Exception from scheduleSearchService
      */
-    @Test(expected = MercuryUuidException.class)
+    @Test
     public void testExceptionFromGetSchedules() {
         int errorCode = 999999999;
         String errorMessage = "mocked error";
-        new Expectations() {{
-            scheduleSearchService.getSchedules((MultivaluedMap<String, String>) any);
-            result = new MercuryUuidException(errorCode, errorMessage);
-        }};
+        when(scheduleSearchService.getSchedules(any(MultivaluedMap.class)))
+            .thenThrow(new MercuryUuidException(errorCode, errorMessage));
 
-        Response scheduleResponse = scheduleResource.getSchedules(uriInfo, securityContext);
-        fail("Should not have reached this point");
+        assertThrows(MercuryUuidException.class, () -> {
+            scheduleResource.getSchedules(uriInfo, securityContext);
+        });
     }
 
 
@@ -80,28 +84,25 @@ public class ScheduleResourceTest {
      */
     @Test
     public void testGetSchedulesSuccessResponseCode() {
-        new Expectations() {{
-            scheduleSearchService.getSchedules((MultivaluedMap<String, String>) any);
-            result = Arrays.asList(new InttraSchedule(), new InttraSchedule());
-        }};
+        when(scheduleSearchService.getSchedules(any(MultivaluedMap.class)))
+            .thenReturn(Arrays.asList(new InttraSchedule(), new InttraSchedule()));
 
         Response scheduleResponse = scheduleResource.getSchedules(uriInfo, securityContext);
-        assertEquals("Expected 200 on successful response", 200, scheduleResponse.getStatus());
+        assertEquals(200, scheduleResponse.getStatus(), "Expected 200 on successful response");
         List<InttraSchedule> schedules = (List<InttraSchedule>)scheduleResponse.getEntity();
-        assertEquals("Expected two results", 2, schedules.size());
+        assertEquals(2, schedules.size(), "Expected two results");
     }
 
     /**
      * Test of missing required query parameter
      */
-    @Test(expected = MercuryOSRequestException.class)
+    @Test
     public void invalidQueryParameter() {
-        new Expectations() {{
-            scheduleSearchService.getSchedules((MultivaluedMap<String, String>) any);
-            result = new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM);
-        }};
+        when(scheduleSearchService.getSchedules(any(MultivaluedMap.class)))
+            .thenThrow(new MercuryOSRequestException(MercuryOSRequestException.MER_OSREQ_EX.MISSING_REQUIRED_QUERY_PARAM));
 
-        Response scheduleResponse = scheduleResource.getSchedules(uriInfo, securityContext);
-        fail("Should not have reached this point");
+        assertThrows(MercuryUuidException.class, () -> {
+            scheduleResource.getSchedules(uriInfo, securityContext);
+        });
     }
 }

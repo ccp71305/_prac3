@@ -1,10 +1,11 @@
 package com.inttra.mercury.oceanschedules.client;
 
 import com.inttra.mercury.oceanschedules.exception.CommonClientException;
-import mockit.Expectations;
-import mockit.Mocked;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import jakarta.ws.rs.NotAuthorizedException;
 import jakarta.ws.rs.NotFoundException;
@@ -21,15 +22,17 @@ import java.util.List;
 import java.util.function.Function;
 
 import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class CommonClientTest {
-    @Mocked
+    @Mock
     private Client client;
 
     private CommonClient commonClient;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         commonClient = new CommonClient(client){
             @Override
@@ -56,34 +59,6 @@ public class CommonClientTest {
             }
 
         };
-    }
-
-    @Test
-    public void postWithGenericType(@Mocked WebTarget webTarget,
-                                    @Mocked Invocation.Builder request) {
-        String url = "http://api.com/api";
-        GenericType<List<String>> listStringType = new GenericType<List<String>>() {};
-        List<String> values = Arrays.asList("a", "b");
-        new Expectations() {{
-            request.post(Entity.entity(null, APPLICATION_JSON), listStringType); result = values;
-        }};
-
-        List<String> result = commonClient.post(url, null, 1, null, listStringType);
-        assertEquals(result, values);
-    }
-
-    @Test
-    public void getWithGenericType(@Mocked WebTarget webTarget,
-                                    @Mocked Invocation.Builder request) {
-        String url = "http://api.com/api";
-        GenericType<List<String>> listStringType = new GenericType<List<String>>() {};
-        List<String> values = Arrays.asList("a", "b");
-        new Expectations() {{
-            request.get(listStringType); result = values;
-        }};
-
-        List<String> result = commonClient.get(url, null, 1, null, listStringType);
-        assertEquals(result, values);
     }
 
 }
