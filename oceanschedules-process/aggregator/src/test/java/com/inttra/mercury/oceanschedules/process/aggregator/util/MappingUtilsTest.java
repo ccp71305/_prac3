@@ -9,7 +9,6 @@ import com.inttra.mercury.oceanschedules.process.common.model.SparkPortPairSched
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -198,5 +197,264 @@ class MappingUtilsTest {
         assertFalse(MappingUtils.checkLloydsCodeValid("9999999"));
         // Null
         assertFalse(MappingUtils.checkLloydsCodeValid(null));
+    }
+
+    @Test
+    void testCheckLloydsCodeValid_withInvalidChecksum_shouldReturnFalse() {
+        assertFalse(MappingUtils.checkLloydsCodeValid("9074720"));
+    }
+
+    @Test
+    void testCheckLloydsCodeValid_withLongCode_shouldReturnFalse() {
+        assertFalse(MappingUtils.checkLloydsCodeValid("12345678"));
+    }
+
+    @Test
+    void testCheckLloydsCodeValid_withMixedCharacters_shouldReturnFalse() {
+        assertFalse(MappingUtils.checkLloydsCodeValid("123ABC7"));
+    }
+
+    @Test
+    void testToBooleanDefaultIfNull_withTrue_shouldReturnTrue() {
+        assertTrue(MappingUtils.toBooleanDefaultIfNull(true, false));
+    }
+
+    @Test
+    void testToBooleanDefaultIfNull_withFalse_shouldReturnFalse() {
+        assertFalse(MappingUtils.toBooleanDefaultIfNull(false, true));
+    }
+
+    @Test
+    void testToBooleanDefaultIfNull_withNullAndDefaultTrue_shouldReturnTrue() {
+        assertTrue(MappingUtils.toBooleanDefaultIfNull(null, true));
+    }
+
+    @Test
+    void testToBooleanDefaultIfNull_withNullAndDefaultFalse_shouldReturnFalse() {
+        assertFalse(MappingUtils.toBooleanDefaultIfNull(null, false));
+    }
+
+    @Test
+    void testMapSparktoInttraSchedule_withNullActionType_shouldDefaultToReissue() {
+        SparkPortPairSchedule sparkSchedule = new SparkPortPairSchedule();
+        sparkSchedule.setActionType(null);
+
+        InttraSchedule result = MappingUtils.mapSparktoInttraSchedule(sparkSchedule);
+
+        assertEquals(ActionType.REISSUE, result.getActionType());
+    }
+
+    @Test
+    void testMapSparktoInttraSchedule_withBlankDates_shouldReturnNullDates() {
+        SparkPortPairSchedule sparkSchedule = new SparkPortPairSchedule();
+        sparkSchedule.setLoadPortDepartureDate("");
+        sparkSchedule.setLoadPortArrivalDate("");
+        sparkSchedule.setDestinationPortArrivalDate("");
+        sparkSchedule.setDestinationPortDepartureDate("");
+
+        InttraSchedule result = MappingUtils.mapSparktoInttraSchedule(sparkSchedule);
+
+        assertNull(result.getOriginDepartureDate());
+        assertNull(result.getOriginArrivalDate());
+        assertNull(result.getDestinationArrivalDate());
+        assertNull(result.getDestinationDepartureDate());
+    }
+
+    @Test
+    void testMapSparktoInttraSchedule_withBlankCreatedDate_shouldUseInterchangeTimestamp() {
+        SparkPortPairSchedule sparkSchedule = new SparkPortPairSchedule();
+        sparkSchedule.setCreatedDate("");
+        sparkSchedule.setInterchangeTimestamp("2024-01-15 10:00:00");
+
+        InttraSchedule result = MappingUtils.mapSparktoInttraSchedule(sparkSchedule);
+
+        assertNotNull(result.getCreatedDate());
+        assertEquals(LocalDateTime.parse("2024-01-15T10:00:00"), result.getCreatedDate());
+    }
+
+    @Test
+    void testMapSparktoInttraSchedule_withBothDatesBlank_shouldReturnNullCreatedDate() {
+        SparkPortPairSchedule sparkSchedule = new SparkPortPairSchedule();
+        sparkSchedule.setCreatedDate("");
+        sparkSchedule.setInterchangeTimestamp("");
+
+        InttraSchedule result = MappingUtils.mapSparktoInttraSchedule(sparkSchedule);
+
+        assertNull(result.getCreatedDate());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullInterchangeTimestamp_andAPISource_shouldUseCreatedDate() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setInterchangeTimestamp(null);
+        inttraSchedule.setScheduleSource("API");
+        inttraSchedule.setCreatedDate(LocalDateTime.of(2024, 1, 15, 10, 30, 0));
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals("2024-01-15 10:30:00", result.getInterchangeTimestamp());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullInterchangeTimestamp_andEDISource_shouldUseEndOfDay() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setInterchangeTimestamp(null);
+        inttraSchedule.setScheduleSource("EDI");
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertNotNull(result.getInterchangeTimestamp());
+        assertTrue(result.getInterchangeTimestamp().contains("23:59:59"));
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullConveyanceRef_shouldGenerateFromFields() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setConveyanceReferenceNumber(null);
+        inttraSchedule.setScac("MAEU");
+        inttraSchedule.setVesselName("VESSEL");
+        inttraSchedule.setVoyageNumber("V001");
+        inttraSchedule.setOriginUnloc("USNYC");
+        inttraSchedule.setDestinationUnloc("NLRTM");
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals("MAEUVESSELV001USNYCNLRTM", result.getConveyanceReferenceNumber());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withBlankConveyanceRef_shouldGenerateFromFields() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setConveyanceReferenceNumber("");
+        inttraSchedule.setScac("TEST");
+        inttraSchedule.setVesselName("SHIP");
+        inttraSchedule.setVoyageNumber("123");
+        inttraSchedule.setOriginUnloc("ORIG");
+        inttraSchedule.setDestinationUnloc("DEST");
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals("TESTSHIP123ORIGDEST", result.getConveyanceReferenceNumber());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withValidConveyanceRef_shouldKeepIt() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setConveyanceReferenceNumber("EXISTINGREF");
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals("EXISTINGREF", result.getConveyanceReferenceNumber());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullPortTypes_shouldUseDefaults() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setOriginPortType(null);
+        inttraSchedule.setDestinationPortType(null);
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals(PortType.PORT_OF_LOAD.getAttribute(), result.getLoadPortType());
+        assertEquals(PortType.PORT_OF_DISCHARGE.getAttribute(), result.getDestinationPortType());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullActionType_shouldUseDefaultReissue() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setActionType(null);
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals(ActionType.REISSUE.getAttribute(), result.getActionType());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullActualIndicators_shouldDefaultToFalse() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setOriginDepartureDateActual(null);
+        inttraSchedule.setOriginArrivalDateActual(null);
+        inttraSchedule.setDestinationDepartureDateActual(null);
+        inttraSchedule.setDestinationArrivalDateActual(null);
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertFalse(result.getLoadPortActualDepartureIndicator());
+        assertFalse(result.getLoadPortActualArrivalIndicator());
+        assertFalse(result.getDestinationPortActualDepartureIndicator());
+        assertFalse(result.getDestinationPortActualArrivalIndicator());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullCreatedDate_shouldHandleGracefully() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setCreatedDate(null);
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertNull(result.getCreatedDate());
+        assertNull(result.getDocumentTimestamp());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withValidCreatedDate_shouldSetBothTimestamps() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setCreatedDate(LocalDateTime.of(2024, 1, 15, 10, 30, 0));
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals("2024-01-15 10:30:00", result.getCreatedDate());
+        assertEquals("2024-01-15 10:30:00", result.getDocumentTimestamp());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withActionTypeCancellation_shouldMapCorrectly() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setActionType(ActionType.CANCELLATION);
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertEquals("Cancellation", result.getActionType());
+    }
+
+    @Test
+    void testGetObjectMapper_shouldHaveJavaTimeModule() {
+        ObjectMapper mapper = MappingUtils.getObjectMapper();
+        
+        assertTrue(mapper.getRegisteredModuleIds().contains("jackson-datatype-jsr310"));
+    }
+
+    @Test
+    void testGetObjectMapper_shouldDeserializeLocalDateTime() throws Exception {
+        ObjectMapper mapper = MappingUtils.getObjectMapper();
+        String json = "{\"timestamp\":\"2024-01-15 10:30:00.00\"}";
+
+        assertDoesNotThrow(() -> mapper.readTree(json));
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullDates_shouldReturnNullStrings() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+        inttraSchedule.setOriginDepartureDate(null);
+        inttraSchedule.setOriginArrivalDate(null);
+        inttraSchedule.setDestinationDepartureDate(null);
+        inttraSchedule.setDestinationArrivalDate(null);
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertNull(result.getLoadPortDepartureDate());
+        assertNull(result.getLoadPortArrivalDate());
+        assertNull(result.getDestinationPortDepartureDate());
+        assertNull(result.getDestinationPortArrivalDate());
+    }
+
+    @Test
+    void testMapInttraScheduleToSparkSchedule_withNullFields_shouldHandleGracefully() {
+        InttraSchedule inttraSchedule = new InttraSchedule();
+
+        SparkPortPairSchedule result = MappingUtils.mapInttraScheduleToSparkSchedule(inttraSchedule);
+
+        assertNotNull(result);
+        assertNotNull(result.getInterchangeTimestamp()); // Always set to end of day if null
     }
 }
