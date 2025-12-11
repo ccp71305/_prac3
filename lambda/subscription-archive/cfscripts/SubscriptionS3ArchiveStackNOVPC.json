@@ -1,0 +1,190 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Copies Subscription Payload to an S3 bucket for archiving.",
+  "Parameters": {
+    "Account": {
+      "Description": "AWS Account component for resource names in this stack, e.g. inttra or inttra2",
+      "Type": "String"
+    },
+    "Environment": {
+      "Description": "Environment component for resource names in this stack, int, qa, cv, pr, mgmt",
+      "Type": "String"
+    },
+    "Application": {
+      "Description": "Application-specific component for resource names in this stack, e.g. subscription",
+      "Type": "String"
+    },
+    "S3ArchiveLambdaRoleArn": {
+      "Description": "ARN of the IAM Role used by the S3ArchiveLambda function",
+      "Type": "String"
+    },
+    "Timeout":{
+      "Description":"Timeout for Lambda invocation",
+      "Type":"Number",
+      "Default":120
+    },
+    "MemorySize":{
+      "Description":"Memory in MB for Lambda code",
+      "Type":"Number",
+      "Default":512
+    },
+    "s3ArchiveBucket":{
+      "Description": "Bucket that stores output of S3ArchiveLambda function",
+      "Type": "String"
+    },
+    "CodeS3Bucket":{
+      "Description":"S3 bucket containing the code assets",
+      "Type":"String"
+    },
+    "SendLambdaRoleArn": {
+      "Description": "ARN of the IAM Role used by the SendLambda function",
+      "Type": "String"
+    },
+    "TableStreamArn": {
+      "Description": "Latest stream ARN of the DynamoDB table to stream",
+      "Type": "String"
+    },
+    "ProcessingQueueArn": {
+      "Description": "Latest stream ARN of SQS to stream",
+      "Type": "String"
+    },
+    "TableStreamTopic": {
+      "Description": "ARN of the topic that publishes streaming events",
+      "Type": "String"
+    },
+    "CodeS3Key":{
+      "Description":"Name of the JAR file containing Lambda code",
+      "Type":"String",
+      "Default":"subscription-archive-1.0.jar"
+    },
+    "LogGroupRetentionInDays": {
+      "Description": "Retain Lambda logs for this many days",
+      "Type": "Number",
+      "Default": 14
+    }
+  },
+  "Resources": {
+    "SendLambda": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${Account}-${Environment}-lambda-${Application}-SendLambda"
+        },
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {
+          "Ref": "SendLambdaRoleArn"
+        },
+        "Timeout": 15,
+        "Environment": {
+          "Variables": {
+            "topic_arn": {
+              "Ref": "TableStreamTopic"
+            }
+          }
+        },
+        "Code": {
+          "ZipFile": {
+            "Fn::Sub": "import boto3\nimport json\nimport os\nimport logging\ndef handler(event, context):\n    try:\n        sns = boto3.client(\"sns\")\n        sns.publish(TopicArn=os.environ[\"topic_arn\"], Message=json.dumps(event))\n        return True\n    except Exception as e:\n        logging.error(\"SNS publish failed due to \" + e.__str__())\n        raise e\n"
+          }
+        }
+      }
+    },
+    "TableStreamEventSourceMapping": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "BatchSize": 1,
+        "Enabled": true,
+        "EventSourceArn": {
+          "Ref": "TableStreamArn"
+        },
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "SendLambda",
+            "Arn"
+          ]
+        },
+        "StartingPosition": "LATEST"
+      }
+    },
+    "SendLambdaLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${SendLambda}"
+        },
+        "RetentionInDays": {
+          "Ref": "LogGroupRetentionInDays"
+        }
+      }
+    },
+    "S3ArchiveLambda":{
+      "Type":"AWS::Lambda::Function",
+      "Properties":{
+        "FunctionName":{
+          "Fn::Sub":"${Account}-${Environment}-lambda-${Application}-S3ArchiveLambda"
+        },
+        "Runtime":"java17",
+        "Handler":"com.inttra.mercury.subscriptions.archive.SubscriptionsS3Archiver::handleRequest",
+        "Role":{ "Ref" : "S3ArchiveLambdaRoleArn" },
+        "Timeout":{
+          "Ref":"Timeout"
+        },
+        "MemorySize":{
+          "Ref":"MemorySize"
+        },
+        "Environment":{
+          "Variables":{
+            "s3ArchiveBucket":{
+              "Fn::Sub":"${s3ArchiveBucket}"
+            }
+          }
+        },
+        "Code":{
+          "S3Bucket":{
+            "Ref":"CodeS3Bucket"
+          },
+          "S3Key":{
+            "Ref":"CodeS3Key"
+          }
+        }
+      }
+    },
+    "S3ArchiveLambdaLogGroup":{
+      "Type":"AWS::Logs::LogGroup",
+      "Properties":{
+        "LogGroupName":{
+          "Fn::Sub":"/aws/lambda/${S3ArchiveLambda}"
+        },
+        "RetentionInDays":{
+          "Ref":"LogGroupRetentionInDays"
+        }
+      }
+    },
+    "S3ArchiveLambdaEventSource": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "BatchSize": 1,
+        "Enabled": true,
+        "EventSourceArn": {
+          "Ref": "ProcessingQueueArn"
+        },
+        "FunctionName": {
+          "Ref": "S3ArchiveLambda"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "TableStreamTopicArn": {
+      "Value": {
+        "Ref": "TableStreamTopic"
+      },
+      "Export": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-TableStreamTopicArn"
+        }
+      }
+    }
+  }
+}
