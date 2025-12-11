@@ -1,24 +1,49 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.bkfeed.vo.CContactVO;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
-import com.inttra.mercury.common.schema.bkws.core.v1.*;
+import com.inttra.mercury.common.schema.bkws.core.v1.BLDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ChargeType;
+import com.inttra.mercury.common.schema.bkws.core.v1.CommentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ControlTotalsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
+import com.inttra.mercury.common.schema.bkws.core.v1.DocumentType;
+import com.inttra.mercury.common.schema.bkws.core.v1.LocationDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.LocationType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
+import com.inttra.mercury.common.schema.bkws.core.v1.RequestedDocumentsType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.PropertiesType;
 import com.inttra.mercury.common.schema.shared.v1.LocationTypeValues;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingStatusTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.BillOfLadingTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.PaymentTermValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrCommentTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRMessageStateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIChargeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISOServiceTypeValues;
 
 /**
  * Unit tests for CSOCustomerPropertiesBuilder class

@@ -27,7 +27,7 @@
         <mockito.version>5.14.2</mockito.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
         <assertj.version>3.26.3</assertj.version>
-        <sonar.coverage.exclusions>**/schema/**,**/ilog/**</sonar.coverage.exclusions>
+        <sonar.coverage.exclusions>**/schema/**,**/ilog/**,**/networkservices/**/model/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -204,6 +204,13 @@
                 </executions>
                 <configuration>
                     <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+             <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <argLine>${surefireArgLine}</argLine>
                 </configuration>
             </plugin>
         </plugins>

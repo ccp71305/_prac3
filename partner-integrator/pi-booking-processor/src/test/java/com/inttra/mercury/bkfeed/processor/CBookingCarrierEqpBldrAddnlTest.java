@@ -20,10 +20,10 @@ import com.inttra.mercury.common.schema.bkws.core.v1.ReeferDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.SpecialServicesType;
 import com.inttra.mercury.common.schema.bkws.core.v1.StructuredAddressType;
 import com.inttra.mercury.common.schema.bkws.core.v1.UnstructuredAddressType;
-import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.common.schema.visibility.core.v1.StowageValues;
 import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
+import com.inttra.mercury.common.schema.visibility.core.v1.StowageValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentType;
 

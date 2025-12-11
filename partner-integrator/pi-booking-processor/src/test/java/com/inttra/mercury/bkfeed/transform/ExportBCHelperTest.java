@@ -1,9 +1,22 @@
 package com.inttra.mercury.bkfeed.transform;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCCharge;
 import com.inttra.mercury.booking.inbound.confirmation.artifacts.BCReference;
 import com.inttra.mercury.booking.inbound.confirmation.types.BCReferenceType;
-import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
 import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
 import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
 import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
@@ -14,12 +27,22 @@ import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
-import org.junit.jupiter.api.Test;
-
-import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCCarriageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCChargeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipReeferDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHazardousGoodsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrDateTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCLocationDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBCPackageDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBKLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
 
 public class ExportBCHelperTest {
 

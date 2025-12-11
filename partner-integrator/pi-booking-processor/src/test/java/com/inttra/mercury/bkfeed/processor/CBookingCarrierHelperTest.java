@@ -1,5 +1,17 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.common.schema.bkws.core.v1.CommunicationDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CountryType;
 import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
@@ -16,13 +28,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTy
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for CBookingCarrierHelper class

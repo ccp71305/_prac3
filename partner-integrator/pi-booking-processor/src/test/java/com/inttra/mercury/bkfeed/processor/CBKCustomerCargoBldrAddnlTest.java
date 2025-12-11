@@ -1,13 +1,14 @@
 package com.inttra.mercury.bkfeed.processor;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.inttra.mercury.bkfeed.processor.IBookingFeedConstants;
 import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
 import com.inttra.mercury.common.schema.bkws.core.v1.PackageDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ReferenceType;

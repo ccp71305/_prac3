@@ -1,16 +1,20 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.common.schema.bkws.core.v1.HazardousDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.HazardousGoodsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
 import com.inttra.mercury.common.schema.bkws.core.v1.PackageDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.SplitHazardousGoodsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousDetailsType;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for CBookingCustomerCargoBuilder to achieve full Sonar coverage.

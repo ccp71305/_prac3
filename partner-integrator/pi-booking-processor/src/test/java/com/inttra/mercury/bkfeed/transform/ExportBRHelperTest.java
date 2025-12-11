@@ -1,18 +1,44 @@
 package com.inttra.mercury.bkfeed.transform;
 
-import com.inttra.mercury.booking.model.Common.Artifacts.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.inttra.mercury.booking.model.Common.Artifacts.Charge;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.Common.Artifacts.Equipment;
+import com.inttra.mercury.booking.model.Common.Artifacts.Leg;
+import com.inttra.mercury.booking.model.Common.Artifacts.ReeferHandling;
+import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.request.artifacts.BRReference;
 import com.inttra.mercury.booking.model.request.types.BRReferenceType;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
-import org.junit.jupiter.api.Test;
-
-import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRCarriageType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRChargeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHazardousGoodsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrLocationType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartiesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrPartyType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferencesType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRLocationDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPackageDetailsType;
 
 public class ExportBRHelperTest {
 

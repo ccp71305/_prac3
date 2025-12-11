@@ -1,5 +1,20 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.processor.CProcessorVO;
@@ -7,26 +22,16 @@ import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.PropertiesType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSync;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncContentType;
-import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncIPayloadBodyType;
+import com.inttra.mercury.common.schema.bkws.validate.v1.ValidateAdditionalSyncTransactionType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportBRPartInt;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportCoreHeaderType;
 import com.inttra.mercury.common.schema.visibility.export.v1.ExportPIBRTransactionType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRContentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRPropertiesType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartiesWithAccessType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PITransactionTypeValues;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for CBKCustomerProcessor to achieve full Sonar coverage.

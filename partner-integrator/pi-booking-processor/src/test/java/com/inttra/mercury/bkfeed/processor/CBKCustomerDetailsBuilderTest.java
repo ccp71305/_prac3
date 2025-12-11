@@ -1,6 +1,20 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
+import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ReferenceType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ReferencesType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
@@ -8,15 +22,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferenceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHdrReferencesType;
-import com.inttra.mercury.common.ilog.NDataFeedSubType;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for CBKCustomerDetailsBuilder to achieve full Sonar coverage.

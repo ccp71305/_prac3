@@ -1,15 +1,26 @@
 package com.inttra.mercury.bkfeed.transform;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PITemperatureType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIVolumeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIWeightType;
 
 class UtilsTest {
 

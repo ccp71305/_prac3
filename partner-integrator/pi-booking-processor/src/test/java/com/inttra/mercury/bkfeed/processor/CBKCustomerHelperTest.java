@@ -1,16 +1,30 @@
 package com.inttra.mercury.bkfeed.processor;
 
-import com.inttra.mercury.common.schema.bkws.core.v1.*;
-import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
-import com.inttra.mercury.common.schema.visibility.export.v1.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import com.inttra.mercury.common.schema.bkws.core.v1.CommunicationDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
+import com.inttra.mercury.common.schema.bkws.core.v1.CountryType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.StructuredAddressType;
+import com.inttra.mercury.common.schema.bkws.core.v1.UnstructuredAddressType;
+import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICommunicationDetailsType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIContactType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PICountryCodeTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PIDimensionUOMTypeValues;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIStructuredAddressType;
+import com.inttra.mercury.common.schema.visibility.export.v1.PISIUnstructuredAddressType;
 
 public class CBKCustomerHelperTest {
 

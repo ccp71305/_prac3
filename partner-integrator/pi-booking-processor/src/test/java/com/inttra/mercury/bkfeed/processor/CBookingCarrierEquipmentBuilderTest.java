@@ -1,8 +1,30 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
-import com.inttra.mercury.common.schema.bkws.core.v1.*;
+import com.inttra.mercury.common.schema.bkws.core.v1.CommentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ControlledAtmosphereSettingsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentHaulageType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentType;
+import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.HaulagePointType;
+import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
+import com.inttra.mercury.common.schema.bkws.core.v1.OutOfGaugeDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReeferDetailsType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ReferenceType;
+import com.inttra.mercury.common.schema.bkws.core.v1.SpecialServicesType;
 import com.inttra.mercury.common.schema.bkws.validate.v1.DetailsType;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
@@ -13,11 +35,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulagePartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKServiceTypeValues;
-import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 public class CBookingCarrierEquipmentBuilderTest {
 

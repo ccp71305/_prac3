@@ -1,16 +1,22 @@
 package com.inttra.mercury.bkfeed.processor;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.inttra.mercury.common.schema.bkws.core.v1.AddressType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CommentsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CommunicationDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ContactsType;
-import com.inttra.mercury.common.schema.bkws.core.v1.DateType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentHaulageType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentSizeTypeType;
 import com.inttra.mercury.common.schema.bkws.core.v1.EquipmentType;
@@ -18,8 +24,6 @@ import com.inttra.mercury.common.schema.bkws.core.v1.HaulagePointType;
 import com.inttra.mercury.common.schema.bkws.core.v1.MeasurementType;
 import com.inttra.mercury.common.schema.bkws.core.v1.PartyType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ReeferDetailsType;
-import com.inttra.mercury.common.schema.bkws.core.v1.StructuredAddressType;
-import com.inttra.mercury.common.schema.bkws.core.v1.UnstructuredAddressType;
 import com.inttra.mercury.common.schema.shared.v3.StringAttributeTypeType;
 import com.inttra.mercury.common.schema.visibility.core.v1.AirFlowUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.EquipmentSupplierTypeValues;
@@ -27,28 +31,18 @@ import com.inttra.mercury.common.schema.visibility.core.v1.HaulageTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.IndicatorTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TemperatureUOMTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKEquipCommentTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBKEquipmentCommentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBKServiceTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipHaulageType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipReeferDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBREquipmentsType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulageDateTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulagePartyType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulagePartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRHaulagePointType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartiesType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBRReeferPartyType;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentCodeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentContactTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIEquipmentTypeType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIPartyIdentifierTypeValues;
-
-import java.math.BigDecimal;
-import java.util.List;
 
 public class CBKCustomerEquipmentBuilderTest {
 

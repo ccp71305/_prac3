@@ -1,13 +1,17 @@
 package com.inttra.mercury.bkfeed.processor;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.inttra.mercury.common.schema.bkws.core.v1.CommunicationDetailsType;
-import com.inttra.mercury.common.schema.bkws.core.v1.ContactsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.ContactType;
+import com.inttra.mercury.common.schema.bkws.core.v1.ContactsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.HazardousDetailsType;
 import com.inttra.mercury.common.schema.bkws.core.v1.HazardousGoodsType;
 import com.inttra.mercury.common.schema.visibility.core.v1.PackingGroupCodeTypeValues;

@@ -20,7 +20,6 @@ import com.inttra.mercury.common.schema.visibility.export.v1.PIBCDetailsType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCEquipmentType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulageDateType;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulageDateTypeValues;
-import com.inttra.mercury.common.schema.visibility.export.v1.PIBCHaulagePartyTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIDateFormatValues;
 
 public class CBookingCarrierEqpBldrHaulagePointDtTest {

@@ -1,5 +1,14 @@
 package com.inttra.mercury.bkfeed.processor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.bkfeed.vo.CBookingVO;
 import com.inttra.mercury.common.ilog.NDataFeedSubType;
 import com.inttra.mercury.common.schema.bkws.core.v1.CarriageType;
@@ -9,10 +18,6 @@ import com.inttra.mercury.common.schema.shared.v3.StringAttributeCodeType;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportMeansTypeValues;
 import com.inttra.mercury.common.schema.visibility.core.v1.TransportModeTypeValues;
 import com.inttra.mercury.common.schema.visibility.export.v1.PIBRDetailsType;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for CBKCustomerTransportBuilder class
