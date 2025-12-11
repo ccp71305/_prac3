@@ -20,7 +20,9 @@
         <maven.compiler.version>3.13.0</maven.compiler.version>
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
-        <junit4.version>4.13.2</junit4.version>
+        <junit5.version>5.11.3</junit5.version>
+        <mockito-junit.version>2.17.0</mockito-junit.version>
+        <sonar.coverage.exclusions>**/com/inttra/mercury/bkfeed/vo/**</sonar.coverage.exclusions>
     </properties>
 
     <repositories>
@@ -86,10 +88,16 @@
                 </exclusion>
             </exclusions>
         </dependency>
+       <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit5.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>${junit4.version}</version>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito-junit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

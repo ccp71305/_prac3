@@ -1,12 +1,13 @@
 package com.inttra.mercury.bkfeed;
 
-import com.inttra.mercury.common.util.XmlSupport;
-
-import jakarta.xml.bind.JAXBException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.util.Scanner;
+
+import com.inttra.mercury.common.util.XmlSupport;
+
+import jakarta.xml.bind.JAXBException;
 
 public class TestSupport {
 
