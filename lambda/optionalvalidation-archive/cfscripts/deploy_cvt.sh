@@ -1,6 +1,6 @@
 aws dynamodb update-table --table-name inttra2_test_network_service_optionalvalidations --stream-specification StreamEnabled=true,StreamViewType=NEW_AND_OLD_IMAGES
 
-aws cloudformation deploy --template-file ./OVS3ArchiveStack.json --stack-name OVS3ArchiveStack-cv \
+aws cloudformation deploy --template-file ./OVS3ArchiveStackNOVPC.json --stack-name OVS3ArchiveStack-cv \
 --parameter-overrides Account=inttra2 \
 Environment=cv \
 Application=optionalvalidations \

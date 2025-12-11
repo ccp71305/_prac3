@@ -1,6 +1,6 @@
 aws dynamodb update-table --table-name inttra2_pr_network_service_subscriptions --stream-specification StreamEnabled=true,StreamViewType=NEW_AND_OLD_IMAGES
 
-aws cloudformation deploy --template-file ./SubscriptionS3ArchiveStack.json --stack-name SubscriptionS3ArchiveStack-prod \
+aws cloudformation deploy --template-file ./SubscriptionS3ArchiveStackNOVPC.json --stack-name SubscriptionS3ArchiveStack-prod \
 --parameter-overrides Account=inttra2 \
 Environment=pr \
 Application=subscriptions \
