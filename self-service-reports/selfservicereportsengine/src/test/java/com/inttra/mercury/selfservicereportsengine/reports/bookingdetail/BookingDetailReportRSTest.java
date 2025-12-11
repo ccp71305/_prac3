@@ -1,11 +1,14 @@
 package com.inttra.mercury.selfservicereportsengine.reports.bookingdetail;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.inttra.mercury.email.constants.EmailContants;
+import com.inttra.mercury.email.model.EmailParams;
 import com.inttra.mercury.email.module.EmailSenderConfig;
 import com.inttra.mercury.email.service.EmailResultCollector;
 import com.inttra.mercury.email.service.EmailSender;
 import com.inttra.mercury.email.service.TemplateEmailSender;
 import com.inttra.mercury.networkservices.blacklistemail.BlacklistEmailService;
+import com.inttra.mercury.selfservicereportsengine.engine.common.Constants;
 import com.inttra.mercury.selfservicereportsengine.engine.model.LocationCode;
 import com.inttra.mercury.selfservicereportsengine.engine.model.ReportRequest;
 import com.inttra.mercury.selfservicereportsengine.engine.model.RequestParameters;
@@ -22,10 +25,16 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -166,5 +175,120 @@ public class BookingDetailReportRSTest {
         verify(reportRequestService, times(1)).updateStatusToErrored(eq(requestId));
         verify(reportRequestService, times(1)).logDBError(eq(requestId), eq(errorMessage));
         verifyNoMoreInteractions(reportRequestService, bookingDetailDao);
+    }
+
+    @Test
+    public void testBuildEmailVariables() throws Exception {
+        // Setup - create a report request and set up the report with reflection
+        long requestId = 12345L;
+        ReportRequest request = ReportRequest.builder()
+                .requestId(requestId)
+                .reportName("Test Booking Detail Report")
+                .reportShortName("BK_DETAIL")
+                .build();
+        
+        // Set private fields using reflection
+        Field reportRequestField = Report.class.getDeclaredField("reportRequest");
+        reportRequestField.setAccessible(true);
+        reportRequestField.set(bookingDetailReport, request);
+        
+        Field requestIdField = Report.class.getDeclaredField("requestId");
+        requestIdField.setAccessible(true);
+        requestIdField.set(bookingDetailReport, requestId);
+        
+        Field startDateTimeField = Report.class.getDeclaredField("startDateTime");
+        startDateTimeField.setAccessible(true);
+        startDateTimeField.set(bookingDetailReport, new Date());
+        
+        // Create EmailParams mock
+        EmailParams emailParams = mock(EmailParams.class);
+        when(emailParams.getPreferredLanguage()).thenReturn("EN");
+        
+        // Execute
+        Map<String, Object> emailVariables = bookingDetailReport.buildEmailVariables(emailParams);
+
+        // Verify
+        assertNotNull("Email variables should not be null", emailVariables);
+        assertEquals("Report ID should match", Long.valueOf(requestId), (Long) emailVariables.get(Constants.REPORT_ID));
+        assertEquals("Report name should match", "Test Booking Detail Report", 
+                (String) emailVariables.get(Constants.REPORT_NAME));
+        assertNotNull("Run date should be present", emailVariables.get(Constants.RUN_DATE));
+        assertEquals("Preferred language should match", "EN", 
+                (String) emailVariables.get(EmailContants.PREFERRED_LANGUAGE));
+
+        // Verify date format (dd-MMM-yyyy HH:mm:ss)
+        String runDate = (String) emailVariables.get(Constants.RUN_DATE);
+        assertTrue("Run date should contain formatted date", runDate.length() > 0);
+        assertTrue("Run date should match expected format", 
+                runDate.matches("\\d{2}-[A-Z][a-z]{2}-\\d{4} \\d{2}:\\d{2}:\\d{2}"));
+    }
+
+    @Test
+    public void testClose() throws Exception {
+        // Setup - use reflection to set private fields
+        Field locationCodesField = BookingDetailReport.class.getDeclaredField("locationCodes");
+        locationCodesField.setAccessible(true);
+        List<LocationCode> testLocationCodes = Arrays.asList(
+                LocationCode.builder().geographyAreaId(1L).unlocCode("USNYC").build(),
+                LocationCode.builder().geographyAreaId(2L).unlocCode("USLAX").build()
+        );
+        locationCodesField.set(bookingDetailReport, testLocationCodes);
+
+        Field bookingDetailListField = BookingDetailReport.class.getDeclaredField("bookingDetailList");
+        bookingDetailListField.setAccessible(true);
+        List<BookingDetail> testBookingDetails = new java.util.ArrayList<>();
+        testBookingDetails.add(new BookingDetail());
+        bookingDetailListField.set(bookingDetailReport, testBookingDetails);
+
+        Field bookingSummaryListField = BookingDetailReport.class.getDeclaredField("bookingSummaryList");
+        bookingSummaryListField.setAccessible(true);
+        bookingSummaryListField.set(bookingDetailReport, new java.util.ArrayList<>());
+
+        // Execute
+        bookingDetailReport.close();
+
+        // Verify - check that fields are set to null
+        Assert.assertNull("locationCodes should be cleared", locationCodesField.get(bookingDetailReport));
+        Assert.assertNull("bookingDetailList should be cleared", bookingDetailListField.get(bookingDetailReport));
+        Assert.assertNull("bookingSummaryList should be cleared", bookingSummaryListField.get(bookingDetailReport));
+    }
+
+    @Test
+    public void testCloseWithReportOutput() throws Exception {
+        // Setup - create a mock ReportOutput
+        com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput mockReportOutput = 
+                mock(com.inttra.mercury.selfservicereportsengine.engine.model.ReportOutput.class);
+        
+        // Set reportOutput using reflection
+        Field reportOutputField = Report.class.getDeclaredField("reportOutput");
+        reportOutputField.setAccessible(true);
+        reportOutputField.set(bookingDetailReport, mockReportOutput);
+
+        // Execute
+        bookingDetailReport.close();
+
+        // Verify - reportOutput.close() should be called
+        verify(mockReportOutput, times(1)).close();
+    }
+
+    @Test
+    public void testValidateReportDependencies() throws Exception {
+        // Test with valid bookingDetailDao (already set in setUp)
+        // Should not throw exception
+        bookingDetailReport.validateReportDependencies();
+        
+        // Verify no exception was thrown
+        Assert.assertTrue("validateReportDependencies should complete without exception", true);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testValidateReportDependenciesWithNullDao() throws Exception {
+        // Setup - set bookingDetailDao to null using reflection
+        Field bookingDetailDaoField = BookingDetailReport.class.getDeclaredField("bookingDetailDao");
+        bookingDetailDaoField.setAccessible(true);
+        bookingDetailDaoField.set(bookingDetailReport, null);
+
+        // Execute - should throw IllegalStateException
+        bookingDetailReport.validateReportDependencies();
     }
 }
