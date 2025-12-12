@@ -108,6 +108,14 @@
                     <groupId>io.dropwizard</groupId>
                     <artifactId>dropwizard-jetty</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-classic</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>logback-core</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <!-- Common test utilities used across network modules -->

@@ -178,7 +178,7 @@ public class Subscription {
      */
     @GsiConfig(
         indexName = SUBSCRIPTION_MODULE_INDEX,
-        projection = ProjectionType.ALL
+        projection = ProjectionType.KEYS_ONLY
     )
     @DynamoDbSecondaryPartitionKey(indexNames = {SUBSCRIPTION_MODULE_INDEX})
     @DynamoDbSecondarySortKey(indexNames = {
