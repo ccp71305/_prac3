@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class OptionalValidationsDao {
 
-    private final DatabaseRepository<OptionalValidation, DefaultPartitionKey<String>> repository;
+    final DatabaseRepository<OptionalValidation, DefaultPartitionKey<String>> repository;
 
     @Inject
     public OptionalValidationsDao(DatabaseRepository<OptionalValidation, DefaultPartitionKey<String>> repository) {
@@ -51,23 +51,30 @@ public class OptionalValidationsDao {
                 .partitionKeyValue(CloudAttributeValue.ofString(moduleType.name()))
                 .sortKeyName("inttraCompanyId")
                 .sortKeyValue(CloudAttributeValue.ofNumber(companyId))
-                .filterExpression("moduleType = :hashKeyValue and inttraCompanyId = :sortKeyValue")
                 .build();
 
-        List<OptionalValidation> optionalValidations = repository.query(querySpec);
+        List<OptionalValidation> gsiResults = repository.query(querySpec);
 
-        if (optionalValidations == null) {
+        if (gsiResults == null || gsiResults.isEmpty()) {
             return new ArrayList<>();
         }
 
+        // GSI has KEYS_ONLY projection, so fetch full items using batch get
+        List<DefaultPartitionKey<String>> keys = gsiResults.stream()
+            .filter(Objects::nonNull)
+            .map(OptionalValidation::getHashKey)
+            .filter(Objects::nonNull)
+            .map(DefaultPartitionKey::new)
+            .collect(Collectors.toList());
+        List<OptionalValidation> fullItems = repository.batchGetByIds(keys);
+
         if (!includeInActive) {
-            return optionalValidations.stream()
-                    .filter(Objects::nonNull)
+            return fullItems.stream()
                     .filter(OptionalValidation::getActiveFlag)
                     .collect(Collectors.toList());
         }
 
-        return optionalValidations;
+        return fullItems;
     }
 
     /**

@@ -1,11 +1,10 @@
-package com.inttra.mercury.optionalvalidations.persistence;
+package com.inttra.mercury.optionalvalidations.persistance;
 
 import com.inttra.mercury.cloudsdk.database.api.id.DefaultPartitionKey;
 import com.inttra.mercury.cloudsdk.database.config.DynamoRepositoryConfig;
 import com.inttra.mercury.cloudsdk.database.impl.EnhancedDynamoRepository;
 import com.inttra.mercury.optionalvalidations.model.OptionalValidation;
 import com.inttra.mercury.optionalvalidations.model.ModuleType;
-import com.inttra.mercury.optionalvalidations.persistance.OptionalValidationsDao;
 import com.inttra.mercury.test.dynamodb.BaseDynamoDbIT;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
