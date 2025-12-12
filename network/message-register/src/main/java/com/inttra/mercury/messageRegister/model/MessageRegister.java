@@ -1,9 +1,9 @@
 package com.inttra.mercury.messageRegister.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
 import com.inttra.mercury.cloudsdk.database.annotation.Table;
 import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
 import com.inttra.mercury.cloudsdk.database.converter.OffsetDateTimeTypeConverter;
@@ -31,6 +31,7 @@ import java.util.Date;
 public class MessageRegister implements Expires {
 
     private OffsetDateTime creationTime;
+    @TTL(name="expirationTime")
     private Date expirationTime;
     private String id;
     private String status;

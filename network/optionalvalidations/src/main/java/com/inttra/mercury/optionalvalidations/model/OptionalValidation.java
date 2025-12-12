@@ -57,7 +57,8 @@ public class OptionalValidation {
     private RuleParameters ruleParameters;
     
     @Valid
-    private Boolean activeFlag;
+    @Builder.Default
+    private Boolean activeFlag = true;
     
     private String validationType;
 
