@@ -236,6 +236,7 @@ public class CustomerBookingResource {
             String street1 = null;
             String street2 = null;
             String street3 = null;
+            String city = null;
 
             if (StringUtils.isNotBlank(participantAddress.getStreet1())) {
                 street1 = participantAddress.getStreet1();
@@ -255,12 +256,18 @@ public class CustomerBookingResource {
                     street3 = street3.substring(0,35);
                 }
             }
+            if(StringUtils.isNotBlank(participantAddress.getCity())) {
+                city = participantAddress.getCity();
+                if(city.length() > 35) {
+                    city = city.substring(0,35);
+                }
+            }
 
             Address address = Address.builder()
                 .unstructuredAddress01(street1)
                 .unstructuredAddress02(street2)
                 .unstructuredAddress03(street3)
-                .city(participantAddress.getCity())
+                .city(city)
                 .postalCode(participantAddress.getPostalCode())
                 .state(participantAddress.getSubdivision())
                 .country(Country.builder().countryName(participantAddress.getCountry()).build())

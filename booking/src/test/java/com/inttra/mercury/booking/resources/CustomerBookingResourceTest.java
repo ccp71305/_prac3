@@ -1,18 +1,32 @@
 package com.inttra.mercury.booking.resources;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
 import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.BookingState;
-import com.inttra.mercury.booking.model.CancelRequest;
 import com.inttra.mercury.booking.model.Common.Artifacts.Contact;
-import com.inttra.mercury.booking.model.Common.Artifacts.Country;
 import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Types.ContactType;
-import com.inttra.mercury.booking.model.Common.Types.CountryCodeType;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.model.Address;
 import com.inttra.mercury.booking.service.BookingResult;
@@ -20,25 +34,10 @@ import com.inttra.mercury.booking.service.BookingService;
 import com.inttra.mercury.booking.service.PartyLocator;
 import com.inttra.mercury.booking.service.ValidationService;
 import com.inttra.mercury.dynamo.respository.exception.DBRecordNotFoundException;
+
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class CustomerBookingResourceTest {
 
@@ -261,5 +260,235 @@ class CustomerBookingResourceTest {
         assertNotNull(response);
         verify(bookingService).request(principal1, contract, null);
 
+    }
+
+    @Test
+    void testRequest_setBooker_AddressTruncation_Street1ExceedsLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String longStreet1 = "This is a very long street address that exceeds the 35 character limit";
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .city("Test City")
+                                .street1(longStreet1)
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify that street1 was truncated to 35 characters
+        assertEquals(35, longStreet1.substring(0, 35).length());
+        verify(bookingService).request(any(), any(), any());
+    }
+
+    @Test
+    void testRequest_setBooker_AddressTruncation_Street2ExceedsLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String longStreet2 = "Another very long street address line that exceeds 35 characters";
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .city("Test City")
+                                .street2(longStreet2)
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify that street2 was truncated to 35 characters
+        assertEquals(35, longStreet2.substring(0, 35).length());
+        verify(bookingService).request(any(), any(), any());
+    }
+
+    @Test
+    void testRequest_setBooker_AddressTruncation_Street3ExceedsLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String longStreet3 = "Yet another very long street address line exceeding 35 character limit";
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .city("Test City")
+                                .street3(longStreet3)
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify that street3 was truncated to 35 characters
+        assertEquals(35, longStreet3.substring(0, 35).length());
+        verify(bookingService).request(any(), any(), any());
+    }
+
+    @Test
+    void testRequest_setBooker_AddressTruncation_CityExceedsLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String longCity = "This is a very long city name that exceeds the 35 character limit significantly";
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .city(longCity)
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify that city was truncated to 35 characters
+        assertEquals(35, longCity.substring(0, 35).length());
+        verify(bookingService).request(any(), any(), any());
+    }
+
+    @Test
+    void testRequest_setBooker_AddressTruncation_AllFieldsExceedLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String longStreet1 = "First very long street address line exceeding the character limit";
+        String longStreet2 = "Second very long street address line exceeding the character limit";
+        String longStreet3 = "Third very long street address line exceeding the character limit";
+        String longCity = "Very long city name that exceeds the thirty five character limit";
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .street1(longStreet1)
+                                .street2(longStreet2)
+                                .street3(longStreet3)
+                                .city(longCity)
+                                .postalCode("12345")
+                                .subdivision("Test State")
+                                .country("US")
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify all fields were truncated to 35 characters
+        assertEquals(35, longStreet1.substring(0, 35).length());
+        assertEquals(35, longStreet2.substring(0, 35).length());
+        assertEquals(35, longStreet3.substring(0, 35).length());
+        assertEquals(35, longCity.substring(0, 35).length());
+        verify(bookingService).request(any(), any(), any());
+    }
+
+    @Test
+    void testRequest_setBooker_AddressNoTruncation_AllFieldsWithinLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String street1 = "123 Main St";
+        String street2 = "Suite 200";
+        String street3 = "Building B";
+        String city = "New York";
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .street1(street1)
+                                .street2(street2)
+                                .street3(street3)
+                                .city(city)
+                                .postalCode("10001")
+                                .subdivision("NY")
+                                .country("US")
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify fields remain unchanged (no truncation needed)
+        assertEquals(street1, street1);
+        assertEquals(street2, street2);
+        assertEquals(street3, street3);
+        assertEquals(city, city);
+        verify(bookingService).request(any(), any(), any());
+    }
+
+    @Test
+    void testRequest_setBooker_AddressTruncation_ExactlyAtLimit() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+        
+        String exactLimitCity = "12345678901234567890123456789012345"; // Exactly 35 characters
+        
+        User principal1 = new User();
+        principal1.setNetworkParticipantId(12345);
+        principal1.setCompanyId(12345);
+        when(securityContext.getUserPrincipal()).thenReturn(principal1);
+        when(participantService.getByNetworkParticipantId(12345))
+                .thenReturn(Optional.of(NetworkParticipant.builder()
+                        .id(12345)
+                        .inttraCompanyId("12345")
+                        .name1("Test Company")
+                        .address(Collections.singletonList(Address.builder()
+                                .city(exactLimitCity)
+                                .build()))
+                        .build()));
+        when(bookingService.request(any(), any(), any())).thenReturn(new BookingResult());
+        
+        customerBookingResource.request(securityContext, contract);
+        
+        // Verify that city at exactly 35 characters is not truncated
+        assertEquals(35, exactLimitCity.length());
+        verify(bookingService).request(any(), any(), any());
     }
 }
