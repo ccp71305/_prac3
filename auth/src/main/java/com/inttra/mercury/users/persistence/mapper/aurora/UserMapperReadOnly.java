@@ -185,4 +185,7 @@ public interface UserMapperReadOnly {
 
     @Select("SELECT DISTINCT (`role`) FROM Network.`Role`;")
     List<String> getAllCloudRoles();
+
+    @Select("SELECT identifierValue FROM Network.Identifier WHERE networkParticipantId = #{networkParticipantId} AND type = #{identifierType} LIMIT 1")
+    String getNetworkParticipantIdentifier(@Param("networkParticipantId") int networkParticipantId, @Param("identifierType") String identifierType);
 }

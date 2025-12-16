@@ -34,4 +34,9 @@ public class AppendIdpNameCustomizationHandler implements CustomizationHandler {
             }
         }
     }
+
+    @Override
+    public CustomizationType getCustomizationType() {
+        return CustomizationType.AppendIDPNameAsSuffix;
+    }
 }

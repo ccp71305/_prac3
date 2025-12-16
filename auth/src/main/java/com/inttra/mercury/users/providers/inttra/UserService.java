@@ -48,6 +48,7 @@ import com.inttra.mercury.util.CollectionSupport;
 import com.inttra.mercury.util.CommonConstants;
 import com.inttra.mercury.utils.email.EmailSender;
 import com.inttra.mercury.utils.email.EmailValidator;
+import com.inttra.mercury.utils.misc.Constants;
 import com.inttra.mercury.utils.misc.JsonHelper;
 import com.inttra.mercury.validator.AccountValidator;
 import com.inttra.mercury.xlog.model.CreateXlogEntryResponse;
@@ -1284,6 +1285,35 @@ public class UserService {
     }
 
     public void updateAuditForSuspendOrUnsuspend(User targetUser, String id) {
-        userDao.auditSuspendOrUnSuspendedUser(targetUser.getUserId(),id);
+        userDao.auditSuspendOrUnSuspendedUser(targetUser.getUserId(), id);
+    }
+
+    /**
+     * Adds additional user attributes to the given User object.
+     * <p>
+     * This method can be used to append extra information (such as integration or SSO attributes)
+     * to the user's attribute list, based on external data sources or business requirements.
+     * If the user's attribute list is null, it initializes it to avoid NullPointerException.
+     * <p>
+     * Currently, this method adds the WT_ENTERPRISE_CODE attribute for SSO/SAML integration,
+     * but can be extended to add other attributes as needed.
+     *
+     * @param user the User object to update
+     */
+    public void updatedUserWithAdditionalInfo(User user) {
+        // Retrieve the WT Enterprise Code for the user's network participant
+        String wt_enterprise_code = userDao.getNetworkParticipantIdentifier(
+                user.getNetworkParticipantId(), Constants.WT_ENTERPRISE_CODE_KEY);
+
+        // Ensure the user attribute list is initialized
+        if (user.getUserAttributes() == null) {
+            user.setUserAttributes(new ArrayList<>());
+        }
+
+        // Add the WT_ENTERPRISE_CODE attribute (used for SAML assertions)
+        user.getUserAttributes().add(UserAttribute.builder()
+                .attributeTypeCode(Constants.WT_ENTERPRISE_CODE_KEY)
+                .value(wt_enterprise_code)
+                .build());
     }
 }

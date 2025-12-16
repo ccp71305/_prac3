@@ -380,4 +380,8 @@ public class UserDao {
         mapper.auditSuspendOrUnSuspendedUser(userId, loggedInUserId);
     }
 
+    public String getNetworkParticipantIdentifier(int networkParticipantId, String identifierType) {
+        return mapperReadOnly.getNetworkParticipantIdentifier(networkParticipantId, identifierType);
+    }
+
 }

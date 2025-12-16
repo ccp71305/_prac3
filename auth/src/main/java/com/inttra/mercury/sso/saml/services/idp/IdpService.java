@@ -10,16 +10,15 @@ import com.inttra.mercury.auth.config.assertion.AssertionCustomization;
 import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.auth.model.SamlMessageDetail;
+import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.auth.providers.inttra.TokenService;
 import com.inttra.mercury.cache.ServiceCache;
 import com.inttra.mercury.sso.saml.services.common.DecoderService;
 import com.inttra.mercury.sso.saml.services.common.EncoderService;
 import com.inttra.mercury.sso.saml.services.common.SamlMessageStorageService;
 import com.inttra.mercury.sso.saml.services.common.SamlService;
-import com.inttra.mercury.sso.saml.services.idp.customization.AppendIdpNameCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.idp.customization.AssertionCustomizationHandlerFactory;
 import com.inttra.mercury.sso.saml.services.idp.customization.CustomizationHandler;
-import com.inttra.mercury.sso.saml.services.idp.customization.ExtendedAttributeCustomizationHandler;
 import com.inttra.mercury.sso.saml.services.metadata.HostEvaluationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -259,8 +258,12 @@ public class IdpService extends SamlService {
         AssertionConsumerService assertionConsumerService = spssoDescriptor.getDefaultAssertionConsumerService();
 
         if (assertionConsumerService == null) {
-            throw new MetadataProviderException("Error while fetching service provider metadata (AssertionConsumerService not found): " + recipientEntityId);
+            throw new MetadataProviderException(
+                    "Error while fetching service provider metadata (AssertionConsumerService not found): "
+                            + recipientEntityId);
         }
+        
+        updateUserWithAdditionalInfo((User) loggedInUser); // Fetch and set additional user info before building assertion.
 
         // build & Sign Assertion.
         Assertion assertion = buildAssertion(loggedInUser, status, issuerEntityId, recipientEntityId,

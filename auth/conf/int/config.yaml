@@ -201,6 +201,22 @@ samlConfig:
               COUNTRY: "Country"
               POSTAL_CODE: "PostalCode"
               COMPANY_ID: "CompanyId"
+      - spEntityId: https://www.cargosphere.us/sso/inttra
+        customizations:
+          - customizationType: NameID
+            parameters:
+              - name: NameIdType
+                value: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+          - customizationType: ExtendedAttributes
+            assertionAttributesKeyNameMapping:
+              WT_ENTERPRISE_CODE: "enterprise_code"
+              LOGIN_ID: "login_id"
+              USER_ID	: "user_id"
+              PHONE: "Phone"
+              EMAIL: "email"
+              FULL_NAME: "name"
+              COMPANY_ID: "company_code"
+              COMPANY_NAME: "company_name"
             
   sp:
     entityId: https://api-alpha.inttra.com/saml/sp

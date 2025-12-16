@@ -23,6 +23,8 @@ public final class AssertionCustomizationHandlerFactory {
                 return new AppendIdpNameCustomizationHandler(customization);
             case ExtendedAttributes:
                 return new ExtendedAttributeCustomizationHandler(customization);
+            case NameID:
+                return new NameIDCustomizationHandler(customization);
             default:
                 throw new IllegalArgumentException("Invalid Customization type: " + customization.getCustomizationType());
         }

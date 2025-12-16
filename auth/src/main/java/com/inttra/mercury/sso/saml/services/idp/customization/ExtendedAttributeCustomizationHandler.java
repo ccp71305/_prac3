@@ -27,7 +27,7 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
         }
 
         this.customization = customization;
-        if (!CustomizationType.ExtendedAttributes.equals(customization.getCustomizationType())) {
+        if (!getCustomizationType().equals(customization.getCustomizationType())) {
             throw new IllegalArgumentException("Invalid customization type: " + customization.getCustomizationType());
         }
     }
@@ -37,8 +37,9 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
         AttributeStatement attributeStatement = assertion.getAttributeStatements().get(0);
 
         if (assertion != null) {
-            User user = (User) inttraPrincipal;            
-            Map<AssertionAttributeKey, String> attributeKeyNameMapping = this.customization.getAssertionAttributesKeyNameMapping();
+            User user = (User) inttraPrincipal;
+            Map<AssertionAttributeKey, String> attributeKeyNameMapping = this.customization
+                    .getAssertionAttributesKeyNameMapping();
             if (attributeKeyNameMapping != null && !attributeKeyNameMapping.isEmpty()) {
                 for (Map.Entry<AssertionAttributeKey, String> entry : attributeKeyNameMapping.entrySet()) {
                     AssertionAttributeKey attributeKey = entry.getKey();
@@ -52,5 +53,10 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
                 }
             }
         }
+    }
+    
+    @Override
+    public CustomizationType getCustomizationType() {
+        return CustomizationType.ExtendedAttributes;
     }
 }
