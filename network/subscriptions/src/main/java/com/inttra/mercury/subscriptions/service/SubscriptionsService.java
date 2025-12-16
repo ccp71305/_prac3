@@ -254,7 +254,7 @@ public class SubscriptionsService implements SubscriptionReadOnlyService {
     }
 
     public void assignRelatedCompanyIds(SubscriptionSearchAttributes searchAttribute) {
-        if (searchAttribute.getInttraCompanyId() != null && searchAttribute.getIsChildIncluded()) {
+        if (searchAttribute.getInttraCompanyId() != null && Boolean.TRUE.equals(searchAttribute.getIsChildIncluded())) {
             Optional<NetworkParticipant> np = networkParticipantService.getNetworkParticipantByINTTRACompanyId(searchAttribute.getInttraCompanyId());
             if (np.isPresent()) {
                 List<NetworkParticipant> childNps = networkParticipantService.getNetworkParticipantChildren(np.get().getId());

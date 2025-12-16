@@ -5,6 +5,8 @@ import org.mockito.Mockito;
 
 import com.inttra.mercury.subscriptions.model.Subscription;
 import com.inttra.mercury.subscriptions.model.ModuleType;
+import com.inttra.mercury.subscriptions.model.SubscriptionSearchAttributes;
+import com.inttra.mercury.subscriptions.model.Subscriptions;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.test.dynamodb.BaseDynamoDbIT;
 import org.junit.jupiter.api.*;
@@ -193,10 +195,28 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
                 service.createOrUpdate(testActor, sub);
                 entries.add(sub);
             }
+            // Add distractors with same partition key but different module type
+            for (int i = 0; i < 7; i++) {
+                Subscription distractor = Subscription.builder()
+                    .hashKey("company-sub-diff-" + i)
+                    .inttraCompanyId(1001)
+                    .moduleType(ModuleType.ShippingInstruction)
+                    .ediId("edi-x-" + i)
+                    .ftpId("ftp-x-" + i)
+                    .name("CompanyDiff" + i)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, distractor);
+            }
             List<Subscription> found = service.findSubscription(1001, ModuleType.Booking, true);
             List<String> expectedKeys = entries.stream().map(Subscription::getHashKey).toList();
             List<String> actualKeys = found.stream().map(Subscription::getHashKey).toList();
-            assertThat(actualKeys).containsAll(expectedKeys);
+            // Ensure only Booking moduleType is returned
+            assertThat(found).allMatch(s -> s.getModuleType() == ModuleType.Booking);
+            // Ensure no extra results leak from same partition key with different moduleType
+            assertThat(found).hasSize(entries.size());
+            // Ensure exact match of keys regardless of order
+            assertThat(actualKeys).containsExactlyInAnyOrder(expectedKeys.toArray(new String[0]));
         }
 
         @Test
@@ -263,6 +283,137 @@ class SubscriptionsServiceIT extends BaseDynamoDbIT {
             List<String> expectedKeys = entries.stream().map(Subscription::getHashKey).toList();
             List<String> actualKeys = found.stream().map(Subscription::getHashKey).toList();
             assertThat(actualKeys).containsAll(expectedKeys);
+        }
+
+        @Test
+        void shouldExportByInttraCompanyIdAndModuleTypeAndIsChildIncluded() {
+            int companyId = 802441;
+            // Seed Booking entries for companyId
+            List<Subscription> bookings = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                Subscription sub = Subscription.builder()
+                    .hashKey("export-book-" + i)
+                    .inttraCompanyId(companyId)
+                    .moduleType(ModuleType.Booking)
+                    .ediId("edi-eb-" + i)
+                    .ftpId("ftp-eb-" + i)
+                    .name("ExportBook" + i)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, sub);
+                bookings.add(sub);
+            }
+            // Add related company Booking entries
+            List<Integer> relatedCompanyIds = Arrays.asList(802442, 802443);
+            List<Subscription> relatedBookings = new ArrayList<>();
+            for (int relId : relatedCompanyIds) {
+                Subscription sub = Subscription.builder()
+                    .hashKey("export-book-rel-" + relId)
+                    .inttraCompanyId(relId)
+                    .moduleType(ModuleType.Booking)
+                    .ediId("edi-eb-rel-" + relId)
+                    .ftpId("ftp-eb-rel-" + relId)
+                    .name("ExportBookRel" + relId)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, sub);
+                relatedBookings.add(sub);
+            }
+            // Add distractors (different moduleType)
+            for (int i = 0; i < 3; i++) {
+                Subscription sub = Subscription.builder()
+                    .hashKey("export-diff-" + i)
+                    .inttraCompanyId(companyId)
+                    .moduleType(ModuleType.ShippingInstruction)
+                    .ediId("edi-diff-" + i)
+                    .ftpId("ftp-diff-" + i)
+                    .name("ExportDiff" + i)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, sub);
+            }
+            // Build search attribute as per API
+            SubscriptionSearchAttributes search = SubscriptionSearchAttributes.builder()
+                .inttraCompanyId(companyId)
+                .module(ModuleType.Booking)
+                .isChildIncluded(true)
+                .relatedCompanyIds(relatedCompanyIds)
+                .build();
+
+            Set<Subscription> found = service.getSubscriptionExportHashValues(search);
+            List<String> expectedKeys = new ArrayList<>();
+            expectedKeys.addAll(bookings.stream().map(Subscription::getHashKey).toList());
+            expectedKeys.addAll(relatedBookings.stream().map(Subscription::getHashKey).toList());
+            List<String> actualKeys = found.stream().map(Subscription::getHashKey).toList();
+            // Only Booking moduleType and correct company IDs
+            assertThat(found).allMatch(s -> s.getModuleType() == ModuleType.Booking && (s.getInttraCompanyId() == companyId || relatedCompanyIds.contains(s.getInttraCompanyId())));
+            assertThat(actualKeys).containsExactlyInAnyOrder(expectedKeys.toArray(new String[0]));
+        }
+
+        @Test
+        void shouldSearchByInttraCompanyIdAndModuleTypeUsingSortKeyCondition() {
+            int companyId = 7777;
+            // Seed expected Booking entries for companyId
+            List<Subscription> bookings = new ArrayList<>();
+            for (int i = 0; i < 12; i++) {
+                Subscription sub = Subscription.builder()
+                    .hashKey("search-sub-book-" + i)
+                    .inttraCompanyId(companyId)
+                    .moduleType(ModuleType.Booking)
+                    .ediId("edi-b-" + i)
+                    .ftpId("ftp-b-" + i)
+                    .name("SearchBook" + i)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, sub);
+                bookings.add(sub);
+            }
+
+            // Add distractors with same partition key but different module type
+            for (int i = 0; i < 5; i++) {
+                Subscription distractor = Subscription.builder()
+                    .hashKey("search-sub-si-" + i)
+                    .inttraCompanyId(companyId)
+                    .moduleType(ModuleType.ShippingInstruction)
+                    .ediId("edi-s-" + i)
+                    .ftpId("ftp-s-" + i)
+                    .name("SearchSI" + i)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, distractor);
+            }
+
+            // Add other company items (should not be returned)
+            for (int i = 0; i < 3; i++) {
+                Subscription other = Subscription.builder()
+                    .hashKey("search-sub-other-" + i)
+                    .inttraCompanyId(8888)
+                    .moduleType(ModuleType.Booking)
+                    .ediId("edi-o-" + i)
+                    .ftpId("ftp-o-" + i)
+                    .name("SearchOther" + i)
+                    .actions(new ArrayList<>())
+                    .build();
+                service.createOrUpdate(testActor, other);
+            }
+
+            // Execute search with both companyId and moduleType
+            SubscriptionSearchAttributes search = SubscriptionSearchAttributes.builder()
+                .inttraCompanyId(companyId)
+                .module(ModuleType.Booking)
+                .isChildIncluded(false)
+                .build();
+
+            Subscriptions result = service.searchSubscriptions(search);
+            List<Subscription> found = result.getResults();
+
+            List<String> expectedKeys = bookings.stream().map(Subscription::getHashKey).toList();
+            List<String> actualKeys = found.stream().map(Subscription::getHashKey).toList();
+
+            // Validate proper sort key use (no SI records leaked, only Booking)
+            assertThat(found).allMatch(s -> s.getModuleType() == ModuleType.Booking && s.getInttraCompanyId() == companyId);
+            assertThat(found).hasSize(bookings.size());
+            assertThat(actualKeys).containsExactlyInAnyOrder(expectedKeys.toArray(new String[0]));
         }
     }
 

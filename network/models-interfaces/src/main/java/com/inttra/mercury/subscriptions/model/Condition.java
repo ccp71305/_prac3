@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 
 import jakarta.validation.constraints.NotNull;
@@ -34,7 +34,7 @@ public class Condition {
     @NotNull
     private ValueType valueType;
 
-    @NotBlank
+    @NotEmpty
     private List<String> values;
 
 }
