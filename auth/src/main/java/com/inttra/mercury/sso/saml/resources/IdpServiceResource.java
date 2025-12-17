@@ -94,6 +94,7 @@ public class IdpServiceResource {
         try {
             idpService.validateSecurityContext(securityContext, request, response);
             InttraPrincipal loggedInUser = (InttraPrincipal) securityContext.getUserPrincipal();
+            log.info("Inside IdpServiceResource.singleSignOnServicePost - InttraPrincipal: {}", loggedInUser.toString());
             idpService.doSSOWithAuthnRequest(request, response, loggedInUser);
         } catch (Exception ex) {
             log.error("Exception in /saml/idp/"+SINGLE_SIGN_ON_POST_PATH,ex);
