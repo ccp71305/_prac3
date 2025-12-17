@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.model.Address;
 import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.UserAttribute;
 import com.inttra.mercury.config.MailConfig;
 import com.inttra.mercury.config.SecurityResources;
 import com.inttra.mercury.menus.model.Menu;
@@ -18,6 +19,7 @@ import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.utils.misc.AuthHelper;
+import com.inttra.mercury.utils.misc.Constants;
 import com.inttra.mercury.utils.templateengine.TemplateEngine;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,7 @@ import org.assertj.core.util.Strings;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.mockito.stubbing.Answer;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,6 +43,7 @@ import static com.inttra.mercury.utils.misc.Constants.ACCEPTED_DOMAINS;
 import static com.inttra.mercury.utils.misc.Constants.INTTRA_DOMAIN;
 import static com.inttra.mercury.utils.misc.Constants.INTTRA_E2OPEN_DOMAIN;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -47,6 +51,7 @@ import static org.mockito.Mockito.when;
 public class MenuResourceTest {
 
     private static MenuResource menuResource;
+    private static TemplateEngine templateEngine;
     private static SecurityContext securityContext;
     private static PTUIUserMgmtService ptuiUserMgmtService;
     private static AuthServiceConfig applicationConfiguration;
@@ -60,6 +65,7 @@ public class MenuResourceTest {
 
     private static final int INTTRA_COMPANY_ID = 1000;
     private static final int USER_ID = 100000;
+        private static SamlConfig samlConfig;
 
     @BeforeClass
     public static void setUp() throws Exception {
@@ -72,7 +78,9 @@ public class MenuResourceTest {
         uiConfigurationService = mock(UIConfigurationService.class);
         when(applicationConfiguration.getSecurityResources()).thenReturn(new SecurityResources( "uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
         when(applicationConfiguration.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("raghul.nandagopal@inttra.com").build());
-        when(applicationConfiguration.getSamlConfig()).thenReturn(SamlConfig.builder().consumerServiceConfigs(Collections.singletonList(consumerServiceConfig)).build());
+        // create a shared SamlConfig instance to avoid nested/mock call issues in per-test stubbing
+        samlConfig = SamlConfig.builder().consumerServiceConfigs(Collections.singletonList(consumerServiceConfig)).build();
+        when(applicationConfiguration.getSamlConfig()).thenReturn(samlConfig);
 
 
         EnvironmentConfig environmentConfig = EnvironmentConfig.builder().shipmentPortalURL("https://ship.inttra.com")
@@ -95,12 +103,16 @@ public class MenuResourceTest {
         ptuiUserMgmtService = mock(PTUIUserMgmtService.class);
         countryConfigurationService = mock(CountryConfigurationService.class);
         userService = mock(UserService.class);
-        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(),uiConfigurationService,countryConfigurationService);
+        // Use real TemplateEngine so tests read the template from resources
+        templateEngine = new TemplateEngine();
+        
+        menuResource = new MenuResource(applicationConfiguration, templateEngine, userService, new I18nService(),uiConfigurationService,countryConfigurationService);
         securityContext = mock(SecurityContext.class);
         Address address = new Address();
         address.setCountry("United States");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
                 .companyId(1000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .networkParticipantId(1) // Add networkParticipantId so rates link logic can check for WT code
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -118,6 +130,7 @@ public class MenuResourceTest {
         address.setCountry("United States");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
                 .companyId(802441).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .networkParticipantId(1)
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -144,6 +157,7 @@ public class MenuResourceTest {
         address.setCountry("United States");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
                 .companyId(802441).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .networkParticipantId(1)
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -176,14 +190,16 @@ public class MenuResourceTest {
     }
 
     @Test
-    public void getMenuItemsWithITVEnabled() {
+        public void getMenuItemsWithITVEnabled() throws Exception {
         when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        
         Address address = new Address();
         address.setCountry("United States");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
                 .companyId(10000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .networkParticipantId(1)
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -352,6 +368,7 @@ public class MenuResourceTest {
         address.setCountry("Canada");
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(100000).legacyUserId(100000)
                 .companyId(10000).companyName("Inttra").firstName("Test").surName("User").address(address)
+                .networkParticipantId(1)
                 .entitlements(new HashSet<>(Arrays.asList("ContainerAllocationManagement", "Network", "Booking")))
                 .roles(new HashSet<>(Arrays.asList("NETWORK_USER", "OCEANSCHEDULE_USER", "BOOKING_RAC")))
                 .legacyRoles(new HashSet<>(Arrays.asList("800150","3009")))
@@ -402,8 +419,9 @@ public class MenuResourceTest {
         when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
         when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
         when(userService.isGLVEnabled(any(User.class))).thenReturn(true);
+        when(uiConfigurationService.getDomainSwitchFlag()).thenReturn(false);
 
-        menuResource = new MenuResource(applicationConfiguration, new TemplateEngine(), userService, new I18nService(), uiConfigurationService,countryConfigurationService);
+        menuResource = new MenuResource(applicationConfiguration, templateEngine, userService, new I18nService(), uiConfigurationService,countryConfigurationService);
         List<Menu> menuList = menuResource.getMenuItems(securityContext, String.valueOf(languageId), null);
         Assert.assertNotNull(menuList);
         Assert.assertEquals(5, menuList.size());
@@ -429,4 +447,135 @@ public class MenuResourceTest {
         Assert.assertEquals("https://www.inttra.com/contact-us", customerServiceMenu.getItemLinkUrl());
 
     }
+
+        @Test
+        public void getMenuItemsWithRatesLinkEnabled() throws Exception {
+                // Arrange - enable WT Enterprise code and provide rates URL in environment
+                when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+                when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
+                doAnswer((Answer<Void>) invocation -> {
+                        User user = invocation.getArgument(0);
+                        user.setUserAttributes(Collections.singletonList(
+                        UserAttribute.builder()
+                                .attributeTypeCode(Constants.WT_ENTERPRISE_CODE_KEY)
+                                .value(user.getCompanyId().toString() + "-DHL")
+                                .build()
+                        ));
+                        return null; // Important: Answer<Void> must return null
+                }).when(userService).updatedUserWithAdditionalInfo(any(User.class));
+    
+
+                // Create local AuthServiceConfig mock returning environment config with CargoSphere rates URL
+                AuthServiceConfig localConfig = mock(AuthServiceConfig.class);
+                when(localConfig.getEnvironmentConfig()).thenReturn(EnvironmentConfig.builder()
+                        .shipmentPortalURL("https://ship.inttra.com")
+                        .bookingPortalURL("https://booking.inttra.com")
+                        .myAccountPortalURL("https://myaccount.inttra.com")
+                        .myAdminPortalURL("https://myadmin.inttra.com")
+                        .osPortalURL("https://os.inttra.com")
+                        .authApiURL("https://api.inttra.com")
+                        .visibilityPortalUrl("https://visibility.inttra.com")
+                        .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
+                        .paycargoPayNowUrl("https://paycargo.com/payNow")
+                        .paycargoNetworkParticipantId(USER_ID)
+                        .paycargoLinkEnabled("true")
+                        .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                        .eblDashboardUrl("https://ebl-alpha.inttra.com")
+                        .shippeoUrl("https://e2open.shippeo.com")
+                        .ratesUrl("https://www.cargosphere.com/ptrade/landing/landing-page.jsp")
+                        .build());
+                when(localConfig.getSamlConfig()).thenReturn(samlConfig);
+                when(localConfig.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
+                when(localConfig.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("test@inttra.com").build());
+
+                // Recreate MenuResource to pick up updated environment config from local config
+                menuResource = new MenuResource(localConfig, templateEngine, userService, new I18nService(), uiConfigurationService, countryConfigurationService);
+
+                // Act
+                List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+
+                // Assert - rates menu should be present and link to the configured URL
+                List<Menu> flattened = flattenMenuItems(menuList);
+                Menu ratesMenu = flattened.stream().filter(m -> "rates".equalsIgnoreCase(m.getItemName())).findFirst().orElse(null);
+                Assert.assertNotNull("Rates menu should be present when WT Enterprise Code exists", ratesMenu);
+                Assert.assertEquals("https://www.cargosphere.com/ptrade/landing/landing-page.jsp", ratesMenu.getItemLinkUrl());
+        }
+
+        @Test
+        public void getMenuItemsWithRatesLinkDisabledWhenNoWTCode() throws Exception {
+                // Arrange - ensure no WT Enterprise code returned
+                when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+                when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
+                // Provide rates URL in environment, but WT code missing
+                AuthServiceConfig localConfig = mock(AuthServiceConfig.class);
+                when(localConfig.getEnvironmentConfig()).thenReturn(EnvironmentConfig.builder()
+                        .shipmentPortalURL("https://ship.inttra.com")
+                        .bookingPortalURL("https://booking.inttra.com")
+                        .myAccountPortalURL("https://myaccount.inttra.com")
+                        .myAdminPortalURL("https://myadmin.inttra.com")
+                        .osPortalURL("https://os.inttra.com")
+                        .authApiURL("https://api.inttra.com")
+                        .visibilityPortalUrl("https://visibility.inttra.com")
+                        .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
+                        .paycargoPayNowUrl("https://paycargo.com/payNow")
+                        .paycargoNetworkParticipantId(USER_ID)
+                        .paycargoLinkEnabled("true")
+                        .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                        .eblDashboardUrl("https://ebl-alpha.inttra.com")
+                        .shippeoUrl("https://e2open.shippeo.com")
+                        .ratesUrl("https://www.cargosphere.com/ptrade/landing/landing-page.jsp")
+                        .build());
+                when(localConfig.getSamlConfig()).thenReturn(samlConfig);
+                when(localConfig.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
+                when(localConfig.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("test@inttra.com").build());
+
+                menuResource = new MenuResource(localConfig, templateEngine, userService, new I18nService(), uiConfigurationService, countryConfigurationService);
+
+                // Act
+                List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+
+                // Assert - rates menu should NOT be present
+                List<Menu> flattened = flattenMenuItems(menuList);
+                boolean hasRates = flattened.stream().anyMatch(m -> "rates".equalsIgnoreCase(m.getItemName()));
+                Assert.assertFalse("Rates menu should not be present when WT Enterprise Code is missing", hasRates);
+        }
+
+        @Test
+        public void getMenuItemsWithRatesLinkHiddenWhenRatesUrlMissing() throws Exception {
+                // Arrange - WT enterprise code present but no rates URL configured
+                when(userService.getMigratedModulesForCompany(INTTRA_COMPANY_ID)).thenReturn(Collections.singletonList("Booking"));
+                when(userService.getUserCompanyFunctions(INTTRA_COMPANY_ID)).thenReturn(Collections.emptyList());
+
+                // Environment config without cargoSphereRatesUrl
+                AuthServiceConfig localConfig = mock(AuthServiceConfig.class);
+                when(localConfig.getEnvironmentConfig()).thenReturn(EnvironmentConfig.builder()
+                        .shipmentPortalURL("https://ship.inttra.com")
+                        .bookingPortalURL("https://booking.inttra.com")
+                        .myAccountPortalURL("https://myaccount.inttra.com")
+                        .myAdminPortalURL("https://myadmin.inttra.com")
+                        .osPortalURL("https://os.inttra.com")
+                        .authApiURL("https://api.inttra.com")
+                        .visibilityPortalUrl("https://visibility.inttra.com")
+                        .paycargoShipAndPayUrl("https://paycargo.com/shipAndPay")
+                        .paycargoPayNowUrl("https://paycargo.com/payNow")
+                        .paycargoNetworkParticipantId(USER_ID)
+                        .paycargoLinkEnabled("true")
+                        .myAdminHarmonizedPortalURL("https://my-admin.inttra.com")
+                        .eblDashboardUrl("https://ebl-alpha.inttra.com")
+                        .shippeoUrl("https://e2open.shippeo.com")
+                        .build());
+                when(localConfig.getSamlConfig()).thenReturn(samlConfig);
+                when(localConfig.getSecurityResources()).thenReturn(new SecurityResources("uri", "uri", "uri", "uri", "7", "uri", "7", "", ""));
+                when(localConfig.getMailConfig()).thenReturn(MailConfig.builder().senderEmailAddress("test@inttra.com").build());
+
+                menuResource = new MenuResource(localConfig, templateEngine, userService, new I18nService(), uiConfigurationService, countryConfigurationService);
+
+                // Act
+                List<Menu> menuList = menuResource.getMenuItems(securityContext, "1", "en");
+
+                // Assert - rates menu should NOT be present because URL is missing
+                List<Menu> flattened = flattenMenuItems(menuList);
+                boolean hasRates = flattened.stream().anyMatch(m -> "rates".equalsIgnoreCase(m.getItemName()));
+                Assert.assertFalse("Rates menu should not be present when rates URL is not configured", hasRates);
+        }
 }

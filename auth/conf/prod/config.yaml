@@ -143,6 +143,7 @@ environmentConfig:
   paycargoNetworkParticipantId : 335512
   eblDashboardUrl: https://ebl.inttra.com
   shippeoUrl: https://e2open.shippeo.com
+  ratesUrl: https://www.cargosphere.net/ptrade/landing/landing-page.jsp?inttra=true
 
 accuityConfig:
   accuityURL: https://www.compliance-link.com/ComplianceLinkWS/services/FilterService
@@ -216,9 +217,37 @@ samlConfig:
       - spEntityId: https://paycargo.com/
         customizations:
           - customizationType: ExtendedAttributes
+            # Maps AssertionAttributeKey enum values to SAML attribute names for this SP.
+            # Key: Enum value from AssertionAttributeKey (e.g., COMPANY_ID, FIRST_NAME)
+            # Value: SAML attribute name to be used in the assertion
+            assertionAttributesKeyNameMapping:
+              FIRST_NAME: "FirstName"
+              LAST_NAME: "LastName"
+              PHONE: "Phone"
+              EMAIL: "Email"
+              STREET_ADDRESS: "StreetAddress"
+              STATE: "State"
+              CITY: "City"
+              COUNTRY: "Country"
+              POSTAL_CODE: "PostalCode"
+              COMPANY_ID: "CompanyId"
+      - spEntityId: https://www.cargosphere.net/sso/inttra
+        customizations:
+          - customizationType: NameID
             parameters:
-              - name: suffix
-                value: inttra
+              - name: NameIdType
+                value: urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress
+          - customizationType: ExtendedAttributes
+            assertionAttributesKeyNameMapping:
+              WT_ENTERPRISE_CODE: "enterprise_code"
+              LOGIN_ID: "login_id"
+              USER_ID	: "user_id"
+              PHONE: "Phone"
+              EMAIL: "email"
+              FULL_NAME: "name"
+              COMPANY_ID: "company_code"
+              COMPANY_NAME: "company_name"              
+              
   sp:
     entityId: https://api.inttra.com/saml/sp
     privateKey: ${awsps:/inttra2/prod/mercuryservices/delphiadmin/saml/sp/privatekey}

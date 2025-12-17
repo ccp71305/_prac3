@@ -358,4 +358,8 @@ public abstract class SamlService extends CredentialService {
     protected Optional<String> getAuthenticationProviderNameFromEntityId(String entityId) {
         return entityIdAuthProviderNamesCache.getValue(entityId);
     }
+
+    protected void updateUserWithAdditionalInfo(User user) {
+        userService.updatedUserWithAdditionalInfo(user);
+    }
 }

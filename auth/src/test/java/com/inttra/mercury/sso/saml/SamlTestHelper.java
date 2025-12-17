@@ -6,6 +6,7 @@ import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.IdpConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
 import com.inttra.mercury.auth.config.SpConfig;
+import com.inttra.mercury.auth.config.assertion.AssertionAttributeKey;
 import com.inttra.mercury.auth.config.assertion.AssertionCustomization;
 import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.config.assertion.CustomizationParameter;
@@ -70,11 +71,13 @@ import java.security.Signature;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -163,6 +166,20 @@ public class SamlTestHelper {
                 .build();
     }
 
+    public static IdpConfig getIdpConfigWithMultipleCustomHandlers() throws Exception {
+        KeyPair keyPair = getKeyPair();
+        return IdpConfig.builder()
+                .privateKey(getEncodedPrivateKey(keyPair))
+                .certificate(getEncodedCertificate(keyPair, 100))
+                .clockSkew(300)
+                .expiresAfter(300)
+                .entityId(INTTRA_IDP_ENTITY_ID)
+                .baseUrl(TEST_BASE_URL)
+                .keyStorePassword(TEST_SP_KSPASSWORD)
+                .assertionCustomizations(Collections.singletonList(getTestAssertionCustomWithMultipleHandlers()))
+                .build();
+    }
+
     private static AssertionCustomization getTestAssertionCustom() {
         return AssertionCustomization.builder()
             .spEntityId(E2OPEN_SP_ENTITY_ID)
@@ -171,6 +188,41 @@ public class SamlTestHelper {
                     .parameters(Collections.singletonList(CustomizationParameter.builder().name("suffix").value("inttra-dev").build()))
                     .build()
             ))
+            .build();
+    }
+
+    private static AssertionCustomization getTestAssertionCustomWithMultipleHandlers() {
+        List<Customization> customizations = new ArrayList<>();
+        
+        // NameID customization
+        customizations.add(Customization.builder()
+                .customizationType(CustomizationType.AppendIDPNameAsSuffix)
+                .parameters(Collections.singletonList(
+                    CustomizationParameter.builder().name("suffix").value("inttra-dev").build()
+                ))
+                .build());
+
+                // Configure attribute key name mappings
+        Map<AssertionAttributeKey, String> attributeMapping = new HashMap<>();
+        attributeMapping.put(AssertionAttributeKey.FIRST_NAME, "firstName");
+        attributeMapping.put(AssertionAttributeKey.LAST_NAME, "lastName");
+        attributeMapping.put(AssertionAttributeKey.EMAIL, "emailAddress");
+        attributeMapping.put(AssertionAttributeKey.COMPANY_NAME, "companyName");
+        
+        // ExtendedAttributes customization
+        customizations.add(Customization.builder()
+                .customizationType(CustomizationType.ExtendedAttributes)
+                .parameters(Arrays.asList(
+                    CustomizationParameter.builder().name("attribute1").value("value1").build(),
+                    CustomizationParameter.builder().name("attribute2").value("value2").build()
+                ))
+                .assertionAttributesKeyNameMapping(attributeMapping)
+                .build());
+
+        
+        return AssertionCustomization.builder()
+            .spEntityId(E2OPEN_SP_ENTITY_ID)
+            .customizations(customizations)
             .build();
     }
 

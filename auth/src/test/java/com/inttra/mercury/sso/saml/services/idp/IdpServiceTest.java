@@ -51,11 +51,15 @@ import org.opensaml.xml.util.Base64;
 import org.springframework.security.saml.context.SAMLMessageContext;
 import org.springframework.security.saml.metadata.MetadataManager;
 
+import jakarta.ws.rs.core.SecurityContext;
+
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.inttra.mercury.sso.saml.SamlTestHelper.E2OPEN_IDP_ENTITY_ID;
@@ -220,7 +224,7 @@ public class IdpServiceTest {
     public void doSSOWithAuthnRequest() throws Exception {
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        User actor = Mockito.mock(User.class);
         String userLoginName = "testUserName";
         when(actor.getName()).thenReturn(userLoginName);
 
@@ -262,7 +266,7 @@ public class IdpServiceTest {
 
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);
-        InttraPrincipal actor = Mockito.mock(InttraPrincipal.class);
+        User actor = Mockito.mock(User.class);
         String userLoginName = "testUserName";
         when(actor.getName()).thenReturn(userLoginName);
 
@@ -291,5 +295,247 @@ public class IdpServiceTest {
         Response resonseSent = validateSamlMessage(testServletStream.toString());
         String nameIdValue = resonseSent.getAssertions().get(0).getSubject().getNameID().getValue();
         Assert.assertEquals(userLoginName.toLowerCase() + "-inttra-dev", nameIdValue);
+    }
+
+    @Test
+    public void doSSOWithAuthnRequestWithMultipleCustomHandlers() throws Exception {
+        // Configure samlConfig with multiple custom handlers (NameID and ExtendedAttributes)
+        samlConfig = SamlTestHelper.getSamlConfig(SamlTestHelper.getIdpConfigWithMultipleCustomHandlers(), SamlTestHelper.getSpConfig());
+        keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
+        idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
+                hostEvaluationService, entityAuthProviderMappingCache);
+
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        User actor = Mockito.mock(User.class);
+        String userLoginName = "testUserName";
+        when(actor.getName()).thenReturn(userLoginName);
+        
+        // Mock user attributes for ExtendedAttributes customization
+        when(actor.getFirstName()).thenReturn("John");
+        when(actor.getSurName()).thenReturn("Doe");
+        when(actor.getEmailAddress()).thenReturn("john.doe@example.com");
+        when(actor.getCompanyName()).thenReturn("TestCompany");
+
+        SAMLObject testAuthNRequest =
+                (SAMLObject)
+                        SamlTestHelper.getXmlObjectFromResource(
+                                String.format(IDP_TESTFILES_PATH_FORMAT, "authnrequest.xml"),
+                                AuthnRequest.DEFAULT_ELEMENT_NAME);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        doAnswer(
+                (Answer)
+                        invocation -> {
+                            SAMLMessageContext messageContext = invocation.getArgument(0);
+                            messageContext.setRelayState("testRelayState");
+                            messageContext.setInboundMessage(testAuthNRequest);
+                            messageContext.setInboundSAMLMessage(testAuthNRequest);
+                            return messageContext;
+                        })
+                .when(mockMessageDecoder)
+                .decode(any(SAMLMessageContext.class));
+        when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        idpService.doSSOWithAuthnRequest(request, response, actor);
+        Response responseSent = validateSamlMessage(testServletStream.toString());
+        
+        // Validate NameID custom handler - should have customization applied
+        String nameIdValue = responseSent.getAssertions().get(0).getSubject().getNameID().getValue();
+        Assert.assertEquals(userLoginName.toLowerCase() + "-inttra-dev", nameIdValue);
+        
+        // Validate ExtendedAttributes custom handler - should have attribute statements
+        Assert.assertNotNull(responseSent.getAssertions().get(0).getAttributeStatements());
+        Assert.assertFalse(responseSent.getAssertions().get(0).getAttributeStatements().isEmpty());
+        Assert.assertTrue(responseSent.getAssertions().get(0).getAttributeStatements().size() > 0);
+        
+        // Validate assertionAttributesKeyNameMapping - should have mapped attributes with correct names
+        org.opensaml.saml2.core.AttributeStatement attrStatement = responseSent.getAssertions().get(0).getAttributeStatements().get(0);
+        Assert.assertNotNull(attrStatement.getAttributes());
+        Assert.assertFalse(attrStatement.getAttributes().isEmpty());
+        
+        // Verify the custom attribute names are used (firstName, lastName, emailAddress, companyName)
+        java.util.List<String> attributeNames = attrStatement.getAttributes().stream()
+                .map(org.opensaml.saml2.core.Attribute::getName)
+                .collect(java.util.stream.Collectors.toList());
+        
+        Assert.assertTrue("Should contain mapped firstName attribute", attributeNames.contains("firstName"));
+        Assert.assertTrue("Should contain mapped lastName attribute", attributeNames.contains("lastName"));
+        Assert.assertTrue("Should contain mapped emailAddress attribute", attributeNames.contains("emailAddress"));
+        Assert.assertTrue("Should contain mapped companyName attribute", attributeNames.contains("companyName"));
+    }
+
+    @Test
+    public void testRequiresSamlLogoutReturnsTrueWhenResponseMessageExists() {
+        String authToken = "testToken";
+        SamlMessageDetail detail = SamlMessageDetail.builder()
+                .messageType(Response.DEFAULT_ELEMENT_LOCAL_NAME)
+                .entityId("testEntityId")
+                .build();
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(Collections.singletonList(detail));
+
+        boolean result = idpService.requiresSamlLogout(authToken);
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testRequiresSamlLogoutReturnsFalseWhenNoResponseMessage() {
+        String authToken = "testToken";
+        SamlMessageDetail detail = SamlMessageDetail.builder()
+                .messageType("LogoutRequest")
+                .entityId("testEntityId")
+                .build();
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(Collections.singletonList(detail));
+
+        boolean result = idpService.requiresSamlLogout(authToken);
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testRequiresSamlLogoutReturnsFalseWhenMessageListIsNull() {
+        String authToken = "testToken";
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(null);
+
+        boolean result = idpService.requiresSamlLogout(authToken);
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testRequiresSamlLogoutReturnsFalseWhenMessageListIsEmpty() {
+        String authToken = "testToken";
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(Collections.emptyList());
+
+        boolean result = idpService.requiresSamlLogout(authToken);
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testValidateSecurityContextRedirectsWhenSecurityContextIsNull() throws IOException {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(request.getRequestURL()).thenReturn(new StringBuffer("http://test.com/path"));
+        when(request.getQueryString()).thenReturn("param=value");
+
+        try {
+            idpService.validateSecurityContext(null, request, response);
+        } catch (RuntimeException e) {
+            // Expected exception when redirect fails
+        }
+
+        Mockito.verify(response, Mockito.times(1)).sendRedirect(anyString());
+    }
+
+    @Test
+    public void testValidateSecurityContextRedirectsWhenPrincipalIsNull() throws IOException {
+        SecurityContext securityContext = mock(SecurityContext.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        when(securityContext.getUserPrincipal()).thenReturn(null);
+        when(request.getRequestURL()).thenReturn(new StringBuffer("http://test.com/path"));
+        when(request.getQueryString()).thenReturn(null);
+
+        try {
+            idpService.validateSecurityContext(securityContext, request, response);
+        } catch (RuntimeException e) {
+            // Expected exception when redirect fails
+        }
+
+        Mockito.verify(response, Mockito.times(1)).sendRedirect(anyString());
+    }
+
+    @Test
+    public void testValidateSecurityContextDoesNothingWhenValid() throws IOException {
+        SecurityContext securityContext = mock(SecurityContext.class);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        InttraPrincipal principal = mock(InttraPrincipal.class);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+
+        idpService.validateSecurityContext(securityContext, request, response);
+
+        Mockito.verify(response, Mockito.never()).sendRedirect(anyString());
+    }
+
+    @Test
+    public void testGetRecipientEntityIdsForLogoutReturnsEmptySetWhenListIsNull() {
+        String authToken = "testToken";
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(null);
+
+        Set<String> result = idpService.getRecipientEntityIdsForLogout(authToken);
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testGetRecipientEntityIdsForLogoutReturnsEmptySetWhenNoResponseMessages() {
+        String authToken = "testToken";
+        SamlMessageDetail detail1 = SamlMessageDetail.builder()
+                .messageType("LogoutRequest")
+                .entityId("entity1")
+                .build();
+        SamlMessageDetail detail2 = SamlMessageDetail.builder()
+                .messageType("AuthnRequest")
+                .entityId("entity2")
+                .build();
+        List<SamlMessageDetail> details = List.of(detail1, detail2);
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(details);
+
+        Set<String> result = idpService.getRecipientEntityIdsForLogout(authToken);
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testGetRecipientEntityIdsForLogoutFiltersResponseMessages() {
+        String authToken = "testToken";
+        SamlMessageDetail detail1 = SamlMessageDetail.builder()
+                .messageType(Response.DEFAULT_ELEMENT_LOCAL_NAME)
+                .entityId("entity1")
+                .build();
+        SamlMessageDetail detail2 = SamlMessageDetail.builder()
+                .messageType("LogoutRequest")
+                .entityId("entity2")
+                .build();
+        SamlMessageDetail detail3 = SamlMessageDetail.builder()
+                .messageType(Response.DEFAULT_ELEMENT_LOCAL_NAME)
+                .entityId("entity3")
+                .build();
+        List<SamlMessageDetail> details = List.of(detail1, detail2, detail3);
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(details);
+
+        Set<String> result = idpService.getRecipientEntityIdsForLogout(authToken);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(2, result.size());
+        Assert.assertTrue(result.contains("entity1"));
+        Assert.assertTrue(result.contains("entity3"));
+        Assert.assertFalse(result.contains("entity2"));
+    }
+
+    @Test
+    public void testGetRecipientEntityIdsForLogoutHandlesNullDetails() {
+        String authToken = "testToken";
+        SamlMessageDetail detail1 = SamlMessageDetail.builder()
+                .messageType(Response.DEFAULT_ELEMENT_LOCAL_NAME)
+                .entityId("entity1")
+                .build();
+        List<SamlMessageDetail> details = new ArrayList<>();
+        details.add(detail1);
+        details.add(null);
+        when(samlMessageStorageService.getAllSamlMessageDetailsForMessageId(authToken))
+                .thenReturn(details);
+
+        Set<String> result = idpService.getRecipientEntityIdsForLogout(authToken);
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertTrue(result.contains("entity1"));
     }
 }

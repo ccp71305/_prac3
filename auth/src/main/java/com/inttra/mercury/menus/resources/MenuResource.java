@@ -14,6 +14,7 @@ import com.inttra.mercury.AuthServiceConfig;
 import com.inttra.mercury.auth.config.ConsumerServiceConfig;
 import com.inttra.mercury.auth.config.EnvironmentConfig;
 import com.inttra.mercury.auth.config.SamlConfig;
+import com.inttra.mercury.auth.config.assertion.AssertionAttributeKey;
 import com.inttra.mercury.auth.model.User;
 import com.inttra.mercury.menus.model.Menu;
 import com.inttra.mercury.menus.model.MenuConfig;
@@ -143,8 +144,9 @@ public class MenuResource {
                                                         .map(ConsumerServiceConfig::getServiceUrl)
                                                         .findFirst()
                                                         .orElse(null)
-                                                : null;
-
+                    : null;
+            // Determine if company has WT Enterprise Code
+            boolean ratesLinkEnabled = hasWTEnterpriseCode(loggedInUser) && !Strings.isNullOrEmpty(environmentConfig.getRatesUrl());
             String menuItemsResponseString = templateEngine.prepareMenuItemsResponseTemplate(MenuConfig.builder()
                     .environmentConfig(environmentConfig)
                     .roles(Joiner.on(" ").join(loggedInUser.getAllRoles()))
@@ -157,6 +159,7 @@ public class MenuResource {
                     .intransitvisibilityLink(intransitVisibilityLink)
                     .inttraCompanyId(String.valueOf(loggedInUser.getCompanyId()))
                     .uiConfigurationFlags(getUIConfigurationFlags(loggedInUser))
+                    .ratesLinkEnabled(ratesLinkEnabled)
                     .build());
 
             return new ObjectMapper(new YAMLFactory()).readValue(menuItemsResponseString, new TypeReference<List<Menu>>(){});
@@ -187,6 +190,20 @@ public class MenuResource {
         return uiConfigurationEntries.stream().filter(Objects::nonNull)
                 .filter(config -> "true".equalsIgnoreCase(config.getValue()) || "false".equalsIgnoreCase(config.getValue()))
                 .collect(Collectors.toMap(config -> config.getName(), config -> Boolean.parseBoolean(config.getValue())));
+    }
+
+    /**
+     * Returns true if the user's company has a WT Enterprise Code assigned.
+     */
+    private boolean hasWTEnterpriseCode(User loggedInUser) {
+        try {
+            userService.updatedUserWithAdditionalInfo(loggedInUser);
+            Object code = AssertionAttributeKey.WT_ENTERPRISE_CODE.extractValue(loggedInUser);
+            return code != null && !Strings.isNullOrEmpty(code.toString());
+        } catch (Exception e) {
+            log.warn("Failed to check WT Enterprise Code for user {}: {}", loggedInUser.getId(), e.getMessage());
+            return false;
+        }
     }
 
     private boolean isPayCargoLinkEnabled(User loggedInUser){
