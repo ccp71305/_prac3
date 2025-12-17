@@ -147,6 +147,7 @@ environmentConfig:
   paycargoNetworkParticipantId : 5305443
   eblDashboardUrl: https://ebl-beta.inttra.com
   shippeoUrl: https://e2open.shippeo.com
+  ratesUrl: https://www.cargosphere.us/ptrade/landing/landing-page.jsp?inttra=true
 
 accuityConfig:
   accuityURL: https://uat.compliance-link.com/ComplianceLinkWS/services/FilterService

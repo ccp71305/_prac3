@@ -145,6 +145,7 @@ environmentConfig:
   paycargoNetworkParticipantId : 11019
   eblDashboardUrl: https://ebl-alpha.inttra.com
   shippeoUrl: https://e2open.shippeo.com
+  ratesUrl: https://www.cargosphere.us/ptrade/landing/landing-page.jsp?inttra=true
 
 ptuiConfig:
   createUserURL: https://alpha.inttra.com/portalservices/delphi/user/create

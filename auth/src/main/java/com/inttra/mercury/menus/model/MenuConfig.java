@@ -31,4 +31,9 @@ public class MenuConfig {
     private Boolean showMyAccountLink;
     private Boolean carrierConnectionsV2Enabled;
     private Map<String, Boolean> uiConfigurationFlags;
+    /**
+     * Controls visibility of the CargoSphere Rates link in the menu.
+     * True if company has WT Enterprise Code assigned.
+     */
+    private Boolean ratesLinkEnabled;
 }

@@ -44,4 +44,9 @@ public class EnvironmentConfig {
     private String eblDashboardUrl;
 
     private String shippeoUrl;
+
+    /**
+     * URL for the CargoSphere Rates dashboard, environment-specific.
+     */
+    private String ratesUrl;
 }

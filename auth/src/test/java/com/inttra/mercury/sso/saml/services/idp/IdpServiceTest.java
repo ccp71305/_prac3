@@ -298,6 +298,76 @@ public class IdpServiceTest {
     }
 
     @Test
+    public void doSSOWithAuthnRequestWithMultipleCustomHandlers() throws Exception {
+        // Configure samlConfig with multiple custom handlers (NameID and ExtendedAttributes)
+        samlConfig = SamlTestHelper.getSamlConfig(SamlTestHelper.getIdpConfigWithMultipleCustomHandlers(), SamlTestHelper.getSpConfig());
+        keyManager = SamlTestHelper.getNewKeyManager(samlConfig);
+        idpService = new IdpService(samlConfig, keyManager, mockDecoderService, encoderService,
+                mockSecurityPolicyResolver, mockMetadataManager, mockTokenService, samlMessageStorageService, userService,
+                hostEvaluationService, entityAuthProviderMappingCache);
+
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        User actor = Mockito.mock(User.class);
+        String userLoginName = "testUserName";
+        when(actor.getName()).thenReturn(userLoginName);
+        
+        // Mock user attributes for ExtendedAttributes customization
+        when(actor.getFirstName()).thenReturn("John");
+        when(actor.getSurName()).thenReturn("Doe");
+        when(actor.getEmailAddress()).thenReturn("john.doe@example.com");
+        when(actor.getCompanyName()).thenReturn("TestCompany");
+
+        SAMLObject testAuthNRequest =
+                (SAMLObject)
+                        SamlTestHelper.getXmlObjectFromResource(
+                                String.format(IDP_TESTFILES_PATH_FORMAT, "authnrequest.xml"),
+                                AuthnRequest.DEFAULT_ELEMENT_NAME);
+        ServletOutputStream testServletStream = new TestServletOutputStream();
+
+        when(request.getMethod()).thenReturn(Constants.HTTPMETHOD_GET);
+        doAnswer(
+                (Answer)
+                        invocation -> {
+                            SAMLMessageContext messageContext = invocation.getArgument(0);
+                            messageContext.setRelayState("testRelayState");
+                            messageContext.setInboundMessage(testAuthNRequest);
+                            messageContext.setInboundSAMLMessage(testAuthNRequest);
+                            return messageContext;
+                        })
+                .when(mockMessageDecoder)
+                .decode(any(SAMLMessageContext.class));
+        when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
+        when(response.getOutputStream()).thenReturn(testServletStream);
+        idpService.doSSOWithAuthnRequest(request, response, actor);
+        Response responseSent = validateSamlMessage(testServletStream.toString());
+        
+        // Validate NameID custom handler - should have customization applied
+        String nameIdValue = responseSent.getAssertions().get(0).getSubject().getNameID().getValue();
+        Assert.assertEquals(userLoginName.toLowerCase() + "-inttra-dev", nameIdValue);
+        
+        // Validate ExtendedAttributes custom handler - should have attribute statements
+        Assert.assertNotNull(responseSent.getAssertions().get(0).getAttributeStatements());
+        Assert.assertFalse(responseSent.getAssertions().get(0).getAttributeStatements().isEmpty());
+        Assert.assertTrue(responseSent.getAssertions().get(0).getAttributeStatements().size() > 0);
+        
+        // Validate assertionAttributesKeyNameMapping - should have mapped attributes with correct names
+        org.opensaml.saml2.core.AttributeStatement attrStatement = responseSent.getAssertions().get(0).getAttributeStatements().get(0);
+        Assert.assertNotNull(attrStatement.getAttributes());
+        Assert.assertFalse(attrStatement.getAttributes().isEmpty());
+        
+        // Verify the custom attribute names are used (firstName, lastName, emailAddress, companyName)
+        java.util.List<String> attributeNames = attrStatement.getAttributes().stream()
+                .map(org.opensaml.saml2.core.Attribute::getName)
+                .collect(java.util.stream.Collectors.toList());
+        
+        Assert.assertTrue("Should contain mapped firstName attribute", attributeNames.contains("firstName"));
+        Assert.assertTrue("Should contain mapped lastName attribute", attributeNames.contains("lastName"));
+        Assert.assertTrue("Should contain mapped emailAddress attribute", attributeNames.contains("emailAddress"));
+        Assert.assertTrue("Should contain mapped companyName attribute", attributeNames.contains("companyName"));
+    }
+
+    @Test
     public void testRequiresSamlLogoutReturnsTrueWhenResponseMessageExists() {
         String authToken = "testToken";
         SamlMessageDetail detail = SamlMessageDetail.builder()
