@@ -212,8 +212,7 @@ samlConfig:
             assertionAttributesKeyNameMapping:
               WT_ENTERPRISE_CODE: "enterprise_code"
               LOGIN_ID: "login_id"
-              USER_ID	: "user_id"
-              PHONE: "Phone"
+              USER_ID	: "user_code"
               EMAIL: "email"
               FULL_NAME: "name"
               COMPANY_ID: "company_code"

@@ -55,6 +55,9 @@ public class NameIDCustomizationHandler implements CustomizationHandler {
         if (assertion == null || inttraPrincipal == null) {
             return;
         }
+
+        log.info("Customizing NameID for InttraPrincipal: {}", inttraPrincipal.getId());
+
         if (!(inttraPrincipal instanceof User)) {
             log.warn("InttraPrincipal is not of type User. Skipping NameID customization.");
             return;
