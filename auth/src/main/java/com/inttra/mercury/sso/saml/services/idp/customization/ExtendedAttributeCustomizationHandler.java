@@ -34,8 +34,19 @@ public class ExtendedAttributeCustomizationHandler implements CustomizationHandl
 
     @Override
     public void customizeAssertion(InttraPrincipal inttraPrincipal, Assertion assertion) {
-        AttributeStatement attributeStatement = assertion.getAttributeStatements().get(0);
+        if (assertion == null || inttraPrincipal == null) {
+            return;
+        }
 
+        log.info("Customizing Extended Attributes for InttraPrincipal: {}", inttraPrincipal.getId());
+
+        if (!(inttraPrincipal instanceof User)) {
+            log.warn("InttraPrincipal is not of type User. Skipping Extended Attributes customization.");
+            return;
+        }
+
+        AttributeStatement attributeStatement = assertion.getAttributeStatements().get(0);
+        attributeStatement.getAttributes().clear(); // clear existing attributes
         if (assertion != null) {
             User user = (User) inttraPrincipal;
             Map<AssertionAttributeKey, String> attributeKeyNameMapping = this.customization

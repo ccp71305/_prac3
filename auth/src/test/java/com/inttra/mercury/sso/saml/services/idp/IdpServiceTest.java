@@ -339,7 +339,7 @@ public class IdpServiceTest {
                 .decode(any(SAMLMessageContext.class));
         when(mockDecoderService.getDecoder(anyString())).thenReturn(mockMessageDecoder);
         when(response.getOutputStream()).thenReturn(testServletStream);
-        idpService.doSSOWithAuthnRequest(request, response, actor);
+        idpService.doSSOWithAuthnRequest(request, response, (InttraPrincipal) actor);
         Response responseSent = validateSamlMessage(testServletStream.toString());
         
         // Validate NameID custom handler - should have customization applied

@@ -4,9 +4,14 @@ import com.google.common.base.Strings;
 import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.config.assertion.CustomizationType;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.auth.model.User;
+
+import lombok.extern.slf4j.Slf4j;
+
 import org.opensaml.saml2.core.Assertion;
 import org.opensaml.saml2.core.NameID;
 
+@Slf4j
 public class AppendIdpNameCustomizationHandler implements CustomizationHandler {
 
     private Customization customization;
@@ -26,6 +31,17 @@ public class AppendIdpNameCustomizationHandler implements CustomizationHandler {
 
     @Override
     public void customizeAssertion(InttraPrincipal inttraPrincipal, Assertion assertion) {
+        if (assertion == null || inttraPrincipal == null) {
+            return;
+        }
+
+        log.info("Customizing AppendIDPNameAsSuffix for InttraPrincipal: {}", inttraPrincipal.getId());
+
+        if (!(inttraPrincipal instanceof User)) {
+            log.warn("InttraPrincipal is not of type User. Skipping AppendIDPNameAsSuffix customization.");
+            return;
+        }
+
         if(assertion != null) {
             String suffix = this.customization.getCustomizationNamedParameterValue(APPEND_IDP_NAME_AS_SUFFIX_PARAMETER_NAME);
             if( assertion.getSubject() != null && assertion.getSubject().getNameID() != null && !Strings.isNullOrEmpty(suffix)) {

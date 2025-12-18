@@ -3,6 +3,8 @@ package com.inttra.mercury.sso.saml.services.idp.customization;
 import com.inttra.mercury.auth.config.assertion.Customization;
 import com.inttra.mercury.auth.config.assertion.CustomizationParameter;
 import com.inttra.mercury.auth.config.assertion.CustomizationType;
+import com.inttra.mercury.auth.model.User;
+import com.inttra.mercury.auth.model.InttraPrincipal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -70,8 +72,8 @@ class AppendIdpNameCustomizationHandlerTest {
         Mockito.when(assertion.getSubject()).thenReturn(subject);
         Mockito.when(subject.getNameID()).thenReturn(nameID);
         Mockito.when(nameID.getValue()).thenReturn("user@example.com");
-
-        handler.customizeAssertion(null, assertion);
+        User user = new User();
+        handler.customizeAssertion(user, assertion);
         Mockito.verify(nameID).setValue("user@example.com-" + SUFFIX);
     }
 
@@ -79,7 +81,8 @@ class AppendIdpNameCustomizationHandlerTest {
     @DisplayName("Test customizeAssertion does nothing if assertion is null")
     void testCustomizeAssertionNullAssertion() {
         AppendIdpNameCustomizationHandler handler = new AppendIdpNameCustomizationHandler(validCustomization);
-        assertDoesNotThrow(() -> handler.customizeAssertion(null, null));
+        User user = new User();
+        assertDoesNotThrow(() -> handler.customizeAssertion(user, null));
     }
 
     @Test
@@ -88,7 +91,8 @@ class AppendIdpNameCustomizationHandlerTest {
         AppendIdpNameCustomizationHandler handler = new AppendIdpNameCustomizationHandler(validCustomization);
         Assertion assertion = Mockito.mock(Assertion.class);
         Mockito.when(assertion.getSubject()).thenReturn(null);
-        assertDoesNotThrow(() -> handler.customizeAssertion(null, assertion));
+        User user = new User();
+        assertDoesNotThrow(() -> handler.customizeAssertion(user, assertion));
     }
 
     @Test
@@ -99,7 +103,8 @@ class AppendIdpNameCustomizationHandlerTest {
         Subject subject = Mockito.mock(Subject.class);
         Mockito.when(assertion.getSubject()).thenReturn(subject);
         Mockito.when(subject.getNameID()).thenReturn(null);
-        assertDoesNotThrow(() -> handler.customizeAssertion(null, assertion));
+        User user = new User();
+        assertDoesNotThrow(() -> handler.customizeAssertion(user, assertion));
     }
 
     @Test
@@ -107,9 +112,9 @@ class AppendIdpNameCustomizationHandlerTest {
     void testCustomizeAssertionNullOrEmptySuffix() {
         // Test with empty parameters list (no suffix parameter provided)
         Customization nullSuffixCustomization = Customization.builder()
-                .customizationType(CustomizationType.AppendIDPNameAsSuffix)
-                .parameters(List.of())
-                .build();
+            .customizationType(CustomizationType.AppendIDPNameAsSuffix)
+            .parameters(List.of())
+            .build();
         AppendIdpNameCustomizationHandler handler = new AppendIdpNameCustomizationHandler(nullSuffixCustomization);
         Assertion assertion = Mockito.mock(Assertion.class);
         Subject subject = Mockito.mock(Subject.class);
@@ -117,7 +122,8 @@ class AppendIdpNameCustomizationHandlerTest {
         Mockito.when(assertion.getSubject()).thenReturn(subject);
         Mockito.when(subject.getNameID()).thenReturn(nameID);
         Mockito.when(nameID.getValue()).thenReturn("user@example.com");
-        assertDoesNotThrow(() -> handler.customizeAssertion(null, assertion));
+        User user = new User();
+        assertDoesNotThrow(() -> handler.customizeAssertion(user, assertion));
         // Should not call setValue
         Mockito.verify(nameID, Mockito.never()).setValue(Mockito.anyString());
     }
@@ -127,11 +133,11 @@ class AppendIdpNameCustomizationHandlerTest {
     @DisplayName("Test customizeAssertion with various suffix values")
     void testCustomizeAssertionVariousSuffixes(String suffix) {
         Customization customization = Customization.builder()
-                .customizationType(CustomizationType.AppendIDPNameAsSuffix)
-                .parameters(List.of(
-                        CustomizationParameter.builder().name("suffix").value(suffix).build()
-                ))
-                .build();
+            .customizationType(CustomizationType.AppendIDPNameAsSuffix)
+            .parameters(List.of(
+                CustomizationParameter.builder().name("suffix").value(suffix).build()
+            ))
+            .build();
         AppendIdpNameCustomizationHandler handler = new AppendIdpNameCustomizationHandler(customization);
         Assertion assertion = Mockito.mock(Assertion.class);
         Subject subject = Mockito.mock(Subject.class);
@@ -139,11 +145,12 @@ class AppendIdpNameCustomizationHandlerTest {
         Mockito.when(assertion.getSubject()).thenReturn(subject);
         Mockito.when(subject.getNameID()).thenReturn(nameID);
         Mockito.when(nameID.getValue()).thenReturn("user@example.com");
+        User user = new User();
         if (suffix != null && !suffix.isEmpty()) {
-            handler.customizeAssertion(null, assertion);
+            handler.customizeAssertion(user, assertion);
             Mockito.verify(nameID).setValue("user@example.com-" + suffix);
         } else {
-            handler.customizeAssertion(null, assertion);
+            handler.customizeAssertion(user, assertion);
             Mockito.verify(nameID, Mockito.never()).setValue(Mockito.anyString());
         }
     }
@@ -156,5 +163,24 @@ class AppendIdpNameCustomizationHandlerTest {
         assertNotNull(handler1.toString());
         assertNotEquals(handler1, handler2); // No equals override, should be false
         assertNotEquals(handler1.hashCode(), handler2.hashCode());
+    }
+
+    @Test
+    @DisplayName("Test customizeAssertion does nothing if inttraPrincipal is not a User")
+    void testCustomizeAssertionInttraPrincipalNotUser() {
+        AppendIdpNameCustomizationHandler handler = new AppendIdpNameCustomizationHandler(validCustomization);
+        // Create a mock InttraPrincipal that is NOT a User
+        InttraPrincipal principal = new InttraPrincipal();
+        Assertion assertion = Mockito.mock(Assertion.class);
+        Subject subject = Mockito.mock(Subject.class);
+        NameID nameID = Mockito.mock(NameID.class);
+        Mockito.when(assertion.getSubject()).thenReturn(subject);
+        Mockito.when(subject.getNameID()).thenReturn(nameID);
+        Mockito.when(nameID.getValue()).thenReturn("user@example.com");
+
+        // Should not throw, should not call setValue
+        assertDoesNotThrow(() -> handler.customizeAssertion(principal, assertion));
+        Mockito.verify(nameID, Mockito.never()).setValue(Mockito.anyString());
+        // Optionally: verify log output if log capturing is set up
     }
 }
