@@ -389,6 +389,10 @@ public class GeographyManagementService {
 
 
     public void validateFile(String fileName, long fileSizeInBytes) {
+        // Reject empty uploads upfront
+        if (fileSizeInBytes <= 0) {
+            throw new IllegalArgumentException("File is empty. Please upload a non-empty .xlsx file.");
+        }
         if (fileSizeInBytes > MAX_UPLOAD_FILE_SIZE) {
             throw new IllegalArgumentException("File size should be less than 20MB");
         }
@@ -533,6 +537,11 @@ public class GeographyManagementService {
         File importFile = TempFile.createTempFile(UUID.randomUUID().toString(), ".xlsx");
         FileUtils.copyInputStreamToFile(fileInputStream, importFile);
 
+        // Validate that the file has content after copying
+        if (!importFile.exists() || importFile.length() == 0) {
+            throw new IllegalArgumentException("Failed to write file content. File is empty or does not exist.");
+        }
+
         uploadFile(importedFileDetails, importFile);
 
         geographyFileDetailsDao.insertGeographyFileDetails(importedFileDetails);
@@ -673,10 +682,19 @@ public class GeographyManagementService {
                                         LocalDateTime.now().format(DateTimeFormatter.ofPattern("YYYY")),
                                         s3FileName);
 
-        try (final InputStream inputStream = new FileInputStream(file)) {
-            s3Client.putObject(geo_Management_s3_bucketName, filePath, inputStream, file.length());
-        } catch (IOException ex) {
-            log.error("Error while uploading file to S3: " + s3FileName, ex);
+        // Validate file exists and has content before attempting upload
+        if (!file.exists()) {
+            throw new IllegalArgumentException("File does not exist: " + file.getAbsolutePath());
+        }
+        if (file.length() == 0) {
+            throw new IllegalArgumentException("File is empty: " + file.getAbsolutePath());
+        }
+
+        try {
+            // Prefer file-based upload to avoid InputStream mark/reset/availability pitfalls
+            s3Client.putObject(geo_Management_s3_bucketName, filePath, file);
+        } catch (Exception ex) {
+            log.error("Error while uploading file to S3: " + s3FileName + ", file size: " + file.length(), ex);
             throw new RuntimeException("Failed to upload file to S3", ex);
         }
 

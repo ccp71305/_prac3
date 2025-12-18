@@ -25,7 +25,6 @@ import org.apache.commons.io.FileUtils;
 import org.apache.poi.util.TempFile;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
@@ -367,9 +366,10 @@ public class GeographyManagementServiceTest {
         // when(geographyFileProcessService.insertGeographyFileDetails(fileDetails)).thenReturn(Optional.ofNullable(fileDetails));
 
         geographyManagementService.uploadGeographyFile(inttraPrincipal, fileInputStream, fileName,
-                FileUtils.sizeOf(tempFile));
+            FileUtils.sizeOf(tempFile));
 
-        verify(s3Client, times(1)).putObject(anyString(), anyString(), any(InputStream.class), any(Long.class));
+        // uploadGeographyFile uses file-based S3 upload
+        verify(s3Client, times(1)).putObject(anyString(), anyString(), any(File.class));
         verify(geographyFileDetailsDao, times(1)).insertGeographyFileDetails(any(GeographyFileDetails.class));
         verify(geographyFileProcessService, timeout(1000)).processFileImports(anyString(), nullable(Integer.class),
                 any(File.class));
