@@ -1202,12 +1202,6 @@ public class UserService {
                 userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CARRIER_ROLES_CATEGORY)))
                         .collect(Collectors.toList());
             }
-            //Exclude Customer roles if the logged in user is not INTTRA user and user company function has only Carrier VO
-            if (userCompanyFunctions != null && userCompanyFunctions.size() == 1 
-                    && userCompanyFunctions.contains(CARRIER_VO_FUNCTION)) {
-                userRoles = userRoles.stream().filter(userRole -> (!userRole.getCategory().equals(CUSTOMER_ROLES_CATEGORY)))
-                        .collect(Collectors.toList());
-            }
         }
 
         if(!entitlementsService.isCompanyEBillOfLadingProvider(inttraCompanyId)) {
