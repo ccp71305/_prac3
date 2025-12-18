@@ -162,6 +162,20 @@ public class CompanyService {
             throw new IllegalArgumentException("No NetworkParticipant found with id : " + networkParticipantId);
         }
 
+        if (identifier == null || identifier.getType() == null || Strings.isNullOrEmpty(identifier.getValue())) {
+            throw new IllegalArgumentException("Identifier Type and Value are required.");
+        }
+        
+        if (NetworkParticipantIdentifierType.wt_enterprise_code.equals(identifier.getType())) {
+            // validate for WT Enterprise Code format
+            // Value should be "INTTRACompanyID-WTCODE"
+            String prefix = npBefore.getInttraCompanyId() + "-";
+            if (!identifier.getValue().startsWith(prefix)) {
+                // set the prefix if not present
+                identifier.setValue(prefix + identifier.getValue().trim());    
+            }
+        }
+
         // Get previous value for the specific identifier type
         Identifier<NetworkParticipantIdentifierType> prevIdentifier = null;
         if (npBefore.getIdentifier() != null) {

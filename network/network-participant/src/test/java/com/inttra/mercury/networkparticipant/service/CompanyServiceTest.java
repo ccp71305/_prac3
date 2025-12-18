@@ -21,7 +21,9 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.mockito.junit.MockitoJUnitRunner;
+import static org.junit.Assert.assertEquals;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
@@ -107,6 +109,72 @@ public class CompanyServiceTest {
                 eq(testNp));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService, complianceScreeningService,
                 geographyService);
+    }
+
+    @Test
+    public void createOrUpdateNetworkIdentifier_wtEnterprisePrefixAdded() {
+        // WT enterprise code must be prefixed with inttraCompanyId-
+        NetworkParticipant testNp = NetworkParticipant.builder().id(150).inttraCompanyId(5555)
+                .identifier(new ArrayList<>()).build();
+        when(mercuryCompanyService.getNetworkParticipantById(150)).thenReturn(testNp);
+
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(150)
+                .type(NetworkParticipantIdentifierType.wt_enterprise_code)
+                .value("WTCODE") // missing prefix
+                .build();
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 150, identifier);
+
+        // After call, upsert should be invoked and mercury getIdentifier called
+        verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(150));
+        ArgumentCaptor<Identifier> captor = ArgumentCaptor.forClass(Identifier.class);
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), captor.capture(), eq(testNp));
+        // The value passed to upsert should be prefixed with inttraCompanyId-
+        Identifier captured = captor.getValue();
+        assertEquals("5555-WTCODE", captured.getValue());
+        // The final returned identifier is fetched by getIdentifier; verify call
+        verify(mercuryCompanyService, times(1)).getIdentifier(eq(150), eq(NetworkParticipantIdentifierType.wt_enterprise_code));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void createOrUpdateNetworkIdentifier_invalidIdentifierThrows() {
+        NetworkParticipant testNp = NetworkParticipant.builder().id(160).inttraCompanyId(6666).build();
+        when(mercuryCompanyService.getNetworkParticipantById(160)).thenReturn(testNp);
+
+        // identifier missing type
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(160)
+                .value("SOMEVAL")
+                .build();
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 160, identifier);
+    }
+
+    @Test
+    public void createOrUpdateNetworkIdentifier_wtEnterpriseAlreadyPrefixed() {
+        // If value already contains the prefix, service should not add it again
+        NetworkParticipant testNp = NetworkParticipant.builder().id(170).inttraCompanyId(5555)
+                .identifier(new ArrayList<>()).build();
+        when(mercuryCompanyService.getNetworkParticipantById(170)).thenReturn(testNp);
+
+        Identifier<NetworkParticipantIdentifierType> identifier = Identifier.<NetworkParticipantIdentifierType>builder()
+                .parentId(170)
+                .type(NetworkParticipantIdentifierType.wt_enterprise_code)
+                .value("5555-WTCODE") // already prefixed
+                .build();
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        companyService.createOrUpdateNetworkIdentifier(inttraPrincipal, 170, identifier);
+
+        verify(mercuryCompanyService, times(2)).getNetworkParticipantById(eq(170));
+        ArgumentCaptor<Identifier> captor = ArgumentCaptor.forClass(Identifier.class);
+        verify(mercuryCompanyService, times(1)).upsertNetworkIdentifier(eq(inttraPrincipal), captor.capture(), eq(testNp));
+        Identifier captured = captor.getValue();
+        assertEquals("5555-WTCODE", captured.getValue());
+        verify(mercuryCompanyService, times(1)).getIdentifier(eq(170), eq(NetworkParticipantIdentifierType.wt_enterprise_code));
     }
 
     /**
