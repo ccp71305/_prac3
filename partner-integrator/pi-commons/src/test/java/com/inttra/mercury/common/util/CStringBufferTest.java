@@ -581,5 +581,718 @@ class CStringBufferTest {
         assertEquals(-1, index);
     }
 
-    
+    // ==================== Insert Methods Tests ====================
+
+    @Test
+    void testInsertCharArrayWithOffset() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.insert(5, new char[]{'_', 'X', 'Y', 'Z', '_'}, 1, 3);
+        assertEquals("HelloXYZ World", buffer.toString());
+    }
+
+    @Test
+    void testInsertCharArrayWithOffsetNegativeIndexThrowsException() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.insert(-1, new char[]{'a'}, 0, 1));
+    }
+
+    @Test
+    void testInsertCharArrayWithOffsetInvalidRangeThrowsException() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.insert(0, new char[]{'a', 'b'}, 1, 3));
+    }
+
+    @Test
+    void testInsertObject() {
+        CStringBuffer buffer = new CStringBuffer("Value: ");
+        buffer.insert(7, Integer.valueOf(42));
+        assertEquals("Value: 42", buffer.toString());
+    }
+
+    @Test
+    void testInsertObjectNegativeIndexThrowsException() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.insert(-1, "obj"));
+    }
+
+    @Test
+    void testInsertString() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.insert(6, "Beautiful ");
+        assertEquals("Hello Beautiful World", buffer.toString());
+    }
+
+    @Test
+    void testInsertStringNull() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.insert(2, (String) null);
+        assertEquals("tenullst", buffer.toString());
+    }
+
+    @Test
+    void testInsertCharArray() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        buffer.insert(5, new char[]{' ', 'W', 'o', 'r', 'l', 'd'});
+        assertEquals("Hello World", buffer.toString());
+    }
+
+    @Test
+    void testInsertBoolean() {
+        CStringBuffer buffer = new CStringBuffer("Value: ");
+        buffer.insert(7, true);
+        assertEquals("Value: true", buffer.toString());
+    }
+
+    @Test
+    void testInsertChar() {
+        CStringBuffer buffer = new CStringBuffer("Hllo");
+        buffer.insert(1, 'e');
+        assertEquals("Hello", buffer.toString());
+    }
+
+    @Test
+    void testInsertInt() {
+        CStringBuffer buffer = new CStringBuffer("Result: ");
+        buffer.insert(8, 123);
+        assertEquals("Result: 123", buffer.toString());
+    }
+
+    @Test
+    void testInsertLong() {
+        CStringBuffer buffer = new CStringBuffer("ID: ");
+        buffer.insert(4, 123456789L);
+        assertEquals("ID: 123456789", buffer.toString());
+    }
+
+    @Test
+    void testInsertFloat() {
+        CStringBuffer buffer = new CStringBuffer("Pi: ");
+        buffer.insert(4, 3.14f);
+        assertTrue(buffer.toString().startsWith("Pi: 3.14"));
+    }
+
+    @Test
+    void testInsertDouble() {
+        CStringBuffer buffer = new CStringBuffer("E: ");
+        buffer.insert(3, 2.71828);
+        assertTrue(buffer.toString().startsWith("E: 2.71828"));
+    }
+
+    // ==================== Replace Methods Tests ====================
+
+    @Test
+    void testReplaceWithString() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.replace(6, 11, "Java");
+        assertEquals("Hello Java", buffer.toString());
+    }
+
+    @Test
+    void testReplaceWithStringExpanding() {
+        CStringBuffer buffer = new CStringBuffer("Hi");
+        buffer.replace(0, 2, "Hello World");
+        assertEquals("Hello World", buffer.toString());
+    }
+
+    @Test
+    void testReplaceCharWithChar() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.replace('o', 'O');
+        assertEquals("HellO WOrld", buffer.toString());
+    }
+
+    @Test
+    void testReplaceCharWithCharSameChar() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace('t', 't');
+        assertEquals("test", buffer.toString());
+    }
+
+    @Test
+    void testReplaceCharWithCharInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.replace('o', 'O', 0, 5);
+        assertEquals("HellO World", buffer.toString());
+    }
+
+    @Test
+    void testReplaceCharWithCharFromIndexAdjustment() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace('t', 'T', -1, 4);
+        assertEquals("TesT", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringWithString() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        buffer.replace("World", "Java");
+        assertEquals("Hello Java Java", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringWithStringFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        buffer.replace("World", "Java", 12);
+        assertEquals("Hello World Java", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringWithStringInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        buffer.replace("World", "Java", 0, 11);
+        // toIndex limits initial search, but after first replacement, all subsequent occurrences are replaced
+        assertEquals("Hello Java Java", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringWithStringEmptyOldString() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace("", "X");
+        assertEquals("test", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringWithStringNullNewString() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace("t", null);
+        assertEquals("test", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringWithStringSameStrings() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        buffer.replace("Hello", "Hello");
+        assertEquals("Hello", buffer.toString());
+    }
+
+    // ==================== Substring Methods Tests ====================
+
+    @Test
+    void testSubstringFromStart() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals("World", buffer.substring(6));
+    }
+
+    @Test
+    void testSubstringWithRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals("World", buffer.substring(6, 11));
+    }
+
+    @Test
+    void testSubstringNegativeStartThrowsException() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.substring(-1));
+    }
+
+    @Test
+    void testSubstringEndGreaterThanLengthThrowsException() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.substring(0, 10));
+    }
+
+    @Test
+    void testSubstringStartGreaterThanEndThrowsException() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.substring(3, 1));
+    }
+
+    @Test
+    void testSubstringWithDestination() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        CStringBuffer dest = new CStringBuffer();
+        buffer.substring(6, 11, dest);
+        assertEquals("World", dest.toString());
+    }
+
+    // ==================== IndexOf Methods Tests ====================
+
+    @Test
+    void testIndexOfChar() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(4, buffer.indexOf('o'));
+    }
+
+    @Test
+    void testIndexOfCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(-1, buffer.indexOf('x'));
+    }
+
+    @Test
+    void testIndexOfCharFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(7, buffer.indexOf('o', 5));
+    }
+
+    @Test
+    void testIndexOfCharFromIndexNegative() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(4, buffer.indexOf('o', -1));
+    }
+
+    @Test
+    void testIndexOfCharInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(4, buffer.indexOf('o', 0, 6));
+    }
+
+    @Test
+    void testIndexOfCharArray() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(1, buffer.indexOf(new char[]{'a', 'e', 'i'}, 0, 11));
+    }
+
+    @Test
+    void testIndexOfCharArrayNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(-1, buffer.indexOf(new char[]{'x', 'y', 'z'}, 0));
+    }
+
+    @Test
+    void testIndexOfString() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(6, buffer.indexOf("World"));
+    }
+
+    @Test
+    void testIndexOfStringNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(-1, buffer.indexOf("xyz"));
+    }
+
+    @Test
+    void testIndexOfStringFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        assertEquals(12, buffer.indexOf("World", 7));
+    }
+
+    @Test
+    void testIndexOfStringInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        assertEquals(6, buffer.indexOf("World", 0, 11));
+    }
+
+    @Test
+    void testIndexOfStringArray() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(0, buffer.indexOf(new String[]{"World", "Hello"}));
+    }
+
+    @Test
+    void testIndexOfStringArrayFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(6, buffer.indexOf(new String[]{"World", "xyz"}, 1));
+    }
+
+    @Test
+    void testIndexOfStringArrayInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(0, buffer.indexOf(new String[]{"Hello"}, 0, 5));
+    }
+
+    @Test
+    void testIndexOfStringArrayNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(-1, buffer.indexOf(new String[]{"xyz", "abc"}));
+    }
+
+    @Test
+    void testIndexOfCharWithEscapeChar() {
+        CStringBuffer buffer = new CStringBuffer("test\\,value,next");
+        assertEquals(11, buffer.indexOf(',', '\\'));
+    }
+
+    @Test
+    void testIndexOfCharWithEscapeCharFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("test\\,value,next");
+        assertEquals(11, buffer.indexOf(',', '\\', 0));
+    }
+
+    @Test
+    void testIndexOfCharWithEscapeCharInRange() {
+        CStringBuffer buffer = new CStringBuffer("test\\,value,next");
+        assertEquals(11, buffer.indexOf(',', '\\', 0, 16));
+    }
+
+    @Test
+    void testIndexOfStringWithEscapeChar() {
+        CStringBuffer buffer = new CStringBuffer("test\\:value:next");
+        assertEquals(11, buffer.indexOf(":", '\\', 0));
+    }
+
+    @Test
+    void testIndexOfStringWithEscapeCharInRange() {
+        CStringBuffer buffer = new CStringBuffer("test\\:value:next");
+        assertEquals(11, buffer.indexOf(":", '\\', 0, 16));
+    }
+
+    // ==================== LastIndexOf Methods Tests ====================
+
+    @Test
+    void testLastIndexOfChar() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(7, buffer.lastIndexOf('o'));
+    }
+
+    @Test
+    void testLastIndexOfCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(-1, buffer.lastIndexOf('x'));
+    }
+
+    @Test
+    void testLastIndexOfCharFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(4, buffer.lastIndexOf('o', 6));
+    }
+
+    @Test
+    void testLastIndexOfCharInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(7, buffer.lastIndexOf('o', 10, 5));
+    }
+
+    @Test
+    void testLastIndexOfCharArray() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(7, buffer.lastIndexOf(new char[]{'o', 'x'}, 10));
+    }
+
+    @Test
+    void testLastIndexOfCharArrayInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(7, buffer.lastIndexOf(new char[]{'o', 'x'}, 10, 5));
+    }
+
+    @Test
+    void testLastIndexOfString() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        assertEquals(12, buffer.lastIndexOf("World"));
+    }
+
+    @Test
+    void testLastIndexOfStringFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World World");
+        assertEquals(6, buffer.lastIndexOf("World", 10));
+    }
+
+    @Test
+    void testLastIndexOfStringNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(-1, buffer.lastIndexOf("xyz"));
+    }
+
+    @Test
+    void testLastIndexOfStringWithEscapeChar() {
+        CStringBuffer buffer = new CStringBuffer("test\\:value:next");
+        assertEquals(11, buffer.lastIndexOf(":", '\\', 16));
+    }
+
+    // ==================== CountOf Methods Tests ====================
+
+    @Test
+    void testCountOfChar() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(2, buffer.countOf('o'));
+    }
+
+    @Test
+    void testCountOfCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        assertEquals(0, buffer.countOf('x'));
+    }
+
+    @Test
+    void testCountOfCharInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(1, buffer.countOf('o', 0, 5));
+    }
+
+    @Test
+    void testCountOfString() {
+        CStringBuffer buffer = new CStringBuffer("test test test");
+        assertEquals(3, buffer.countOf("test"));
+    }
+
+    @Test
+    void testCountOfStringFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("test test test");
+        assertEquals(2, buffer.countOf("test", 5));
+    }
+
+    @Test
+    void testCountOfStringInRange() {
+        CStringBuffer buffer = new CStringBuffer("test test test");
+        assertEquals(2, buffer.countOf("test", 0, 10));
+    }
+
+    @Test
+    void testCountOfStringArray() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(2, buffer.countOf(new String[]{"Hello", "World"}));
+    }
+
+    @Test
+    void testCountOfStringArrayFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        assertEquals(1, buffer.countOf(new String[]{"World"}, 6));
+    }
+
+    @Test
+    void testCountOfStringArrayInRange() {
+        CStringBuffer buffer = new CStringBuffer("Hello World Hello");
+        assertEquals(1, buffer.countOf(new String[]{"Hello"}, 0, 5));
+    }
+
+    // ==================== Reverse Test ====================
+
+    @Test
+    void testReverse() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        buffer.reverse();
+        assertEquals("olleH", buffer.toString());
+    }
+
+    @Test
+    void testReverseWhenShared() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.setShared();
+        buffer.reverse();
+        assertEquals("tset", buffer.toString());
+    }
+
+    @Test
+    void testReverseEmptyBuffer() {
+        CStringBuffer buffer = new CStringBuffer();
+        buffer.reverse();
+        assertEquals("", buffer.toString());
+    }
+
+    // ==================== Delete Char Tests ====================
+
+    @Test
+    void testDeleteChar() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.delete('o');
+        assertEquals("Hell Wrld", buffer.toString());
+    }
+
+    @Test
+    void testDeleteCharFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("Hello World");
+        buffer.delete('o', 5);
+        assertEquals("Hello Wrld", buffer.toString());
+    }
+
+    // ==================== Additional Edge Cases ====================
+
+    @Test
+    void testPackagePrivateConstructor() {
+        char[] chars = {'t', 'e', 's', 't'};
+        CStringBuffer buffer = new CStringBuffer(chars, 1, 2);
+        assertEquals("es", buffer.toString());
+    }
+
+    @Test
+    void testReadObject() throws Exception {
+        // Test serialization/deserialization
+        CStringBuffer original = new CStringBuffer("test");
+        original.setShared();
+
+        // Write to byte array
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(baos);
+        oos.writeObject(original);
+        oos.close();
+
+        // Read from byte array
+        java.io.ByteArrayInputStream bais = new java.io.ByteArrayInputStream(baos.toByteArray());
+        java.io.ObjectInputStream ois = new java.io.ObjectInputStream(bais);
+        CStringBuffer deserialized = (CStringBuffer) ois.readObject();
+        ois.close();
+
+        assertEquals("test", deserialized.toString());
+    }
+
+    @Test
+    void testExpandCapacityWithUseExpandFactor() {
+        CStringBuffer buffer = new CStringBuffer(5, 0.5);
+        // Trigger expansion
+        buffer.append("This is a long string that will cause expansion");
+        assertTrue(buffer.capacity() > 5);
+        assertTrue(buffer.toString().equals("This is a long string that will cause expansion"));
+    }
+
+    @Test
+    void testEnsureCapacityNegativeValue() {
+        CStringBuffer buffer = new CStringBuffer(10);
+        buffer.ensureCapacity(-5);
+        assertEquals(10, buffer.capacity());
+    }
+
+    @Test
+    void testByteAtBoundary() {
+        CStringBuffer buffer = new CStringBuffer("Test");
+        assertEquals((byte) 'T', buffer.byteAt(0));
+        assertEquals((byte) 't', buffer.byteAt(3));
+    }
+
+    @Test
+    void testIndexOfCharFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(-1, buffer.indexOf('t', 100));
+    }
+
+    @Test
+    void testIndexOfCharInRangeEndIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(0, buffer.indexOf('t', 0, 100));
+    }
+
+    @Test
+    void testCountOfCharFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(0, buffer.countOf('t', 100, 200));
+    }
+
+    @Test
+    void testCountOfCharInRangeEndIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(2, buffer.countOf('t', 0, 100));
+    }
+
+    @Test
+    void testIndexOfCharArrayFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(-1, buffer.indexOf(new char[]{'t'}, 100, 200));
+    }
+
+    @Test
+    void testIndexOfStringArrayFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(-1, buffer.indexOf(new String[]{"test"}, 100, 200));
+    }
+
+    @Test
+    void testCountOfStringFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(0, buffer.countOf("test", 100, 200));
+    }
+
+    @Test
+    void testCountOfStringArrayFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(0, buffer.countOf(new String[]{"test"}, 100, 200));
+    }
+
+    @Test
+    void testLastIndexOfCharFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(3, buffer.lastIndexOf('t', 100));
+    }
+
+    @Test
+    void testLastIndexOfCharArrayFromIndexGreaterThanCount() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(3, buffer.lastIndexOf(new char[]{'t'}, 100));
+    }
+
+    @Test
+    void testReplaceCharInRangeSameChar() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace('t', 't', 0, 4);
+        assertEquals("test", buffer.toString());
+    }
+
+    @Test
+    void testReplaceCharInRangeToIndexGreaterThanLength() {
+        CStringBuffer buffer = new CStringBuffer("Hello");
+        buffer.replace('l', 'L', 0, 100);
+        assertEquals("HeLLo", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringInRangeInvalidFromIndex() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace("t", "T", -5, 4);
+        assertEquals("TesT", buffer.toString());
+    }
+
+    @Test
+    void testReplaceStringInRangeToIndexGreaterThanLength() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.replace("t", "T", 0, 100);
+        assertEquals("TesT", buffer.toString());
+    }
+
+    @Test
+    void testIndexOfCharWithEscapeCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(-1, buffer.indexOf('x', '\\'));
+    }
+
+    @Test
+    void testIndexOfCharWithEscapeCharAtBeginning() {
+        CStringBuffer buffer = new CStringBuffer(",test");
+        assertEquals(0, buffer.indexOf(',', '\\'));
+    }
+
+    @Test
+    void testIndexOfStringWithEscapeCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(-1, buffer.indexOf("xyz", '\\', 0));
+    }
+
+    @Test
+    void testLastIndexOfStringWithEscapeCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertEquals(-1, buffer.lastIndexOf("xyz", '\\', 4));
+    }
+
+    @Test
+    void testDeleteCharNotFound() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        buffer.delete('x');
+        assertEquals("test", buffer.toString());
+    }
+
+    @Test
+    void testConstructorWithNegativeLength() {
+        assertThrows(NegativeArraySizeException.class, () -> new CStringBuffer(-1));
+    }
+
+    @Test
+    void testAppendCharArrayNullPointerException() {
+        CStringBuffer buffer = new CStringBuffer();
+        assertThrows(NullPointerException.class, () -> buffer.append((char[]) null));
+    }
+
+    @Test
+    void testInsertCharArrayIndexOutOfBounds() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.insert(10, new char[]{'a'}));
+    }
+
+    @Test
+    void testReplaceInvalidStartIndex() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.replace(-1, 2, "x"));
+    }
+
+    @Test
+    void testReplaceStartGreaterThanEnd() {
+        CStringBuffer buffer = new CStringBuffer("test");
+        assertThrows(StringIndexOutOfBoundsException.class,
+                () -> buffer.replace(3, 1, "x"));
+    }
+
 }
