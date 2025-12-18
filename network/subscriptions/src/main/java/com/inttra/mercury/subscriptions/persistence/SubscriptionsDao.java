@@ -186,7 +186,7 @@ public class SubscriptionsDao {
             List<Integer> companyIds = new java.util.ArrayList<>();
             companyIds.add(searchAttribute.getGlobalId());
             
-            if (Boolean.TRUE.equals(searchAttribute.getIsChildIncluded()) && searchAttribute.getRelatedCompanyIds() != null) {
+            if (searchAttribute.getRelatedCompanyIds() != null && searchAttribute.getRelatedCompanyIds().size() > 0) {
                 companyIds.addAll(searchAttribute.getRelatedCompanyIds());
             }
             
