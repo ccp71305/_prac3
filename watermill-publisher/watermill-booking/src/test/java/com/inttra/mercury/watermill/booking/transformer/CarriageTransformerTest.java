@@ -9,13 +9,15 @@ import com.e2open.watermill.proto.logistics.TransportMode;
 import com.e2open.watermill.proto.logistics.TransportStageType;
 import com.inttra.mercury.booking.inbound.confirmation.ConfirmPendingMessage;
 import com.inttra.mercury.watermill.commons.support.Json;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
 public class CarriageTransformerTest {
     private final Helper helper = new Helper();
 
@@ -29,19 +31,19 @@ public class CarriageTransformerTest {
         List<Carriage> legs = confirmBuilder.build().getCarriageList();
 
         Carriage carriage = legs.get(0);
-        Assert.assertEquals(TransportStageType.TRANSPORT_STATE_TYPE_PRE_CARRIAGE, carriage.getTransportStage());
-        Assert.assertEquals("HLCU", carriage.getCarrierScac());
-        Assert.assertEquals(TransportMode.TRANSPORT_MODE_TYPE_RAIL_TRANSPORT, carriage.getMode());
-        Assert.assertEquals(TransportMeansType.TRANSPORT_MEANS_TYPE_RAIL, carriage.getMeans());
+        assertEquals(TransportStageType.TRANSPORT_STATE_TYPE_PRE_CARRIAGE, carriage.getTransportStage());
+        assertEquals("HLCU", carriage.getCarrierScac());
+        assertEquals(TransportMode.TRANSPORT_MODE_TYPE_RAIL_TRANSPORT, carriage.getMode());
+        assertEquals(TransportMeansType.TRANSPORT_MEANS_TYPE_RAIL, carriage.getMeans());
 
-        Assert.assertEquals(CarriageLocationType.PLACE_OF_LOAD, carriage.getStartLocation().getLocationType());
-        Assert.assertEquals("USBAL", carriage.getStartLocation().getLocation().getIdentifierValue());
-        Assert.assertEquals(CarriageDateType.CARRIAGE_DATE_TYPE_ESTIMATED_DEPARTURE_DATE, carriage.getStartLocation().getLocationDate(0).getDateType());
-        Assert.assertEquals(10, carriage.getStartLocation().getLocationDate(0).getDate().getDay());
+        assertEquals(CarriageLocationType.PLACE_OF_LOAD, carriage.getStartLocation().getLocationType());
+        assertEquals("USBAL", carriage.getStartLocation().getLocation().getIdentifierValue());
+        assertEquals(CarriageDateType.CARRIAGE_DATE_TYPE_ESTIMATED_DEPARTURE_DATE, carriage.getStartLocation().getLocationDate(0).getDateType());
+        assertEquals(10, carriage.getStartLocation().getLocationDate(0).getDate().getDay());
 
-        Assert.assertEquals(CarriageLocationType.PLACE_OF_DISCHARGE, carriage.getEndLocation().getLocationType());
-        Assert.assertEquals("USLGB", carriage.getEndLocation().getLocation().getIdentifierValue());
-        Assert.assertEquals(CarriageDateType.CARRIAGE_DATE_TYPE_ESTIMATED_ARRIVAL_DATE, carriage.getEndLocation().getLocationDate(0).getDateType());
-        Assert.assertEquals(16, carriage.getEndLocation().getLocationDate(0).getDate().getDay());
+        assertEquals(CarriageLocationType.PLACE_OF_DISCHARGE, carriage.getEndLocation().getLocationType());
+        assertEquals("USLGB", carriage.getEndLocation().getLocation().getIdentifierValue());
+        assertEquals(CarriageDateType.CARRIAGE_DATE_TYPE_ESTIMATED_ARRIVAL_DATE, carriage.getEndLocation().getLocationDate(0).getDateType());
+        assertEquals(16, carriage.getEndLocation().getLocationDate(0).getDate().getDay());
     }
 }
