@@ -16,15 +16,17 @@ import com.inttra.mercury.watermill.booking.transformer.bookingtransformer.BKPar
 import com.inttra.mercury.watermill.booking.transformer.bookingtransformer.BKProtobufTransformer;
 import com.inttra.mercury.watermill.commons.support.Json;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Arrays;
 import java.util.List;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@ExtendWith(MockitoExtension.class)
 @Slf4j
 public class BKProtobufTransformerTest {
     private final Helper helper = new Helper();
@@ -37,7 +39,7 @@ public class BKProtobufTransformerTest {
     List<TransactionParty> notificationParties;
 
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         BKLocationTransformer locationTransformer = new BKLocationTransformer();
         BKCarriageTransformer carriageTransformer = new BKCarriageTransformer(locationTransformer);
@@ -59,7 +61,7 @@ public class BKProtobufTransformerTest {
         WatermillBookingDetail bookingDetail = Json.fromJsonString(fileContent, WatermillBookingDetail.class);
         BookingChangeEvent transaction = bkProtobufTransformer.transform(bookingDetail, notificationParties, null);
         log.info(jsonFormat.printToString(transaction));
-        Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
+        assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
     @Test
@@ -68,7 +70,7 @@ public class BKProtobufTransformerTest {
         WatermillBookingDetail bookingDetail = Json.fromJsonString(minFileContent, WatermillBookingDetail.class);
         BookingChangeEvent transaction = bkProtobufTransformer.transform(bookingDetail, notificationParties, null);
         log.info(jsonFormat.printToString(transaction));
-        Assert.assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
+        assertEquals(BookingState.BOOKING_STATE_REQUEST, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
 
@@ -78,7 +80,7 @@ public class BKProtobufTransformerTest {
         WatermillBookingDetail bookingDetail = Json.fromJsonString(maxFileContent, WatermillBookingDetail.class);
         BookingChangeEvent transaction = bkProtobufTransformer.transform(bookingDetail, notificationParties, null);
         log.info(jsonFormat.printToString(transaction));
-        Assert.assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
+        assertEquals(BookingState.BOOKING_STATE_CONFIRM, transaction.getUpserts(0).getTransaction().getBookingState());
     }
 
 }
