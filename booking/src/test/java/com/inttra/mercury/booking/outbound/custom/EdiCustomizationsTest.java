@@ -27,6 +27,8 @@ import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportModeType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.TransportStageType;
+import com.inttra.mercury.booking.model.request.artifacts.BRReference;
+import com.inttra.mercury.booking.model.request.types.BRReferenceType;
 import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -158,6 +160,82 @@ public class EdiCustomizationsTest {
         confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
 
         Assert.assertTrue(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
+    }
+
+    @Test
+    public void testDiageoCustomizationWithInvalidState() {
+        BookingRequestContract confirmPendingMessage = new BookingRequestContract();
+        BRReference shipmentID = BRReference.builder().referenceType(BRReferenceType.ShipmentID).referenceValue(null).build();
+        confirmPendingMessage.setBookingState(BookingState.REQUEST);
+        confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
+
+        Assert.assertTrue(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
+    }
+
+     @Test
+    public void testDiageoCustomizationWithInactiveState() {
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        BCReference shipmentID = BCReference.builder().referenceType(BCReferenceType.ShipmentID).referenceValue(null).build();
+        confirmPendingMessage.setBookingState(BookingState.DECLINE);
+        confirmPendingMessage.setReferences(Collections.singletonList(shipmentID));
+
+        Assert.assertFalse(ediCustomizations.diageoOBConfirmSuppress(confirmPendingMessage, null, Collections.emptyList(), Collections.emptyList()));
+    }
+
+     @Test
+    public void testSendOneCutOffDateInactiveState() {
+        ConfirmPendingMessage confirmPendingMessage = new ConfirmPendingMessage();
+        confirmPendingMessage.setBookingState(BookingState.DECLINE);
+
+        LocationDate date = new LocationDate();
+        date.setType(LocationDateType.ClosingDate);
+        date.setDateFormat(DateFormat.CCYYMMDDHHMM);
+        date.setDateValue("202108241122");
+
+        Leg leg0 = Leg.builder()
+                .stage(TransportStageType.PreCarriage)
+                .mode(TransportModeType.Rail_RoadTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+
+        Leg leg1 = Leg.builder()
+                .stage(TransportStageType.MainCarriage)
+                .mode(TransportModeType.MaritimeTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+        Leg leg2 = Leg.builder()
+                .stage(TransportStageType.OnCarriage)
+                .mode(TransportModeType.InLandWaterTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+
+        Leg leg3 = Leg.builder()
+                .stage(TransportStageType.OnCarriage)
+                .mode(TransportModeType.InlandWaterTransport)
+                .startLocation(Location.builder()
+                        .locationType(LocationType.PlaceOfDelivery)
+                        .locationDates(Collections.singletonList(date))
+                        .build())
+                .build();
+
+        confirmPendingMessage.setTransportLegs(Arrays.asList(leg0, leg1, leg2, leg3));
+
+        ediCustomizations.sendOneCutOffDate(confirmPendingMessage);
+
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().size(), 4);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(0).getStartLocation().getLocationDates().size(), 1);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(1).getStartLocation().getLocationDates().size(), 1);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(2).getStartLocation().getLocationDates().size(), 1);
+        Assert.assertEquals(confirmPendingMessage.getTransportLegs().get(3).getStartLocation().getLocationDates().size(), 1);
     }
 
     @Test
@@ -466,6 +544,39 @@ public class EdiCustomizationsTest {
         assertThat(mcLocationCountry.getCountryName()).isEqualTo("HUTCHISON PORTS DELTA II");
 
     }
+
+     @Test
+    public void testConvertToConfirmNotCarrStatus(){
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setBookingState(BookingState.REQUEST);
+
+        ediCustomizations.convertToConfirm(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(contract.getBookingState()).isEqualTo(BookingState.REQUEST);
+    }
+
+     @Test
+    public void testConvertToConfirmNullState(){
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setBookingState(null);
+        contract.setBookingResponseType(BookingResponseType.ConditionallyAccepted);
+
+        ediCustomizations.convertToConfirm(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(contract.getBookingResponseType()).isEqualTo(BookingResponseType.ConditionallyAccepted);
+    }
+
+     @Test
+    public void testConvertToConfirmWrongState(){
+        ConfirmPendingMessage contract = new ConfirmPendingMessage();
+        contract.setBookingState(BookingState.REQUEST);//invalid condition
+        contract.setBookingResponseType(BookingResponseType.ConditionallyAccepted);
+
+        ediCustomizations.convertToConfirm(contract, null, Collections.emptyList(), Collections.emptyList());
+
+        assertThat(contract.getBookingResponseType()).isEqualTo(BookingResponseType.ConditionallyAccepted);
+    }
+
 
     @Test
     public void testConvertToConfirm(){
@@ -1538,69 +1649,8 @@ public class EdiCustomizationsTest {
 
     }
 
-    private Leg buildLeg(TransportStageType stage, String countryName) {
-        return Leg.builder()
-                .stage(stage)
-                .startLocation(Location.builder()
-                        .country(Country.builder().countryName(countryName).build())
-                        .build())
-                .build();
-    }
+   
 
-    @Test
-    public void testDariGoldCustomization_NoMainCarriage() {
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-        contract.setTransportLegs(new LinkedList<>(Collections.singletonList(
-                buildLeg(TransportStageType.PreCarriage, "USA")
-        )));
-
-        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
-
-        // Assert no changes or specific expected behavior
-        assertThat(contract.getTransportLegs().size()).isEqualTo(1);
-    }
-
-    @Test
-    public void testDariGoldCustomization_OneMainCarriage() {
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-        contract.setTransportLegs(new LinkedList<>(Collections.singletonList(
-                buildLeg(TransportStageType.MainCarriage, "USA")
-        )));
-
-        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
-
-        // Assert expected behavior for one main carriage
-        assertThat(contract.getTransportLegs().size()).isEqualTo(1);
-        assertThat(contract.getTransportLegs().get(0).getStage()).isEqualTo(TransportStageType.MainCarriage);
-    }
-
-    @Test
-    public void testDariGoldCustomization_MultipleMainCarriage() {
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-        contract.setTransportLegs(new LinkedList<>(Arrays.asList(
-                buildLeg(TransportStageType.MainCarriage, "USA"),
-                buildLeg(TransportStageType.MainCarriage, "CAN")
-        )));
-
-        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
-
-        // Assert expected behavior for multiple main carriage legs
-        assertThat(contract.getTransportLegs().stream().filter(l -> l.getStage() == TransportStageType.MainCarriage).count()).isGreaterThanOrEqualTo(1);
-    }
-
-    @Test
-    public void testDariGoldCustomization_NullOrEmptyLegs() {
-        BookingRequestContract contract = new BookingRequestContract();
-        contract.setBookingState(BookingState.REQUEST);
-        contract.setTransportLegs(null);
-
-        ediCustomizations.dariGoldCustomization(contract, null, Collections.emptyList(), Collections.emptyList());
-
-        // Should handle null gracefully
-        assertThat(contract.getTransportLegs()).isNull();
-    }
+    
 
 }

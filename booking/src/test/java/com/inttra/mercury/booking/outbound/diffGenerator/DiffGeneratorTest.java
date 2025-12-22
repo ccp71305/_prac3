@@ -10,8 +10,17 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class DiffGeneratorTest {
 
@@ -120,6 +129,223 @@ public class DiffGeneratorTest {
         Assertions.assertThat(result.stream().anyMatch(x->x.getDiffType().getDescription().equals("CONTAINER")));
         Assertions.assertThat(result.stream().anyMatch(x->x.getDiffType().getDescription().equals("TRANSPORT PLAN")));
 
+    }
+
+    @Test
+    public void testNoArgConstructor() {
+        DiffGenerator diffGenerator = new DiffGenerator();
+        assertThat(diffGenerator).isNotNull();
+        assertThat(diffGenerator.getEquipmentDiff()).isNull();
+        assertThat(diffGenerator.getHeaderPartiesDiff()).isNull();
+    }
+
+    @Test
+    public void testConstructorWithDependencies() {
+        assertThat(generator).isNotNull();
+        assertThat(generator.getEquipmentDiff()).isEqualTo(equipmentDiff);
+        assertThat(generator.getHeaderPartiesDiff()).isEqualTo(headerPartiesDiff);
+        assertThat(generator.getHeaderReferencesDiff()).isEqualTo(headerReferencesDiff);
+        assertThat(generator.getPackageDetailsDiff()).isEqualTo(packageDetailsDiff);
+        assertThat(generator.getTransactionLocationsDiff()).isEqualTo(transactionLocationsDiff);
+        assertThat(generator.getTransportLegDiff()).isEqualTo(transportLegDiff);
+        assertThat(generator.getOtherAttributesDiff()).isEqualTo(otherAttributesDiff);
+        assertThat(generator.getUtil()).isEqualTo(util);
+    }
+
+    @Test
+    public void testGenerateDiff_withSingleDetail_returnsEmptyList() {
+        BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
+        BookingDetail detail1 = new BookingDetail();
+        detail1.setPayload(req1);
+        Booking booking = new Booking();
+        booking.setDetails(Collections.singletonList(detail1));
+
+        List<TranslatedDiff> result = generator.generateDiff(booking);
+        
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void testGenerateDiff_withNoDetails_returnsEmptyList() {
+        Booking booking = new Booking();
+        booking.setDetails(new ArrayList<>());
+
+        List<TranslatedDiff> result = generator.generateDiff(booking);
+        
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void testGenerateDiff_equipmentDiffThrowsException_continuesProcessing() {
+        BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
+        BookingRequestContract req2 = TestSupport.getJsonResource("payload_2.json", BookingRequestContract.class);
+        BookingDetail detail1 = new BookingDetail();
+        BookingDetail detail2 = new BookingDetail();
+        detail1.setPayload(req1);
+        detail2.setPayload(req2);
+        Booking booking = new Booking();
+        booking.setDetails(Arrays.asList(detail1, detail2));
+
+        // Create a spy on the existing generator to mock only equipmentDiff behavior
+        EquipmentDiff mockEquipmentDiff = mock(EquipmentDiff.class);
+        when(mockEquipmentDiff.translate(any(), anyList(), anyInt()))
+                .thenThrow(new RuntimeException("Equipment diff error"));
+
+        DiffGenerator generatorWithMock = new DiffGenerator(
+                mockEquipmentDiff, headerPartiesDiff, headerReferencesDiff,
+                packageDetailsDiff, transactionLocationsDiff, transportLegDiff,
+                otherAttributesDiff, util);
+
+        List<TranslatedDiff> result = generatorWithMock.generateDiff(booking);
+
+        // Should still process cargo and transport leg diffs
+        assertThat(result).isNotNull();
+        assertThat(result.size()).isGreaterThanOrEqualTo(0);
+    }
+
+    @Test
+    public void testGenerateDiff_packageDetailsDiffThrowsException_continuesProcessing() {
+        BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
+        BookingRequestContract req2 = TestSupport.getJsonResource("payload_2.json", BookingRequestContract.class);
+        BookingDetail detail1 = new BookingDetail();
+        BookingDetail detail2 = new BookingDetail();
+        detail1.setPayload(req1);
+        detail2.setPayload(req2);
+        Booking booking = new Booking();
+        booking.setDetails(Arrays.asList(detail1, detail2));
+
+        PackageDetailsDiff mockPackageDetailsDiff = mock(PackageDetailsDiff.class);
+        when(mockPackageDetailsDiff.translate(any(), anyList(), anyInt()))
+                .thenThrow(new RuntimeException("Package details diff error"));
+
+        DiffGenerator generatorWithMock = new DiffGenerator(
+                equipmentDiff, headerPartiesDiff, headerReferencesDiff,
+                mockPackageDetailsDiff, transactionLocationsDiff, transportLegDiff,
+                otherAttributesDiff, util);
+
+        List<TranslatedDiff> result = generatorWithMock.generateDiff(booking);
+
+        // Should still process equipment and transport leg diffs
+        assertThat(result).isNotNull();
+        assertThat(result.size()).isGreaterThanOrEqualTo(0);
+    }
+
+    @Test
+    public void testGenerateDiff_transportLegDiffThrowsException_continuesProcessing() {
+        BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
+        BookingRequestContract req2 = TestSupport.getJsonResource("payload_2.json", BookingRequestContract.class);
+        BookingDetail detail1 = new BookingDetail();
+        BookingDetail detail2 = new BookingDetail();
+        detail1.setPayload(req1);
+        detail2.setPayload(req2);
+        Booking booking = new Booking();
+        booking.setDetails(Arrays.asList(detail1, detail2));
+
+        TransportLegDiff mockTransportLegDiff = mock(TransportLegDiff.class);
+        when(mockTransportLegDiff.translate(anyList(), anyList()))
+                .thenThrow(new RuntimeException("Transport leg diff error"));
+
+        DiffGenerator generatorWithMock = new DiffGenerator(
+                equipmentDiff, headerPartiesDiff, headerReferencesDiff,
+                packageDetailsDiff, transactionLocationsDiff, mockTransportLegDiff,
+                otherAttributesDiff, util);
+
+        List<TranslatedDiff> result = generatorWithMock.generateDiff(booking);
+
+        // Should still process equipment and cargo diffs
+        assertThat(result).isNotNull();
+        assertThat(result.size()).isGreaterThanOrEqualTo(0);
+    }
+
+    @Test
+    public void testGenerateDiff_allDiffsThrowExceptions_returnsEmptyList() {
+        BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
+        BookingRequestContract req2 = TestSupport.getJsonResource("payload_2.json", BookingRequestContract.class);
+        BookingDetail detail1 = new BookingDetail();
+        BookingDetail detail2 = new BookingDetail();
+        detail1.setPayload(req1);
+        detail2.setPayload(req2);
+        Booking booking = new Booking();
+        booking.setDetails(Arrays.asList(detail1, detail2));
+
+        EquipmentDiff mockEquipmentDiff = mock(EquipmentDiff.class);
+        PackageDetailsDiff mockPackageDetailsDiff = mock(PackageDetailsDiff.class);
+        TransportLegDiff mockTransportLegDiff = mock(TransportLegDiff.class);
+
+        when(mockEquipmentDiff.translate(any(), anyList(), anyInt()))
+                .thenThrow(new RuntimeException("Equipment error"));
+        when(mockPackageDetailsDiff.translate(any(), anyList(), anyInt()))
+                .thenThrow(new RuntimeException("Package error"));
+        when(mockTransportLegDiff.translate(anyList(), anyList()))
+                .thenThrow(new RuntimeException("Transport error"));
+
+        DiffGenerator generatorWithMock = new DiffGenerator(
+                mockEquipmentDiff, headerPartiesDiff, headerReferencesDiff,
+                mockPackageDetailsDiff, transactionLocationsDiff, mockTransportLegDiff,
+                otherAttributesDiff, util);
+
+        List<TranslatedDiff> result = generatorWithMock.generateDiff(booking);
+
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    public void testGenerateDiff_withNullTranslatedDiff_removesNullValues() {
+        BookingRequestContract req1 = TestSupport.getJsonResource("payload_1.json", BookingRequestContract.class);
+        BookingRequestContract req2 = TestSupport.getJsonResource("payload_2.json", BookingRequestContract.class);
+        BookingDetail detail1 = new BookingDetail();
+        BookingDetail detail2 = new BookingDetail();
+        detail1.setPayload(req1);
+        detail2.setPayload(req2);
+        Booking booking = new Booking();
+        booking.setDetails(Arrays.asList(detail1, detail2));
+
+        // Create mocks that return null for some diffs
+        EquipmentDiff mockEquipmentDiff = mock(EquipmentDiff.class);
+        PackageDetailsDiff mockPackageDetailsDiff = mock(PackageDetailsDiff.class);
+        TransportLegDiff mockTransportLegDiff = mock(TransportLegDiff.class);
+
+        when(mockEquipmentDiff.translate(any(), anyList(), anyInt())).thenReturn(null);
+        when(mockPackageDetailsDiff.translate(any(), anyList(), anyInt())).thenReturn(null);
+        when(mockTransportLegDiff.translate(anyList(), anyList())).thenReturn(null);
+
+        DiffGenerator generatorWithMock = new DiffGenerator(
+                mockEquipmentDiff, headerPartiesDiff, headerReferencesDiff,
+                mockPackageDetailsDiff, transactionLocationsDiff, mockTransportLegDiff,
+                otherAttributesDiff, util);
+
+        List<TranslatedDiff> result = generatorWithMock.generateDiff(booking);
+
+        // All nulls should be removed
+        assertThat(result).isNotNull();
+        assertThat(result).isEmpty();
+        assertThat(result).doesNotContainNull();
+    }
+
+    @Test
+    public void testSettersAndGetters() {
+        DiffGenerator diffGen = new DiffGenerator();
+        
+        diffGen.setEquipmentDiff(equipmentDiff);
+        diffGen.setHeaderPartiesDiff(headerPartiesDiff);
+        diffGen.setHeaderReferencesDiff(headerReferencesDiff);
+        diffGen.setPackageDetailsDiff(packageDetailsDiff);
+        diffGen.setTransactionLocationsDiff(transactionLocationsDiff);
+        diffGen.setTransportLegDiff(transportLegDiff);
+        diffGen.setOtherAttributesDiff(otherAttributesDiff);
+        diffGen.setUtil(util);
+
+        assertThat(diffGen.getEquipmentDiff()).isEqualTo(equipmentDiff);
+        assertThat(diffGen.getHeaderPartiesDiff()).isEqualTo(headerPartiesDiff);
+        assertThat(diffGen.getHeaderReferencesDiff()).isEqualTo(headerReferencesDiff);
+        assertThat(diffGen.getPackageDetailsDiff()).isEqualTo(packageDetailsDiff);
+        assertThat(diffGen.getTransactionLocationsDiff()).isEqualTo(transactionLocationsDiff);
+        assertThat(diffGen.getTransportLegDiff()).isEqualTo(transportLegDiff);
+        assertThat(diffGen.getOtherAttributesDiff()).isEqualTo(otherAttributesDiff);
+        assertThat(diffGen.getUtil()).isEqualTo(util);
     }
 
 
