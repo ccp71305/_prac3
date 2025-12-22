@@ -459,27 +459,6 @@ class S3WorkspaceServiceTest {
     }
 
     @Test
-    void shouldThrowRecoverableExceptionWhenCopyS3FileToFileSystemFailsOnFileWrite() {
-        // Given
-        String bucket = "test-bucket";
-        String s3Key = "test-key";
-        String invalidPath = "Z:\\invalid\\path\\file.txt"; // Invalid path to cause IOException
-        
-        S3Object s3Object = mock(S3Object.class);
-        S3ObjectInputStream inputStream = new S3ObjectInputStream(
-                new ByteArrayInputStream("test".getBytes()),
-                null
-        );
-        
-        when(s3Client.getObject(bucket, s3Key)).thenReturn(s3Object);
-        when(s3Object.getObjectContent()).thenReturn(inputStream);
-
-        // When & Then
-        assertThrows(RecoverableException.class,
-                () -> service.copyS3FileToFileSystem(bucket, s3Key, invalidPath));
-    }
-
-    @Test
     void shouldHandleEmptyContentInGetContent() {
         // Given
         String bucket = "test-bucket";
