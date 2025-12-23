@@ -6,40 +6,31 @@ import com.inttra.mercury.shippinginstruction.model.PackageType;
 import com.inttra.mercury.shippinginstruction.model.SIDraftResponse;
 import com.inttra.mercury.shippinginstruction.persistence.InttraSIMapper;
 import com.inttra.mercury.shippinginstruction.persistence.SIInttraRepository;
-import com.inttra.mercury.shippinginstruction.service.SIService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+import java.util.List;
+
 public class SIInttraRepositoryTest {
-    private SIService siService;
-
-    private SIDraftDao siDraftDao;
-
-    private SIDraft siDraft;
-
-    private SIDraftResponse siDraftResponse;
-
     @Mock
     private InttraSIMapper inttraSIMapper;
 
     private SIInttraRepository siInttraRepository;
 
-    @Before
+    @BeforeEach
     public void setUp() {
-        siDraftResponse = SIDraftResponse.builder().siDraft(siDraft).build();
+        MockitoAnnotations.initMocks(this);
         siInttraRepository = new SIInttraRepository(inttraSIMapper);
     }
 

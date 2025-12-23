@@ -1,12 +1,13 @@
 package com.inttra.mercury.shippinginstruction.dao;
 
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.TimeUnit;
 
@@ -26,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Coverage targets: 100% line coverage, 95%+ branch coverage, 100% method
  * coverage
  */
-@Slf4j
 class EDIReconcileTest {
+    private static final Logger log = LoggerFactory.getLogger(EDIReconcileTest.class);
 
     // ========== Constructor Tests ==========
 

@@ -6,34 +6,40 @@ import com.inttra.mercury.shippinginstruction.dao.SIDao;
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.shippinginstruction.service.SIService;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.RepeatedTest;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-
-import java.util.concurrent.atomic.AtomicInteger;
-
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.SecurityContext;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
+
 public class SIAcknowledgementResourceTest {
+
+    @BeforeEach
+    public void initMocks() {
+        MockitoAnnotations.initMocks(this);
+    }
 
     @Mock
     private SIDao siDao;
@@ -41,59 +47,39 @@ public class SIAcknowledgementResourceTest {
     private SIAcknowledgementRequest request;
 
     @Mock
-    SecurityContext securityContext;
+    private SecurityContext securityContext;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         request = new SIAcknowledgementRequest();
         request.setSiInttraReference("12345");
         request.setStatus(SIAcknowledgementStatus.ACCEPTED);
-
+        securityContext = Mockito.mock(SecurityContext.class);
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
-        when(securityContext.getUserPrincipal()).thenReturn(actor);
+        Mockito.when(securityContext.getUserPrincipal()).thenReturn(actor);
     }
 
-    @Test
-    public void shouldUpdateAcknowledgement() {
-        // given
-        EDIReconcileDao ediReconcileDao = Mockito.mock(EDIReconcileDao.class);
-        SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDao);
-        SIAcknowledgementResource siAcknowledgementResource = new SIAcknowledgementResource(siService);
-        SIVersion siVersion = new SIVersion();
-        siVersion.setCarrierId("12345");
-        request.setSiInttraReference("123");
-        request.setStatus(SIAcknowledgementStatus.ACCEPTED);
-        when(siDao.findByInttraReferenceNumber("123")).thenReturn(Collections.singletonList(siVersion));
-        when(ediReconcileDao.acceptOrRejectSI("123", SIAcknowledgementStatus.ACCEPTED)).thenReturn(true);
-        SecurityContext sc = Mockito.mock(SecurityContext.class);
-        InttraPrincipal actor = new InttraPrincipal();
-        actor.setCompanyId(12345);
-        Mockito.when(sc.getUserPrincipal()).thenReturn(actor);
-        // when
-        Boolean response = siAcknowledgementResource.updateSIAcknowledge(sc, request);
-        // then
-        assertEquals(true, response);
-    }
-
-    @Test(expected = ForbiddenException.class)
-    public void shouldReturmForbiddenError() {
+    @org.junit.jupiter.api.Test
+    public void shouldReturnForbiddenError() {
         // given
         SIService siService = new SIService(null, null, null, null, null, siDao);
         SIAcknowledgementResource siAcknowledgementResource = new SIAcknowledgementResource(siService);
         SIVersion siVersion = new SIVersion();
         siVersion.setCarrierId("54321");
-        when(siDao.findByInttraReferenceNumber(any())).thenReturn(Collections.singletonList(siVersion));
+        Mockito.when(siDao.findByInttraReferenceNumber(any())).thenReturn(Collections.singletonList(siVersion));
         SecurityContext sc = Mockito.mock(SecurityContext.class);
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
         Mockito.when(sc.getUserPrincipal()).thenReturn(actor);
         // when then
-        siAcknowledgementResource.updateSIAcknowledge(sc, request);
+        org.junit.jupiter.api.Assertions.assertThrows(ForbiddenException.class, () -> {
+            siAcknowledgementResource.updateSIAcknowledge(sc, request);
+        });
     }
 
-    @Test(expected = NotFoundException.class)
-    public void shouldReturmNotFoundError() {
+    @org.junit.jupiter.api.Test
+    public void shouldReturnNotFoundError() {
         // given
         SecurityContext sc = Mockito.mock(SecurityContext.class);
         InttraPrincipal actor = new InttraPrincipal();
@@ -101,9 +87,11 @@ public class SIAcknowledgementResourceTest {
         Mockito.when(sc.getUserPrincipal()).thenReturn(actor);
         SIService siService = new SIService(null, null, null, null, null, siDao);
         SIAcknowledgementResource siAcknowledgementResource = new SIAcknowledgementResource(siService);
-        when(siDao.findByInttraReferenceNumber(any())).thenReturn(Collections.emptyList());
+        Mockito.when(siDao.findByInttraReferenceNumber(any())).thenReturn(Collections.emptyList());
         // when then
-        siAcknowledgementResource.updateSIAcknowledge(sc, request);
+        org.junit.jupiter.api.Assertions.assertThrows(NotFoundException.class, () -> {
+            siAcknowledgementResource.updateSIAcknowledge(sc, request);
+        });
     }
 
     /**
@@ -124,8 +112,9 @@ public class SIAcknowledgementResourceTest {
         SIAcknowledgementRequest req = new SIAcknowledgementRequest();
         req.setSiInttraReference("ENUM");
         req.setStatus(status);
-        when(dao.findByInttraReferenceNumber("ENUM")).thenReturn(Collections.singletonList(siVersion));
-        when(ediReconcileDao.acceptOrRejectSI("ENUM", status)).thenReturn(true);
+        // Use matchers consistently in both stubs
+        when(dao.findByInttraReferenceNumber(org.mockito.ArgumentMatchers.eq("ENUM"))).thenReturn(Collections.singletonList(siVersion));
+        when(ediReconcileDao.acceptOrRejectSI(org.mockito.ArgumentMatchers.eq("ENUM"), org.mockito.ArgumentMatchers.eq(status))).thenReturn(true);
         // Create a valid SecurityContext mock for each test
         SecurityContext sc = org.mockito.Mockito.mock(SecurityContext.class);
         InttraPrincipal actor = new InttraPrincipal();
@@ -138,11 +127,13 @@ public class SIAcknowledgementResourceTest {
     /**
      * Edge case: updateSIAcknowledge with null request.
      */
-    @Test(expected = NullPointerException.class)
+    @org.junit.jupiter.api.Test
     public void testUpdateSIAcknowledgeNullRequest() {
         SIService siService = new SIService(null, null, null, null, null, siDao);
         SIAcknowledgementResource resource = new SIAcknowledgementResource(siService);
-        resource.updateSIAcknowledge(securityContext, null);
+        org.junit.jupiter.api.Assertions.assertThrows(NullPointerException.class, () -> {
+            resource.updateSIAcknowledge(securityContext, null);
+        });
     }
 
     /**

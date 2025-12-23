@@ -1,3 +1,4 @@
+
 package com.inttra.mercury.shippinginstruction.service;
 
 import com.inttra.mercury.shippinginstruction.model.PackageType;
@@ -5,75 +6,87 @@ import com.inttra.mercury.shippinginstruction.model.product.billOfLading.Locatio
 import com.inttra.mercury.shippinginstruction.model.product.billOfLading.Reference;
 import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.persistence.SIInttraRepository;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Arrays;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
-public class SIInttraServiceTest {
+class SIInttraServiceTest {
 
     private SIInttraService siInttraService;
     @Mock
     private SIInttraRepository siInttraRepository;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.initMocks(this);
         siInttraService = new SIInttraService(siInttraRepository);
     }
 
     @Test
-    public void getPackageTypesByCodes() {
-        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description")
-                .edifactCode("ED").build();
-        when(siInttraRepository.getPackageTypesByCodes(any())).thenReturn(Arrays.asList(packageType));
-        Set<String> packageTypeCodes = new HashSet<String>();
+    @DisplayName("getPackageTypesByCodes returns map with expected codes")
+    void getPackageTypesByCodes() {
+        PackageType packageType1 = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
+        PackageType packageType2 = PackageType.builder().packageTypeId(5678).ansiCode("ED").description("Desc2").edifactCode("ED2").build();
+        when(siInttraRepository.getPackageTypesByCodes(any())).thenReturn(Arrays.asList(packageType1, packageType2));
+        Set<String> packageTypeCodes = new HashSet<>();
         packageTypeCodes.add("ANS");
         packageTypeCodes.add("ED");
         Map<String, PackageType> packageTypeMap = siInttraService.getPackageTypesByCodes(packageTypeCodes);
-        assertEquals(2, packageTypeMap.size());
+        
+        // Service adds both ansiCode and edifactCode from each PackageType to the map
+        // packageType1 adds: "ANS" and "ED"
+        // packageType2 adds: "ED" (overwrites packageType1) and "ED2"
+        // Result: 3 entries (ANS, ED, ED2)
+        assertEquals(3, packageTypeMap.size());
+        assertTrue(packageTypeMap.containsKey("ANS"));
+        assertTrue(packageTypeMap.containsKey("ED"));
+        assertTrue(packageTypeMap.containsKey("ED2"));
+        
+        // Verify "ED" maps to packageType2 (last one to set it)
+        assertEquals(5678, packageTypeMap.get("ED").getPackageTypeId());
     }
 
     @Test
-    public void getPackageTypeByCodes() {
-        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description")
-                .edifactCode("ED").build();
+    @DisplayName("getPackageType returns correct PackageType for code")
+    void getPackageTypeByCodes() {
+        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode("ANS").description("Description").edifactCode("ED").build();
         when(siInttraRepository.getPackageType(any())).thenReturn(packageType);
         PackageType packageTypeResponse = siInttraService.getPackageType("ANS");
         assertEquals("ANS", packageTypeResponse.getAnsiCode());
     }
 
     @Test
-    public void testFindSIDetailForBillOfLading() {
+    @DisplayName("findSIDetailForBillOfLading returns expected detail")
+    void testFindSIDetailForBillOfLading() {
         SIDetailForBillOfLading expectedDetail = SIDetailForBillOfLading.builder()
                 .searchId(1L)
                 .originalSiId("originalSiId")
                 .siId("siId")
                 .shipmentId("shipmentId")
                 .references(Arrays.asList(
-                        Reference.builder().referenceType("BookingReferenceNumber").referenceValue("JHKJAS1212")
-                                .build(),
-                        Reference.builder().referenceType("ShipperReferenceNumber").referenceValue("JHKJAS1313")
-                                .build()))
+                        Reference.builder().referenceType("BookingReferenceNumber").referenceValue("JHKJAS1212").build(),
+                        Reference.builder().referenceType("ShipperReferenceNumber").referenceValue("JHKJAS1313").build()))
                 .locations(Arrays.asList(
                         Location.builder()
                                 .locationType("PlaceOfReceipt")
@@ -90,38 +103,30 @@ public class SIInttraServiceTest {
         assertEquals(expectedDetail, actualDetail);
     }
 
-    /**
-     * Edge case: getPackageTypesByCodes with null and empty codes.
-     */
     @Test
-    public void testGetPackageTypesByCodesNullAndEmpty() {
+    @DisplayName("getPackageTypesByCodes returns empty map for null/empty input")
+    void testGetPackageTypesByCodesNullAndEmpty() {
         Map<String, PackageType> resultNull = siInttraService.getPackageTypesByCodes(null);
         assertTrue(resultNull.isEmpty());
         Map<String, PackageType> resultEmpty = siInttraService.getPackageTypesByCodes(new HashSet<>());
         assertTrue(resultEmpty.isEmpty());
     }
 
-    /**
-     * Parameterized test for PackageType codes (simulate enum-like behavior).
-     */
     @ParameterizedTest
     @ValueSource(strings = { "ANS", "ED", "XYZ" })
     @DisplayName("Test getPackageType for various codes")
-    public void testGetPackageTypeParameterized(String code) {
-        SIInttraRepository repo = org.mockito.Mockito.mock(SIInttraRepository.class);
+    void testGetPackageTypeParameterized(String code) {
+        SIInttraRepository repo = mock(SIInttraRepository.class);
         SIInttraService service = new SIInttraService(repo);
-        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode(code).description("Description")
-                .edifactCode(code).build();
+        PackageType packageType = PackageType.builder().packageTypeId(1234).ansiCode(code).description("Description").edifactCode(code).build();
         when(repo.getPackageType(code)).thenReturn(packageType);
         PackageType response = service.getPackageType(code);
         assertEquals(code, response.getAnsiCode());
     }
 
-    /**
-     * Object method tests for PackageType.
-     */
     @Test
-    public void testPackageTypeObjectMethods() {
+    @DisplayName("PackageType equals/hashCode/toString work as expected")
+    void testPackageTypeObjectMethods() {
         PackageType obj1 = PackageType.builder().packageTypeId(1).ansiCode("A").build();
         PackageType obj2 = PackageType.builder().packageTypeId(1).ansiCode("A").build();
         PackageType obj3 = PackageType.builder().packageTypeId(2).ansiCode("B").build();
@@ -131,14 +136,11 @@ public class SIInttraServiceTest {
         assertTrue(obj1.toString().contains("A"));
     }
 
-    /**
-     * Performance test: bulk getPackageType calls.
-     */
     @RepeatedTest(5)
     @Timeout(value = 2, unit = TimeUnit.SECONDS)
     @DisplayName("Performance test: 1000 getPackageType calls")
-    public void testPerformanceBulkGetPackageType() {
-        SIInttraRepository repo = org.mockito.Mockito.mock(SIInttraRepository.class);
+    void testPerformanceBulkGetPackageType() {
+        SIInttraRepository repo = mock(SIInttraRepository.class);
         SIInttraService service = new SIInttraService(repo);
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
@@ -153,18 +155,16 @@ public class SIInttraServiceTest {
         assertTrue(duration < 2000);
     }
 
-    /**
-     * Concurrency test: getPackageType with 15 threads.
-     */
     @Test
-    public void testConcurrencyGetPackageType() throws InterruptedException {
+    @DisplayName("Concurrency: getPackageType with 15 threads succeeds")
+    void testConcurrencyGetPackageType() throws InterruptedException {
         final int threadCount = 15;
         final Thread[] threads = new Thread[threadCount];
         final AtomicInteger successCount = new AtomicInteger(0);
         for (int i = 0; i < threadCount; i++) {
             final int idx = i;
             threads[idx] = new Thread(() -> {
-                SIInttraRepository repo = org.mockito.Mockito.mock(SIInttraRepository.class);
+                SIInttraRepository repo = mock(SIInttraRepository.class);
                 SIInttraService service = new SIInttraService(repo);
                 final String code = "CODE" + idx;
                 PackageType packageType = PackageType.builder().packageTypeId(idx).ansiCode(code).build();
@@ -180,5 +180,4 @@ public class SIInttraServiceTest {
         }
         assertEquals(threadCount, successCount.get());
     }
-
 }
