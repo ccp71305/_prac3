@@ -413,5 +413,248 @@ public class ServiceHelperTest {
         // City should remain
         Assert.assertEquals(contract.getEquipments().get(0).getHaulage().getPoints().get(0).getHaulageParty().getAddress().getCity(), "TestCity");
     }
+
+    @Test
+    public void testExcludeDGSVariant_WithNonBookingRequestContract() {
+        // Test with ConfirmPendingMessage (not a BookingRequestContract)
+        ConfirmPendingMessage confirmMessage = new ConfirmPendingMessage();
+        
+        // Should not throw exception and should do nothing
+        serviceHelper.excludeDGSVariant(confirmMessage);
+        
+        // Verify no changes occurred (method should just return)
+        assertThat(confirmMessage).isNotNull();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithNullPackageDetails() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setPackageDetails(null);
+        
+        // Should not throw exception
+        serviceHelper.excludeDGSVariant(contract);
+        
+        // calcPackageDetails() returns empty list when packageDetails is null
+        assertThat(contract.calcPackageDetails()).isEmpty();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithEmptyPackageDetails() {
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setPackageDetails(Collections.emptyList());
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        assertThat(contract.calcPackageDetails()).isEmpty();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithNullDangerousGoods() {
+        BookingRequestContract contract = new BookingRequestContract();
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        packageDetails.setDangerousGoods(null);
+        contract.setPackageDetails(Arrays.asList(packageDetails));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        assertThat(packageDetails.getDangerousGoods()).isNull();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithEmptyDangerousGoods() {
+        BookingRequestContract contract = new BookingRequestContract();
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        packageDetails.setDangerousGoods(Collections.emptyList());
+        contract.setPackageDetails(Arrays.asList(packageDetails));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        assertThat(packageDetails.getDangerousGoods()).isEmpty();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithSingleDangerousGoods() {
+        BookingRequestContract contract = new BookingRequestContract();
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dangerousGoods = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        dangerousGoods.setUndgNumberVariant("VARIANT123");
+        dangerousGoods.setVariantDescription("Test Variant Description");
+        dangerousGoods.setApplicableReg("Test Regulation");
+        dangerousGoods.setVariant("Test Variant");
+        
+        packageDetails.setDangerousGoods(Arrays.asList(dangerousGoods));
+        contract.setPackageDetails(Arrays.asList(packageDetails));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        // Verify all variant fields are set to null
+        assertThat(dangerousGoods.getUndgNumberVariant()).isNull();
+        assertThat(dangerousGoods.getVariantDescription()).isNull();
+        assertThat(dangerousGoods.getApplicableReg()).isNull();
+        assertThat(dangerousGoods.getVariant()).isNull();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithMultipleDangerousGoods() {
+        BookingRequestContract contract = new BookingRequestContract();
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dgs1 = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        dgs1.setUndgNumberVariant("VARIANT1");
+        dgs1.setVariantDescription("Description 1");
+        dgs1.setApplicableReg("Regulation 1");
+        dgs1.setVariant("Variant 1");
+        
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dgs2 = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        dgs2.setUndgNumberVariant("VARIANT2");
+        dgs2.setVariantDescription("Description 2");
+        dgs2.setApplicableReg("Regulation 2");
+        dgs2.setVariant("Variant 2");
+        
+        packageDetails.setDangerousGoods(Arrays.asList(dgs1, dgs2));
+        contract.setPackageDetails(Arrays.asList(packageDetails));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        // Verify all variant fields are set to null for both dangerous goods
+        assertThat(dgs1.getUndgNumberVariant()).isNull();
+        assertThat(dgs1.getVariantDescription()).isNull();
+        assertThat(dgs1.getApplicableReg()).isNull();
+        assertThat(dgs1.getVariant()).isNull();
+        
+        assertThat(dgs2.getUndgNumberVariant()).isNull();
+        assertThat(dgs2.getVariantDescription()).isNull();
+        assertThat(dgs2.getApplicableReg()).isNull();
+        assertThat(dgs2.getVariant()).isNull();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithMultiplePackageDetails() {
+        BookingRequestContract contract = new BookingRequestContract();
+        
+        // First package details with dangerous goods
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails1 = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dgs1 = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        dgs1.setUndgNumberVariant("PKG1_VARIANT");
+        dgs1.setVariantDescription("Package 1 Description");
+        dgs1.setApplicableReg("Package 1 Reg");
+        dgs1.setVariant("Package 1 Variant");
+        packageDetails1.setDangerousGoods(Arrays.asList(dgs1));
+        
+        // Second package details with dangerous goods
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails2 = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dgs2 = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        dgs2.setUndgNumberVariant("PKG2_VARIANT");
+        dgs2.setVariantDescription("Package 2 Description");
+        dgs2.setApplicableReg("Package 2 Reg");
+        dgs2.setVariant("Package 2 Variant");
+        packageDetails2.setDangerousGoods(Arrays.asList(dgs2));
+        
+        contract.setPackageDetails(Arrays.asList(packageDetails1, packageDetails2));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        // Verify all variant fields are set to null for both packages
+        assertThat(dgs1.getUndgNumberVariant()).isNull();
+        assertThat(dgs1.getVariantDescription()).isNull();
+        assertThat(dgs1.getApplicableReg()).isNull();
+        assertThat(dgs1.getVariant()).isNull();
+        
+        assertThat(dgs2.getUndgNumberVariant()).isNull();
+        assertThat(dgs2.getVariantDescription()).isNull();
+        assertThat(dgs2.getApplicableReg()).isNull();
+        assertThat(dgs2.getVariant()).isNull();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_WithMixedPackageDetails() {
+        BookingRequestContract contract = new BookingRequestContract();
+        
+        // Package with dangerous goods
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageWithDgs = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dgs = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        dgs.setUndgNumberVariant("VARIANT_VALUE");
+        dgs.setVariantDescription("Description Value");
+        dgs.setApplicableReg("Regulation Value");
+        dgs.setVariant("Variant Value");
+        packageWithDgs.setDangerousGoods(Arrays.asList(dgs));
+        
+        // Package without dangerous goods
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageWithoutDgs = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        packageWithoutDgs.setDangerousGoods(null);
+        
+        // Package with empty dangerous goods
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageWithEmptyDgs = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        packageWithEmptyDgs.setDangerousGoods(Collections.emptyList());
+        
+        contract.setPackageDetails(Arrays.asList(packageWithDgs, packageWithoutDgs, packageWithEmptyDgs));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        // Verify dangerous goods with values are cleared
+        assertThat(dgs.getUndgNumberVariant()).isNull();
+        assertThat(dgs.getVariantDescription()).isNull();
+        assertThat(dgs.getApplicableReg()).isNull();
+        assertThat(dgs.getVariant()).isNull();
+        
+        // Verify null and empty lists remain unchanged
+        assertThat(packageWithoutDgs.getDangerousGoods()).isNull();
+        assertThat(packageWithEmptyDgs.getDangerousGoods()).isEmpty();
+    }
+
+    @Test
+    public void testExcludeDGSVariant_PreservesOtherDangerousGoodsFields() {
+        BookingRequestContract contract = new BookingRequestContract();
+        com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails packageDetails = 
+            new com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails();
+        
+        com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods dangerousGoods = 
+            new com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods();
+        
+        // Set variant fields (to be cleared)
+        dangerousGoods.setUndgNumberVariant("VARIANT123");
+        dangerousGoods.setVariantDescription("Test Variant Description");
+        dangerousGoods.setApplicableReg("Test Regulation");
+        dangerousGoods.setVariant("Test Variant");
+        
+        // Set other fields (should be preserved)
+        dangerousGoods.setUndgNumber("1234");
+        dangerousGoods.setCode("CODE123");
+        dangerousGoods.setShippingName("Test Shipping Name");
+        dangerousGoods.setEmsNumber("F-A, S-B");
+        
+        packageDetails.setDangerousGoods(Arrays.asList(dangerousGoods));
+        contract.setPackageDetails(Arrays.asList(packageDetails));
+        
+        serviceHelper.excludeDGSVariant(contract);
+        
+        // Verify variant fields are cleared
+        assertThat(dangerousGoods.getUndgNumberVariant()).isNull();
+        assertThat(dangerousGoods.getVariantDescription()).isNull();
+        assertThat(dangerousGoods.getApplicableReg()).isNull();
+        assertThat(dangerousGoods.getVariant()).isNull();
+        
+        // Verify other fields are preserved
+        assertThat(dangerousGoods.getUndgNumber()).isEqualTo("1234");
+        assertThat(dangerousGoods.getCode()).isEqualTo("CODE123");
+        assertThat(dangerousGoods.getShippingName()).isEqualTo("Test Shipping Name");
+        assertThat(dangerousGoods.getEmsNumber()).isEqualTo("F-A, S-B");
+    }
 }
 
