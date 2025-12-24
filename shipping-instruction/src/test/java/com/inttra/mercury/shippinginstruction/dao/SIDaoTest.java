@@ -9,13 +9,14 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBQueryExpression;
 // NullPointerExceptions. Instead we override the protected query(..)
 // methods in a TestableSIDao subclass to inject deterministic results.
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.mockito.ArgumentCaptor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.ArrayList;
@@ -52,8 +53,8 @@ import static org.mockito.Mockito.when;
  * Coverage targets: 100% line coverage, 95%+ branch coverage, 100% method
  * coverage
  */
-@Slf4j
 class SIDaoTest {
+    private static final Logger log = LoggerFactory.getLogger(SIDaoTest.class);
 
     private DynamoDBMapper mockDynamoDBMapper;
     private DynamoDBMapperConfig mockMapperConfig;

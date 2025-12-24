@@ -15,34 +15,36 @@ import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import com.inttra.mercury.shippinginstruction.model.product.billOfLading.SIDetailForBillOfLading;
 import com.inttra.mercury.shippinginstruction.resources.SIAcknowledgementRequest;
 import com.inttra.mercury.shippinginstruction.resources.SummaryResponse;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.when;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import jakarta.ws.rs.ForbiddenException;
+import jakarta.ws.rs.NotFoundException;
 
+import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -52,12 +54,52 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import com.inttra.mercury.shippinginstruction.dao.SIDao;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
-public class SIServiceTest {
+class SIServiceTest {
+
+    private SIService siService;
+    @Mock
+    private EDIReconcileDao ediReconcileDao;
+    @Mock
+    private SIElasticSearchService SIElasticSearchService;
+    @Mock
+    private SIDraftDao siDraftDao;
+    @Mock
+    private NetworkService networkService;
+    @Mock
+    private SIInttraService siInttraService;
+    @Mock
+    private SIDao siDao;
+
+    private SIDraft siDraft;
+    private SIDraftResponse siDraftResponse;
+
+    @BeforeEach
+    public void setUp() {
+        MockitoAnnotations.initMocks(this);
+        
+        // Initialize siService with all mocked dependencies
+        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao, 
+                                  networkService, siInttraService, siDao);
+        
+        // Initialize test data objects
+        siDraft = new SIDraft();
+        siDraftResponse = new SIDraftResponse();
+        
+        // Setup default mock behaviors for common scenarios
+        ElasticSearchResponse esResponse = new ElasticSearchResponse();
+        esResponse.setSubmittedStatusCount(1);
+        esResponse.setAmendedStatusCount(0);
+        esResponse.setInttraRefIds(Arrays.asList("REF1"));
+        when(SIElasticSearchService.getSISummary(any(), any()))
+            .thenReturn(esResponse);
+        when(ediReconcileDao.getEDIReconcile(any()))
+            .thenReturn(Arrays.asList(new EDIReconcile("REF1", "ACCEPTED", "")));
+    }
     /**
      * Test updateSIAcknowledge happy path (valid SI, permission granted).
      */
     @Test
+    @DisplayName("updateSIAcknowledge returns true for valid SI and permission")
     public void testUpdateSIAcknowledgeHappyPath() {
         // Mock all required dependencies
         SIElasticSearchService elasticSearchServiceMock = mock(SIElasticSearchService.class);
@@ -87,7 +129,8 @@ public class SIServiceTest {
     /**
      * Test updateSIAcknowledge NotFoundException (SI not found).
      */
-    @Test(expected = jakarta.ws.rs.NotFoundException.class)
+    @Test
+    @DisplayName("updateSIAcknowledge throws NotFoundException when SI not found")
     public void testUpdateSIAcknowledgeNotFound() {
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
@@ -96,13 +139,16 @@ public class SIServiceTest {
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber("NOTFOUND")).thenReturn(Collections.emptyList());
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDaoMock);
-        siService.updateSIAcknowledge("NOTFOUND", actor, request);
+        assertThrows(NotFoundException.class, () -> {
+            siService.updateSIAcknowledge("NOTFOUND", actor, request);
+        });
     }
 
     /**
      * Test updateSIAcknowledge ForbiddenException (permission denied).
      */
-    @Test(expected = jakarta.ws.rs.ForbiddenException.class)
+    @Test
+    @DisplayName("updateSIAcknowledge throws ForbiddenException when permission denied")
     public void testUpdateSIAcknowledgeForbidden() {
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(99999);
@@ -114,13 +160,16 @@ public class SIServiceTest {
         when(siDaoMock.findByInttraReferenceNumber("REF123"))
                 .thenReturn(Collections.singletonList(siVersion));
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDaoMock);
-        siService.updateSIAcknowledge("REF123", actor, request);
+        assertThrows(ForbiddenException.class, () -> {
+            siService.updateSIAcknowledge("REF123", actor, request);
+        });
     }
 
     /**
      * Edge case: updateSIAcknowledge with null SI reference.
      */
-    @Test(expected = jakarta.ws.rs.NotFoundException.class)
+    @Test
+    @DisplayName("updateSIAcknowledge throws NotFoundException for null SI reference")
     public void testUpdateSIAcknowledgeNullReference() {
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
@@ -129,7 +178,9 @@ public class SIServiceTest {
         SIDao siDaoMock = mock(SIDao.class);
         when(siDaoMock.findByInttraReferenceNumber(null)).thenReturn(null);
         SIService siService = new SIService(null, ediReconcileDao, null, null, null, siDaoMock);
-        siService.updateSIAcknowledge(null, actor, request);
+        assertThrows(NotFoundException.class, () -> {
+            siService.updateSIAcknowledge(null, actor, request);
+        });
     }
 
     /**
@@ -187,6 +238,7 @@ public class SIServiceTest {
      * Constraint violation logging test for updateSIAcknowledge exceptions.
      */
     @Test
+    @DisplayName("updateSIAcknowledge logs constraint violation for NotFoundException")
     public void testUpdateSIAcknowledgeConstraintLogging() {
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
@@ -208,7 +260,7 @@ public class SIServiceTest {
      */
     @RepeatedTest(5)
     @Timeout(value = 2, unit = TimeUnit.SECONDS)
-    @DisplayName("Performance test: 1000 updateSIAcknowledge calls")
+    @DisplayName("Performance: 1000 updateSIAcknowledge calls complete under 2s")
     public void testPerformanceBulkUpdateSIAcknowledge() {
         InttraPrincipal actor = new InttraPrincipal();
         actor.setCompanyId(12345);
@@ -238,6 +290,7 @@ public class SIServiceTest {
      * Concurrency test: updateSIAcknowledge with 15 threads.
      */
     @Test
+    @DisplayName("Concurrency: updateSIAcknowledge with 15 threads succeeds")
     public void testConcurrencyUpdateSIAcknowledge() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];
@@ -271,80 +324,30 @@ public class SIServiceTest {
         assertEquals(threadCount, successCount.get());
     }
 
-    private SIService siService;
-    @Mock
-    private EDIReconcileDao ediReconcileDao;
-    @Mock
-    private SIElasticSearchService SIElasticSearchService;
-    @Mock
-    private SIDraftDao siDraftDao;
-
-    private SIDraft siDraft;
-
-    private SIDraftResponse siDraftResponse;
-    @Mock
-    private NetworkService networkService;
-    @Mock
-    private SIInttraService siInttraService;
-
-    @Before
-    public void setUp() {
-        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao, networkService, siInttraService,
-                null);
-        when(SIElasticSearchService.getSISummary(any(), any()))
-                .thenReturn(new ElasticSearchResponse(1, 1, Arrays.asList("12345")));
-        when(ediReconcileDao.getEDIReconcile(any())).thenReturn(Arrays.asList(
-                new EDIReconcile("", "ACCEPTED", ""),
-                new EDIReconcile("", "REJECTED", ""),
-                new EDIReconcile("", "PENDING", ""),
-                new EDIReconcile("", "PENDING", "")));
-        siDraft = prepSIDraft();
-        siDraftResponse = SIDraftResponse.builder().siDraft(siDraft).build();
-    }
-
-    /**
-     * JUnit Jupiter setup for parameterized tests (testGetCountByStatusEnum)
-     */
-    @BeforeEach
-    public void setUpJupiter() {
-        SIElasticSearchService = mock(SIElasticSearchService.class);
-        ediReconcileDao = mock(EDIReconcileDao.class);
-        siDraftDao = mock(SIDraftDao.class);
-        networkService = mock(NetworkService.class);
-        siInttraService = mock(SIInttraService.class);
-        siService = new SIService(SIElasticSearchService, ediReconcileDao, siDraftDao, networkService, siInttraService,
-                null);
-        when(SIElasticSearchService.getSISummary(any(), any()))
-                .thenReturn(new ElasticSearchResponse(1, 1, Arrays.asList("12345")));
-        when(ediReconcileDao.getEDIReconcile(any())).thenReturn(Arrays.asList(
-                new EDIReconcile("", "ACCEPTED", ""),
-                new EDIReconcile("", "REJECTED", ""),
-                new EDIReconcile("", "PENDING", ""),
-                new EDIReconcile("", "PENDING", "")));
-        siDraft = prepSIDraft();
-        siDraftResponse = SIDraftResponse.builder().siDraft(siDraft).build();
-    }
-
     @Test
+    @DisplayName("getSISummary invokes ES service")
     public void shouldInvokeESService() {
         siService.getSISummary(12345, 7);
         verify(SIElasticSearchService).getSISummary(any(), any());
     }
 
     @Test
+    @DisplayName("getSISummary invokes DB service")
     public void shouldInvokeDBService() {
         siService.getSISummary(12345, 7);
         verify(ediReconcileDao).getEDIReconcile(any());
     }
 
     @Test
+    @DisplayName("getSISummary returns correct summary response")
     public void shouldMatchSummaryResponse() {
         SummaryResponse response = siService.getSISummary(12345, 7);
-        Assert.assertEquals(response.getAcceptedStatusCount(), 1);
-        Assert.assertEquals(response.getSubmittedStatusCount(), 1);
+        assertEquals(1, response.getAcceptedStatusCount());
+        assertEquals(1, response.getSubmittedStatusCount());
     }
 
     @Test
+    @DisplayName("save creates SIDraft and returns response")
     public void createSIDraft() {
         siDraftResponse.setSiDraftID("1234");
         given(siDraftDao.save(any(), any(SIDraft.class))).willReturn(siDraftResponse);
@@ -353,6 +356,7 @@ public class SIServiceTest {
     }
 
     @Test
+    @DisplayName("getSIDraftByID returns correct SIDraftResponse")
     public void getSIDraftByID() {
         siDraftResponse.setSiDraftID("1234");
         when(siDraftDao.getSIDraftByID("1234")).thenReturn(siDraftResponse);
@@ -361,6 +365,7 @@ public class SIServiceTest {
     }
 
     @Test
+    @DisplayName("updateSIID updates SI ID and returns response")
     public void updateSIID() {
         siDraftResponse.setSiID("1234567");
         when(siDraftDao.updateSIID("1234", "1234567")).thenReturn(siDraftResponse);
@@ -383,6 +388,7 @@ public class SIServiceTest {
     }
 
     @Test
+    @DisplayName("findSIForBillOfLading returns expected detail")
     public void testFindSIForBillOfLading() {
         Integer carrierId = 123;
         String blNumber = "BL12345";
@@ -418,6 +424,7 @@ public class SIServiceTest {
      * Edge case: test save with null cargo and parties.
      */
     @Test
+    @DisplayName("save handles null cargo and parties in SIDraft")
     public void testSaveDraftWithNullCargoAndParties() {
         SIDraft draft = new SIDraft();
         draft.setCargo(null);
@@ -431,6 +438,7 @@ public class SIServiceTest {
      * Constraint violation logging test for HS code length.
      */
     @Test
+    @DisplayName("save enforces HS code length constraint")
     public void testHSCodeLengthConstraint() {
         Cargo cargo = new Cargo();
         List<String> hsCodes = Arrays.asList("12345678901234567890");
@@ -455,6 +463,7 @@ public class SIServiceTest {
      * Object method tests for SIDraftResponse.
      */
     @Test
+    @DisplayName("SIDraftResponse equals/hashCode/toString work as expected")
     public void testSIDraftResponseObjectMethods() {
         SIDraftResponse obj1 = SIDraftResponse.builder().siDraftID("ID1").build();
         SIDraftResponse obj2 = SIDraftResponse.builder().siDraftID("ID1").build();
@@ -470,7 +479,7 @@ public class SIServiceTest {
      */
     @RepeatedTest(5)
     @Timeout(value = 6, unit = TimeUnit.SECONDS)
-    @DisplayName("Performance test: 1000 draft saves")
+    @DisplayName("Performance: 1000 draft saves complete under 5s")
     public void testPerformanceBulkDraftSave() {
         long startTime = System.currentTimeMillis();
         final int iterations = 1000;
@@ -490,13 +499,14 @@ public class SIServiceTest {
             assertNotNull(response);
         }
         long duration = System.currentTimeMillis() - startTime;
-        assertTrue("Performance test exceeded timeout: " + duration + "ms", duration < timeoutMs);
+        assertTrue(duration < timeoutMs, "Performance test exceeded timeout: " + duration + "ms");
     }
 
     /**
      * Concurrency test: draft save with 15 threads.
      */
     @Test
+    @DisplayName("Concurrency: draft save with 15 threads succeeds")
     public void testConcurrencyDraftSave() throws InterruptedException {
         final int threadCount = 15;
         Thread[] threads = new Thread[threadCount];

@@ -15,37 +15,36 @@ import com.inttra.mercury.shippinginstruction.service.SIInttraService;
 import com.inttra.mercury.shippinginstruction.service.SIService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.RepeatedTest;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.inttra.mercury.util.CommonConstants.INTTRA_COMPANY_ID_INTEGER;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class SIResourceTest {
     @Mock
     private SIService siService;
@@ -60,6 +59,7 @@ public class SIResourceTest {
     SecurityContext securityContext;
 
     private SIDraft request;
+    
     @Mock
     Cargo cargo;
 
@@ -74,8 +74,9 @@ public class SIResourceTest {
 
     private SIResource siResource;
 
-    @Before
+    @BeforeEach
     public void setUp() {
+        MockitoAnnotations.initMocks(this);
         request = new SIDraft();
         request.setCargo(Arrays.asList(cargo));
         request.setParties(Arrays.asList(party));
@@ -85,7 +86,8 @@ public class SIResourceTest {
     }
 
     @Test
-    public void createDraft() {
+    @DisplayName("Test createDraft with valid cargo")
+    public void testCreateDraft() {
         Cargo cargo1 = new Cargo();
         cargo1.setPackageTypeCode("ANS");
         request.setCargo(Arrays.asList(cargo1));
@@ -105,11 +107,13 @@ public class SIResourceTest {
         assertNotNull(response);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void updateSIIDWithInvalid() {
         SIService siService = mock(SIService.class);
         SIDraftResponse siDraftResponse = SIDraftResponse.builder().siDraft(request).siID("1234567").build();
-        Response response = siResource.updateSIID(securityContext, "1234", request);
+        assertThrows(WebApplicationException.class, () -> {
+            siResource.updateSIID(securityContext, "1234", request);
+        });
     }
 
     @Test
@@ -143,13 +147,14 @@ public class SIResourceTest {
         assertEquals(siDetail, response);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void testFindSIForBillOfLadingForbidden() {
         InttraPrincipal principal = mock(InttraPrincipal.class);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getCompanyId()).thenReturn(999); // Some other company ID
-
-        siResource.findSIForBillOfLading(securityContext, 123, "BL123");
+        assertThrows(WebApplicationException.class, () -> {
+            siResource.findSIForBillOfLading(securityContext, 123, "BL123");
+        });
     }
 
     @Test
@@ -315,17 +320,19 @@ public class SIResourceTest {
         assertNotNull(r);
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void updateSIIDRequestObject_BadRequestNoIds() {
         SIService svc = mock(SIService.class);
         SIResource res = new SIResource(svc);
         com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest req = new com.inttra.mercury.shippinginstruction.model.Common.SIUpdateRequest();
         req.setSiDraftID("DRAFT-3");
         // missing both siDraft.siId and draftID triggers BAD_REQUEST
-        res.updateSIID(securityContext, req);
+        assertThrows(WebApplicationException.class, () -> {
+            res.updateSIID(securityContext, req);
+        });
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void updateSIIDRequestObject_NotFoundBranch() {
         SIService svc = mock(SIService.class);
         SIResource res = new SIResource(svc);
@@ -336,7 +343,9 @@ public class SIResourceTest {
         SIDraftResponse existing = SIDraftResponse.builder().siDraftID("MATCHING").build();
         when(svc.getSIDraftByID("MATCHING")).thenReturn(existing);
         // Causes else branch -> NOT_FOUND
-        res.updateSIID(securityContext, req);
+        assertThrows(WebApplicationException.class, () -> {
+            res.updateSIID(securityContext, req);
+        });
     }
 
     @Test
@@ -350,18 +359,22 @@ public class SIResourceTest {
         assertEquals("DRAFT-X", out.getSiDraftID());
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void getSIDraftByDraftId_NotFound() {
         SIService svc = mock(SIService.class);
         SIResource res = new SIResource(svc);
         when(svc.getSIDraftByDraftID("MISSING")).thenReturn(null);
-        res.getSIDraftByDraftId(securityContext, "MISSING");
+        assertThrows(WebApplicationException.class, () -> {
+            res.getSIDraftByDraftId(securityContext, "MISSING");
+        });
     }
 
-    @Test(expected = WebApplicationException.class)
+    @Test
     public void getSIDraftByDraftId_BadRequestEmpty() {
         SIService svc = mock(SIService.class);
         SIResource res = new SIResource(svc);
-        res.getSIDraftByDraftId(securityContext, "");
+        assertThrows(WebApplicationException.class, () -> {
+            res.getSIDraftByDraftId(securityContext, "");
+        });
     }
 }

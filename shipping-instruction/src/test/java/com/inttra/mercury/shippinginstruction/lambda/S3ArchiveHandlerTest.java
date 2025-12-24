@@ -9,8 +9,8 @@ import com.amazonaws.services.s3.model.PutObjectResult;
 import com.inttra.mercury.shippinginstruction.dao.SIDao;
 import com.inttra.mercury.shippinginstruction.model.SIVersion;
 import org.apache.commons.io.IOUtils;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
@@ -19,8 +19,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -44,7 +44,7 @@ public class S3ArchiveHandlerTest {
         return value;
     }
 
-    @Before
+    @BeforeEach
     public void setup() {
         s3ArchiveHandler = new S3ArchiveHandler(s3ArchiveBucket, siDao, s3Client);
     }
@@ -60,42 +60,33 @@ public class S3ArchiveHandlerTest {
 
     @Test
     public void missingDDBId() {
-        try {
-            SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY.replace("\\\"ca07f5c9-6651-43a9-9ba7-c84144ae8a77\\\"", "null"));
-            SIVersion siVersion = createSIVersion();
-            when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
-            when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
-            s3ArchiveHandler.handle(sqsEvent);
-        } catch(S3ArchiveHandlerException e) {
-            assertEquals("DynamoDB Key 'id' was not found in Keys.", e.getMessage());
-        }
+        SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY.replace("\\\"ca07f5c9-6651-43a9-9ba7-c84144ae8a77\\\"", "null"));
+        SIVersion siVersion = createSIVersion();
+        when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
+        when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
+        S3ArchiveHandlerException e = org.junit.jupiter.api.Assertions.assertThrows(S3ArchiveHandlerException.class, () -> s3ArchiveHandler.handle(sqsEvent));
+        assertEquals("DynamoDB Key 'id' was not found in Keys.", e.getMessage());
     }
 
     @Test
     public void missingDDBSequence() {
-        try {
-            SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY.replace("\\\"m_1592860664493_SIOriginal\\\"", "null"));
-            SIVersion siVersion = createSIVersion();
-            when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
-            when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
-            s3ArchiveHandler.handle(sqsEvent);
-        } catch(S3ArchiveHandlerException e) {
-            assertEquals("DynamoDB Key 'sequenceNumber' was not found in Keys.", e.getMessage());
-        }
+        SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY.replace("\\\"m_1592860664493_SIOriginal\\\"", "null"));
+        SIVersion siVersion = createSIVersion();
+        when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
+        when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
+        S3ArchiveHandlerException e = org.junit.jupiter.api.Assertions.assertThrows(S3ArchiveHandlerException.class, () -> s3ArchiveHandler.handle(sqsEvent));
+        assertEquals("DynamoDB Key 'sequenceNumber' was not found in Keys.", e.getMessage());
     }
 
     @Test
     public void invalidSiContract() {
-        try {
-            SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY);
-            SIVersion siVersion = createSIVersion();
-            siVersion.setContract("BAD DATA");
-            when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
-            when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
-            s3ArchiveHandler.handle(sqsEvent);
-        } catch(S3ArchiveHandlerException e) {
-            assertEquals("Failed to write SI to S3 for Key Id -> ca07f5c9-6651-43a9-9ba7-c84144ae8a77, SequenceNumber -> m_1592860664493_SIOriginal", e.getMessage());
-        }
+        SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY);
+        SIVersion siVersion = createSIVersion();
+        siVersion.setContract("BAD DATA");
+        when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
+        when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
+        S3ArchiveHandlerException e = org.junit.jupiter.api.Assertions.assertThrows(S3ArchiveHandlerException.class, () -> s3ArchiveHandler.handle(sqsEvent));
+        assertEquals("Failed to write SI to S3 for Key Id -> ca07f5c9-6651-43a9-9ba7-c84144ae8a77, SequenceNumber -> m_1592860664493_SIOriginal", e.getMessage());
     }
 
     @Test
@@ -112,6 +103,36 @@ public class S3ArchiveHandlerTest {
         s3ArchiveHandler.handle(sqsEvent);
         List<ILoggingEvent> logsList = listAppender.list;
         assertEquals("Received a modified SI - not writing to S3", logsList.get(2).getMessage());
+    }
+
+    @Test
+    public void testRemove() {
+        Logger myLogger = (Logger) LoggerFactory.getLogger(S3ArchiveHandler.class);
+        ListAppender<ILoggingEvent> listAppender = new ListAppender<>();
+        listAppender.start();
+        myLogger.addAppender(listAppender);
+
+        SQSEvent sqsEvent = createSqsEvent(VALID_SQS_BODY.replace("INSERT","REMOVE"));
+        SIVersion siVersion = createSIVersion();
+        when(siDao.load(anyString(), anyString())).thenReturn(siVersion);
+        when(s3Client.putObject(anyString(), anyString(), anyString())).thenReturn(new PutObjectResult());
+        s3ArchiveHandler.handle(sqsEvent);
+        List<ILoggingEvent> logsList = listAppender.list;
+        assertEquals("Received a deleted SI - not writing to S3", logsList.get(2).getMessage());
+    }
+
+    @Test
+    public void testS3ArchiveHandlerExceptionConstructors() {
+        S3ArchiveHandlerException ex1 = new S3ArchiveHandlerException();
+        S3ArchiveHandlerException ex2 = new S3ArchiveHandlerException("msg");
+        S3ArchiveHandlerException ex3 = new S3ArchiveHandlerException("msg", new RuntimeException("cause"));
+        S3ArchiveHandlerException ex4 = new S3ArchiveHandlerException(new RuntimeException("cause"));
+        // Validate construction and inheritance
+        assertTrue(ex1 instanceof RuntimeException);
+        assertEquals("msg", ex2.getMessage());
+        assertEquals("msg", ex3.getMessage());
+        assertEquals("cause", ex3.getCause().getMessage());
+        assertEquals("cause", ex4.getCause().getMessage());
     }
 
     private SQSEvent createSqsEvent(String ... messageBody) {

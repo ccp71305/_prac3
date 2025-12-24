@@ -1,7 +1,6 @@
 package com.inttra.mercury.shippinginstruction.dao;
 
 import com.inttra.mercury.shippinginstruction.model.SIAcknowledgementStatus;
-import lombok.extern.slf4j.Slf4j;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +11,8 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -50,8 +51,8 @@ import static org.mockito.Mockito.when;
  * Coverage targets: 100% line coverage, 95%+ branch coverage, 100% method
  * coverage
  */
-@Slf4j
 class EDIReconcileDaoTest {
+    private static final Logger log = LoggerFactory.getLogger(EDIReconcileDaoTest.class);
 
     private Jdbi mockJdbi;
     private Handle mockHandle;

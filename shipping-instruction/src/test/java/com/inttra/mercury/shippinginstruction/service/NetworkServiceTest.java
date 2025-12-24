@@ -3,10 +3,14 @@ package com.inttra.mercury.shippinginstruction.service;
 import com.inttra.mercury.client.ServiceClient;
 import com.inttra.mercury.config.ServiceDefinition;
 import com.inttra.mercury.shippinginstruction.model.networkparticipant.NetworkParticipant;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import jakarta.ws.rs.core.GenericType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Arrays;
 import java.util.List;
@@ -14,18 +18,18 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import jakarta.ws.rs.core.GenericType;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.RepeatedTest;
-import org.junit.jupiter.api.Timeout;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
-
-@RunWith(org.mockito.junit.MockitoJUnitRunner.class)
 public class NetworkServiceTest {
+    private AutoCloseable mocks;
+
+    @BeforeEach
+    public void initMocks() {
+        MockitoAnnotations.initMocks(this);
+    }
 
     @Mock
     private ServiceClient client;
@@ -34,7 +38,7 @@ public class NetworkServiceTest {
     @Mock
     private ServiceDefinition serviceDefinition;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         networkService = new NetworkService(serviceDefinition, client);
     }
