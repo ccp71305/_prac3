@@ -1,20 +1,23 @@
-package com.inttra.mercury.oceanschedules.process.inbound.models;
+package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
-import mockit.Deencapsulation;
-import mockit.integration.junit4.JMockit;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
+import com.inttra.mercury.oceanschedules.process.inbound.models.InboundReport;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@RunWith(JMockit.class)
+@ExtendWith(MockitoExtension.class)
 public class InboundReportTest {
     private static final String COMMA = ",";
     private static final String ZERO = "0";
@@ -28,7 +31,7 @@ public class InboundReportTest {
     private static final String PROCESS_DATE = "2018-11-11";
     private CanonicalSchedule canonicalSchedule;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         canonicalSchedule = new CanonicalSchedule() ;
         canonicalSchedule.setScacCode(SCAC);
@@ -41,7 +44,7 @@ public class InboundReportTest {
     }
 
     @Test
-    public void testCreateReport() {
+    public void testCreateReport() throws Exception {
         String expectedValue = SCAC + COMMA +
                 PROCESS_DATE + COMMA +
                 "\"" + INTERCHANGE_DATETIME.format(ObjectMapperUtil.LOCAL_DATE_TIME_FORMATTER) + "\"" + COMMA +
@@ -52,11 +55,9 @@ public class InboundReportTest {
                 "\"" + ERROR_MSG +"\"" +
                 NL;
 
-        String actualValue = Deencapsulation.invoke(
-                InboundReport.class,
-                "createReport",
-                new Class<?>[] { String.class, CanonicalSchedule.class, List.class },
-                PROCESS_DATE, canonicalSchedule, canonicalSchedule.getErrors());
+        Method createReportMethod = InboundReport.class.getDeclaredMethod("createReport", String.class, CanonicalSchedule.class, List.class);
+        createReportMethod.setAccessible(true);
+        String actualValue = (String) createReportMethod.invoke(null, PROCESS_DATE, canonicalSchedule, canonicalSchedule.getErrors());
 
         assertTrue(expectedValue.equalsIgnoreCase(actualValue));
     }

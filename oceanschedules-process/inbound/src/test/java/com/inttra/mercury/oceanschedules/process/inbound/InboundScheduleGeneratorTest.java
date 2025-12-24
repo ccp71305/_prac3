@@ -17,23 +17,26 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.models.edifact.EdifactScheduleWrapper;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
-import mockit.Deencapsulation;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@RunWith(JMockit.class)
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 public class InboundScheduleGeneratorTest {
 
     protected final static ObjectMapper OBJECT_MAPPER = new ObjectMapper()
@@ -43,13 +46,13 @@ public class InboundScheduleGeneratorTest {
     private EdifactMapper edifactMapper;
     private InboundScheduleGenerator inboundScheduleGenerator;
 
-    @Mocked
+    @Mock
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    @Mocked
+    @Mock
     private GeographyService geographyService;
 
-    @Mocked
+    @Mock
     private InformationLogger informationLogger;
 
     private Optional<NetworkParticipant> networkParticipantOptional;
@@ -62,7 +65,7 @@ public class InboundScheduleGeneratorTest {
     private Integer validCarrierId = 100;
     private Integer validGeographyId = 113;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
         AnsiMapper ansiMapper = new AnsiMapper(networkParticipantServiceImpl, geographyService);
@@ -82,16 +85,9 @@ public class InboundScheduleGeneratorTest {
         geography.setLocationId(validGeographyId);
         geographyOptional = Optional.of(geography);
 
-    }
-
-    private void addExpectations() {
-        new Expectations() {{
-            networkParticipantServiceImpl.getByScacCode(anyString);
-            result = networkParticipantOptional;
-
-            geographyService.getByLocationCode(anyString);
-            result = geographyOptional;
-        }};
+        // Set up mock expectations with lenient stubbing for tests that don't use all stubs
+        Mockito.lenient().when(networkParticipantServiceImpl.getByScacCode(anyString())).thenReturn(networkParticipantOptional);
+        Mockito.lenient().when(geographyService.getByLocationCode(anyString())).thenReturn(geographyOptional);
     }
 
     public List<CanonicalSchedule> setCanonicalScheduleId(List<CanonicalSchedule> canonicalScheduleList) {
@@ -168,7 +164,7 @@ public class InboundScheduleGeneratorTest {
 
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        Assert.assertEquals("Expected Schedule Object to be returned", 1, canonicalScheduleList.size());
+        Assertions.assertEquals(1, canonicalScheduleList.size(), "Expected Schedule Object to be returned");
     }
     @Test
     public void dateWithinRangeTest() throws Exception {
@@ -224,7 +220,7 @@ public class InboundScheduleGeneratorTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.get(0).getPorts().get(0).getErrors().stream().forEach(errorMessage -> {
             if (errorMessage.contains("is beyond the threshold date")){
-                Assert.assertTrue(Boolean.TRUE);
+                Assertions.assertTrue(Boolean.TRUE);
             }
         });
     }
@@ -277,9 +273,9 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getErrors().size(), "Expected 1 error ");
     }
 
     @Test
@@ -331,9 +327,9 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getErrors().size(), "Expected 1 error ");
 
     }
 
@@ -386,12 +382,9 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        new Expectations() {{
-            geographyService.getByLocationCode(anyString);
-            result = geographyOptional;
-        }};
+        when(geographyService.getByLocationCode(anyString())).thenReturn(geographyOptional);
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getErrors().size(), "Expected 1 error ");
     }
 
     @Test
@@ -443,9 +436,9 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getErrors().size(), "Expected 1 error ");
     }
 
     @Test
@@ -497,9 +490,9 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
-        Assert.assertEquals("Expected 1 error ", 1, canonicalScheduleList.get(0).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getErrors().size(), "Expected 1 error ");
     }
 
 
@@ -555,7 +548,7 @@ public class InboundScheduleGeneratorTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<CanonicalPort> ports = canonicalScheduleList.get(0).getPorts();
-        Assert.assertEquals("Expected CanonicalPort Object size to be 2", 2, ports.size());
+        Assertions.assertEquals(2, ports.size(), "Expected CanonicalPort Object size to be 2");
     }
 
     @Test
@@ -617,10 +610,10 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        Assert.assertEquals("Expected 1 error - invalid port type", 1, canonicalScheduleList.get(0).getPorts().get(2).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getPorts().get(2).getErrors().size(), "Expected 1 error - invalid port type");
     }
 
     @Test
@@ -682,11 +675,11 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
 
-        Assert.assertEquals("Expected 1 error - no un loc code", 1, canonicalScheduleList.get(0).getPorts().get(2).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getPorts().get(2).getErrors().size(), "Expected 1 error - no un loc code");
     }
 
     @Test
@@ -748,10 +741,10 @@ public class InboundScheduleGeneratorTest {
                 "\"lloydsResponsibleAgencyCode\": \"11\"\n" +
                 "}]\n" +
                 "}";
-        addExpectations();
+
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        Assert.assertEquals("Expected 1 error - no departure date", 1, canonicalScheduleList.get(0).getPorts().get(2).getErrors().size());
+        Assertions.assertEquals(1, canonicalScheduleList.get(0).getPorts().get(2).getErrors().size(), "Expected 1 error - no departure date");
     }
 
     @Test
@@ -801,7 +794,7 @@ public class InboundScheduleGeneratorTest {
                 "}";
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
         List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
-        Assert.assertEquals("Expected Schedule Object to be returned", 1, edifactSchedules.size());
+        Assertions.assertEquals(1, edifactSchedules.size(), "Expected Schedule Object to be returned");
     }
 
     @Test
@@ -851,7 +844,7 @@ public class InboundScheduleGeneratorTest {
                 "}";
         EdifactScheduleWrapper edifactScheduleWrapper = OBJECT_MAPPER.readValue(responseString, EdifactScheduleWrapper.class);
         List<EdifactSchedule> edifactSchedules = edifactScheduleWrapper.getSchedules();
-        Assert.assertEquals("Expected Interchange Timestamp to be empty","", edifactSchedules.get(0).getInterchangeTimestamp());
+        Assertions.assertEquals("", edifactSchedules.get(0).getInterchangeTimestamp(), "Expected Interchange Timestamp to be empty");
     }
 
     @Test
@@ -908,7 +901,7 @@ public class InboundScheduleGeneratorTest {
             canonicalSchedule.setInterchangeTimestamp(setInterchangeTimestamp(edifactSchedule.getInterchangeTimestamp()));
             canonicalSchedules.add(canonicalSchedule);
         }
-        Assert.assertEquals("Expected Interchange Timestamp to be 2018-01-04T02:55", "2018-01-04T02:55", canonicalSchedules.get(0).getInterchangeTimestamp().toString());
+        Assertions.assertEquals("2018-01-04T02:55", canonicalSchedules.get(0).getInterchangeTimestamp().toString(), "Expected Interchange Timestamp to be 2018-01-04T02:55");
     }
 
     @Test
@@ -930,18 +923,21 @@ public class InboundScheduleGeneratorTest {
         canonicalSchedules.add(existingCanonicalSchedule);
         canonicalSchedules.add(nextCanonicalSchedule);
 
-        Deencapsulation.invoke(
-                inboundScheduleGenerator,
-                "findDuplicates",
-                new Class<?>[] { List.class },
-                canonicalSchedules);
+        // Use reflection to call the private method findDuplicates
+        try {
+            java.lang.reflect.Method findDuplicatesMethod = inboundScheduleGenerator.getClass().getDeclaredMethod("findDuplicates", List.class);
+            findDuplicatesMethod.setAccessible(true);
+            findDuplicatesMethod.invoke(inboundScheduleGenerator, canonicalSchedules);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to call findDuplicates method", e);
+        }
 
-        Assert.assertEquals("Expect existing canonical to have 1 error", 1, existingCanonicalSchedule.getErrors().size());
-        Assert.assertEquals("Expect next canonical to have 0 errors", 0, nextCanonicalSchedule.getErrors().size());
+        Assertions.assertEquals(1, existingCanonicalSchedule.getErrors().size(), "Expect existing canonical to have 1 error");
+        Assertions.assertEquals(0, nextCanonicalSchedule.getErrors().size(), "Expect next canonical to have 0 errors");
     }
 
     @Test
-    public void testFindDuplicatesExistingAfterNext() {
+    public void testFindDuplicatesExistingAfterNext() throws Exception {
         System.out.println("testFindDuplicatesExistingAfterNext");
         LocalDateTime interchangeDatetime = LocalDateTime.of(2018, 11, 11, 10, 10, 10, 0);
 
@@ -959,14 +955,12 @@ public class InboundScheduleGeneratorTest {
         canonicalSchedules.add(existingCanonicalSchedule);
         canonicalSchedules.add(nextCanonicalSchedule);
 
-        Deencapsulation.invoke(
-                inboundScheduleGenerator,
-                "findDuplicates",
-                new Class<?>[] { List.class },
-                canonicalSchedules);
+        Method findDuplicatesMethod = InboundScheduleGenerator.class.getDeclaredMethod("findDuplicates", List.class);
+        findDuplicatesMethod.setAccessible(true);
+        findDuplicatesMethod.invoke(inboundScheduleGenerator, canonicalSchedules);
 
-        Assert.assertEquals("Expect existing canonical to have 0 errors", 0, existingCanonicalSchedule.getErrors().size());
-        Assert.assertEquals("Expect next canonical to have 1 error", 1, nextCanonicalSchedule.getErrors().size());
+        Assertions.assertEquals(0, existingCanonicalSchedule.getErrors().size(), "Expect existing canonical to have 0 errors");
+        Assertions.assertEquals(1, nextCanonicalSchedule.getErrors().size(), "Expect next canonical to have 1 error");
     }
 
     @Test
@@ -988,14 +982,33 @@ public class InboundScheduleGeneratorTest {
         canonicalSchedules.add(existingCanonicalSchedule);
         canonicalSchedules.add(nextCanonicalSchedule);
 
-        Deencapsulation.invoke(
-                inboundScheduleGenerator,
-                "findDuplicates",
-                new Class<?>[] { List.class },
-                canonicalSchedules);
+        // Use reflection to call the private method findDuplicates
+        try {
+            java.lang.reflect.Method findDuplicatesMethod = inboundScheduleGenerator.getClass().getDeclaredMethod("findDuplicates", List.class);
+            findDuplicatesMethod.setAccessible(true);
+            findDuplicatesMethod.invoke(inboundScheduleGenerator, canonicalSchedules);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to call findDuplicates method", e);
+        }
 
-        Assert.assertEquals("Expect existing canonical to have 1 errors", 1, existingCanonicalSchedule.getErrors().size());
-        Assert.assertEquals("Expect next canonical to have 0 error", 0, nextCanonicalSchedule.getErrors().size());
+        Assertions.assertEquals(1, existingCanonicalSchedule.getErrors().size(), "Expect existing canonical to have 1 errors");
+        Assertions.assertEquals(0, nextCanonicalSchedule.getErrors().size(), "Expect next canonical to have 0 error");
+    }
+
+    @Test
+    void testGetCanonicalSchedules_UnknownEnvelopeType() {
+        String content = "{\"schedules\":[]}";
+        String unknownEnvelopeCode = "UNKNOWN";
+        String interchangeId = "IC123";
+        
+        IllegalArgumentException exception = Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> inboundScheduleGenerator.getCanonicalSchedules(content, unknownEnvelopeCode, interchangeId),
+            "Expected IllegalArgumentException for unknown envelope type"
+        );
+        
+        Assertions.assertTrue(exception.getMessage().contains("Unknown envelop type"), 
+            "Exception message should mention unknown envelope type");
     }
 
 }

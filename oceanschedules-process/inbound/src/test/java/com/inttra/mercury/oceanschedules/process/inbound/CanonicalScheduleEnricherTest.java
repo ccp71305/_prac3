@@ -6,31 +6,31 @@ import com.inttra.mercury.oceanschedules.process.common.networkservices.particip
 import com.inttra.mercury.oceanschedules.process.inbound.mappers.EdifactMapper;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalPort;
 import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedule;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.util.List;
 
-@RunWith(JMockit.class)
+@ExtendWith(MockitoExtension.class)
 public class CanonicalScheduleEnricherTest {
 
     private EdifactMapper edifactMapper;
 
-    @Mocked
+    @Mock
     private InformationLogger informationLogger;
 
-    @Mocked
+    @Mock
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    @Mocked
+    @Mock
     private GeographyService geographyService;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
     }
@@ -96,7 +96,7 @@ public class CanonicalScheduleEnricherTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        Assert.assertEquals("Expected Service Name length to be 60",60,canonicalScheduleList.get(0).getServiceName().length());
+        Assertions.assertEquals(60, canonicalScheduleList.get(0).getServiceName().length(), "Expected Service Name length to be 60");
     }
 
     @Test
@@ -148,7 +148,7 @@ public class CanonicalScheduleEnricherTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        Assert.assertEquals("Expected Vessel Name to be TO BE DECIDED","TO BE DECIDED",canonicalScheduleList.get(0).getVesselName());
+        Assertions.assertEquals("TO BE DECIDED", canonicalScheduleList.get(0).getVesselName(), "Expected Vessel Name to be TO BE DECIDED");
     }
 
     @Test
@@ -200,6 +200,6 @@ public class CanonicalScheduleEnricherTest {
                 "}";
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        Assert.assertEquals("Expected Lloyds Number to be 9999999","9999999",canonicalScheduleList.get(0).getLloydsNumber());
+        Assertions.assertEquals("9999999", canonicalScheduleList.get(0).getLloydsNumber(), "Expected Lloyds Number to be 9999999");
     }
 }

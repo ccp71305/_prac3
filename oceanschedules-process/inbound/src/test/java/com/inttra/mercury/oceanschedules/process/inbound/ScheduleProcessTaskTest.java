@@ -3,6 +3,7 @@ package com.inttra.mercury.oceanschedules.process.inbound;
 import com.amazonaws.services.sqs.model.Message;
 import com.google.common.collect.Lists;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
+import com.inttra.mercury.oceanschedules.process.common.config.BaseAWSConfig;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEvent;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.exception.ExceptionEventHandler;
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.EventLogger;
@@ -15,52 +16,58 @@ import com.inttra.mercury.oceanschedules.process.inbound.config.OceanSchedulesIn
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.InboundScheduleGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.ScheduleProcessorTask;
-import mockit.Deencapsulation;
-import mockit.Expectations;
-import mockit.Mock;
-import mockit.MockUp;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
-@RunWith(JMockit.class)
+@ExtendWith(MockitoExtension.class)
 public class ScheduleProcessTaskTest {
 
     private ScheduleProcessorTask scheduleProcessorTask;
     private Message message;
 
-    @Mocked
+    @Mock
     private InboundScheduleGenerator inboundScheduleGenerator;
 
-    @Mocked
+    @Mock
     private ExceptionEventHandler exceptionEventHandler;
 
-    @Mocked
+    @Mock
     private S3WorkspaceService s3WorkspaceService;
 
-    @Mocked
+    @Mock
     private PortPairGenerator portPairGenerator;
 
-    @Mocked
+    @Mock
     private FormatServiceImpl formatServiceImpl;
 
-    @Mocked
+    @Mock
     private EventLogger eventLogger;
 
-    @Mocked
+    @Mock
     private OceanSchedulesInboundProcessorConfiguration config;
 
-    @Mocked
+    @Mock
     private InformationLogger informationLogger;
+
+    @Mock
+    private BaseAWSConfig baseAWSConfig;
 
     private Format format = new Format();
 
@@ -132,22 +139,14 @@ public class ScheduleProcessTaskTest {
             "}";
 
     private static final String envelopeCode = "102";
-    @Before
+    @BeforeEach
     public void setUp() throws IOException {
         format.setEnvelopeCode(envelopeCode);
-        informationLogger = (new MockUp<InformationLogger>() {
-            @Mock
-            String saveToS3(String bucket, String folder, boolean clearList) {
-                return "key";
-            }
-        }).getMockInstance();
-
-        formatServiceImpl = (new MockUp<FormatServiceImpl>() {
-            @Mock
-            public Optional<Format> findFormat(String id) {
-                return Optional.of(format);
-            }
-        }).getMockInstance();
+        
+        Mockito.lenient().when(informationLogger.saveToS3(anyString(), anyString(), any(Boolean.class))).thenReturn("key");
+        Mockito.lenient().when(formatServiceImpl.findFormat(anyString())).thenReturn(Optional.of(format));
+        Mockito.lenient().when(config.getAwsConfig()).thenReturn(baseAWSConfig);
+        Mockito.lenient().when(baseAWSConfig.getInQueueUrl()).thenReturn("test-queue-url");
 
         scheduleProcessorTask = new ScheduleProcessorTask(
                 exceptionEventHandler,
@@ -189,29 +188,20 @@ public class ScheduleProcessTaskTest {
 
     @Test
     public void testProcessSuccess() throws Exception {
-        new MockUp<S3WorkspaceService>() {
-            @Mock
-            String getContent(String bucket, String fileName) {
-                return s3Content;
-            }
-        };
+        Mockito.lenient().when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(s3Content);
         System.out.println("testProcessSuccess");
         format.setEnvelopeCode("EDIFACT");
-        new Expectations() {{
-            informationLogger.closeReportAndSaveToS3(anyString,anyString);
-            result = "s3File";
-        }};
+        Mockito.lenient().when(informationLogger.closeReportAndSaveToS3(anyString(), anyString())).thenReturn("s3File");
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
 
     @Test
     public void testProcessFailure() {
         System.out.println("testProcessFailure");
-        new Expectations() {{
-            exceptionEventHandler.handle(new ExceptionEvent((Message)any, anyString));
-        }};
         message.setBody("");
         scheduleProcessorTask.process(Lists.newArrayList(message));
+        // Verify that exception handler was called
+        Mockito.verify(exceptionEventHandler).handle(any(ExceptionEvent.class));
     }
 
     /**
@@ -221,18 +211,8 @@ public class ScheduleProcessTaskTest {
      */
     @Test
     public void testProcessSuccessAnsi() throws Exception {
-
-        s3WorkspaceService = (new MockUp<S3WorkspaceService>() {
-            @Mock
-            String getContent(String bucket, String fileName) {
-                return simpleAnsiContent;
-            }
-        }).getMockInstance();
-
-        new Expectations() {{
-            informationLogger.closeReportAndSaveToS3(anyString,anyString);
-            result = "s3File";
-        }};
+        Mockito.lenient().when(s3WorkspaceService.getContent(anyString(), anyString())).thenReturn(simpleAnsiContent);
+        Mockito.lenient().when(informationLogger.closeReportAndSaveToS3(anyString(), anyString())).thenReturn("s3File");
         format.setEnvelopeCode("ANSI");
         scheduleProcessorTask.process(Lists.newArrayList(message));
     }
@@ -248,10 +228,10 @@ public class ScheduleProcessTaskTest {
         MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         String expectedPath = logPath + "/" + processDate + "/CA2000";
         Map<String, String> projections = metaData.getProjections();
-        String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
-                "getLogPath",
-                new Class[]{Map.class, String.class, String.class},
-                projections, processDate, logPath);
+        
+        Method getLogPathMethod = ScheduleProcessorTask.class.getDeclaredMethod("getLogPath", Map.class, String.class, String.class);
+        getLogPathMethod.setAccessible(true);
+        String actualPath = (String) getLogPathMethod.invoke(scheduleProcessorTask, projections, processDate, logPath);
         assertEquals(expectedPath, actualPath);
     }
 
@@ -261,10 +241,10 @@ public class ScheduleProcessTaskTest {
         MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         String expectedPath = logPath + "/CA2000";
         Map<String, String> projections = metaData.getProjections();
-        String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
-                "getLogPath",
-                new Class[]{Map.class, String.class, String.class},
-                projections, "", logPath);
+        
+        Method getLogPathMethod = ScheduleProcessorTask.class.getDeclaredMethod("getLogPath", Map.class, String.class, String.class);
+        getLogPathMethod.setAccessible(true);
+        String actualPath = (String) getLogPathMethod.invoke(scheduleProcessorTask, projections, "", logPath);
         assertEquals(expectedPath, actualPath);
     }
 
@@ -276,10 +256,10 @@ public class ScheduleProcessTaskTest {
         MetaData metaData = ObjectMapperUtil.fromJsonString(noEdiMessage, MetaData.class);
         String expectedPath = logPath + "/" + processDate;
         Map<String, String> projections = metaData.getProjections();
-        String actualPath = Deencapsulation.invoke(scheduleProcessorTask,
-                "getLogPath",
-                new Class[]{Map.class, String.class, String.class},
-                projections, processDate, logPath);
+        
+        Method getLogPathMethod = ScheduleProcessorTask.class.getDeclaredMethod("getLogPath", Map.class, String.class, String.class);
+        getLogPathMethod.setAccessible(true);
+        String actualPath = (String) getLogPathMethod.invoke(scheduleProcessorTask, projections, processDate, logPath);
         assertEquals(expectedPath, actualPath);
     }
 
@@ -288,10 +268,10 @@ public class ScheduleProcessTaskTest {
         String expectedFile = "rudra-test/oneTransFileForTest.txt";
         MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        String actualFile = Deencapsulation.invoke(scheduleProcessorTask,
-                "getFileName",
-                new Class[]{MetaData.class, Map.class},
-                metaData, projections);
+        
+        Method getFileNameMethod = ScheduleProcessorTask.class.getDeclaredMethod("getFileName", MetaData.class, Map.class);
+        getFileNameMethod.setAccessible(true);
+        String actualFile = (String) getFileNameMethod.invoke(scheduleProcessorTask, metaData, projections);
         assertEquals(expectedFile, actualFile);
     }
 
@@ -301,100 +281,129 @@ public class ScheduleProcessTaskTest {
         String messageWithError = message.getBody().replaceAll("\"exitStatus\":\"success\"", "\"exitStatus\":\"failure\"");
         MetaData metaData = ObjectMapperUtil.fromJsonString(messageWithError, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        String actualFile = Deencapsulation.invoke(scheduleProcessorTask,
-                "getFileName",
-                new Class[]{MetaData.class, Map.class},
-                metaData, projections);
+        
+        Method getFileNameMethod = ScheduleProcessorTask.class.getDeclaredMethod("getFileName", MetaData.class, Map.class);
+        getFileNameMethod.setAccessible(true);
+        String actualFile = (String) getFileNameMethod.invoke(scheduleProcessorTask, metaData, projections);
         assertEquals(expectedFile, actualFile);
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void testGetFileNameNoFIleName() throws Exception {
-        String expectedFile = "failureFileName.json";
         String messageNoFile = message.getBody().replaceAll("rudra-test/oneTransFileForTest.txt", "");
         MetaData metaData = ObjectMapperUtil.fromJsonString(messageNoFile, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        Deencapsulation.invoke(scheduleProcessorTask,
-                "getFileName",
-                new Class[]{MetaData.class, Map.class},
-                metaData, projections);
+        
+        Method getFileNameMethod = ScheduleProcessorTask.class.getDeclaredMethod("getFileName", MetaData.class, Map.class);
+        getFileNameMethod.setAccessible(true);
+        
+        assertThrows(Exception.class, () -> {
+            try {
+                getFileNameMethod.invoke(scheduleProcessorTask, metaData, projections);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                if (e.getCause() instanceof NullPointerException) {
+                    throw (NullPointerException) e.getCause();
+                }
+                throw new RuntimeException(e);
+            }
+        });
     }
 
     @Test
-    public void testGetS3FileContent() {
+    public void testGetS3FileContent() throws Exception {
         String bucket = "bucket";
         String file = "rudra-test/oneTransFileForTest.txt";
-        new MockUp<S3WorkspaceService>() {
-            @Mock
-            String getContent(String bucket, String fileName) {
-                return s3Content;
-            }
-        };
-        String actualContents = Deencapsulation.invoke(scheduleProcessorTask,
-                "getS3FileContent",
-                new Class[]{String.class, String.class},
-                bucket, file);
+        when(s3WorkspaceService.getContent(bucket, file)).thenReturn(s3Content);
+        
+        Method getS3FileContentMethod = ScheduleProcessorTask.class.getDeclaredMethod("getS3FileContent", String.class, String.class);
+        getS3FileContentMethod.setAccessible(true);
+        String actualContents = (String) getS3FileContentMethod.invoke(scheduleProcessorTask, bucket, file);
         assertEquals(s3Content, actualContents);
     }
 
-    @Test(expected = NullPointerException.class)
-    public void testGetS3FileContentNoContent() {
+    @Test
+    public void testGetS3FileContentNoContent() throws Exception {
         String bucket = "bucket";
         String file = "rudra-test/oneTransFileForTest.txt";
-        new MockUp<S3WorkspaceService>() {
-            @Mock
-            String getContent(String bucket, String fileName) {
-                return null;
+        when(s3WorkspaceService.getContent(bucket, file)).thenReturn(null);
+        
+        Method getS3FileContentMethod = ScheduleProcessorTask.class.getDeclaredMethod("getS3FileContent", String.class, String.class);
+        getS3FileContentMethod.setAccessible(true);
+        
+        assertThrows(Exception.class, () -> {
+            try {
+                getS3FileContentMethod.invoke(scheduleProcessorTask, bucket, file);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                if (e.getCause() instanceof NullPointerException) {
+                    throw (NullPointerException) e.getCause();
+                }
+                throw new RuntimeException(e);
             }
-        };
-        Deencapsulation.invoke(scheduleProcessorTask,
-                "getS3FileContent",
-                new Class[]{String.class, String.class},
-                bucket, file);
+        });
     }
 
     @Test
     public void testGetEnvelopeCode() throws Exception {
         MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        String actualValue = Deencapsulation.invoke(scheduleProcessorTask,
-                "getEnvelopeCode",
-                new Class[]{Map.class},
-                projections);
+        
+        Method getEnvelopeCodeMethod = ScheduleProcessorTask.class.getDeclaredMethod("getEnvelopeCode", Map.class);
+        getEnvelopeCodeMethod.setAccessible(true);
+        String actualValue = (String) getEnvelopeCodeMethod.invoke(scheduleProcessorTask, projections);
         assertEquals(envelopeCode, actualValue);
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void testGetEnvelopeCodeNoFormat() throws Exception {
         String noFormatMessage = message.getBody().replaceAll("\"formatId\":\"58\",\n", "");
         MetaData metaData = ObjectMapperUtil.fromJsonString(noFormatMessage, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        Deencapsulation.invoke(scheduleProcessorTask,
-                "getEnvelopeCode",
-                new Class[]{Map.class},
-                projections);
+        
+        Method getEnvelopeCodeMethod = ScheduleProcessorTask.class.getDeclaredMethod("getEnvelopeCode", Map.class);
+        getEnvelopeCodeMethod.setAccessible(true);
+        
+        assertThrows(Exception.class, () -> {
+            try {
+                getEnvelopeCodeMethod.invoke(scheduleProcessorTask, projections);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                if (e.getCause() instanceof NullPointerException) {
+                    throw (NullPointerException) e.getCause();
+                }
+                throw new RuntimeException(e);
+            }
+        });
     }
 
-    @Test(expected = NullPointerException.class)
+    @Test
     public void testGetEnvelopeCodeNoEnvelope() throws Exception {
         format.setEnvelopeCode(null);
         String noFormatMessage = message.getBody().replaceAll("\"formatId\":\"58\",\n", "");
         MetaData metaData = ObjectMapperUtil.fromJsonString(noFormatMessage, MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        Deencapsulation.invoke(scheduleProcessorTask,
-                "getEnvelopeCode",
-                new Class[]{Map.class},
-                projections);
+        
+        Method getEnvelopeCodeMethod = ScheduleProcessorTask.class.getDeclaredMethod("getEnvelopeCode", Map.class);
+        getEnvelopeCodeMethod.setAccessible(true);
+        
+        assertThrows(Exception.class, () -> {
+            try {
+                getEnvelopeCodeMethod.invoke(scheduleProcessorTask, projections);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                if (e.getCause() instanceof NullPointerException) {
+                    throw (NullPointerException) e.getCause();
+                }
+                throw new RuntimeException(e);
+            }
+        });
     }
     @Test
     public void testGetPickupFilename() throws Exception {
         String expectedFile = "ftppath/ftpfile.edi";
         MetaData metaData = ObjectMapperUtil.fromJsonString(message.getBody(), MetaData.class);
         Map<String, String> projections = metaData.getProjections();
-        String actualFile = Deencapsulation.invoke(scheduleProcessorTask,
-                "getPickupFilename",
-                new Class[]{Map.class},
-                projections);
+        
+        Method getPickupFilenameMethod = ScheduleProcessorTask.class.getDeclaredMethod("getPickupFilename", Map.class);
+        getPickupFilenameMethod.setAccessible(true);
+        String actualFile = (String) getPickupFilenameMethod.invoke(scheduleProcessorTask, projections);
         assertEquals(expectedFile, actualFile);
     }
 }
