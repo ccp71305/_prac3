@@ -19,19 +19,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
+import java.lang.reflect.Method;
 
-import mockit.Deencapsulation;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPairPredicates.buildPortPairScheduleValidator;
 
-@RunWith(JMockit.class)
+@ExtendWith(MockitoExtension.class)
 public class PortPairValidationTest {
     private static final String processDate = "2018-11-11";
     private BiPredicate<CanonicalSchedule, PortPairSchedule> portPairScheduleValidator;
@@ -41,19 +43,19 @@ public class PortPairValidationTest {
     private Map<String, List<PortPairSchedule>> portPairSchedulesByScacCode;
     private EdifactMapper edifactMapper;
 
-    @Mocked
+    @Mock
     private InformationLogger informationLogger;
 
-    @Mocked
+    @Mock
     private S3WorkspaceService s3WorkspaceService;
 
-    @Mocked
+    @Mock
     private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
 
-    @Mocked
+    @Mock
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    @Mocked
+    @Mock
     private GeographyService geographyService;
 
     private Optional<NetworkParticipant> networkParticipantOptional;
@@ -66,7 +68,7 @@ public class PortPairValidationTest {
     private Integer validCarrierId = 100;
     private Integer validGeographyId = 113;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
         portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
@@ -88,13 +90,8 @@ public class PortPairValidationTest {
         geography.setLocationId(validGeographyId);
         geographyOptional = Optional.of(geography);
 
-        new Expectations() {{
-            networkParticipantServiceImpl.getByScacCode(anyString);
-            result = networkParticipantOptional;
-
-            geographyService.getByLocationCode(anyString);
-            result = geographyOptional;
-        }};
+        when(networkParticipantServiceImpl.getByScacCode(anyString())).thenReturn(networkParticipantOptional);
+        when(geographyService.getByLocationCode(anyString())).thenReturn(geographyOptional);
 
     }
 
@@ -163,12 +160,10 @@ public class PortPairValidationTest {
         addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        List<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
-        Assert.assertEquals("Expect Port Pair Schedules List size to be 1", 1, result.size());
+        Method createPortPairListMethod = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod.setAccessible(true);
+        List<PortPairSchedule> result = (List<PortPairSchedule>) createPortPairListMethod.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Assertions.assertEquals(1, result.size(), "Expect Port Pair Schedules List size to be 1");
     }
 
     @Test
@@ -224,13 +219,11 @@ public class PortPairValidationTest {
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         canonicalScheduleList.get(0).getPorts().get(0).setLocationId(1);
-        List<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Method createPortPairListMethod2 = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod2.setAccessible(true);
+        List<PortPairSchedule> result = (List<PortPairSchedule>) createPortPairListMethod2.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
-        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
+        Assertions.assertEquals(0, result.size(), "Expect Port Pair Schedules List to be Empty");
     }
 
     @Test
@@ -285,12 +278,10 @@ public class PortPairValidationTest {
         addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        List<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
-        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
+        Method createPortPairListMethod3 = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod3.setAccessible(true);
+        List<PortPairSchedule> result = (List<PortPairSchedule>) createPortPairListMethod3.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Assertions.assertEquals(0, result.size(), "Expect Port Pair Schedules List to be Empty");
     }
 
     @Test
@@ -345,12 +336,10 @@ public class PortPairValidationTest {
         addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        List<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
-        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
+        Method createPortPairListMethod4 = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod4.setAccessible(true);
+        List<PortPairSchedule> result = (List<PortPairSchedule>) createPortPairListMethod4.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Assertions.assertEquals(0, result.size(), "Expect Port Pair Schedules List to be Empty");
     }
 
     @Test
@@ -405,13 +394,11 @@ public class PortPairValidationTest {
         addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        List<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Method createPortPairListMethod5 = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod5.setAccessible(true);
+        List<PortPairSchedule> result = (List<PortPairSchedule>) createPortPairListMethod5.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
-        Assert.assertEquals("Expect Port Pair Schedules List to be Empty", 0, result.size());
+        Assertions.assertEquals(0, result.size(), "Expect Port Pair Schedules List to be Empty");
     }
 
     @Test
@@ -466,12 +453,10 @@ public class PortPairValidationTest {
         addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        List<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Method createPortPairListMethod6 = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod6.setAccessible(true);
+        List<PortPairSchedule> result = (List<PortPairSchedule>) createPortPairListMethod6.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
-        Assert.assertEquals("Expect Port Pair Schedules List to be 1", 1, result.size());
+        Assertions.assertEquals(1, result.size(), "Expect Port Pair Schedules List to be 1");
     }
 }

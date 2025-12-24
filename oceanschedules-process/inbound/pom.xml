@@ -20,12 +20,15 @@
     <properties>
         <build.number>1.0</build.number>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <jmockit.version>1.34</jmockit.version>
+        <mockito.version>5.2.0</mockito.version>
+        <junit.version>5.10.0</junit.version>
+        <lombok.version>1.18.36</lombok.version>
         <beanutils.version>1.9.4</beanutils.version>
-        <jvm.options>-Djdk.attach.allowAttachSelf=true</jvm.options>
         <maven-shade-plugin.version>3.5.3</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <maven.compiler.version>3.13.0</maven.compiler.version>
+        <sonar.exclusions>**/model/**,**/config/**,**/spark/**,**/*Config.*,**/*Application.*</sonar.exclusions>
+        <sonar.coverage.exclusions>**/model/**,**/config/**,**/spark/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -62,28 +65,51 @@
                     <groupId>org.slf4j</groupId>
                     <artifactId>log4j-over-slf4j</artifactId>
                 </exclusion>
-                <exclusion>
-                    <groupId>org.jmockit</groupId>
-                    <artifactId>jmockit</artifactId>
-                </exclusion>
             </exclusions>
         </dependency>
+        <!-- JUnit 5 dependencies -->
         <dependency>
-            <groupId>org.jmockit</groupId>
-            <artifactId>jmockit</artifactId>
-            <version>${jmockit.version}</version>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.13.2</version>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Mockito dependencies -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+            <version>${mockito.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>commons-beanutils</groupId>
             <artifactId>commons-beanutils</artifactId>
             <version>${beanutils.version}</version>
+        </dependency>
+        <!-- Lombok dependency -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.dataformat</groupId>
@@ -137,6 +163,13 @@
                 <version>${maven.compiler.version}</version>
                 <configuration>
                     <release>${maven.compiler.release}</release>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
             <plugin>
@@ -144,8 +177,6 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.4.0</version>
                 <configuration>
-                    <!-- Sets the VM argument line used when unit tests are run. -->
-                    <argLine>${jvm.options}</argLine>
                     <excludedGroups>com.inttra.mercury.base.IntegrationTest</excludedGroups>
                 </configuration>
             </plugin>

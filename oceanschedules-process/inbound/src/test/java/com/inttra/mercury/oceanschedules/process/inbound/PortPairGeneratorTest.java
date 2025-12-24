@@ -16,15 +16,19 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.common.model.PortPairSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.tasks.PortPairGenerator;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalPortType;
-import mockit.Deencapsulation;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.Verifications;
-import mockit.integration.junit4.JMockit;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.lang.reflect.Method;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.atLeastOnce;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -37,26 +41,26 @@ import java.util.function.BiPredicate;
 
 import static com.inttra.mercury.oceanschedules.process.inbound.predicates.PortPairPredicates.buildPortPairScheduleValidator;
 
-@RunWith(JMockit.class)
+@ExtendWith(MockitoExtension.class)
 public class PortPairGeneratorTest {
     private static final String processDate = "2018-11-11";
     private PortPairGenerator portPairGenerator;
     private String responseString;
     private EdifactMapper edifactMapper;
 
-    @Mocked
+    @Mock
     private InformationLogger informationLogger;
 
-    @Mocked
+    @Mock
     private S3WorkspaceService s3WorkspaceService;
 
-    @Mocked
+    @Mock
     private OceanSchedulesInboundProcessorConfiguration oceanSchedulesInboundProcessorConfiguration;
 
-    @Mocked
+    @Mock
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    @Mocked
+    @Mock
     private GeographyService geographyService;
 
     BiPredicate<CanonicalSchedule, PortPairSchedule> portPairScheduleValidator;
@@ -71,7 +75,7 @@ public class PortPairGeneratorTest {
     private Integer validCarrierId = 100;
     private Integer validGeographyId = 113;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         edifactMapper = new EdifactMapper(networkParticipantServiceImpl, geographyService);
         portPairGenerator = new PortPairGenerator(informationLogger, s3WorkspaceService, oceanSchedulesInboundProcessorConfiguration);
@@ -93,13 +97,8 @@ public class PortPairGeneratorTest {
         geography.setLocationId(validGeographyId);
         geographyOptional = Optional.of(geography);
 
-        new Expectations() {{
-            networkParticipantServiceImpl.getByScacCode(anyString);
-            result = networkParticipantOptional;
-
-            geographyService.getByLocationCode(anyString);
-            result = geographyOptional;
-        }};
+        when(networkParticipantServiceImpl.getByScacCode(anyString())).thenReturn(networkParticipantOptional);
+        when(geographyService.getByLocationCode(anyString())).thenReturn(geographyOptional);
 
     }
 
@@ -230,13 +229,18 @@ public class PortPairGeneratorTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> portPairSchedules = new ArrayList<>();
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
-            portPairSchedules.addAll(Deencapsulation.invoke(
-                    portPairGenerator,
-                    "createPortPairList",
-                    new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                    canonicalSchedule, processDate, portPairScheduleValidator));
+            // Use reflection to call the private method createPortPairList
+            try {
+                java.lang.reflect.Method method = portPairGenerator.getClass().getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+                method.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                List<PortPairSchedule> result = (List<PortPairSchedule>) method.invoke(portPairGenerator, canonicalSchedule, processDate, portPairScheduleValidator);
+                portPairSchedules.addAll(result);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to call createPortPairList method", e);
+            }
         }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 2", 2, portPairSchedules.size());
+        Assertions.assertEquals(2, portPairSchedules.size(), "Expect Port Pair Schedules size to be 2");
     }
 
     @Test
@@ -356,13 +360,18 @@ public class PortPairGeneratorTest {
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
         List<PortPairSchedule> portPairSchedules = new ArrayList<>();
         for (CanonicalSchedule canonicalSchedule : canonicalScheduleList) {
-            portPairSchedules.addAll(Deencapsulation.invoke(
-                    portPairGenerator,
-                    "createPortPairList",
-                    new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                    canonicalSchedule, processDate, portPairScheduleValidator));
+            // Use reflection to call the private method createPortPairList
+            try {
+                java.lang.reflect.Method method = portPairGenerator.getClass().getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+                method.setAccessible(true);
+                @SuppressWarnings("unchecked")
+                List<PortPairSchedule> result = (List<PortPairSchedule>) method.invoke(portPairGenerator, canonicalSchedule, processDate, portPairScheduleValidator);
+                portPairSchedules.addAll(result);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to call createPortPairList method", e);
+            }
         }
-        Assert.assertEquals("Expect Port Pair Schedules size to be 4", 4, portPairSchedules.size());
+        Assertions.assertEquals(4, portPairSchedules.size(), "Expect Port Pair Schedules size to be 4");
     }
 
     @Test
@@ -427,22 +436,20 @@ public class PortPairGeneratorTest {
         addLookups();
         List<CanonicalSchedule> canonicalScheduleList = edifactMapper.mapStringToCanonical(responseString, "id");
         canonicalScheduleList = setCanonicalScheduleId(canonicalScheduleList);
-        List<PortPairSchedule> portPairSchedules = Deencapsulation.invoke(
-                portPairGenerator,
-                "createPortPairList",
-                new Class<?>[] { CanonicalSchedule.class, String.class, BiPredicate.class},
-                canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
+        Method createPortPairListMethod = PortPairGenerator.class.getDeclaredMethod("createPortPairList", CanonicalSchedule.class, String.class, BiPredicate.class);
+        createPortPairListMethod.setAccessible(true);
+        List<PortPairSchedule> portPairSchedules = (List<PortPairSchedule>) createPortPairListMethod.invoke(portPairGenerator, canonicalScheduleList.get(0), processDate, portPairScheduleValidator);
 
         Set<String> hashSet = new HashSet<>();
         for (PortPairSchedule portPairSchedule : portPairSchedules) {
             hashSet.add(portPairSchedule.getHashString());
         }
-        Assert.assertEquals("Expect Hashset size to be 2", 2, hashSet.size());
+        Assertions.assertEquals(2, hashSet.size(), "Expect Hashset size to be 2");
 
     }
 
     @Test
-    public void testWriteToS3Pass(@Mocked ObjectMapper mapper) throws Exception {
+    public void testWriteToS3Pass() throws Exception {
         System.out.println("testWriteToS3Pass");
         List<PortPairSchedule> portPairSchedules = new ArrayList<>();
         portPairSchedules.add(new PortPairSchedule());
@@ -451,16 +458,17 @@ public class PortPairGeneratorTest {
         String destinationPrefix = "destinationPrefix";
         String processDate = ZonedDateTime.now(ZoneId.of("UTC")).format(ObjectMapperUtil.UTC_DATE_FORMATTER);
 
-        Deencapsulation.invoke(
-                portPairGenerator,
-                "writeToS3",
-                new Class<?>[] { List.class, String.class, String.class, String.class, String.class },
-                portPairSchedules, scacCode, processDate, bucketName, destinationPrefix);
+        // Use reflection to call the private method writeToS3
+        try {
+            java.lang.reflect.Method method = portPairGenerator.getClass().getDeclaredMethod("writeToS3", List.class, String.class, String.class, String.class, String.class);
+            method.setAccessible(true);
+            method.invoke(portPairGenerator, portPairSchedules, scacCode, processDate, bucketName, destinationPrefix);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to call writeToS3 method", e);
+        }
 
-        new Verifications() {{
-            mapper.writeValueAsString(portPairSchedules);
-            s3WorkspaceService.putObject(bucketName, anyString, anyString);
-        }};
+        // Verify S3 service interaction - ObjectMapper is static final and cannot be mocked
+        verify(s3WorkspaceService).putObject(eq(bucketName), anyString(), anyString());
     }
 
 
@@ -593,12 +601,10 @@ public class PortPairGeneratorTest {
                 destinationPorts.add(port);
             }
         });
-        Set<PortPairSchedule> result = Deencapsulation.invoke(
-                portPairGenerator,
-                "buildPortPairSchedules",
-                new Class<?>[] { CanonicalSchedule.class, List.class, List.class, String.class, BiPredicate.class},
-                schedule, loadPorts, destinationPorts, "2018-11-01", portPairScheduleValidator);
-        Assert.assertEquals(2, result.size());
+        Method buildPortPairSchedulesMethod = PortPairGenerator.class.getDeclaredMethod("buildPortPairSchedules", CanonicalSchedule.class, List.class, List.class, String.class, BiPredicate.class);
+        buildPortPairSchedulesMethod.setAccessible(true);
+        Set<PortPairSchedule> result = (Set<PortPairSchedule>) buildPortPairSchedulesMethod.invoke(portPairGenerator, schedule, loadPorts, destinationPorts, "2018-11-01", portPairScheduleValidator);
+        Assertions.assertEquals(2, result.size());
     }
 
     @Test
@@ -720,14 +726,17 @@ public class PortPairGeneratorTest {
         CanonicalSchedule schedule = canonicalScheduleList.get(0);
         List<CanonicalPort> loadPorts = new ArrayList<>();
         List<CanonicalPort> destinationPorts  = new ArrayList<>();
-        Deencapsulation.invoke(
-                portPairGenerator,
-                "getCanonicalPortsByType",
-                new Class<?>[] { CanonicalSchedule.class, List.class, List.class },
-                schedule, loadPorts, destinationPorts);
+        // Use reflection to call the private method getCanonicalPortsByType
+        try {
+            java.lang.reflect.Method method = portPairGenerator.getClass().getDeclaredMethod("getCanonicalPortsByType", CanonicalSchedule.class, List.class, List.class);
+            method.setAccessible(true);
+            method.invoke(portPairGenerator, schedule, loadPorts, destinationPorts);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to call getCanonicalPortsByType method", e);
+        }
 
-        Assert.assertEquals(1, loadPorts.size());
-        Assert.assertEquals(2, destinationPorts.size());
+        Assertions.assertEquals(1, loadPorts.size());
+        Assertions.assertEquals(2, destinationPorts.size());
     }
 
 }

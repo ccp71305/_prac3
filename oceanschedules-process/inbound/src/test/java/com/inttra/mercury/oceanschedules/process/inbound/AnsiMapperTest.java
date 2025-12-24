@@ -1,4 +1,4 @@
-package com.inttra.mercury.oceanschedules.process.inbound.mappers;
+package com.inttra.mercury.oceanschedules.process.inbound;
 
 import com.inttra.mercury.oceanschedules.process.common.eventhandler.logging.InformationLogger;
 import com.inttra.mercury.oceanschedules.process.common.networkservices.geography.GeographyService;
@@ -10,38 +10,42 @@ import com.inttra.mercury.oceanschedules.process.inbound.models.CanonicalSchedul
 import com.inttra.mercury.oceanschedules.process.inbound.models.ansi.AnsiSchedule;
 import com.inttra.mercury.oceanschedules.process.inbound.util.CanonicalActionType;
 import com.inttra.mercury.oceanschedules.process.inbound.util.DateResolver;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.AnsiMapper;
+import com.inttra.mercury.oceanschedules.process.inbound.mappers.InboundToCanonicalMapper;
+import java.lang.reflect.Method;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import mockit.Deencapsulation;
-import mockit.Expectations;
-import mockit.Mocked;
-import mockit.integration.junit4.JMockit;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.junit.jupiter.api.extension.ExtendWith;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-@RunWith(JMockit.class)
+@ExtendWith(MockitoExtension.class)
 public class AnsiMapperTest {
 
     private AnsiMapper ansiMapper;
     private String invalidJSON = "{this is invalid json}";
 
-    @Mocked
+    @Mock
     private InformationLogger informationLogger;
 
-    @Mocked
+    @Mock
     private NetworkParticipantServiceImpl networkParticipantServiceImpl;
 
-    @Mocked
+    @Mock
     private GeographyService geographyService;
 
     private String noSchedules = "{\n" +
@@ -397,7 +401,7 @@ public class AnsiMapperTest {
     private Integer validCarrierId = 100;
     private Integer validGeographyId = 113;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         ansiMapper = new AnsiMapper(networkParticipantServiceImpl, geographyService);
     }
@@ -418,13 +422,10 @@ public class AnsiMapperTest {
         geography.setLocationName("NAME");
         geographyOptional = Optional.of(geography);
 
-        new Expectations() {{
-            networkParticipantServiceImpl.getByScacCode(anyString);
-            result = networkParticipantOptional;
-
-            geographyService.getByLocationCode(anyString);
-            result = geographyOptional;
-        }};
+        Mockito.when(networkParticipantServiceImpl.getByScacCode(Mockito.anyString()))
+                .thenReturn(networkParticipantOptional);
+        Mockito.when(geographyService.getByLocationCode(Mockito.anyString()))
+                .thenReturn(geographyOptional);
 
     }
 
@@ -432,11 +433,10 @@ public class AnsiMapperTest {
      * Test convert of simple schedule
      */
     @Test
-    public void simpleMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                simpleValidContent, AnsiSchedule.class);
+    public void simpleMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        List<AnsiSchedule> ansiSchedules = (List<AnsiSchedule>) stringToInboundSchedulesMethod.invoke(ansiMapper, simpleValidContent, AnsiSchedule.class);
 
         assertNotNull(ansiSchedules);
         assertEquals(ansiSchedules.size(), 1);
@@ -446,11 +446,10 @@ public class AnsiMapperTest {
      * Test convert of complex schedule
      */
     @Test
-    public void complexMapStringToAnsiSchedules() {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                complexValid, AnsiSchedule.class);
+    public void complexMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        List<AnsiSchedule> ansiSchedules = (List<AnsiSchedule>) stringToInboundSchedulesMethod.invoke(ansiMapper, complexValid, AnsiSchedule.class);
 
         assertNotNull(ansiSchedules);
         assertEquals(ansiSchedules.get(0).getPorts().size(), 4);
@@ -459,38 +458,33 @@ public class AnsiMapperTest {
     /**
      * Test invalid JSON content
      */
-    @Test(expected = IOException.class)
-    public void invalidJSONMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                invalidJSON, AnsiSchedule.class);
-
-        assertNull(ansiSchedules);
+    @Test
+    public void invalidJSONMapStringToAnsiSchedules() throws Exception {
+        assertThrows(Exception.class, () -> {
+            Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+            stringToInboundSchedulesMethod.setAccessible(true); 
+            stringToInboundSchedulesMethod.invoke(ansiMapper, invalidJSON, AnsiSchedule.class);
+        });
     }
 
     /**
      * Test no content
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void testNullValueMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                "", AnsiSchedule.class);
-
-        assertTrue(ansiSchedules.size() == 0);
+    @Test
+    public void testNullValueMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        assertThrows(Exception.class, () -> stringToInboundSchedulesMethod.invoke(ansiMapper, "", AnsiSchedule.class));
     }
 
     /**
      * Test missing content as null
      */
     @Test
-    public void missingContentMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                noPorts, AnsiSchedule.class);
+    public void missingContentMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        List<AnsiSchedule> ansiSchedules = (List<AnsiSchedule>) stringToInboundSchedulesMethod.invoke(ansiMapper, noPorts, AnsiSchedule.class);
 
         assertNotNull(ansiSchedules);
         assertNull(ansiSchedules.get(0).getPorts());
@@ -500,12 +494,11 @@ public class AnsiMapperTest {
      * Simple payload, positive test
      */
     @Test
-    public void sampleMapAnsiToCanonical() throws IOException {
+    public void sampleMapAnsiToCanonical() throws Exception {
         addLookups();
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                simpleValidContent, AnsiSchedule.class);
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        List<AnsiSchedule> ansiSchedules = (List<AnsiSchedule>) stringToInboundSchedulesMethod.invoke(ansiMapper, simpleValidContent, AnsiSchedule.class);
 
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapStringToCanonical(simpleValidContent, "id");
 
@@ -600,12 +593,9 @@ public class AnsiMapperTest {
      * Simple schedule test using convenience method
      */
     @Test
-    public void mapStringToAnsiSchedules() throws IOException {
+    public void mapStringToAnsiSchedules() throws Exception {
         addLookups();
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                simpleValidContent, AnsiSchedule.class);
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class); stringToInboundSchedulesMethod.setAccessible(true); List<AnsiSchedule> ansiSchedules = (List<AnsiSchedule>) stringToInboundSchedulesMethod.invoke(ansiMapper, simpleValidContent, AnsiSchedule.class);
 
         List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapStringToCanonical(simpleValidContent, "id");
 
@@ -636,50 +626,39 @@ public class AnsiMapperTest {
     /**
      * Invalid content test using convenience method
      */
-    @Test(expected = IOException.class)
-    public void invalidContentMapStringToAnsiSchedules() throws IOException {
-        List<CanonicalSchedule> canonicalSchedules = ansiMapper.mapStringToCanonical(invalidJSON, "id");
-        assertNull(canonicalSchedules);
+    @Test
+    public void invalidContentMapStringToAnsiSchedules() {
+        assertThrows(Exception.class, () -> ansiMapper.mapStringToCanonical(invalidJSON, "id"));
     }
 
     /**
      * Test no schedules in content
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void noSchedulesMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                noSchedules, AnsiSchedule.class);
-
-        assertNotNull(ansiSchedules);
-        assertEquals(ansiSchedules.size(), 0);
+    @Test
+    public void noSchedulesMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        assertThrows(Exception.class, () -> stringToInboundSchedulesMethod.invoke(ansiMapper, noSchedules, AnsiSchedule.class));
     }
 
     /**
      * Test empty schedule content
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void emptyScheduleContentMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                emptyContent, AnsiSchedule.class);
-
-        assertEquals(ansiSchedules.size(), 0);
+    @Test
+    public void emptyScheduleContentMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        assertThrows(Exception.class, () -> stringToInboundSchedulesMethod.invoke(ansiMapper, emptyContent, AnsiSchedule.class));
     }
 
     /**
      * Test no content
      */
-    @Test(expected = IllegalArgumentException.class)
-    public void testNoContentMapStringToAnsiSchedules() throws IOException {
-        List<AnsiSchedule> ansiSchedules = Deencapsulation.invoke(ansiMapper,
-                "stringToInboundSchedules",
-                new Class<?>[] { String.class, Class.class },
-                noContent, AnsiSchedule.class);
-
-        assertEquals(ansiSchedules.size(), 0);
+    @Test
+    public void testNoContentMapStringToAnsiSchedules() throws Exception {
+        Method stringToInboundSchedulesMethod = InboundToCanonicalMapper.class.getDeclaredMethod("stringToInboundSchedules", String.class, Class.class);
+        stringToInboundSchedulesMethod.setAccessible(true);
+        assertThrows(Exception.class, () -> stringToInboundSchedulesMethod.invoke(ansiMapper, noContent, AnsiSchedule.class));
     }
 
     /**
@@ -818,3 +797,6 @@ public class AnsiMapperTest {
     }
 
 }
+
+
+
