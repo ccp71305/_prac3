@@ -23,6 +23,7 @@ import com.inttra.mercury.networkparticipant.service.NetworkParticipantNotificat
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
+import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
@@ -76,6 +77,8 @@ public class CompanyResourceTest {
 
     private static GeographyService geographyService;
 
+    private static UserService userService;
+
     private static AuditTrailService auditTrailService;
 
     private static NetworkParticipantNotificationService notificationService;
@@ -85,13 +88,15 @@ public class CompanyResourceTest {
         networkParticipantDao = mock(NetworkParticipantDao.class);
         inttraCompanyDao = mock(InttraCompanyDao.class);
         geographyService = mock(GeographyService.class);
+        userService = mock(UserService.class);
         mercuryCompanyService = new MercuryCompanyService(networkParticipantDao,entitlementsDao, geographyService);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig,inttraCompanyDao);
         complianceScreeningService = mock(ComplianceScreeningService.class);
         auditTrailService = mock(AuditTrailService.class);
         notificationService = mock(NetworkParticipantNotificationService.class);
 
-        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService, auditTrailService, notificationService);
+        companyService = new CompanyService(inttraCompanyService,mercuryCompanyService,complianceScreeningService,geographyService,userService,
+                networkParticipantDao,auditTrailService, notificationService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal()).thenReturn(User.builder().userId(123098).networkParticipantId(119).companyId(1000)

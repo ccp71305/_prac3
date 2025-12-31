@@ -67,6 +67,13 @@ public interface UserMapper {
             "where uc.userId = #{userId}")
     List<UserCompany> getUserCompanies(int userId);
 
+    @Select("SELECT uc.id, uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, LU.USER_ID as legacyUserId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId AND np.status = 'Active' " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
+            "where uc.inttraCompanyId = #{inttraCompanyId} and uc.preferred =0")
+    List<UserCompany> getUserListBasedOnInttraCompanyIdPreferredZero(int inttraCompanyId);
+
     @Insert("INSERT INTO Network.UserOfacStatus " +
             "(id, userId, firstName, middleName, surName, ofacStatus, lastModifiedDate, lastModifiedBy) " +
             "VALUES(null, #{userId}, #{firstName}, #{middleName}, #{surName}, #{ofacStatus, typeHandler=org.apache.ibatis.type.EnumTypeHandler}, CURRENT_TIMESTAMP, #{lastModifiedBy})")
@@ -135,4 +142,16 @@ public interface UserMapper {
             " lastModifiedBy=#{user.lastModifiedBy}, preferredLanguage=#{user.preferredLanguage} " +
             " WHERE userId=#{user.userId};")
     void updateUser(@Param("user") User user);
+
+    @Select("SELECT uc.inttraCompanyId " +
+            "FROM UserCompany uc " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId AND np.status = 'Active' " +
+            "LEFT OUTER JOIN LEGACY_USERS LU on LU.NEW_USER_ID = uc.userId and LU.COMPANY_ID = uc.inttraCompanyId " +
+            "where uc.userId = #{userId} and uc.preferred =1")
+
+    int getUserListBasedOnInttraCompanyIdPreferredOne(Integer userId);
+
+    @Delete("DELETE FROM Network.UserCompany uc "+
+            "WHERE uc.id = #{userCompanyId}")
+    void deleteUserCompanyById(Integer userCompanyId);
 }

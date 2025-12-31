@@ -582,5 +582,16 @@ public class UserService implements UserReadOnlyService {
         return Boolean.parseBoolean(proxyEnabledValue);
     }
 
+    public List<UserCompany> getLinkedUsersForInttraCompanyId(int inttraCompanyId) {
+        return userDao.getUserListBasedOnInttraCompanyIdPreferredZero(inttraCompanyId);
+    }
 
+
+    public int getPreferredOneUserDetails(Integer userId) {
+        return userDao.getInttracompanyIdForUserWithPreferredCompany(userId);
+    }
+
+    public void deleteUserCompanyById(Integer userCompanyId) {
+            userDao.deleteUserCompanyById(userCompanyId);
+    }
 }

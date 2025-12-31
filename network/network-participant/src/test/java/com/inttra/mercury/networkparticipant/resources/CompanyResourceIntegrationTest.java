@@ -14,6 +14,7 @@ import com.inttra.mercury.networkparticipant.service.CompanyService;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantNotificationService;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+import com.inttra.mercury.user.service.UserService;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.NoArgsConstructor;
 import org.junit.BeforeClass;
@@ -58,6 +59,8 @@ public class CompanyResourceIntegrationTest extends NetworkParticipantIntegratio
 
     private static GeographyService geographyService;
 
+    private static UserService userService;
+
     private static AuditTrailService auditTrailService;
 
     private static NetworkParticipantNotificationService notificationService;
@@ -69,13 +72,13 @@ public class CompanyResourceIntegrationTest extends NetworkParticipantIntegratio
         geographyService = mock(GeographyService.class);
         mercuryCompanyService = new MercuryCompanyService(networkParticipantDao, entitlementsDao, geographyService);
         inttraCompanyService = new InttraCompanyService(companyCreationConfig, inttraCompanyDao);
-
+        userService = mock(UserService.class);
         complianceScreeningService = mock(ComplianceScreeningService.class);
         auditTrailService = mock(AuditTrailService.class);
         notificationService = mock(NetworkParticipantNotificationService.class);
 
         companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService,
-                geographyService, auditTrailService, notificationService);
+                geographyService,userService, networkParticipantDao, auditTrailService, notificationService);
         instance = new CompanyResource(companyService);
         securityContext = mock(SecurityContext.class);
         when(securityContext.getUserPrincipal())

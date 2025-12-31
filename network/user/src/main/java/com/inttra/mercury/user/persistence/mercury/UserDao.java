@@ -141,6 +141,10 @@ public class UserDao {
         return userCompanies;
     }
 
+    public List<UserCompany> getUserListBasedOnInttraCompanyIdPreferredZero(int inttraCompanyId) {
+        return userMapper.getUserListBasedOnInttraCompanyIdPreferredZero(inttraCompanyId);
+    }
+
     public void addUserCompany(UserCompany userCompany) {
         userMapper.addUserCompany(userCompany);
     }
@@ -275,5 +279,13 @@ public class UserDao {
 
     public List<String> getAllLegacyRoles(){
         return userReadOnlyMapper.getAllLegacyRoles();
+    }
+
+    public int getInttracompanyIdForUserWithPreferredCompany(Integer userId) {
+        return userMapper.getUserListBasedOnInttraCompanyIdPreferredOne(userId);
+    }
+
+    public void deleteUserCompanyById(Integer userCompanyId) {
+        userMapper.deleteUserCompanyById(userCompanyId);
     }
 }

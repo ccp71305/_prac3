@@ -146,4 +146,5 @@ public interface UserReadOnlyMapper {
 
   @Select("SELECT DISTINCT (`role`) FROM Network.`Role`;")
   List<String> getAllRoles();
+
 }

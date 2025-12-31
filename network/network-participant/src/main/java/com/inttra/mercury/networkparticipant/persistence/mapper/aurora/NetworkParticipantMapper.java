@@ -240,6 +240,11 @@ public interface NetworkParticipantMapper {
             "WHERE PREDECESSOR_COMPANY_ID = #{inttraCompany} AND COMPANY_LEVEL = #{companyLevel} ")
     int removeParent(@Param("inttraCompany") int inttraCompany, @Param("companyLevel") int companyLevel);
 
+    @Select("SELECT cp.COMPANY_ID FROM COMPANY_PREDECESSOR cp " +
+            "WHERE cp.PREDECESSOR_COMPANY_ID = #{inttraCompany} AND cp.COMPANY_LEVEL = #{companyLevel}")
+    int getImmediateParent(@Param("inttraCompany") int inttraCompany, @Param("companyLevel") int companyLevel);
+
+
     @Update({"UPDATE NetworkParticipant SET globalParentId = #{globalNetworkParticipantId}, lastModifiedDate = CURRENT_TIMESTAMP " +
             "WHERE Id = #{networkParticipantId}"})
     int updateGlobalParent(@Param("networkParticipantId") int networkParticipantId, @Param("globalNetworkParticipantId") Integer globalNetworkParticipantId);

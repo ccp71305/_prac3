@@ -345,6 +345,10 @@ public class NetworkParticipantDao {
         mapper.removeParent(inttraCompany, companyLevel);
     }
 
+    public int getImmediateParent(int inttraCompany, int companyLevel){
+        return mapper.getImmediateParent(inttraCompany, companyLevel);
+    }
+
     public void updateGlobalParent(int networkParticipantId, Integer globalNetworkParticipantId) {
         mapper.updateGlobalParent(networkParticipantId, globalNetworkParticipantId);
     }

@@ -11,9 +11,9 @@ import com.inttra.mercury.geography.model.Country;
 import com.inttra.mercury.geography.services.GeographyService;
 import com.inttra.mercury.model.Identifier;
 import com.inttra.mercury.networkparticipant.model.Address;
-import com.inttra.mercury.networkparticipant.model.NetworkFunction;
-import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
+import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
 import com.inttra.mercury.networkparticipant.model.company.CompanyCreationRequest;
@@ -21,7 +21,7 @@ import com.inttra.mercury.networkparticipant.model.Contact;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
 import com.inttra.mercury.rps.model.RpsStatus;
-import com.inttra.mercury.util.CollectionSupport;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.ProcessingException;
@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -58,6 +59,9 @@ public class CompanyService {
     private final InttraCompanyService inttraCompanyService;
     private final MercuryCompanyService mercuryCompanyService;
 
+    private final UserService userService;
+    private final NetworkParticipantDao networkParticipantDao;
+
     public static final String STATUS_ACTIVE = "Active";
     public static final String STATUS_INACTIVE = "Inactive";
 
@@ -73,12 +77,16 @@ public class CompanyService {
                           MercuryCompanyService mercuryCompanyService,
                           ComplianceScreeningService  complianceScreeningService,
                           GeographyService geographyService,
+                          UserService userService,
+                          NetworkParticipantDao networkParticipantDao,
                           AuditTrailService auditTrailService,
                           NetworkParticipantNotificationService networkParticipantNotificationService) {
         this.inttraCompanyService = inttraCompanyService;
         this.mercuryCompanyService = mercuryCompanyService;
         this.complianceScreeningService = complianceScreeningService;
         this.geographyService = geographyService;
+        this.userService = userService;
+        this.networkParticipantDao = networkParticipantDao;
         this.auditTrailService = auditTrailService;
         this.notificationService = networkParticipantNotificationService;
     }
@@ -331,6 +339,9 @@ public class CompanyService {
          */
         validateLoggedInUserAsINTTRAAdmin(inttraPrincipal);
         NetworkParticipant networkParticipant = mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(networkParticipantId,  "Invalid NetworkParticipantId");
+        // Delete User Company Links for the given company and its children companies
+        deleteUserCompanyLinks( networkParticipant);
+
         int immediateParentLevel = 1;
         removeCompanyParent(inttraPrincipal, networkParticipant, immediateParentLevel); // 1 immediate company level
         removeGrandParents(inttraPrincipal, networkParticipant, immediateParentLevel);
@@ -343,6 +354,39 @@ public class CompanyService {
             removeGrandParents(inttraPrincipal, cNetworkParticipant, phc.getCompanyLevel());
             updateGlobalNetworkParticipant(inttraPrincipal, cNetworkParticipant.getId(), networkParticipantId);
         }
+    }
+
+    private void deleteUserCompanyLinks( NetworkParticipant networkParticipant) {
+        log.info("Deleting UserCompany links for Company ID: {} and its children companies", networkParticipant.getInttraCompanyId());
+        int parentInttraCompanyId = mercuryCompanyService.getFirstParent(networkParticipant.getInttraCompanyId());
+
+        // Get all users linked to the parent company with preferred = 0
+        List<UserCompany> userCompaniesWithPreferredZero = userService.getLinkedUsersForInttraCompanyId(parentInttraCompanyId);
+        if (userCompaniesWithPreferredZero.isEmpty()) {
+            return;
+        }
+
+        // Collect all company IDs in the hierarchy (the participant and all its children)
+        Set<Integer> companyIdsInHierarchy = mercuryCompanyService.getAllChildren(networkParticipant.getId()).stream()
+                .map(ParticipantHierarchy::getChildInttraCompanyId)
+                .collect(Collectors.toSet());
+        companyIdsInHierarchy.add(networkParticipant.getInttraCompanyId());
+
+        // Filter to find which user-company links should be deleted
+        List<Integer> userCompanyIdsToBeDeleted = userCompaniesWithPreferredZero.stream()
+                .filter(userCompany -> {
+                    int preferredOneCompanyId = userService.getPreferredOneUserDetails(userCompany.getUserId());
+                    return companyIdsInHierarchy.contains(preferredOneCompanyId);
+                })
+                .map(UserCompany::getId)
+                .collect(Collectors.toList());
+
+        if (!userCompanyIdsToBeDeleted.isEmpty()) {
+            log.info("Deleting UserCompany links with IDs: {}", userCompanyIdsToBeDeleted);
+            userCompanyIdsToBeDeleted.forEach(id -> userService.deleteUserCompanyById(id));
+        }
+
+
     }
 
     private void updateCompanyParentAtLevel(InttraPrincipal inttraPrincipal,  NetworkParticipant networkParticipant, NetworkParticipant parentNetworkParticipant, int immediateParentLevel) {
