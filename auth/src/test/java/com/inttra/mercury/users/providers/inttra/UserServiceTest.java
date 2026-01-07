@@ -43,8 +43,10 @@ import org.junit.rules.ExpectedException;
 
 import java.net.MalformedURLException;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -57,6 +59,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -118,19 +121,19 @@ public class UserServiceTest {
                 mock(TokenService.class), accuityValidationService, mock(EmailSender.class),
                 emailValidator, mock(PasswordValidationService.class), new CryptoLib(), mock(XlogService.class), inttraUserDao, rpsService,domainWhiteListService);
     }
-    
+
     @Test
     public void getRolesForMigratedUser_MigratedBookingRoles() {
         List<String> migratedModules = Collections.singletonList(UserService.BOOKING_MODULE);
 
         when(userDao.getMigratedModulesForCompany(migratedCompany)).thenReturn(migratedModules);
-        
-        
+
+
         when(userDao.getUserCompanyFunctions(migratedCompany)).thenReturn(Collections.emptyList());
         Set<String> roles = userService.getRolesForMigratedUser(migratedCompany, false);
-        
+
         Assert.assertTrue(roles.contains(UserService.BOOKING_RAC_ROLE));
-        
+
         when(userDao.getMigratedModulesForCompany(nonMigratedCompany)).thenReturn(Collections.emptyList());
 
         when(userDao.getUserCompanyFunctions(migratedCompany)).thenReturn(Collections.singletonList(UserService.CARRIER_VO_FUNCTION));
@@ -621,5 +624,579 @@ public class UserServiceTest {
 
     private InttraPrincipal getTestUser() {
         return (InttraPrincipal) User.builder().userId(new Random().nextInt(100)).networkParticipantId(101).companyId(802441).firstName("Test").roles(Collections.singleton(COMPANY_USER_ADMIN_ROLE)).surName("user").build();
+    }
+
+    // Additional coverage tests for uncovered methods
+
+    @Test
+    public void testGetResetTokenTTLSeconds() {
+        int result = userService.getResetTokenTTLSeconds();
+        Assert.assertEquals(604800, result); // 7 days in seconds
+    }
+
+    @Test
+    public void testVerifyUserCompany_InttraUser() {
+        InttraPrincipal loggedInUser = User.builder().companyId(1000).build(); // INTTRA company
+        User user = User.builder().companyId(500).build();
+        
+        // Should not throw exception for INTTRA user
+        userService.verifyUserCompany(loggedInUser, user);
+    }
+
+    @Test
+    public void testVerifyUserCompany_SameCompany() {
+        InttraPrincipal loggedInUser = User.builder().companyId(100).build();
+        User user = User.builder().companyId(100).build();
+        
+        // Should not throw exception for same company
+        userService.verifyUserCompany(loggedInUser, user);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testVerifyUserCompany_DifferentCompany() {
+        InttraPrincipal loggedInUser = User.builder().companyId(100).build();
+        User user = User.builder().companyId(200).build();
+        
+        userService.verifyUserCompany(loggedInUser, user);
+    }
+
+    @Test
+    public void testSendChangePwdConfEmail() {
+        User user = User.builder()
+                .firstName("John")
+                .surName("Doe")
+                .loginName("john@example.com")
+                .emailAddress("john@example.com")
+                .preferredLanguage("en")
+                .build();
+        
+        userService.sendChangePwdConfEmail(user);
+        // Just verify no exception is thrown
+    }
+
+    @Test
+    public void testSendMigrationConfirmationEmail() {
+        User user = User.builder()
+                .firstName("Jane")
+                .surName("Smith")
+                .loginName("jane@example.com")
+                .emailAddress("jane@example.com")
+                .preferredLanguage("en")
+                .build();
+        
+        userService.sendMigrationConfirmationEmail(user);
+        // Just verify no exception is thrown
+    }
+
+    @Test
+    public void testGetConsolidatedRoleObjects() {
+        User user = User.builder()
+                .userId(100)
+                .legacyUserId(200)
+                .build();
+        
+        List<UserRole> inttraRoles = new ArrayList<>(Arrays.asList(UserRole.builder().role("ROLE1").build()));
+        List<UserRole> legacyRoles = Arrays.asList(UserRole.builder().role("LEGACY_ROLE").build());
+        
+        when(userDao.getUserRoles(100)).thenReturn(inttraRoles);
+        when(ptuiUserService.getUserRoles(200)).thenReturn(legacyRoles);
+        
+        List<UserRole> result = userService.getConsolidatedRoleObjects(user);
+        
+        Assert.assertNotNull(result);
+        Assert.assertEquals(2, result.size());
+    }
+
+    @Test
+    public void testGetLegacyRoleObjects() {
+        User user = User.builder()
+                .userId(100)
+                .legacyUserId(200)
+                .build();
+        
+        List<UserRole> legacyRoles = Arrays.asList(UserRole.builder().role("LEGACY_ROLE").build());
+        when(ptuiUserService.getUserRoles(200)).thenReturn(legacyRoles);
+        
+        List<UserRole> result = userService.getLegacyRoleObjects(user);
+        
+        Assert.assertEquals(1, result.size());
+    }
+
+    @Test
+    public void testGetUserCompanyFunctions() {
+        List<String> functions = Arrays.asList("BOOKING", "SHIPPING");
+        when(userDao.getUserCompanyFunctions(100)).thenReturn(functions);
+        
+        List<String> result = userService.getUserCompanyFunctions(100);
+        
+        Assert.assertEquals(2, result.size());
+    }
+
+    @Test
+    public void testGetUserCompanyFunctions_InttraCompany() {
+        List<String> functions = new ArrayList<>(Arrays.asList("BOOKING"));
+        when(userDao.getUserCompanyFunctions(1000)).thenReturn(functions);
+        
+        List<String> result = userService.getUserCompanyFunctions(1000);
+        
+        Assert.assertTrue(result.contains("INTTRA"));
+        Assert.assertEquals(2, result.size());
+    }
+
+    @Test
+    public void testGetCompany() {
+        UserCompany company = UserCompany.builder().inttraCompanyId(100).build();
+        when(userDao.getCompany(100)).thenReturn(company);
+        
+        UserCompany result = userService.getCompany(100);
+        
+        Assert.assertNotNull(result);
+        Assert.assertEquals((Integer) 100, result.getInttraCompanyId());
+    }
+
+    @Test
+    public void testDeleteUser() {
+        userService.deleteUser(100);
+        verify(userDao, times(1)).deleteUser(100);
+    }
+
+    @Test
+    public void testGetUserCompaniesForUser() {
+        List<UserCompany> companies = Arrays.asList(
+                UserCompany.builder().inttraCompanyId(100).build(),
+                UserCompany.builder().inttraCompanyId(200).build()
+        );
+        when(userDao.getUserCompanies(100)).thenReturn(companies);
+        
+        List<UserCompany> result = userService.getUserCompanies(100);
+        
+        Assert.assertEquals(2, result.size());
+    }
+
+    @Test
+    public void testGetAllRelatedINTTRACompanyIds() {
+        List<Integer> companyIds = Arrays.asList(100, 200, 300);
+        when(userDao.getAllRelatedINTTRACompanyIds(50)).thenReturn(companyIds);
+        
+        List<Integer> result = userService.getAllRelatedINTTRACompanyIds(50);
+        
+        Assert.assertEquals(3, result.size());
+    }
+
+    @Test
+    public void testAddUserCompany() {
+        userService.addUserCompany(100, 200);
+        verify(userDao, times(1)).addUserCompany(any(UserCompany.class));
+    }
+
+    @Test
+    public void testSoftDeleteUser() {
+        userService.softDeleteUser(100, "admin@example.com");
+        verify(userDao, times(1)).softDeleteUser(100, "admin@example.com");
+    }
+
+    @Test
+    public void testIsGLVEnabled_True() {
+        User user = User.builder().companyId(100).build();
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(true).build();
+        when(userDao.getGLVParticipant(100)).thenReturn(glvModule);
+        
+        boolean result = userService.isGLVEnabled(user);
+        
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testIsGLVEnabled_False() {
+        User user = User.builder().companyId(100).build();
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(false).build();
+        when(userDao.getGLVParticipant(100)).thenReturn(glvModule);
+        
+        boolean result = userService.isGLVEnabled(user);
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testIsGLVEnabledForCompanyId_True() {
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(true).build();
+        when(userDao.getGLVParticipant(100)).thenReturn(glvModule);
+        
+        boolean result = userService.isGLVEnabledForCompanyId(100);
+        
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testIsGLVEnabledForCompanyId_False() {
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(false).build();
+        when(userDao.getGLVParticipant(100)).thenReturn(glvModule);
+        
+        boolean result = userService.isGLVEnabledForCompanyId(100);
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testGetEntityIdForLoginName() {
+        when(userDao.getEntityIdForLoginName("test@example.com")).thenReturn("ENTITY123");
+        
+        String result = userService.getEntityIdForLoginName("test@example.com");
+        
+        Assert.assertEquals("ENTITY123", result);
+    }
+
+    @Test
+    public void testGetScope_WithGLVEnabled() {
+        User user = User.builder()
+                .userId(100)
+                .companyId(200)
+                .roles(Collections.singleton("ROLE1"))
+                .entitlements(Collections.singleton("ENT1"))
+                .build();
+        
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(true).build();
+        when(userDao.getGLVParticipant(200)).thenReturn(glvModule);
+        when(userDao.getUserAttribute(anyInt(), anyBoolean(), anyString())).thenReturn(null);
+        
+        String scope = userService.getScope(user);
+        
+        Assert.assertNotNull(scope);
+        Assert.assertTrue(scope.contains("GLV"));
+    }
+
+    @Test
+    public void testGetScope_WithoutGLVEnabled() {
+        User user = User.builder()
+                .userId(100)
+                .companyId(200)
+                .roles(Collections.singleton("ROLE1"))
+                .entitlements(Collections.singleton("ENT1"))
+                .build();
+        
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(false).build();
+        when(userDao.getGLVParticipant(200)).thenReturn(glvModule);
+        when(userDao.getUserAttribute(anyInt(), anyBoolean(), anyString())).thenReturn(null);
+        
+        String scope = userService.getScope(user);
+        
+        Assert.assertNotNull(scope);
+        Assert.assertFalse(scope.contains("GLV"));
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetUserByLogin_NullLoginName() {
+        userService.getUserByLogin(null);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetUserByLogin_EmptyLoginName() {
+        userService.getUserByLogin("");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetUserByLogin_NotFound() {
+        when(ptuiUserService.getUserDetailsByLogin("notfound")).thenReturn(null);
+        when(userDao.getUserbyLogin("notfound")).thenReturn(null);
+        
+        userService.getUserByLogin("notfound");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetUserById_NotFound() {
+        when(ptuiUserService.getUserDetailsByUserId(999)).thenReturn(null);
+        when(userDao.getUserById(999)).thenReturn(null);
+        
+        userService.getUserById(999);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetSSOUserByLogin_NullLoginName() {
+        userService.getSSOUserByLogin(null, "OKTA");
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetSSOUserByLogin_NullProvider() {
+        userService.getSSOUserByLogin("ssouser", null);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testGetSSOUserByLogin_NotFound() {
+        when(userDao.getUserbyLogin("notfound", "OKTA")).thenReturn(null);
+        
+        userService.getSSOUserByLogin("notfound", "OKTA");
+    }
+
+    @Test
+    public void testCheckLoginExists_True() {
+        when(userDao.validateLoginName("existinguser")).thenReturn(mock(User.class));
+        
+        boolean result = userService.checkLoginExists("existinguser");
+        
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testCheckLoginExists_False() {
+        when(userDao.validateLoginName("newuser")).thenReturn(null);
+        
+        boolean result = userService.checkLoginExists("newuser");
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testCheckLoginExists_NullLoginName() {
+        userService.checkLoginExists(null);
+    }
+
+    @Test
+    public void testSuspendUser_Success() {
+        User user = User.builder()
+                .userId(100)
+                .userStatus("ACTIVE")
+                .build();
+        
+        when(userDao.getUserById(100)).thenReturn(user);
+        
+        userService.suspendUser(100);
+        
+        verify(userDao).suspendUser(100);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testSuspendUser_AlreadySuspended() {
+        User user = User.builder()
+                .userId(100)
+                .userStatus("SUSPENDED")
+                .build();
+        
+        when(userDao.getUserById(100)).thenReturn(user);
+        
+        userService.suspendUser(100);
+    }
+
+    @Test
+    public void testUnsuspendUser_Success() {
+        User user = User.builder()
+                .userId(100)
+                .userStatus("SUSPENDED")
+                .build();
+        
+        when(userDao.getUserById(100)).thenReturn(user);
+        
+        userService.unsuspendUser(100);
+        
+        verify(userDao).unsuspendUser(100);
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void testUnsuspendUser_AlreadyActive() {
+        User user = User.builder()
+                .userId(100)
+                .userStatus("ACTIVE")
+                .build();
+        
+        when(userDao.getUserById(100)).thenReturn(user);
+        
+        userService.unsuspendUser(100);
+    }
+
+    @Test
+    public void testUnlockUser() {
+        userService.unlockUser("lockeduser");
+        
+        verify(userDao).unlockUser("lockeduser");
+    }
+
+    @Test
+    public void testSetLastLogin() {
+        userService.setLastLogin(100);
+        
+        verify(userDao).updateLastLoginDate(100);
+    }
+
+    @Test
+    public void testValidateCompanyForUser_Valid() {
+        UserCompany company = UserCompany.builder()
+                .inttraCompanyId(200)
+                .userId(100)
+                .build();
+        
+        when(userDao.getUserCompanies(100)).thenReturn(Arrays.asList(company));
+        
+        boolean result = userService.validateCompanyForUser(100, 200);
+        
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testValidateCompanyForUser_Invalid() {
+        UserCompany company = UserCompany.builder()
+                .inttraCompanyId(200)
+                .userId(100)
+                .build();
+        
+        when(userDao.getUserCompanies(100)).thenReturn(Arrays.asList(company));
+        
+        boolean result = userService.validateCompanyForUser(100, 300);
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testActivateSSOUser_ValidSSOUser() {
+        User user = User.builder()
+                .userId(100)
+                .idpProvider("OKTA")
+                .build();
+        
+        userService.activateSSOUser(user);
+        
+        verify(userDao).activateUser(100);
+    }
+
+    @Test
+    public void testActivateSSOUser_InttraProvider() {
+        User user = User.builder()
+                .userId(100)
+                .idpProvider("INTTRA")
+                .build();
+        
+        userService.activateSSOUser(user);
+        
+        verify(userDao, never()).activateUser(anyInt());
+    }
+
+    @Test
+    public void testActivateSSOUser_NullUser() {
+        userService.activateSSOUser(null);
+        
+        verify(userDao, never()).activateUser(anyInt());
+    }
+
+    @Test
+    public void testActivateSSOUser_NullProvider() {
+        User user = User.builder()
+                .userId(100)
+                .build();
+        
+        userService.activateSSOUser(user);
+        
+        verify(userDao, never()).activateUser(anyInt());
+    }
+
+    @Test
+    public void testGetCompany1() {
+        UserCompany company = UserCompany.builder()
+                .inttraCompanyId(200)
+                .build();
+        
+        when(userDao.getCompany(200)).thenReturn(company);
+        
+        UserCompany result = userService.getCompany(200);
+        
+        Assert.assertNotNull(result);
+        Assert.assertEquals(200, result.getInttraCompanyId().intValue());
+    }
+
+    @Test
+    public void testDeleteUser1() {
+        userService.deleteUser(100);
+        
+        verify(userDao).deleteUser(100);
+    }
+
+    @Test
+    public void testGetUserCompanies() {
+        UserCompany company = UserCompany.builder()
+                .inttraCompanyId(200)
+                .userId(100)
+                .build();
+        
+        when(userDao.getUserCompanies(100)).thenReturn(Arrays.asList(company));
+        
+        List<UserCompany> result = userService.getUserCompanies(100);
+        
+        Assert.assertNotNull(result);
+        Assert.assertEquals(1, result.size());
+        Assert.assertEquals(200, result.get(0).getInttraCompanyId().intValue());
+    }
+
+    @Test
+    public void testIsUserSuperAdmin_True() {
+        User user = User.builder()
+                .userId(100)
+                .roles(new HashSet<>(Arrays.asList("SUPER_ADMIN")))
+                .build();
+        
+        boolean result = userService.isUserSuperAdmin(user);
+        
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testIsUserSuperAdmin_False() {
+        User user = User.builder()
+                .userId(100)
+                .roles(new HashSet<>(Arrays.asList("USER")))
+                .build();
+        
+        boolean result = userService.isUserSuperAdmin(user);
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testIsGLVEnabled_True1() {
+        User user = User.builder()
+                .userId(100)
+                .companyId(200)
+                .build();
+        
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(true).build();
+        when(userDao.getGLVParticipant(200)).thenReturn(glvModule);
+        
+        boolean result = userService.isGLVEnabled(user);
+        
+        Assert.assertTrue(result);
+    }
+
+    @Test
+    public void testIsGLVEnabled_False1() {
+        User user = User.builder()
+                .userId(100)
+                .companyId(200)
+                .build();
+        
+        GLVParticipantModule glvModule = GLVParticipantModule.builder().active(false).build();
+        when(userDao.getGLVParticipant(200)).thenReturn(glvModule);
+        
+        boolean result = userService.isGLVEnabled(user);
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testIsGLVEnabled_NullModule() {
+        User user = User.builder()
+                .userId(100)
+                .companyId(200)
+                .build();
+        
+        when(userDao.getGLVParticipant(200)).thenReturn(null);
+        
+        boolean result = userService.isGLVEnabled(user);
+        
+        Assert.assertFalse(result);
+    }
+
+    @Test
+    public void testGetEntityIdForLoginName1() {
+        when(userDao.getEntityIdForLoginName("test@example.com")).thenReturn("entity123");
+        
+        String result = userService.getEntityIdForLoginName("test@example.com");
+        
+        Assert.assertEquals("entity123", result);
     }
 }
