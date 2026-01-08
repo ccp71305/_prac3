@@ -1,4 +1,4 @@
-package com.inttra.mercury.globalCompany.service;
+package com.inttra.mercury.globalcompany.service;
 
 import com.inttra.mercury.base.IntegrationTest;
 import com.inttra.mercury.base.NetworkParticipantIntegrationTestBase;

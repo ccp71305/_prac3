@@ -5,10 +5,11 @@ import com.inttra.mercury.alias.resource.ParticipantAliasResource;
 import com.inttra.mercury.alias.service.ParticipantAliasService;
 import com.inttra.mercury.alias.service.ParticipantAliasMercuryService;
 import com.inttra.mercury.auth.model.User;
-import org.junit.*;
+import org.junit.Before;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.SecurityContext;
+import org.junit.Test;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;

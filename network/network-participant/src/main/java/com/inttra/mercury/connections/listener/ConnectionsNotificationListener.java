@@ -21,6 +21,7 @@ public class ConnectionsNotificationListener implements Listener {
     @Inject
     public ConnectionsNotificationListener(ConnectionNotificationService connectionNotificationService, ConnectionNotificationServiceConfig serviceConfig) {
         this.connectionNotificationService = connectionNotificationService;
+        this.serviceConfig = serviceConfig;
     }
 
     /**
