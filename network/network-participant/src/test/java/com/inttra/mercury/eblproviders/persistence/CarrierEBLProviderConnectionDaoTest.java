@@ -2,6 +2,8 @@ package com.inttra.mercury.eblproviders.persistence;
 
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
+import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
 import org.junit.jupiter.api.*;
@@ -120,6 +122,80 @@ class CarrierEBLProviderConnectionDaoTest {
         List<CarrierEblProvider> result = dao.findAllActiveCarrierEblProviders();
         assertEquals(1, result.size());
         verify(readMapper).findAllActiveCarrierEblProviders();
+    }
+
+    @Test
+    @DisplayName("findAllActiveCarrierEblProvidersInfo delegates to read mapper")
+    void testFindAllActiveCarrierEblProvidersInfo() {
+        List<CarrierEblProviderInfo> list = List.of(CarrierEblProviderInfo.builder()
+                        .carrierScac("SCAC1")
+                        .eblProviders(List.of(EBLProviderInfo.builder()
+                                        .name("WaveBL")
+                                        .value("WL")
+                                        .build()))
+                        .build());
+        when(readMapper.findAllActiveCarrierEblProvidersInfo()).thenReturn(list);
+        List<CarrierEblProviderInfo> result = dao.findAllActiveCarrierEblProvidersInfo();
+        assertEquals(1, result.size());
+        verify(readMapper).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("findAllActiveCarrierEblProvidersInfo with empty list")
+    void testFindAllActiveCarrierEblProvidersInfoEmpty() {
+        when(readMapper.findAllActiveCarrierEblProvidersInfo()).thenReturn(List.of());
+        List<CarrierEblProviderInfo> result = dao.findAllActiveCarrierEblProvidersInfo();
+        assertTrue(result.isEmpty());
+        verify(readMapper).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("findAllActiveCarrierEblProvidersInfo with multiple providers")
+    void testFindAllActiveCarrierEblProvidersInfoMultiple() {
+        List<CarrierEblProviderInfo> list = List.of(CarrierEblProviderInfo.builder()
+                        .carrierScac("MAEU")
+                        .eblProviders(List.of(EBLProviderInfo.builder()
+                                        .name("WaveBL")
+                                        .value("WL")
+                                        .build(),
+                                EBLProviderInfo.builder()
+                                        .name("IQAX")
+                                        .value("IQ")
+                                        .build()))
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("MSCU")
+                        .eblProviders(List.of(
+                                EBLProviderInfo.builder()
+                                        .name("CargoX")
+                                        .value("CX")
+                                        .build()))
+                        .build());
+        when(readMapper.findAllActiveCarrierEblProvidersInfo()).thenReturn(list);
+        List<CarrierEblProviderInfo> result = dao.findAllActiveCarrierEblProvidersInfo();
+        assertEquals(2, result.size());
+        assertEquals("MAEU", result.get(0).getCarrierScac());
+        assertEquals(2, result.get(0).getEblProviders().size());
+        assertEquals("MSCU", result.get(1).getCarrierScac());
+        assertEquals(1, result.get(1).getEblProviders().size());
+        verify(readMapper).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("findAllActiveCarrierEblProvidersInfo verifies delegation only")
+    void testFindAllActiveCarrierEblProvidersInfoDelegation() {
+        List<CarrierEblProviderInfo> list = List.of(CarrierEblProviderInfo.builder()
+                        .carrierScac("TEST")
+                        .eblProviders(List.of(
+                                EBLProviderInfo.builder()
+                                        .name("Provider1")
+                                        .value("P1")
+                                        .build()))
+                        .build());
+        when(readMapper.findAllActiveCarrierEblProvidersInfo()).thenReturn(list);
+        dao.findAllActiveCarrierEblProvidersInfo();
+        verify(readMapper, times(1)).findAllActiveCarrierEblProvidersInfo();
+        verifyNoMoreInteractions(readMapper);
     }
 
     // Performance test (1000 varied inserts under 2s)

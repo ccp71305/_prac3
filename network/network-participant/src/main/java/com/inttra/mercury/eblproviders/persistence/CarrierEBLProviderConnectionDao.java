@@ -3,6 +3,7 @@ package com.inttra.mercury.eblproviders.persistence;
 import com.google.inject.Inject;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
 import com.inttra.mercury.util.JsonSupport;
@@ -111,6 +112,18 @@ public class CarrierEBLProviderConnectionDao {
     public List<CarrierEblProvider> findAllActiveCarrierEblProviders() {
         log.debug("Finding all active carrier eBL providers");
         return carrierEBLProviderConnectionReadMapper.findAllActiveCarrierEblProviders();
+    }
+
+    /**
+     * Find all active carrier eBL providers with info structure (name-value pairs).
+     * Uses @Many annotation pattern like subdivision mapper - no manual grouping needed.
+     * MyBatis automatically calls getEblProviders for each carrier.
+     *
+     * @return list of active carrier eBL providers with EBLProviderInfo objects
+     */
+    public List<CarrierEblProviderInfo> findAllActiveCarrierEblProvidersInfo() {
+        log.debug("Finding all active carrier eBL providers with info structure");
+        return carrierEBLProviderConnectionReadMapper.findAllActiveCarrierEblProvidersInfo();
     }
 
     /**

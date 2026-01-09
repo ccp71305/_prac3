@@ -4,6 +4,8 @@ import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
+import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
 import com.inttra.mercury.eblproviders.persistence.CarrierEBLProviderConnectionDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
@@ -539,6 +541,143 @@ class CarrierEBLProviderConnectionServiceTest {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    // ========== getAllActiveCarrierEblProvidersInfo Tests ==========
+
+    @Test
+    @DisplayName("getAllActiveCarrierEblProvidersInfo returns all active providers with info structure")
+    void testGetAllActiveCarrierEblProvidersInfoSuccess() {
+        List<CarrierEblProviderInfo> providers = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("MAEU")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("WaveBL").value("WL").build(),
+                                EBLProviderInfo.builder().name("IQAX").value("IQ").build()))
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("MSCU")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("CargoX").value("CX").build()))
+                        .build());
+
+        when(dao.findAllActiveCarrierEblProvidersInfo()).thenReturn(providers);
+
+        List<CarrierEblProviderInfo> result = service.getAllActiveCarrierEblProvidersInfo();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("MAEU", result.get(0).getCarrierScac());
+        assertEquals(2, result.get(0).getEblProviders().size());
+        assertEquals("WaveBL", result.get(0).getEblProviders().get(0).getName());
+        assertEquals("WL", result.get(0).getEblProviders().get(0).getValue());
+        assertEquals("MSCU", result.get(1).getCarrierScac());
+        assertEquals(1, result.get(1).getEblProviders().size());
+        verify(dao).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("getAllActiveCarrierEblProvidersInfo returns empty list when no providers")
+    void testGetAllActiveCarrierEblProvidersInfoEmpty() {
+        when(dao.findAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.emptyList());
+
+        List<CarrierEblProviderInfo> result = service.getAllActiveCarrierEblProvidersInfo();
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(dao).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("getAllActiveCarrierEblProvidersInfo with single provider having multiple ebl providers")
+    void testGetAllActiveCarrierEblProvidersInfoSingleCarrierMultipleProviders() {
+        List<CarrierEblProviderInfo> providers = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("CARR1")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("Provider1").value("P1").build(),
+                                EBLProviderInfo.builder().name("Provider2").value("P2").build(),
+                                EBLProviderInfo.builder().name("Provider3").value("P3").build()))
+                        .build());
+
+        when(dao.findAllActiveCarrierEblProvidersInfo()).thenReturn(providers);
+
+        List<CarrierEblProviderInfo> result = service.getAllActiveCarrierEblProvidersInfo();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("CARR1", result.get(0).getCarrierScac());
+        assertEquals(3, result.get(0).getEblProviders().size());
+        verify(dao).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("getAllActiveCarrierEblProvidersInfo with multiple carriers")
+    void testGetAllActiveCarrierEblProvidersInfoMultipleCarriers() {
+        List<CarrierEblProviderInfo> providers = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("CARR1")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("ProviderA").value("PA").build()))
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("CARR2")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("ProviderB").value("PB").build()))
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("CARR3")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("ProviderC").value("PC").build()))
+                        .build());
+
+        when(dao.findAllActiveCarrierEblProvidersInfo()).thenReturn(providers);
+
+        List<CarrierEblProviderInfo> result = service.getAllActiveCarrierEblProvidersInfo();
+
+        assertNotNull(result);
+        assertEquals(3, result.size());
+        assertEquals("CARR1", result.get(0).getCarrierScac());
+        assertEquals("CARR2", result.get(1).getCarrierScac());
+        assertEquals("CARR3", result.get(2).getCarrierScac());
+        verify(dao).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("getAllActiveCarrierEblProvidersInfo with provider having empty ebl providers list")
+    void testGetAllActiveCarrierEblProvidersInfoEmptyEblProvidersList() {
+        List<CarrierEblProviderInfo> providers = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("CARR1")
+                        .eblProviders(Collections.emptyList())
+                        .build());
+
+        when(dao.findAllActiveCarrierEblProvidersInfo()).thenReturn(providers);
+
+        List<CarrierEblProviderInfo> result = service.getAllActiveCarrierEblProvidersInfo();
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertTrue(result.get(0).getEblProviders().isEmpty());
+        verify(dao).findAllActiveCarrierEblProvidersInfo();
+    }
+
+    @Test
+    @DisplayName("getAllActiveCarrierEblProvidersInfo verifies DAO delegation")
+    void testGetAllActiveCarrierEblProvidersInfoDelegation() {
+        List<CarrierEblProviderInfo> providers = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("TEST")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("Test").value("T").build()))
+                        .build());
+
+        when(dao.findAllActiveCarrierEblProvidersInfo()).thenReturn(providers);
+
+        service.getAllActiveCarrierEblProvidersInfo();
+
+        verify(dao, times(1)).findAllActiveCarrierEblProvidersInfo();
+        verifyNoMoreInteractions(dao);
     }
 
     // ========== Performance Tests ==========

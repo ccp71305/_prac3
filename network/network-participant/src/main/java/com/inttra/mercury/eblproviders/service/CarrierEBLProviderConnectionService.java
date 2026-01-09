@@ -5,8 +5,8 @@ import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
 import com.inttra.mercury.eblproviders.persistence.CarrierEBLProviderConnectionDao;
-import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +14,7 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -230,6 +231,14 @@ public class CarrierEBLProviderConnectionService {
         log.debug("Retrieved {} active carrier eBL providers", providers.size());
         return providers;
     }
+
+    public List<CarrierEblProviderInfo> getAllActiveCarrierEblProvidersInfo() {
+        log.info("Retrieving all active carrier eBL providers with info structure");
+        List<CarrierEblProviderInfo> providers = carrierEBLProviderConnectionDao.findAllActiveCarrierEblProvidersInfo();
+        log.debug("Retrieved {} active carrier eBL providers with info structure", providers.size());
+        return providers;
+    }
+
 
     /**
      * Validate eBL provider ID using the eBL provider service

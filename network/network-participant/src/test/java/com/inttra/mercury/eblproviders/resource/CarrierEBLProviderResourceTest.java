@@ -1,6 +1,8 @@
 package com.inttra.mercury.eblproviders.resource;
 
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
+import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
@@ -450,6 +452,384 @@ class CarrierEBLProviderResourceTest {
         log.info("Test with maximum list size complete");
     }
 
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo returns list of providers")
+    void testFindAllCarrierEblProviderInfoReturnsProviders() {
+        List<CarrierEblProviderInfo> expectedProviders = createTestProvidersInfo(3);
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(expectedProviders);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(3, result.size());
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        log.info("Test findAllCarrierEblProviderInfo returns list of providers complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo returns empty list")
+    void testFindAllCarrierEblProviderInfoReturnsEmptyList() {
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.emptyList());
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        log.info("Test findAllCarrierEblProviderInfo returns empty list complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with single provider")
+    void testFindAllCarrierEblProviderInfoWithSingleProvider() {
+        List<CarrierEblProviderInfo> expectedProviders = createTestProvidersInfo(1);
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(expectedProviders);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertNotNull(result.get(0).getCarrierScac());
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        log.info("Test findAllCarrierEblProviderInfo with single provider complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with multiple providers")
+    void testFindAllCarrierEblProviderInfoWithMultipleProviders() {
+        List<CarrierEblProviderInfo> expectedProviders = createTestProvidersInfo(10);
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(expectedProviders);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(10, result.size());
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        log.info("Test findAllCarrierEblProviderInfo with multiple providers complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with null return from service")
+    void testFindAllCarrierEblProviderInfoWithNullReturn() {
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(null);
+        assertThrows(NullPointerException.class, () -> {
+            List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+            if (result != null) {
+                result.size();
+            }
+        });
+        log.info("Test findAllCarrierEblProviderInfo with null return complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo return value structure")
+    void testFindAllCarrierEblProviderInfoReturnValueStructure() {
+        List<CarrierEblProviderInfo> expectedProviders = createTestProvidersInfo(2);
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(expectedProviders);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertAll(
+                () -> assertNotNull(result),
+                () -> assertEquals(2, result.size()),
+                () -> assertNotNull(result.get(0).getCarrierScac()),
+                () -> assertNotNull(result.get(0).getEblProviders()),
+                () -> assertFalse(result.get(0).getEblProviders().isEmpty()),
+                () -> assertNotNull(result.get(0).getEblProviders().get(0).getName()),
+                () -> assertNotNull(result.get(0).getEblProviders().get(0).getValue()));
+        log.info("Test findAllCarrierEblProviderInfo return value structure complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo returns correct provider details")
+    void testFindAllCarrierEblProviderInfoReturnsCorrectDetails() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("MAEU")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("WaveBL").value("WL").build(),
+                        EBLProviderInfo.builder().name("IQAX").value("IQ").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertEquals(1, result.size());
+        assertEquals("MAEU", result.get(0).getCarrierScac());
+        assertEquals(2, result.get(0).getEblProviders().size());
+        assertEquals("WaveBL", result.get(0).getEblProviders().get(0).getName());
+        assertEquals("WL", result.get(0).getEblProviders().get(0).getValue());
+        assertEquals("IQAX", result.get(0).getEblProviders().get(1).getName());
+        assertEquals("IQ", result.get(0).getEblProviders().get(1).getValue());
+        log.info("Test findAllCarrierEblProviderInfo returns correct provider details complete");
+    }
+
+    // ==================== Edge Case Tests for findAllCarrierEblProviderInfo ====================
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with provider having empty eblProviders list")
+    void testFindAllCarrierEblProviderInfoWithEmptyEblProvidersList() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("TEST")
+                .eblProviders(Collections.emptyList())
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("TEST", result.get(0).getCarrierScac());
+        assertTrue(result.get(0).getEblProviders().isEmpty());
+        log.info("Test findAllCarrierEblProviderInfo with empty eblProviders list complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with provider having null eblProviders")
+    void testFindAllCarrierEblProviderInfoWithNullEblProviders() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("TEST")
+                .eblProviders(null)
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertNull(result.get(0).getEblProviders());
+        log.info("Test findAllCarrierEblProviderInfo with null eblProviders complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with provider having null carrierScac")
+    void testFindAllCarrierEblProviderInfoWithNullCarrierScac() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac(null)
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("WaveBL").value("WL").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertNull(result.get(0).getCarrierScac());
+        log.info("Test findAllCarrierEblProviderInfo with null carrierScac complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with EBLProviderInfo having null name")
+    void testFindAllCarrierEblProviderInfoWithNullProviderName() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("MAEU")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name(null).value("WL").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertNull(result.get(0).getEblProviders().get(0).getName());
+        assertEquals("WL", result.get(0).getEblProviders().get(0).getValue());
+        log.info("Test findAllCarrierEblProviderInfo with null provider name complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with EBLProviderInfo having null value")
+    void testFindAllCarrierEblProviderInfoWithNullProviderValue() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("MAEU")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("WaveBL").value(null).build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("WaveBL", result.get(0).getEblProviders().get(0).getName());
+        assertNull(result.get(0).getEblProviders().get(0).getValue());
+        log.info("Test findAllCarrierEblProviderInfo with null provider value complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with EBLProviderInfo having empty strings")
+    void testFindAllCarrierEblProviderInfoWithEmptyStrings() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("").value("").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("", result.get(0).getCarrierScac());
+        assertEquals("", result.get(0).getEblProviders().get(0).getName());
+        assertEquals("", result.get(0).getEblProviders().get(0).getValue());
+        log.info("Test findAllCarrierEblProviderInfo with empty strings complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with special characters in data")
+    void testFindAllCarrierEblProviderInfoWithSpecialCharacters() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("TEST@#$")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("Provider & Co.").value("P&C").build(),
+                        EBLProviderInfo.builder().name("Provider <Test>").value("P<T>").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("TEST@#$", result.get(0).getCarrierScac());
+        assertEquals("Provider & Co.", result.get(0).getEblProviders().get(0).getName());
+        log.info("Test findAllCarrierEblProviderInfo with special characters complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with very long strings")
+    void testFindAllCarrierEblProviderInfoWithVeryLongStrings() {
+        String longScac = "A".repeat(100);
+        String longName = "B".repeat(200);
+        String longValue = "C".repeat(150);
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac(longScac)
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name(longName).value(longValue).build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(100, result.get(0).getCarrierScac().length());
+        assertEquals(200, result.get(0).getEblProviders().get(0).getName().length());
+        log.info("Test findAllCarrierEblProviderInfo with very long strings complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with large number of providers")
+    void testFindAllCarrierEblProviderInfoWithLargeDataset() {
+        List<CarrierEblProviderInfo> largeList = createTestProvidersInfo(100);
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(largeList);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(100, result.size());
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        log.info("Test findAllCarrierEblProviderInfo with large dataset complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with single provider having many ebl providers")
+    void testFindAllCarrierEblProviderInfoWithManyEblProviders() {
+        List<EBLProviderInfo> manyProviders = new ArrayList<>();
+        for (int i = 0; i < 50; i++) {
+            manyProviders.add(EBLProviderInfo.builder()
+                    .name("Provider" + i)
+                    .value("P" + i)
+                    .build());
+        }
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("MAEU")
+                .eblProviders(manyProviders)
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(50, result.get(0).getEblProviders().size());
+        log.info("Test findAllCarrierEblProviderInfo with many ebl providers complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with duplicate carrier SCACs")
+    void testFindAllCarrierEblProviderInfoWithDuplicateSCACs() {
+        List<CarrierEblProviderInfo> duplicateProviders = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("MAEU")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("Provider1").value("P1").build()))
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("MAEU")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("Provider2").value("P2").build()))
+                        .build());
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(duplicateProviders);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("MAEU", result.get(0).getCarrierScac());
+        assertEquals("MAEU", result.get(1).getCarrierScac());
+        log.info("Test findAllCarrierEblProviderInfo with duplicate SCACs complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with whitespace in values")
+    void testFindAllCarrierEblProviderInfoWithWhitespace() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("  MAEU  ")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("  WaveBL  ").value("  WL  ").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals("  MAEU  ", result.get(0).getCarrierScac());
+        assertEquals("  WaveBL  ", result.get(0).getEblProviders().get(0).getName());
+        log.info("Test findAllCarrierEblProviderInfo with whitespace complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo when service throws exception")
+    void testFindAllCarrierEblProviderInfoServiceException() {
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenThrow(new RuntimeException("Database error"));
+        assertThrows(RuntimeException.class, () -> resource.findAllCarrierEblProviderInfo());
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        log.info("Test findAllCarrierEblProviderInfo service exception complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo verifies service is called exactly once")
+    void testFindAllCarrierEblProviderInfoServiceCallVerification() {
+        List<CarrierEblProviderInfo> providers = createTestProvidersInfo(5);
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(providers);
+        resource.findAllCarrierEblProviderInfo();
+        verify(mockService, times(1)).getAllActiveCarrierEblProvidersInfo();
+        verify(mockService, never()).getAllActiveCarrierEblProviders();
+        log.info("Test findAllCarrierEblProviderInfo service call verification complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with mixed valid and invalid data")
+    void testFindAllCarrierEblProviderInfoWithMixedData() {
+        List<CarrierEblProviderInfo> mixedProviders = Arrays.asList(
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("MAEU")
+                        .eblProviders(Arrays.asList(
+                                EBLProviderInfo.builder().name("WaveBL").value("WL").build()))
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac(null)
+                        .eblProviders(null)
+                        .build(),
+                CarrierEblProviderInfo.builder()
+                        .carrierScac("")
+                        .eblProviders(Collections.emptyList())
+                        .build());
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(mixedProviders);
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(3, result.size());
+        assertEquals("MAEU", result.get(0).getCarrierScac());
+        assertNull(result.get(1).getCarrierScac());
+        assertEquals("", result.get(2).getCarrierScac());
+        log.info("Test findAllCarrierEblProviderInfo with mixed data complete");
+    }
+
+    @Test
+    @DisplayName("Test findAllCarrierEblProviderInfo with Unicode characters")
+    void testFindAllCarrierEblProviderInfoWithUnicodeCharacters() {
+        CarrierEblProviderInfo provider = CarrierEblProviderInfo.builder()
+                .carrierScac("MAEU")
+                .eblProviders(Arrays.asList(
+                        EBLProviderInfo.builder().name("Provider日本語").value("P日").build(),
+                        EBLProviderInfo.builder().name("Provider中文").value("P中").build(),
+                        EBLProviderInfo.builder().name("Provider한국어").value("P한").build()))
+                .build();
+        when(mockService.getAllActiveCarrierEblProvidersInfo()).thenReturn(Collections.singletonList(provider));
+        List<CarrierEblProviderInfo> result = resource.findAllCarrierEblProviderInfo();
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(3, result.get(0).getEblProviders().size());
+        assertEquals("Provider日本語", result.get(0).getEblProviders().get(0).getName());
+        log.info("Test findAllCarrierEblProviderInfo with Unicode characters complete");
+    }
+
     // ==================== Helper Methods ====================
 
     /**
@@ -506,5 +886,30 @@ class CarrierEBLProviderResourceTest {
                         .eblProviders(Arrays.asList("EdoxOnline", "TradeLens"))
                         .eblProviderCodes(Arrays.asList("EO", "TL"))
                         .build());
+    }
+
+    /**
+     * Creates a list of test CarrierEblProviderInfo objects
+     *
+     * @param count number of providers to create
+     * @return list of test providers with EBLProviderInfo structure
+     */
+    private List<CarrierEblProviderInfo> createTestProvidersInfo(int count) {
+        List<CarrierEblProviderInfo> providers = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            providers.add(CarrierEblProviderInfo.builder()
+                    .carrierScac("SCAC" + i)
+                    .eblProviders(Arrays.asList(
+                            EBLProviderInfo.builder()
+                                    .name("Provider" + i)
+                                    .value("P" + i)
+                                    .build(),
+                            EBLProviderInfo.builder()
+                                    .name("Provider" + (i + 1))
+                                    .value("P" + (i + 1))
+                                    .build()))
+                    .build());
+        }
+        return providers;
     }
 }

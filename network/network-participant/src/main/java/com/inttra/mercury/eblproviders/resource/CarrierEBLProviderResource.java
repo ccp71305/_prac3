@@ -4,6 +4,7 @@ import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -42,6 +43,16 @@ public class CarrierEBLProviderResource {
                 List<CarrierEblProvider> providers = carrierEBLProviderConnectionService
                                 .getAllActiveCarrierEblProviders();
                 log.debug("Retrieved {} active carrier eBL providers", providers.size());
+                return providers;
+        }
+
+        @GET
+        @Timed
+        @Path("/carrier/eblprovidersinfo")
+        public List<CarrierEblProviderInfo> findAllCarrierEblProviderInfo() {
+                List<CarrierEblProviderInfo> providers = carrierEBLProviderConnectionService
+                                .getAllActiveCarrierEblProvidersInfo();
+                log.debug("Retrieved {} active carrier eBL providers with info structure", providers.size());
                 return providers;
         }
 }
