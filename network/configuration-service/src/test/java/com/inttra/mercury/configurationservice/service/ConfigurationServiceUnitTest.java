@@ -4,6 +4,9 @@ import com.inttra.mercury.configurationservice.config.UIServiceConfig;
 import com.inttra.mercury.configurationservice.model.RumConfig;
 import com.inttra.mercury.configurationservice.model.UIConfigurationEntry;
 import com.inttra.mercury.configurationservice.persistence.aurora.UIConfigurationDao;
+import jakarta.ws.rs.NotFoundException;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,9 +17,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.times;
 
@@ -29,8 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 
 import static org.mockito.Mockito.when;
-import static  org.mockito.Mockito.lenient;
 
+@Slf4j
 @ExtendWith(MockitoExtension.class)
 public class ConfigurationServiceUnitTest {
 
@@ -207,5 +212,106 @@ public class ConfigurationServiceUnitTest {
             assertTrue(result.isEnabled());
             assertEquals("secretKey456", result.getSecretKey());
         });
+    }
+
+    // ========== updateConfiguration Tests ==========
+
+    @Test
+    @DisplayName("updateConfiguration succeeds when configuration exists")
+    void testUpdateConfigurationSuccess() {
+        UIConfigurationEntry entry = buildEntry("chatBotEnabled", "true");
+        UIConfigurationEntry existingEntry = buildEntry("chatBotEnabled", "false");
+
+        when(uiConfigurationDao.selectSingleConfigurationNamedEntry("chatBotEnabled")).thenReturn(existingEntry);
+        doNothing().when(uiConfigurationDao).updateUIConfigurationEntry(entry);
+
+        assertDoesNotThrow(() -> uut.updateConfiguration(entry));
+
+        verify(uiConfigurationDao).selectSingleConfigurationNamedEntry("chatBotEnabled");
+        verify(uiConfigurationDao).updateUIConfigurationEntry(entry);
+        log.info("testUpdateConfigurationSuccess passed");
+    }
+
+    @Test
+    @DisplayName("updateConfiguration throws NotFoundException when configuration does not exist")
+    void testUpdateConfigurationNotFound() {
+        UIConfigurationEntry entry = buildEntry("nonExistent", "value");
+
+        when(uiConfigurationDao.selectSingleConfigurationNamedEntry("nonExistent")).thenReturn(null);
+
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> uut.updateConfiguration(entry));
+
+        assertEquals("Configuration with name 'nonExistent' does not exist", exception.getMessage());
+        verify(uiConfigurationDao).selectSingleConfigurationNamedEntry("nonExistent");
+        verify(uiConfigurationDao, never()).updateUIConfigurationEntry(any());
+        log.info("testUpdateConfigurationNotFound passed");
+    }
+
+    @Test
+    @DisplayName("updateConfiguration with special characters")
+    void testUpdateConfigurationSpecialCharacters() {
+        UIConfigurationEntry entry = buildEntry("specialConfig", "value@#$%^&*()");
+
+        when(uiConfigurationDao.selectSingleConfigurationNamedEntry("specialConfig"))
+                .thenReturn(buildEntry("specialConfig", "old"));
+        doNothing().when(uiConfigurationDao).updateUIConfigurationEntry(entry);
+
+        assertDoesNotThrow(() -> uut.updateConfiguration(entry));
+
+        verify(uiConfigurationDao).updateUIConfigurationEntry(entry);
+    }
+
+    @Test
+    @DisplayName("updateConfiguration does not update when config missing")
+    void testUpdateConfigurationNoUpdateWhenMissing() {
+        UIConfigurationEntry entry = buildEntry("missing", "value");
+
+        when(uiConfigurationDao.selectSingleConfigurationNamedEntry("missing")).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> uut.updateConfiguration(entry));
+
+        verify(uiConfigurationDao, never()).updateUIConfigurationEntry(any());
+    }
+
+    // ========== Edge Case Tests ==========
+
+    @Test
+    @DisplayName("Edge case: Multiple sequential updates to same config")
+    void testEdgeCaseMultipleSequentialUpdates() {
+        String configName = "frequentUpdate";
+
+        when(uiConfigurationDao.selectSingleConfigurationNamedEntry(configName))
+                .thenReturn(buildEntry(configName, "value0"));
+        doNothing().when(uiConfigurationDao).updateUIConfigurationEntry(any());
+
+        for (int i = 1; i <= 10; i++) {
+            UIConfigurationEntry entry = buildEntry(configName, "value" + i);
+            assertDoesNotThrow(() -> uut.updateConfiguration(entry));
+        }
+
+        verify(uiConfigurationDao, times(10)).updateUIConfigurationEntry(any());
+        log.info("Sequential updates test passed");
+    }
+
+    @Test
+    @DisplayName("Edge case: Update with same value as existing")
+    void testEdgeCaseUpdateWithSameValue() {
+        UIConfigurationEntry entry = buildEntry("config", "sameValue");
+
+        when(uiConfigurationDao.selectSingleConfigurationNamedEntry("config"))
+                .thenReturn(buildEntry("config", "sameValue"));
+        doNothing().when(uiConfigurationDao).updateUIConfigurationEntry(entry);
+
+        assertDoesNotThrow(() -> uut.updateConfiguration(entry));
+
+        verify(uiConfigurationDao).updateUIConfigurationEntry(entry);
+    }
+
+    private UIConfigurationEntry buildEntry(String name, String value) {
+        return UIConfigurationEntry.builder()
+                .name(name)
+                .value(value)
+                .build();
     }
 }

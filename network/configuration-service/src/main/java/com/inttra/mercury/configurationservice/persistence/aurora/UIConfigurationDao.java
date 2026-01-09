@@ -25,4 +25,8 @@ public class UIConfigurationDao {
     public UIConfigurationEntry selectSingleConfigurationNamedEntry(String name) {
         return mapper.selectSingleConfigurationNamedEntry(name);
     }
+
+    public void updateUIConfigurationEntry(UIConfigurationEntry uiConfigurationEntry) {
+        mapper.updateUIConfigurationEntry(uiConfigurationEntry);
+    }
 }
