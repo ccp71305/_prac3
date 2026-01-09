@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Use NOP (no-operation) appender to completely disable logging during tests -->
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
+    
+    <root level="OFF">
+        <!-- No appender - all logging discarded -->
+    </root>
+</configuration>
