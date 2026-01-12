@@ -27,7 +27,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -83,6 +85,8 @@ public class UserRolesResource {
             User user = userService.getUserById(userId);
             userService.validateLoggedInUserForUserMgmt(inttraPrincipal, user);
             validateUserRolesForUpdate(inttraPrincipal, user, userRoles);
+            //ION-14123 -Remove any duplicate roles from the list before processing 
+            userRoles = new ArrayList<>(new LinkedHashSet<>(userRoles));
 
             for (UserRole userRole : userRoles) {
                 userRole.setUserId(userId);
