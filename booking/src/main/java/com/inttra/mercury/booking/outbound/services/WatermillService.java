@@ -75,18 +75,18 @@ public class WatermillService {
 
     public BookingDetail createWatermillPayload(Contract payload, BookingDetail detail) {
 
-        BookingDetail watermillPayload = BookingDetail.builder().payload(payload).state(detail.getState())
+        return BookingDetail.builder().payload(payload).state(detail.getState())
                 .enrichedAttributes(EnrichedAttributes.builder()
                         .multiVersionAttributes(MultiVersionAttributes.builder().
-                                partyMap((detail.getEnrichedAttributes()!=null
-                                        && detail.getEnrichedAttributes().getMultiVersionAttributes()!=null) ?
-                                        detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap(): Collections.emptyMap())
+                                partyMap((detail.getEnrichedAttributes() != null
+                                        && detail.getEnrichedAttributes().getMultiVersionAttributes() != null) ?
+                                        detail.getEnrichedAttributes().getMultiVersionAttributes().getPartyMap() : Collections.emptyMap())
                                 .build())
                         .build())
+                .carrierId(detail.getCarrierId())
+                .carrierName(detail.getCarrierName())
+                .carrierScac(detail.getCarrierScac())
                 .build();
-
-        return watermillPayload;
-
     }
 
     public void sendToS3(String s3BucketName, String workspaceFileName, Object payload) {
