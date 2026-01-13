@@ -13,8 +13,11 @@ import com.inttra.mercury.networkparticipant.model.NetworkFunctionCodeType;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipantIdentifierType;
 import com.inttra.mercury.networkparticipant.model.ParticipantHierarchy;
+import com.inttra.mercury.networkparticipant.persistence.NetworkParticipantDao;
 import com.inttra.mercury.networkparticipant.service.provider.inttra.InttraCompanyService;
 import com.inttra.mercury.networkparticipant.service.provider.mercury.MercuryCompanyService;
+import com.inttra.mercury.user.persistence.mercury.model.UserCompany;
+import com.inttra.mercury.user.service.UserService;
 import com.inttra.mercury.util.JsonSupport;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -30,6 +33,7 @@ import jakarta.ws.rs.core.SecurityContext;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -62,6 +66,12 @@ public class CompanyServiceTest {
     @Mock
     private GeographyService geographyService;
 
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private NetworkParticipantDao networkParticipantDao;
+
     private static SecurityContext securityContext;
 
     private CompanyService companyService;
@@ -84,7 +94,8 @@ public class CompanyServiceTest {
     @Before
     public void setUp() {
         companyService = new CompanyService(inttraCompanyService, mercuryCompanyService, complianceScreeningService,
-                geographyService, auditTrailService, notificationService);
+                geographyService, userService,
+                networkParticipantDao, auditTrailService, notificationService);
     }
 
     /**
@@ -603,4 +614,50 @@ public class CompanyServiceTest {
         verify(inttraCompanyService, times(1)).updateCompanyAddress(eq(newAddress), any(Integer.class));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService);
     }
+
+    @Test
+    public void testRemoveParent_deletesUserCompanyLinks() throws IllegalAccessException {
+        // Given
+        User inttraAdminUser = User.builder().networkParticipantId(119).userId(100320).companyId(1000)
+                .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
+                .build();
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").globalParentId(100).build();
+        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipantId")).thenReturn(networkParticipant);
+        when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(networkParticipant);
+
+        int parentInttraCompanyId = 802441;
+        when(mercuryCompanyService.getFirstParent(networkParticipant.getInttraCompanyId())).thenReturn(parentInttraCompanyId);
+
+        UserCompany uc1 = new UserCompany();
+        uc1.setId(1);
+        uc1.setUserId(101);
+        UserCompany uc2 = new UserCompany();
+        uc2.setId(2);
+        uc2.setUserId(102);
+        List<UserCompany> userCompanies = Arrays.asList(uc1, uc2);
+        when(userService.getLinkedUsersForInttraCompanyId(parentInttraCompanyId)).thenReturn(userCompanies);
+
+        ParticipantHierarchy childHierarchy = ParticipantHierarchy.builder().childInttraCompanyId(802443).childNetworkParticipantId(202).build();
+        when(mercuryCompanyService.getAllChildren(networkParticipant.getId())).thenReturn(Arrays.asList(childHierarchy));
+
+        when(userService.getPreferredOneUserDetails(101)).thenReturn(802442); // This one should be deleted
+        when(userService.getPreferredOneUserDetails(102)).thenReturn(999999); // This one should NOT be deleted
+
+        // Mock getAllParents to return empty list
+        when(mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId())).thenReturn(Collections.emptyList());
+        
+        // Mock getNetworkParticipantById for child
+        NetworkParticipant childNp = NetworkParticipant.builder().id(202).inttraCompanyId(802443).globalParentId(100).build();
+        when(mercuryCompanyService.getNetworkParticipantById(202)).thenReturn(childNp);
+
+        // When
+        companyService.removeParent(inttraAdminUser, 201);
+
+        // Then
+        verify(userService).deleteUserCompanyById(1);
+        verify(userService, times(0)).deleteUserCompanyById(2);
+    }
+
+
 }

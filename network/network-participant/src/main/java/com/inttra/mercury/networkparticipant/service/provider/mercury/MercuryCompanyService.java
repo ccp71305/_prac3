@@ -341,6 +341,10 @@ public class MercuryCompanyService {
         networkParticipantDao.updateGlobalParent(networkParticipantId, globalNetworkParticipantId);
     }
 
+    public int getFirstParent(int inttraCompanyId){
+        return networkParticipantDao.getImmediateParent(inttraCompanyId,1);
+    }
+
     public Identifier<NetworkParticipantIdentifierType> getIdentifier(int networkParticipantId, NetworkParticipantIdentifierType networkParticipantIdentifierType) {
         return networkParticipantDao.getIdentifier(networkParticipantId, networkParticipantIdentifierType.name());
     }
