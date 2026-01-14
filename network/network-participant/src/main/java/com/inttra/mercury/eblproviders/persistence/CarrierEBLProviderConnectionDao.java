@@ -7,7 +7,9 @@ import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
 import com.inttra.mercury.util.JsonSupport;
-import jakarta.validation.constraints.NotNull;
+
+
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -42,7 +44,7 @@ public class CarrierEBLProviderConnectionDao {
      * @param id the connection ID
      * @return Optional containing the connection if found
      */
-    public Optional<CarrierEblProviderConnection> findById(@NotNull Long id) {
+    public Optional<CarrierEblProviderConnection> findById(Long id) {
         log.debug("Finding carrier-eBL provider connection by ID: {}", id);
         return carrierEBLProviderConnectionMapper.findById(id);
     }
@@ -53,7 +55,7 @@ public class CarrierEBLProviderConnectionDao {
      * @param connection the connection to insert
      * @return the number of affected rows
      */
-    public int insert(@NotNull CarrierEblProviderConnection connection) {
+    public int insert(CarrierEblProviderConnection connection) {
         log.info("Inserting new carrier-eBL provider connection: {}", JsonSupport.toJson(connection));
         int result = carrierEBLProviderConnectionMapper.insert(connection);
         log.debug("Inserted connection with ID: {}", connection.getId());
@@ -66,7 +68,8 @@ public class CarrierEBLProviderConnectionDao {
      * @param connection the connection to update
      * @return the number of affected rows
      */
-    public int update(@NotNull CarrierEblProviderConnection connection) {
+    public int update(CarrierEblProviderConnection connection) {
+        Objects.requireNonNull(connection, "CarrierEblProviderConnection must not be null");
         log.info("Updating carrier-eBL provider connection: {}", JsonSupport.toJson(connection));
         return carrierEBLProviderConnectionMapper.update(connection);
     }
@@ -77,7 +80,7 @@ public class CarrierEBLProviderConnectionDao {
      * @param id the connection ID to delete
      * @return the number of affected rows
      */
-    public int deleteById(@NotNull Long id) {
+    public int deleteById(Long id) {
         log.info("Deleting carrier-eBL provider connection by ID: {}", id);
         return carrierEBLProviderConnectionMapper.deleteById(id);
     }
@@ -88,7 +91,7 @@ public class CarrierEBLProviderConnectionDao {
      * @param id the connection ID to activate
      * @return the number of affected rows
      */
-    public int activate(@NotNull Long id) {
+    public int activate(Long id) {
         log.info("Activating carrier-eBL provider connection ID: {}", id);
         return carrierEBLProviderConnectionMapper.activate(id);
     }
@@ -99,7 +102,7 @@ public class CarrierEBLProviderConnectionDao {
      * @param id the connection ID to deactivate
      * @return the number of affected rows
      */
-    public int deactivate(@NotNull Long id) {
+    public int deactivate(Long id) {
         log.info("Deactivating carrier-eBL provider connection ID: {}", id);
         return carrierEBLProviderConnectionMapper.deactivate(id);
     }
@@ -115,15 +118,12 @@ public class CarrierEBLProviderConnectionDao {
     }
 
     /**
-     * Find all active carrier eBL providers with info structure (name-value pairs).
-     * Uses @Many annotation pattern like subdivision mapper - no manual grouping needed.
-     * MyBatis automatically calls getEblProviders for each carrier.
+     * Find all active carrier eBL providers with info structure (name-value pairs) for specific network participant.
      *
      * @return list of active carrier eBL providers with EBLProviderInfo objects
      */
-    public List<CarrierEblProviderInfo> findAllActiveCarrierEblProvidersInfo() {
-        log.debug("Finding all active carrier eBL providers with info structure");
-        return carrierEBLProviderConnectionReadMapper.findAllActiveCarrierEblProvidersInfo();
+    public List<CarrierEblProviderInfo> findCarrierEblProvidersInfo(Long networkParticipantId) {
+        return carrierEBLProviderConnectionReadMapper.findCarrierEblProvidersInfo(networkParticipantId);
     }
 
     /**

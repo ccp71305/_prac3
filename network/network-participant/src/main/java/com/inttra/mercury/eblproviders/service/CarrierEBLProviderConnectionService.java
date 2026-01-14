@@ -232,11 +232,13 @@ public class CarrierEBLProviderConnectionService {
         return providers;
     }
 
-    public List<CarrierEblProviderInfo> getAllActiveCarrierEblProvidersInfo() {
-        log.info("Retrieving all active carrier eBL providers with info structure");
-        List<CarrierEblProviderInfo> providers = carrierEBLProviderConnectionDao.findAllActiveCarrierEblProvidersInfo();
-        log.debug("Retrieved {} active carrier eBL providers with info structure", providers.size());
-        return providers;
+    /**
+     * Find all active carrier eBL providers with info structure (name-value pairs) for specific network participant.
+     * 
+     * @return list of active carrier eBL providers with info structure
+     */
+    public List<CarrierEblProviderInfo> findCarrierEblProvidersInfo(Long networkParticipantId) {
+        return carrierEBLProviderConnectionDao.findCarrierEblProvidersInfo(networkParticipantId);
     }
 
 
