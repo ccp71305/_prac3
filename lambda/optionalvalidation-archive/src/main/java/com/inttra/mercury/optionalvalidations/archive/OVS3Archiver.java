@@ -10,6 +10,7 @@ import com.amazonaws.services.lambda.runtime.events.SQSEvent.SQSMessage;
 import com.amazonaws.services.lambda.runtime.RequestHandler;
 import com.amazonaws.services.lambda.runtime.events.models.dynamodb.AttributeValue;
 import com.amazonaws.services.s3.AmazonS3;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.joda.time.DateTime;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -182,7 +184,16 @@ public class OVS3Archiver implements RequestHandler<SQSEvent, Boolean> {
         } else if (attr.getM() != null) {
             Map<String, Object> nested = new HashMap<>();
             for (Map.Entry<String, AttributeValue> e : attr.getM().entrySet()) {
-                nested.put(e.getKey(), extractValue(e.getValue()));
+                if (e.getKey().equals("chargeTypes")) {
+                    try {
+                        List<String> arrayValue = mapper.readValue(e.getValue().getS(), List.class);
+                        nested.put(e.getKey(), arrayValue);
+                    } catch (JsonProcessingException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                } else {
+                    nested.put(e.getKey(), extractValue(e.getValue()));
+                }
             }
             return nested;
         } else if (attr.getL() != null) {
