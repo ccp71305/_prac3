@@ -414,8 +414,10 @@ public class ServiceHelper {
         }
     }
 
-        public static String formatDGSProperShippingName(String input) {
+    public static String formatDGSProperShippingName(String input) {
 
+        if (StringUtils.isNotBlank(input)) {
+                       
             // Find the index of the last uppercase letter
             int lastUppercaseIndex = -1;
             for (int i = 0; i < input.length(); i++) {
@@ -437,10 +439,29 @@ public class ServiceHelper {
                     break;
                 }
             }
-           
+            
+            // If no lowercase after last uppercase, keep everything
+            if (firstLowercaseAfter == -1) {
+                return input;
+            }
+            
             // Keep everything up to (but not including) the first lowercase after last uppercase
-           String result = input.substring(0, firstLowercaseAfter);
-           return result.trim();
+            String result = input.substring(0, firstLowercaseAfter);
+            
+            // Trim trailing whitespace and punctuation
+            while (result.length() > 0) {
+                char lastChar = result.charAt(result.length() - 1);
+                if (!Character.isLetterOrDigit(lastChar) && lastChar != '.') {
+                    result = result.substring(0, result.length() - 1);
+                } else {
+                    break;
+                }
+            }
+            
+            return result;
+        }
+            
+        return input;
          
     }
 }

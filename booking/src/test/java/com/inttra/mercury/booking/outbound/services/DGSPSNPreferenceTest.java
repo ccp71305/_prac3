@@ -19,5 +19,232 @@ public class DGSPSNPreferenceTest {
         assert(formattedPSN.equals("ammonium picrate dry or wetted with less than 10% water, by mass"));
     }
     
+    @Test
+    public void testDGSPSNFormatting_retainInBetweenLowercase() {
+        String psn = "SULPHURIC ACID with not more than 51% acid or BATTERY FLUID, ACID";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("SULPHURIC ACID with not more than 51% acid or BATTERY FLUID, ACID"));
+
+        psn = "1-PENTENE (n-AMYLENE)";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("1-PENTENE (n-AMYLENE)"));
+    }
+
+     @Test
+    public void testDGSPSNFormatting_retainLowercaseBefore() {
+        String psn = "n-BUTYLAMINE";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("n-BUTYLAMINE"));
+
+        psn = "iso-PROPANOL solution 50%";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("iso-PROPANOL"));
+
+        psn = "tert-BUTYL HYDROPEROXIDE";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("tert-BUTYL HYDROPEROXIDE"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_noLowercase() {
+        String psn = "SULPHURIC ACID";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("SULPHURIC ACID"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_emptyOrNull() {
+        String psn = "";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals(""));
+
+        psn = null;
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN == null);
+    }
+
+    @Test
+    public void testDGSPSNFormatting_combination() {
+        String psn = "1,1,1,2-TETRAFLUOROETHANE (REFRIGERANT GAS R 134a)";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("1,1,1,2-TETRAFLUOROETHANE (REFRIGERANT GAS R 134"));
+
+    }
+
+    @Test
+    public void testDGSPSNFormatting_trailingBrackets() {
+        // Test trimming of square bracket
+        String psn = "CHEMICAL NAME [description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        // Test trimming of curly bracket
+        psn = "CHEMICAL NAME {description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_multipleTrailingSpaces() {
+        // Test trimming multiple consecutive spaces
+        String psn = "CHEMICAL NAME    description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_mixedTrailingCharacters() {
+        // Test trimming mixed whitespace and special characters
+        String psn = "CHEMICAL NAME  ( [ { description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_blankString() {
+        // Test with only whitespace
+        String psn = "   ";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("   "));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_onlyUppercaseWithTrailingSpace() {
+        // Test all uppercase with trailing space before lowercase
+        String psn = "CHEMICAL description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_trailingParenthesisOnly() {
+        // Test with only opening parenthesis to trim
+        String psn = "CHEMICAL (lowercase";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_trailingPeriod() {
+        // Test that period is retained in trailing position
+        String psn = "CHEMICAL NAME. description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME."));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_trailingSpecialSymbols() {
+        // Test removal of various special symbols except period
+        String psn = "CHEMICAL NAME! description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME@ description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME# description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME$ description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME% description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME* description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME+ description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+
+        psn = "CHEMICAL NAME= description";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_trailingAlphanumeric() {
+        // Test that alphanumeric characters at the boundary are not trimmed
+        String psn = "CHEMICAL NAME9      description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME9"));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_multiplePeriods() {
+        // Test multiple periods in trailing position
+        String psn = "CHEMICAL NAME... description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME..."));
+    }
+
+    @Test
+    public void testDGSPSNFormatting_mixedSymbolsWithPeriod() {
+        // Test mixed symbols with period retained
+        String psn = "CHEMICAL NAME.!@ description";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CHEMICAL NAME."));
+    }
+
+     @Test
+    public void testDGSPSNFormatting_random() {
+       
+        String psn = "CALCIUM HYDROXIDE.Hydrated or wetted.";
+        String formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CALCIUM HYDROXIDE.H"));
+
+        psn = "FIBRES or FABRICS, ANIMAL or VEGETABLE or SYNTHETIC, N.O.S... with oil";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("FIBRES or FABRICS, ANIMAL or VEGETABLE or SYNTHETIC, N.O.S..."));
+
+        psn = "TEST QA test. 123";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("TEST QA"));
+
+        psn = "TEST_test(qa)50%";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("TEST"));
+
+        psn = "CALCIUM HYDROXIDE - SINGLE QUOTE ' lowercase after";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("CALCIUM HYDROXIDE - SINGLE QUOTE"));
+
+         psn = "CALCIUM HYDROXIDE - \"WITHIN QUOTES AND NO LOWERCASE\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("CALCIUM HYDROXIDE - \"WITHIN QUOTES AND NO LOWERCASE\""));
+
+          psn = "CALCIUM HYDROXIDE - \"lowercase in quotes\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CALCIUM HYDROXIDE"));
+
+        psn = "CALCIUM \" HYDROXIDE - \"lowercase in quotes\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn);
+        assert(formattedPSN.equals("CALCIUM \" HYDROXIDE"));
+
+        psn = "\"within quotes no uppercase\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("\"within quotes no uppercase\""));
+
+        psn = "CALCIUM HYDROXIDE - \"Hydrated or wetted\".";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("CALCIUM HYDROXIDE - \"H"));
+
+        psn = "\"WITHIN QUOTES NO LOWERCASE\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("\"WITHIN QUOTES NO LOWERCASE\""));
+
+
+        psn = "Test TEST 123 @-\"\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("Test TEST 123 @-\"\""));
+
+    }
+   
     
 }
