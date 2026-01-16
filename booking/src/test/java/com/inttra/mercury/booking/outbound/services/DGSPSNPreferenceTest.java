@@ -244,6 +244,14 @@ public class DGSPSNPreferenceTest {
         formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
         assert(formattedPSN.equals("Test TEST 123 @-\"\""));
 
+        psn = "TEST@-\"\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("TEST@-\"\""));
+
+        psn = "test@-\"\"";
+        formattedPSN = ServiceHelper.formatDGSProperShippingName(psn); 
+        assert(formattedPSN.equals("test@-\"\""));
+
     }
    
     
