@@ -4,7 +4,6 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.inttra.mercury</groupId>
     <artifactId>watermill-publisher</artifactId>
     <version>1.0</version>
     <packaging>pom</packaging>
@@ -24,5 +23,6 @@
         <module>watermill-commons</module>
         <module>watermill-booking</module>
         <module>watermill-booking-aperak</module>
+        <module>watermill-cargo-visibility-subscription</module>
     </modules>
 </project>

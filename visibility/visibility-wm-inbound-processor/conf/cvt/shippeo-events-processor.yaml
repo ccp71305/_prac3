@@ -92,6 +92,7 @@ securityResources:
 
 wmEventProcessorConfig:
   enabled: true
+  componentName: visibility-wm-inbound-processor
   threadPoolConfig:
     threads: 8
     maximumTasks: 10

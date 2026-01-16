@@ -1,0 +1,22 @@
+syntax = "proto3";
+package watermill.logistics;
+
+import "audit.proto";
+import "generic.proto";
+import "google/protobuf/timestamp.proto";
+import "logistics/inttra-cargowise-visibility.proto";
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_package = "com.e2open.watermill.proto.logistics";
+option java_multiple_files = true;
+
+message INTTRACWSubscriptionRequestChangeEvent {
+  LocalDateTime start_time = 1;
+  LocalDateTime end_time = 2;
+  int64 number_of_batches = 3;
+  int64 batch_sequence_id = 4;
+  repeated CargowiseSubscription upserts = 5;
+  string message_id = 100;
+  repeated string reference_message_ids = 101;
+  watermill.AuditDetails audit_details = 200;
+}

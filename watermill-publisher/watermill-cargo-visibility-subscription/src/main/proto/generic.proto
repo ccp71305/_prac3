@@ -1,0 +1,62 @@
+syntax = "proto3";
+package watermill;
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages";
+option java_package = "com.e2open.watermill.proto.common";
+option java_multiple_files = true;
+
+import "google/protobuf/timestamp.proto";
+
+message NullableInt {
+  int64 value = 1;
+  bool not_null = 2;
+}
+
+message NullableDouble {
+  double value = 1;
+  bool not_null = 2;
+}
+
+message NullableTimestamp {
+  google.protobuf.Timestamp value = 1;
+  bool not_null = 2;
+}
+
+message NullableDate {
+  Date value = 1;
+  bool not_null = 2;
+}
+
+// Represents a Date (not a point in time). This field can be used to represent dates
+// such as Birth dates etc that do not represent a point in time per-se.
+message Date {
+  // Day of the month (1-31)
+  uint32 day_of_month = 1;
+  // Month of the year (1-12)
+  uint32 month = 2;
+  // Year
+  uint32 year = 3;
+}
+
+// A date-time without a time-zone in the ISO-8601 calendar system, such as 2007-12-03T10:15:30. 
+// Time is represented to nanosecond precision. This class does not store or represent a time-zone. Instead, it is a description of 
+// the date, as used for birthdays, combined with the local time as seen on a wall clock. It cannot represent an instant on the 
+// time-line without additional information such as an offset or time-zone.
+// 
+// See https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/time/LocalDateTime.html
+message LocalDateTime {
+  // Year
+  uint32 year = 1;
+  // Month of the year (1-12)
+  uint32 month = 2;
+  // Day of the month (1-31)
+  uint32 day = 3;
+  // Hour of day (0-23)
+  uint32 hour = 4;
+  // Minute of hour (0-59)
+  uint32 minute = 5;
+  // Second of minute (0-59)
+  uint32 second = 6;
+  // nano-of-second  (0-999,999,999)
+  uint32 nano = 7;
+}

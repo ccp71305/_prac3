@@ -14,4 +14,5 @@ public class WMEventProcessorConfig implements ProcessorConfig {
     private ThreadPoolConfig threadPoolConfig;
     private SQSConfig inboundSqsConfig;
     private boolean enabled = false;
+    private String componentName;
 }

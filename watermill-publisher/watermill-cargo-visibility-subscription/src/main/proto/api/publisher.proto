@@ -1,0 +1,44 @@
+syntax = "proto3";
+package watermill.api;
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/api";
+option java_package = "com.e2open.watermill.proto.api";
+option java_multiple_files = true;
+
+import "logistics/inttra-cargowise-visibility-sub-request.proto";
+
+
+message PublisherAck {
+  string correlation_id = 1;
+  int64 offset = 2;
+  int64 size = 3;
+}
+
+message HistoricalPublishResponse {
+  int64 size = 1;
+  string filename = 2;
+}
+
+message PingReq {
+  string entity = 1;
+}
+
+message PingAck {
+  ErrorCode error_code = 1;
+  string error = 2;
+
+  enum ErrorCode {
+    OK = 0;
+    INVALID_ARGUMENT = 1;
+    PERMISSION_DENIED = 2;
+    UNAVAILABLE = 3;
+  }
+}
+
+service Publisher {
+  // ping
+  rpc Ping(PingReq) returns (PingAck);
+  // inttra
+  rpc PublishINTTRACWSubscriptionRequest(stream watermill.logistics.INTTRACWSubscriptionRequestChangeEvent) returns (stream PublisherAck);
+  rpc PublishINTTRACWSubscriptionRequestMicroBatch(stream watermill.logistics.INTTRACWSubscriptionRequestChangeEvent) returns (stream PublisherAck);
+}

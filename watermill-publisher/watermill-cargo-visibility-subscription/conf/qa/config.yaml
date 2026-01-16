@@ -1,0 +1,85 @@
+server:
+  type: default
+  rootPath: /watermill-cargo-visibility-subscription
+  applicationContextPath: /
+  adminContextPath: /admin
+  applicationConnectors:
+    - type: http
+      port: 8090
+  adminConnectors:
+    - type: http
+      port: 8091
+
+logging:
+  level: INFO
+  loggers:
+    org.eclipse.jetty:
+      level: INFO
+    org.apache.http:
+      level: INFO
+    org.coursera.metrics.datadog.transport:
+      level: INFO
+  appenders:
+    - type: console
+      logFormat: "%-5p [%date{ISO8601,GMT}] %-17([%thread]) %-40logger{40}:  %message%n%rEx{3}"
+
+securityResources:
+  oauthTokenValidationUri: https://api-beta.inttra.com/auth/validate
+  userInfoUri: https://api-beta.inttra.com/auth/validate-user
+  userPrincipalUri: https://api-beta.inttra.com/auth/principal
+
+jerseyClient:
+  minThreads: 32
+  maxThreads: 128
+  workQueueSize: 8
+  gzipEnabled: true
+  gzipEnabledForRequests: false
+  chunkedEncodingEnabled: false
+  retries: 2
+  timeout: 2s
+
+serviceDefinitions:
+  - name: auth
+    uri: https://api-beta.inttra.com/auth
+    clientId: 1000-3392
+    clientSecret: ${awsps:/inttra2/qa/mercuryservices/partner-integration/authclientsecret}
+  - name: network-participants
+    uri: https://api-beta.inttra.com/network/reference/participants
+
+listenerThreads: 1
+
+watermillServiceConfig:
+  userIdKey: /inttra2/qa/appianway/watermill-grpc/se/username
+  passwordKey: /inttra2/qa/appianway/watermill-grpc/se/password
+  tenant: INTTRA_QA
+  host: watermill.staging.e2open.com
+  port: 443
+
+s3WorkspaceConfig:
+  bucket: inttra2-qa-workspace
+
+sqsPickupConfig:
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_qa_sqs_cargo_visibility_subscription_watermill
+  waitTimeSeconds: 20
+  maxNumberOfMessages: 3
+
+snsEventTopicArn : arn:aws:sns:us-east-1:642960533737:inttra2_qa_sns_event_ce
+
+dynamoDbConfig:
+  environment: inttra2_qa
+
+dynamoDbTableCreationCommandConfig:
+  - tableName: CargoVisibilitySubscription
+    readThroughput: 5
+    writeThroughput: 5
+    globalSecondaryIndexes:
+      - indexName: bookingNumber-index
+        hashKey: carrierBookingNumber
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5
+      - indexName: subscriptionReference-index
+        hashKey: subscriptionReference
+        projectionType: KEYS_ONLY
+        readThroughput: 5
+        writeThroughput: 5

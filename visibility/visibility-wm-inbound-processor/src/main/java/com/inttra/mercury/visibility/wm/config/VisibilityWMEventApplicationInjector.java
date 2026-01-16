@@ -1,11 +1,25 @@
 package com.inttra.mercury.visibility.wm.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
 import com.google.inject.multibindings.Multibinder;
 import com.inttra.mercury.visibility.common.config.EventLoggingConfig;
 import com.inttra.mercury.visibility.common.config.VisibilityApplicationInjector;
+import com.inttra.mercury.visibility.common.networkservices.participant.ParticipantService;
+import com.inttra.mercury.visibility.common.persistence.ContainerEventDao;
 import com.inttra.mercury.visibility.common.processor.StatusEventProcessor;
+import com.inttra.mercury.visibility.inbound.processor.validator.ContainerEventValidator;
+import com.inttra.mercury.visibility.wm.dao.CargoVisibilitySubscriptionDao;
+import com.inttra.mercury.visibility.wm.processor.CargoVisibilityEventProcessor;
+import com.inttra.mercury.visibility.wm.processor.CargoVisibilitySubscriptionProcessor;
+import com.inttra.mercury.visibility.wm.processor.MessageTypeProcessor;
+import com.inttra.mercury.visibility.wm.processor.ShippeoContainerEventProcessor;
 import com.inttra.mercury.visibility.wm.processor.WMEventProcessor;
 import io.dropwizard.core.setup.Environment;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class VisibilityWMEventApplicationInjector extends VisibilityApplicationInjector {
     private VisibilityWMEventApplicationConfig applicationConfig;
@@ -26,9 +40,46 @@ public class VisibilityWMEventApplicationInjector extends VisibilityApplicationI
         bindNetworkServices(applicationConfig.getServiceDefinitions());
         bind(EventLoggingConfig.class).toInstance(applicationConfig.getEventLoggingConfig());
         bind(WMEventProcessorConfig.class).toInstance(this.applicationConfig.getWmEventProcessorConfig());
+        bind(VisibilityWMEventApplicationConfig.class).toInstance(this.applicationConfig);
 
+        // Bind status event processors
         Multibinder<StatusEventProcessor> processorBinder = Multibinder.newSetBinder(binder(), StatusEventProcessor.class);
         processorBinder.addBinding().to(WMEventProcessor.class);
+    }
 
+    /**
+     * Provides a Set of MessageTypeProcessor implementations
+     */
+    @Provides
+    @Singleton
+    public Set<MessageTypeProcessor> provideMessageTypeProcessors(
+            ObjectMapper objectMapper,
+            ContainerEventValidator containerEventValidator,
+            ContainerEventDao containerEventDao,
+            ParticipantService participantService,
+            VisibilityWMEventApplicationConfig visibilityConfig,
+            CargoVisibilitySubscriptionDao subscriptionDao) {
+
+        Set<MessageTypeProcessor> processors = new HashSet<>();
+
+        // Manually create each processor with its dependencies
+        processors.add(new ShippeoContainerEventProcessor(
+                containerEventValidator,
+                containerEventDao,
+                objectMapper,
+                participantService,
+                visibilityConfig
+        ));
+
+        processors.add(new CargoVisibilitySubscriptionProcessor(
+                objectMapper,
+                subscriptionDao
+        ));
+
+        processors.add(new CargoVisibilityEventProcessor(
+                objectMapper
+        ));
+
+        return processors;
     }
 }

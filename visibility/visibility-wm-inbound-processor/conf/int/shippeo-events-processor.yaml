@@ -87,6 +87,7 @@ securityResources:
 
 wmEventProcessorConfig:
   enabled: true
+  componentName: visibility-wm-inbound-processor
   threadPoolConfig:
     threads: 8
     maximumTasks: 10
@@ -103,4 +104,5 @@ eventLoggingConfig:
 premiumEventProviders:
   - name: SHIPPEO
     ownerNetworkParticipateId: 119
+
 

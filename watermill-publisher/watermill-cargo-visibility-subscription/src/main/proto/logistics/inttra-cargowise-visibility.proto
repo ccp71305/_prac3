@@ -1,0 +1,96 @@
+syntax = "proto3";
+package watermill.logistics;
+
+import "audit.proto";
+import "generic.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "git.dev.e2open.com/svcs/watermill-messages/pkg/messages/logistics";
+option java_package = "com.e2open.watermill.proto.logistics";
+option java_multiple_files = true;
+
+message CargowiseSubscription {
+  string version = 2;
+  google.protobuf.Timestamp created_date = 3;
+  SubscriptionMessage subscription = 4;
+  string primary_key = 100000;
+}
+
+message SubscriptionMessage {
+  MessageType message_type = 1;
+  string callback_address = 2;
+  string client_reference = 3;
+  string subscription_reference = 4;
+  string carrier_code = 5;
+  string carrier_name = 6;
+  repeated CWReference references = 7;
+  string origin_unloc = 8;
+  string destination_unloc = 9;
+  ContainerModeType container_mode = 10;
+  TransportType transport_type = 11;
+  repeated TransportLeg transport_legs = 12;
+  bool enable_location_tracking = 13;
+  repeated string response_reasons = 14;
+}
+
+message TransportLeg {
+  string sequence = 1;
+  CWTransportMode transport_mode = 2;
+  string origin_unloc = 4;
+  string destination_unloc = 5;
+  LocalDateTime estimated_arrival_date = 6;
+  LocalDateTime estimated_departure_date = 7;
+  string vessel_name = 8;
+  string voyage_number = 9;
+  string imo_number = 10;
+}
+
+message CWReference {
+  CWReferenceType reference_type = 1;
+  string reference_value = 2;
+}
+
+enum CWReferenceType {
+  // Default
+  CWREFERENCE_TYPE_UNSPECIFIED = 0;
+  CWREFERENCE_TYPE_CARRIER_BOOKING_NUMBER = 1;
+  CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER = 2;
+  CWREFERENCE_TYPE_CONTRACT_PARTY_REFERENCE_NUMBER = 3;
+  CWREFERENCE_TYPE_CONSIGNEE_REFERENCE_NUMBER = 4;
+  CWREFERENCE_TYPE_FREIGHT_FORWARDER_REF_NUMBER = 5;
+  CWREFERENCE_TYPE_PURCHASE_ORDER_NUMBER = 6;
+  CWREFERENCE_TYPE_SHIPPER_REFERENCE_NUMBER = 7;
+  CWREFERENCE_TYPE_INTTRA_REFERENCE_NUMBER = 8;
+  CWREFERENCE_TYPE_SHIPMENT_ID = 9;
+  CWREFERENCE_TYPE_CONTAINER_NUMBER = 10;
+}
+
+enum MessageType {
+  MESSAGE_TYPE_UNSPECIFIED = 0;
+  MESSAGE_TYPE_SUBSCRIPTION_REQUESTED = 1;
+  MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_ACKNOWLEDGED = 2;
+  MESSAGE_TYPE_SUBSCRIPTION_RESPONSE_REJECTED = 3;
+  MESSAGE_TYPE_SUBSCRIPTION_CANCELLED = 4;
+}
+
+enum CWTransportMode {
+  CWTRANSPORT_MODE_UNSPECIFIED = 0;
+  CWTRANSPORT_MODE_SEA = 1;
+  CWTRANSPORT_MODE_AIR = 2;
+  CWTRANSPORT_MODE_RAIL = 3;
+  CWTRANSPORT_MODE_ROAD = 4;
+  CWTRANSPORT_MODE_INLAND_WATERWAY = 5;
+  CWTRANSPORT_MODE_MULTIMODAL = 6;
+}
+
+enum TransportType {
+  TRANSPORT_TYPE_UNSPECIFIED = 0;
+  TRANSPORT_TYPE_SEA = 1;
+  TRANSPORT_TYPE_AIR = 2;
+}
+
+enum ContainerModeType {
+  CONTAINER_MODE_TYPE_UNSPECIFIED = 0;
+  CONTAINER_MODE_TYPE_FCL = 1;
+  CONTAINER_MODE_TYPE_LCL = 2;
+}

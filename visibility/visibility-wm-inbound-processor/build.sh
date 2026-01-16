@@ -10,14 +10,15 @@ $M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:son
 bld_dir=./build_tmp
 mkdir -p ${bld_dir}
 
-mv ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
-mv ${app_dir}/suppressions.xml ${bld_dir}/suppressions.xml
-sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
+cp ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
+cp ${app_dir}/suppressions.xml ${bld_dir}/suppressions.xml
+confname="shippeo-events-processor"
+sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" -e "s/\${confname}/$confname/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
 
 for i in int qa cvt prod
 do
-  if [[ -f ${app_dir}/conf/${i}/config.yaml ]]; then
-    cp ${app_dir}/conf/${i}/config.yaml ${bld_dir}/config.yaml_${i}_conf
+  if [[ -f ${app_dir}/conf/${i}/shippeo-events-processor.yaml ]]; then
+    cp ${app_dir}/conf/${i}/shippeo-events-processor.yaml ${bld_dir}/shippeo-events-processor.yaml_${i}_conf
   fi
 done
 
@@ -25,6 +26,78 @@ cd $bld_dir
 chmod a+x run.sh; cat run.sh
 
 docker_build=/build/src/out/docker_build
+mkdir -p $docker_build/app
+if [ -z $DEPLOY_USER ]; then
+  DEPLOY_USER=eoadmin
+fi
+mv * $docker_build/app/
+
+if [ -z $DEPLOY_IMG ]; then
+  DEPLOY_IMG=e2openjre11
+fi
+
+echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
+ADD --chown=$DEPLOY_USER:$DEPLOY_USER app /app/\n" > $docker_build/Dockerfile
+
+app2="cargo-visibility-events-processor"
+
+RELEASE_NAME=${RELEASE_NAME/VisibilityWMInboundProcessor/CargoVisibilityEventsProcessor}
+echo "#### Build $RELEASE_NAME package ####"
+
+cd /build/src/
+mkdir -p ${bld_dir}
+cp ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
+cp ${app_dir}/suppressions.xml ${bld_dir}/suppressions.xml
+confname="cargo-visibility-events-processor"
+sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" -e "s/\${confname}/$confname/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
+
+for i in int qa cvt prod
+do
+  if [[ -f ${app_dir}/conf/${i}/cargo-visibility-events-processor.yaml ]]; then
+    cp ${app_dir}/conf/${i}/cargo-visibility-events-processor.yaml ${bld_dir}/cargo-visibility-events-processor.yaml_${i}_conf
+  fi
+done
+
+cd $bld_dir
+chmod a+x run.sh; cat run.sh
+
+docker_build=/build/src/out/docker_build2
+mkdir -p $docker_build/app
+if [ -z $DEPLOY_USER ]; then
+  DEPLOY_USER=eoadmin
+fi
+mv * $docker_build/app/
+
+if [ -z $DEPLOY_IMG ]; then
+  DEPLOY_IMG=e2openjre11
+fi
+
+echo -e "FROM ${ECR_REPO}:$DEPLOY_IMG\n\
+ADD --chown=$DEPLOY_USER:$DEPLOY_USER app /app/\n" > $docker_build/Dockerfile
+
+app3="cargo-visibility-subscription-processor"
+
+RELEASE_NAME=${RELEASE_NAME/CargoVisibilityEventsProcessor/CargoVisibilitySubscriptionProcessor}
+echo "#### Build $RELEASE_NAME package ####"
+
+cd /build/src/
+mkdir -p ${bld_dir}
+cp ${app_dir}/target/${app_jar} ${bld_dir}/${RELEASE_NAME}.jar
+cp ${app_dir}/suppressions.xml ${bld_dir}/suppressions.xml
+confname="cargo-visibility-subscription-processor"
+sed -e "s/\${RELEASE_NAME}/$RELEASE_NAME/g" -e "s/\${confname}/$confname/g" ${app_dir}/run.sh > ${bld_dir}/run.sh
+
+for i in int qa cvt prod
+do
+  if [[ -f ${app_dir}/conf/${i}/cargo-visibility-subscription-processor.yaml ]]; then
+    cp ${app_dir}/conf/${i}/cargo-visibility-subscription-processor.yaml ${bld_dir}/cargo-visibility-subscription-processor.yaml_${i}_conf
+  fi
+done
+
+cd $bld_dir
+chmod a+x run.sh; cat run.sh
+
+docker_build=/build/src/out/docker_build3
 mkdir -p $docker_build/app
 if [ -z $DEPLOY_USER ]; then
   DEPLOY_USER=eoadmin
