@@ -1,6 +1,23 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceBasedEnhancements;
+
+@ExtendWith(MockitoExtension.class)
 
 public class DGSPSNPreferenceTest {
 
@@ -253,6 +270,278 @@ public class DGSPSNPreferenceTest {
         assert(formattedPSN.equals("test@-\"\""));
 
     }
-   
-    
+
+    @Test
+    public void testFormatPSNPreferenceExists() {
+        // Verify that FORMAT_PSN preference exists in PreferenceBasedEnhancements enum
+        PreferenceBasedEnhancements formatPSN = PreferenceBasedEnhancements.FORMAT_PSN;
+        assertNotNull(formatPSN, "FORMAT_PSN preference should exist in PreferenceBasedEnhancements enum");
+        assertEquals("Format PSN", formatPSN.getCode(), "FORMAT_PSN code should be 'Format PSN'");
+    }
+
+    @Test
+    public void testNoPreferenceHasDGS() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create mock contract with dangerous goods
+        BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGood = new DangerousGoods();
+        String originalPSN = "AMMONIUM PICRATE dry or wetted with less than 10% water, by mass";
+        dangerousGood.setShippingName(originalPSN);
+        
+        List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+        dangerousGoodsList.add(dangerousGood);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        
+        // Create preferences list without FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.CUSTOMS_BROKER.getCode());
+        
+        // Call processPreference without FORMAT_PSN preference
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify the shipping name was NOT formatted (remains unchanged)
+        assertEquals("AMMONIUM PICRATE dry or wetted with less than 10% water, by mass", dangerousGood.getShippingName());
+    }
+
+    @Test
+    public void testHasPreferenceHasDGS() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create mock contract with dangerous goods
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGood = new DangerousGoods();
+        String originalPSN = "AMMONIUM PICRATE dry or wetted with less than 10% water, by mass";
+        dangerousGood.setShippingName(originalPSN);
+        
+        List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+        dangerousGoodsList.add(dangerousGood);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference with FORMAT_PSN preference
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify the shipping name was formatted
+        assertEquals("AMMONIUM PICRATE", contract.getPackageDetails().get(0).getDangerousGoods().get(0).getShippingName());
+    }
+
+    @Test
+    public void testHasPreferenceNullPackageDetails() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with null package details
+        BookingRequestContract contract = new BookingRequestContract();
+        contract.setPackageDetails(null);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference - should not throw exception
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify no exception was thrown and packageDetails is still null
+        assertEquals(null, contract.getPackageDetails());
+    }
+
+    @Test
+    public void testHasPreferenceEmptyPackageDetails() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with empty package details
+        BookingRequestContract contract = new BookingRequestContract();
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference - should not throw exception
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify no exception was thrown and packageDetails is still empty
+        assertEquals(0, contract.getPackageDetails().size());
+    }
+
+    @Test
+    public void testHasPreferenceNullDangerousGoods() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with package details but null dangerous goods
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        packageDetails.setDangerousGoods(null);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference - should not throw exception
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify no exception was thrown and dangerous goods is still null
+        assertEquals(null, contract.getPackageDetails().get(0).getDangerousGoods());
+    }
+
+    @Test
+    public void testHasPreferenceEmptyDangerousGoods() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with package details but empty dangerous goods
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference - should not throw exception
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify no exception was thrown and dangerous goods is still empty
+        assertEquals(0, contract.getPackageDetails().get(0).getDangerousGoods().size());
+    }
+
+    @Test
+    public void testHasPreferenceMultiplePackageDetailsWithMultipleDangerousGoods() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with multiple package details
+        BookingRequestContract contract = new BookingRequestContract();
+        
+        // First package detail with two dangerous goods
+        PackageDetails packageDetails1 = new PackageDetails();
+        DangerousGoods dangerousGood1 = new DangerousGoods();
+        dangerousGood1.setShippingName("SULPHURIC ACID with not more than 51% acid");
+        DangerousGoods dangerousGood2 = new DangerousGoods();
+        dangerousGood2.setShippingName("CALCIUM HYDROXIDE dry or wetted");
+        
+        List<DangerousGoods> dangerousGoodsList1 = new ArrayList<>();
+        dangerousGoodsList1.add(dangerousGood1);
+        dangerousGoodsList1.add(dangerousGood2);
+        packageDetails1.setDangerousGoods(dangerousGoodsList1);
+        
+        // Second package detail with one dangerous good
+        PackageDetails packageDetails2 = new PackageDetails();
+        DangerousGoods dangerousGood3 = new DangerousGoods();
+        dangerousGood3.setShippingName("AMMONIUM PICRATE dry or wetted with less than 10% water, by mass");
+        
+        List<DangerousGoods> dangerousGoodsList2 = new ArrayList<>();
+        dangerousGoodsList2.add(dangerousGood3);
+        packageDetails2.setDangerousGoods(dangerousGoodsList2);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails1);
+        packageDetailsList.add(packageDetails2);
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference with FORMAT_PSN preference
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify all shipping names were formatted
+        // "SULPHURIC ACID with..." gets trimmed to "SULPHURIC ACID" (lowercase after last uppercase)
+        assertEquals("SULPHURIC ACID", 
+                    contract.getPackageDetails().get(0).getDangerousGoods().get(0).getShippingName());
+        assertEquals("CALCIUM HYDROXIDE", 
+                    contract.getPackageDetails().get(0).getDangerousGoods().get(1).getShippingName());
+        assertEquals("AMMONIUM PICRATE", 
+                    contract.getPackageDetails().get(1).getDangerousGoods().get(0).getShippingName());
+    }
+
+    @Test
+    public void testHasPreferenceWithNullShippingName() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with dangerous goods having null shipping name
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGood = new DangerousGoods();
+        dangerousGood.setShippingName(null);
+        
+        List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+        dangerousGoodsList.add(dangerousGood);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference - should not throw exception
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify shipping name remains null
+        assertEquals(null, contract.getPackageDetails().get(0).getDangerousGoods().get(0).getShippingName());
+    }
+
+    @Test
+    public void testHasPreferenceWithEmptyShippingName() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create contract with dangerous goods having empty shipping name
+        BookingRequestContract contract = new BookingRequestContract();
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGood = new DangerousGoods();
+        dangerousGood.setShippingName("");
+        
+        List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+        dangerousGoodsList.add(dangerousGood);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        contract.setPackageDetails(packageDetailsList);
+        
+        // Create preferences list with FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.FORMAT_PSN.getCode());
+        
+        // Call processPreference
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify shipping name remains empty
+        assertEquals("", contract.getPackageDetails().get(0).getDangerousGoods().get(0).getShippingName());
+    }
+
 }
+

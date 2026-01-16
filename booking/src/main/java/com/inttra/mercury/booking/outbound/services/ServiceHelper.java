@@ -349,7 +349,25 @@ public class ServiceHelper {
             excludeGoodsReferenceByType(copyOfContract, GoodsReferenceType.ShipmentIdentifyingNumber,workflowId);
         }
 
+        if(includeEnhancements != null && includeEnhancements.contains(PreferenceBasedEnhancements.FORMAT_PSN.getCode())){
+            formatPSN(copyOfContract);
+        }
 
+    }
+
+    private void formatPSN(Contract copyOfContract) {
+            List<PackageDetails> packageDetails = copyOfContract.calcPackageDetails();
+            if (packageDetails != null && !packageDetails.isEmpty()) {
+                packageDetails.forEach(packageDetail -> {
+                    List<DangerousGoods> dangerousGoods = packageDetail.getDangerousGoods();
+                    if (dangerousGoods != null && !dangerousGoods.isEmpty()) {
+                        dangerousGoods.forEach(dangerousGood -> {
+                            String properShippingName = dangerousGood.getShippingName();
+                            dangerousGood.setShippingName(formatDGSProperShippingName(properShippingName));
+                        });
+                    }
+                });
+            }
     }
 
     public static void excludeCityFromHaulagePartyAddress(Contract copyOfContract, String workflowId, Subscription subscription) {
