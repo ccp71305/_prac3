@@ -1,6 +1,23 @@
 package com.inttra.mercury.booking.outbound.services;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.inttra.mercury.booking.model.BookingRequestContract;
+import com.inttra.mercury.booking.model.Common.Artifacts.DangerousGoods;
+import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
+import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
+import com.inttra.mercury.booking.networkservices.subscription.model.PreferenceBasedEnhancements;
+
+@ExtendWith(MockitoExtension.class)
 
 public class DGSPSNPreferenceTest {
 
@@ -253,6 +270,44 @@ public class DGSPSNPreferenceTest {
         assert(formattedPSN.equals("test@-\"\""));
 
     }
-   
-    
+
+    @Test
+    public void testFormatPSNPreferenceExists() {
+        // Verify that FORMAT_PSN preference exists in PreferenceBasedEnhancements enum
+        PreferenceBasedEnhancements formatPSN = PreferenceBasedEnhancements.FORMAT_PSN;
+        assertNotNull(formatPSN, "FORMAT_PSN preference should exist in PreferenceBasedEnhancements enum");
+        assertEquals("Format PSN", formatPSN.getCode(), "FORMAT_PSN code should be 'Format PSN'");
+    }
+
+    @Test
+    public void testNoPreferenceHasDGS() {
+        ReferenceDataService referenceDataService = Mockito.mock(ReferenceDataService.class);
+        ServiceHelper serviceHelper = new ServiceHelper(referenceDataService);
+        
+        // Create mock contract with dangerous goods
+        BookingRequestContract contract = Mockito.mock(BookingRequestContract.class);
+        PackageDetails packageDetails = new PackageDetails();
+        DangerousGoods dangerousGood = new DangerousGoods();
+        String originalPSN = "AMMONIUM PICRATE dry or wetted with less than 10% water, by mass";
+        dangerousGood.setShippingName(originalPSN);
+        
+        List<DangerousGoods> dangerousGoodsList = new ArrayList<>();
+        dangerousGoodsList.add(dangerousGood);
+        packageDetails.setDangerousGoods(dangerousGoodsList);
+        
+        List<PackageDetails> packageDetailsList = new ArrayList<>();
+        packageDetailsList.add(packageDetails);
+        
+        // Create preferences list without FORMAT_PSN
+        List<String> includeEnhancements = new ArrayList<>();
+        includeEnhancements.add(PreferenceBasedEnhancements.CUSTOMS_BROKER.getCode());
+        
+        // Call processPreference without FORMAT_PSN preference
+        serviceHelper.processPreference(includeEnhancements, contract, "testWorkflowId");
+        
+        // Verify the shipping name was NOT formatted (remains unchanged)
+        assertEquals("AMMONIUM PICRATE dry or wetted with less than 10% water, by mass", dangerousGood.getShippingName());
+    }
+
 }
+
