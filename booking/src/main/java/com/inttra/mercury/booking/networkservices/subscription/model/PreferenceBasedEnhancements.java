@@ -6,7 +6,7 @@ public enum PreferenceBasedEnhancements {
     SHIPMENT_IDENTIFYING_NUMBER("ShipmentIdentifyingNumber"),
     DGS_VARIANT("DGS CVL Code"),
     HAULAGE_PARTY_ADDRESS_CITY("HaulageParty City Name"),
-    FORMAT_PSN("Format PSN");
+    FORMAT_PSN("Format PSN for DGS");
 
     String code;
 
