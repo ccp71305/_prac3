@@ -276,7 +276,7 @@ public class DGSPSNPreferenceTest {
         // Verify that FORMAT_PSN preference exists in PreferenceBasedEnhancements enum
         PreferenceBasedEnhancements formatPSN = PreferenceBasedEnhancements.FORMAT_PSN;
         assertNotNull(formatPSN, "FORMAT_PSN preference should exist in PreferenceBasedEnhancements enum");
-        assertEquals("Format PSN", formatPSN.getCode(), "FORMAT_PSN code should be 'Format PSN'");
+        assertEquals("Format PSN for DGS", formatPSN.getCode(), "FORMAT_PSN code should be 'Format PSN for DGS'");
     }
 
     @Test
