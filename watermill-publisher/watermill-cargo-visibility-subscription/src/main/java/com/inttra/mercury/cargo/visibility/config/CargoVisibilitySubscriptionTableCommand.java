@@ -3,6 +3,8 @@ package com.inttra.mercury.cargo.visibility.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveRequest;
+import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
 import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
@@ -43,11 +45,38 @@ public class CargoVisibilitySubscriptionTableCommand extends AbstractDynamoComma
             }
 
             if (tableName != null) {
-                UpdateTimeToLiveRequest ttlRequest = new UpdateTimeToLiveRequest()
-                        .withTableName(tableName)
-                        .withTimeToLiveSpecification(new TimeToLiveSpecification().withAttributeName("expiresOn").withEnabled(true));
-                client.updateTimeToLive(ttlRequest);
-                log.info("Enabled TTL (attribute=expiresOn) for DynamoDB table {}", tableName);
+                // Check current TTL settings before updating
+                try {
+                    var ttlDescription = client.describeTimeToLive(
+                            new com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveRequest()
+                                    .withTableName(tableName)
+                    ).getTimeToLiveDescription();
+
+                    boolean needsUpdate = false;
+                    String currentStatus = ttlDescription.getTimeToLiveStatus();
+                    String currentAttribute = ttlDescription.getAttributeName();
+
+                    // Check if TTL needs to be enabled or updated
+                    if (!"ENABLED".equals(currentStatus) && !"ENABLING".equals(currentStatus)) {
+                        needsUpdate = true;
+                        log.info("TTL is not enabled on table {}. Current status: {}", tableName, currentStatus);
+                    } else if (!"expiresOn".equals(currentAttribute)) {
+                        needsUpdate = true;
+                        log.info("TTL is enabled on different attribute '{}' for table {}. Need to update to 'expiresOn'", currentAttribute, tableName);
+                    } else {
+                        log.info("TTL is already enabled with attribute 'expiresOn' on table {}. Skipping update.", tableName);
+                    }
+
+                    if (needsUpdate) {
+                        UpdateTimeToLiveRequest ttlRequest = new UpdateTimeToLiveRequest()
+                                .withTableName(tableName)
+                                .withTimeToLiveSpecification(new TimeToLiveSpecification().withAttributeName("expiresOn").withEnabled(true));
+                        client.updateTimeToLive(ttlRequest);
+                        log.info("Enabled TTL (attribute=expiresOn) for DynamoDB table {}", tableName);
+                    }
+                } catch (com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException e) {
+                    log.warn("Table {} not found when checking TTL status. Skipping TTL enablement.", tableName);
+                }
             } else {
                 log.warn("Could not determine DynamoDB table name for {}, skipping TTL enablement.", CargoVisibilitySubscription.class.getSimpleName());
             }

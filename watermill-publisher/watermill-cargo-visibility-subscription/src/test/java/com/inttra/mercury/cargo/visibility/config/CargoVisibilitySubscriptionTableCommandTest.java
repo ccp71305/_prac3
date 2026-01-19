@@ -3,6 +3,10 @@ package com.inttra.mercury.cargo.visibility.config;
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
 import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveRequest;
+import com.amazonaws.services.dynamodbv2.model.DescribeTimeToLiveResult;
+import com.amazonaws.services.dynamodbv2.model.ResourceNotFoundException;
+import com.amazonaws.services.dynamodbv2.model.TimeToLiveDescription;
 import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
 import com.inttra.mercury.dynamo.respository.command.DynamoDbTableCreationCommandConfig;
@@ -259,12 +263,23 @@ class CargoVisibilitySubscriptionTableCommandTest {
         CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperTable");
         when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
 
+        // Mock TTL describe to indicate TTL is not enabled
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("DISABLED")
+                .withAttributeName(null);
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
+
         // Act
         java.lang.reflect.Method m = CargoVisibilitySubscriptionTableCommand.class.getDeclaredMethod("enableTTLOnTable", CargoVisibilitySubscriptionConfig.class, AmazonDynamoDB.class, DynamoDBMapper.class);
         m.setAccessible(true);
         m.invoke(null, applicationConfig, amazonDynamoDB, dynamoDBMapper);
 
         // Assert
+        verify(amazonDynamoDB).describeTimeToLive(org.mockito.ArgumentMatchers.argThat((DescribeTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName())
+        ));
         verify(amazonDynamoDB).updateTimeToLive(org.mockito.ArgumentMatchers.argThat((UpdateTimeToLiveRequest req) ->
                 "mapperTable".equals(req.getTableName()) && req.getTimeToLiveSpecification() != null
                         && "expiresOn".equals(req.getTimeToLiveSpecification().getAttributeName())
@@ -280,6 +295,14 @@ class CargoVisibilitySubscriptionTableCommandTest {
         when(dynamoDbConfig.getEnvironment()).thenReturn("test");
 
         when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenThrow(new RuntimeException("boom"));
+
+        // Mock TTL describe to indicate TTL is not enabled
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("DISABLED")
+                .withAttributeName(null);
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
 
         // Act
         java.lang.reflect.Method m = CargoVisibilitySubscriptionTableCommand.class.getDeclaredMethod("enableTTLOnTable", CargoVisibilitySubscriptionConfig.class, AmazonDynamoDB.class, DynamoDBMapper.class);
@@ -303,6 +326,15 @@ class CargoVisibilitySubscriptionTableCommandTest {
         when(dynamoDbConfig.getEnvironment()).thenReturn("env");
         CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperName");
         when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
+
+        // Mock TTL describe to indicate TTL is not enabled
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("DISABLED")
+                .withAttributeName(null);
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
+
         // Make the client throw when called to ensure method handles it
         org.mockito.Mockito.doThrow(new RuntimeException("client failure")).when(amazonDynamoDB).updateTimeToLive(any(UpdateTimeToLiveRequest.class));
 
@@ -328,6 +360,129 @@ class CargoVisibilitySubscriptionTableCommandTest {
     }
 
     @Test
+    @DisplayName("enableTTLOnTable should not call updateTimeToLive when TTL is already enabled with correct attribute")
+    void enableTTLOnTable_shouldSkipUpdateWhenTTLAlreadyEnabled() throws Exception {
+        // Arrange
+        when(applicationConfig.getDynamoDbConfig()).thenReturn(dynamoDbConfig);
+        when(dynamoDbConfig.getEnvironment()).thenReturn("test");
+
+        CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperTable");
+        when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
+
+        // Mock TTL describe to indicate TTL is already enabled with the correct attribute
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("ENABLED")
+                .withAttributeName("expiresOn");
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
+
+        // Act
+        java.lang.reflect.Method m = CargoVisibilitySubscriptionTableCommand.class.getDeclaredMethod("enableTTLOnTable", CargoVisibilitySubscriptionConfig.class, AmazonDynamoDB.class, DynamoDBMapper.class);
+        m.setAccessible(true);
+        m.invoke(null, applicationConfig, amazonDynamoDB, dynamoDBMapper);
+
+        // Assert - describeTimeToLive should be called, but updateTimeToLive should NOT be called
+        verify(amazonDynamoDB).describeTimeToLive(org.mockito.ArgumentMatchers.argThat((DescribeTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName())
+        ));
+        verify(amazonDynamoDB, never()).updateTimeToLive(any(UpdateTimeToLiveRequest.class));
+    }
+
+    @Test
+    @DisplayName("enableTTLOnTable should call updateTimeToLive when TTL is enabled with different attribute")
+    void enableTTLOnTable_shouldUpdateWhenDifferentAttribute() throws Exception {
+        // Arrange
+        when(applicationConfig.getDynamoDbConfig()).thenReturn(dynamoDbConfig);
+        when(dynamoDbConfig.getEnvironment()).thenReturn("test");
+
+        CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperTable");
+        when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
+
+        // Mock TTL describe to indicate TTL is enabled but with a different attribute
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("ENABLED")
+                .withAttributeName("ttl");
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
+
+        // Act
+        java.lang.reflect.Method m = CargoVisibilitySubscriptionTableCommand.class.getDeclaredMethod("enableTTLOnTable", CargoVisibilitySubscriptionConfig.class, AmazonDynamoDB.class, DynamoDBMapper.class);
+        m.setAccessible(true);
+        m.invoke(null, applicationConfig, amazonDynamoDB, dynamoDBMapper);
+
+        // Assert - both describeTimeToLive and updateTimeToLive should be called
+        verify(amazonDynamoDB).describeTimeToLive(org.mockito.ArgumentMatchers.argThat((DescribeTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName())
+        ));
+        verify(amazonDynamoDB).updateTimeToLive(org.mockito.ArgumentMatchers.argThat((UpdateTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName()) && req.getTimeToLiveSpecification() != null
+                        && "expiresOn".equals(req.getTimeToLiveSpecification().getAttributeName())
+                        && Boolean.TRUE.equals(req.getTimeToLiveSpecification().isEnabled())
+        ));
+    }
+
+    @Test
+    @DisplayName("enableTTLOnTable should call updateTimeToLive when TTL is ENABLING")
+    void enableTTLOnTable_shouldSkipUpdateWhenTTLIsEnabling() throws Exception {
+        // Arrange
+        when(applicationConfig.getDynamoDbConfig()).thenReturn(dynamoDbConfig);
+        when(dynamoDbConfig.getEnvironment()).thenReturn("test");
+
+        CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperTable");
+        when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
+
+        // Mock TTL describe to indicate TTL is in ENABLING state with correct attribute
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("ENABLING")
+                .withAttributeName("expiresOn");
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
+
+        // Act
+        java.lang.reflect.Method m = CargoVisibilitySubscriptionTableCommand.class.getDeclaredMethod("enableTTLOnTable", CargoVisibilitySubscriptionConfig.class, AmazonDynamoDB.class, DynamoDBMapper.class);
+        m.setAccessible(true);
+        m.invoke(null, applicationConfig, amazonDynamoDB, dynamoDBMapper);
+
+        // Assert - describeTimeToLive should be called, but updateTimeToLive should NOT be called since TTL is already ENABLING
+        verify(amazonDynamoDB).describeTimeToLive(org.mockito.ArgumentMatchers.argThat((DescribeTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName())
+        ));
+        verify(amazonDynamoDB, never()).updateTimeToLive(any(UpdateTimeToLiveRequest.class));
+    }
+
+    @Test
+    @DisplayName("enableTTLOnTable should skip update when table not found during describe")
+    void enableTTLOnTable_shouldSkipUpdateWhenTableNotFound() throws Exception {
+        // Arrange
+        when(applicationConfig.getDynamoDbConfig()).thenReturn(dynamoDbConfig);
+        when(dynamoDbConfig.getEnvironment()).thenReturn("test");
+
+        CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperTable");
+        when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
+
+        // Mock TTL describe to throw ResourceNotFoundException
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class)))
+                .thenThrow(new ResourceNotFoundException("Table not found"));
+
+        // Act
+        java.lang.reflect.Method m = CargoVisibilitySubscriptionTableCommand.class.getDeclaredMethod("enableTTLOnTable", CargoVisibilitySubscriptionConfig.class, AmazonDynamoDB.class, DynamoDBMapper.class);
+        m.setAccessible(true);
+
+        // Should not throw exception
+        assertThatCode(() -> m.invoke(null, applicationConfig, amazonDynamoDB, dynamoDBMapper))
+                .doesNotThrowAnyException();
+
+        // Assert - describeTimeToLive should be called, but updateTimeToLive should NOT be called since table doesn't exist
+        verify(amazonDynamoDB).describeTimeToLive(org.mockito.ArgumentMatchers.argThat((DescribeTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName())
+        ));
+        verify(amazonDynamoDB, never()).updateTimeToLive(any(UpdateTimeToLiveRequest.class));
+    }
+
+    @Test
     @DisplayName("enableTTLOnTable should not call updateTimeToLive when mapper returns null table name")
     void enableTTLOnTable_shouldNotCallUpdateWhenMapperReturnsNullName() throws Exception {
         // Arrange
@@ -343,7 +498,8 @@ class CargoVisibilitySubscriptionTableCommandTest {
         m.setAccessible(true);
         m.invoke(null, applicationConfig, amazonDynamoDB, dynamoDBMapper);
 
-        // Assert - updateTimeToLive should not be invoked because mapper returned null table name
+        // Assert - neither describeTimeToLive nor updateTimeToLive should be invoked because table name is null
+        verify(amazonDynamoDB, never()).describeTimeToLive(any(DescribeTimeToLiveRequest.class));
         verify(amazonDynamoDB, never()).updateTimeToLive(any(UpdateTimeToLiveRequest.class));
     }
 
@@ -360,6 +516,14 @@ class CargoVisibilitySubscriptionTableCommandTest {
 
         CreateTableRequest createTableRequest = new CreateTableRequest().withTableName("mapperTable");
         when(dynamoDBMapper.generateCreateTableRequest(CargoVisibilitySubscription.class)).thenReturn(createTableRequest);
+
+        // Mock TTL describe to indicate TTL is not enabled
+        TimeToLiveDescription ttlDescription = new TimeToLiveDescription()
+                .withTimeToLiveStatus("DISABLED")
+                .withAttributeName(null);
+        DescribeTimeToLiveResult describeResult = new DescribeTimeToLiveResult()
+                .withTimeToLiveDescription(ttlDescription);
+        when(amazonDynamoDB.describeTimeToLive(any(DescribeTimeToLiveRequest.class))).thenReturn(describeResult);
 
         // Create a concrete command that overrides execute and AWS-interacting helpers to avoid real calls
         final AmazonDynamoDB mockClient = amazonDynamoDB;
@@ -391,7 +555,10 @@ class CargoVisibilitySubscriptionTableCommandTest {
         // Act
         cmd.run(bootstrap, namespace, applicationConfig);
 
-        // Assert: TTL update should be invoked using the mapper-derived table name
+        // Assert: TTL describe and update should be invoked using the mapper-derived table name
+        verify(amazonDynamoDB).describeTimeToLive(org.mockito.ArgumentMatchers.argThat((DescribeTimeToLiveRequest req) ->
+                "mapperTable".equals(req.getTableName())
+        ));
         verify(amazonDynamoDB).updateTimeToLive(org.mockito.ArgumentMatchers.argThat((UpdateTimeToLiveRequest req) ->
                 "mapperTable".equals(req.getTableName()) && req.getTimeToLiveSpecification() != null
                         && "expiresOn".equals(req.getTimeToLiveSpecification().getAttributeName())
