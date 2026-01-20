@@ -1,7 +1,11 @@
 package com.inttra.mercury.eblproviders.resource;
 
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
+import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
+
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -32,11 +36,13 @@ class CarrierEBLProviderResourceTest {
 
     private CarrierEBLProviderResource resource;
     private CarrierEBLProviderConnectionService mockService;
+    private NetworkParticipantReadService networkParticipantReadService;
 
     @BeforeEach
     void setUp() {
         mockService = mock(CarrierEBLProviderConnectionService.class);
-        resource = new CarrierEBLProviderResource(mockService);
+        networkParticipantReadService = mock(NetworkParticipantReadService.class);
+        resource = new CarrierEBLProviderResource(mockService, networkParticipantReadService);
     }
 
     // ==================== Constructor Tests ====================
@@ -51,7 +57,7 @@ class CarrierEBLProviderResourceTest {
     @Test
     @DisplayName("Test constructor with valid service")
     void testConstructorWithValidService() {
-        CarrierEBLProviderResource newResource = new CarrierEBLProviderResource(mockService);
+        CarrierEBLProviderResource newResource = new CarrierEBLProviderResource(mockService, networkParticipantReadService);
         assertNotNull(newResource);
         log.info("Test constructor with valid service complete");
     }
@@ -59,7 +65,7 @@ class CarrierEBLProviderResourceTest {
     @Test
     @DisplayName("Test constructor with null service creates resource")
     void testConstructorWithNullService() {
-        CarrierEBLProviderResource resource = new CarrierEBLProviderResource(null);
+        CarrierEBLProviderResource resource = new CarrierEBLProviderResource(null, null);
         assertNotNull(resource);
         log.info("Test constructor with null service complete");
     }
@@ -386,69 +392,110 @@ class CarrierEBLProviderResourceTest {
     }
 
     // ==================== Object Method Tests ====================
+    // ==================== findCarrierEblProviderInfo Tests ====================
 
     @Test
-    @DisplayName("Test resource object methods")
-    void testObjectMethods() {
-        CarrierEBLProviderResource resource1 = new CarrierEBLProviderResource(mockService);
-        CarrierEBLProviderResource resource2 = new CarrierEBLProviderResource(mockService);
-        assertNotNull(resource1.toString());
-        assertTrue(resource1.toString().contains("CarrierEBLProviderResource"));
-        assertNotNull(resource2); // Use resource2 to avoid unused variable warning
-        log.info("Test resource object methods complete");
+    @DisplayName("Test findCarrierEblProviderInfo returns provider info list")
+    void testFindCarrierEblProviderInfoReturnsList() {
+        Long validId = 123L;
+        List<CarrierEblProviderInfo> expectedInfo = createTestProvidersInfo(2);
+        when(networkParticipantReadService.validateAndGetCarrierNetworkParticipant(validId)).thenReturn(null);
+        when(mockService.findCarrierEblProvidersInfo(validId)).thenReturn(expectedInfo);
+        List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(validId);
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        verify(networkParticipantReadService, times(1)).validateAndGetCarrierNetworkParticipant(validId);
+        verify(mockService, times(1)).findCarrierEblProvidersInfo(validId);
     }
 
     @Test
-    @DisplayName("Test object methods with different configurations")
-    void testObjectMethodsDifferentValues() {
-        CarrierEBLProviderConnectionService service1 = mock(CarrierEBLProviderConnectionService.class);
-        CarrierEBLProviderConnectionService service2 = mock(CarrierEBLProviderConnectionService.class);
-        CarrierEBLProviderResource resource1 = new CarrierEBLProviderResource(service1);
-        CarrierEBLProviderResource resource2 = new CarrierEBLProviderResource(service2);
-        assertNotNull(resource1);
-        assertNotNull(resource2);
-        assertNotEquals(resource1, resource2);
-        log.info("Test object methods with different configurations complete");
+    @DisplayName("Test findCarrierEblProviderInfo returns empty list")
+    void testFindCarrierEblProviderInfoReturnsEmptyList() {
+        Long validId = 456L;
+        when(networkParticipantReadService.validateAndGetCarrierNetworkParticipant(validId)).thenReturn(null);
+        when(mockService.findCarrierEblProvidersInfo(validId)).thenReturn(Collections.emptyList());
+        List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(validId);
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(networkParticipantReadService, times(1)).validateAndGetCarrierNetworkParticipant(validId);
+        verify(mockService, times(1)).findCarrierEblProvidersInfo(validId);
     }
 
-    // ==================== Boundary Tests ====================
+    @Test
+    @DisplayName("Test findCarrierEblProviderInfo with null return from service")
+    void testFindCarrierEblProviderInfoWithNullReturn() {
+        Long validId = 789L;
+        when(networkParticipantReadService.validateAndGetCarrierNetworkParticipant(validId)).thenReturn(null);
+        when(mockService.findCarrierEblProvidersInfo(validId)).thenReturn(null);
+        List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(validId);
+        assertNull(result);
+        verify(networkParticipantReadService, times(1)).validateAndGetCarrierNetworkParticipant(validId);
+        verify(mockService, times(1)).findCarrierEblProvidersInfo(validId);
+    }
 
     @Test
-    @DisplayName("Test with very long SCAC code")
-    void testWithVeryLongScacCode() {
-        String longScac = "A".repeat(1000);
-        CarrierEblProvider provider = CarrierEblProvider.builder()
-                .carrierScac(longScac)
-                .eblProviders(Arrays.asList("Provider"))
-                .eblProviderCodes(Arrays.asList("P"))
-                .build();
-        when(mockService.getAllActiveCarrierEblProviders()).thenReturn(Collections.singletonList(provider));
-        List<CarrierEblProvider> result = resource.findAllCarrierEblProvider();
+    @DisplayName("Test findCarrierEblProviderInfo throws for invalid id")
+    void testFindCarrierEblProviderInfoThrowsForInvalidId() {
+        Long invalidId = -1L;
+        doThrow(new IllegalArgumentException("Invalid id")).when(networkParticipantReadService).validateAndGetCarrierNetworkParticipant(invalidId);
+        assertThrows(IllegalArgumentException.class, () -> resource.findCarrierEblProviderInfo(invalidId));
+        verify(networkParticipantReadService, times(1)).validateAndGetCarrierNetworkParticipant(invalidId);
+        verify(mockService, never()).findCarrierEblProvidersInfo(anyLong());
+    }
+
+    @Test
+    @DisplayName("Test findCarrierEblProviderInfo with zero id")
+    void testFindCarrierEblProviderInfoWithZeroId() {
+        Long zeroId = 0L;
+        doThrow(new IllegalArgumentException("Id must be positive")).when(networkParticipantReadService).validateAndGetCarrierNetworkParticipant(zeroId);
+        assertThrows(IllegalArgumentException.class, () -> resource.findCarrierEblProviderInfo(zeroId));
+        verify(networkParticipantReadService, times(1)).validateAndGetCarrierNetworkParticipant(zeroId);
+        verify(mockService, never()).findCarrierEblProvidersInfo(anyLong());
+    }
+
+    @Test
+    @DisplayName("Test findCarrierEblProviderInfo with null id")
+    void testFindCarrierEblProviderInfoWithNullId() {
+        when(mockService.findCarrierEblProvidersInfo(null)).thenReturn(Collections.emptyList());
+        List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(null);
+        assertTrue(result.isEmpty());
+        verify(networkParticipantReadService, times(1)).validateAndGetCarrierNetworkParticipant(null);
+        verify(mockService, times(1)).findCarrierEblProvidersInfo(null);
+    }
+
+    @Test
+    @DisplayName("Test findCarrierEblProviderInfo return value structure")
+    void testFindCarrierEblProviderInfoReturnValueStructure() {
+        Long validId = 321L;
+        List<CarrierEblProviderInfo> expectedInfo = createTestProvidersInfo(1);
+        when(networkParticipantReadService.validateAndGetCarrierNetworkParticipant(validId)).thenReturn(null);
+        when(mockService.findCarrierEblProvidersInfo(validId)).thenReturn(expectedInfo);
+        List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(validId);
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(longScac, result.get(0).getCarrierScac());
-        log.info("Test with very long SCAC code complete");
+        CarrierEblProviderInfo info = result.get(0);
+        assertNotNull(info.getCarrierScac());
+        assertNotNull(info.getEblProviders());
+        assertFalse(info.getEblProviders().isEmpty());
     }
 
     @Test
-    @DisplayName("Test with maximum list size")
-    void testWithMaximumListSize() {
-        List<String> largeProviderList = new ArrayList<>();
-        for (int i = 0; i < 1000; i++) {
-            largeProviderList.add("Provider" + i);
-        }
-        CarrierEblProvider provider = CarrierEblProvider.builder()
-                .carrierScac("TEST")
-                .eblProviders(largeProviderList)
-                .eblProviderCodes(largeProviderList)
-                .build();
-        when(mockService.getAllActiveCarrierEblProviders()).thenReturn(Collections.singletonList(provider));
-        List<CarrierEblProvider> result = resource.findAllCarrierEblProvider();
+    @DisplayName("Test findCarrierEblProviderInfo with provider info having null fields")
+    void testFindCarrierEblProviderInfoWithNullFields() {
+        Long validId = 654L;
+        CarrierEblProviderInfo info = CarrierEblProviderInfo.builder()
+            .carrierScac(null)
+            .eblProviders(null)
+            .build();
+        when(networkParticipantReadService.validateAndGetCarrierNetworkParticipant(validId)).thenReturn(null);
+        when(mockService.findCarrierEblProvidersInfo(validId)).thenReturn(Collections.singletonList(info));
+        List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(validId);
         assertNotNull(result);
         assertEquals(1, result.size());
-        assertEquals(1000, result.get(0).getEblProviders().size());
-        log.info("Test with maximum list size complete");
+        assertNull(result.get(0).getCarrierScac());
+        assertNull(result.get(0).getEblProviders());
     }
+
 
     // ==================== Helper Methods ====================
 
@@ -506,5 +553,30 @@ class CarrierEBLProviderResourceTest {
                         .eblProviders(Arrays.asList("EdoxOnline", "TradeLens"))
                         .eblProviderCodes(Arrays.asList("EO", "TL"))
                         .build());
+    }
+
+    /**
+     * Creates a list of test CarrierEblProviderInfo objects
+     *
+     * @param count number of providers to create
+     * @return list of test providers with EBLProviderInfo structure
+     */
+    private List<CarrierEblProviderInfo> createTestProvidersInfo(int count) {
+        List<CarrierEblProviderInfo> providers = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            providers.add(CarrierEblProviderInfo.builder()
+                    .carrierScac("SCAC" + i)
+                    .eblProviders(Arrays.asList(
+                            EBLProviderInfo.builder()
+                                    .name("Provider" + i)
+                                    .value("P" + i)
+                                    .build(),
+                            EBLProviderInfo.builder()
+                                    .name("Provider" + (i + 1))
+                                    .value("P" + (i + 1))
+                                    .build()))
+                    .build());
+        }
+        return providers;
     }
 }

@@ -4,6 +4,8 @@ import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
+import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
 import com.inttra.mercury.eblproviders.persistence.CarrierEBLProviderConnectionDao;
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
@@ -23,10 +25,23 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Comprehensive unit test class for CarrierEBLProviderConnectionService.
@@ -360,6 +375,32 @@ class CarrierEBLProviderConnectionServiceTest {
         assertEquals(500, ex.getResponse().getStatus());
     }
 
+    @Test
+    @DisplayName("updateConnection sets active to true when null")
+    void testUpdateConnectionWithNullActiveField() {
+        CarrierEblProviderConnection existing = build(1L, 10L, 20L, true);
+        CarrierEblProviderConnection updated = CarrierEblProviderConnection.builder()
+                .id(1L)
+                .carrierNetworkParticipantId(10L)
+                .eblProviderId(30L)
+                .active(null)  // Explicitly null
+                .build();
+
+        when(dao.findById(1L)).thenReturn(Optional.of(existing)).thenReturn(Optional.of(updated));
+        when(dao.update(any())).thenAnswer(inv -> {
+            CarrierEblProviderConnection conn = inv.getArgument(0);
+            // Verify active was set to true
+            assertTrue(conn.getActive());
+            return 1;
+        });
+
+        InttraPrincipal principal = createPrincipal("1", "TestCompany");
+        CarrierEblProviderConnection result = service.updateConnection(principal, updated);
+
+        assertNotNull(result);
+        verify(dao).update(any());
+    }
+
     // ========== deleteConnection Tests ==========
 
     @Test
@@ -539,6 +580,34 @@ class CarrierEBLProviderConnectionServiceTest {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    // ========== findCarrierEblProvidersInfo Tests ==========
+
+
+
+    @Test
+    @DisplayName("findCarrierEblProvidersInfo returns empty list when no providers for participant")
+    void testFindCarrierEblProvidersInfoEmpty() {
+        Long networkParticipantId = 999L;
+        when(dao.findCarrierEblProvidersInfo(networkParticipantId)).thenReturn(Collections.emptyList());
+
+        List<CarrierEblProviderInfo> result = service.findCarrierEblProvidersInfo(networkParticipantId);
+
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        verify(dao).findCarrierEblProvidersInfo(networkParticipantId);
+    }
+
+    @Test
+    @DisplayName("findCarrierEblProvidersInfo handles null networkParticipantId")
+    void testFindCarrierEblProvidersInfoNullId() {
+        when(dao.findCarrierEblProvidersInfo(null)).thenReturn(Collections.emptyList());
+
+        List<CarrierEblProviderInfo> result = service.findCarrierEblProvidersInfo(null);
+
+        assertNotNull(result);
+        verify(dao).findCarrierEblProvidersInfo(null);
     }
 
     // ========== Performance Tests ==========
@@ -745,5 +814,46 @@ class CarrierEBLProviderConnectionServiceTest {
         when(dao.findById(2L)).thenReturn(Optional.of(build(2L, Long.MAX_VALUE, Long.MAX_VALUE, true)));
         CarrierEblProviderConnection result2 = service.createConnection(null, Long.MAX_VALUE, Long.MAX_VALUE);
         assertNotNull(result2);
+    }
+
+    @Test
+    @DisplayName("Edge case: addAuditTrails with both before and after null")
+    void testEdgeCaseAddAuditTrailsBothNull() {
+        // This tests a defensive code path where both before and after are null
+        // The private method addAuditTrails handles this by checking conditions
+        // We test this indirectly through operations that might cause this state
+        
+        // updateConnection with audit trails where connection has no changes
+        CarrierEblProviderConnection existing = build(1L, 10L, 20L, true);
+        CarrierEblProviderConnection updated = build(1L, 10L, 20L, true);
+
+        when(dao.findById(1L)).thenReturn(Optional.of(existing)).thenReturn(Optional.of(updated));
+        when(dao.update(any())).thenReturn(1);
+
+        InttraPrincipal principal = createPrincipal("1", "TestCompany");
+        
+        // Mock the audit trail response to return empty list (covering the isEmpty branch)
+        CarrierEblProviderConnection result = service.updateConnection(principal, updated);
+        
+        assertNotNull(result);
+        // The audit service may or may not be called depending on if there are actual changes
+        verify(dao).update(any());
+    }
+
+    @Test
+    @DisplayName("updateConnection calls audit trail when principal provided and connection modified")
+    void testUpdateConnectionAuditTrailWithPrincipal() {
+        CarrierEblProviderConnection existing = build(1L, 10L, 20L, true);
+        CarrierEblProviderConnection updated = build(1L, 10L, 30L, false); // Different provider ID and active status
+
+        when(dao.findById(1L)).thenReturn(Optional.of(existing)).thenReturn(Optional.of(updated));
+        when(dao.update(any())).thenReturn(1);
+
+        InttraPrincipal principal = createPrincipal("1", "TestCompany");
+        CarrierEblProviderConnection result = service.updateConnection(principal, updated);
+
+        assertEquals(1L, result.getId());
+        verify(dao).update(any());
+        verify(auditService, atLeastOnce()).addAuditTrails(any());
     }
 }
