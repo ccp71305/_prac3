@@ -202,6 +202,13 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         bookingDetail.getBookingNumber().ifPresent(bookingNumber -> {
             Set<String> eligibleRecipients = filterEligibleRecipients(bookingDetail.getBookingParties());
             tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+
+            if (eligibleRecipients.isEmpty()) {
+                log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
+                tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+                return;
+            }
+
             Optional<CargoVisibilitySubscription> existingSubscription =
                     subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber);
 
@@ -230,6 +237,13 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         String bookingNumber = subscriptionRequest.getCarrierBookingNumber();
         Set<String> eligibleRecipients = filterEligibleRecipients(subscriptionRequest.getRequestedRecipients());
         tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+
+        if (eligibleRecipients.isEmpty()) {
+            log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
+            tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+            return;
+        }
+
         Optional<CargoVisibilitySubscription> existingSubscription =
                 subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber);
 

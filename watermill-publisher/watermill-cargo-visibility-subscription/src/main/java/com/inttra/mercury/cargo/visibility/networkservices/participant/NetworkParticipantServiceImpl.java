@@ -35,11 +35,19 @@ public class NetworkParticipantServiceImpl implements NetworkParticipantService 
     @Override
     @WithLocalCache(cacheName = "PARTICIPANT_SUBMODULE_ENTITLEMENT_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public List<SubModuleEntitlement> getCompanySubmoduleEntitlements(ModuleType moduleType, String companyId, boolean fromParent) {
-        String URI = serviceDefinition.getUri() + "/" + moduleType.name() + "/submoduleentitlement?fromParent=" + fromParent + "&inttraCompanyId=" + companyId;
+        String URI = serviceDefinition.getUri() + "/" + moduleType.name() + "/submoduleentitlement?fromParent=true&inttraCompanyId=" + companyId;
         final MultivaluedHashMap<String, Object> params = new MultivaluedHashMap<>();
+        final Optional<List<SubModuleEntitlement>> subModuleEntitlementsFromParent = client.get(URI, params, new GenericType<List<SubModuleEntitlement>>() {
+        });
 
+        URI = serviceDefinition.getUri() + "/" + moduleType.name() + "/submoduleentitlement?fromParent=false&inttraCompanyId=" + companyId;
         final Optional<List<SubModuleEntitlement>> subModuleEntitlements = client.get(URI, params, new GenericType<List<SubModuleEntitlement>>() {
         });
-        return subModuleEntitlements.orElse(Collections.emptyList());
+
+        // Merge both lists
+        List<SubModuleEntitlement> mergedList = new java.util.ArrayList<>(subModuleEntitlementsFromParent.orElse(Collections.emptyList()));
+        subModuleEntitlements.ifPresent(mergedList::addAll);
+
+        return mergedList;
     }
 }
