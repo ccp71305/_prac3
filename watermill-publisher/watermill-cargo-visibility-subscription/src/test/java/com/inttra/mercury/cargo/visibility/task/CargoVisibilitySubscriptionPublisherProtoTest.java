@@ -282,7 +282,8 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
     }
 
     /**
-     * Tests that ineligible parties are filtered out before creating subscription.
+     * Tests that when all parties are ineligible, no subscription is created
+     * and no proto message is published (to avoid DynamoDB empty set error).
      */
     @Test
     void testProcessBookingDetailsFiltersIneligibleParticipants() throws IOException {
@@ -303,22 +304,15 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
 
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456"))
                 .thenReturn(Optional.empty());
-        when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
-        // Assert - subscription should be created but with NO recipients
-        ArgumentCaptor<CargoVisibilitySubscription> subscriptionCaptor =
-                ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
-        verify(subscriptionDao).save(subscriptionCaptor.capture());
+        // Assert - subscription should NOT be created when there are no eligible recipients
+        verify(subscriptionDao, org.mockito.Mockito.never()).save(any(CargoVisibilitySubscription.class));
 
-        CargoVisibilitySubscription savedSubscription = subscriptionCaptor.getValue();
-        assertThat(savedSubscription.getRequestedRecipients()).isEmpty();
-
-        // Proto message should still be published even with no recipients
-        verify(grpcClient).invoke(
+        // Proto message should NOT be published when there are no eligible recipients
+        verify(grpcClient, org.mockito.Mockito.never()).invoke(
                 any(INTTRACWSubscriptionRequestChangeEvent.class),
                 any(MetaData.class),
                 anyString()
