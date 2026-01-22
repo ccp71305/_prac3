@@ -206,15 +206,18 @@
     "visibility/visibility-outbound",
     "visibility/visibility-outbound-poller",
     "visibility/visibility-pending-start",
-    "visibility/visibility-s3-archiver"
+    "visibility/visibility-s3-archiver",
+    "visibility/visibility-wm-inbound-processor"
   ],
   "visibility/visibility-inbound": [
-    "visibility/visibility-itv-gps-processor"
+    "visibility/visibility-itv-gps-processor",
+    "visibility/visibility-wm-inbound-processor"
   ],
   "visibility/visibility-matcher": [
     "visibility/visibility-pending"
   ],
   "watermill-publisher/watermill-commons": [
-    "watermill-publisher/watermill-booking"
+    "watermill-publisher/watermill-booking",
+    "watermill-publisher/watermill-cargo-visibility-subscription"
   ]
 }
