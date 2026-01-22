@@ -4,6 +4,7 @@ import com.e2open.watermill.proto.logistics.CWReference;
 import com.e2open.watermill.proto.logistics.CWReferenceType;
 import com.e2open.watermill.proto.logistics.CWTransportMode;
 import com.e2open.watermill.proto.logistics.CargowiseSubscription;
+import com.e2open.watermill.proto.logistics.ContainerModeType;
 import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.e2open.watermill.proto.logistics.MessageType;
 import com.e2open.watermill.proto.logistics.SubscriptionMessage;
@@ -82,6 +83,15 @@ public class TransformationHelper {
                     .forEach(reference -> messageBuilder.addReferences(buildBLReference(reference.getReferenceValue())));
         }
 
+        if (subscription.getServiceType() != null && !subscription.getServiceType().trim().isEmpty()) {
+            if (subscription.getServiceType().contains("LCL")) {
+                messageBuilder.setContainerMode(ContainerModeType.CONTAINER_MODE_TYPE_LCL);
+            } else if (subscription.getServiceType().contains("FCL")) {
+                messageBuilder.setContainerMode(ContainerModeType.CONTAINER_MODE_TYPE_FCL);
+            } else {
+                messageBuilder.setContainerMode(ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
+            }
+        }
         // Build transport legs
         buildTransportLegs(subscription, messageBuilder);
 

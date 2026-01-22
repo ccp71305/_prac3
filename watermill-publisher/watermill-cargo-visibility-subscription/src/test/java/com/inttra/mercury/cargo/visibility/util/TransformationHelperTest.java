@@ -733,5 +733,76 @@ class TransformationHelperTest {
                 message.getReferences(2).getReferenceType());
         assertEquals("BL999999", message.getReferences(2).getReferenceValue());
     }
+
+    @Test
+    @DisplayName("Should map all ServiceType combinations to correct ContainerModeType")
+    void shouldMapAllServiceTypeCombinationsToContainerModeType() {
+        // Test case 1: ServiceType.FCLLCL contains both "FCL" and "LCL" -> LCL takes precedence (checked first)
+        testServiceTypeMapping(com.inttra.mercury.cargo.visibility.model.ServiceType.FCLLCL.name(),
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_LCL);
+
+        // Test case 2: ServiceType.FCLFCL contains "FCL" but not just "LCL" -> CONTAINER_MODE_TYPE_FCL
+        testServiceTypeMapping(com.inttra.mercury.cargo.visibility.model.ServiceType.FCLFCL.name(),
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_FCL);
+
+        // Test case 3: ServiceType.LCL contains "LCL" -> CONTAINER_MODE_TYPE_LCL
+        testServiceTypeMapping(com.inttra.mercury.cargo.visibility.model.ServiceType.LCL.name(),
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_LCL);
+
+        // Test case 4: ServiceType.FCL contains "FCL" -> CONTAINER_MODE_TYPE_FCL
+        testServiceTypeMapping(com.inttra.mercury.cargo.visibility.model.ServiceType.FCL.name(),
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_FCL);
+
+        // Test case 5: ServiceType is null -> ContainerMode not set (default/unspecified)
+        CargoVisibilitySubscription subscriptionWithNullServiceType = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .serviceType(null)
+                .build();
+
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscriptionWithNullServiceType);
+        SubscriptionMessage message = request.getUpserts(0).getSubscription();
+
+        // When serviceType is null, containerMode should not be set (default/unspecified)
+        assertEquals(com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED,
+                message.getContainerMode(), "Null serviceType should result in UNSPECIFIED ContainerMode");
+
+        // Test case 6: Empty string -> UNSPECIFIED (fails the isEmpty check)
+        testServiceTypeMapping("",
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
+
+        // Test case 7: Whitespace only -> UNSPECIFIED (fails the trim().isEmpty() check)
+        testServiceTypeMapping("   ",
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
+
+        // Test case 8: Random string not containing LCL or FCL -> UNSPECIFIED
+        testServiceTypeMapping("AIR",
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
+        testServiceTypeMapping("UNKNOWN",
+                com.e2open.watermill.proto.logistics.ContainerModeType.CONTAINER_MODE_TYPE_UNSPECIFIED);
+    }
+
+    private void testServiceTypeMapping(String serviceType, com.e2open.watermill.proto.logistics.ContainerModeType expectedContainerMode) {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .serviceType(serviceType)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request, "Request should not be null for serviceType: " + serviceType);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+        assertEquals(expectedContainerMode, message.getContainerMode(),
+                String.format("ServiceType '%s' should map to %s", serviceType, expectedContainerMode));
+    }
 }
 

@@ -68,6 +68,8 @@ public class CargoVisibilitySubscription implements DynamoHashKey<String> {
 
     private boolean enableLocationTracking;
 
+    private String serviceType;
+
     private List<Reference> references;
 
     private List<TransportLeg> transportLegs;
