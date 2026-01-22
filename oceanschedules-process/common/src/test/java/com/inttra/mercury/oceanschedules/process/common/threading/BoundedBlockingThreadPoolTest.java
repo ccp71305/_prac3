@@ -629,6 +629,8 @@ public class BoundedBlockingThreadPoolTest {
         });
 
         latch2.await(2, TimeUnit.SECONDS);
+        
+        Thread.sleep(100);
 
         // Assert
         assertEquals(2, executionCount.get());
