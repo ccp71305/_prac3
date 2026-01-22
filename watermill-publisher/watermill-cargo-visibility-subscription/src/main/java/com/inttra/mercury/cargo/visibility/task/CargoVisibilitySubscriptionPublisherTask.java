@@ -436,6 +436,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         subscription.setTransportLegs(bookingDetail.getPayload().getTransportLegs());
         subscription.setReferences(bookingDetail.getPayload().getReferences());
         populateOriginAndDestination(subscription, bookingDetail);
+        subscription.setServiceType(bookingDetail.getPayload().getServiceType() != null ? bookingDetail.getPayload().getServiceType().name() : null);
 
         TransactionParty carrier = bookingDetail.getCarrierParty();
         if (carrier != null) {
