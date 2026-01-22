@@ -18,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -274,22 +276,24 @@ class MaerskClientTest {
     void testInvokeExternalApiCalculatesPastDate56DaysBack() {
         PortPair portPair = createPortPair();
         String mockResponse = "{\"schedules\": []}";
+        List<String> capturedDates = new ArrayList<>();
 
         when(apiClient.get(eq("http://test.maersk.api.com"), isNull(), any(MultivaluedMap.class), isNull(), any(GenericType.class)))
-                .thenReturn(Optional.of(mockResponse));
-
-        ArgumentCaptor<MultivaluedMap> paramsCaptor = ArgumentCaptor.forClass(MultivaluedMap.class);
+                .thenAnswer(invocation -> {
+                    MultivaluedMap<String, Object> params = invocation.getArgument(2);
+                    String startDate = (String) params.getFirst("startDate");
+                    capturedDates.add(startDate);
+                    return Optional.of(mockResponse);
+                });
 
         maerskClient.invokeExternalApi(portPair);
 
-        verify(apiClient, times(2)).get(eq("http://test.maersk.api.com"), isNull(), paramsCaptor.capture(), isNull(), any(GenericType.class));
-
-        List<MultivaluedMap> capturedParams = paramsCaptor.getAllValues();
-        String pastDate = (String) capturedParams.get(0).getFirst("startDate");
         LocalDate expectedPastDate = LocalDate.now().minusDays(56);
+        String expectedDateString = expectedPastDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
         
-        assertNotNull(pastDate);
-        assertTrue(pastDate.contains(String.valueOf(expectedPastDate.getYear())));
+        // Verify that one of the API calls was made with the past date parameter
+        assertTrue(capturedDates.contains(expectedDateString), 
+            "Expected to find past date " + expectedDateString + " in API calls. Found: " + capturedDates);
     }
 
     @Test
