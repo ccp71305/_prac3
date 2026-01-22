@@ -11,6 +11,8 @@ import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
 import com.inttra.mercury.cargo.visibility.model.Location;
 import com.inttra.mercury.cargo.visibility.model.LocationDate;
 import com.inttra.mercury.cargo.visibility.model.LocationDateType;
+import com.inttra.mercury.cargo.visibility.model.Reference;
+import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.TransportModeType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -521,6 +523,215 @@ class TransformationHelperTest {
         assertEquals(2, message.getTransportLegsCount());
         assertEquals("1", message.getTransportLegs(0).getSequence());
         assertEquals("2", message.getTransportLegs(1).getSequence());
+    }
+
+    @Test
+    @DisplayName("Should populate single BL reference number")
+    void shouldPopulateSingleBLReferenceNumber() {
+        // Given
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .references(List.of(blReference))
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        assertEquals(1, request.getUpsertsCount());
+
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Should have 2 references: 1 booking + 1 BL
+        assertEquals(2, message.getReferencesCount());
+
+        // First reference should be booking number
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_CARRIER_BOOKING_NUMBER,
+                message.getReferences(0).getReferenceType());
+        assertEquals("BKG12345", message.getReferences(0).getReferenceValue());
+
+        // Second reference should be BL number
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER,
+                message.getReferences(1).getReferenceType());
+        assertEquals("BL123456", message.getReferences(1).getReferenceValue());
+    }
+
+    @Test
+    @DisplayName("Should populate multiple BL reference numbers")
+    void shouldPopulateMultipleBLReferenceNumbers() {
+        // Given
+        Reference blReference1 = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        Reference blReference2 = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL789012")
+                .build();
+
+        Reference blReference3 = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL345678")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .references(List.of(blReference1, blReference2, blReference3))
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Should have 4 references: 1 booking + 3 BL
+        assertEquals(4, message.getReferencesCount());
+
+        // First reference should be booking number
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_CARRIER_BOOKING_NUMBER,
+                message.getReferences(0).getReferenceType());
+        assertEquals("BKG12345", message.getReferences(0).getReferenceValue());
+
+        // Next 3 references should be BL numbers
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER,
+                message.getReferences(1).getReferenceType());
+        assertEquals("BL123456", message.getReferences(1).getReferenceValue());
+
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER,
+                message.getReferences(2).getReferenceType());
+        assertEquals("BL789012", message.getReferences(2).getReferenceValue());
+
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER,
+                message.getReferences(3).getReferenceType());
+        assertEquals("BL345678", message.getReferences(3).getReferenceValue());
+    }
+
+    @Test
+    @DisplayName("Should handle no BL reference numbers when references is null")
+    void shouldHandleNoBLReferenceNumbersWhenReferencesIsNull() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .references(null)
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Should have only 1 reference: booking number
+        assertEquals(1, message.getReferencesCount());
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_CARRIER_BOOKING_NUMBER,
+                message.getReferences(0).getReferenceType());
+        assertEquals("BKG12345", message.getReferences(0).getReferenceValue());
+    }
+
+    @Test
+    @DisplayName("Should handle no BL reference numbers when references is empty")
+    void shouldHandleNoBLReferenceNumbersWhenReferencesIsEmpty() {
+        // Given
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .references(Collections.emptyList())
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Should have only 1 reference: booking number
+        assertEquals(1, message.getReferencesCount());
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_CARRIER_BOOKING_NUMBER,
+                message.getReferences(0).getReferenceType());
+        assertEquals("BKG12345", message.getReferences(0).getReferenceValue());
+    }
+
+    @Test
+    @DisplayName("Should filter only BL reference numbers from mixed references")
+    void shouldFilterOnlyBLReferenceNumbersFromMixedReferences() {
+        // Given
+        Reference blReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL123456")
+                .build();
+
+        Reference contractReference = Reference.builder()
+                .referenceType(ReferenceType.ContractNumber)
+                .referenceValue("CONTRACT789")
+                .build();
+
+        Reference consigneeReference = Reference.builder()
+                .referenceType(ReferenceType.ConsigneeReferenceNumber)
+                .referenceValue("CONSIGNEE456")
+                .build();
+
+        Reference anotherBlReference = Reference.builder()
+                .referenceType(ReferenceType.BillOfLadingNumber)
+                .referenceValue("BL999999")
+                .build();
+
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder()
+                .carrierName("TEST_CARRIER")
+                .carrierScac("SCAC")
+                .hashKey("hash-key-123")
+                .carrierBookingNumber("BKG12345")
+                .references(List.of(blReference, contractReference, consigneeReference, anotherBlReference))
+                .build();
+
+        // When
+        INTTRACWSubscriptionRequestChangeEvent request = TransformationHelper.buildSubscriptionRequest(subscription);
+
+        // Then
+        assertNotNull(request);
+        CargowiseSubscription visibilitySubscription = request.getUpserts(0);
+        SubscriptionMessage message = visibilitySubscription.getSubscription();
+
+        // Should have 3 references: 1 booking + 2 BL (filtered from 4 total references)
+        assertEquals(3, message.getReferencesCount());
+
+        // First reference should be booking number
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_CARRIER_BOOKING_NUMBER,
+                message.getReferences(0).getReferenceType());
+
+        // Next 2 references should be BL numbers only
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER,
+                message.getReferences(1).getReferenceType());
+        assertEquals("BL123456", message.getReferences(1).getReferenceValue());
+
+        assertEquals(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER,
+                message.getReferences(2).getReferenceType());
+        assertEquals("BL999999", message.getReferences(2).getReferenceValue());
     }
 }
 

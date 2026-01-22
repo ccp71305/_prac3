@@ -13,6 +13,7 @@ import com.google.protobuf.Timestamp;
 import com.inttra.mercury.cargo.visibility.model.CargoVisibilitySubscription;
 import com.inttra.mercury.cargo.visibility.model.LocationDate;
 import com.inttra.mercury.cargo.visibility.model.LocationDateType;
+import com.inttra.mercury.cargo.visibility.model.ReferenceType;
 import com.inttra.mercury.cargo.visibility.model.SubscriptionState;
 
 import java.time.LocalDateTime;
@@ -30,10 +31,14 @@ public class TransformationHelper {
         String versionId = UUID.randomUUID().toString();
         SubscriptionMessage.Builder messageBuilder = buildSubscriptionMessage(subscription);
 
+        long currentTimeMillis = System.currentTimeMillis();
         CargowiseSubscription.Builder visibilitySubscriptionBuilder = CargowiseSubscription.newBuilder()
                 .setSubscription(messageBuilder.build())
                 .setVersion(versionId)
-                .setCreatedDate(Timestamp.newBuilder().getDefaultInstanceForType())
+                .setCreatedDate(Timestamp.newBuilder()
+                        .setSeconds(currentTimeMillis / 1000)
+                        .setNanos((int) ((currentTimeMillis % 1000) * 1000000))
+                        .build())
                 .setPrimaryKey(versionId);
 
         return INTTRACWSubscriptionRequestChangeEvent.newBuilder()
@@ -71,6 +76,12 @@ public class TransformationHelper {
             messageBuilder.addReferences(buildBookingReference(subscription.getCarrierBookingNumber()));
         }
 
+        if (subscription.getReferences() != null) {
+            subscription.getReferences().stream()
+                    .filter(reference -> reference.getReferenceType() == ReferenceType.BillOfLadingNumber)
+                    .forEach(reference -> messageBuilder.addReferences(buildBLReference(reference.getReferenceValue())));
+        }
+
         // Build transport legs
         buildTransportLegs(subscription, messageBuilder);
 
@@ -97,6 +108,18 @@ public class TransformationHelper {
         // Set reference value only if not null
         if (bookingNumber != null) {
             referenceBuilder.setReferenceValue(bookingNumber);
+        }
+
+        return referenceBuilder.build();
+    }
+
+    private static CWReference buildBLReference(String blNumber) {
+        CWReference.Builder referenceBuilder = CWReference.newBuilder()
+                .setReferenceType(CWReferenceType.CWREFERENCE_TYPE_BILL_OF_LADING_NUMBER);
+
+        // Set reference value only if not null
+        if (blNumber != null) {
+            referenceBuilder.setReferenceValue(blNumber);
         }
 
         return referenceBuilder.build();
