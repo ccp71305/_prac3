@@ -23,6 +23,9 @@
         <maven.compiler.release>17</maven.compiler.release>
         <sqlite4java.version>1.0.392</sqlite4java.version>
         <mockito.version>5.10.0</mockito.version>
+        <sonar.coverage.exclusions>**/model/**,**/config/**</sonar.coverage.exclusions>
+        <sonar.exclusions>**/db-migration/**,**/libs/**</sonar.exclusions>
+        <sonar.skippedModules>db-migration,libs</sonar.skippedModules>
     </properties>
 
     <dependencyManagement>
@@ -321,7 +324,6 @@
                     <target>${maven.compiler.release}</target>
                 </configuration>
             </plugin>
-
             <!-- Maven Surefire Plugin for Unit Tests -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

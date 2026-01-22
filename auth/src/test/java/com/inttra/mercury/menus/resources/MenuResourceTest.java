@@ -17,6 +17,7 @@ import com.inttra.mercury.menus.service.I18nService;
 import com.inttra.mercury.storedconfiguration.model.UIConfigurationEntry;
 import com.inttra.mercury.storedconfiguration.service.UIConfigurationService;
 import com.inttra.mercury.users.providers.inttra.UserService;
+import com.inttra.mercury.users.model.UserCompany;
 import com.inttra.mercury.users.providers.ptui.services.PTUIUserMgmtService;
 import com.inttra.mercury.utils.misc.AuthHelper;
 import com.inttra.mercury.utils.misc.Constants;
@@ -44,6 +45,7 @@ import static com.inttra.mercury.utils.misc.Constants.INTTRA_DOMAIN;
 import static com.inttra.mercury.utils.misc.Constants.INTTRA_E2OPEN_DOMAIN;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -577,5 +579,417 @@ public class MenuResourceTest {
                 List<Menu> flattened = flattenMenuItems(menuList);
                 boolean hasRates = flattened.stream().anyMatch(m -> "rates".equalsIgnoreCase(m.getItemName()));
                 Assert.assertFalse("Rates menu should not be present when rates URL is not configured", hasRates);
+        }
+
+        @Test
+        public void testHasWTEnterpriseCodeReturnsTrueWhenCodeExists() throws Exception {
+                // Arrange
+                User testUser = User.builder().userId(100000).companyId(1000).build();
+                doAnswer((Answer<Void>) invocation -> {
+                        User user = invocation.getArgument(0);
+                        user.setUserAttributes(Collections.singletonList(
+                                UserAttribute.builder()
+                                        .attributeTypeCode(Constants.WT_ENTERPRISE_CODE_KEY)
+                                        .value("1000-DHL")
+                                        .build()
+                        ));
+                        return null;
+                }).when(userService).updatedUserWithAdditionalInfo(any(User.class));
+
+                // Act - use reflection to call private method
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasWTEnterpriseCode", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                // Assert
+                Assert.assertTrue("Should return true when WT Enterprise Code exists", result);
+        }
+
+        @Test
+        public void testHasWTEnterpriseCodeReturnsFalseWhenCodeIsNull() throws Exception {
+                // Arrange
+                User testUser = User.builder().userId(100000).companyId(1000).build();
+                doAnswer((Answer<Void>) invocation -> {
+                        User user = invocation.getArgument(0);
+                        user.setUserAttributes(Collections.singletonList(
+                                UserAttribute.builder()
+                                        .attributeTypeCode(Constants.WT_ENTERPRISE_CODE_KEY)
+                                        .value(null)
+                                        .build()
+                        ));
+                        return null;
+                }).when(userService).updatedUserWithAdditionalInfo(any(User.class));
+
+                // Act - use reflection to call private method
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasWTEnterpriseCode", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                // Assert
+                Assert.assertFalse("Should return false when WT Enterprise Code is null", result);
+        }
+
+        @Test
+        public void testHasWTEnterpriseCodeReturnsFalseWhenCodeIsEmpty() throws Exception {
+                // Arrange
+                User testUser = User.builder().userId(100000).companyId(1000).build();
+                doAnswer((Answer<Void>) invocation -> {
+                        User user = invocation.getArgument(0);
+                        user.setUserAttributes(Collections.singletonList(
+                                UserAttribute.builder()
+                                        .attributeTypeCode(Constants.WT_ENTERPRISE_CODE_KEY)
+                                        .value("")
+                                        .build()
+                        ));
+                        return null;
+                }).when(userService).updatedUserWithAdditionalInfo(any(User.class));
+
+                // Act - use reflection to call private method
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasWTEnterpriseCode", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                // Assert
+                Assert.assertFalse("Should return false when WT Enterprise Code is empty string", result);
+        }
+
+        @Test
+        public void testHasWTEnterpriseCodeReturnsFalseOnException() throws Exception {
+                // Arrange
+                User testUser = User.builder().userId(100000).companyId(1000).build();
+                doThrow(new RuntimeException("Service unavailable")).when(userService).updatedUserWithAdditionalInfo(any(User.class));
+
+                // Act - use reflection to call private method
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasWTEnterpriseCode", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                // Assert
+                Assert.assertFalse("Should return false when exception is thrown", result);
+        }
+
+        @Test
+        public void testHasWTEnterpriseCodeReturnsFalseWhenNoAttributes() throws Exception {
+                // Arrange
+                User testUser = User.builder().userId(100000).companyId(1000).build();
+                doAnswer((Answer<Void>) invocation -> {
+                        User user = invocation.getArgument(0);
+                        user.setUserAttributes(Collections.emptyList());
+                        return null;
+                }).when(userService).updatedUserWithAdditionalInfo(any(User.class));
+
+                // Act - use reflection to call private method
+                java.lang.reflect.Method method = MenuResource.class.getDeclaredMethod("hasWTEnterpriseCode", User.class);
+                method.setAccessible(true);
+                boolean result = (boolean) method.invoke(menuResource, testUser);
+
+                // Assert
+                Assert.assertFalse("Should return false when no attributes exist", result);
+        }
+
+        @Test
+        public void testGetModuleItemsWithMatchingEntitlements() {
+                // Arrange
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)
+                        .entitlements(new HashSet<>(Arrays.asList("Booking", "Network", "ContainerAllocationManagement")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+
+                // Common module entitlements that are always available
+                List<String> commonModules = Arrays.asList("Administration", "Profile", "Shipment", "Shop");
+
+                // Act
+                List<Menu> result = menuResource.getModuleItems(testSecurityContext);
+
+                // Assert
+                Assert.assertNotNull("Module items should not be null", result);
+                Assert.assertTrue("Should have at least one module item", result.size() > 0);
+                // Verify only items matching entitlements or common modules are returned
+                result.forEach(menu -> {
+                        String itemName = menu.getItemName();
+                        Assert.assertTrue("Item " + itemName + " should match user entitlements or common modules",
+                                testUser.getEntitlements().contains(itemName) || commonModules.contains(itemName));
+                });
+        }
+
+        @Test
+        public void testGetModuleItemsWithNoMatchingEntitlements() {
+                // Arrange
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)
+                        .entitlements(new HashSet<>(Arrays.asList("NonExistentModule")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+
+                // Act
+                List<Menu> result = menuResource.getModuleItems(testSecurityContext);
+
+                // Assert
+                Assert.assertNotNull("Module items should not be null", result);
+                // Should return at least common module items (Administration, Profile, Shipment, Shop)
+                boolean hasCommonModule = result.stream().anyMatch(menu -> 
+                        "Administration".equalsIgnoreCase(menu.getItemName()) ||
+                        "Profile".equalsIgnoreCase(menu.getItemName()) ||
+                        "Shipment".equalsIgnoreCase(menu.getItemName()) ||
+                        "Shop".equalsIgnoreCase(menu.getItemName()));
+                Assert.assertTrue("Should have at least one common module", hasCommonModule);
+        }
+
+        @Test
+        public void testGetModuleItemsWithEmptyEntitlements() {
+                // Arrange
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)
+                        .entitlements(Collections.emptySet())
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+
+                // Act
+                List<Menu> result = menuResource.getModuleItems(testSecurityContext);
+
+                // Assert
+                Assert.assertNotNull("Module items should not be null", result);
+                // Should return at least common module items (Administration, Profile, Shipment, Shop)
+                boolean hasCommonModule = result.stream().anyMatch(menu -> 
+                        "Administration".equalsIgnoreCase(menu.getItemName()) ||
+                        "Profile".equalsIgnoreCase(menu.getItemName()) ||
+                        "Shipment".equalsIgnoreCase(menu.getItemName()) ||
+                        "Shop".equalsIgnoreCase(menu.getItemName()));
+                Assert.assertTrue("Should have at least one common module even with no entitlements", hasCommonModule);
+        }
+
+        @Test
+        public void testGetModuleItemsWithAllEntitlements() {
+                // Arrange
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)
+                        .entitlements(new HashSet<>(Arrays.asList(
+                                "Booking", "Network", "ContainerAllocationManagement",
+                                "OceanSchedules", "Shipment", "billOfLading",
+                                "track", "administration"
+                        )))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+
+                // Act
+                List<Menu> result = menuResource.getModuleItems(testSecurityContext);
+
+                // Assert
+                Assert.assertNotNull("Module items should not be null", result);
+                Assert.assertTrue("Should have multiple module items", result.size() > 1);
+        }
+
+        @Test
+        public void testGetHeadersWithSingleCompany() {
+                // Arrange
+                Address address = new Address();
+                address.setCountry("United States");
+                address.setCity("New York");
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)
+                        .companyName("Test Company")
+                        .firstName("John")
+                        .surName("Doe")
+                        .address(address)
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_USER")))
+                        .legacyRoles(Collections.emptySet())
+                        .entitlements(new HashSet<>(Arrays.asList("Booking")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+                when(userService.getUserCompanies(100000)).thenReturn(Collections.singletonList(
+                        UserCompany.builder()
+                                .inttraCompanyId(1000)
+                                .companyName("Test Company")
+                                .preferred(true)
+                                .build()
+                ));
+                when(userService.getUserCompanyFunctions(1000)).thenReturn(Collections.emptyList());
+                when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
+                when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+
+                // Act
+                List<Menu> result = menuResource.getHeaderItems(testSecurityContext, "1", "en");
+
+                // Assert
+                Assert.assertNotNull("Header items should not be null", result);
+                Assert.assertTrue("Should have header items", result.size() > 0);
+                // With single company, display name should not include location
+                // This is validated through the display logic in getHeaders
+        }
+
+        @Test
+        public void testGetHeadersWithMultipleCompaniesInPrimaryCompany() {
+                // Arrange
+                Address address = new Address();
+                address.setCountry("United States");
+                address.setCity("New York");
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)  // Same as primary company
+                        .companyName("Primary Company")
+                        .firstName("John")
+                        .surName("Doe")
+                        .address(address)
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_USER")))
+                        .legacyRoles(Collections.emptySet())
+                        .entitlements(new HashSet<>(Arrays.asList("Booking")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+                when(userService.getUserCompanies(100000)).thenReturn(Arrays.asList(
+                        UserCompany.builder()
+                                .inttraCompanyId(1000)
+                                .companyName("Primary Company")
+                                .preferred(true)
+                                .build(),
+                        UserCompany.builder()
+                                .inttraCompanyId(2000)
+                                .companyName("Secondary Company")
+                                .preferred(false)
+                                .build()
+                ));
+                when(userService.getUserCompanyFunctions(1000)).thenReturn(Collections.emptyList());
+                when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
+                when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+
+                // Act
+                List<Menu> result = menuResource.getHeaderItems(testSecurityContext, "1", "en");
+
+                // Assert
+                Assert.assertNotNull("Header items should not be null", result);
+                Assert.assertTrue("Should have header items", result.size() > 0);
+                // With multiple companies but in primary, display name should NOT include location
+        }
+
+        @Test
+        public void testGetHeadersWithMultipleCompaniesInNonPrimaryCompany() {
+                // Arrange
+                Address address = new Address();
+                address.setCountry("United States");
+                address.setCity("New York");
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(2000)  // Different from primary company
+                        .companyName("Secondary Company")
+                        .firstName("John")
+                        .surName("Doe")
+                        .address(address)
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_USER")))
+                        .legacyRoles(Collections.emptySet())
+                        .entitlements(new HashSet<>(Arrays.asList("Booking")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+                when(userService.getUserCompanies(100000)).thenReturn(Arrays.asList(
+                        UserCompany.builder()
+                                .inttraCompanyId(1000)
+                                .companyName("Primary Company")
+                                .preferred(true)
+                                .build(),
+                        UserCompany.builder()
+                                .inttraCompanyId(2000)
+                                .companyName("Secondary Company")
+                                .preferred(false)
+                                .build()
+                ));
+                when(userService.getUserCompanyFunctions(2000)).thenReturn(Collections.emptyList());
+                when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
+                when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+
+                // Act
+                List<Menu> result = menuResource.getHeaderItems(testSecurityContext, "1", "en");
+
+                // Assert
+                Assert.assertNotNull("Header items should not be null", result);
+                Assert.assertTrue("Should have header items", result.size() > 0);
+                // With multiple companies and in non-primary, display name SHOULD include location in getHeaders logic
+        }
+
+        @Test
+        public void testGetHeadersWithLegacyUserAndMultipleCompanies() {
+                // Arrange
+                Address address = new Address();
+                address.setCountry("United States");
+                address.setCity("New York");
+                User testUser = User.builder()
+                        .userId(100000)
+                        .legacyUserId(100000)  // Legacy user
+                        .companyId(2000)
+                        .companyName("Test Company")
+                        .firstName("John")
+                        .surName("Doe")
+                        .address(address)
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_USER")))
+                        .legacyRoles(new HashSet<>(Arrays.asList("800150")))
+                        .entitlements(new HashSet<>(Arrays.asList("Booking")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+                when(userService.getUserCompanies(100000)).thenReturn(Arrays.asList(
+                        UserCompany.builder()
+                                .inttraCompanyId(1000)
+                                .companyName("Primary Company")
+                                .preferred(true)
+                                .build(),
+                        UserCompany.builder()
+                                .inttraCompanyId(2000)
+                                .companyName("Secondary Company")
+                                .preferred(false)
+                                .build()
+                ));
+                when(userService.getUserCompanyFunctions(2000)).thenReturn(Collections.emptyList());
+                when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
+                when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+
+                // Act
+                List<Menu> result = menuResource.getHeaderItems(testSecurityContext, "1", "en");
+
+                // Assert
+                Assert.assertNotNull("Header items should not be null", result);
+                Assert.assertTrue("Should have header items", result.size() > 0);
+                // Legacy users should not see company switching logic even with multiple companies
+        }
+
+        @Test
+        public void testGetHeadersWithNullUserCompanies() {
+                // Arrange
+                Address address = new Address();
+                address.setCountry("United States");
+                address.setCity("New York");
+                User testUser = User.builder()
+                        .userId(100000)
+                        .companyId(1000)
+                        .companyName("Test Company")
+                        .firstName("John")
+                        .surName("Doe")
+                        .address(address)
+                        .roles(new HashSet<>(Arrays.asList("NETWORK_USER")))
+                        .legacyRoles(Collections.emptySet())
+                        .entitlements(new HashSet<>(Arrays.asList("Booking")))
+                        .build();
+                SecurityContext testSecurityContext = mock(SecurityContext.class);
+                when(testSecurityContext.getUserPrincipal()).thenReturn(testUser);
+                when(userService.getUserCompanies(100000)).thenReturn(null);
+                when(userService.getUserCompanyFunctions(1000)).thenReturn(Collections.emptyList());
+                when(uiConfigurationService.getCarrierConnectionsV2Config()).thenReturn(false);
+                when(uiConfigurationService.getE2ProxyEnabled()).thenReturn(false);
+
+                // Act
+                List<Menu> result = menuResource.getHeaderItems(testSecurityContext, "1", "en");
+
+                // Assert
+                Assert.assertNotNull("Header items should not be null even with null user companies", result);
+                Assert.assertTrue("Should have header items", result.size() > 0);
         }
 }
