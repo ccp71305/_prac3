@@ -18,7 +18,7 @@
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <mercury.commons.version>1.0.19-SNAPSHOT</mercury.commons.version>
+        <mercury.commons.version>1.0.21-SNAPSHOT</mercury.commons.version>
         <maven.compiler.version>3.12.1</maven.compiler.version>
         <maven.compiler.release>17</maven.compiler.release>
         <dropwizard.testing.version>4.0.16</dropwizard.testing.version>
