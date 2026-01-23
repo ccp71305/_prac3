@@ -15,6 +15,8 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -60,8 +62,8 @@ public class NetworkParticipantDetails {
     @Column(index = 11, header = "Entitlements", columnWidth = 60)
     private String companyEntitlements;
 
-    @Column(index = 12, header = "Logistics Visibility", columnWidth = 30)
-    private String logisticsVisibility = "Disabled";
+    @Column(index = 12, header = "Additional Features", columnWidth = 30)
+    private String additionalFeatures;
 
     @Column(index = 13, header = "Created Date", columnWidth = 40)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "UTC")
@@ -114,6 +116,6 @@ public class NetworkParticipantDetails {
     }
 
     public void setSubEntitlements(String subEntitlement) {
-        this.logisticsVisibility = !Strings.isNullOrEmpty(subEntitlement) ? "Enabled" : "Disabled";
+        this.additionalFeatures = StringUtils.isNotEmpty(subEntitlement) ? subEntitlement : "None";
     }
 }
