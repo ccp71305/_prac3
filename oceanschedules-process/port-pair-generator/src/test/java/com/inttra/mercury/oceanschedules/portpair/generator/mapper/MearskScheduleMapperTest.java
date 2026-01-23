@@ -17,8 +17,8 @@ import com.inttra.mercury.oceanschedules.portpair.generator.util.TestUtil;
 import com.inttra.mercury.oceanschedules.process.common.ObjectMapperUtil;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
 import com.inttra.mercury.oceanschedules.process.common.s3.S3WorkspaceService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.*;
@@ -36,7 +36,7 @@ public class MearskScheduleMapperTest {
     EnrichmentService enrichmentService;
     GeographyClient geographyClient;
 
-    @Before
+    @BeforeEach
     public void setUp(){
         elasticPreFetchElasticIndexer = mock(PreFetchElasticIndexer.class);
         dynamoService = mock(DynamoService.class);
