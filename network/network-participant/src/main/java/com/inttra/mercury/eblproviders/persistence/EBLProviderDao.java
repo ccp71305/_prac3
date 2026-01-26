@@ -53,6 +53,19 @@ public class EBLProviderDao {
     }
 
     /**
+     * Find an eBL provider by name and DCSA code
+     *
+     * @param name     provider name
+     * @param dcsaCode DCSA code
+     * @return Optional containing the provider if found
+     */
+    public Optional<EBLProvider> findByNameAndDCSACode(@NotNull String name, @NotNull String dcsaCode) {
+        log.debug("Finding eBL provider by name='{}' and dcsaCode='{}'", name, dcsaCode);
+        return eblProviderMapper.findByNameAndDCSACode(name, dcsaCode);
+    }
+    
+
+    /**
      * Insert a new eBL provider
      * 
      * @param provider the provider to insert
@@ -138,17 +151,6 @@ public class EBLProviderDao {
     public boolean existsAndActive(@NotNull Long id) {
         log.debug("Checking if eBL provider exists and is active: {}", id);
         return eblProviderMapper.existsAndActive(id);
-    }
-
-    /**
-     * Find all eBL providers connected to a specific carrier
-     * 
-     * @param carrierNetworkParticipantId the carrier network participant ID
-     * @return list of connected eBL providers
-     */
-    public List<EBLProvider> findCarrierConnectedEBLProviders(@NotNull Long carrierNetworkParticipantId) {
-        log.debug("Finding eBL providers connected to carrier ID: {}", carrierNetworkParticipantId);
-        return eblProviderMapper.findCarrierConnectedEBLProviders(carrierNetworkParticipantId);
     }
 
 }

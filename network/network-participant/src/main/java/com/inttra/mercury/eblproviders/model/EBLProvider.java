@@ -8,13 +8,12 @@ import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.audittrail.model.Field;
 import com.inttra.mercury.audittrail.service.ComparableObject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -55,6 +54,14 @@ public class EBLProvider extends ComparableObject<EBLProvider> {
     private String code;
 
     /**
+     * DCSA code for the eBL provider (nullable, new field)
+     */
+    @NotBlank(message = "EBL provider DCSA code cannot be blank")
+    @Size(max = 64, message = "DCSA code cannot exceed 64 characters")
+    @CompareField(displayName = "DCSA Code")
+    private String dcsaCode;
+
+    /**
      * Indicates if this eBL provider is currently active
      */
     @CompareField(displayName = "Active")
@@ -67,18 +74,33 @@ public class EBLProvider extends ComparableObject<EBLProvider> {
     private Date created;
 
     /**
+     * User who created the record (nullable)
+     */
+    @Size(max = 128, message = "CreatedBy cannot exceed 128 characters")
+    private String createdBy;
+
+    /**
      * Timestamp when the record was last modified
      */
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSZ", timezone = "UTC")
     private Date lastModified;
 
+    /**
+     * User who last modified the record (nullable)
+     */
+    @Size(max = 128, message = "UpdatedBy cannot exceed 128 characters")
+    private String updatedBy;
+
     @Override
     public String toString() {
-        return String.format("id: %s, name: %s, code: %s, active: %s",
+        return String.format("id: %s, name: %s, code: %s, dcsaCode: %s, active: %s, createdBy: %s, updatedBy: %s",
                 this.id == null ? "" : this.id.toString(),
                 this.name == null ? "" : this.name,
                 this.code == null ? "" : this.code,
-                this.active == null ? "" : this.active.toString());
+                this.dcsaCode == null ? "" : this.dcsaCode,
+                this.active == null ? "" : this.active.toString(),
+                this.createdBy == null ? "" : this.createdBy,
+                this.updatedBy == null ? "" : this.updatedBy);
     }
 
     @Override
