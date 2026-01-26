@@ -50,9 +50,9 @@ public class CarrierEBLProviderConnectionDao {
     }
 
     /**
-     * Insert a new carrier-eBL provider connection
+     * Insert a new carrier-eBL provider connection, including preferredEBLProviderCodeId if present.
      * 
-     * @param connection the connection to insert
+     * @param connection the connection to insert (preferredEBLProviderCodeId may be null)
      * @return the number of affected rows
      */
     public int insert(CarrierEblProviderConnection connection) {
@@ -63,9 +63,9 @@ public class CarrierEBLProviderConnectionDao {
     }
 
     /**
-     * Update an existing carrier-eBL provider connection
+     * Update an existing carrier-eBL provider connection, including preferredEBLProviderCodeId if present.
      * 
-     * @param connection the connection to update
+     * @param connection the connection to update (preferredEBLProviderCodeId may be null)
      * @return the number of affected rows
      */
     public int update(CarrierEblProviderConnection connection) {

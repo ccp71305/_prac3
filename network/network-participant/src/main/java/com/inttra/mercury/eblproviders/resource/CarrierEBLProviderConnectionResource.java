@@ -3,7 +3,6 @@ package com.inttra.mercury.eblproviders.resource;
 import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
-import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnectionRequest;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.inject.Singleton;
@@ -70,13 +69,12 @@ public class CarrierEBLProviderConnectionResource {
      */
     @POST
     public CarrierEblProviderConnection createConnection(@Context SecurityContext secContxt,
-            @NotNull CarrierEblProviderConnectionRequest request) {
+            @NotNull CarrierEblProviderConnection connection) {
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
-
-        CarrierEblProviderConnection connection = carrierEBLProviderConnectionService
-                .createConnection(principal, request.getCarrierNetworkParticipantId(), request.getEblProviderId());
-        log.info("Successfully created connection with ID: {}", connection.getId());
-        return connection;
+        CarrierEblProviderConnection created = carrierEBLProviderConnectionService
+                .createConnection(principal, connection);
+        log.info("Successfully created connection with ID: {}", created.getId());
+        return created;
     }
 
     /**

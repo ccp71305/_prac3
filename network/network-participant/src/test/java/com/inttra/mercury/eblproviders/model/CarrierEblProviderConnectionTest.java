@@ -3,6 +3,7 @@ package com.inttra.mercury.eblproviders.model;
 import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -30,10 +31,134 @@ import static org.junit.jupiter.api.Assertions.*;
 @Execution(ExecutionMode.CONCURRENT)
 class CarrierEblProviderConnectionTest {
     @Test
+    void nullPreferredEBLProviderCodeId_failsValidation() {
+        CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(1L)
+                .eblProviderId(1L)
+                .preferredEBLProviderCodeId(null)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("preferredEBLProviderCodeId")));
+    }
+
+    @Test
+    void negativePreferredEBLProviderCodeId_failsValidation() {
+        CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(1L)
+                .eblProviderId(1L)
+                .preferredEBLProviderCodeId(-5L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("preferredEBLProviderCodeId")));
+    }
+
+    @Test
+    void zeroPreferredEBLProviderCodeId_failsValidation() {
+        CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(1L)
+                .eblProviderId(1L)
+                .preferredEBLProviderCodeId(0L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("preferredEBLProviderCodeId")));
+    }
+
+    @Test
+    void validPreferredEBLProviderCodeId_passesValidation() {
+        CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(1L)
+                .eblProviderId(1L)
+                .preferredEBLProviderCodeId(7L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
+        assertTrue(violations.stream()
+                .noneMatch(v -> v.getPropertyPath().toString().equals("preferredEBLProviderCodeId")));
+    }
+    @Test
+    @DisplayName("validate() throws on invalid and passes on valid connection")
+    void testValidateMethod() {
+        // Valid case
+        CarrierEblProviderConnection valid = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(10L)
+                .eblProviderId(20L)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        assertTrue(valid.validate().isEmpty(), "Expected no violations for valid object");
+
+        // Null carrierNetworkParticipantId
+        CarrierEblProviderConnection nullCarrier = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(null)
+                .eblProviderId(20L)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> nullCarrierViolations = nullCarrier.validate();
+        assertTrue(nullCarrierViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("carrierNetworkParticipantId")));
+
+        // Negative carrierNetworkParticipantId
+        CarrierEblProviderConnection negCarrier = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(-1L)
+                .eblProviderId(20L)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> negCarrierViolations = negCarrier.validate();
+        assertTrue(negCarrierViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("carrierNetworkParticipantId")));
+
+        // Zero carrierNetworkParticipantId
+        CarrierEblProviderConnection zeroCarrier = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(0L)
+                .eblProviderId(20L)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> zeroCarrierViolations = zeroCarrier.validate();
+        assertTrue(zeroCarrierViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("carrierNetworkParticipantId")));
+
+        // Null eblProviderId
+        CarrierEblProviderConnection nullProvider = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(10L)
+                .eblProviderId(null)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> nullProviderViolations = nullProvider.validate();
+        assertTrue(nullProviderViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("eblProviderId")));
+
+        // Negative eblProviderId
+        CarrierEblProviderConnection negProvider = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(10L)
+                .eblProviderId(-1L)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> negProviderViolations = negProvider.validate();
+        assertTrue(negProviderViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("eblProviderId")));
+
+        // Zero eblProviderId
+        CarrierEblProviderConnection zeroProvider = CarrierEblProviderConnection.builder()
+                .carrierNetworkParticipantId(10L)
+                .eblProviderId(0L)
+                .preferredEBLProviderCodeId(1L)
+                .active(true)
+                .build();
+        Set<ConstraintViolation<CarrierEblProviderConnection>> zeroProviderViolations = zeroProvider.validate();
+        assertTrue(zeroProviderViolations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("eblProviderId")));
+    }
+    @Test
     void nullCarrierNetworkParticipantId_failsValidation() {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(null)
                 .eblProviderId(1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -46,6 +171,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(-1L)
                 .eblProviderId(1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -58,6 +184,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(null)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -69,6 +196,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(-1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -81,6 +209,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(2L)
+                .preferredEBLProviderCodeId(1L)
                 .active(null)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -92,11 +221,11 @@ class CarrierEblProviderConnectionTest {
     void testEqualsAndHashCode() {
         log.debug("Testing equals and hashCode generated by @Data annotation");
         CarrierEblProviderConnection c1 = CarrierEblProviderConnection.builder()
-                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).active(true).build();
+                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).preferredEBLProviderCodeId(1L).active(true).build();
         CarrierEblProviderConnection c2 = CarrierEblProviderConnection.builder()
-                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).active(true).build();
+                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).preferredEBLProviderCodeId(1L).active(true).build();
         CarrierEblProviderConnection c3 = CarrierEblProviderConnection.builder()
-                .id(2L).carrierNetworkParticipantId(2L).eblProviderId(3L).active(true).build();
+                .id(2L).carrierNetworkParticipantId(2L).eblProviderId(3L).preferredEBLProviderCodeId(1L).active(true).build();
 
         assertAll(
                 () -> assertNotNull(c1),
@@ -110,7 +239,7 @@ class CarrierEblProviderConnectionTest {
 
     @Test
     void testToStringWithNulls() {
-        CarrierEblProviderConnection c = CarrierEblProviderConnection.builder().build();
+                CarrierEblProviderConnection c = CarrierEblProviderConnection.builder().preferredEBLProviderCodeId(1L).build();
         String s = c.toString();
         assertTrue(s.contains("id:"));
         assertTrue(s.contains("carrierNetworkParticipantId:"));
@@ -121,7 +250,7 @@ class CarrierEblProviderConnectionTest {
     @Test
     void testAuditTrailCreation() {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
-                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).active(true).build();
+                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).preferredEBLProviderCodeId(1L).active(true).build();
         com.inttra.mercury.auth.model.InttraPrincipal principal = new com.inttra.mercury.auth.model.InttraPrincipal();
         principal.setId("123");
         var trails = c.getAuditTrailsOnCreation(principal);
@@ -131,9 +260,9 @@ class CarrierEblProviderConnectionTest {
     @Test
     void testAuditTrailUpdate() {
         CarrierEblProviderConnection oldObj = CarrierEblProviderConnection.builder()
-                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).active(true).build();
+                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).preferredEBLProviderCodeId(1L).active(true).build();
         CarrierEblProviderConnection newObj = CarrierEblProviderConnection.builder()
-                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(4L).active(false).build();
+                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(4L).preferredEBLProviderCodeId(1L).active(false).build();
         com.inttra.mercury.auth.model.InttraPrincipal principal = new com.inttra.mercury.auth.model.InttraPrincipal();
         principal.setId("123");
         var trails = oldObj.getAuditTrailsOnUpdate(principal, newObj);
@@ -143,7 +272,7 @@ class CarrierEblProviderConnectionTest {
     @Test
     void testAuditTrailDeletion() {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
-                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).active(true).build();
+                .id(1L).carrierNetworkParticipantId(2L).eblProviderId(3L).preferredEBLProviderCodeId(1L).active(true).build();
         com.inttra.mercury.auth.model.InttraPrincipal principal = new com.inttra.mercury.auth.model.InttraPrincipal();
         principal.setId("123");
         var trails = c.getAuditTrailsOnDeletion(principal);
@@ -170,6 +299,7 @@ class CarrierEblProviderConnectionTest {
                 .id(1L)
                 .carrierNetworkParticipantId(100L)
                 .eblProviderId(200L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
 
@@ -195,6 +325,7 @@ class CarrierEblProviderConnectionTest {
                 .id(2L)
                 .carrierNetworkParticipantId(10L)
                 .eblProviderId(20L)
+                .preferredEBLProviderCodeId(1L)
                 .active(false)
                 .build();
         String s = c.toString();
@@ -212,6 +343,7 @@ class CarrierEblProviderConnectionTest {
                 .id(3L)
                 .carrierNetworkParticipantId(11L)
                 .eblProviderId(22L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
 
@@ -219,6 +351,7 @@ class CarrierEblProviderConnectionTest {
                 .id(3L)
                 .carrierNetworkParticipantId(11L)
                 .eblProviderId(23L)
+                .preferredEBLProviderCodeId(1L)
                 .active(false)
                 .build();
 
@@ -238,6 +371,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -251,6 +385,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -264,6 +399,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(Long.MAX_VALUE)
                 .eblProviderId(1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -277,6 +413,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(Long.MAX_VALUE)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -290,6 +427,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(0L)
                 .eblProviderId(1L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -304,6 +442,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(0L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .build();
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -319,6 +458,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(100L)
                 .eblProviderId(200L)
+                .preferredEBLProviderCodeId(1L)
                 .build();
 
         assertNull(c.getId());
@@ -336,6 +476,7 @@ class CarrierEblProviderConnectionTest {
                 .id(1L)
                 .carrierNetworkParticipantId(100L)
                 .eblProviderId(200L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .created(now)
                 .lastModified(now)
@@ -611,6 +752,7 @@ class CarrierEblProviderConnectionTest {
         CarrierEblProviderConnection c = CarrierEblProviderConnection.builder()
                 .carrierNetworkParticipantId(1L)
                 .eblProviderId(2L)
+                .preferredEBLProviderCodeId(1L)
                 .build();
 
         Set<ConstraintViolation<CarrierEblProviderConnection>> violations = validator.validate(c);
@@ -626,6 +768,7 @@ class CarrierEblProviderConnectionTest {
                 .id(1L)
                 .carrierNetworkParticipantId(100L)
                 .eblProviderId(200L)
+                .preferredEBLProviderCodeId(1L)
                 .active(true)
                 .created(now)
                 .lastModified(now)
@@ -655,6 +798,7 @@ class CarrierEblProviderConnectionTest {
                 .id((long) (iteration + 1))
                 .carrierNetworkParticipantId((long) ((iteration % 100) + 1))
                 .eblProviderId((long) ((iteration % 50) + 1))
+                .preferredEBLProviderCodeId((long) ((iteration % 10) + 1))
                 .active(iteration % 2 == 0)
                 .build();
     }

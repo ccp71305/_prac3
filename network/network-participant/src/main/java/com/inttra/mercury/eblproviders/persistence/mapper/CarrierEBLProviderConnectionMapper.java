@@ -26,11 +26,12 @@ public interface CarrierEBLProviderConnectionMapper {
                         @Result(property = "id", column = "id"),
                         @Result(property = "carrierNetworkParticipantId", column = "carrierNetworkParticipantId"),
                         @Result(property = "eblProviderId", column = "eblProviderId"),
+                        @Result(property = "preferredEBLProviderCodeId", column = "preferredEBLProviderCodeId"),
                         @Result(property = "active", column = "active"),
                         @Result(property = "created", column = "created"),
                         @Result(property = "lastModified", column = "lastModified")
         })
-        @Select("SELECT id, carrierNetworkParticipantId, eblProviderId, active, created, lastModified " +
+        @Select("SELECT id, carrierNetworkParticipantId, eblProviderId, preferredEBLProviderCodeId, active, created, lastModified " +
                         "FROM Carrier_EBLProvider_Connection WHERE id = #{id}")
         Optional<CarrierEblProviderConnection> findById(@Param("id") Long id);
 
@@ -42,7 +43,7 @@ public interface CarrierEBLProviderConnectionMapper {
          * @return Optional containing the connection if found
          */
         @ResultMap("CarrierEblProviderConnectionResult")
-        @Select("SELECT id, carrierNetworkParticipantId, eblProviderId, active, created, lastModified " +
+        @Select("SELECT id, carrierNetworkParticipantId, eblProviderId, preferredEBLProviderCodeId, active, created, lastModified " +
                         "FROM Carrier_EBLProvider_Connection WHERE carrierNetworkParticipantId = #{carrierNetworkParticipantId} "
                         +
                         "AND eblProviderId = #{eblProviderId} LIMIT 1")
@@ -54,8 +55,8 @@ public interface CarrierEBLProviderConnectionMapper {
          * Insert a new carrier-eBL provider connection
          */
         @Insert("INSERT INTO Carrier_EBLProvider_Connection " +
-                        "(carrierNetworkParticipantId, eblProviderId, active, created, lastModified) " +
-                        "VALUES (#{carrierNetworkParticipantId}, #{eblProviderId}, #{active}, " +
+                        "(carrierNetworkParticipantId, eblProviderId, preferredEBLProviderCodeId, active, created, lastModified) " +
+                        "VALUES (#{carrierNetworkParticipantId}, #{eblProviderId}, #{preferredEBLProviderCodeId}, #{active}, " +
                         "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
         @Options(useGeneratedKeys = true, keyProperty = "id")
         int insert(CarrierEblProviderConnection connection);
@@ -66,6 +67,7 @@ public interface CarrierEBLProviderConnectionMapper {
         @Update("UPDATE Carrier_EBLProvider_Connection SET " +
                         "carrierNetworkParticipantId = #{carrierNetworkParticipantId}, " +
                         "eblProviderId = #{eblProviderId}, " +
+                        "preferredEBLProviderCodeId = #{preferredEBLProviderCodeId}, " +
                         "active = #{active}, " +
                         "lastModified = CURRENT_TIMESTAMP " +
                         "WHERE id = #{id}")

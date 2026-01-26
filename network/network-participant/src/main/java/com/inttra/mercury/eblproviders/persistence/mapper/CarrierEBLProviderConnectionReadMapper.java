@@ -2,6 +2,7 @@ package com.inttra.mercury.eblproviders.persistence.mapper;
 
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
 import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
+import com.inttra.mercury.eblproviders.persistence.typehandler.PreferredEblCodeTypeHandler;
 import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.util.StringListTypeHandler;
 import org.apache.ibatis.annotations.Many;
@@ -63,11 +64,18 @@ public interface CarrierEBLProviderConnectionReadMapper {
      * @param networkParticipantId carrier network participant ID
      * @return EBLProviderInfo object with name and value
      */
-    @Select("SELECT ep.name AS name, ep.code AS value " +
+    @Select("SELECT ep.name AS name, ep.code AS inttraCode, ep.dcsaCode AS dcsaCode, ect.name AS preferredEblCodeType " +
             " FROM Network.Carrier_EBLProvider_Connection cec"  +
             " INNER JOIN Network.EBLProvider ep ON (cec.eblProviderId = ep.id) " +
+            " INNER JOIN Network.EBLProviderCodeType ect ON ect.id = cec.preferredEBLProviderCodeId " +
             " WHERE cec.active = 1 AND ep.active = 1 AND cec.carrierNetworkParticipantId = #{networkParticipantId} " +
             " ORDER BY ep.id ")
-    EBLProviderInfo getEblProviders(Long networkParticipantId);
+        @Results(id = "EblProviderInfoResult", value = {
+                @Result(property = "name", column = "name"),
+                @Result(property = "inttraCode", column = "inttraCode"),
+                @Result(property = "dcsaCode", column = "dcsaCode"),
+                @Result(property = "preferredEblCodeType", column = "preferredEblCodeType", typeHandler = PreferredEblCodeTypeHandler.class)
+        })
+    List<EBLProviderInfo> getEblProviders(Long networkParticipantId);
 
 }
