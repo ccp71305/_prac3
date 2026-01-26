@@ -2,6 +2,8 @@ package com.inttra.mercury.base;
 
 import com.inttra.mercury.alias.persistence.ParticipantAliasMapper;
 import com.inttra.mercury.alias.persistence.ParticipantAliasReadOnlyMapper;
+import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailMapper;
+import com.inttra.mercury.audittrail.persistance.mapper.AuditTrailReadOnlyMapper;
 import com.inttra.mercury.connections.persistence.mapper.CarrierConnectionMapper;
 import com.inttra.mercury.connections.persistence.ConnectionsDaoTest;
 import com.inttra.mercury.rewards.service.RewardsServiceTest;
@@ -12,6 +14,9 @@ import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleInttraMap
 import com.inttra.mercury.connections.persistence.mapper.ConnectionRuleMapper;
 import com.inttra.mercury.connections.persistence.mapper.ConnectionsMapper;
 import com.inttra.mercury.db.migration.ServiceName;
+import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
+import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
+import com.inttra.mercury.eblproviders.persistence.mapper.EBLProviderMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapper;
 import com.inttra.mercury.geography.persistence.mapper.aurora.CountryMapperReadOnly;
 import com.inttra.mercury.globalcompany.persistence.GlobalCompanyMapper;
@@ -127,7 +132,15 @@ public abstract class NetworkParticipantIntegrationTestBase {
             ModuleReadOnlyMapper.class,
 
             // Global company mapper
-            GlobalCompanyMapper.class);
+            GlobalCompanyMapper.class, 
+                                        
+            EBLProviderMapper.class,
+            AuditTrailMapper.class,
+            AuditTrailReadOnlyMapper.class, 
+            CarrierEBLProviderConnectionMapper.class,
+            CarrierEBLProviderConnectionReadMapper.class
+                                            
+        );
 
     /**
      * Static list of service names required for database migration in network

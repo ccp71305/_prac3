@@ -26,12 +26,10 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- Mockito JUnit Jupiter extension for JUnit 5 support -->
         <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-junit-jupiter</artifactId>
-            <version>5.8.0</version>
-            <scope>test</scope>
+            <groupId>com.inttra.mercury</groupId>
+            <artifactId>models-interfaces</artifactId>
+            <version>1.0</version>
         </dependency>
     </dependencies>
 
