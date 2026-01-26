@@ -4,6 +4,7 @@ import com.inttra.mercury.audittrail.model.AuditTrail;
 import com.inttra.mercury.audittrail.model.CompareField;
 import com.inttra.mercury.audittrail.model.Field;
 import com.inttra.mercury.auth.model.InttraPrincipal;
+import com.inttra.mercury.utils.NetworkObject;
 
 import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public abstract class ComparableObject<T> {
+public abstract class ComparableObject<T> extends NetworkObject<T> {
 
     private static final String NULL_STR = "EMPTY";
 
