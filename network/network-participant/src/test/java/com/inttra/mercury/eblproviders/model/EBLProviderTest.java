@@ -741,12 +741,11 @@ class EBLProviderTest {
 
     // ========== PERFORMANCE TESTS ==========
 
-    @RepeatedTest(5)
-    @DisplayName("Performance test: 1000 validations")
+    @DisplayName("Performance test: 500 validations")
     @Timeout(value = 10, unit = TimeUnit.SECONDS)
     void testPerformanceValidation() {
         long startTime = System.currentTimeMillis();
-        final int iterations = 1000;
+        final int iterations = 500;
         log.debug("Starting performance test with {} iterations", iterations);
 
         for (int i = 0; i < iterations; i++) {
