@@ -24,6 +24,7 @@ import static org.mockito.Mockito.*;
  */
 class EBLProviderDaoTest {
 
+    
     private EBLProviderMapper mapper;
     private EBLProviderDao dao;
 
@@ -75,6 +76,17 @@ class EBLProviderDaoTest {
         when(mapper.findByNameAndCode("A", "B")).thenReturn(Optional.of(buildProvider(1L)));
         assertTrue(dao.findByNameAndCode("A", "B").isPresent());
         verify(mapper).findByNameAndCode("A", "B");
+    }
+
+    @Test
+    @DisplayName("findByNameAndDCSACode delegates")
+    void testFindByNameAndDCSACode() {
+        EBLProvider provider = buildProvider(42L);
+        when(mapper.findByNameAndDCSACode("ProviderX", "DCSA42")).thenReturn(Optional.of(provider));
+        Optional<EBLProvider> result = dao.findByNameAndDCSACode("ProviderX", "DCSA42");
+        assertTrue(result.isPresent());
+        assertEquals("Provider42", result.get().getName());
+        verify(mapper).findByNameAndDCSACode("ProviderX", "DCSA42");
     }
 
     @Test

@@ -165,8 +165,8 @@ class EBLProviderResourceTest {
         // Arrange
         EBLProvider provider = createTestProvider(null, "WaveBL", "WL");
         EBLProvider createdProvider = createTestProvider(1L, "WaveBL", "WL");
-        when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
-                .thenReturn(createdProvider);
+        when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
+            .thenReturn(createdProvider);
 
         // Act
         Response response = resource.createProvider(mockSecurityContext, provider);
@@ -178,9 +178,8 @@ class EBLProviderResourceTest {
         assertNotNull(result);
         assertEquals(1L, result.getId());
         verify(mockService, times(1)).createProvider(
-                any(InttraPrincipal.class),
-                eq("WaveBL"),
-                eq("WL"));
+            any(InttraPrincipal.class),
+            any(EBLProvider.class));
         log.debug("CREATE provider test passed");
     }
 
@@ -191,8 +190,8 @@ class EBLProviderResourceTest {
         // Arrange
         EBLProvider provider = createTestProvider(null, providerName, "CODE");
         EBLProvider createdProvider = createTestProvider(1L, providerName, "CODE");
-        when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
-                .thenReturn(createdProvider);
+        when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
+            .thenReturn(createdProvider);
 
         // Act
         Response response = resource.createProvider(mockSecurityContext, provider);
@@ -201,9 +200,8 @@ class EBLProviderResourceTest {
         assertNotNull(response);
         assertEquals(Response.Status.CREATED.getStatusCode(), response.getStatus());
         verify(mockService, times(1)).createProvider(
-                any(InttraPrincipal.class),
-                eq(providerName),
-                anyString());
+            any(InttraPrincipal.class),
+            any(EBLProvider.class));
         log.debug("CREATE provider test passed for name: {}", providerName);
     }
 
@@ -214,8 +212,8 @@ class EBLProviderResourceTest {
         // Arrange
         EBLProvider provider = createTestProvider(null, "Provider", providerCode);
         EBLProvider createdProvider = createTestProvider(1L, "Provider", providerCode);
-        when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
-                .thenReturn(createdProvider);
+        when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
+            .thenReturn(createdProvider);
 
         // Act
         Response response = resource.createProvider(mockSecurityContext, provider);
@@ -224,9 +222,8 @@ class EBLProviderResourceTest {
         assertNotNull(response);
         assertEquals(Response.Status.CREATED.getStatusCode(), response.getStatus());
         verify(mockService, times(1)).createProvider(
-                any(InttraPrincipal.class),
-                anyString(),
-                eq(providerCode));
+            any(InttraPrincipal.class),
+            any(EBLProvider.class));
         log.debug("CREATE provider test passed for code: {}", providerCode);
     }
 
@@ -845,8 +842,8 @@ class EBLProviderResourceTest {
         // Arrange
         EBLProvider provider = createTestProvider(null, singleChar, "CD");
         EBLProvider createdProvider = createTestProvider(1L, singleChar, "CD");
-        when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
-                .thenReturn(createdProvider);
+        when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
+            .thenReturn(createdProvider);
 
         // Act
         Response response = resource.createProvider(mockSecurityContext, provider);
@@ -863,8 +860,8 @@ class EBLProviderResourceTest {
         // Arrange
         EBLProvider provider = createTestProvider(null, alphanumeric, "CD");
         EBLProvider createdProvider = createTestProvider(1L, alphanumeric, "CD");
-        when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
-                .thenReturn(createdProvider);
+        when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
+            .thenReturn(createdProvider);
 
         // Act
         Response response = resource.createProvider(mockSecurityContext, provider);
@@ -889,7 +886,7 @@ class EBLProviderResourceTest {
             log.debug("Whitespace variation correctly rejected: {}", whitespaceValue);
         } else {
             EBLProvider createdProvider = createTestProvider(1L, whitespaceValue, "CD");
-            when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
+                when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
                     .thenReturn(createdProvider);
 
             Response response = resource.createProvider(mockSecurityContext, provider);
@@ -905,8 +902,8 @@ class EBLProviderResourceTest {
         String longName = "A".repeat(1000);
         EBLProvider provider = createTestProvider(null, longName, "CD");
         EBLProvider createdProvider = createTestProvider(1L, longName, "CD");
-        when(mockService.createProvider(any(InttraPrincipal.class), anyString(), anyString()))
-                .thenReturn(createdProvider);
+        when(mockService.createProvider(any(InttraPrincipal.class), any(EBLProvider.class)))
+            .thenReturn(createdProvider);
 
         // Act
         Response response = resource.createProvider(mockSecurityContext, provider);

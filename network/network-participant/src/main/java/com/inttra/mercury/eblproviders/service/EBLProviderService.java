@@ -6,7 +6,6 @@ import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.EBLProvider;
 import com.inttra.mercury.eblproviders.persistence.EBLProviderDao;
-import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.WebApplicationException;
@@ -14,6 +13,7 @@ import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.guice.transactional.Transactional;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -26,7 +26,6 @@ public class EBLProviderService {
 
     private final EBLProviderDao eblProviderDao;
     private final AuditTrailService auditTrailService;
-    private final NetworkParticipantReadService networkParticipantReadService;
 
     /**
      * Constructor for dependency injection using Google Guice
@@ -35,11 +34,9 @@ public class EBLProviderService {
      */
     @Inject
     public EBLProviderService(final EBLProviderDao eblProviderDao,
-            final AuditTrailService auditTrailService,
-            final NetworkParticipantReadService networkParticipantReadService) {
+            final AuditTrailService auditTrailService) {
         this.eblProviderDao = eblProviderDao;
         this.auditTrailService = auditTrailService;
-        this.networkParticipantReadService = networkParticipantReadService;
     }
 
     /**
@@ -72,39 +69,54 @@ public class EBLProviderService {
      */
 
     @Transactional
-    public EBLProvider createProvider(InttraPrincipal inttraPrincipal, @NotNull String name, @NotNull String code) {
-        
-        // Validate input parameters
-        validateProviderName(name);
-        validateProviderCode(code);
+    public EBLProvider createProvider(InttraPrincipal inttraPrincipal, EBLProvider provider) {
+        validateProviderInput(provider);
 
-        EBLProvider provider = EBLProvider.builder()
-                .name(name.trim())
-                .code(code.trim().toUpperCase())
-                .active(true)
-                .build();
+         // Normalize fields before duplicate checks
+        provider.setName(provider.getName().trim());
+        provider.setCode(provider.getCode().trim().toUpperCase());
+        provider.setDcsaCode(provider.getDcsaCode().trim().toUpperCase());
 
-        // Check for existing provider with same name and code
-        Optional<EBLProvider> existing = eblProviderDao.findByNameAndCode(provider.getName(), provider.getCode());
-        if (existing.isPresent()) {
-            log.warn("Attempt to create duplicate eBL provider with name='{}' and code='{}'", name, code);
-            throw new IllegalArgumentException("eBL provider already exists with name: " + name + " and code: " + code);
+        // Check for duplicates by name/code
+        Optional<EBLProvider> existingByNameCode = eblProviderDao.findByNameAndCode(provider.getName(), provider.getCode());
+        if (existingByNameCode.isPresent()) {
+            throw new IllegalArgumentException("eBL provider already exists with name: " + provider.getName() + " and code: " + provider.getCode());
+        }
+        Optional<EBLProvider> existingByNameDCSA = eblProviderDao.findByNameAndDCSACode(provider.getName(),
+                provider.getDcsaCode());
+        if (existingByNameDCSA.isPresent()) {
+            throw new IllegalArgumentException("eBL provider already exists with name: " + provider.getName()
+                    + " and DCSA code: " + provider.getDcsaCode());
+        }
+
+        // Set createdBy/updatedBy from principal if present
+        if (inttraPrincipal != null) {
+            provider.setCreatedBy(inttraPrincipal.getCompanyName());
+            provider.setUpdatedBy(inttraPrincipal.getCompanyName());
         }
 
         int result = eblProviderDao.insert(provider);
-
         if (result == 0) {
-            log.error("Failed to create eBL provider with name: {} and code: {}", name, code);
-            throw new WebApplicationException("Failed to create eBL provider",
-                    Response.Status.INTERNAL_SERVER_ERROR);
+            throw new WebApplicationException("Failed to create eBL provider", Response.Status.INTERNAL_SERVER_ERROR);
         }
-
-        log.info("Successfully created eBL provider with ID: {}", provider.getId());
 
         EBLProvider created = getProvider(provider.getId());
         addAuditTrails(inttraPrincipal, null, created);
-
         return created;
+    }
+
+    /**
+     * Validates the EBLProvider input for null and constraint violations.
+     * Throws WebApplicationException (400) if invalid.
+     */
+    private void validateProviderInput(EBLProvider provider) {
+        Objects.requireNonNull(provider, "EBLProvider must not be null");
+        var violations = provider.validate();
+        if (!violations.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            violations.forEach(v -> sb.append(v.getPropertyPath()).append(": ").append(v.getMessage()).append("; "));
+            throw new WebApplicationException("Invalid EBLProvider: " + sb, Response.Status.BAD_REQUEST);
+        }
     }
 
     /**
@@ -131,13 +143,11 @@ public class EBLProviderService {
         // Verify provider exists and capture previous state for audit
         EBLProvider previous = getProvider(provider.getId());
 
-        // Validate updated fields (always validate regardless of null)
-        validateProviderName(provider.getName());
-        validateProviderCode(provider.getCode());
 
         // Normalize fields (validation ensures they are not null/empty)
         provider.setName(provider.getName().trim());
         provider.setCode(provider.getCode().trim().toUpperCase());
+        provider.setDcsaCode(provider.getDcsaCode().trim().toUpperCase());
 
         int result = eblProviderDao.update(provider);
 
@@ -321,57 +331,6 @@ public class EBLProviderService {
         if (auditTrailList != null && !auditTrailList.isEmpty()) {
             auditTrailService.addAuditTrails(auditTrailList);
         }
-    }
-
-    /**
-     * Validate provider name
-     * 
-     * @param name the name to validate
-     */
-    private void validateProviderName(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            throw new WebApplicationException("Provider name cannot be empty",
-                    Response.Status.BAD_REQUEST);
-        }
-        if (name.trim().length() > 128) {
-            throw new WebApplicationException("Provider name cannot exceed 128 characters",
-                    Response.Status.BAD_REQUEST);
-        }
-    }
-
-    /**
-     * Validate provider code
-     * 
-     * @param code the code to validate
-     */
-    private void validateProviderCode(String code) {
-        if (code == null || code.trim().isEmpty()) {
-            throw new WebApplicationException("Provider code cannot be empty",
-                    Response.Status.BAD_REQUEST);
-        }
-        if (code.trim().length() > 64) {
-            throw new WebApplicationException("Provider code cannot exceed 64 characters",
-                    Response.Status.BAD_REQUEST);
-        }
-        // Validate code format - only alphanumeric characters and underscore
-        if (!code.trim().matches("^[A-Za-z0-9_]+$")) {
-            throw new WebApplicationException("Provider code can only contain letters, numbers, and underscores",
-                    Response.Status.BAD_REQUEST);
-        }
-    }
-
-    /**
-     * Get all active eBL providers connected to a carrier by
-     * carrierNetworkParticipantId.
-     * 
-     * @param carrierNetworkParticipantId the carrier network participant ID
-     * @return list of connected active eBL providers
-     */
-    public List<EBLProvider> getCarrierConnectedEBLProviders(@NotNull Long carrierNetworkParticipantId) {
-        log.debug("Retrieving carrier-connected eBL providers for carrierNetworkParticipantId: {}",
-                carrierNetworkParticipantId);
-        networkParticipantReadService.validateAndGetCarrierNetworkParticipant(carrierNetworkParticipantId);
-        return eblProviderDao.findCarrierConnectedEBLProviders(carrierNetworkParticipantId);
     }
 
 }

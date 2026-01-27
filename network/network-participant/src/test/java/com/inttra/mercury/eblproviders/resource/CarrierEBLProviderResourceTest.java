@@ -569,11 +569,13 @@ class CarrierEBLProviderResourceTest {
                     .eblProviders(Arrays.asList(
                             EBLProviderInfo.builder()
                                     .name("Provider" + i)
-                                    .value("P" + i)
+                                    .inttraCode("P" + i)
+                                    .dcsaCode("DCSA" + i)
                                     .build(),
                             EBLProviderInfo.builder()
                                     .name("Provider" + (i + 1))
-                                    .value("P" + (i + 1))
+                                    .inttraCode("P" + (i + 1))
+                                    .dcsaCode("DCSA" + (i + 1))
                                     .build()))
                     .build());
         }
