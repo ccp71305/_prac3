@@ -288,4 +288,12 @@ public class UserDao {
     public void deleteUserCompanyById(Integer userCompanyId) {
         userMapper.deleteUserCompanyById(userCompanyId);
     }
+
+    public List<UserCompany> getPreferredOneUserDetailsForInttraCompanyId(int parentInttraCompanyId) {
+        return userReadOnlyMapper.getPreferredOneUserDetailsForInttraCompanyId(parentInttraCompanyId);
+    }
+
+    public List<UserCompany> getLinkedUserByUserId(Integer userId) {
+        return userMapper.getUserCompaniesForParent(userId);
+    }
 }
