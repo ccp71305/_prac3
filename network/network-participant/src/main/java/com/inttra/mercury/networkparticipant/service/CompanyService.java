@@ -386,6 +386,26 @@ public class CompanyService {
             userCompanyIdsToBeDeleted.forEach(id -> userService.deleteUserCompanyById(id));
         }
 
+        // Preferred one users for the Parent Company Id
+        List<UserCompany> userCompaniesWithPreferredOneForParentCompanyId = userService.getPreferredOneUserDetailsForInttraCompanyId(parentInttraCompanyId);
+
+        if (!userCompaniesWithPreferredOneForParentCompanyId.isEmpty()) {
+            List<Integer> userCompanyIdsToBeDeletedForParentCompany = userCompaniesWithPreferredOneForParentCompanyId.stream()
+                    .flatMap(userCompany -> {
+                                        List<UserCompany> linkedUsers = userService.getLinkedUserByUserId(userCompany.getUserId());
+                                        return linkedUsers != null ? linkedUsers.stream() : Stream.empty();
+                                    })
+                    .filter(userCompanyCreatedForParentCompany ->
+                            companyIdsInHierarchy.contains(userCompanyCreatedForParentCompany.getInttraCompanyId()))
+                    .map(UserCompany::getId)
+                    .collect(Collectors.toList());
+
+            if (!userCompanyIdsToBeDeletedForParentCompany.isEmpty()) {
+                log.info("Deleting UserCompany links with IDs: {}", userCompanyIdsToBeDeletedForParentCompany);
+                userCompanyIdsToBeDeletedForParentCompany.forEach(id -> userService.deleteUserCompanyById(id));
+            }
+        }
+
 
     }
 

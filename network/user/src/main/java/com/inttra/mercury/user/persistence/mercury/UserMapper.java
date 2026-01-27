@@ -154,4 +154,8 @@ public interface UserMapper {
     @Delete("DELETE FROM Network.UserCompany uc "+
             "WHERE uc.id = #{userCompanyId}")
     void deleteUserCompanyById(Integer userCompanyId);
-}
+
+    @Select("SELECT uc.id, uc.userId, uc.inttraCompanyId,  uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc " +
+            "where uc.userId = #{userId} and preferred =0")
+    List<UserCompany> getUserCompaniesForParent(Integer userId);}
