@@ -72,6 +72,11 @@ public class EBLProviderService {
     public EBLProvider createProvider(InttraPrincipal inttraPrincipal, EBLProvider provider) {
         validateProviderInput(provider);
 
+         // Normalize fields before duplicate checks
+        provider.setName(provider.getName().trim());
+        provider.setCode(provider.getCode().trim().toUpperCase());
+        provider.setDcsaCode(provider.getDcsaCode().trim().toUpperCase());
+
         // Check for duplicates by name/code
         Optional<EBLProvider> existingByNameCode = eblProviderDao.findByNameAndCode(provider.getName(), provider.getCode());
         if (existingByNameCode.isPresent()) {
