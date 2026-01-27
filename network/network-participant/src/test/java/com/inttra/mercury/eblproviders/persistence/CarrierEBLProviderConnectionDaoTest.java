@@ -4,10 +4,13 @@ import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
 import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
+import com.inttra.mercury.eblproviders.model.PreferredEblCodeType;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -20,18 +23,28 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyLong;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests for {@link CarrierEBLProviderConnectionDao} ensuring delegation to
  * underlying mappers.
  * Includes performance and concurrency patterns per custom guidelines.
  */
-@Execution(ExecutionMode.CONCURRENT)
 @DisplayName("CarrierEBLProviderConnectionDao Tests")
 @lombok.extern.slf4j.Slf4j
 class CarrierEBLProviderConnectionDaoTest {
+    // Removed tests for preferredEBLProviderCodeId as the field/method does not exist in CarrierEblProviderConnection
 
     private CarrierEBLProviderConnectionMapper writeMapper;
     private CarrierEBLProviderConnectionReadMapper readMapper;
@@ -211,10 +224,17 @@ class CarrierEBLProviderConnectionDaoTest {
 
     static List<Arguments> providerInfoScenarios() {
         return List.of(
-            Arguments.of("CMA1", List.of(EBLProviderInfo.builder().name("WAVE BL").value("WL").build())),
-            Arguments.of("MSC2", List.of(EBLProviderInfo.builder().name("Bolero").value("BO").build(), EBLProviderInfo.builder().name("CMA CGM").value("CC").build())),
+            Arguments.of("CMA1", List.of(
+                EBLProviderInfo.builder().name("WAVE BL").inttraCode("WL").dcsaCode("DCSA-WL").preferredEblCodeType(PreferredEblCodeType.DCSA).build()
+            )),
+            Arguments.of("MSC2", List.of(
+                EBLProviderInfo.builder().name("Bolero").inttraCode("BO").dcsaCode("DCSA-BO").preferredEblCodeType(PreferredEblCodeType.INTTRA).build(),
+                EBLProviderInfo.builder().name("CMA CGM").inttraCode("CC").dcsaCode("DCSA-CC").preferredEblCodeType(PreferredEblCodeType.DCSA).build()
+            )),
             Arguments.of("ONE3", List.of()), // edge: empty providers
-            Arguments.of("", List.of(EBLProviderInfo.builder().name("").value("").build())) // edge: blank fields
+            Arguments.of("", List.of(
+                EBLProviderInfo.builder().name("").inttraCode("").dcsaCode("").preferredEblCodeType(PreferredEblCodeType.INTTRA).build()
+            )) // edge: blank fields
         );
     }
 

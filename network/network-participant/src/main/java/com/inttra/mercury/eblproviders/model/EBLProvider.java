@@ -54,7 +54,7 @@ public class EBLProvider extends ComparableObject<EBLProvider> {
     private String code;
 
     /**
-     * DCSA code for the eBL provider (nullable, new field)
+     * DCSA code for the eBL provider (new field)
      */
     @NotBlank(message = "EBL provider DCSA code cannot be blank")
     @Size(max = 64, message = "DCSA code cannot exceed 64 characters")
@@ -93,14 +93,12 @@ public class EBLProvider extends ComparableObject<EBLProvider> {
 
     @Override
     public String toString() {
-        return String.format("id: %s, name: %s, code: %s, dcsaCode: %s, active: %s, createdBy: %s, updatedBy: %s",
+        return String.format("id: %s, name: %s, code: %s, dcsaCode: %s, active: %s",
                 this.id == null ? "" : this.id.toString(),
                 this.name == null ? "" : this.name,
                 this.code == null ? "" : this.code,
                 this.dcsaCode == null ? "" : this.dcsaCode,
-                this.active == null ? "" : this.active.toString(),
-                this.createdBy == null ? "" : this.createdBy,
-                this.updatedBy == null ? "" : this.updatedBy);
+                this.active == null ? "" : this.active.toString());
     }
 
     @Override
