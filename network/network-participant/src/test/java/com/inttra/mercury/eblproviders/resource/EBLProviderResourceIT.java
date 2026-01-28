@@ -163,4 +163,77 @@ public class EBLProviderResourceIT extends NetworkParticipantIntegrationTestBase
     }
 
     // Additional integration tests for create, update, delete, activate, deactivate can be added as needed.
+
+    /**
+     * Validation: missing required fields (name)
+     */
+    @Test(expected = WebApplicationException.class)
+    public void testCreateProvider_MissingName() {
+        EBLProvider provider = EBLProvider.builder()
+                // .name("NoName") // missing
+                .code("NONAME")
+                .dcsaCode("DCSA_NONAME")
+                .active(true)
+                .build();
+        instance.createProvider(getSecurityContext(), provider);
+    }
+
+    /**
+     * Validation: missing required fields (code)
+     */
+    @Test(expected = WebApplicationException.class)
+    public void testCreateProvider_MissingCode() {
+        EBLProvider provider = EBLProvider.builder()
+                .name("NoCode")
+                // .code("NOCODE") // missing
+                .dcsaCode("DCSA_NOCODE")
+                .active(true)
+                .build();
+        instance.createProvider(getSecurityContext(), provider);
+    }
+
+    /**
+     * Validation: duplicate code (should fail with 400 or 409)
+     */
+    @Test
+    public void testCreateProvider_DuplicateCode() {
+        EBLProvider provider = EBLProvider.builder()
+                .name("DupCode")
+                .code("DUPLICATE_CODE")
+                .dcsaCode("DCSA_DUP")
+                .active(true)
+                .build();
+        EBLProvider created = instance.createProvider(getSecurityContext(), provider).readEntity(EBLProvider.class);
+        assertNotNull(created);
+        try {
+            instance.createProvider(getSecurityContext(), provider);
+            fail("Expected WebApplicationException for duplicate code");
+        } catch (WebApplicationException e) {
+            assertTrue(e.getResponse().getStatus() == 400 || e.getResponse().getStatus() == 409);
+        } finally {
+            instance.deleteProvider(getSecurityContext(), created.getId());
+        }
+    }
+
+    /**
+     * Validation: update non-existent provider (should 404)
+     */
+    @Test(expected = WebApplicationException.class)
+    public void testUpdateProvider_NotFound() {
+        EBLProvider provider = EBLProvider.builder()
+                .name("NotFound")
+                .code("NOTFOUND")
+                .dcsaCode("DCSA_NOTFOUND")
+                .active(true)
+                .build();
+        instance.updateProvider(getSecurityContext(), -999L, provider);
+    }
+
+    /**
+     * Validation: delete non-existent provider (should 404)
+     */
+    @Test(expected = WebApplicationException.class)
+    public void testDeleteProvider_NotFound() {
+        instance.deleteProvider(getSecurityContext(), -999L);
+    }
 }

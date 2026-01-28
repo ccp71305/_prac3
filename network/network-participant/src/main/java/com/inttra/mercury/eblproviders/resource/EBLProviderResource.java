@@ -82,22 +82,8 @@ public class EBLProviderResource {
     @Timed
     public Response createProvider(@Context SecurityContext secContxt, @Valid @NotNull EBLProvider provider) {
         log.info("REST request to create eBL provider: {}", JsonSupport.toJson(provider));
-
-        if (provider == null) {
-            throw new WebApplicationException("Provider request cannot be null", Response.Status.BAD_REQUEST);
-        }
-
-        if (provider.getName() == null || provider.getName().trim().isEmpty()) {
-            throw new WebApplicationException("Provider name is required", Response.Status.BAD_REQUEST);
-        }
-
-        if (provider.getCode() == null || provider.getCode().trim().isEmpty()) {
-            throw new WebApplicationException("Provider code is required", Response.Status.BAD_REQUEST);
-        }
-
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
         EBLProvider createdProvider = eblProviderService.createProvider(principal, provider);
-
         log.info("Successfully created eBL provider with ID: {}", createdProvider.getId());
         return Response.status(Response.Status.CREATED).entity(createdProvider).build();
     }
@@ -116,14 +102,6 @@ public class EBLProviderResource {
             @Context SecurityContext secContxt,
             @PathParam("providerId") @NotNull Long providerId,
             @Valid @NotNull EBLProvider provider) {
-        
-        if (providerId == null || providerId <= 0) {
-            throw new WebApplicationException("Invalid provider ID", Response.Status.BAD_REQUEST);
-        }
-
-        if (provider == null) {
-            throw new WebApplicationException("Provider data cannot be null", Response.Status.BAD_REQUEST);
-        }
 
         // Ensure the ID in the path matches the provider object
         provider.setId(providerId);

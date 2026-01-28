@@ -76,6 +76,7 @@ public class EBLProviderService {
         provider.setName(provider.getName().trim());
         provider.setCode(provider.getCode().trim().toUpperCase());
         provider.setDcsaCode(provider.getDcsaCode().trim().toUpperCase());
+        provider.setActive(true);
 
         // Check for duplicates by name/code
         Optional<EBLProvider> existingByNameCode = eblProviderDao.findByNameAndCode(provider.getName(), provider.getCode());
@@ -91,8 +92,8 @@ public class EBLProviderService {
 
         // Set createdBy/updatedBy from principal if present
         if (inttraPrincipal != null) {
-            provider.setCreatedBy(inttraPrincipal.getCompanyName());
-            provider.setUpdatedBy(inttraPrincipal.getCompanyName());
+            provider.setCreatedBy(inttraPrincipal.getName());
+            provider.setUpdatedBy(inttraPrincipal.getName());
         }
 
         int result = eblProviderDao.insert(provider);
@@ -110,7 +111,9 @@ public class EBLProviderService {
      * Throws WebApplicationException (400) if invalid.
      */
     private void validateProviderInput(EBLProvider provider) {
-        Objects.requireNonNull(provider, "EBLProvider must not be null");
+        Objects.requireNonNull(provider, () -> {
+            throw new WebApplicationException("EBLProvider must not be null", Response.Status.BAD_REQUEST);
+        });
         var violations = provider.validate();
         if (!violations.isEmpty()) {
             StringBuilder sb = new StringBuilder();
@@ -135,7 +138,7 @@ public class EBLProviderService {
             throw new WebApplicationException("Provider ID is required for update",
                     Response.Status.BAD_REQUEST);
         }
-
+        validateProviderInput(provider);
         if (provider.getActive() == null) {
             provider.setActive(true); // Default to active if not specified
         }
@@ -148,6 +151,11 @@ public class EBLProviderService {
         provider.setName(provider.getName().trim());
         provider.setCode(provider.getCode().trim().toUpperCase());
         provider.setDcsaCode(provider.getDcsaCode().trim().toUpperCase());
+
+
+        if (inttraPrincipal != null) {
+            provider.setUpdatedBy(inttraPrincipal.getName());
+        }
 
         int result = eblProviderDao.update(provider);
 
@@ -228,7 +236,8 @@ public class EBLProviderService {
             return previous;
         }
 
-        int result = eblProviderDao.activate(providerId);
+        String updatedBy = inttraPrincipal != null ? inttraPrincipal.getName() : null;
+        int result = eblProviderDao.activate(providerId, updatedBy);
 
         if (result == 0) {
             log.error("Failed to activate eBL provider with ID: {}", providerId);
@@ -263,7 +272,8 @@ public class EBLProviderService {
             return previous;
         }
 
-        int result = eblProviderDao.deactivate(providerId);
+        String updatedBy = inttraPrincipal.getName();
+        int result = eblProviderDao.deactivate(providerId, updatedBy);
 
         if (result == 0) {
             log.error("Failed to deactivate eBL provider with ID: {}", providerId);

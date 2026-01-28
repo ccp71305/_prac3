@@ -34,4 +34,10 @@ public class CarrierEblProviderConnectionRequest {
     @Positive(message = "eBL provider ID must be positive")
     @JsonProperty("eblProviderId")
     private Long eblProviderId;
+
+    /**
+     * The preferred EBL provider code type ID (nullable, optional)
+     */
+    @JsonProperty("preferredEBLProviderCodeId")
+    private Long preferredEBLProviderCodeId;
 }

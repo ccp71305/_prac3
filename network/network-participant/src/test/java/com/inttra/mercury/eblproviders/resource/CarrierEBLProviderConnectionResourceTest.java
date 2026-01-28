@@ -2,7 +2,6 @@ package com.inttra.mercury.eblproviders.resource;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
-import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnectionRequest;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
 import jakarta.ws.rs.core.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
@@ -16,10 +15,21 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 
 /**
  * Comprehensive unit tests for CarrierEBLProviderConnectionResource.
@@ -118,35 +128,33 @@ class CarrierEBLProviderConnectionResourceTest {
 
     @Test
     @DisplayName("Test createConnection with valid request")
-    void testCreateConnectionWithValidRequest() {
+        void testCreateConnectionWithValidRequest() {
         // Arrange
-        CarrierEblProviderConnectionRequest request = createTestRequest(1L, 2L);
+        CarrierEblProviderConnection request = createTestConnection(null);
         CarrierEblProviderConnection expectedConnection = createTestConnection(1L);
-        when(mockService.createConnection(any(InttraPrincipal.class), anyLong(), anyLong()))
-                .thenReturn(expectedConnection);
+        when(mockService.createConnection(any(InttraPrincipal.class), any(CarrierEblProviderConnection.class)))
+            .thenReturn(expectedConnection);
 
         // Act
         CarrierEblProviderConnection result = resource.createConnection(mockSecurityContext, request);
 
         // Assert
         assertNotNull(result);
-        assertEquals(1L, result.getId());
         verify(mockService, times(1)).createConnection(
-                any(InttraPrincipal.class),
-                eq(1L),
-                eq(2L));
+            any(InttraPrincipal.class),
+            eq(request));
         // No log
-    }
+        }
 
     @ParameterizedTest
     @ValueSource(longs = { 1L, 100L, 999999L })
     @DisplayName("Test createConnection with various carrier IDs")
-    void testCreateConnectionWithVariousCarrierIds(Long carrierId) {
+        void testCreateConnectionWithVariousCarrierIds(Long carrierId) {
         // Arrange
-        CarrierEblProviderConnectionRequest request = createTestRequest(carrierId, 2L);
+        CarrierEblProviderConnection request = createTestConnection(null).toBuilder().carrierNetworkParticipantId(carrierId).build();
         CarrierEblProviderConnection expectedConnection = createTestConnection(1L);
-        when(mockService.createConnection(any(InttraPrincipal.class), anyLong(), anyLong()))
-                .thenReturn(expectedConnection);
+        when(mockService.createConnection(any(InttraPrincipal.class), any(CarrierEblProviderConnection.class)))
+            .thenReturn(expectedConnection);
 
         // Act
         CarrierEblProviderConnection result = resource.createConnection(mockSecurityContext, request);
@@ -154,21 +162,20 @@ class CarrierEBLProviderConnectionResourceTest {
         // Assert
         assertNotNull(result);
         verify(mockService, times(1)).createConnection(
-                any(InttraPrincipal.class),
-                eq(carrierId),
-                anyLong());
+            any(InttraPrincipal.class),
+            eq(request));
         // No log
-    }
+        }
 
     @ParameterizedTest
     @ValueSource(longs = { 1L, 50L, 100L })
     @DisplayName("Test createConnection with various provider IDs")
-    void testCreateConnectionWithVariousProviderIds(Long providerId) {
+        void testCreateConnectionWithVariousProviderIds(Long providerId) {
         // Arrange
-        CarrierEblProviderConnectionRequest request = createTestRequest(1L, providerId);
+        CarrierEblProviderConnection request = createTestConnection(null).toBuilder().eblProviderId(providerId).build();
         CarrierEblProviderConnection expectedConnection = createTestConnection(1L);
-        when(mockService.createConnection(any(InttraPrincipal.class), anyLong(), anyLong()))
-                .thenReturn(expectedConnection);
+        when(mockService.createConnection(any(InttraPrincipal.class), any(CarrierEblProviderConnection.class)))
+            .thenReturn(expectedConnection);
 
         // Act
         CarrierEblProviderConnection result = resource.createConnection(mockSecurityContext, request);
@@ -176,16 +183,14 @@ class CarrierEBLProviderConnectionResourceTest {
         // Assert
         assertNotNull(result);
         verify(mockService, times(1)).createConnection(
-                any(InttraPrincipal.class),
-                anyLong(),
-                eq(providerId));
+            any(InttraPrincipal.class),
+            eq(request));
         // No log
-    }
+        }
 
     @Test
     @DisplayName("Test createConnection with null request throws NullPointerException")
     void testCreateConnectionWithNullRequest() {
-        // Null request causes NPE when accessing request fields
         assertThrows(NullPointerException.class, () -> {
             resource.createConnection(mockSecurityContext, null);
         });
@@ -195,7 +200,7 @@ class CarrierEBLProviderConnectionResourceTest {
     @Test
     @DisplayName("Test createConnection with null SecurityContext")
     void testCreateConnectionWithNullSecurityContext() {
-        CarrierEblProviderConnectionRequest request = createTestRequest(1L, 2L);
+        CarrierEblProviderConnection request = createTestConnection(null);
         assertThrows(NullPointerException.class, () -> {
             resource.createConnection(null, request);
         });
@@ -502,8 +507,7 @@ class CarrierEBLProviderConnectionResourceTest {
     @DisplayName("Test createConnection with SecurityContext returning null principal")
     void testCreateConnectionWithNullPrincipal() {
         when(mockSecurityContext.getUserPrincipal()).thenReturn(null);
-        CarrierEblProviderConnectionRequest request = createTestRequest(1L, 2L);
-
+        CarrierEblProviderConnection request = createTestConnection(null);
         assertThrows(NullPointerException.class, () -> {
             resource.createConnection(mockSecurityContext, request);
         });
@@ -526,33 +530,67 @@ class CarrierEBLProviderConnectionResourceTest {
     // ==================== Helper Methods ====================
 
     /**
+    /**
      * Creates a test CarrierEblProviderConnection with varying data
-     * 
+     *
      * @param id the connection ID
      * @return test connection object
      */
     private CarrierEblProviderConnection createTestConnection(Long id) {
+        Long carrierId = (id == null) ? 100L : 100L + id;
+        Long providerId = (id == null) ? 200L : 200L + id;
         return CarrierEblProviderConnection.builder()
                 .id(id)
-                .carrierNetworkParticipantId(100L + id)
-                .eblProviderId(200L + id)
+                .carrierNetworkParticipantId(carrierId)
+                .eblProviderId(providerId)
                 .active(true)
                 .created(new Date())
                 .lastModified(new Date())
                 .build();
     }
 
-    /**
-     * Creates a test CarrierEblProviderConnectionRequest with varying data
-     * 
-     * @param carrierId  the carrier network participant ID
-     * @param providerId the eBL provider ID
-     * @return test request object
-     */
-    private CarrierEblProviderConnectionRequest createTestRequest(Long carrierId, Long providerId) {
-        return CarrierEblProviderConnectionRequest.builder()
-                .carrierNetworkParticipantId(carrierId)
-                .eblProviderId(providerId)
-                .build();
+    // No createTestRequest; use createTestConnection for all request objects
+    // ==================== Update Preferred EBL Provider Code ID Tests ====================
+
+    @Test
+    @DisplayName("Test updatePreferredEBLProviderCodeId with valid input")
+    void testUpdatePreferredEBLProviderCodeId_valid() {
+    // Arrange
+    Long connectionId = 1L;
+    Long newPreferredCodeId = 555L;
+    CarrierEblProviderConnection updatedConnection = createTestConnection(connectionId).toBuilder()
+        .preferredEBLProviderCodeId(newPreferredCodeId)
+        .build();
+    when(mockService.updatePreferredEBLProviderCodeId(any(InttraPrincipal.class), eq(connectionId), eq(newPreferredCodeId)))
+        .thenReturn(updatedConnection);
+
+    // Act
+    CarrierEblProviderConnection result = resource.updatePreferredEBLProviderCodeId(
+        mockSecurityContext, connectionId, newPreferredCodeId);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(newPreferredCodeId, result.getPreferredEBLProviderCodeId());
+    verify(mockService, times(1)).updatePreferredEBLProviderCodeId(any(InttraPrincipal.class), eq(connectionId), eq(newPreferredCodeId));
+    }
+
+    @Test
+    @DisplayName("Test updatePreferredEBLProviderCodeId with null SecurityContext throws exception")
+    void testUpdatePreferredEBLProviderCodeId_nullSecurityContext() {
+    Long connectionId = 1L;
+    Long newPreferredCodeId = 555L;
+    assertThrows(NullPointerException.class, () ->
+        resource.updatePreferredEBLProviderCodeId(null, connectionId, newPreferredCodeId));
+    }
+
+    @Test
+    @DisplayName("Test updatePreferredEBLProviderCodeId when service throws exception")
+    void testUpdatePreferredEBLProviderCodeId_serviceThrows() {
+    Long connectionId = 1L;
+    Long newPreferredCodeId = 555L;
+    when(mockService.updatePreferredEBLProviderCodeId(any(InttraPrincipal.class), eq(connectionId), eq(newPreferredCodeId)))
+        .thenThrow(new RuntimeException("Service error"));
+    assertThrows(RuntimeException.class, () ->
+        resource.updatePreferredEBLProviderCodeId(mockSecurityContext, connectionId, newPreferredCodeId));
     }
 }
