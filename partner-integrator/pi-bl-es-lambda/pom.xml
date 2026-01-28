@@ -22,6 +22,7 @@
         <mockito.version>5.16.0</mockito.version>
         <junit.version>5.12.0</junit.version>
         <aws-lambda-java-events.version>2.2.2</aws-lambda-java-events.version>
+        <sonar.coverage.exclusions>**/model/**</sonar.coverage.exclusions>
     </properties>
     <dependencies>
         <dependency>
