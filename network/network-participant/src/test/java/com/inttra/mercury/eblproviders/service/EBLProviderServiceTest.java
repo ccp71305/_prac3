@@ -76,7 +76,7 @@ class EBLProviderServiceTest {
     @Test
     @DisplayName("createProvider throws when input is null")
     void testCreateProviderNullInput() {
-        assertThrows(NullPointerException.class, () -> service.createProvider(principal, null));
+        assertThrows(WebApplicationException.class, () -> service.createProvider(principal, null));
     }
 
     @Test

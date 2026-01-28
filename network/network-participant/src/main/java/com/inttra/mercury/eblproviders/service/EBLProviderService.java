@@ -111,7 +111,9 @@ public class EBLProviderService {
      * Throws WebApplicationException (400) if invalid.
      */
     private void validateProviderInput(EBLProvider provider) {
-        Objects.requireNonNull(provider, "EBLProvider must not be null");
+        Objects.requireNonNull(provider, () -> {
+            throw new WebApplicationException("EBLProvider must not be null", Response.Status.BAD_REQUEST);
+        });
         var violations = provider.validate();
         if (!violations.isEmpty()) {
             StringBuilder sb = new StringBuilder();
