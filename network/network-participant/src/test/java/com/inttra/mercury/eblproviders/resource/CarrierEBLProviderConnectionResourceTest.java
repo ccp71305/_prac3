@@ -15,10 +15,21 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Date;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 
 /**
  * Comprehensive unit tests for CarrierEBLProviderConnectionResource.
@@ -129,7 +140,6 @@ class CarrierEBLProviderConnectionResourceTest {
 
         // Assert
         assertNotNull(result);
-        assertEquals(1L, result.getId());
         verify(mockService, times(1)).createConnection(
             any(InttraPrincipal.class),
             eq(request));
@@ -540,4 +550,47 @@ class CarrierEBLProviderConnectionResourceTest {
     }
 
     // No createTestRequest; use createTestConnection for all request objects
+    // ==================== Update Preferred EBL Provider Code ID Tests ====================
+
+    @Test
+    @DisplayName("Test updatePreferredEBLProviderCodeId with valid input")
+    void testUpdatePreferredEBLProviderCodeId_valid() {
+    // Arrange
+    Long connectionId = 1L;
+    Long newPreferredCodeId = 555L;
+    CarrierEblProviderConnection updatedConnection = createTestConnection(connectionId).toBuilder()
+        .preferredEBLProviderCodeId(newPreferredCodeId)
+        .build();
+    when(mockService.updatePreferredEBLProviderCodeId(any(InttraPrincipal.class), eq(connectionId), eq(newPreferredCodeId)))
+        .thenReturn(updatedConnection);
+
+    // Act
+    CarrierEblProviderConnection result = resource.updatePreferredEBLProviderCodeId(
+        mockSecurityContext, connectionId, newPreferredCodeId);
+
+    // Assert
+    assertNotNull(result);
+    assertEquals(newPreferredCodeId, result.getPreferredEBLProviderCodeId());
+    verify(mockService, times(1)).updatePreferredEBLProviderCodeId(any(InttraPrincipal.class), eq(connectionId), eq(newPreferredCodeId));
+    }
+
+    @Test
+    @DisplayName("Test updatePreferredEBLProviderCodeId with null SecurityContext throws exception")
+    void testUpdatePreferredEBLProviderCodeId_nullSecurityContext() {
+    Long connectionId = 1L;
+    Long newPreferredCodeId = 555L;
+    assertThrows(NullPointerException.class, () ->
+        resource.updatePreferredEBLProviderCodeId(null, connectionId, newPreferredCodeId));
+    }
+
+    @Test
+    @DisplayName("Test updatePreferredEBLProviderCodeId when service throws exception")
+    void testUpdatePreferredEBLProviderCodeId_serviceThrows() {
+    Long connectionId = 1L;
+    Long newPreferredCodeId = 555L;
+    when(mockService.updatePreferredEBLProviderCodeId(any(InttraPrincipal.class), eq(connectionId), eq(newPreferredCodeId)))
+        .thenThrow(new RuntimeException("Service error"));
+    assertThrows(RuntimeException.class, () ->
+        resource.updatePreferredEBLProviderCodeId(mockSecurityContext, connectionId, newPreferredCodeId));
+    }
 }

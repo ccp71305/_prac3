@@ -6,6 +6,7 @@ import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
 import com.inttra.mercury.eblproviders.service.CarrierEBLProviderConnectionService;
 import com.inttra.mercury.util.JsonSupport;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.SecurityContext;
@@ -69,7 +70,7 @@ public class CarrierEBLProviderConnectionResource {
      */
     @POST
     public CarrierEblProviderConnection createConnection(@Context SecurityContext secContxt,
-            @NotNull CarrierEblProviderConnection connection) {
+            @Valid @NotNull CarrierEblProviderConnection connection) {
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
         CarrierEblProviderConnection created = carrierEBLProviderConnectionService
                 .createConnection(principal, connection);
@@ -87,8 +88,8 @@ public class CarrierEBLProviderConnectionResource {
     @PUT
     @Path("/{connectionId}")
     public CarrierEblProviderConnection updateConnection(@Context SecurityContext secContxt,
-            @PathParam("connectionId") @NotNull Long connectionId,
-            @NotNull CarrierEblProviderConnection connection) {
+            @PathParam("connectionId") @Valid @NotNull Long connectionId,
+            @Valid @NotNull CarrierEblProviderConnection connection) {
         log.info("PUT request to update connection ID: {}", connectionId);
 
         // Ensure the connection ID matches the path parameter
@@ -110,7 +111,7 @@ public class CarrierEBLProviderConnectionResource {
     @DELETE
     @Path("/{connectionId}")
     public void deleteConnection(@Context SecurityContext secContxt,
-            @PathParam("connectionId") @NotNull Long connectionId) {
+            @PathParam("connectionId") @Valid @NotNull Long connectionId) {
         log.info("DELETE request for connection ID: {}", connectionId);
 
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
@@ -128,7 +129,7 @@ public class CarrierEBLProviderConnectionResource {
     @PUT
     @Path("/{connectionId}/activate")
     public CarrierEblProviderConnection activateConnection(@Context SecurityContext secContxt,
-            @PathParam("connectionId") @NotNull Long connectionId) {
+            @PathParam("connectionId") @Valid @NotNull Long connectionId) {
         log.info("PUT request to activate connection ID: {}", connectionId);
 
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
@@ -148,7 +149,7 @@ public class CarrierEBLProviderConnectionResource {
     @PUT
     @Path("/{connectionId}/deactivate")
     public CarrierEblProviderConnection deactivateConnection(@Context SecurityContext secContxt,
-            @PathParam("connectionId") @NotNull Long connectionId) {
+            @PathParam("connectionId") @Valid @NotNull Long connectionId) {
         log.info("PUT request to deactivate connection ID: {}", connectionId);
 
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
@@ -157,5 +158,24 @@ public class CarrierEBLProviderConnectionResource {
                 connectionId);
         log.info("Successfully deactivated connection ID: {}", connectionId);
         return connection;
+    }
+    /**
+     * Update only the preferredEBLProviderCodeId for a given connection.
+     *
+     * @param secContxt      the security context
+     * @param connectionId   the connection ID
+     * @param preferredCodeId the new preferred EBL Provider Code ID
+     * @return the updated CarrierEblProviderConnection
+     */
+    @PUT
+    @Path("/{connectionId}/preferred-code/{preferredCodeId}")
+    public CarrierEblProviderConnection updatePreferredEBLProviderCodeId(
+            @Context SecurityContext secContxt,
+            @PathParam("connectionId") @Valid @NotNull Long connectionId,
+            @PathParam("preferredCodeId") @Valid @NotNull Long preferredCodeId) {
+                InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
+                CarrierEblProviderConnection updated = carrierEBLProviderConnectionService.updatePreferredEBLProviderCodeId(principal, connectionId, preferredCodeId);
+                log.info("Successfully updated preferredEBLProviderCodeId for connection ID: {}", connectionId);
+                return updated;
     }
 }

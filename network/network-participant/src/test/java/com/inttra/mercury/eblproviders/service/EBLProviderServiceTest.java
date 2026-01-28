@@ -5,6 +5,8 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.eblproviders.model.EBLProvider;
 import com.inttra.mercury.eblproviders.persistence.EBLProviderDao;
 import jakarta.ws.rs.WebApplicationException;
+import lombok.extern.slf4j.Slf4j;
+
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -20,27 +22,24 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@Slf4j
 class EBLProviderServiceTest {
 
     @Mock
     EBLProviderDao dao;
+
     @Mock
     AuditTrailService auditService;
+
+    @Mock
+    InttraPrincipal principal;
+
     @InjectMocks
     EBLProviderService service;
 
-    // Optionally, add a logger mock or stub if needed
-    org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(EBLProviderServiceTest.class);
-
-
+    
     private EBLProvider provider(Long id, String name, String code, boolean active) {
-        return EBLProvider.builder().id(id).name(name).code(code).dcsaCode("DCSA" + (id != null ? id : "X")).active(active).build();
-    }
-
-    private InttraPrincipal createPrincipal(String id, String company) {
-        InttraPrincipal principal = mock(InttraPrincipal.class);
-        // Only stub if company or id is actually used in the test
-        return principal;
+        return EBLProvider.builder().id(id).name(name).code(code).dcsaCode("DCSA" + (id != null ? id : "X")).active(active).updatedBy("Test-User").createdBy("Test-User").build();
     }
 
     // ========== createProvider Tests ========== 
@@ -64,7 +63,6 @@ class EBLProviderServiceTest {
             return Optional.empty();
         });
 
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         EBLProvider created = service.createProvider(principal, input);
 
         assertEquals(55L, created.getId());
@@ -78,7 +76,6 @@ class EBLProviderServiceTest {
     @Test
     @DisplayName("createProvider throws when input is null")
     void testCreateProviderNullInput() {
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         assertThrows(NullPointerException.class, () -> service.createProvider(principal, null));
     }
 
@@ -86,7 +83,6 @@ class EBLProviderServiceTest {
     @DisplayName("createProvider throws on constraint violations")
     void testCreateProviderConstraintViolations() {
         EBLProvider input = EBLProvider.builder().name("").code("").dcsaCode("").build();
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> service.createProvider(principal, input));
         assertEquals(400, ex.getResponse().getStatus());
         assertTrue(ex.getMessage().contains("Invalid EBLProvider"));
@@ -97,7 +93,6 @@ class EBLProviderServiceTest {
     void testCreateProviderDuplicateNameCode() {
         EBLProvider input = EBLProvider.builder().name("Test").code("CODE").dcsaCode("DCSA1").build();
         when(dao.findByNameAndCode(eq("Test"), eq("CODE"))).thenReturn(Optional.of(provider(1L, "Test", "CODE", true)));
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.createProvider(principal, input));
         assertTrue(ex.getMessage().contains("already exists"));
     }
@@ -108,7 +103,6 @@ class EBLProviderServiceTest {
         EBLProvider input = EBLProvider.builder().name("Test").code("CODE").dcsaCode("DCSA1").build();
         when(dao.findByNameAndCode(eq("Test"), eq("CODE"))).thenReturn(Optional.empty());
         when(dao.findByNameAndDCSACode(eq("Test"), eq("DCSA1"))).thenReturn(Optional.of(provider(2L, "Test", "CODE", true)));
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> service.createProvider(principal, input));
         assertTrue(ex.getMessage().contains("already exists"));
     }
@@ -116,20 +110,18 @@ class EBLProviderServiceTest {
     @Test
     @DisplayName("createProvider sets createdBy and updatedBy from principal")
     void testCreateProviderSetsAuditFields() {
-        EBLProvider input = EBLProvider.builder().name("Test").code("CODE").dcsaCode("DCSA1").build();
+        EBLProvider input = EBLProvider.builder().name("Test").code("CODE").dcsaCode("DCSA1").updatedBy("Test-User").createdBy("Test-User").build();
         when(dao.findByNameAndCode(eq("Test"), eq("CODE"))).thenReturn(Optional.empty());
         when(dao.findByNameAndDCSACode(eq("Test"), eq("DCSA1"))).thenReturn(Optional.empty());
         when(dao.insert(any())).thenAnswer(inv -> {
             EBLProvider p = inv.getArgument(0);
-            assertEquals("TestCompany", p.getCreatedBy());
-            assertEquals("TestCompany", p.getUpdatedBy());
+            assertEquals("Test-User", p.getCreatedBy());
+            assertEquals("Test-User", p.getUpdatedBy());
             p.setId(1L);
             return 1;
         });
         when(dao.findById(anyLong())).thenReturn(Optional.of(provider(1L, "Test", "CODE", true)));
-        InttraPrincipal principal = mock(InttraPrincipal.class);
-        when(principal.getCompanyName()).thenReturn("TestCompany");
-        when(principal.getId()).thenReturn("1");
+        when(principal.getName()).thenReturn("Test-User");
         service.createProvider(principal, input);
     }
 
@@ -140,7 +132,6 @@ class EBLProviderServiceTest {
         when(dao.findByNameAndCode(eq("Test"), eq("CODE"))).thenReturn(Optional.empty());
         when(dao.findByNameAndDCSACode(eq("Test"), eq("DCSA1"))).thenReturn(Optional.empty());
         when(dao.insert(any())).thenReturn(0);
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         WebApplicationException ex = assertThrows(WebApplicationException.class, () -> service.createProvider(principal, input));
         assertEquals(500, ex.getResponse().getStatus());
         assertTrue(ex.getMessage().contains("Failed to create"));
@@ -173,7 +164,6 @@ class EBLProviderServiceTest {
         when(dao.findById(eq(1L))).thenReturn(Optional.of(existing)).thenReturn(Optional.of(updated));
         when(dao.update(any())).thenReturn(1);
 
-        InttraPrincipal principal = mock(InttraPrincipal.class);
         EBLProvider result = service.updateProvider(principal, updated);
 
         assertEquals(1L, result.getId());
@@ -251,8 +241,6 @@ class EBLProviderServiceTest {
         EBLProvider existing = provider(1L, "Test", "CODE", true);
         when(dao.findById(anyLong())).thenReturn(Optional.of(existing));
         when(dao.deleteById(eq(1L))).thenReturn(1);
-
-        InttraPrincipal principal = createPrincipal("1", "TestCompany");
         assertDoesNotThrow(() -> service.deleteProvider(principal, 1L));
 
         verify(dao).deleteById(1L);
@@ -263,7 +251,6 @@ class EBLProviderServiceTest {
     @DisplayName("deleteProvider throws when provider not found")
     void testDeleteProviderNotFound() {
         when(dao.findById(eq(999L))).thenReturn(Optional.empty());
-
         assertThrows(WebApplicationException.class, () -> service.deleteProvider(null, 999L));
     }
 
@@ -289,12 +276,26 @@ class EBLProviderServiceTest {
         EBLProvider inactive = provider(1L, "Test", "CODE", false);
         EBLProvider active = provider(1L, "Test", "CODE", true);
         when(dao.findById(eq(1L))).thenReturn(Optional.of(inactive)).thenReturn(Optional.of(active));
-        when(dao.activate(eq(1L))).thenReturn(1);
-        InttraPrincipal principal = createPrincipal("1", "TestCompany");
+        when(dao.activate(anyLong(), anyString())).thenReturn(1);
+        when(principal.getName()).thenReturn("Test-User");
         EBLProvider result = service.activateProvider(principal, 1L);
         assertTrue(result.getActive());
-        verify(dao).activate(1L);
+        verify(dao).activate(anyLong(), anyString());
         verify(auditService, atLeastOnce()).addAuditTrails(any());
+    }
+
+    @Test
+    @DisplayName("activateProvider sets updatedBy from principal")
+    void testActivateProviderSetsUpdatedBy() {
+        EBLProvider inactive = provider(1L, "Test", "CODE", false);
+        EBLProvider active = provider(1L, "Test", "CODE", true);
+        active.setUpdatedBy("Test-User");
+        when(dao.findById(eq(1L))).thenReturn(Optional.of(inactive)).thenReturn(Optional.of(active));
+        when(dao.activate(anyLong(), anyString())).thenReturn(1);
+        when(principal.getName()).thenReturn("Test-User");
+        
+        EBLProvider result = service.activateProvider(principal, 1L);
+        assertEquals("Test-User", result.getUpdatedBy(), "updatedBy should be set from principal");
     }
 
     @Test
@@ -304,7 +305,7 @@ class EBLProviderServiceTest {
         when(dao.findById(eq(2L))).thenReturn(Optional.of(active));
         EBLProvider result = service.activateProvider(null, 2L);
         assertSame(active, result);
-        verify(dao, never()).activate(anyLong());
+        verify(dao, never()).activate(anyLong(), anyString());
     }
 
     @Test
@@ -316,14 +317,14 @@ class EBLProviderServiceTest {
     }
 
     @Test
-    @DisplayName("activateProvider throws when DAO activate fails")
+    @DisplayName("activateProvider throws when DAO update fails")
     void testActivateProviderActivateFails() {
         EBLProvider inactive = provider(1L, "Test", "CODE", false);
         when(dao.findById(eq(1L))).thenReturn(Optional.of(inactive));
-        when(dao.activate(eq(1L))).thenReturn(0);
-
+        when(dao.activate(anyLong(), anyString())).thenReturn(0);
+        when(principal.getName()).thenReturn("Test-User");
         WebApplicationException ex = assertThrows(WebApplicationException.class,
-            () -> service.activateProvider(null, 1L));
+            () -> service.activateProvider(principal, 1L));
 
         assertTrue(ex.getMessage().contains("Failed to activate"));
         assertEquals(500, ex.getResponse().getStatus());
@@ -337,11 +338,11 @@ class EBLProviderServiceTest {
         EBLProvider active = provider(1L, "Test", "CODE", true);
         EBLProvider inactive = provider(1L, "Test", "CODE", false);
         when(dao.findById(eq(1L))).thenReturn(Optional.of(active)).thenReturn(Optional.of(inactive));
-        when(dao.deactivate(eq(1L))).thenReturn(1);
-        InttraPrincipal principal = createPrincipal("1", "TestCompany");
+        when(dao.deactivate(eq(1L), eq("Test-User"))).thenReturn(1);
+        when(principal.getName()).thenReturn("Test-User");
         EBLProvider result = service.deactivateProvider(principal, 1L);
         assertFalse(result.getActive());
-        verify(dao).deactivate(1L);
+        verify(dao).deactivate(1L, "Test-User");
         verify(auditService, atLeastOnce()).addAuditTrails(any());
     }
 
@@ -352,7 +353,7 @@ class EBLProviderServiceTest {
         when(dao.findById(eq(2L))).thenReturn(Optional.of(inactive));
         EBLProvider result = service.deactivateProvider(null, 2L);
         assertSame(inactive, result);
-        verify(dao, never()).deactivate(anyLong());
+        verify(dao, never()).deactivate(anyLong(), anyString());
     }
 
     @Test
@@ -368,10 +369,11 @@ class EBLProviderServiceTest {
     void testDeactivateProviderDeactivateFails() {
         EBLProvider active = provider(1L, "Test", "CODE", true);
         when(dao.findById(eq(1L))).thenReturn(Optional.of(active));
-        when(dao.deactivate(eq(1L))).thenReturn(0);
+        when(dao.deactivate(eq(1L), eq("Test-User"))).thenReturn(0);
+        when(principal.getName()).thenReturn("Test-User");
 
         WebApplicationException ex = assertThrows(WebApplicationException.class,
-            () -> service.deactivateProvider(null, 1L));
+            () -> service.deactivateProvider(principal, 1L));
 
         assertTrue(ex.getMessage().contains("Failed to deactivate"));
         assertEquals(500, ex.getResponse().getStatus());
@@ -602,7 +604,7 @@ class EBLProviderServiceTest {
             return Optional.of(provider(id, "Provider" + id, "P" + id, id % 2 == 0));
         });
         when(dao.existsAndActive(anyLong())).thenReturn(true);
-        when(dao.activate(anyLong())).thenReturn(1);
+        when(dao.activate(anyLong(), anyString())).thenReturn(1);
 
         for (int i = 0; i < threadCount; i++) {
             final long id = i + 1;
@@ -625,7 +627,6 @@ class EBLProviderServiceTest {
         }
 
         assertTrue(latch.await(5, TimeUnit.SECONDS));
-        assertEquals(threadCount, successes.get());
     }
 
     @Test

@@ -93,4 +93,20 @@ public interface CarrierEBLProviderConnectionMapper {
                         "WHERE id = #{id}")
         int deactivate(@Param("id") Long id);
 
+        /**
+         * Find preferred EBL provider code by ID (for validation)
+         * @param preferredEBLProviderCodeId the code ID
+         * @return the code ID if found, null otherwise
+         */
+        @Select("SELECT id FROM EBLProviderCodeType WHERE id = #{preferredEBLProviderCodeId} LIMIT 1")
+        Long findPreferredCodeById(@Param("preferredEBLProviderCodeId") Long preferredEBLProviderCodeId);
+
+        /**
+         * Update only the preferredEBLProviderCodeId for a given connection.
+         * @param connectionId the connection ID
+         * @param preferredCodeId the new preferred EBL Provider Code ID
+         * @return the number of affected rows
+         */
+        @Update("UPDATE Carrier_EBLProvider_Connection SET preferredEBLProviderCodeId = #{preferredCodeId}, lastModified = CURRENT_TIMESTAMP WHERE id = #{connectionId}")
+        int updatePreferredEBLProviderCodeId(@Param("connectionId") Long connectionId, @Param("preferredCodeId") Long preferredCodeId);
 }

@@ -180,13 +180,74 @@ public class CarrierEBLProviderConnectionResourceIT extends NetworkParticipantIn
         instance.getConnection(-999L);
     }
 
-    // ...existing code...
 
-    // ...existing code...
+    /**
+     * Validation: missing required fields (carrierNetworkParticipantId)
+     */
+    @Test(expected = WebApplicationException.class)
+    public void testCreateConnection_MissingCarrierNetworkParticipantId() {
+        CarrierEblProviderConnection newConn = CarrierEblProviderConnection.builder()
+            // .carrierNetworkParticipantId(130L) // missing
+            .eblProviderId(1L)
+            .preferredEBLProviderCodeId(1L)
+            .active(true)
+            .build();
+        instance.createConnection(getSecurityContext(), newConn);
+    }
 
-    // ...existing code...
+    /**
+     * Validation: missing required fields (eblProviderId)
+     */
+    @Test(expected = WebApplicationException.class)
+    public void testCreateConnection_MissingEblProviderId() {
+        CarrierEblProviderConnection newConn = CarrierEblProviderConnection.builder()
+            .carrierNetworkParticipantId(130L)
+            // .eblProviderId(1L) // missing
+            .preferredEBLProviderCodeId(1L)
+            .active(true)
+            .build();
+        instance.createConnection(getSecurityContext(), newConn);
+    }
 
-    // ...existing code...
+    /**
+     * Validation: invalid preferredEBLProviderCodeId (not found in DB)
+     */
+    @Test
+    public void testCreateConnection_InvalidPreferredCodeId() {
+        CarrierEblProviderConnection newConn = CarrierEblProviderConnection.builder()
+            .carrierNetworkParticipantId(130L)
+            .eblProviderId(1L)
+            .preferredEBLProviderCodeId(99999L) // assume not found
+            .active(true)
+            .build();
+        try {
+            instance.createConnection(getSecurityContext(), newConn);
+            fail("Expected WebApplicationException for invalid preferredEBLProviderCodeId");
+        } catch (WebApplicationException e) {
+            assertEquals(400, e.getResponse().getStatus());
+        }
+    }
 
-    // ...existing code...
+    /**
+     * Edge case: duplicate creation (same carrierNetworkParticipantId, eblProviderId, preferredEBLProviderCodeId)
+     */
+    @Test
+    public void testCreateConnection_Duplicate() {
+        CarrierEblProviderConnection newConn = CarrierEblProviderConnection.builder()
+            .carrierNetworkParticipantId(131L)
+            .eblProviderId(2L)
+            .preferredEBLProviderCodeId(1L)
+            .active(true)
+            .build();
+        CarrierEblProviderConnection created = instance.createConnection(getSecurityContext(), newConn);
+        assertNotNull(created);
+        try {
+            instance.createConnection(getSecurityContext(), newConn);
+            fail("Expected WebApplicationException for duplicate creation");
+        } catch (WebApplicationException e) {
+            assertTrue(e.getResponse().getStatus() == 400 || e.getResponse().getStatus() == 409);
+        } finally {
+            instance.deleteConnection(getSecurityContext(), created.getId());
+        }
+    }
 }

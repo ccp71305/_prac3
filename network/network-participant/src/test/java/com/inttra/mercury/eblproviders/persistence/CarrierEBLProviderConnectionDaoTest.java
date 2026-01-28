@@ -7,11 +7,13 @@ import com.inttra.mercury.eblproviders.model.EBLProviderInfo;
 import com.inttra.mercury.eblproviders.model.PreferredEblCodeType;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionMapper;
 import com.inttra.mercury.eblproviders.persistence.mapper.CarrierEBLProviderConnectionReadMapper;
+
+import lombok.extern.slf4j.Slf4j;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -42,10 +44,9 @@ import static org.mockito.Mockito.when;
  * Includes performance and concurrency patterns per custom guidelines.
  */
 @DisplayName("CarrierEBLProviderConnectionDao Tests")
-@lombok.extern.slf4j.Slf4j
+@Slf4j
 class CarrierEBLProviderConnectionDaoTest {
-    // Removed tests for preferredEBLProviderCodeId as the field/method does not exist in CarrierEblProviderConnection
-
+    
     private CarrierEBLProviderConnectionMapper writeMapper;
     private CarrierEBLProviderConnectionReadMapper readMapper;
     private CarrierEBLProviderConnectionDao dao;
@@ -224,17 +225,18 @@ class CarrierEBLProviderConnectionDaoTest {
 
     static List<Arguments> providerInfoScenarios() {
         return List.of(
-            Arguments.of("CMA1", List.of(
-                EBLProviderInfo.builder().name("WAVE BL").inttraCode("WL").dcsaCode("DCSA-WL").preferredEblCodeType(PreferredEblCodeType.DCSA).build()
-            )),
-            Arguments.of("MSC2", List.of(
-                EBLProviderInfo.builder().name("Bolero").inttraCode("BO").dcsaCode("DCSA-BO").preferredEblCodeType(PreferredEblCodeType.INTTRA).build(),
-                EBLProviderInfo.builder().name("CMA CGM").inttraCode("CC").dcsaCode("DCSA-CC").preferredEblCodeType(PreferredEblCodeType.DCSA).build()
-            )),
-            Arguments.of("ONE3", List.of()), // edge: empty providers
-            Arguments.of("", List.of(
-                EBLProviderInfo.builder().name("").inttraCode("").dcsaCode("").preferredEblCodeType(PreferredEblCodeType.INTTRA).build()
-            )) // edge: blank fields
+                Arguments.of("CMA1", List.of(
+                        EBLProviderInfo.builder().name("WAVE BL").inttraCode("WL").dcsaCode("DCSA-WL")
+                                .preferredEblCodeType(PreferredEblCodeType.DCSA).build())),
+                Arguments.of("MSC2", List.of(
+                        EBLProviderInfo.builder().name("Bolero").inttraCode("BO").dcsaCode("DCSA-BO")
+                                .preferredEblCodeType(PreferredEblCodeType.INTTRA).build(),
+                        EBLProviderInfo.builder().name("CMA CGM").inttraCode("CC").dcsaCode("DCSA-CC")
+                                .preferredEblCodeType(PreferredEblCodeType.DCSA).build())),
+                Arguments.of("ONE3", List.of()), // edge: empty providers
+                Arguments.of("", List.of(
+                        EBLProviderInfo.builder().name("").inttraCode("").dcsaCode("")
+                                .preferredEblCodeType(PreferredEblCodeType.INTTRA).build())) // edge: blank fields
         );
     }
 
@@ -357,5 +359,27 @@ class CarrierEBLProviderConnectionDaoTest {
         Optional<CarrierEblProviderConnection> result = dao.findByCarrierAndProvider(123L, 456L);
         assertTrue(result.isEmpty());
         verify(writeMapper).findByCarrierAndProvider(123L, 456L);
+    }
+
+    @Test
+    @DisplayName("updatePreferredEBLProviderCodeId delegates to mapper and returns affected rows")
+    void testUpdatePreferredEBLProviderCodeId() {
+        Long connectionId = 99L;
+        Long preferredCodeId = 12345L;
+        when(writeMapper.updatePreferredEBLProviderCodeId(connectionId, preferredCodeId)).thenReturn(1);
+        int rows = dao.updatePreferredEBLProviderCodeId(connectionId, preferredCodeId);
+        assertEquals(1, rows);
+        verify(writeMapper).updatePreferredEBLProviderCodeId(connectionId, preferredCodeId);
+    }
+
+    @Test
+    @DisplayName("updatePreferredEBLProviderCodeId returns 0 when mapper returns 0 (edge case)")
+    void testUpdatePreferredEBLProviderCodeIdReturnsZero() {
+        Long connectionId = 100L;
+        Long preferredCodeId = 200L;
+        when(writeMapper.updatePreferredEBLProviderCodeId(connectionId, preferredCodeId)).thenReturn(0);
+        int rows = dao.updatePreferredEBLProviderCodeId(connectionId, preferredCodeId);
+        assertEquals(0, rows);
+        verify(writeMapper).updatePreferredEBLProviderCodeId(connectionId, preferredCodeId);
     }
 }

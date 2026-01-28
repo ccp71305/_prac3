@@ -126,9 +126,9 @@ public class EBLProviderDao {
      * @param id the provider ID to activate
      * @return the number of affected rows
      */
-    public int activate(@NotNull Long id) {
-        log.info("Activating eBL provider ID: {}", id);
-        return eblProviderMapper.activate(id);
+    public int activate(@NotNull Long id, String updatedBy) {
+        log.info("Activating eBL provider ID: {} by {}", id, updatedBy);
+        return eblProviderMapper.activate(id, updatedBy);
     }
 
     /**
@@ -137,9 +137,9 @@ public class EBLProviderDao {
      * @param id the provider ID to deactivate
      * @return the number of affected rows
      */
-    public int deactivate(@NotNull Long id) {
-        log.info("Deactivating eBL provider ID: {}", id);
-        return eblProviderMapper.deactivate(id);
+    public int deactivate(@NotNull Long id, String updatedBy) {
+        log.info("Deactivating eBL provider ID: {} by {}", id, updatedBy);
+        return eblProviderMapper.deactivate(id, updatedBy);
     }
 
     /**

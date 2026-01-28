@@ -32,10 +32,18 @@ public class CarrierEBLProviderConnectionDao {
      * @param carrierEBLConnectionMapper MyBatis mapper for database operations
      */
     @Inject
-    public CarrierEBLProviderConnectionDao(final CarrierEBLProviderConnectionMapper carrierEBLConnectionMapper,
+    public CarrierEBLProviderConnectionDao(final CarrierEBLProviderConnectionMapper carrierEBLProviderConnectionMapper,
             final CarrierEBLProviderConnectionReadMapper carrierEBLProviderConnectionReadMapper) {
-        this.carrierEBLProviderConnectionMapper = carrierEBLConnectionMapper;
+        this.carrierEBLProviderConnectionMapper = carrierEBLProviderConnectionMapper;
         this.carrierEBLProviderConnectionReadMapper = carrierEBLProviderConnectionReadMapper;
+    }
+    /**
+     * Check if the preferred EBL provider code exists by its ID.
+     * @param id the code type id
+     * @return true if found, false otherwise
+     */
+    public boolean existsPreferredCodeById(Long id) {
+        return carrierEBLProviderConnectionMapper.findPreferredCodeById(id) != null;
     }
 
     /**
@@ -94,6 +102,18 @@ public class CarrierEBLProviderConnectionDao {
     public int activate(Long id) {
         log.info("Activating carrier-eBL provider connection ID: {}", id);
         return carrierEBLProviderConnectionMapper.activate(id);
+    }
+
+    /**
+     * Update only the preferredEBLProviderCodeId for a given connection.
+     *
+     * @param connectionId the connection ID
+     * @param preferredCodeId the new preferred EBL Provider Code ID
+     * @return the number of affected rows
+     */
+    public int updatePreferredEBLProviderCodeId(Long connectionId, Long preferredCodeId) {
+        log.info("Updating preferredEBLProviderCodeId for connection ID: {} to {}", connectionId, preferredCodeId);
+        return carrierEBLProviderConnectionMapper.updatePreferredEBLProviderCodeId(connectionId, preferredCodeId);
     }
 
     /**

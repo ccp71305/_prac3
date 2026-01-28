@@ -96,14 +96,14 @@ public interface EBLProviderMapper {
     /**
      * Activate an eBL provider (soft activation)
      */
-    @Update("UPDATE Network.EBLProvider SET active = 1, lastModified = CURRENT_TIMESTAMP WHERE id = #{id}")
-    int activate(@Param("id") Long id);
+    @Update("UPDATE Network.EBLProvider SET active = 1, lastModified = CURRENT_TIMESTAMP, updatedBy = #{updatedBy} WHERE id = #{id}")
+    int activate(@Param("id") Long id, @Param("updatedBy") String updatedBy);
 
     /**
      * Deactivate an eBL provider (soft deletion)
      */
-    @Update("UPDATE Network.EBLProvider SET active = 0, lastModified = CURRENT_TIMESTAMP WHERE id = #{id}")
-    int deactivate(@Param("id") Long id);
+    @Update("UPDATE Network.EBLProvider SET active = 0, lastModified = CURRENT_TIMESTAMP, updatedBy = #{updatedBy} WHERE id = #{id}")
+    int deactivate(@Param("id") Long id, @Param("updatedBy") String updatedBy);
 
     /**
      * Check if eBL provider exists and is active
