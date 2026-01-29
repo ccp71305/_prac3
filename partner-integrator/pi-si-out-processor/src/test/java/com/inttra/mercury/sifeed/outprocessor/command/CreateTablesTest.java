@@ -2,10 +2,15 @@ package com.inttra.mercury.sifeed.outprocessor.command;
 
 import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
 import com.amazonaws.services.dynamodbv2.model.*;
+import com.amazonaws.services.dynamodbv2.util.TableUtils;
+import com.inttra.mercury.common.dynamodb.DynamoSupport;
+import com.inttra.mercury.common.vo.Expires;
 import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
 import com.inttra.mercury.sifeed.outprocessor.config.SIFeedApplicationConfig;
 import com.inttra.mercury.common.vo.SI;
+import com.inttra.mercury.util.CollectionSupport;
 import io.dropwizard.core.setup.Bootstrap;
 import net.sourceforge.argparse4j.inf.Namespace;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Method;
@@ -25,6 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -50,6 +60,9 @@ class CreateTablesTest {
 
     @Mock
     private DynamoDBMapper mockMapper;
+
+    @Mock
+    private DynamoDBTableMapper<?, ?, ?> mockTableMapper;
 
     private CreateTables createTables;
 
@@ -271,5 +284,265 @@ class CreateTablesTest {
         // Assert
         assertFalse(result);
         verify(mockClient, never()).updateTable(any(UpdateTableRequest.class));
+    }
+
+    @Test
+    void run_ShouldCreateTable_WhenTableDoesNotExist() throws Exception {
+        // Arrange
+        when(mockConfig.getDynamoDbConfig()).thenReturn(mockDynamoDbConfig);
+        when(mockDynamoDbConfig.getReadCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.getWriteCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.isSseEnabled()).thenReturn(true);
+        
+        List<Class<?>> tables = Collections.singletonList(SI.class);
+        
+        CreateTableRequest createTableRequest = new CreateTableRequest()
+                .withTableName("SI-Table");
+        
+        TableDescription tableDescription = new TableDescription()
+                .withTableName("SI-Table");
+        
+        when(mockMapper.generateCreateTableRequest(SI.class)).thenReturn(createTableRequest);
+        when(mockMapper.newTableMapper(SI.class)).thenReturn((DynamoDBTableMapper) mockTableMapper);
+        when(mockTableMapper.describeTable()).thenReturn(tableDescription);
+
+        try (MockedStatic<DynamoSupport> dynamoSupportMock = mockStatic(DynamoSupport.class);
+             MockedStatic<CollectionSupport> collectionSupportMock = mockStatic(CollectionSupport.class);
+             MockedStatic<TableUtils> tableUtilsMock = mockStatic(TableUtils.class)) {
+            
+            dynamoSupportMock.when(() -> DynamoSupport.newClient(mockDynamoDbConfig))
+                    .thenReturn(mockClient);
+            dynamoSupportMock.when(() -> DynamoSupport.newMapper(mockClient, mockDynamoDbConfig))
+                    .thenReturn(mockMapper);
+            collectionSupportMock.when(() -> CollectionSupport.list(SI.class))
+                    .thenReturn(tables);
+            tableUtilsMock.when(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)))
+                    .thenReturn(true);
+            tableUtilsMock.when(() -> TableUtils.waitUntilActive(mockClient, "SI-Table"))
+                    .thenAnswer(invocation -> null);
+
+            // Act
+            createTables.run(mockBootstrap, mockNamespace, mockConfig);
+
+            // Assert
+            verify(mockConfig).getDynamoDbConfig();
+            verify(mockMapper).generateCreateTableRequest(SI.class);
+            verify(mockMapper).newTableMapper(SI.class);
+            verify(mockTableMapper).describeTable();
+            dynamoSupportMock.verify(() -> DynamoSupport.newClient(mockDynamoDbConfig), times(1));
+            dynamoSupportMock.verify(() -> DynamoSupport.newMapper(mockClient, mockDynamoDbConfig), times(1));
+            collectionSupportMock.verify(() -> CollectionSupport.list(SI.class), times(1));
+            tableUtilsMock.verify(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)), times(1));
+            tableUtilsMock.verify(() -> TableUtils.waitUntilActive(mockClient, "SI-Table"), times(1));
+        }
+    }
+
+    @Test
+    void run_ShouldSkipTable_WhenTableAlreadyExists() throws Exception {
+        // Arrange
+        when(mockConfig.getDynamoDbConfig()).thenReturn(mockDynamoDbConfig);
+        when(mockDynamoDbConfig.getReadCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.getWriteCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.isSseEnabled()).thenReturn(true);
+        
+        List<Class<?>> tables = Collections.singletonList(SI.class);
+        
+        CreateTableRequest createTableRequest = new CreateTableRequest()
+                .withTableName("SI-Table")
+                .withGlobalSecondaryIndexes((List<GlobalSecondaryIndex>) null);
+        
+        DescribeTableResult describeTableResult = new DescribeTableResult()
+                .withTable(new TableDescription().withTableName("SI-Table"));
+        
+        when(mockMapper.generateCreateTableRequest(SI.class)).thenReturn(createTableRequest);
+        when(mockMapper.newTableMapper(SI.class)).thenReturn((DynamoDBTableMapper) mockTableMapper);
+        when(mockClient.describeTable("SI-Table")).thenReturn(describeTableResult);
+
+        try (MockedStatic<DynamoSupport> dynamoSupportMock = mockStatic(DynamoSupport.class);
+             MockedStatic<CollectionSupport> collectionSupportMock = mockStatic(CollectionSupport.class);
+             MockedStatic<TableUtils> tableUtilsMock = mockStatic(TableUtils.class)) {
+            
+            dynamoSupportMock.when(() -> DynamoSupport.newClient(mockDynamoDbConfig))
+                    .thenReturn(mockClient);
+            dynamoSupportMock.when(() -> DynamoSupport.newMapper(mockClient, mockDynamoDbConfig))
+                    .thenReturn(mockMapper);
+            collectionSupportMock.when(() -> CollectionSupport.list(SI.class))
+                    .thenReturn(tables);
+            tableUtilsMock.when(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)))
+                    .thenReturn(false);
+
+            // Act
+            createTables.run(mockBootstrap, mockNamespace, mockConfig);
+
+            // Assert
+            verify(mockConfig).getDynamoDbConfig();
+            verify(mockMapper).generateCreateTableRequest(SI.class);
+            verify(mockMapper).newTableMapper(SI.class);
+            verify(mockTableMapper, never()).describeTable();
+            dynamoSupportMock.verify(() -> DynamoSupport.newClient(mockDynamoDbConfig), times(1));
+            tableUtilsMock.verify(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)), times(1));
+            tableUtilsMock.verify(() -> TableUtils.waitUntilActive(any(), anyString()), never());
+        }
+    }
+
+    @Test
+    void run_ShouldSetTTL_WhenTableImplementsExpiresInterface() throws Exception {
+        // Arrange
+        when(mockConfig.getDynamoDbConfig()).thenReturn(mockDynamoDbConfig);
+        when(mockDynamoDbConfig.getReadCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.getWriteCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.isSseEnabled()).thenReturn(true);
+        
+        // SI implements Expires interface
+        List<Class<?>> tables = Collections.singletonList(SI.class);
+        
+        CreateTableRequest createTableRequest = new CreateTableRequest()
+                .withTableName("SI-Table");
+        
+        TableDescription tableDescription = new TableDescription()
+                .withTableName("SI-Table");
+        
+        when(mockMapper.generateCreateTableRequest(SI.class)).thenReturn(createTableRequest);
+        when(mockMapper.newTableMapper(SI.class)).thenReturn((DynamoDBTableMapper) mockTableMapper);
+        when(mockTableMapper.describeTable()).thenReturn(tableDescription);
+        when(mockClient.updateTimeToLive(any(UpdateTimeToLiveRequest.class)))
+                .thenReturn(new UpdateTimeToLiveResult());
+
+        try (MockedStatic<DynamoSupport> dynamoSupportMock = mockStatic(DynamoSupport.class);
+             MockedStatic<CollectionSupport> collectionSupportMock = mockStatic(CollectionSupport.class);
+             MockedStatic<TableUtils> tableUtilsMock = mockStatic(TableUtils.class)) {
+            
+            dynamoSupportMock.when(() -> DynamoSupport.newClient(mockDynamoDbConfig))
+                    .thenReturn(mockClient);
+            dynamoSupportMock.when(() -> DynamoSupport.newMapper(mockClient, mockDynamoDbConfig))
+                    .thenReturn(mockMapper);
+            collectionSupportMock.when(() -> CollectionSupport.list(SI.class))
+                    .thenReturn(tables);
+            tableUtilsMock.when(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)))
+                    .thenReturn(true);
+            tableUtilsMock.when(() -> TableUtils.waitUntilActive(mockClient, "SI-Table"))
+                    .thenAnswer(invocation -> null);
+
+            // Act
+            createTables.run(mockBootstrap, mockNamespace, mockConfig);
+
+            // Assert
+            ArgumentCaptor<UpdateTimeToLiveRequest> ttlCaptor = ArgumentCaptor.forClass(UpdateTimeToLiveRequest.class);
+            verify(mockClient).updateTimeToLive(ttlCaptor.capture());
+            
+            UpdateTimeToLiveRequest capturedRequest = ttlCaptor.getValue();
+            assertEquals("SI-Table", capturedRequest.getTableName());
+            assertNotNull(capturedRequest.getTimeToLiveSpecification());
+            assertTrue(capturedRequest.getTimeToLiveSpecification().getEnabled());
+            assertEquals(Expires.EXPIRES_ON_ATTRIBUTE_NAME, capturedRequest.getTimeToLiveSpecification().getAttributeName());
+        }
+    }
+
+    @Test
+    void run_ShouldHandleTTLException_WhenUpdateTimeToLiveFails() throws Exception {
+        // Arrange
+        when(mockConfig.getDynamoDbConfig()).thenReturn(mockDynamoDbConfig);
+        when(mockDynamoDbConfig.getReadCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.getWriteCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.isSseEnabled()).thenReturn(true);
+        
+        // SI implements Expires interface
+        List<Class<?>> tables = Collections.singletonList(SI.class);
+        
+        CreateTableRequest createTableRequest = new CreateTableRequest()
+                .withTableName("SI-Table");
+        
+        TableDescription tableDescription = new TableDescription()
+                .withTableName("SI-Table");
+        
+        when(mockMapper.generateCreateTableRequest(SI.class)).thenReturn(createTableRequest);
+        when(mockMapper.newTableMapper(SI.class)).thenReturn((DynamoDBTableMapper) mockTableMapper);
+        when(mockTableMapper.describeTable()).thenReturn(tableDescription);
+        when(mockClient.updateTimeToLive(any(UpdateTimeToLiveRequest.class)))
+                .thenThrow(new AmazonDynamoDBException("TTL update failed"));
+
+        try (MockedStatic<DynamoSupport> dynamoSupportMock = mockStatic(DynamoSupport.class);
+             MockedStatic<CollectionSupport> collectionSupportMock = mockStatic(CollectionSupport.class);
+             MockedStatic<TableUtils> tableUtilsMock = mockStatic(TableUtils.class)) {
+            
+            dynamoSupportMock.when(() -> DynamoSupport.newClient(mockDynamoDbConfig))
+                    .thenReturn(mockClient);
+            dynamoSupportMock.when(() -> DynamoSupport.newMapper(mockClient, mockDynamoDbConfig))
+                    .thenReturn(mockMapper);
+            collectionSupportMock.when(() -> CollectionSupport.list(SI.class))
+                    .thenReturn(tables);
+            tableUtilsMock.when(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)))
+                    .thenReturn(true);
+            tableUtilsMock.when(() -> TableUtils.waitUntilActive(mockClient, "SI-Table"))
+                    .thenAnswer(invocation -> null);
+
+            // Act - should not throw exception
+            createTables.run(mockBootstrap, mockNamespace, mockConfig);
+
+            // Assert - exception was caught and logged
+            verify(mockClient).updateTimeToLive(any(UpdateTimeToLiveRequest.class));
+            verify(mockTableMapper).describeTable();
+        }
+    }
+
+    @Test
+    void run_ShouldProcessMultipleTables() throws Exception {
+        // Arrange
+        when(mockConfig.getDynamoDbConfig()).thenReturn(mockDynamoDbConfig);
+        when(mockDynamoDbConfig.getReadCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.getWriteCapacityUnits()).thenReturn(5L);
+        when(mockDynamoDbConfig.isSseEnabled()).thenReturn(true);
+        
+        List<Class<?>> tables = Arrays.asList(SI.class, SI.class);
+        
+        CreateTableRequest createTableRequest1 = new CreateTableRequest()
+                .withTableName("SI-Table-1");
+        CreateTableRequest createTableRequest2 = new CreateTableRequest()
+                .withTableName("SI-Table-2");
+        
+        TableDescription tableDescription1 = new TableDescription()
+                .withTableName("SI-Table-1");
+        TableDescription tableDescription2 = new TableDescription()
+                .withTableName("SI-Table-2");
+        
+        DynamoDBTableMapper<?, ?, ?> mockTableMapper1 = mock(DynamoDBTableMapper.class);
+        DynamoDBTableMapper<?, ?, ?> mockTableMapper2 = mock(DynamoDBTableMapper.class);
+        
+        when(mockMapper.generateCreateTableRequest(SI.class))
+                .thenReturn(createTableRequest1)
+                .thenReturn(createTableRequest2);
+        when(mockMapper.newTableMapper(SI.class))
+                .thenReturn((DynamoDBTableMapper) mockTableMapper1)
+                .thenReturn((DynamoDBTableMapper) mockTableMapper2);
+        when(mockTableMapper1.describeTable()).thenReturn(tableDescription1);
+        when(mockTableMapper2.describeTable()).thenReturn(tableDescription2);
+
+        try (MockedStatic<DynamoSupport> dynamoSupportMock = mockStatic(DynamoSupport.class);
+             MockedStatic<CollectionSupport> collectionSupportMock = mockStatic(CollectionSupport.class);
+             MockedStatic<TableUtils> tableUtilsMock = mockStatic(TableUtils.class)) {
+            
+            dynamoSupportMock.when(() -> DynamoSupport.newClient(mockDynamoDbConfig))
+                    .thenReturn(mockClient);
+            dynamoSupportMock.when(() -> DynamoSupport.newMapper(mockClient, mockDynamoDbConfig))
+                    .thenReturn(mockMapper);
+            collectionSupportMock.when(() -> CollectionSupport.list(SI.class))
+                    .thenReturn(tables);
+            tableUtilsMock.when(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)))
+                    .thenReturn(true);
+            tableUtilsMock.when(() -> TableUtils.waitUntilActive(eq(mockClient), anyString()))
+                    .thenAnswer(invocation -> null);
+
+            // Act
+            createTables.run(mockBootstrap, mockNamespace, mockConfig);
+
+            // Assert
+            verify(mockMapper, times(2)).generateCreateTableRequest(SI.class);
+            verify(mockMapper, times(2)).newTableMapper(SI.class);
+            verify(mockTableMapper1).describeTable();
+            verify(mockTableMapper2).describeTable();
+            tableUtilsMock.verify(() -> TableUtils.createTableIfNotExists(eq(mockClient), any(CreateTableRequest.class)), times(2));
+            tableUtilsMock.verify(() -> TableUtils.waitUntilActive(mockClient, "SI-Table-1"), times(1));
+            tableUtilsMock.verify(() -> TableUtils.waitUntilActive(mockClient, "SI-Table-2"), times(1));
+        }
     }
 }
