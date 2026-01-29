@@ -22,6 +22,7 @@
         <maven-shade-plugin.version>3.5.1</maven-shade-plugin.version>
         <maven.compiler.release>17</maven.compiler.release>
         <junit.version>5.11.3</junit.version>
+        <mockito-junit.version>5.11.0</mockito-junit.version>
         <sonar.coverage.exclusions>**/config/**,**/model/**</sonar.coverage.exclusions>
     </properties>
 
@@ -69,6 +70,12 @@
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
             <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <version>${mockito-junit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
