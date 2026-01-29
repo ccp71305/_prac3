@@ -408,7 +408,7 @@ public class NetworkParticipantServiceTest {
         Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
         NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
 
-        assertThat(result.getIdentifier().get(0).getValue()).isEqualTo("AB12");
+        Assert.assertEquals("AB12", result.getIdentifier().get(0).getValue());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -440,7 +440,7 @@ public class NetworkParticipantServiceTest {
         Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
         NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
 
-        assertThat(result.getIdentifier().get(0).getValue()).isEqualTo("AB12");
+        Assert.assertEquals("AB12", result.getIdentifier().get(0).getValue());
     }
 
     @Test
@@ -488,7 +488,7 @@ public class NetworkParticipantServiceTest {
         Mockito.when(networkParticipantDao.upsertNetworkParticipant(any(NetworkParticipant.class))).thenAnswer(invocation -> invocation.getArgument(0));
         NetworkParticipant result = networkParticipantService.upsertNetworkParticipant(participant);
 
-        assertThat(result.getIdentifier().get(1).getValue()).isEqualTo("CD34");
+        Assert.assertEquals("CD34", result.getIdentifier().get(1).getValue());
     }
 
     @Test
@@ -520,7 +520,7 @@ public class NetworkParticipantServiceTest {
         verify(networkParticipantDao, times(1)).getAllNetworkFunctionsByNpID(eq(networkParticipantId));
         verify(networkParticipantDao, times(1)).insertNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
         assertThat(networkFunction.getNetworkParticipantId()).isEqualTo(networkParticipantId);
-        assertThat(networkFunction.getLastModifiedBy()).isEqualTo(inttraPrincipal.getId());
+        Assert.assertEquals(inttraPrincipal.getId(), networkFunction.getLastModifiedBy());
         assertThat(networkFunction.getLastModifiedDateUtc()).isNotNull();
     }
 
@@ -630,7 +630,7 @@ public class NetworkParticipantServiceTest {
         verify(networkParticipantDao, times(1)).getAllNetworkFunctionsByNpID(eq(networkParticipantId));
         verify(networkParticipantDao, times(1)).insertNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
         assertThat(networkFunction.getNetworkParticipantId()).isEqualTo(networkParticipantId);
-        assertThat(networkFunction.getLastModifiedBy()).isEqualTo(inttraPrincipal.getId());
+        Assert.assertEquals(inttraPrincipal.getId(), networkFunction.getLastModifiedBy());
     }
 
     @Test
@@ -664,10 +664,83 @@ public class NetworkParticipantServiceTest {
         NetworkFunctionIdentifierUpdate capturedFunction = functionCaptor.getValue();
 
         assertThat(capturedFunction.getNetworkParticipantId()).isEqualTo(networkParticipantId);
-        assertThat(capturedFunction.getLastModifiedBy()).isEqualTo(inttraPrincipal.getId());
+        Assert.assertEquals(inttraPrincipal.getId(), capturedFunction.getLastModifiedBy());
         assertThat(capturedFunction.getLastModifiedDateUtc()).isNotNull();
-        assertThat(capturedFunction.isActive()).isFalse();
+        assertThat(capturedFunction.isActive()).isTrue(); // Active flag should always be true
         assertThat(capturedFunction.getFunctionCode()).isEqualTo(NetworkFunctionCodeType.Carrier_VO);
+    }
+
+    // ========== TDD Tests for insertNetworkFunction (Active Flag Always True) ==========
+
+    @Test
+    public void insertNetworkFunction_shouldAlwaysSetActiveFlagToTrueRegardlessOfPayload() {
+        // Arrange
+        int networkParticipantId = 200;
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .inttraCompanyId(802441)
+            .status("Active")
+            .build();
+
+        // Create network function with active = false in payload
+        NetworkFunctionIdentifierUpdate networkFunction = NetworkFunctionIdentifierUpdate.builder()
+            .functionCode(NetworkFunctionCodeType.Forwarder)
+            .active(false) // Payload says false
+            .build();
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        List<NetworkFunctionIdentifierUpdate> existingFunctions = new ArrayList<>();
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(existingFunctions);
+
+        ArgumentCaptor<NetworkFunctionIdentifierUpdate> functionCaptor = ArgumentCaptor.forClass(NetworkFunctionIdentifierUpdate.class);
+
+        // Act
+        networkParticipantService.insertNetworkFunction(networkParticipantId, inttraPrincipal, networkFunction);
+
+        // Assert - active flag should be true regardless of payload
+        verify(networkParticipantDao).insertNetworkFunction(functionCaptor.capture());
+        NetworkFunctionIdentifierUpdate capturedFunction = functionCaptor.getValue();
+
+        assertThat(capturedFunction.isActive()).isTrue();
+    }
+
+    @Test
+    public void insertNetworkFunction_shouldIgnoreActiveFlagFromPayloadAndSetToTrue() {
+        // Arrange
+        int networkParticipantId = 300;
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .inttraCompanyId(802555)
+            .status("Active")
+            .build();
+
+        // Create network function with active = true in payload
+        NetworkFunctionIdentifierUpdate networkFunction = NetworkFunctionIdentifierUpdate.builder()
+            .functionCode(NetworkFunctionCodeType.Shipper)
+            .active(true) // Even though payload says true, we should explicitly set it
+            .build();
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        List<NetworkFunctionIdentifierUpdate> existingFunctions = new ArrayList<>();
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(existingFunctions);
+
+        ArgumentCaptor<NetworkFunctionIdentifierUpdate> functionCaptor = ArgumentCaptor.forClass(NetworkFunctionIdentifierUpdate.class);
+
+        // Act
+        networkParticipantService.insertNetworkFunction(networkParticipantId, inttraPrincipal, networkFunction);
+
+        // Assert - active flag should always be set to true
+        verify(networkParticipantDao).insertNetworkFunction(functionCaptor.capture());
+        NetworkFunctionIdentifierUpdate capturedFunction = functionCaptor.getValue();
+
+        assertThat(capturedFunction.isActive()).isTrue();
+        assertThat(capturedFunction.getNetworkParticipantId()).isEqualTo(networkParticipantId);
+        Assert.assertEquals(inttraPrincipal.getId(), capturedFunction.getLastModifiedBy());
+        assertThat(capturedFunction.getLastModifiedDateUtc()).isNotNull();
     }
 
     @Test
@@ -732,280 +805,28 @@ public class NetworkParticipantServiceTest {
         verifyNoMoreInteractions(networkParticipantDao);
     }
 
+    // ========== TDD Tests for updateNetworkFunction (Bulk Replace with List) ==========
+
     @Test
-    public void updateNetworkFunction_shouldUpdateSuccessfullyWhenChangesDetected() {
+    public void updateNetworkFunction_shouldDeleteAllExistingAndInsertNewFunctions() {
         // Arrange
         int networkParticipantId = 200;
-        String functionCode = "Carrier_VO";
-        String newActiveFlag = "false";
-
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
             .inttraCompanyId(802441)
             .status("Active")
             .build();
 
-        NetworkFunctionIdentifierUpdate existingFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(true)
-            .networkParticipantId(networkParticipantId)
-            .build();
-
-        List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(existingFunction);
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
-            .thenReturn(existingFunctions)
-            .thenReturn(Arrays.asList(NetworkFunctionIdentifierUpdate.builder()
-                .functionCode(NetworkFunctionCodeType.Carrier_VO)
-                .active(false)
-                .build()));
-
-        // Act
-        List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, newActiveFlag);
-
-        // Assert
-        verify(networkParticipantDao, times(1)).selectById(eq(networkParticipantId));
-        verify(networkParticipantDao, times(2)).getAllNetworkFunctionsByNpID(eq(networkParticipantId));
-        verify(networkParticipantDao, times(1)).updateNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(1);
-    }
-
-    @Test(expected = WebApplicationException.class)
-    public void updateNetworkFunction_shouldThrowExceptionForInvalidFunctionCode() {
-        // Arrange
-        int networkParticipantId = 200;
-        String invalidFunctionCode = "INVALID_CODE";
-        String activeFlag = "true";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .build();
-
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-
-        // Act
-        networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, invalidFunctionCode, activeFlag);
-
-        // Assert - exception expected
-    }
-
-    @Test(expected = NotFoundException.class)
-    public void updateNetworkFunction_shouldThrowNotFoundExceptionWhenParticipantDoesNotExist() {
-        // Arrange
-        int networkParticipantId = 999;
-        String functionCode = "Carrier_VO";
-        String activeFlag = "true";
-
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(null);
-
-        // Act
-        networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, activeFlag);
-
-        // Assert - exception expected
-    }
-
-    @Test(expected = NotFoundException.class)
-    public void updateNetworkFunction_shouldThrowNotFoundExceptionWhenFunctionCodeDoesNotExist() {
-        // Arrange
-        int networkParticipantId = 200;
-        String functionCode = "Shipper";
-        String activeFlag = "true";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .inttraCompanyId(802441)
-            .build();
-
-        NetworkFunctionIdentifierUpdate existingFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(true)
-            .build();
-
-        List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(existingFunction);
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
-            .thenReturn(existingFunctions);
-
-        // Act
-        networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, activeFlag);
-
-        // Assert - exception expected
-    }
-
-    @Test
-    public void updateNetworkFunction_shouldSetAuditFieldsCorrectly() {
-        // Arrange
-        int networkParticipantId = 200;
-        String functionCode = "Forwarder";
-        String newActiveFlag = "false";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .inttraCompanyId(802441)
-            .build();
-
-        NetworkFunctionIdentifierUpdate existingFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Forwarder)
-            .active(true)
-            .networkParticipantId(networkParticipantId)
-            .build();
-
-        List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(existingFunction);
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
-            .thenReturn(existingFunctions)
-            .thenReturn(existingFunctions);
-
-        ArgumentCaptor<NetworkFunctionIdentifierUpdate> functionCaptor = ArgumentCaptor.forClass(NetworkFunctionIdentifierUpdate.class);
-
-        // Act
-        networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, newActiveFlag);
-
-        // Assert
-        verify(networkParticipantDao).updateNetworkFunction(functionCaptor.capture());
-        NetworkFunctionIdentifierUpdate capturedFunction = functionCaptor.getValue();
-
-        assertThat(capturedFunction.getNetworkParticipantId()).isEqualTo(networkParticipantId);
-        assertThat(capturedFunction.getLastModifiedBy()).isEqualTo(inttraPrincipal.getId());
-        assertThat(capturedFunction.getLastModifiedDateUtc()).isNotNull();
-        assertThat(capturedFunction.isActive()).isEqualTo(Boolean.valueOf(newActiveFlag));
-        assertThat(capturedFunction.getFunctionCode()).isEqualTo(NetworkFunctionCodeType.Forwarder);
-    }
-
-    @Test
-    public void updateNetworkFunction_shouldHandleActiveFlagChangeFromFalseToTrue() {
-        // Arrange
-        int networkParticipantId = 200;
-        String functionCode = "Carrier_VO";
-        String newActiveFlag = "true";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .inttraCompanyId(802441)
-            .build();
-
-        NetworkFunctionIdentifierUpdate existingFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(false)
-            .networkParticipantId(networkParticipantId)
-            .build();
-
-        List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(existingFunction);
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
-            .thenReturn(existingFunctions)
-            .thenReturn(existingFunctions);
-
-        // Act
-        List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, newActiveFlag);
-
-        // Assert
-        verify(networkParticipantDao, times(1)).updateNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
-        assertThat(result).isNotNull();
-    }
-
-    @Test
-    public void updateNetworkFunction_shouldReturnUpdatedListOfNetworkFunctions() {
-        // Arrange
-        int networkParticipantId = 200;
-        String functionCode = "Carrier_VO";
-        String newActiveFlag = "false";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .inttraCompanyId(802441)
-            .build();
-
-        NetworkFunctionIdentifierUpdate existingFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(true)
-            .build();
-
-        NetworkFunctionIdentifierUpdate updatedFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(false)
-            .build();
-
-        List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(existingFunction);
-        List<NetworkFunctionIdentifierUpdate> updatedFunctions = Arrays.asList(updatedFunction);
-
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
-            .thenReturn(existingFunctions)
-            .thenReturn(updatedFunctions);
-
-        // Act
-        List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, newActiveFlag);
-
-        // Assert
-        assertThat(result).isNotNull();
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).isActive()).isFalse();
-        assertThat(result.get(0).getFunctionCode()).isEqualTo(NetworkFunctionCodeType.Carrier_VO);
-    }
-
-    @Test
-    public void updateNetworkFunction_shouldValidateFunctionCodeBeforeCheckingParticipant() {
-        // Arrange
-        int networkParticipantId = 200;
-        String invalidFunctionCode = "INVALID";
-        String activeFlag = "false";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .build();
-
-        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
-
-        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
-
-        // Act & Assert
-        try {
-            networkParticipantService.updateNetworkFunction(
-                networkParticipantId, inttraPrincipal, invalidFunctionCode, activeFlag);
-            Assert.fail("Expected WebApplicationException to be thrown");
-        } catch (WebApplicationException e) {
-            assertThat(e.getMessage()).contains("not Valid");
-        }
-    }
-
-    @Test
-    public void updateNetworkFunction_shouldHandleMultipleExistingFunctions() {
-        // Arrange
-        int networkParticipantId = 200;
-        String functionCode = "Shipper";
-        String newActiveFlag = "false";
-
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-            .id(networkParticipantId)
-            .build();
-
+        // Existing functions in DB
         List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(
-                NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
-                NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(true).build(),
-                NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).active(true).build()
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(false).build()
+        );
+
+        // New functions from payload
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).active(false).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(false).build()
         );
 
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
@@ -1013,54 +834,174 @@ public class NetworkParticipantServiceTest {
         when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
         when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
             .thenReturn(existingFunctions)
-            .thenReturn(existingFunctions);
+            .thenReturn(newFunctions); // Second call returns the updated list
 
         // Act
-        List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, newActiveFlag);
+        List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
 
-        // Assert
-        verify(networkParticipantDao, times(1)).updateNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
-        assertThat(result).hasSize(3);
+        // Assert - should delete each existing function and insert new ones
+        verify(networkParticipantDao, times(1)).selectById(networkParticipantId);
+        verify(networkParticipantDao, times(2)).getAllNetworkFunctionsByNpID(networkParticipantId); // Called twice: once to get existing, once to return result
+        verify(networkParticipantDao, times(2)).deleteNetworkFunction(eq(networkParticipantId), anyString());
+        verify(networkParticipantDao, times(2)).insertNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
+        assertThat(result).isNotNull();
+        assertThat(result).hasSize(2);
     }
 
     @Test
-    public void updateNetworkFunction_shouldVerifyDaoMethodsCalledInCorrectOrder() {
+    public void updateNetworkFunction_shouldValidateAllFunctionCodesInPayload() {
         // Arrange
         int networkParticipantId = 200;
-        String functionCode = "Carrier_VO";
-        String activeFlag = "false";// Change this to false to create a difference with the existing function
-
         NetworkParticipant networkParticipant = NetworkParticipant.builder()
             .id(networkParticipantId)
             .build();
 
-        NetworkFunctionIdentifierUpdate existingFunction = NetworkFunctionIdentifierUpdate.builder()
-            .functionCode(NetworkFunctionCodeType.Carrier_VO)
-            .active(true) // The existing function has active=true
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(null).build() // Invalid
+        );
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+
+        // Act & Assert
+        try {
+            networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
+            Assert.fail("Expected WebApplicationException for invalid function code");
+        } catch (WebApplicationException ex) {
+            Assert.assertTrue(ex.getMessage().contains("not Valid"));
+        }
+    }
+
+    @Test(expected = NotFoundException.class)
+    public void updateNetworkFunction_shouldThrowNotFoundWhenParticipantDoesNotExist() {
+        // Arrange
+        int networkParticipantId = 999;
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).build()
+        );
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(null);
+
+        // Act
+        networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
+    }
+
+    @Test
+    public void updateNetworkFunction_shouldSetActiveFlagToTrueForAllNewFunctions() {
+        // Arrange
+        int networkParticipantId = 200;
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
             .build();
 
-        List<NetworkFunctionIdentifierUpdate> existingFunctions = Arrays.asList(existingFunction);
+        // Payload has functions with active=false
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).active(false).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(false).build()
+        );
+
         InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
         when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
         when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
-            .thenReturn(existingFunctions)
-            .thenReturn(existingFunctions); // Return the same list for the second call
+            .thenReturn(Collections.emptyList())
+            .thenReturn(newFunctions); // Second call returns the inserted functions
+
+        ArgumentCaptor<NetworkFunctionIdentifierUpdate> functionCaptor = ArgumentCaptor.forClass(NetworkFunctionIdentifierUpdate.class);
 
         // Act
-        networkParticipantService.updateNetworkFunction(
-            networkParticipantId, inttraPrincipal, functionCode, activeFlag);
+        networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
 
-        // Assert - verify methods called in correct order
-        verify(networkParticipantDao, times(1)).selectById(networkParticipantId);
-        verify(networkParticipantDao, times(2)).getAllNetworkFunctionsByNpID(networkParticipantId);
-        verify(networkParticipantDao, times(1)).updateNetworkFunction(any(NetworkFunctionIdentifierUpdate.class));
+        // Assert - all inserted functions should have active=true
+        verify(networkParticipantDao, times(2)).insertNetworkFunction(functionCaptor.capture());
+        List<NetworkFunctionIdentifierUpdate> capturedFunctions = functionCaptor.getAllValues();
+        
+        assertThat(capturedFunctions).hasSize(2);
+        assertThat(capturedFunctions.get(0).isActive()).isTrue();
+        assertThat(capturedFunctions.get(1).isActive()).isTrue();
     }
 
+    @Test(expected = WebApplicationException.class)
+    public void updateNetworkFunction_shouldThrowExceptionForEmptyPayload() {
+        // Arrange
+        int networkParticipantId = 200;
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .build();
 
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Collections.emptyList();
 
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
 
+        // Act - should throw exception for empty payload
+        networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
+
+        // Assert - exception expected
+    }
+
+    @Test
+    public void updateNetworkFunction_shouldSetAuditFieldsForAllInsertedFunctions() {
+        // Arrange
+        int networkParticipantId = 200;
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .build();
+
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).build()
+        );
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId))
+            .thenReturn(Collections.emptyList())
+            .thenReturn(newFunctions); // Second call returns the inserted functions
+
+        ArgumentCaptor<NetworkFunctionIdentifierUpdate> functionCaptor = ArgumentCaptor.forClass(NetworkFunctionIdentifierUpdate.class);
+
+        // Act
+        networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
+
+        // Assert
+        verify(networkParticipantDao, times(2)).insertNetworkFunction(functionCaptor.capture());
+        List<NetworkFunctionIdentifierUpdate> capturedFunctions = functionCaptor.getAllValues();
+
+        for (NetworkFunctionIdentifierUpdate func : capturedFunctions) {
+            assertThat(func.getNetworkParticipantId()).isEqualTo(networkParticipantId);
+            Assert.assertEquals(inttraPrincipal.getId(), func.getLastModifiedBy());
+            assertThat(func.getLastModifiedDateUtc()).isNotNull();
+        }
+    }
+
+    @Test
+    public void updateNetworkFunction_shouldPreventDuplicateFunctionCodesInPayload() {
+        // Arrange
+        int networkParticipantId = 200;
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .build();
+
+        // Payload has duplicate function codes
+        List<NetworkFunctionIdentifierUpdate> newFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Shipper).build()
+        );
+
+        InttraPrincipal inttraPrincipal = (InttraPrincipal) securityContext.getUserPrincipal();
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+
+        // Act & Assert
+        try {
+            networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, newFunctions);
+            Assert.fail("Expected WebApplicationException for duplicate function codes");
+        } catch (WebApplicationException ex) {
+            Assert.assertTrue(ex.getMessage().contains("Duplicate"));
+        }
+    }
 
     @Test
     public void deleteNetworkFunction_shouldThrowWhenNoNetworkFunctionsFound() {
@@ -1218,7 +1159,7 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
     inOrder.verify(networkParticipantDao).deleteNetworkFunction(idCaptor.capture(), codeCaptor.capture());
 
     assertThat(idCaptor.getValue()).isEqualTo(networkParticipantId);
-    assertThat(codeCaptor.getValue()).isEqualTo(functionCode);
+    Assert.assertEquals(functionCode, codeCaptor.getValue());
 
     verifyNoMoreInteractions(networkParticipantDao);
 }
@@ -1293,6 +1234,157 @@ public void deleteNetworkFunction_shouldCallDaoWithCorrectParameters() {
 
         // Verify no other interactions
         verifyNoMoreInteractions(networkParticipantDao);
+    }
+
+    // ========== TDD Tests for deleteNetworkFunction (Trim & Case Insensitive) ==========
+
+    @Test
+    public void deleteNetworkFunction_shouldTrimLeadingAndTrailingSpacesFromFunctionCode() {
+        // Arrange
+        int networkParticipantId = 200;
+        String functionCodeWithSpaces = "  Carrier_VO  "; // Function code with leading and trailing spaces
+        String expectedFunctionCode = "Carrier_VO";
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .inttraCompanyId(802441)
+            .status("Active")
+            .build();
+
+        List<NetworkFunctionIdentifierUpdate> networkFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(true).build()
+        );
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
+
+        // Act
+        networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCodeWithSpaces);
+
+        // Assert - should call DAO with trimmed function code
+        verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
+    }
+
+    @Test
+    public void deleteNetworkFunction_shouldValidateFunctionCodeCaseInsensitively() {
+        // Arrange
+        int networkParticipantId = 200;
+        String functionCodeLowerCase = "carrier_vo"; // lowercase
+        String expectedFunctionCode = "Carrier_VO";
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .inttraCompanyId(802441)
+            .status("Active")
+            .build();
+
+        List<NetworkFunctionIdentifierUpdate> networkFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(true).build()
+        );
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
+
+        // Act - should not throw exception even with lowercase
+        networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCodeLowerCase);
+
+        // Assert - validation should pass and delete should be called with properly cased function code
+        verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
+    }
+
+    @Test
+    public void deleteNetworkFunction_shouldValidateFunctionCodeCaseInsensitivelyUpperCase() {
+        // Arrange
+        int networkParticipantId = 200;
+        String functionCodeUpperCase = "CARRIER_VO"; // uppercase
+        String expectedFunctionCode = "Carrier_VO";
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .inttraCompanyId(802441)
+            .status("Active")
+            .build();
+
+        List<NetworkFunctionIdentifierUpdate> networkFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(true).build()
+        );
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
+
+        // Act - should not throw exception even with uppercase
+        networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCodeUpperCase);
+
+        // Assert - validation should pass and delete should be called with properly cased function code
+        verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
+    }
+
+    @Test
+    public void deleteNetworkFunction_shouldHandleMixedCaseWithSpaces() {
+        // Arrange
+        int networkParticipantId = 200;
+        String functionCodeMixedWithSpaces = "  cArRiEr_Vo  "; // mixed case with spaces
+        String expectedFunctionCode = "Carrier_VO";
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .inttraCompanyId(802441)
+            .status("Active")
+            .build();
+
+        List<NetworkFunctionIdentifierUpdate> networkFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(true).build()
+        );
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
+
+        // Act - should trim and validate case-insensitively
+        networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCodeMixedWithSpaces);
+
+        // Assert - should call DAO with trimmed and properly cased function code
+        verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
+    }
+
+    @Test(expected = WebApplicationException.class)
+    public void deleteNetworkFunction_shouldThrowExceptionForInvalidFunctionCodeAfterTrim() {
+        // Arrange
+        int networkParticipantId = 200;
+        String invalidFunctionCodeWithSpaces = "  InvalidCode  "; // Invalid even after trim
+
+        // Act - should throw exception because "InvalidCode" is not valid even after trimming
+        // No need to stub DAO as validation happens before any DAO call
+        networkParticipantService.deleteNetworkFunction(networkParticipantId, invalidFunctionCodeWithSpaces);
+    }
+
+    @Test
+    public void deleteNetworkFunction_shouldValidateForwarderCodeCaseInsensitively() {
+        // Arrange
+        int networkParticipantId = 200;
+        String functionCodeLowerCase = "forwarder"; // lowercase Forwarder
+        String expectedFunctionCode = "Forwarder";
+
+        NetworkParticipant networkParticipant = NetworkParticipant.builder()
+            .id(networkParticipantId)
+            .build();
+
+        List<NetworkFunctionIdentifierUpdate> networkFunctions = Arrays.asList(
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Carrier_VO).active(true).build(),
+            NetworkFunctionIdentifierUpdate.builder().functionCode(NetworkFunctionCodeType.Forwarder).active(true).build()
+        );
+
+        when(networkParticipantDao.selectById(networkParticipantId)).thenReturn(networkParticipant);
+        when(networkParticipantDao.getAllNetworkFunctionsByNpID(networkParticipantId)).thenReturn(networkFunctions);
+
+        // Act
+        networkParticipantService.deleteNetworkFunction(networkParticipantId, functionCodeLowerCase);
+
+        // Assert
+        verify(networkParticipantDao).deleteNetworkFunction(eq(networkParticipantId), eq(expectedFunctionCode));
     }
 
 
