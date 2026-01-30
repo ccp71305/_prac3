@@ -52,11 +52,18 @@ public class BookingDetailRSSqlBuilder {
 
             // add Ocean Start Or Ocean End Where clause
             String bookingDateTypeParam = requestParameters.getString(Parameter.BOOKING_DATE_TYPE);
+
+
             DateRange startToEndRange = requestParameters.getDateRange(DateRangeName.StartToEnd);
             if(startToEndRange == null || !startToEndRange.hasBoth()) {
                 throw new IllegalArgumentException("Missing Start - to - end date values");
             }
-            WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
+
+            if(!"<ANY>".equals(bookingDateTypeParam)){
+                WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
+
+            }
+//            WHERE(SqlUtils.buildDateClause(getBookingDateTypeColumnName(bookingDateTypeParam), startToEndRange, REDSHIFT_DATETIME_FORMAT));
 
 
             // add booking creation date where clause
@@ -133,6 +140,9 @@ public class BookingDetailRSSqlBuilder {
 
             case PARAM_VALUE_OCEAN_END_DATE:
                 return POD_ETA_COLUMN_NAME;
+
+            case "<ANY>":
+                return "";
 
             default:
                 throw new IllegalArgumentException(String.format("%s datetype is not supported", value));

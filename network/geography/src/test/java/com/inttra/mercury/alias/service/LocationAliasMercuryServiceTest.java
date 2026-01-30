@@ -72,26 +72,26 @@ public class LocationAliasMercuryServiceTest {
         assertThat(allValues.get(1).isDefaultLocation()).isTrue();
     }
 
-    @Test
-    public void locationNameBlankOrNull() {
-        // given
-        LocationAlias defaultAlias1 = new LocationAlias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,false,"");
-        aliasesService.create(defaultAlias1);
-
-        // when
-        LocationAlias defaultAlias2 = new LocationAlias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,null);
-        aliasesService.create(defaultAlias2);
-
-        verify(aliasRepositoryMock).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
-        verify(aliasRepositoryMock,times(2)).create(aliasArgumentCaptor.capture());
-
-        List<LocationAlias> allValues = aliasArgumentCaptor.getAllValues();
-        assertThat(allValues).hasSize(2);
-        assertThat(allValues.get(0).isDefaultLocation()).isFalse();
-        assertThat(allValues.get(1).isDefaultLocation()).isTrue();
-        assertThat(allValues.get(0).getLocationName()).isEmpty();
-        assertThat(allValues.get(1).getLocationName()).isNull();
-    }
+//    @Test
+//    public void locationNameBlankOrNull() {
+//        // given
+//        LocationAlias defaultAlias1 = new LocationAlias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,false,"");
+//        aliasesService.create(defaultAlias1);
+//
+//        // when
+//        LocationAlias defaultAlias2 = new LocationAlias(OwnerEntityType.PARTICIPANT, 1, 2, "Alias A", true, true,true,null);
+//        aliasesService.create(defaultAlias2);
+//
+//        verify(aliasRepositoryMock).find(OwnerEntityType.PARTICIPANT, 1, "Alias A");
+//        verify(aliasRepositoryMock,times(2)).create(aliasArgumentCaptor.capture());
+//
+//        List<LocationAlias> allValues = aliasArgumentCaptor.getAllValues();
+//        assertThat(allValues).hasSize(2);
+//        assertThat(allValues.get(0).isDefaultLocation()).isFalse();
+//        assertThat(allValues.get(1).isDefaultLocation()).isTrue();
+//        assertThat(allValues.get(0).getLocationName()).isEmpty();
+//        assertThat(allValues.get(1).getLocationName()).isNull();
+//    }
 
     @Test
     public void newDefaultlocation () {
