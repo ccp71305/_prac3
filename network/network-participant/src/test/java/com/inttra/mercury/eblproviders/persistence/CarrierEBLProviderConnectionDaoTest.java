@@ -13,6 +13,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,8 +32,9 @@ import static org.mockito.Mockito.*;
  */
 @Execution(ExecutionMode.CONCURRENT)
 @DisplayName("CarrierEBLProviderConnectionDao Tests")
-@lombok.extern.slf4j.Slf4j
 class CarrierEBLProviderConnectionDaoTest {
+    
+    private static final Logger log = LoggerFactory.getLogger(CarrierEBLProviderConnectionDaoTest.class);
 
     private CarrierEBLProviderConnectionMapper writeMapper;
     private CarrierEBLProviderConnectionReadMapper readMapper;

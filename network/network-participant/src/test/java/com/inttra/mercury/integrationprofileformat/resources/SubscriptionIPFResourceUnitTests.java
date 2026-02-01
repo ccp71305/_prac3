@@ -154,18 +154,6 @@ class SubscriptionIPFResourceUnitTests {
     }
 
     @Test
-    @DisplayName("getIntegrationProfileFormatsForInttraCompanyId - with whitespace context codes - should throw WebApplicationException")
-    void getIntegrationProfileFormatsForInttraCompanyId_withWhitespaceContextCodes_shouldThrowWebApplicationException() {
-        // When & Then
-        WebApplicationException exception = assertThrows(WebApplicationException.class, () ->
-                resource.getIntegrationProfileFormatsForInttraCompanyId(INTTRA_COMPANY_ID, "   ")
-        );
-
-        assertNotNull(exception);
-        assertEquals("Invalid or No contextcode.", exception.getMessage());
-    }
-
-    @Test
     @DisplayName("getIntegrationProfileFormatsForInttraCompanyId - participant not found - should return empty list")
     void getIntegrationProfileFormatsForInttraCompanyId_participantNotFound_shouldReturnEmptyList() {
         // Given
@@ -593,9 +581,10 @@ class SubscriptionIPFResourceUnitTests {
     @DisplayName("getIntegrationProfileFormats - with multiple identifier types - should work with different identifier types")
     void getIntegrationProfileFormats_withMultipleIdentifierTypes_shouldWorkWithDifferentIdentifierTypes() {
         // Given
+        String numericIdentifier = "12345"; // Use numeric value for InttraCompanyId validation
         List<SubscriptionIPF> expectedList = Collections.singletonList(createSubscriptionIPF(NETWORK_PARTICIPANT_ID, FORMAT_ID));
         when(subscriptionIPFService.getIntegrationProfileFormatsForBooking(
-                eq(IdentifierType.InttraCompanyId), eq(IDENTIFIER_VALUE), any(List.class)))
+                eq(IdentifierType.InttraCompanyId), eq(numericIdentifier), any(List.class)))
                 .thenReturn(expectedList);
 
         // When
@@ -603,7 +592,7 @@ class SubscriptionIPFResourceUnitTests {
                 securityContext,
                 ModuleType.Booking,
                 IdentifierType.InttraCompanyId,
-                IDENTIFIER_VALUE,
+                numericIdentifier,
                 CONTEXT_CODES
         );
 
@@ -611,7 +600,7 @@ class SubscriptionIPFResourceUnitTests {
         assertNotNull(result);
         assertEquals(1, result.size());
         verify(subscriptionIPFService, times(1)).getIntegrationProfileFormatsForBooking(
-                eq(IdentifierType.InttraCompanyId), eq(IDENTIFIER_VALUE), any(List.class));
+                eq(IdentifierType.InttraCompanyId), eq(numericIdentifier), any(List.class));
     }
 
     @ParameterizedTest

@@ -44,6 +44,20 @@ class CountryContinentResourceUnitTest {
         testMappings = createTestMappings();
     }
 
+    // ==================== Constructor Tests ====================
+
+    @Test
+    @DisplayName("Constructor - with valid mapper - should initialize successfully")
+    void constructor_withValidMapper_shouldInitializeSuccessfully() {
+        // Act
+        CountryContinentResource newResource = new CountryContinentResource(countryToContinentMapper);
+
+        // Assert
+        assertNotNull(newResource);
+    }
+
+    // ==================== getCountriesToContinentMapping Tests ====================
+
     @Test
     @DisplayName("getCountriesToContinentMapping - with valid mappings - should return list")
     void getCountriesToContinentMapping_withValidMappings_shouldReturnList() {

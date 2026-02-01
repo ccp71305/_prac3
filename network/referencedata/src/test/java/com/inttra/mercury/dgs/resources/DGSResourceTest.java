@@ -10,7 +10,7 @@ import jakarta.ws.rs.core.Response;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -32,7 +32,7 @@ public class DGSResourceTest {
     public void testSearchDGS() {
         List<DGSDetails> results = instance.searchDGS(SEARCH_STRING);
         assertThat(results).isNotNull();
-        assertThat(results.size()).isEqualTo(2);
+        assertThat(results).hasSize(2);
     }
 
     @Test
