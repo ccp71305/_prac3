@@ -24,6 +24,7 @@ import static org.mockito.Mockito.*;
  */
 class EBLProviderDaoTest {
 
+    
     private EBLProviderMapper mapper;
     private EBLProviderDao dao;
 
@@ -78,6 +79,17 @@ class EBLProviderDaoTest {
     }
 
     @Test
+    @DisplayName("findByNameAndDCSACode delegates")
+    void testFindByNameAndDCSACode() {
+        EBLProvider provider = buildProvider(42L);
+        when(mapper.findByNameAndDCSACode("ProviderX", "DCSA42")).thenReturn(Optional.of(provider));
+        Optional<EBLProvider> result = dao.findByNameAndDCSACode("ProviderX", "DCSA42");
+        assertTrue(result.isPresent());
+        assertEquals("Provider42", result.get().getName());
+        verify(mapper).findByNameAndDCSACode("ProviderX", "DCSA42");
+    }
+
+    @Test
     @DisplayName("insert delegates and returns affected rows")
     void testInsert() {
         EBLProvider provider = buildProvider(0L);
@@ -128,15 +140,15 @@ class EBLProviderDaoTest {
     @Test
     @DisplayName("activate delegates in order of call sequence")
     void testActivateOrder() {
-        when(mapper.activate(7L)).thenReturn(1);
-        when(mapper.deactivate(7L)).thenReturn(1);
-        int a = dao.activate(7L);
-        int d = dao.deactivate(7L);
+        when(mapper.activate(anyLong(), anyString())).thenReturn(1);
+        when(mapper.deactivate(anyLong(), anyString())).thenReturn(1);
+        int a = dao.activate(7L, "Test-User");
+        int d = dao.deactivate(7L, "Test-User");
         assertEquals(1, a);
         assertEquals(1, d);
         InOrder inOrder = Mockito.inOrder(mapper);
-        inOrder.verify(mapper).activate(7L);
-        inOrder.verify(mapper).deactivate(7L);
+        inOrder.verify(mapper).activate(7L, "Test-User");
+        inOrder.verify(mapper).deactivate(7L, "Test-User");
     }
 
     @Test
@@ -162,8 +174,8 @@ class EBLProviderDaoTest {
     @DisplayName("Concurrency: activate/deactivate and exists checks")
     @Timeout(value = 3, unit = TimeUnit.SECONDS)
     void testConcurrencyActivateDeactivateExists() throws InterruptedException {
-        when(mapper.activate(anyLong())).thenReturn(1);
-        when(mapper.deactivate(anyLong())).thenReturn(1);
+        when(mapper.activate(anyLong(), anyString())).thenReturn(1);
+        when(mapper.deactivate(anyLong(), anyString())).thenReturn(1);
         when(mapper.existsAndActive(anyLong())).thenAnswer(inv -> ((Long) inv.getArgument(0)) % 2 == 0);
         int threads = 15;
         CountDownLatch latch = new CountDownLatch(threads);
@@ -173,9 +185,9 @@ class EBLProviderDaoTest {
             new Thread(() -> {
                 try {
                     if (id % 2 == 0) {
-                        dao.activate(id);
+                        dao.activate(id, "Test-User");
                     } else {
-                        dao.deactivate(id);
+                        dao.deactivate(id, "Test-User");
                     }
                     if (dao.existsAndActive(id)) {
                         activeChecks.incrementAndGet();
@@ -186,8 +198,8 @@ class EBLProviderDaoTest {
             }).start();
         }
         assertTrue(latch.await(3, TimeUnit.SECONDS));
-        verify(mapper, atLeast(7)).activate(anyLong());
-        verify(mapper, atLeast(7)).deactivate(anyLong());
+        verify(mapper, atLeast(7)).activate(anyLong(), anyString());
+        verify(mapper, atLeast(7)).deactivate(anyLong(), anyString());
         verify(mapper, times(threads)).existsAndActive(anyLong());
         assertTrue(activeChecks.get() >= 7);
     }
@@ -268,17 +280,17 @@ class EBLProviderDaoTest {
     @Test
     @DisplayName("activate returns 0 when provider not found")
     void testActivateNotFound() {
-        when(mapper.activate(777L)).thenReturn(0);
-        assertEquals(0, dao.activate(777L));
-        verify(mapper).activate(777L);
+        when(mapper.activate(777L, "Test-User")).thenReturn(0);
+        assertEquals(0, dao.activate(777L, "Test-User"));
+        verify(mapper).activate(777L, "Test-User");
     }
 
     @Test
     @DisplayName("deactivate returns 0 when provider not found")
     void testDeactivateNotFound() {
-        when(mapper.deactivate(666L)).thenReturn(0);
-        assertEquals(0, dao.deactivate(666L));
-        verify(mapper).deactivate(666L);
+        when(mapper.deactivate(666L, "Test-User")).thenReturn(0);
+        assertEquals(0, dao.deactivate(666L, "Test-User"));
+        verify(mapper).deactivate(666L, "Test-User");
     }
 
     @Test

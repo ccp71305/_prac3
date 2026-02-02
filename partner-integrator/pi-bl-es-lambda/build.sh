@@ -21,7 +21,7 @@ fi
 
 rel_name=${app}-${RELEASE}
 
-$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package -P mercury-commons -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -q -Dorg.slf4j.simpleLogger.defaultLogLevel=warn package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-PIBL_ES_Lambda -Dsonar.projectKey=mercury-services.partner-integrator-pi-bl-es-lambda -Dsonar.dependencyCheck.htmlReportPath=partner-integrator/pi-bl-es-lambda/target/dependency-check-report.html -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 
 #copy cfscripts

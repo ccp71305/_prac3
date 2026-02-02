@@ -47,6 +47,7 @@ public class CarrierEBLProviderResource {
         @GET
         @Timed
         @Path("/carrier/eblproviders")
+        @Deprecated
         public List<CarrierEblProvider> findAllCarrierEblProvider() {
                 List<CarrierEblProvider> providers = carrierEBLProviderConnectionService
                                 .getAllActiveCarrierEblProviders();

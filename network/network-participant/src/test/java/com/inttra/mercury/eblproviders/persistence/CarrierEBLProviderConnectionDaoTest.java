@@ -33,7 +33,7 @@ import static org.mockito.Mockito.*;
 @Execution(ExecutionMode.CONCURRENT)
 @DisplayName("CarrierEBLProviderConnectionDao Tests")
 class CarrierEBLProviderConnectionDaoTest {
-    
+
     private static final Logger log = LoggerFactory.getLogger(CarrierEBLProviderConnectionDaoTest.class);
 
     private CarrierEBLProviderConnectionMapper writeMapper;

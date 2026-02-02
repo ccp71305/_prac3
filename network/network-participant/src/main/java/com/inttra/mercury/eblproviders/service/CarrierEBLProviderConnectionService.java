@@ -1,28 +1,23 @@
 package com.inttra.mercury.eblproviders.service;
 
-import com.google.inject.Inject;
+import com.inttra.mercury.eblproviders.persistence.CarrierEBLProviderConnectionDao;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
+import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
+import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
+import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.audittrail.service.AuditTrailService;
 import com.inttra.mercury.auth.model.InttraPrincipal;
-import com.inttra.mercury.eblproviders.model.CarrierEblProvider;
-import com.inttra.mercury.eblproviders.model.CarrierEblProviderConnection;
-import com.inttra.mercury.eblproviders.model.CarrierEblProviderInfo;
-import com.inttra.mercury.eblproviders.persistence.CarrierEBLProviderConnectionDao;
-import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import com.inttra.mercury.util.JsonSupport;
+import org.mybatis.guice.transactional.Transactional;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.guice.transactional.Transactional;
-
+import jakarta.inject.Inject;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
-/**
- * Service class for managing Carrier-eBL Provider Connections.
- * Provides business logic and transaction management for carrier-eBL provider
- * relationships.
- */
 @Slf4j
 public class CarrierEBLProviderConnectionService {
 
@@ -50,13 +45,13 @@ public class CarrierEBLProviderConnectionService {
 
     /**
      * Retrieve a carrier-eBL provider connection by ID
-     * 
      * @param connectionId the connection ID
      * @return the connection if found
      * @throws WebApplicationException if connection not found
      */
     public CarrierEblProviderConnection getConnection(@NotNull Long connectionId) {
         log.debug("Retrieving connection by ID: {}", connectionId);
+        Objects.requireNonNull(connectionId, () -> { throw new IllegalArgumentException("Connection ID must not be null"); });
 
         Optional<CarrierEblProviderConnection> connection = carrierEBLProviderConnectionDao.findById(connectionId);
 
@@ -69,77 +64,99 @@ public class CarrierEBLProviderConnectionService {
         return connection.get();
     }
 
+    /**
+     * Create a new carrier-eBL provider connection
+     *
+     * @param inttraPrincipal the principal
+     * @param connection the connection object
+     * @return created connection
+     */
     @Transactional
     public CarrierEblProviderConnection createConnection(InttraPrincipal inttraPrincipal,
-            @NotNull Long carrierNetworkParticipantId,
-            @NotNull Long eblProviderId) {
-
-        // Validate input parameters
-        networkParticipantReadService.validateAndGetCarrierNetworkParticipant(carrierNetworkParticipantId);
-        validateEblProviderId(eblProviderId);
-
-        // Check for existing connection to prevent duplicates
-        Optional<CarrierEblProviderConnection> existing = carrierEBLProviderConnectionDao.findByCarrierAndProvider(
-                carrierNetworkParticipantId, eblProviderId);
-        if (existing.isPresent()) {
-            log.warn("Attempt to create duplicate connection for carrier {} and provider {}",
-                    carrierNetworkParticipantId, eblProviderId);
-            throw new WebApplicationException("Connection already exists for carrier and provider",
-                    Response.Status.BAD_REQUEST);
+        CarrierEblProviderConnection connection) {
+        validateCreateConnectionInput(connection);
+        if (connection.getActive() == null) {
+            connection.setActive(true);
         }
-
-        CarrierEblProviderConnection connection = CarrierEblProviderConnection.builder()
-                .carrierNetworkParticipantId(carrierNetworkParticipantId)
-                .eblProviderId(eblProviderId)
-                .active(true)
-                .build();
 
         int result = carrierEBLProviderConnectionDao.insert(connection);
-
         if (result == 0) {
             log.error("Failed to create connection between carrier ID: {} and eBL provider ID: {}",
-                    carrierNetworkParticipantId, eblProviderId);
+                connection.getCarrierNetworkParticipantId(), connection.getEblProviderId());
             throw new WebApplicationException("Failed to create connection",
-                    Response.Status.INTERNAL_SERVER_ERROR);
+                Response.Status.INTERNAL_SERVER_ERROR);
         }
-
         addAuditTrails(inttraPrincipal, null, connection);
-
         return getConnection(connection.getId());
     }
 
     @Transactional
     public CarrierEblProviderConnection updateConnection(InttraPrincipal inttraPrincipal,
-            @NotNull CarrierEblProviderConnection connection) {
+            CarrierEblProviderConnection connection) {
         log.info("Updating connection: {}", JsonSupport.toJson(connection));
+        validateUpdateConnectionInput(connection);
 
-        // Ensure the connection exists
-        if (connection.getId() == null) {
-            throw new WebApplicationException("Connection ID is required for update",
-                    Response.Status.BAD_REQUEST);
-        }
-
-        if (connection.getActive() == null) {
-            connection.setActive(true); // Default to active if not specified
-        }
-
-        // Verify connection exists and capture previous
         CarrierEblProviderConnection previous = getConnection(connection.getId());
-
         int result = carrierEBLProviderConnectionDao.update(connection);
-
         if (result == 0) {
             log.error("Failed to update connection with ID: {}", connection.getId());
             throw new WebApplicationException("Failed to update connection",
                     Response.Status.INTERNAL_SERVER_ERROR);
         }
-
         log.info("Successfully updated connection with ID: {}", connection.getId());
-
         CarrierEblProviderConnection updated = getConnection(connection.getId());
         addAuditTrails(inttraPrincipal, previous, updated);
-
         return updated;
+    }
+    /**
+     * Validates input for createConnection. Throws WebApplicationException (400) if invalid.
+     */
+    private void validateCreateConnectionInput(CarrierEblProviderConnection connection) {
+        validateConnectionModel(connection);
+        networkParticipantReadService.validateAndGetCarrierNetworkParticipant(connection.getCarrierNetworkParticipantId());
+        validateEblProviderId(connection.getEblProviderId());
+        Optional<CarrierEblProviderConnection> existing = carrierEBLProviderConnectionDao.findByCarrierAndProvider(
+            connection.getCarrierNetworkParticipantId(), connection.getEblProviderId());
+        if (existing.isPresent()) {
+            log.warn("Attempt to create duplicate connection for carrier {} and provider {}",
+                connection.getCarrierNetworkParticipantId(), connection.getEblProviderId());
+            throw new WebApplicationException("Connection already exists for carrier and provider",
+                Response.Status.BAD_REQUEST);
+        }
+        
+        if (!carrierEBLProviderConnectionDao.existsPreferredCodeById(connection.getPreferredEBLProviderCodeId())) {
+            log.warn("Invalid preferred EBL provider code ID: {}", connection.getPreferredEBLProviderCodeId());
+            throw new WebApplicationException("Invalid preferred EBL provider code ID",
+                    Response.Status.BAD_REQUEST);
+        }
+    }
+
+    /**
+     * Validates input for updateConnection. Throws WebApplicationException (400) if invalid.
+     */
+    private void validateUpdateConnectionInput(CarrierEblProviderConnection connection) {
+        if (connection.getId() == null) {
+            throw new WebApplicationException("Connection ID is required for update",
+                    Response.Status.BAD_REQUEST);
+        }
+        if (connection.getActive() == null) {
+            connection.setActive(true); // Default to active if not specified
+        }
+        // Reuse create validation logic as it covers most checks
+        validateCreateConnectionInput(connection);
+    }
+
+    /**
+     * Validates the CarrierEblProviderConnection model using Bean Validation. Throws WebApplicationException (400) if invalid.
+     */
+    private void validateConnectionModel(CarrierEblProviderConnection connection) {
+        Objects.requireNonNull(connection, "CarrierEblProviderConnection must not be null");
+        var violations = connection.validate();
+        if (violations != null && !violations.isEmpty()) {
+            String message = "Validation failed: " + violations;
+            log.warn("Validation failed for CarrierEblProviderConnection: {}", message);
+            throw new WebApplicationException(message, Response.Status.BAD_REQUEST);
+        }
     }
 
     @Transactional
@@ -269,5 +286,34 @@ public class CarrierEBLProviderConnectionService {
         if (auditTrailList != null && !auditTrailList.isEmpty()) {
             auditTrailService.addAuditTrails(auditTrailList);
         }
+    }
+
+    /**
+     * Update only the preferredEBLProviderCodeId for a given connection and record
+     * audit trail.
+     *
+     * @param inttraPrincipal the principal
+     * @param connectionId    the connection ID
+     * @param preferredCodeId the new preferred EBL Provider Code ID
+     * @return the updated CarrierEblProviderConnection
+     */
+    @Transactional
+    public CarrierEblProviderConnection updatePreferredEBLProviderCodeId(InttraPrincipal inttraPrincipal,
+            Long connectionId, Long preferredCodeId) {
+        CarrierEblProviderConnection before = getConnection(connectionId);
+        if(!carrierEBLProviderConnectionDao.existsPreferredCodeById(preferredCodeId)) {
+            log.warn("Invalid preferred EBL provider code ID: {}", preferredCodeId);
+            throw new WebApplicationException("Invalid preferred EBL provider code ID",
+                    Response.Status.BAD_REQUEST);
+        }
+        int result = carrierEBLProviderConnectionDao.updatePreferredEBLProviderCodeId(connectionId, preferredCodeId);
+        if (result == 0) {
+            log.error("Failed to update preferredEBLProviderCodeId for connection with ID: {}", connectionId);
+            throw new WebApplicationException("Failed to update preferredEBLProviderCodeId",
+                    Response.Status.INTERNAL_SERVER_ERROR);
+        }
+        CarrierEblProviderConnection after = getConnection(connectionId);
+        addAuditTrails(inttraPrincipal, before, after);
+        return after;
     }
 }

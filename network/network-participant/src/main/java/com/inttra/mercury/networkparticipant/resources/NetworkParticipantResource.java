@@ -540,23 +540,23 @@ public class NetworkParticipantResource {
     }
 
     /**
-     * Update NetworkFunction for a given networkParticipantId
+     * Update NetworkFunctions for a given networkParticipantId
+     * Replaces all existing network functions with the provided list
      */
     @PUT
     @Timed
-    @Path("/{networkParticipantId}/networkfunction/{functionCode}")
+    @Path("/{networkParticipantId}/networkfunction")
     @RolesAllowed({"NETWORK_ADMIN"})
     @Produces({ APPLICATION_EXCEL, MediaType.APPLICATION_JSON})
     public List<NetworkFunctionIdentifierUpdate> updateNetworkFunction(
         @Context SecurityContext context,
         @NotNull @Valid @PathParam("networkParticipantId") Integer networkParticipantId,
-        @NotNull @Valid @PathParam("functionCode") String functionCode,
-        @NotNull @Valid @QueryParam("active") String functionCodeActiveflag)
+        @NotNull @Valid List<NetworkFunctionIdentifierUpdate> networkFunctions)
 
     {
         try {
             InttraPrincipal inttraPrincipal = (InttraPrincipal) context.getUserPrincipal();
-            List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, functionCode, functionCodeActiveflag);
+            List<NetworkFunctionIdentifierUpdate> result = networkParticipantService.updateNetworkFunction(networkParticipantId, inttraPrincipal, networkFunctions);
             return result;
         } catch (Exception ex) {
             throw new WebApplicationException(String.format("Error while updating for networkParticipantId : %s ," +

@@ -576,6 +576,7 @@ public class UserService implements UserReadOnlyService {
     public List<UserCompany> getUserCompanies(int userId) {
         return mercuryUserService.getUserCompanies(userId);
     }
+
     public boolean getE2ProxyEnabledStatus() {
         Map<String,String> e2proxyEnabled = configurationReadOnlyService.getNamedConfiguration(E2_PROXY_ENABLED);
         String proxyEnabledValue = e2proxyEnabled.get("e2ProxyEnabled");
@@ -593,5 +594,14 @@ public class UserService implements UserReadOnlyService {
 
     public void deleteUserCompanyById(Integer userCompanyId) {
             userDao.deleteUserCompanyById(userCompanyId);
+    }
+
+
+    public List<UserCompany> getPreferredOneUserDetailsForInttraCompanyId(int parentInttraCompanyId) {
+        return userDao.getPreferredOneUserDetailsForInttraCompanyId(parentInttraCompanyId);
+    }
+
+    public List<UserCompany> getLinkedUserByUserId(Integer userId) {
+        return userDao.getLinkedUserByUserId(userId);
     }
 }

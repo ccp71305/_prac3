@@ -53,6 +53,19 @@ public class EBLProviderDao {
     }
 
     /**
+     * Find an eBL provider by name and DCSA code
+     *
+     * @param name     provider name
+     * @param dcsaCode DCSA code
+     * @return Optional containing the provider if found
+     */
+    public Optional<EBLProvider> findByNameAndDCSACode(@NotNull String name, @NotNull String dcsaCode) {
+        log.debug("Finding eBL provider by name='{}' and dcsaCode='{}'", name, dcsaCode);
+        return eblProviderMapper.findByNameAndDCSACode(name, dcsaCode);
+    }
+    
+
+    /**
      * Insert a new eBL provider
      * 
      * @param provider the provider to insert
@@ -113,9 +126,9 @@ public class EBLProviderDao {
      * @param id the provider ID to activate
      * @return the number of affected rows
      */
-    public int activate(@NotNull Long id) {
-        log.info("Activating eBL provider ID: {}", id);
-        return eblProviderMapper.activate(id);
+    public int activate(@NotNull Long id, String updatedBy) {
+        log.info("Activating eBL provider ID: {} by {}", id, updatedBy);
+        return eblProviderMapper.activate(id, updatedBy);
     }
 
     /**
@@ -124,9 +137,9 @@ public class EBLProviderDao {
      * @param id the provider ID to deactivate
      * @return the number of affected rows
      */
-    public int deactivate(@NotNull Long id) {
-        log.info("Deactivating eBL provider ID: {}", id);
-        return eblProviderMapper.deactivate(id);
+    public int deactivate(@NotNull Long id, String updatedBy) {
+        log.info("Deactivating eBL provider ID: {} by {}", id, updatedBy);
+        return eblProviderMapper.deactivate(id, updatedBy);
     }
 
     /**
@@ -138,17 +151,6 @@ public class EBLProviderDao {
     public boolean existsAndActive(@NotNull Long id) {
         log.debug("Checking if eBL provider exists and is active: {}", id);
         return eblProviderMapper.existsAndActive(id);
-    }
-
-    /**
-     * Find all eBL providers connected to a specific carrier
-     * 
-     * @param carrierNetworkParticipantId the carrier network participant ID
-     * @return list of connected eBL providers
-     */
-    public List<EBLProvider> findCarrierConnectedEBLProviders(@NotNull Long carrierNetworkParticipantId) {
-        log.debug("Finding eBL providers connected to carrier ID: {}", carrierNetworkParticipantId);
-        return eblProviderMapper.findCarrierConnectedEBLProviders(carrierNetworkParticipantId);
     }
 
 }

@@ -10,6 +10,7 @@ import com.inttra.mercury.eblproviders.persistence.CarrierEBLProviderConnectionD
 import com.inttra.mercury.networkparticipant.model.NetworkParticipant;
 import com.inttra.mercury.networkparticipant.service.NetworkParticipantReadService;
 import jakarta.ws.rs.WebApplicationException;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -59,7 +60,7 @@ import static org.mockito.Mockito.when;
  * - Audit trail integration
  */
 class CarrierEBLProviderConnectionServiceTest {
-    
+
     private static final Logger log = LoggerFactory.getLogger(CarrierEBLProviderConnectionServiceTest.class);
 
     private CarrierEBLProviderConnectionDao dao;
@@ -633,7 +634,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
         long duration = System.currentTimeMillis() - startTime;
         log.info("{} connection retrievals completed in {} ms", iterations, duration);
-        assertTrue(duration < 5000);
+        assertTrue(duration < 2000);
     }
 
     @RepeatedTest(5)
@@ -664,7 +665,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
         long duration = System.currentTimeMillis() - startTime;
         log.info("{} create operations completed in {} ms", iterations, duration);
-        assertTrue(duration < 5000);
+        assertTrue(duration < 2000);
     }
 
     // ========== Thread Safety Tests ==========

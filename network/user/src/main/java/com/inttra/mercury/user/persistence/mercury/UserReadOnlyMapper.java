@@ -147,4 +147,8 @@ public interface UserReadOnlyMapper {
   @Select("SELECT DISTINCT (`role`) FROM Network.`Role`;")
   List<String> getAllRoles();
 
-}
+    @Select("SELECT uc.userId, uc.inttraCompanyId, np.Id as networkParticipantId, np.name as companyName, uc.preferred, uc.lastModifiedBy, uc.lastModifiedDate as lastModifiedDateUtc " +
+            "FROM UserCompany uc " +
+            "JOIN NetworkParticipant np on np.inttraCompanyId = uc.inttraCompanyId AND np.status = 'Active' " +
+            "where uc.inttraCompanyId = #{parentInttraCompanyId} and uc.preferred = 1")
+    List<UserCompany> getPreferredOneUserDetailsForInttraCompanyId(int parentInttraCompanyId);}

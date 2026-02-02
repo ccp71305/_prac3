@@ -7,8 +7,8 @@ import com.inttra.mercury.oceanschedules.portpair.generator.networkservices.APIC
 import com.inttra.mercury.oceanschedules.process.common.model.ExternalAPIResponse;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraLeg;
 import com.inttra.mercury.oceanschedules.process.common.model.InttraSchedule;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -28,7 +28,7 @@ public class WisetechScheduleMapperTest {
     private EnrichmentService enrichmentService;
     private CarrierConfig wisetechCarrierConfig;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         PortPairGeneratorConfig config = mock(PortPairGeneratorConfig.class);
         APIClient apiClient = mock(APIClient.class);

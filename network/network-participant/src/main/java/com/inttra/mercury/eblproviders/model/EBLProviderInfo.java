@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 @Data
@@ -26,17 +27,23 @@ public class EBLProviderInfo {
     private String name;
 
     /**
-     * Code/value of the eBL provider (e.g., "WL", "CC", "BO")
+     * INTTRA code of the eBL provider (e.g., "WL", "CC", "BO")
      */
-    @NotBlank(message = "EBL provider value cannot be blank")
-    @Size(max = 64, message = "EBL provider value cannot exceed 64 characters")
-    private String value;
+    @NotBlank(message = "INTTRA code cannot be blank")
+    @Size(max = 64, message = "INTTRA code cannot exceed 64 characters")
+    private String inttraCode;
 
-    @Override
-    public String toString() {
-        return String.format("name: %s, value: %s",
-                this.name == null ? "" : this.name,
-                this.value == null ? "" : this.value);
-    }
+    /**
+     * DCSA code of the eBL provider (e.g., "DCSA-WL", "DCSA-CC", "DCSA-BO")
+     */
+    @NotBlank(message = "DCSA code cannot be blank")
+    @Size(max = 64, message = "DCSA code cannot exceed 64 characters")
+    private String dcsaCode;
+
+    /**
+     * Preferred code type for this provider (INTTRA or DCSA)
+     */
+    @NotNull(message = "Preferred EBL code type is required")
+    private PreferredEblCodeType preferredEblCodeType;
 }
 

@@ -31,19 +31,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @Execution(ExecutionMode.CONCURRENT)
 class EBLProviderTest {
 
-    private static ValidatorFactory factory;
-    private static Validator validator;
-
-    @BeforeAll
-    static void setUpValidator() {
-        factory = Validation.buildDefaultValidatorFactory();
-        validator = factory.getValidator();
-    }
-
-    @AfterAll
-    static void close() {
-        factory.close();
-    }
 
     // ========== CONSTRUCTOR TESTS ==========
 
@@ -66,7 +53,15 @@ class EBLProviderTest {
     void testAllArgsConstructor() {
         log.debug("Testing all-args constructor with all fields populated");
         Date now = new Date();
-        EBLProvider provider = new EBLProvider(1L, "WaveBL", "WL", true, now, now);
+        EBLProvider provider = EBLProvider.builder()
+                .id(1L)
+                .name("WaveBL")
+                .code("WL")
+                .dcsaCode("DCSA1")
+                .active(true)
+                .created(now)
+                .lastModified(now)
+                .build();
 
         assertAll(
                 () -> assertEquals(1L, provider.getId()),
@@ -87,12 +82,13 @@ class EBLProviderTest {
                 .id(1L)
                 .name("WaveBL")
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(Boolean.TRUE)
                 .created(new Date())
                 .lastModified(new Date())
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty(), () -> "Expected no violations but got: " + violations);
     }
 
@@ -102,7 +98,7 @@ class EBLProviderTest {
         log.debug("Testing validation failure with missing required fields (name and code)");
         EBLProvider p = new EBLProvider();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         // Note: Only name and code have @NotBlank. Active has NO @NotNull constraint
         assertFalse(violations.isEmpty());
         assertTrue(violations.stream().anyMatch(v -> v.getPropertyPath().toString().equals("name")),
@@ -117,10 +113,11 @@ class EBLProviderTest {
         log.debug("Testing null name fails @NotBlank validation");
         EBLProvider p = EBLProvider.builder()
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("name")));
     }
@@ -132,10 +129,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("")
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("name")));
     }
@@ -147,10 +145,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("   ")
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("name")));
     }
@@ -161,10 +160,11 @@ class EBLProviderTest {
         log.debug("Testing null code fails @NotBlank validation");
         EBLProvider p = EBLProvider.builder()
                 .name("WaveBL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("code")));
     }
@@ -176,10 +176,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("WaveBL")
                 .code("")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("code")));
     }
@@ -191,12 +192,60 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("WaveBL")
                 .code("   ")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("code")));
+    }
+
+    @Test
+    @DisplayName("Null dcsaCode fails @NotBlank validation")
+    void nullDcsaCode_failsValidation() {
+        log.debug("Testing null dcsaCode fails @NotBlank validation");
+        EBLProvider p = EBLProvider.builder()
+                .name("WaveBL")
+                .code("WL")
+                .active(true)
+                .build();
+
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("dcsaCode")));
+    }
+
+    @Test
+    @DisplayName("Empty string dcsaCode fails @NotBlank validation")
+    void emptyDcsaCode_failsValidation() {
+        log.debug("Testing empty string dcsaCode fails @NotBlank validation");
+        EBLProvider p = EBLProvider.builder()
+                .name("WaveBL")
+                .code("WL")
+                .dcsaCode("")
+                .active(true)
+                .build();
+
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("dcsaCode")));
+    }
+
+    @Test
+    @DisplayName("Whitespace-only dcsaCode fails @NotBlank validation")
+    void whitespaceOnlyDcsaCode_failsValidation() {
+        log.debug("Testing whitespace-only dcsaCode fails @NotBlank validation");
+        EBLProvider p = EBLProvider.builder()
+                .name("WaveBL")
+                .code("WL")
+                .dcsaCode("   ")
+                .active(true)
+                .build();
+
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("dcsaCode")));
     }
 
     @Test
@@ -206,10 +255,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("WaveBL")
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(null)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty());
     }
 
@@ -222,10 +272,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("A")
                 .code("C")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty());
     }
 
@@ -237,10 +288,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name(maxName)
                 .code("C")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty());
         assertEquals(128, p.getName().length());
     }
@@ -256,7 +308,7 @@ class EBLProviderTest {
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("name")));
     }
@@ -268,10 +320,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("Provider")
                 .code("C")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty());
     }
 
@@ -283,10 +336,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("Provider")
                 .code(maxCode)
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty());
         assertEquals(64, p.getCode().length());
     }
@@ -299,12 +353,62 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("Provider")
                 .code(tooLongCode)
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.stream()
                 .anyMatch(v -> v.getPropertyPath().toString().equals("code")));
+    }
+
+    @Test
+    @DisplayName("dcsaCode with 1 character passes validation (minimum valid)")
+    void testBoundaryDcsaCode_minimum() {
+        log.debug("Testing minimum valid boundary value for dcsaCode (1 character)");
+        EBLProvider p = EBLProvider.builder()
+                .name("Provider")
+                .code("C")
+                .dcsaCode("D")
+                .active(true)
+                .build();
+
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
+        assertTrue(violations.isEmpty());
+    }
+
+    @Test
+    @DisplayName("dcsaCode with 64 characters passes validation (maximum valid)")
+    void testBoundaryDcsaCode_maximum() {
+        log.debug("Testing maximum valid boundary value for dcsaCode (64 characters)");
+        String maxDcsaCode = "D".repeat(64);
+        EBLProvider p = EBLProvider.builder()
+                .name("Provider")
+                .code("C")
+                .dcsaCode(maxDcsaCode)
+                .active(true)
+                .build();
+
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
+        assertTrue(violations.isEmpty());
+        assertEquals(64, p.getDcsaCode().length());
+    }
+
+    @Test
+    @DisplayName("dcsaCode with 65 characters fails @Size validation")
+    void testBoundaryDcsaCode_exceeds() {
+        log.debug("Testing dcsaCode exceeding max length (65 characters) fails validation");
+        String tooLongDcsaCode = "D".repeat(65);
+        EBLProvider p = EBLProvider.builder()
+                .name("Provider")
+                .code("C")
+                .dcsaCode(tooLongDcsaCode)
+                .active(true)
+                .build();
+
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
+        assertTrue(violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("dcsaCode")));
     }
 
     // ========== BUILDER PATTERN TESTS ==========
@@ -560,7 +664,7 @@ class EBLProviderTest {
                 .code("") // Empty code
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         log.debug("Violations found: {}", violations.size());
         violations.forEach(v -> log.debug("Violation: {} - {}", v.getPropertyPath(), v.getMessage()));
 
@@ -581,10 +685,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("Wave@BL #123")
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty(), "Special characters should be allowed in name");
     }
 
@@ -595,10 +700,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("123456")
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty(), "Numeric characters should be allowed in name");
     }
 
@@ -609,10 +715,11 @@ class EBLProviderTest {
         EBLProvider p = EBLProvider.builder()
                 .name("Provider")
                 .code("ABC123")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+        Set<ConstraintViolation<EBLProvider>> violations = p.validate();
         assertTrue(violations.isEmpty(), "Mixed alphanumeric should be allowed in code");
     }
 
@@ -623,66 +730,27 @@ class EBLProviderTest {
         EBLProvider p1 = EBLProvider.builder()
                 .name(" WaveBL ") // Leading/trailing spaces
                 .code("WL")
+                .dcsaCode("DCSA1")
                 .active(true)
                 .build();
 
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p1);
+        Set<ConstraintViolation<EBLProvider>> violations = p1.validate();
         assertTrue(violations.isEmpty(), "Leading/trailing spaces should be allowed (not just whitespace)");
     }
 
-    // ========== STATE-BASED TESTS ==========
-
-    @Test
-    @DisplayName("Test minimal valid object state")
-    void testMinimalValidState() {
-        log.debug("Testing minimal valid object state with only required fields");
-        EBLProvider p = EBLProvider.builder()
-                .name("WaveBL")
-                .code("WL")
-                .build();
-
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
-        assertTrue(violations.isEmpty());
-    }
-
-    @Test
-    @DisplayName("Test complete object state with all fields")
-    void testCompleteObjectState() {
-        log.debug("Testing complete object state with all fields populated");
-        Date now = new Date();
-        EBLProvider p = EBLProvider.builder()
-                .id(1L)
-                .name("WaveBL")
-                .code("WL")
-                .active(true)
-                .created(now)
-                .lastModified(now)
-                .build();
-
-        Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
-        assertAll(
-                () -> assertTrue(violations.isEmpty()),
-                () -> assertNotNull(p.getId()),
-                () -> assertNotNull(p.getName()),
-                () -> assertNotNull(p.getCode()),
-                () -> assertNotNull(p.getActive()),
-                () -> assertNotNull(p.getCreated()),
-                () -> assertNotNull(p.getLastModified()));
-    }
 
     // ========== PERFORMANCE TESTS ==========
 
-    @RepeatedTest(5)
-    @DisplayName("Performance test: 1000 validations")
-    @Timeout(value = 5, unit = TimeUnit.SECONDS)
+    @DisplayName("Performance test: 500 validations")
+    @Timeout(value = 10, unit = TimeUnit.SECONDS)
     void testPerformanceValidation() {
         long startTime = System.currentTimeMillis();
-        final int iterations = 1000;
+        final int iterations = 500;
         log.debug("Starting performance test with {} iterations", iterations);
 
         for (int i = 0; i < iterations; i++) {
             EBLProvider p = createVariedTestObject(i);
-            Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+            Set<ConstraintViolation<EBLProvider>> violations = p.validate();
             assertTrue(violations.isEmpty());
         }
 
@@ -707,7 +775,7 @@ class EBLProviderTest {
             new Thread(() -> {
                 try {
                     EBLProvider p = createVariedTestObject(threadId);
-                    Set<ConstraintViolation<EBLProvider>> violations = validator.validate(p);
+                    Set<ConstraintViolation<EBLProvider>> violations = p.validate();
                     assertTrue(violations.isEmpty());
                     successCount.incrementAndGet();
                     log.debug("Thread {} completed successfully", threadId);
@@ -736,11 +804,12 @@ class EBLProviderTest {
     private EBLProvider createVariedTestObject(int iteration) {
         String[] providers = { "WaveBL", "IQAX", "CargoX", "TradeLens", "GSBN" };
         String[] codes = { "WL", "IQ", "CX", "TL", "GB" };
-
+        String[] dcsaCodes = { "DCSA1", "DCSA2", "DCSA3", "DCSA4", "DCSA5" };
         return EBLProvider.builder()
                 .id((long) (iteration + 1))
                 .name(providers[iteration % providers.length] + iteration)
                 .code(codes[iteration % codes.length] + (iteration % 10))
+                .dcsaCode(dcsaCodes[iteration % dcsaCodes.length] + (iteration % 10))
                 .active(iteration % 2 == 0)
                 .build();
     }

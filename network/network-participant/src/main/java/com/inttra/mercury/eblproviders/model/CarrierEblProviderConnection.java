@@ -28,7 +28,7 @@ import java.util.List;
  * providers.
  */
 @Data
-@Builder
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -58,6 +58,16 @@ public class CarrierEblProviderConnection extends ComparableObject<CarrierEblPro
     @CompareField(displayName = "eBL Provider")
     private Long eblProviderId;
 
+
+    /**
+     * Preferred EBL Provider Code Type ID
+     * References EBLProviderCodeType.id
+     */
+    @NotNull(message = "Preferred EBL Provider Code Type ID cannot be null")
+    @Positive(message = "Preferred EBL Provider Code Type ID must be positive")
+    @CompareField(displayName = "Preferred EBL Provider Code Type")
+    private Long preferredEBLProviderCodeId;
+
     /**
      * Indicates if this carrier-provider connection is currently active
      */
@@ -78,11 +88,14 @@ public class CarrierEblProviderConnection extends ComparableObject<CarrierEblPro
 
     @Override
     public String toString() {
-        return String.format("id: %s, carrierNetworkParticipantId: %s, eblProviderId: %s, active: %s",
+        return String.format(
+                "id: %s, carrierNetworkParticipantId: %s, eblProviderId: %s, preferredEBLProviderCodeId: %s, active: %s",
                 this.id == null ? "" : this.id.toString(),
                 this.carrierNetworkParticipantId == null ? "" : this.carrierNetworkParticipantId.toString(),
                 this.eblProviderId == null ? "" : this.eblProviderId.toString(),
-                this.active == null ? "" : this.active.toString());
+                this.preferredEBLProviderCodeId == null ? "" : this.preferredEBLProviderCodeId.toString(),
+                this.active == null ? "" : this.active.toString()
+        );
     }
 
     @Override

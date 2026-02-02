@@ -31,9 +31,10 @@ class CarrierEblProviderConnectionRequestTest {
     @Test
     void validRequest_passesValidation() {
         CarrierEblProviderConnectionRequest r = CarrierEblProviderConnectionRequest.builder()
-                .carrierNetworkParticipantId(10L)
-                .eblProviderId(20L)
-                .build();
+            .carrierNetworkParticipantId(10L)
+            .eblProviderId(20L)
+            .preferredEBLProviderCodeId(30L)
+            .build();
 
         Set<ConstraintViolation<CarrierEblProviderConnectionRequest>> violations = validator.validate(r);
         assertTrue(violations.isEmpty(), () -> "Expected no violations but got: " + violations);
@@ -46,9 +47,10 @@ class CarrierEblProviderConnectionRequestTest {
         assertFalse(v1.isEmpty());
 
         CarrierEblProviderConnectionRequest r2 = CarrierEblProviderConnectionRequest.builder()
-                .carrierNetworkParticipantId(-1L)
-                .eblProviderId(0L)
-                .build();
+            .carrierNetworkParticipantId(-1L)
+            .eblProviderId(0L)
+            .preferredEBLProviderCodeId(-5L)
+            .build();
         Set<ConstraintViolation<CarrierEblProviderConnectionRequest>> v2 = validator.validate(r2);
         assertFalse(v2.isEmpty());
         assertTrue(v2.stream().anyMatch(vi -> vi.getPropertyPath().toString().equals("carrierNetworkParticipantId")));

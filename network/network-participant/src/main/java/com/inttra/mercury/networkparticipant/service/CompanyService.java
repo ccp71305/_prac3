@@ -356,28 +356,36 @@ public class CompanyService {
         }
     }
 
-    private void deleteUserCompanyLinks( NetworkParticipant networkParticipant) {
+    private void deleteUserCompanyLinks(NetworkParticipant networkParticipant) {
         log.info("Deleting UserCompany links for Company ID: {} and its children companies", networkParticipant.getInttraCompanyId());
-        int parentInttraCompanyId = mercuryCompanyService.getFirstParent(networkParticipant.getInttraCompanyId());
 
         // Get all users linked to the parent company with preferred = 0
-        List<UserCompany> userCompaniesWithPreferredZero = userService.getLinkedUsersForInttraCompanyId(parentInttraCompanyId);
-        if (userCompaniesWithPreferredZero.isEmpty()) {
-            return;
-        }
+        List<UserCompany> userCompaniesWithPreferredZero = new ArrayList<>();
+        Set<Integer> parentCompanyIdsInHierarchyIncludingActualNP = mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId()).stream()
+                .map(ParticipantHierarchy::getParentInttraCompanyId)
+                .collect(Collectors.toSet());
+
 
         // Collect all company IDs in the hierarchy (the participant and all its children)
-        Set<Integer> companyIdsInHierarchy = mercuryCompanyService.getAllChildren(networkParticipant.getId()).stream()
+        Set<Integer> childrenCompanyIdsInHierarchyIncludingActualNP = mercuryCompanyService.getAllChildren(networkParticipant.getId()).stream()
                 .map(ParticipantHierarchy::getChildInttraCompanyId)
                 .collect(Collectors.toSet());
-        companyIdsInHierarchy.add(networkParticipant.getInttraCompanyId());
+        childrenCompanyIdsInHierarchyIncludingActualNP.add(networkParticipant.getInttraCompanyId());
+
+        childrenCompanyIdsInHierarchyIncludingActualNP.forEach(childInttraCompany -> {
+            userCompaniesWithPreferredZero.addAll(userService.getPreferredOneUserDetailsForInttraCompanyId(childInttraCompany));
+        });
+
 
         // Filter to find which user-company links should be deleted
         List<Integer> userCompanyIdsToBeDeleted = userCompaniesWithPreferredZero.stream()
-                .filter(userCompany -> {
-                    int preferredOneCompanyId = userService.getPreferredOneUserDetails(userCompany.getUserId());
-                    return companyIdsInHierarchy.contains(preferredOneCompanyId);
+                .flatMap(userCompany -> {
+                    List<UserCompany> linkedUsers = userService.getLinkedUserByUserId(userCompany.getUserId());
+                    return linkedUsers != null ? linkedUsers.stream() : Stream.empty();
                 })
+                .filter(userCompanyCreatedForParentCompany ->
+                        parentCompanyIdsInHierarchyIncludingActualNP.contains(userCompanyCreatedForParentCompany.getInttraCompanyId()))
+
                 .map(UserCompany::getId)
                 .collect(Collectors.toList());
 
@@ -386,7 +394,34 @@ public class CompanyService {
             userCompanyIdsToBeDeleted.forEach(id -> userService.deleteUserCompanyById(id));
         }
 
+        // get all parent company Ids
+        List<Integer> parentCompanyIds = mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId()).stream()
+                .map(ParticipantHierarchy::getParentInttraCompanyId)
+                .toList();
 
+        List<UserCompany> userCompaniesWithPreferredOneForParentCompanyId = new ArrayList<>();
+        parentCompanyIds.forEach( parentCompany ->
+        {
+            userCompaniesWithPreferredOneForParentCompanyId.addAll(userService.getPreferredOneUserDetailsForInttraCompanyId(parentCompany));
+        });
+        System.out.println("userCompaniesWithPreferredOneForParentCompanyId: " + userCompaniesWithPreferredOneForParentCompanyId.size());
+
+        if (!userCompaniesWithPreferredOneForParentCompanyId.isEmpty()) {
+            List<Integer> userCompanyIdsToBeDeletedForParentCompany = userCompaniesWithPreferredOneForParentCompanyId.stream()
+                    .flatMap(userCompany -> {
+                        List<UserCompany> linkedUsers = userService.getLinkedUserByUserId(userCompany.getUserId());
+                        return linkedUsers != null ? linkedUsers.stream() : Stream.empty();
+                    })
+                    .filter(userCompanyCreatedForParentCompany ->
+                            childrenCompanyIdsInHierarchyIncludingActualNP.contains(userCompanyCreatedForParentCompany.getInttraCompanyId()))
+                    .map(UserCompany::getId)
+                    .collect(Collectors.toList());
+
+            if (!userCompanyIdsToBeDeletedForParentCompany.isEmpty()) {
+                log.info("Deleting UserCompany links with IDs: {}", userCompanyIdsToBeDeletedForParentCompany);
+                userCompanyIdsToBeDeletedForParentCompany.forEach(id -> userService.deleteUserCompanyById(id));
+            }
+        }
     }
 
     private void updateCompanyParentAtLevel(InttraPrincipal inttraPrincipal,  NetworkParticipant networkParticipant, NetworkParticipant parentNetworkParticipant, int immediateParentLevel) {

@@ -82,24 +82,8 @@ public class EBLProviderResource {
     @Timed
     public Response createProvider(@Context SecurityContext secContxt, @Valid @NotNull EBLProvider provider) {
         log.info("REST request to create eBL provider: {}", JsonSupport.toJson(provider));
-
-        if (provider == null) {
-            throw new WebApplicationException("Provider request cannot be null", Response.Status.BAD_REQUEST);
-        }
-
-        if (provider.getName() == null || provider.getName().trim().isEmpty()) {
-            throw new WebApplicationException("Provider name is required", Response.Status.BAD_REQUEST);
-        }
-
-        if (provider.getCode() == null || provider.getCode().trim().isEmpty()) {
-            throw new WebApplicationException("Provider code is required", Response.Status.BAD_REQUEST);
-        }
-
         InttraPrincipal principal = (InttraPrincipal) secContxt.getUserPrincipal();
-        EBLProvider createdProvider = eblProviderService.createProvider(principal,
-                provider.getName(),
-                provider.getCode());
-
+        EBLProvider createdProvider = eblProviderService.createProvider(principal, provider);
         log.info("Successfully created eBL provider with ID: {}", createdProvider.getId());
         return Response.status(Response.Status.CREATED).entity(createdProvider).build();
     }
@@ -118,14 +102,6 @@ public class EBLProviderResource {
             @Context SecurityContext secContxt,
             @PathParam("providerId") @NotNull Long providerId,
             @Valid @NotNull EBLProvider provider) {
-        
-        if (providerId == null || providerId <= 0) {
-            throw new WebApplicationException("Invalid provider ID", Response.Status.BAD_REQUEST);
-        }
-
-        if (provider == null) {
-            throw new WebApplicationException("Provider data cannot be null", Response.Status.BAD_REQUEST);
-        }
 
         // Ensure the ID in the path matches the provider object
         provider.setId(providerId);
@@ -232,28 +208,6 @@ public class EBLProviderResource {
         EBLProvider deactivatedProvider = eblProviderService.deactivateProvider(principal, providerId);
         log.info("Successfully deactivated eBL provider with ID: {}", providerId);
         return deactivatedProvider;
-    }
-
-    /**
-     * Get all active eBL providers connected to a carrier by
-     * carrierNetworkParticipantId.
-     * 
-     * @param carrierNetworkParticipantId the carrier network participant ID
-     * @return list of connected active eBL providers
-     */
-    @GET
-    @Timed
-    @Path("/carrier/{carrierNetworkParticipantId}/connected")
-    public List<EBLProvider> getCarrierConnectedEBLProviders(
-            @PathParam("carrierNetworkParticipantId") @NotNull Long carrierNetworkParticipantId) {
-        log.info("REST request to get carrier-connected eBL providers for carrierNetworkParticipantId: {}",
-                carrierNetworkParticipantId);
-        if (carrierNetworkParticipantId == null || carrierNetworkParticipantId <= 0) {
-            throw new WebApplicationException("Invalid carrierNetworkParticipantId", Response.Status.BAD_REQUEST);
-        }
-        List<EBLProvider> providers = eblProviderService.getCarrierConnectedEBLProviders(carrierNetworkParticipantId);
-        log.debug("Retrieved {} carrier-connected eBL providers", providers.size());
-        return providers;
     }
 
 }
