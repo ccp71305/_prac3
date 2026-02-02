@@ -951,26 +951,27 @@ class NetworkParticipantResourceUnitTest {
     void testUpdateNetworkFunction_Success() {
         List<NetworkFunctionIdentifierUpdate> updates = Arrays.asList(networkFunctionUpdate);
         when(networkParticipantService.updateNetworkFunction(
-                anyInt(), any(InttraPrincipal.class), anyString(), anyString()))
+                anyInt(), any(InttraPrincipal.class), anyList()))
                 .thenReturn(updates);
 
         List<NetworkFunctionIdentifierUpdate> result = resourceUnderTest.updateNetworkFunction(
-                securityContext, 1, "Shipper", "true");
+                securityContext, 1, updates);
 
         assertNotNull(result);
         assertEquals(1, result.size());
-        verify(networkParticipantService).updateNetworkFunction(1, principal, "Shipper", "true");
+        verify(networkParticipantService).updateNetworkFunction(1, principal, updates);
     }
 
     @Test
     @DisplayName("updateNetworkFunction - Bad Request on exception")
     void testUpdateNetworkFunction_BadRequestOnException() {
+        List<NetworkFunctionIdentifierUpdate> updates = Arrays.asList(networkFunctionUpdate);
         when(networkParticipantService.updateNetworkFunction(
-                anyInt(), any(InttraPrincipal.class), anyString(), anyString()))
+                anyInt(), any(InttraPrincipal.class), anyList()))
                 .thenThrow(new RuntimeException("Service error"));
 
         WebApplicationException exception = assertThrows(WebApplicationException.class,
-                () -> resourceUnderTest.updateNetworkFunction(securityContext, 1, "Shipper", "true"));
+                () -> resourceUnderTest.updateNetworkFunction(securityContext, 1, updates));
 
         assertEquals(Response.Status.BAD_REQUEST.getStatusCode(), exception.getResponse().getStatus());
     }
