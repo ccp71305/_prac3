@@ -9,12 +9,12 @@
             itemLinkUrl: ${environmentConfig.shipmentPortalURL}/#/schedules
 <#-- CargoSphere Rates link: show only if ratesLinkEnabled is true and ratesUrl is configured -->
 <#if ratesLinkEnabled?? && ratesLinkEnabled>
-          - itemName: rates
-            itemLabel: ${langBundle['header.label.ocean.schedules.rates']}
-            childItems:
-              - itemName: ratesSearch
-                itemLabel: ${langBundle['header.label.search']}
-                itemLinkUrl: ${environmentConfig.ratesUrl}
+      - itemName: rates
+        itemLabel: ${langBundle['header.label.ocean.schedules.rates']}
+        childItems:
+          - itemName: ratesSearch
+            itemLabel: ${langBundle['header.label.search']}
+            itemLinkUrl: ${environmentConfig.ratesUrl}
 </#if>
 <#if !migratedModules?contains("Booking") || companyFunction?contains("INTTRA") || companyFunction?contains("Carrier_VO") || companyFunction?contains("Carrier_NVO")>
   - itemName: booking
