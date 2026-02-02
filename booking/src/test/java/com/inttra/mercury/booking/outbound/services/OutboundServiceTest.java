@@ -67,6 +67,7 @@ import com.inttra.mercury.booking.networkservices.integrationprofile.Integration
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormat;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatAttribute;
 import com.inttra.mercury.booking.networkservices.integrationprofileformat.IntegrationProfileFormatService;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantServiceImpl;
 import com.inttra.mercury.booking.networkservices.referencedata.ReferenceDataService;
 import com.inttra.mercury.booking.networkservices.referencedata.model.ContainerType;
@@ -2445,8 +2446,7 @@ public class OutboundServiceTest {
         SQSClient sqsClient = Mockito.mock(SQSClient.class);
         S3WorkspaceService s3Service = Mockito.mock(S3WorkspaceService.class);
 
-         WatermillService watermillService1 = new WatermillService(appianWayConfig,
-                sqsClient,s3Service);
+         WatermillService watermillService1 = new WatermillService(appianWayConfig, sqsClient, s3Service, networkParticipantService);
 
         OutboundServiceImpl outboundService =
                 new OutboundServiceImpl(enrichmentService, subscriptionProvider, transformerService, networkParticipantService,

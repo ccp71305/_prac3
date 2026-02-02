@@ -6,7 +6,9 @@ import com.inttra.mercury.booking.common.s3.S3WorkspaceService;
 import com.inttra.mercury.booking.config.AppianWayConfig;
 import com.inttra.mercury.booking.model.Booking;
 import com.inttra.mercury.booking.model.BookingDetail;
+import com.inttra.mercury.booking.model.Common.Artifacts.NetworkParticipant;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.networkservices.participant.NetworkParticipantService;
 import com.inttra.mercury.booking.outbound.model.EnrichedAttributes;
 import com.inttra.mercury.booking.outbound.model.MultiVersionAttributes;
 import com.inttra.mercury.booking.util.Json;
@@ -19,6 +21,7 @@ import jakarta.inject.Inject;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -27,16 +30,19 @@ public class WatermillService {
     private SQSClient sqsClient;
     private S3WorkspaceService s3Service;
     private AppianWayConfig appianWayConfig;
+    private NetworkParticipantService participantService;
 
 
     @Inject
     public WatermillService(
             AppianWayConfig appianWayConfig,
             SQSClient sqsClient,
-            S3WorkspaceService s3WorkspaceService) {
+            S3WorkspaceService s3WorkspaceService,
+            NetworkParticipantService participantService) {
         this.appianWayConfig = appianWayConfig;
         this.sqsClient = sqsClient;
         this.s3Service = s3WorkspaceService;
+        this.participantService = participantService;
     }
 
     public Map<String, String> sendToWatermill(Contract payload,
@@ -74,7 +80,7 @@ public class WatermillService {
     }
 
     public BookingDetail createWatermillPayload(Contract payload, BookingDetail detail) {
-
+        Optional<NetworkParticipant> carrierParticipant = participantService.getByInttraCompanyId(detail.getCarrierId());
         return BookingDetail.builder().payload(payload).state(detail.getState())
                 .enrichedAttributes(EnrichedAttributes.builder()
                         .multiVersionAttributes(MultiVersionAttributes.builder().
@@ -84,8 +90,8 @@ public class WatermillService {
                                 .build())
                         .build())
                 .carrierId(detail.getCarrierId())
-                .carrierName(detail.getCarrierName())
-                .carrierScac(detail.getCarrierScac())
+                .carrierName(detail.getCarrierName() != null ? detail.getCarrierName() : carrierParticipant.map(NetworkParticipant::getName).orElse(null))
+                .carrierScac(detail.getCarrierScac() != null ? detail.getCarrierScac() : carrierParticipant.map(NetworkParticipant::getScacCode).orElse(null))
                 .build();
     }
 
