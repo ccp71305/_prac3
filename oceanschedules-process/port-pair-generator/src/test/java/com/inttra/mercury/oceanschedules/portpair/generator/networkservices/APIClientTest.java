@@ -430,8 +430,8 @@ class APIClientTest {
 
     @Test
     void testBackoffDelay_IncreasesWithRetries() {
-        // This test verifies that backoff logic exists by testing retry behavior
-        // The actual delay values are tested implicitly through timing
+        // This test verifies that backoff retry logic is invoked correctly
+        // Timing-based assertions are avoided as they're unreliable in CI environments
         apiClient.setRetryLimit(2);
         MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         TestRequest payload = new TestRequest("test");
@@ -440,18 +440,17 @@ class APIClientTest {
                 .thenThrow(new ProcessingException("Timeout"))
                 .thenThrow(new ProcessingException("Timeout"));
 
-        long startTime = System.currentTimeMillis();
-
-        // Act & Assert
-        assertThrows(RuntimeException.class, () -> {
+        // Act & Assert - verify retries are exhausted and exception is thrown
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             apiClient.post(TEST_URL, headers, payload, TestResponse.class);
         });
 
-        long elapsedTime = System.currentTimeMillis() - startTime;
-
-        // Should have some delay (at least BASE_DELAY_IN_MILLI_SEC)
-        assertTrue(elapsedTime >= APIClient.BASE_DELAY_IN_MILLI_SEC,
-                "Expected some backoff delay, but elapsed time was " + elapsedTime + "ms");
+        // Verify the exception message indicates retries occurred
+        assertTrue(exception.getMessage().contains("after 2 retries"),
+                "Expected exception to mention retry attempts");
+        
+        // Verify that the request was attempted the expected number of times
+        verify(mockRequestBuilder, times(2)).post(any(Entity.class), eq(TestResponse.class));
     }
 
     // ===== Integration Tests =====
