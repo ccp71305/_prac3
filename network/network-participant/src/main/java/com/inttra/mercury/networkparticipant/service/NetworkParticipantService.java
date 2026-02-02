@@ -341,7 +341,24 @@ public class NetworkParticipantService {
     }
 
     private List<SubModuleEntitlement> getSubModuleEntitlements(int networkParticipantId, ModuleType moduleType, boolean fromParent) {
-        return entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType, fromParent);
+        List<SubModuleEntitlement> entitlements = entitlementsDao.getSubModuleEntitlements(networkParticipantId, moduleType, fromParent);
+        
+        // Deduplicate by submoduleId, prioritizing entries where globalParent=true
+        if (fromParent && entitlements != null && !entitlements.isEmpty()) {
+            Map<Integer, SubModuleEntitlement> dedupMap = new HashMap<>();
+            for (SubModuleEntitlement entitlement : entitlements) {
+                Integer submoduleId = entitlement.getSubmoduleId();
+                SubModuleEntitlement existing = dedupMap.get(submoduleId);
+                
+                // Keep this entitlement if: no existing entry OR this one is from globalParent
+                if (existing == null || (entitlement.isGlobalParent() && !existing.isGlobalParent())) {
+                    dedupMap.put(submoduleId, entitlement);
+                }
+            }
+            return new ArrayList<>(dedupMap.values());
+        }
+        
+        return entitlements;
     }
 
     private List<SubModuleEntitlement> getSubModuleEntitlementsForGlobalId(int globalId, ModuleType moduleType) {

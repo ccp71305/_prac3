@@ -64,9 +64,10 @@ public interface  NetworkParticipantEntitlementsMapper {
     List<SubModuleEntitlement> getSubModuleEntitlementsForGlobalId(@Param("id") int globalId, @Param("module") String module);
 
     @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
-            " sm.lastModifiedBy FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
-            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId in (select IF(n.globalParentId IS NULL, n.Id, n.globalParentId) " +
-            " as id from NetworkParticipant n where Id=#{id}) and sm.module = #{module}")
+            " sm.lastModifiedBy, CASE WHEN sme.networkParticipantId = (SELECT n.globalParentId FROM NetworkParticipant n WHERE n.Id = #{id} AND n.globalParentId IS NOT NULL) THEN 1 ELSE 0 END as globalParent " +
+            " FROM Network.SubModuleEntitlement sme INNER JOIN Network.SubModule sm " +
+            " ON sme.submoduleId = sm.id WHERE sme.networkParticipantId in (select DISTINCT id from (select n.Id as id from NetworkParticipant n where Id=#{id} " +
+            " UNION select n.globalParentId as id from NetworkParticipant n where Id=#{id} and n.globalParentId IS NOT NULL) as ids) and sm.module = #{module} ORDER BY sm.submodule")
     List<SubModuleEntitlement> getSubModuleEntitlementsFromParent(@Param("id") int networkParticipantId, @Param("module") String module);
 
     @Select("SELECT sme.id, sme.networkParticipantId, sme.submoduleId, sm.submodule, sm.lastModifiedDate, " +
