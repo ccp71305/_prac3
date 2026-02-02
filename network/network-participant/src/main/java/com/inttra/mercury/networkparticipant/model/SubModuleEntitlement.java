@@ -1,6 +1,7 @@
 package com.inttra.mercury.networkparticipant.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -37,5 +38,8 @@ public class SubModuleEntitlement {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String lastModifiedBy;
+
+   @JsonIgnore
+    private boolean globalParent;
 
 }
