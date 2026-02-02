@@ -498,9 +498,15 @@ public class MenuResourceTest {
 
                 // Assert - rates menu should be present and link to the configured URL
                 List<Menu> flattened = flattenMenuItems(menuList);
-                Menu ratesMenu = flattened.stream().filter(m -> "rates".equalsIgnoreCase(m.getItemName())).findFirst().orElse(null);
+                Menu ratesMenu = flattened.stream().filter(m -> "rates".equalsIgnoreCase(m.getItemName())).findFirst()
+                                .orElse(null);
                 Assert.assertNotNull("Rates menu should be present when WT Enterprise Code exists", ratesMenu);
-                Assert.assertEquals("https://www.cargosphere.com/ptrade/landing/landing-page.jsp", ratesMenu.getItemLinkUrl());
+
+                Menu ratesSearchMenu = ratesMenu.getChildItems().stream()
+                                .filter(m -> "ratesSearch".equalsIgnoreCase(m.getItemName())).findFirst()
+                                .orElse(null);
+                Assert.assertEquals("https://www.cargosphere.com/ptrade/landing/landing-page.jsp", 
+                                ratesSearchMenu.getItemLinkUrl());
         }
 
         @Test
