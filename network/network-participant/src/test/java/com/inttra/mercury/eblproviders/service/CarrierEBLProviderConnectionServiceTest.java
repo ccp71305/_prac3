@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Comprehensive unit test class for CarrierEBLProviderConnectionService.
- * 
+ *
  * Tests cover:
  * - Constructor validation
  * - All CRUD operations (Create, Read, Update, Delete)
@@ -126,7 +126,7 @@ class CarrierEBLProviderConnectionServiceTest {
         assertDoesNotThrow(() -> service.createConnection(principal, input2));
 
         WebApplicationException ex = assertThrows(WebApplicationException.class,
-            () -> service.createConnection(principal, inputInvalid));
+                () -> service.createConnection(principal, inputInvalid));
         int status = ex.getResponse().getStatus();
         assertTrue(status == 400 || status == 404, "Expected status 400 or 404 but got: " + status);
     }
@@ -161,7 +161,7 @@ class CarrierEBLProviderConnectionServiceTest {
 
         InttraPrincipal principal = createPrincipal("1", "TestUser");
         WebApplicationException ex = assertThrows(WebApplicationException.class,
-            () -> service.createConnection(principal, input));
+                () -> service.createConnection(principal, input));
         int status = ex.getResponse().getStatus();
         assertTrue(status == 400 || status == 404, "Expected status 400 or 404 but got: " + status);
     }
@@ -295,12 +295,12 @@ class CarrierEBLProviderConnectionServiceTest {
      */
     private CarrierEblProviderConnection build(long id, long carrierId, long providerId, boolean active) {
         return CarrierEblProviderConnection.builder()
-            .id(id)
-            .carrierNetworkParticipantId(carrierId)
-            .eblProviderId(providerId)
-            .active(active)
-            .preferredEBLProviderCodeId(1L)
-            .build();
+                .id(id)
+                .carrierNetworkParticipantId(carrierId)
+                .eblProviderId(providerId)
+                .active(active)
+                .preferredEBLProviderCodeId(1L)
+                .build();
     }
 
     /**
@@ -311,7 +311,7 @@ class CarrierEBLProviderConnectionServiceTest {
         user.setId(id);
         user.setLoginName(userName);
         return (InttraPrincipal) user;
-        
+
     }
 
     // ========== Constructor Tests ==========
@@ -1109,10 +1109,10 @@ class CarrierEBLProviderConnectionServiceTest {
         CarrierEblProviderConnection result2 = service.createConnection(principal, spyInput2);
         assertNotNull(result2);
     }
-        
+
 
     @Test
-    @DisplayName("Edge case: addAuditTrails handles both before and after null")      
+    @DisplayName("Edge case: addAuditTrails handles both before and after null")
     void testEdgeCaseAddAuditTrailsBothNull() {
         // This tests a defensive code path where both before and after are null
         // The private method addAuditTrails handles this by checking conditions
@@ -1156,59 +1156,59 @@ class CarrierEBLProviderConnectionServiceTest {
         verify(auditService, atLeastOnce()).addAuditTrails(any());
     }
 
-        @Test
-        @DisplayName("updatePreferredEBLProviderCodeId updates only preferred code and records audit trail")
-        void testUpdatePreferredEBLProviderCodeId() {
-            Long connectionId = 77L;
-            Long oldCodeId = 1L;
-            Long newCodeId = 2L;
-            CarrierEblProviderConnection before = build(connectionId, 10L, 20L, true);
-            before.setPreferredEBLProviderCodeId(oldCodeId);
-            CarrierEblProviderConnection after = build(connectionId, 10L, 20L, true);
-            after.setPreferredEBLProviderCodeId(newCodeId);
-            when(dao.findById(connectionId)).thenReturn(Optional.of(before)).thenReturn(Optional.of(after));
-            when(dao.updatePreferredEBLProviderCodeId(connectionId, newCodeId)).thenReturn(1);
-            when(dao.existsPreferredCodeById(newCodeId)).thenReturn(true);
-            InttraPrincipal principal = createPrincipal("1", "TestUser");
-            CarrierEblProviderConnection result = service.updatePreferredEBLProviderCodeId(principal, connectionId, newCodeId);
-            assertNotNull(result);
-            assertEquals(newCodeId, result.getPreferredEBLProviderCodeId());
-            verify(dao).updatePreferredEBLProviderCodeId(connectionId, newCodeId);
-            verify(auditService, atLeastOnce()).addAuditTrails(any());
-        }
+    @Test
+    @DisplayName("updatePreferredEBLProviderCodeId updates only preferred code and records audit trail")
+    void testUpdatePreferredEBLProviderCodeId() {
+        Long connectionId = 77L;
+        Long oldCodeId = 1L;
+        Long newCodeId = 2L;
+        CarrierEblProviderConnection before = build(connectionId, 10L, 20L, true);
+        before.setPreferredEBLProviderCodeId(oldCodeId);
+        CarrierEblProviderConnection after = build(connectionId, 10L, 20L, true);
+        after.setPreferredEBLProviderCodeId(newCodeId);
+        when(dao.findById(connectionId)).thenReturn(Optional.of(before)).thenReturn(Optional.of(after));
+        when(dao.updatePreferredEBLProviderCodeId(connectionId, newCodeId)).thenReturn(1);
+        when(dao.existsPreferredCodeById(newCodeId)).thenReturn(true);
+        InttraPrincipal principal = createPrincipal("1", "TestUser");
+        CarrierEblProviderConnection result = service.updatePreferredEBLProviderCodeId(principal, connectionId, newCodeId);
+        assertNotNull(result);
+        assertEquals(newCodeId, result.getPreferredEBLProviderCodeId());
+        verify(dao).updatePreferredEBLProviderCodeId(connectionId, newCodeId);
+        verify(auditService, atLeastOnce()).addAuditTrails(any());
+    }
 
-        @Test
-        @DisplayName("updatePreferredEBLProviderCodeId throws when DAO returns 0 (update fails)")
-        void testUpdatePreferredEBLProviderCodeIdDaoFails() {
-            Long connectionId = 88L;
-            Long oldCodeId = 100L;
-            Long newCodeId = 200L;
-            CarrierEblProviderConnection before = build(connectionId, 10L, 20L, true);
-            before.setPreferredEBLProviderCodeId(oldCodeId);
-            when(dao.findById(connectionId)).thenReturn(Optional.of(before));
-            when(dao.updatePreferredEBLProviderCodeId(connectionId, newCodeId)).thenReturn(0);
-            InttraPrincipal principal = createPrincipal("1", "TestUser");
-            WebApplicationException ex = assertThrows(WebApplicationException.class, () ->
+    @Test
+    @DisplayName("updatePreferredEBLProviderCodeId throws when DAO returns 0 (update fails)")
+    void testUpdatePreferredEBLProviderCodeIdDaoFails() {
+        Long connectionId = 88L;
+        Long oldCodeId = 100L;
+        Long newCodeId = 200L;
+        CarrierEblProviderConnection before = build(connectionId, 10L, 20L, true);
+        before.setPreferredEBLProviderCodeId(oldCodeId);
+        when(dao.findById(connectionId)).thenReturn(Optional.of(before));
+        when(dao.updatePreferredEBLProviderCodeId(connectionId, newCodeId)).thenReturn(0);
+        InttraPrincipal principal = createPrincipal("1", "TestUser");
+        WebApplicationException ex = assertThrows(WebApplicationException.class, () ->
                 service.updatePreferredEBLProviderCodeId(principal, connectionId, newCodeId));
-            assertEquals(400, ex.getResponse().getStatus());
-        }
+        assertEquals(400, ex.getResponse().getStatus());
+    }
 
-        @Test
-        @DisplayName("updatePreferredEBLProviderCodeId throws when connection not found")
-        void testUpdatePreferredEBLProviderCodeIdConnectionNotFound() {
-            Long connectionId = 99L;
-            Long newCodeId = 200L;
-            when(dao.findById(connectionId)).thenReturn(Optional.empty());
-            InttraPrincipal principal = createPrincipal("1", "TestUser");
-            assertThrows(WebApplicationException.class, () ->
+    @Test
+    @DisplayName("updatePreferredEBLProviderCodeId throws when connection not found")
+    void testUpdatePreferredEBLProviderCodeIdConnectionNotFound() {
+        Long connectionId = 99L;
+        Long newCodeId = 200L;
+        when(dao.findById(connectionId)).thenReturn(Optional.empty());
+        InttraPrincipal principal = createPrincipal("1", "TestUser");
+        assertThrows(WebApplicationException.class, () ->
                 service.updatePreferredEBLProviderCodeId(principal, connectionId, newCodeId));
-        }
+    }
 
-        @Test
-        @DisplayName("updatePreferredEBLProviderCodeId throws when connectionId is null")
-        void testUpdatePreferredEBLProviderCodeIdNullId() {
-            InttraPrincipal principal = createPrincipal("1", "TestUser");
-                assertThrows(IllegalArgumentException.class, () ->
+    @Test
+    @DisplayName("updatePreferredEBLProviderCodeId throws when connectionId is null")
+    void testUpdatePreferredEBLProviderCodeIdNullId() {
+        InttraPrincipal principal = createPrincipal("1", "TestUser");
+        assertThrows(IllegalArgumentException.class, () ->
                 service.updatePreferredEBLProviderCodeId(principal, null, 123L));
-        }
+    }
 }

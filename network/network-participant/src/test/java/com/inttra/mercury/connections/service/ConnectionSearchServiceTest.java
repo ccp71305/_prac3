@@ -40,7 +40,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyZeroInteractions;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ConnectionSearchServiceTest {
@@ -98,8 +98,8 @@ public class ConnectionSearchServiceTest {
                 .hasMessageStartingWith(ClientNotFoundException.MESSAGE);
 
         // then
-        verifyZeroInteractions(connectionsDao);
-        verifyZeroInteractions(aliasServiceMock);
+        verifyNoInteractions(connectionsDao);
+        verifyNoInteractions(aliasServiceMock);
     }
 
     @Test

@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 @DisplayName("CarrierEBLProviderConnectionDao Tests")
 @Slf4j
 class CarrierEBLProviderConnectionDaoTest {
-    
+
     private CarrierEBLProviderConnectionMapper writeMapper;
     private CarrierEBLProviderConnectionReadMapper readMapper;
     private CarrierEBLProviderConnectionDao dao;

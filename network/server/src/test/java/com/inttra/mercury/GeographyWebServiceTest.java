@@ -24,7 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 
 
@@ -70,9 +70,9 @@ public class GeographyWebServiceTest {
 
     @BeforeEach
     public void setUp() throws Exception {
-        Mockito.when(mockCountryDao.getCountryById(Matchers.eq(1)))
+        Mockito.when(mockCountryDao.getCountryById(ArgumentMatchers.eq(1)))
                 .thenReturn(expectedCountryResult);
-        Mockito.when(mockLocationDao.getLocationById(Matchers.eq(1)))
+        Mockito.when(mockLocationDao.getLocationById(ArgumentMatchers.eq(1)))
                 .thenReturn(expectedLocationResult);
         Mockito.when(mockSubdivisionDao.getSubdivisionById(1))
                 .thenReturn(expectedSubdivisionResult);

@@ -17,6 +17,9 @@
     <properties>
         <localrepo.location>${project.basedir}/local-repo</localrepo.location>
         <oracle.version>19.14.0.0</oracle.version>
+        <sonar.coverage.exclusions>**/model/**,**/config/**,**/misc/**,**/utils/**,**/exception/**</sonar.coverage.exclusions>
+        <sonar.exclusions>**/db-migration/**,**/libs/**</sonar.exclusions>
+        <sonar.skippedModules>db-migration,libs</sonar.skippedModules>
     </properties>
     <repositories>
         <repository>

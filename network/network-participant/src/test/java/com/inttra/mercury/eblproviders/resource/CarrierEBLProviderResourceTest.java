@@ -484,9 +484,9 @@ class CarrierEBLProviderResourceTest {
     void testFindCarrierEblProviderInfoWithNullFields() {
         Long validId = 654L;
         CarrierEblProviderInfo info = CarrierEblProviderInfo.builder()
-            .carrierScac(null)
-            .eblProviders(null)
-            .build();
+                .carrierScac(null)
+                .eblProviders(null)
+                .build();
         when(networkParticipantReadService.validateAndGetCarrierNetworkParticipant(validId)).thenReturn(null);
         when(mockService.findCarrierEblProvidersInfo(validId)).thenReturn(Collections.singletonList(info));
         List<CarrierEblProviderInfo> result = resource.findCarrierEblProviderInfo(validId);
@@ -501,7 +501,7 @@ class CarrierEBLProviderResourceTest {
 
     /**
      * Creates a list of test CarrierEblProvider objects
-     * 
+     *
      * @param count number of providers to create
      * @return list of test providers
      */
@@ -519,7 +519,7 @@ class CarrierEBLProviderResourceTest {
 
     /**
      * Creates varied test providers to prevent JVM optimization
-     * 
+     *
      * @param iteration iteration number for data variation
      * @return list of test providers
      */
@@ -538,7 +538,7 @@ class CarrierEBLProviderResourceTest {
 
     /**
      * Creates complete test providers with all fields populated
-     * 
+     *
      * @return list of complete test providers
      */
     private List<CarrierEblProvider> createCompleteTestProviders() {

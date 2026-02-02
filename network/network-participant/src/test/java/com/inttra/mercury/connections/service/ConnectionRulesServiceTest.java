@@ -61,7 +61,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.verifyZeroInteractions;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @Category(IntegrationTest.class)
@@ -601,7 +601,7 @@ public class ConnectionRulesServiceTest extends NetworkParticipantIntegrationTes
                 verify(connRulesDao, times(1)).add(any(ConnectionRule.class));
                 verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class),
                                 any(List.class));
-                verifyZeroInteractions(connRulesDao, connAuditTrailService);
+                verifyNoInteractions(connRulesDao, connAuditTrailService);
         }
 
         @Test
@@ -727,7 +727,7 @@ public class ConnectionRulesServiceTest extends NetworkParticipantIntegrationTes
                                 any(List.class));
                 verify(connRulesDao, times(1)).deleteConnectionRule(eq(connectionRuleResult.getRuleId()));
                 verify(connRulesDao, times(1)).findByRuleId(eq(ruleId));
-                verifyZeroInteractions(connRulesDao, connAuditTrailService);
+                verifyNoInteractions(connRulesDao, connAuditTrailService);
 
         }
 
@@ -753,7 +753,7 @@ public class ConnectionRulesServiceTest extends NetworkParticipantIntegrationTes
                 verify(connRulesDao, times(1)).update(any(ConnectionRule.class));
                 verify(connAuditTrailService, times(1)).save(any(InttraPrincipal.class), any(Feature.class),
                                 any(List.class));
-                verifyZeroInteractions(connRulesDao, connAuditTrailService);
+                verifyNoInteractions(connRulesDao, connAuditTrailService);
         }
 
         @Test(expected = IllegalArgumentException.class)

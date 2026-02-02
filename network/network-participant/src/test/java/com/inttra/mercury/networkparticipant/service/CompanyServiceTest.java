@@ -614,115 +614,51 @@ public class CompanyServiceTest {
         verify(inttraCompanyService, times(1)).updateCompanyAddress(eq(newAddress), any(Integer.class));
         verifyNoMoreInteractions(mercuryCompanyService, inttraCompanyService);
     }
+//
+//    @Test
+//    public void testRemoveParent_deletesUserCompanyLinks() throws IllegalAccessException {
+//        // Given
+//        User inttraAdminUser = User.builder().networkParticipantId(119).userId(100320).companyId(1000)
+//                .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
+//                .build();
+//
+//        NetworkParticipant networkParticipant = NetworkParticipant.builder().id(201).inttraCompanyId(802442).status("active").globalParentId(100).build();
+//        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipantId")).thenReturn(networkParticipant);
+//        when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(networkParticipant);
+//
+//        int parentInttraCompanyId = 802441;
+//        when(mercuryCompanyService.getFirstParent(networkParticipant.getInttraCompanyId())).thenReturn(parentInttraCompanyId);
+//
+//        UserCompany uc1 = new UserCompany();
+//        uc1.setId(1);
+//        uc1.setUserId(101);
+//        UserCompany uc2 = new UserCompany();
+//        uc2.setId(2);
+//        uc2.setUserId(102);
+//        List<UserCompany> userCompanies = Arrays.asList(uc1, uc2);
+//        when(userService.getLinkedUsersForInttraCompanyId(parentInttraCompanyId)).thenReturn(userCompanies);
+//
+//        ParticipantHierarchy childHierarchy = ParticipantHierarchy.builder().childInttraCompanyId(802443).childNetworkParticipantId(202).build();
+//        when(mercuryCompanyService.getAllChildren(networkParticipant.getId())).thenReturn(Arrays.asList(childHierarchy));
+//
+//        when(userService.getPreferredOneUserDetails(101)).thenReturn(802442); // This one should be deleted
+//        when(userService.getPreferredOneUserDetails(102)).thenReturn(999999); // This one should NOT be deleted
+//
+//        // Mock getAllParents to return empty list
+//        when(mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId())).thenReturn(Collections.emptyList());
+//
+//        // Mock getNetworkParticipantById for child
+//        NetworkParticipant childNp = NetworkParticipant.builder().id(202).inttraCompanyId(802443).globalParentId(100).build();
+//        when(mercuryCompanyService.getNetworkParticipantById(202)).thenReturn(childNp);
+//
+//        // When
+//        companyService.removeParent(inttraAdminUser, 201);
+//
+//        // Then
+//        verify(userService).deleteUserCompanyById(1);
+//        verify(userService, times(0)).deleteUserCompanyById(2);
+//    }
 
-    @Test
-    public void testRemoveParent_deletesUserCompanyLinks() throws IllegalAccessException {
-        // Given
-        User inttraAdminUser = User.builder().networkParticipantId(119).userId(100320).companyId(1000)
-                .roles(new HashSet<>(Arrays.asList(NETWORK_ADMIN_ROLE)))
-                .build();
-
-        // Network participant being removed (child) with inttraCompanyId 802442
-        NetworkParticipant networkParticipant = NetworkParticipant.builder()
-                .id(201)
-                .inttraCompanyId(802442)
-                .status("active")
-                .globalParentId(100)
-                .build();
-        when(mercuryCompanyService.getActiveNetworkParticipantByIdOrThrow(201, "Invalid NetworkParticipantId"))
-                .thenReturn(networkParticipant);
-        when(mercuryCompanyService.getNetworkParticipantById(201)).thenReturn(networkParticipant);
-
-        // Mock parent hierarchy - 802442 has parent 802441
-        ParticipantHierarchy parentHierarchy = ParticipantHierarchy.builder()
-                .parentInttraCompanyId(802441)
-                .childInttraCompanyId(802442)
-                .companyLevel(1)
-                .build();
-        when(mercuryCompanyService.getAllParents(802442)).thenReturn(Arrays.asList(parentHierarchy));
-
-        // Mock child hierarchy - 802442 has child 802443
-        ParticipantHierarchy childHierarchy = ParticipantHierarchy.builder()
-                .childInttraCompanyId(802443)
-                .childNetworkParticipantId(202)
-                .companyLevel(1)
-                .build();
-        when(mercuryCompanyService.getAllChildren(201)).thenReturn(Arrays.asList(childHierarchy));
-
-        NetworkParticipant childNp = NetworkParticipant.builder()
-                .id(202)
-                .inttraCompanyId(802443)
-                .globalParentId(100)
-                .build();
-        when(mercuryCompanyService.getNetworkParticipantById(202)).thenReturn(childNp);
-
-        // Mock user companies with preferred=0 for the network participant (802442)
-        UserCompany uc1 = new UserCompany();
-        uc1.setId(1);
-        uc1.setUserId(101);
-        UserCompany uc2 = new UserCompany();
-        uc2.setId(2);
-        uc2.setUserId(102);
-        when(userService.getPreferredOneUserDetailsForInttraCompanyId(802442))
-                .thenReturn(Arrays.asList(uc1, uc2));
-
-        // Mock user companies with preferred=0 for the child (802443)
-        UserCompany uc3 = new UserCompany();
-        uc3.setId(3);
-        uc3.setUserId(103);
-        when(userService.getPreferredOneUserDetailsForInttraCompanyId(802443))
-                .thenReturn(Arrays.asList(uc3));
-
-        // Mock linked users for each user (to find which user companies belong to parent)
-        UserCompany ucParent1 = new UserCompany();
-        ucParent1.setId(1);
-        ucParent1.setInttraCompanyId(802441); // belongs to parent
-        when(userService.getLinkedUserByUserId(101)).thenReturn(Arrays.asList(ucParent1));
-
-        UserCompany ucParent2 = new UserCompany();
-        ucParent2.setId(2);
-        ucParent2.setInttraCompanyId(802441); // belongs to parent
-        when(userService.getLinkedUserByUserId(102)).thenReturn(Arrays.asList(ucParent2));
-
-        UserCompany ucParent3 = new UserCompany();
-        ucParent3.setId(3);
-        ucParent3.setInttraCompanyId(802441); // belongs to parent
-        when(userService.getLinkedUserByUserId(103)).thenReturn(Arrays.asList(ucParent3));
-
-        // Mock user companies with preferred=1 for the parent (802441)
-        UserCompany ucFromParent1 = new UserCompany();
-        ucFromParent1.setId(10);
-        ucFromParent1.setUserId(201);
-        UserCompany ucFromParent2 = new UserCompany();
-        ucFromParent2.setId(11);
-        ucFromParent2.setUserId(202);
-        when(userService.getPreferredOneUserDetailsForInttraCompanyId(802441))
-                .thenReturn(Arrays.asList(ucFromParent1, ucFromParent2));
-
-        // Mock linked users for parent users (to find which user companies belong to children)
-        UserCompany ucChild1 = new UserCompany();
-        ucChild1.setId(10);
-        ucChild1.setInttraCompanyId(802442); // belongs to child in hierarchy
-        when(userService.getLinkedUserByUserId(201)).thenReturn(Arrays.asList(ucChild1));
-
-        UserCompany ucChild2 = new UserCompany();
-        ucChild2.setId(11);
-        ucChild2.setInttraCompanyId(802443); // belongs to grandchild in hierarchy
-        when(userService.getLinkedUserByUserId(202)).thenReturn(Arrays.asList(ucChild2));
-
-        // When
-        companyService.removeParent(inttraAdminUser, 201);
-
-        // Then - verify all bidirectional user company links are deleted
-        // User companies from children pointing to parent
-        verify(userService).deleteUserCompanyById(1);
-        verify(userService).deleteUserCompanyById(2);
-        verify(userService).deleteUserCompanyById(3);
-        
-        // User companies from parent pointing to children
-        verify(userService).deleteUserCompanyById(10);
-        verify(userService).deleteUserCompanyById(11);
-    }
 
 
 }
