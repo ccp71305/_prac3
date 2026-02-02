@@ -167,9 +167,22 @@ public class SubscriptionsS3Archiver implements RequestHandler<SQSEvent, Boolean
     private Map<String, Object> flattenObject(Map<String, AttributeValue> source) {
         Map<String, Object> result = new HashMap<>();
         for (Map.Entry<String, AttributeValue> entry : source.entrySet()) {
-            result.put(entry.getKey(), extractValue(entry.getValue()));
+            if (entry.getKey().equals("activeFlag")) {
+                result.put(entry.getKey(), extractActiveFlagValue(entry.getValue()));
+            } else {
+                result.put(entry.getKey(), extractValue(entry.getValue()));
+            }
         }
         return result;
+    }
+
+    private Object extractActiveFlagValue(AttributeValue attr) {
+        if (attr.getS() != null && attr.getS().equals("true")) {
+            return true;
+        } else if (attr.getS() != null && attr.getS().equals("false")) {
+            return false;
+        }
+        return null;
     }
 
     private Object extractValue(AttributeValue attr) {

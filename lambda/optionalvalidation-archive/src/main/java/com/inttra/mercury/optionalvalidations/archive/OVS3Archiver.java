@@ -185,11 +185,15 @@ public class OVS3Archiver implements RequestHandler<SQSEvent, Boolean> {
             Map<String, Object> nested = new HashMap<>();
             for (Map.Entry<String, AttributeValue> e : attr.getM().entrySet()) {
                 if (e.getKey().equals("chargeTypes")) {
-                    try {
-                        List<String> arrayValue = mapper.readValue(e.getValue().getS(), List.class);
-                        nested.put(e.getKey(), arrayValue);
-                    } catch (JsonProcessingException ex) {
-                        throw new RuntimeException(ex);
+                    if (e.getValue().getNULL() != null) {
+                        nested.put(e.getKey(), null);
+                    } else if (e.getValue().getS() != null) {
+                        try {
+                            List<String> arrayValue = mapper.readValue(e.getValue().getS(), List.class);
+                            nested.put(e.getKey(), arrayValue);
+                        } catch (JsonProcessingException ex) {
+                            throw new RuntimeException(ex);
+                        }
                     }
                 } else {
                     nested.put(e.getKey(), extractValue(e.getValue()));
