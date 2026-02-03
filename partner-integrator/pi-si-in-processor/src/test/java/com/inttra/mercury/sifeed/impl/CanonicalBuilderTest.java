@@ -14,13 +14,14 @@ import com.inttra.mercury.shippinginstruction.model.SIContract;
 import com.inttra.mercury.shippinginstruction.model.request.types.Channel;
 import com.inttra.mercury.sifeed.util.CSIBuilderVO;
 import com.inttra.mercury.sifeed.util.CSIReportDetails;
+import com.inttra.mercury.sifeed.util.CSISubscriptionDetail;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -1133,5 +1134,492 @@ public class CanonicalBuilderTest {
         CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
         csiBuilderVO.setReportDetails(reportDetails);
         return csiBuilderVO;
+    }
+
+    // Tests for different Channel types
+    @Test
+    public void buildContract_WithChannelILink_ShouldSetChannelEdi() throws Exception {
+        ValidateSI validateSI = createValidateSIWithChannel(ChannelTypeValues.I_LINK);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertEquals(Channel.EDI, siContract.getChannel());
+    }
+
+    @Test
+    public void buildContract_WithChannelIDesktop_ShouldSetChannelDesktop() throws Exception {
+        ValidateSI validateSI = createValidateSIWithChannel(ChannelTypeValues.I_DESKTOP);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertEquals(Channel.DESKTOP, siContract.getChannel());
+    }
+
+    @Test
+    public void buildContract_WithChannelIWebservice_ShouldSetChannelApi() throws Exception {
+        ValidateSI validateSI = createValidateSIWithChannel(ChannelTypeValues.I_WEBSERVICE);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertEquals(Channel.API, siContract.getChannel());
+    }
+
+    private ValidateSI createValidateSIWithChannel(ChannelTypeValues channelType) {
+        ValidateSITransactionType validateSITransactionType = new ValidateSITransactionType();
+        validateSITransactionType.setChannel(channelType);
+        List<ValidateSITransactionType> transactions = List.of(validateSITransactionType);
+
+        ValidateSIIPayloadBodyType.Transactions validateSIIPayloadBodyTypeTransactions = mock(ValidateSIIPayloadBodyType.Transactions.class);
+        ValidateSIIPayloadBodyType body = new ValidateSIIPayloadBodyType();
+        body.setTransactions(validateSIIPayloadBodyTypeTransactions);
+
+        ValidateSI validateSI = new ValidateSI();
+        validateSI.setIPayloadBody(body);
+        when(validateSIIPayloadBodyTypeTransactions.getTransaction()).thenReturn(transactions);
+
+        return validateSI;
+    }
+
+    // Tests for IllegalArgumentException scenarios
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullExportSIPartInt_ShouldThrowException() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        canonicalBuilder.buildContract(null, validateSI, csiBuilderVO);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullValidateSI_ShouldThrowException() throws Exception {
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        canonicalBuilder.buildContract(exportSIPartInt, null, csiBuilderVO);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullCSIBuilderVO_ShouldThrowException() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        canonicalBuilder.buildContract(exportSIPartInt, validateSI, null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullReportDetails_ShouldThrowException() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(null);
+        canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullPayloadBody_ShouldThrowException() throws Exception {
+        ValidateSI validateSI = new ValidateSI();
+        validateSI.setIPayloadBody(null);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullTransactions_ShouldThrowException() throws Exception {
+        ValidateSI validateSI = new ValidateSI();
+        ValidateSIIPayloadBodyType body = new ValidateSIIPayloadBodyType();
+        body.setTransactions(null);
+        validateSI.setIPayloadBody(body);
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithEmptyTransactionsList_ShouldThrowException() throws Exception {
+        ValidateSIIPayloadBodyType.Transactions validateSIIPayloadBodyTypeTransactions = mock(ValidateSIIPayloadBodyType.Transactions.class);
+        ValidateSIIPayloadBodyType body = new ValidateSIIPayloadBodyType();
+        body.setTransactions(validateSIIPayloadBodyTypeTransactions);
+
+        ValidateSI validateSI = new ValidateSI();
+        validateSI.setIPayloadBody(body);
+        when(validateSIIPayloadBodyTypeTransactions.getTransaction()).thenReturn(new ArrayList<>());
+
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void buildContract_WithNullTransactionInList_ShouldThrowException() throws Exception {
+        List<ValidateSITransactionType> transactions = new ArrayList<>();
+        transactions.add(null);
+
+        ValidateSIIPayloadBodyType.Transactions validateSIIPayloadBodyTypeTransactions = mock(ValidateSIIPayloadBodyType.Transactions.class);
+        ValidateSIIPayloadBodyType body = new ValidateSIIPayloadBodyType();
+        body.setTransactions(validateSIIPayloadBodyTypeTransactions);
+
+        ValidateSI validateSI = new ValidateSI();
+        validateSI.setIPayloadBody(body);
+        when(validateSIIPayloadBodyTypeTransactions.getTransaction()).thenReturn(transactions);
+
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+    }
+
+    // Tests for setDataSource with actual data source values
+    @Test
+    public void buildContract_WithDataSourceGEN2_ShouldSetDataSource() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setDataSource("GEN2");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getDataSource());
+    }
+
+    @Test
+    public void buildContract_WithDataSourceLEGACY_ShouldSetDataSource() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setDataSource("LEGACY");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getDataSource());
+    }
+
+    @Test
+    public void buildContract_WithNullDataSource_ShouldNotSetDataSource() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setDataSource(null);
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getDataSource());
+    }
+
+    @Test
+    public void buildContract_WithEmptyDataSource_ShouldNotSetDataSource() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setDataSource("");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getDataSource());
+    }
+
+    // Tests for setShipmentId
+    @Test
+    public void buildContract_WithShipmentId_ShouldSetShipmentId() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setShipmentId("SHIP123");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertEquals("SHIP123", siContract.getShipmentId());
+    }
+
+    @Test
+    public void buildContract_WithNullShipmentId_ShouldHaveNullShipmentId() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setShipmentId(null);
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getShipmentId());
+    }
+
+    // Tests for setIssueDate
+    @Test
+    public void buildContract_WithIssueDateAndFormat_ShouldSetIssueDate() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setIssueDatetime("20200408");
+        reportDetails.setIssueDatetimeFormat("CCYYMMDD");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getIssueDatetime());
+    }
+
+    @Test
+    public void buildContract_WithNullIssueDatetime_ShouldNotSetIssueDate() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setIssueDatetime(null);
+        reportDetails.setIssueDatetimeFormat("CCYYMMDD");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getIssueDatetime());
+    }
+
+    @Test
+    public void buildContract_WithEmptyIssueDatetime_ShouldNotSetIssueDate() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setIssueDatetime("");
+        reportDetails.setIssueDatetimeFormat("CCYYMMDD");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getIssueDatetime());
+    }
+
+    @Test
+    public void buildContract_WithNullIssueDatetimeFormat_ShouldNotSetIssueDate() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setIssueDatetime("20200408");
+        reportDetails.setIssueDatetimeFormat(null);
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getIssueDatetime());
+    }
+
+    @Test
+    public void buildContract_WithEmptyIssueDatetimeFormat_ShouldNotSetIssueDate() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setIssueDatetime("20200408");
+        reportDetails.setIssueDatetimeFormat("");
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNull(siContract.getIssueDatetime());
+    }
+
+    // Tests for setAdditionalDetails with subscription details
+    @Test
+    public void buildContract_WithSubscriptionDetail_ShouldSetSubscriptionDetail() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setRoutingInstructions("Route via West Coast");
+        reportDetails.setCreationMethod("API");
+        reportDetails.setProductVersion("1.0");
+        reportDetails.setTransactionFormat("XML");
+        reportDetails.setTransactionFormatVersion("2.0");
+        reportDetails.setTransactionVersion("3");
+
+        CSISubscriptionDetail subscriptionDetail = new CSISubscriptionDetail();
+        subscriptionDetail.setId("SUB123");
+        subscriptionDetail.setInttraCompanyId("COMP456");
+        subscriptionDetail.setInttraCompanyName("Test Company");
+        subscriptionDetail.setSenderDetail("Sender Detail");
+        subscriptionDetail.setSenderEdiId("EDI789");
+        reportDetails.setCsiSubscriptionDetail(subscriptionDetail);
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+
+        assertNotNull(siContract.getAdditionalDetails());
+        assertEquals("Route via West Coast", siContract.getAdditionalDetails().getRoutingInstructions());
+        assertEquals("API", siContract.getAdditionalDetails().getCreationMethod());
+        assertEquals("1.0", siContract.getAdditionalDetails().getProductVersion());
+        assertEquals("XML", siContract.getAdditionalDetails().getTransactionFormat());
+        assertEquals("2.0", siContract.getAdditionalDetails().getTransactionFormatVersion());
+        assertEquals("3", siContract.getAdditionalDetails().getTransactionVersion());
+
+        assertNotNull(siContract.getAdditionalDetails().getSubscriptionDetail());
+        assertEquals("SUB123", siContract.getAdditionalDetails().getSubscriptionDetail().getId());
+        assertEquals("COMP456", siContract.getAdditionalDetails().getSubscriptionDetail().getInttraCompanyId());
+        assertEquals("Test Company", siContract.getAdditionalDetails().getSubscriptionDetail().getInttraCompanyName());
+        assertEquals("Sender Detail", siContract.getAdditionalDetails().getSubscriptionDetail().getSenderDetail());
+        assertEquals("EDI789", siContract.getAdditionalDetails().getSubscriptionDetail().getSenderEdiId());
+    }
+
+    @Test
+    public void buildContract_WithNullSubscriptionDetail_ShouldNotSetSubscriptionDetail() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIReportDetails reportDetails = new CSIReportDetails();
+        reportDetails.setCsiSubscriptionDetail(null);
+
+        CSIBuilderVO csiBuilderVO = new CSIBuilderVO();
+        csiBuilderVO.setReportDetails(reportDetails);
+
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+
+        assertNotNull(siContract.getAdditionalDetails());
+        assertNull(siContract.getAdditionalDetails().getSubscriptionDetail());
+    }
+
+    // Tests for contract general verification
+    @Test
+    public void buildContract_ShouldSetSIType() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getSiType());
+    }
+
+    @Test
+    public void buildContract_ShouldSetIdentifiers() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getInttraReference());
+    }
+
+    @Test
+    public void buildContract_ShouldSetParties() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getParties());
+        assertFalse(siContract.getParties().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetTransport() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getTransport());
+    }
+
+    @Test
+    public void buildContract_ShouldSetCargo() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getCargo());
+        assertFalse(siContract.getCargo().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetEquipment() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getEquipment());
+        assertFalse(siContract.getEquipment().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetCharges() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getCharges());
+        assertFalse(siContract.getCharges().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetComments() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getComments());
+        assertFalse(siContract.getComments().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetControlTotals() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getControlTotal());
+    }
+
+    @Test
+    public void buildContract_ShouldSetMoveType() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getMoveType());
+    }
+
+    @Test
+    public void buildContract_ShouldSetServiceType() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getServiceType());
+    }
+
+    @Test
+    public void buildContract_ShouldSetTransactionLocations() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getTransactionLocations());
+        assertFalse(siContract.getTransactionLocations().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetReferences() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getReferences());
+        assertFalse(siContract.getReferences().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetBillOfLadingClauses() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getBillOfLadingClauses());
+        assertFalse(siContract.getBillOfLadingClauses().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetComplianceDetails() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getManifestFilingDetails());
+        assertFalse(siContract.getManifestFilingDetails().isEmpty());
+    }
+
+    @Test
+    public void buildContract_ShouldSetShipmentDeclaredValue() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        SIContract siContract = canonicalBuilder.buildContract(exportSIPartInt, validateSI, csiBuilderVO);
+        assertNotNull(siContract.getShipmentDeclaredValue());
+    }
+
+    @Test
+    public void buildContractAsString_ShouldContainSIType() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        String siContractJson = canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI, csiBuilderVO);
+        assertTrue(siContractJson.contains("siType"));
+    }
+
+    @Test
+    public void buildContractAsString_ShouldContainParties() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        String siContractJson = canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI, csiBuilderVO);
+        assertTrue(siContractJson.contains("parties"));
+    }
+
+    @Test
+    public void buildContractAsString_ShouldContainEquipment() throws Exception {
+        ValidateSI validateSI = createValidateSI();
+        CSIBuilderVO csiBuilderVO = createCSIBuilderVO();
+        String siContractJson = canonicalBuilder.buildContractAsString(exportSIPartInt, validateSI, csiBuilderVO);
+        assertTrue(siContractJson.contains("equipment"));
     }
 }

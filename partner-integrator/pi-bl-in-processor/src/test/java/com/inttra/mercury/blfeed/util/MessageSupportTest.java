@@ -19,11 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class MessageSupportTest {
 
     private MessageSupport messageSupport;
-    private static final String TEST_BUNDLE = "test-messages";
+    private static final String TEST_BUNDLE = "testmessages";
+    private static final String NONEXISTENT_BUNDLE = "nonexistent-bundle";
 
     @BeforeEach
     public void setUp() {
-        // Using a test bundle name - in real scenario, you'd need actual resource bundles
+        // Using the test bundle which has resource files in src/test/resources/i18n/
         messageSupport = new MessageSupport(TEST_BUNDLE);
     }
 
@@ -50,9 +51,21 @@ public class MessageSupportTest {
         // Arrange
         String key = "test.key";
 
+        // Act - Use explicit locale to avoid environment-dependent behavior
+        String result = messageSupport.getString(key, Locale.US);
+
+        // Assert
+        assertEquals("This is a test message", result);
+    }
+
+    @Test
+    public void testGetString_WithKey_NonexistentBundle_ThrowsException() {
+        // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
+        String key = "test.key";
+
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.getString(key));
+        assertThrows(MissingResourceException.class, () -> support.getString(key));
     }
 
     @Test
@@ -61,9 +74,22 @@ public class MessageSupportTest {
         String key = "test.key";
         Locale locale = Locale.US;
 
+        // Act
+        String result = messageSupport.getString(key, locale);
+
+        // Assert
+        assertEquals("This is a test message", result);
+    }
+
+    @Test
+    public void testGetString_WithKeyAndLocale_NonexistentBundle_ThrowsException() {
+        // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
+        String key = "test.key";
+        Locale locale = Locale.US;
+
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.getString(key, locale));
+        assertThrows(MissingResourceException.class, () -> support.getString(key, locale));
     }
 
     @Test
@@ -86,14 +112,28 @@ public class MessageSupportTest {
 
     @Test
     public void testGetString_WithIfMissingParameter() {
+        // Arrange - use a key that doesn't exist in the bundle
+        String key = "nonexistent.key";
+        Locale locale = Locale.US;
+        String ifMissing = "Custom missing message";
+
+        // Act
+        String result = messageSupport.getString(key, locale, ifMissing);
+
+        // Assert - should return ifMissing since the key doesn't exist
+        assertEquals(ifMissing, result);
+    }
+
+    @Test
+    public void testGetString_WithIfMissingParameter_NonexistentBundle_ThrowsException() {
         // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
         String key = "nonexistent.key";
         Locale locale = Locale.US;
         String ifMissing = "Custom missing message";
 
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.getString(key, locale, ifMissing));
+        assertThrows(MissingResourceException.class, () -> support.getString(key, locale, ifMissing));
     }
 
     @Test
@@ -102,9 +142,22 @@ public class MessageSupportTest {
         String key = "test.key";
         Locale locale = Locale.US;
 
+        // Act
+        String result = messageSupport.getString(key, locale, null);
+
+        // Assert - should return the actual message since key exists
+        assertEquals("This is a test message", result);
+    }
+
+    @Test
+    public void testGetString_WithNullIfMissing_NonexistentBundle_ThrowsException() {
+        // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
+        String key = "test.key";
+        Locale locale = Locale.US;
+
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.getString(key, locale, null));
+        assertThrows(MissingResourceException.class, () -> support.getString(key, locale, null));
     }
 
     @Test
@@ -113,9 +166,22 @@ public class MessageSupportTest {
         String key = "test.key";
         ELContext context = MessageSupport.newELContext("name", "John");
 
+        // Act - Use explicit locale to avoid environment-dependent behavior
+        String result = messageSupport.resolveMessage(key, context, Locale.US);
+
+        // Assert - test.key doesn't have EL expressions, so returns as-is
+        assertEquals("This is a test message", result);
+    }
+
+    @Test
+    public void testResolveMessage_WithKeyAndContext_NonexistentBundle_ThrowsException() {
+        // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
+        String key = "test.key";
+        ELContext context = MessageSupport.newELContext("name", "John");
+
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.resolveMessage(key, context));
+        assertThrows(MissingResourceException.class, () -> support.resolveMessage(key, context));
     }
 
     @Test
@@ -125,9 +191,23 @@ public class MessageSupportTest {
         ELContext context = MessageSupport.newELContext("name", "John", "age", 30);
         Locale locale = Locale.FRENCH;
 
+        // Act
+        String result = messageSupport.resolveMessage(key, context, locale);
+
+        // Assert
+        assertEquals("Ceci est un message de test", result);
+    }
+
+    @Test
+    public void testResolveMessage_WithKeyContextAndLocale_NonexistentBundle_ThrowsException() {
+        // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
+        String key = "test.key";
+        ELContext context = MessageSupport.newELContext("name", "John", "age", 30);
+        Locale locale = Locale.FRENCH;
+
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.resolveMessage(key, context, locale));
+        assertThrows(MissingResourceException.class, () -> support.resolveMessage(key, context, locale));
     }
 
     @Test
@@ -136,9 +216,22 @@ public class MessageSupportTest {
         String key = "test.key";
         ELContext context = MessageSupport.newELContext();
 
+        // Act - Use explicit locale to avoid environment-dependent behavior
+        String result = messageSupport.resolveMessage(key, context, Locale.US);
+
+        // Assert - test.key doesn't have EL expressions, so returns as-is
+        assertEquals("This is a test message", result);
+    }
+
+    @Test
+    public void testResolveMessage_WithEmptyContext_NonexistentBundle_ThrowsException() {
+        // Arrange
+        MessageSupport support = new MessageSupport(NONEXISTENT_BUNDLE);
+        String key = "test.key";
+        ELContext context = MessageSupport.newELContext();
+
         // Act & Assert
-        // Since bundle doesn't exist, expect MissingResourceException
-        assertThrows(MissingResourceException.class, () -> messageSupport.resolveMessage(key, context));
+        assertThrows(MissingResourceException.class, () -> support.resolveMessage(key, context));
     }
 
     @Test
@@ -634,6 +727,90 @@ public class MessageSupportTest {
         // The bundle name should be prefixed with "i18n/"
         // Since bundle doesn't exist, expect exception when trying to get string
         assertThrows(MissingResourceException.class, () -> support.getString("any.key"));
+    }
+
+    // ========== Tests with EL Expression Resolution ==========
+
+    @Test
+    public void testResolveMessage_WithValidKeyAndContext_ReturnsResolvedMessage() {
+        // Arrange
+        MessageSupport support = new MessageSupport("testmessages");
+        ELContext context = MessageSupport.newELContext("name", "Alice");
+
+        // Act - Use explicit locale to avoid environment-dependent behavior
+        String result = support.resolveMessage("test.greeting", context, Locale.US);
+
+        // Assert
+        assertEquals("Hello, Alice!", result);
+    }
+
+    @Test
+    public void testResolveMessage_WithValidKeyContextAndLocale_ReturnsLocalizedResolvedMessage() {
+        // Arrange
+        MessageSupport support = new MessageSupport("testmessages");
+        ELContext context = MessageSupport.newELContext("name", "Pierre");
+
+        // Act
+        String result = support.resolveMessage("test.greeting", context, Locale.FRENCH);
+
+        // Assert
+        assertEquals("Bonjour, Pierre!", result);
+    }
+
+    @Test
+    public void testResolveMessage_WithMultipleVariables_ReturnsResolvedMessage() {
+        // Arrange
+        MessageSupport support = new MessageSupport("testmessages");
+        ELContext context = MessageSupport.newELContext("name", "Bob", "age", 30);
+
+        // Act - Use explicit locale to avoid environment-dependent behavior
+        String result = support.resolveMessage("test.complex", context, Locale.US);
+
+        // Assert
+        assertEquals("User Bob is 30 years old", result);
+    }
+
+    @Test
+    public void testResolveMessage_WithTruncFunction_ReturnsResolvedMessage() {
+        // Arrange
+        MessageSupport support = new MessageSupport("testmessages");
+        ELContext context = MessageSupport.newELContext("longValue", "This is a very long string that should be truncated");
+
+        // Act - Use explicit locale to avoid environment-dependent behavior
+        String result = support.resolveMessage("test.truncate", context, Locale.US);
+
+        // Assert
+        assertTrue(result.contains("..."));
+    }
+
+    @Test
+    public void testGetString_CachesResourceBundle() {
+        // Arrange
+        MessageSupport support = new MessageSupport("testmessages");
+
+        // Act - Call multiple times with same locale
+        String result1 = support.getString("test.key", Locale.US);
+        String result2 = support.getString("test.key", Locale.US);
+
+        // Assert - Both should return same value (cached bundle)
+        assertEquals(result1, result2);
+        assertEquals("This is a test message", result1);
+    }
+
+    @Test
+    public void testGetString_DifferentLocalesReturnDifferentMessages() {
+        // Arrange
+        MessageSupport support = new MessageSupport("testmessages");
+
+        // Act
+        String englishResult = support.getString("test.key", Locale.US);
+        String frenchResult = support.getString("test.key", Locale.FRENCH);
+        String germanResult = support.getString("test.key", Locale.GERMAN);
+
+        // Assert - All should be different
+        assertEquals("This is a test message", englishResult);
+        assertEquals("Ceci est un message de test", frenchResult);
+        assertEquals("Dies ist eine Testnachricht", germanResult);
     }
 
     // Helper class for testing VariableMapper
