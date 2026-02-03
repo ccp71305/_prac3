@@ -4,6 +4,7 @@ import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexHashKey;
+import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIndexRangeKey;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
 import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConvertedEnum;
@@ -26,7 +27,7 @@ import java.util.Set;
 @DynamoDBTable(tableName = "CargoVisibilitySubscription")
 public class CargoVisibilitySubscription implements DynamoHashKey<String> {
 
-    public static final String BOOKING_NUMBER_INDEX = "bookingNumber-index";
+    public static final String BOOKING_NUMBER_CARRIER_SCAC_INDEX = "bookingNumber-carrierScac-index";
     public static final String SUBSCRIPTION_REFERENCE_INDEX = "subscriptionReference-index";
 
     @DynamoDBHashKey(attributeName = "id")
@@ -42,7 +43,7 @@ public class CargoVisibilitySubscription implements DynamoHashKey<String> {
     @DynamoDBAttribute
     private Date modifiedOn;
 
-    @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_INDEX)
+    @DynamoDBIndexHashKey(globalSecondaryIndexName = BOOKING_NUMBER_CARRIER_SCAC_INDEX)
     private String carrierBookingNumber;
 
     @DynamoDBTypeConvertedEnum
@@ -56,6 +57,7 @@ public class CargoVisibilitySubscription implements DynamoHashKey<String> {
     @DynamoDBIndexHashKey(globalSecondaryIndexName = SUBSCRIPTION_REFERENCE_INDEX)
     private String subscriptionReference;
 
+    @DynamoDBIndexRangeKey(globalSecondaryIndexName = BOOKING_NUMBER_CARRIER_SCAC_INDEX)
     private String carrierScac;
 
     private String carrierName;

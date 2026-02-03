@@ -210,7 +210,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
             }
 
             Optional<CargoVisibilitySubscription> existingSubscription =
-                    subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber);
+                    subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, bookingDetail.getCarrierScac());
 
             if (existingSubscription.isPresent()) {
                 updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
@@ -245,7 +245,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         }
 
         Optional<CargoVisibilitySubscription> existingSubscription =
-                subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber);
+                subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, subscriptionRequest.getCarrierScac());
 
         if (existingSubscription.isPresent()) {
             updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);

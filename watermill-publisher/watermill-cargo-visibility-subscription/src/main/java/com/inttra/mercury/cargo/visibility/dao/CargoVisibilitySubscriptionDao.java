@@ -22,7 +22,7 @@ public class CargoVisibilitySubscriptionDao extends DynamoDBCrudRepository<Cargo
         super(dynamoDBMapper, dynamoDBMapperConfig, DynamoRepositoryConfig.builder().domainType(CargoVisibilitySubscription.class).build());
     }
 
-    public Optional<CargoVisibilitySubscription> findLatestSubscriptionByBookingNumber(String bookingNumber) {
+    public Optional<CargoVisibilitySubscription> findLatestSubscriptionByBookingNumber(String bookingNumber, String carrierScac) {
 
         if (Strings.isNullOrEmpty(bookingNumber)) {
             log.info("bookingNumber is null or empty");
@@ -30,7 +30,7 @@ public class CargoVisibilitySubscriptionDao extends DynamoDBCrudRepository<Cargo
         }
 
         List<CargoVisibilitySubscription> inttraRefIdxBkDetails = new java.util.ArrayList<>(
-                Optional.ofNullable(findByBookingNumberFromIndex(bookingNumber)).orElse(Collections.emptyList())
+                Optional.ofNullable(findByBookingNumberFromIndex(bookingNumber, carrierScac)).orElse(Collections.emptyList())
         );
         if (inttraRefIdxBkDetails.isEmpty()) {
             log.info("Could not find any Cargo Visibility Subscriptions for booking number: {}", bookingNumber);
@@ -53,10 +53,10 @@ public class CargoVisibilitySubscriptionDao extends DynamoDBCrudRepository<Cargo
     }
 
 
-    List<CargoVisibilitySubscription> findByBookingNumberFromIndex(String bookingNumber) {
+    List<CargoVisibilitySubscription> findByBookingNumberFromIndex(String bookingNumber,String carrierScac) {
         return (Strings.isNullOrEmpty(bookingNumber))
                 ? Collections.emptyList()
-                : query(CargoVisibilitySubscription.BOOKING_NUMBER_INDEX, bookingNumber,
-                null, "carrierBookingNumber = :hashKeyValue");
+                : query(CargoVisibilitySubscription.BOOKING_NUMBER_CARRIER_SCAC_INDEX, bookingNumber,
+                carrierScac, "carrierBookingNumber = :hashKeyValue AND carrierScac = :rangeKeyValue");
     }
 }

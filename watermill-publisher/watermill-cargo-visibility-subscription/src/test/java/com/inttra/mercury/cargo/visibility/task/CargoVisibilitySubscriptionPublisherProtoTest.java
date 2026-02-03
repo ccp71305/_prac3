@@ -117,7 +117,7 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         when(participantService.hasCargoVisibility("802435")).thenReturn(false); // Carrier doesn't subscribe
 
         // Mock DAO - no existing subscription
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20")).thenReturn(Optional.empty());
 
         // Mock save to return the subscription
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
@@ -258,7 +258,7 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         existingSubscription.setRequestedRecipients(Collections.emptySet());
         existingSubscription.setState(SubscriptionState.SUBMITTED);
 
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456"))
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20"))
                 .thenReturn(Optional.of(existingSubscription));
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -302,7 +302,7 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         // Mock participant service - Booker does NOT have cargo visibility
         when(participantService.hasCargoVisibility("802442")).thenReturn(false);
 
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456"))
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20"))
                 .thenReturn(Optional.empty());
 
         // Act
@@ -337,7 +337,7 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         when(workspaceService.getContent("test-bucket", "booking_details.json", StandardCharsets.ISO_8859_1))
                 .thenReturn(bookingDetailsJson);
         when(participantService.hasCargoVisibility("802442")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456"))
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("OCBN123456", "CA20"))
                 .thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
