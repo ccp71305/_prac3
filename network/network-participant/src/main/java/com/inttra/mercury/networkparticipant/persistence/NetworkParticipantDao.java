@@ -393,4 +393,8 @@ public class NetworkParticipantDao {
     public NetworkParticipant selectById(int Id){
         return mapper.selectById(Id);
     }
+
+    public List<Integer> getfirstLevelChildren(int id) {
+        return mapper.getfirstLevelChildren(id);
+    }
 }

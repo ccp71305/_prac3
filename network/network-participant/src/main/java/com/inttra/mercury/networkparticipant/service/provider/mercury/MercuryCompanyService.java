@@ -481,4 +481,8 @@ public class MercuryCompanyService {
         contactToUpdate.setLastModifiedBy(inttraPrincipal.getId());
         return networkParticipantDao.updateCompanyContact(contactToUpdate,networkParticipantIdToUpdate) ;
     }
+
+    public List<Integer> getfirstLevelChildren(int id) {
+       return networkParticipantDao.getfirstLevelChildren(id);
+    }
 }
