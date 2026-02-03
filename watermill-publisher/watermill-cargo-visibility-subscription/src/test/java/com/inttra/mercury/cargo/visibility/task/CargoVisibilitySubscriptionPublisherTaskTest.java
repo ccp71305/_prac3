@@ -99,7 +99,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         String bookingDetailJson = createValidBookingDetailJson("BN123", "PARTY1", "Carrier", "CARR", "123");
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility(anyString())).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber(anyString())).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber(anyString(), anyString())).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -131,7 +131,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(false);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -158,7 +158,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
         when(participantService.hasCargoVisibility("PARTY3")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN456")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN456", "TEST")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -200,6 +200,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
         existingSubscription.setCarrierBookingNumber("BN123");
+        existingSubscription.setCarrierScac("CA20");  // Changed from "TEST" to "CA20" to match the JSON
         Set<String> currentRecipients = new HashSet<>();
         currentRecipients.add("PARTY1");
         existingSubscription.setRequestedRecipients(currentRecipients);
@@ -207,7 +208,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.of(existingSubscription));  // Changed from "TEST" to "CA20"
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -353,7 +354,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -376,7 +377,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
         when(message.getReceiptHandle()).thenReturn("receipt-handle-123");
 
@@ -395,7 +396,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
         doThrow(new RuntimeException("gRPC error")).when(grpcClient).invoke(any(), any(), anyString());
 
@@ -467,7 +468,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("ELIGIBLE1")).thenReturn(true);
         when(participantService.hasCargoVisibility("NOT_ELIGIBLE")).thenReturn(false);
         when(participantService.hasCargoVisibility("ELIGIBLE2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123")).thenReturn(Optional.empty());
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
@@ -497,7 +498,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN456")).thenReturn(Optional.of(existingSubscription));
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN456", "TEST")).thenReturn(Optional.of(existingSubscription));
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act

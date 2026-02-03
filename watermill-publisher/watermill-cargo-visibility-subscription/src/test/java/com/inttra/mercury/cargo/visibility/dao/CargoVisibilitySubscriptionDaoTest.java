@@ -38,27 +38,27 @@ class CargoVisibilitySubscriptionDaoTest {
 
     @Test
     void findLatestSubscriptionByBookingNumber_returnsEmpty_whenBookingNumberIsNull() {
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber(null);
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber(null, "CA20");
         assertTrue(result.isEmpty());
     }
 
     @Test
     void findLatestSubscriptionByBookingNumber_returnsEmpty_whenBookingNumberIsEmpty() {
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("");
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("", "CA20");
         assertTrue(result.isEmpty());
     }
 
     @Test
     void findLatestSubscriptionByBookingNumber_returnsEmpty_whenIndexIsNull() {
-        doReturn(null).when(dao).findByBookingNumberFromIndex("BN1");
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN1");
+        doReturn(null).when(dao).findByBookingNumberFromIndex("BN1", "CA20");
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN1", "CA20");
         assertTrue(result.isEmpty());
     }
 
     @Test
     void findLatestSubscriptionByBookingNumber_returnsEmpty_whenIndexIsEmpty() {
-        doReturn(Collections.emptyList()).when(dao).findByBookingNumberFromIndex("BN2");
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN2");
+        doReturn(Collections.emptyList()).when(dao).findByBookingNumberFromIndex("BN2", "CA20");
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN2", "CA20");
         assertTrue(result.isEmpty());
     }
 
@@ -66,9 +66,9 @@ class CargoVisibilitySubscriptionDaoTest {
     void findLatestSubscriptionByBookingNumber_returnsEmpty_whenNoFullObjectsLoaded() {
         CargoVisibilitySubscription keyObj = new CargoVisibilitySubscription();
         keyObj.setHashKey("hash1");
-        doReturn(new java.util.ArrayList<>(List.of(keyObj))).when(dao).findByBookingNumberFromIndex("BN3");
+        doReturn(new java.util.ArrayList<>(List.of(keyObj))).when(dao).findByBookingNumberFromIndex("BN3", "CA20");
         when(dynamoDBMapper.load(CargoVisibilitySubscription.class, "hash1")).thenReturn(null);
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN3");
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN3", "CA20");
         assertTrue(result.isEmpty());
     }
 
@@ -80,7 +80,7 @@ class CargoVisibilitySubscriptionDaoTest {
         keyObj1.setHashKey("hash1");
         CargoVisibilitySubscription keyObj2 = new CargoVisibilitySubscription();
         keyObj2.setHashKey("hash2");
-        doReturn(new java.util.ArrayList<>(List.of(keyObj1, keyObj2))).when(dao).findByBookingNumberFromIndex("BN4");
+        doReturn(new java.util.ArrayList<>(List.of(keyObj1, keyObj2))).when(dao).findByBookingNumberFromIndex("BN4", "CA20");
         CargoVisibilitySubscription fullObj1 = new CargoVisibilitySubscription();
         fullObj1.setHashKey("hash1");
         fullObj1.setModifiedOn(now);
@@ -89,7 +89,7 @@ class CargoVisibilitySubscriptionDaoTest {
         fullObj2.setModifiedOn(later);
         when(dynamoDBMapper.load(CargoVisibilitySubscription.class, "hash1")).thenReturn(fullObj1);
         when(dynamoDBMapper.load(CargoVisibilitySubscription.class, "hash2")).thenReturn(fullObj2);
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN4");
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN4", "CA20");
         assertTrue(result.isPresent());
         assertEquals(fullObj2, result.get());
     }
@@ -100,7 +100,7 @@ class CargoVisibilitySubscriptionDaoTest {
         keyObj1.setHashKey("hash1");
         CargoVisibilitySubscription keyObj2 = new CargoVisibilitySubscription();
         keyObj2.setHashKey("hash2");
-        doReturn(new java.util.ArrayList<>(List.of(keyObj1, keyObj2))).when(dao).findByBookingNumberFromIndex("BN5");
+        doReturn(new java.util.ArrayList<>(List.of(keyObj1, keyObj2))).when(dao).findByBookingNumberFromIndex("BN5", "CA20");
         CargoVisibilitySubscription fullObj1 = new CargoVisibilitySubscription();
         fullObj1.setHashKey("hash1");
         fullObj1.setModifiedOn(null);
@@ -109,14 +109,14 @@ class CargoVisibilitySubscriptionDaoTest {
         fullObj2.setModifiedOn(new Date());
         when(dynamoDBMapper.load(CargoVisibilitySubscription.class, "hash1")).thenReturn(fullObj1);
         when(dynamoDBMapper.load(CargoVisibilitySubscription.class, "hash2")).thenReturn(fullObj2);
-        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN5");
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN5", "CA20");
         assertTrue(result.isPresent());
         assertEquals(fullObj2, result.get());
     }
 
     @Test
     void findByBookingNumberFromIndex_returnsEmptyList_whenBookingNumberIsNullOrEmpty() {
-        assertTrue(dao.findByBookingNumberFromIndex(null).isEmpty());
-        assertTrue(dao.findByBookingNumberFromIndex("").isEmpty());
+        assertTrue(dao.findByBookingNumberFromIndex(null,"CA20").isEmpty());
+        assertTrue(dao.findByBookingNumberFromIndex("", "CA20").isEmpty());
     }
 }
