@@ -31,6 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -165,11 +166,13 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         ArgumentCaptor<INTTRACWSubscriptionRequestChangeEvent> protoCaptor =
                 ArgumentCaptor.forClass(INTTRACWSubscriptionRequestChangeEvent.class);
         ArgumentCaptor<MetaData> metaDataCaptor = ArgumentCaptor.forClass(MetaData.class);
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
 
         verify(grpcClient).invoke(
                 protoCaptor.capture(),
                 metaDataCaptor.capture(),
-                eq("receipt-handle-test")
+                eq("receipt-handle-test"),
+                tokensCaptor.capture()
         );
 
         // Validate the proto message structure
@@ -278,7 +281,7 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
 
         // Proto message should NOT be published for updates (only for new subscriptions)
         verify(grpcClient, org.mockito.Mockito.never())
-                .invoke(any(INTTRACWSubscriptionRequestChangeEvent.class), any(MetaData.class), anyString());
+                .invoke(any(INTTRACWSubscriptionRequestChangeEvent.class), any(MetaData.class), anyString(), any(Map.class));
     }
 
     /**
@@ -315,7 +318,8 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         verify(grpcClient, org.mockito.Mockito.never()).invoke(
                 any(INTTRACWSubscriptionRequestChangeEvent.class),
                 any(MetaData.class),
-                anyString()
+                anyString(),
+                any(Map.class)
         );
     }
 
@@ -348,7 +352,14 @@ class CargoVisibilitySubscriptionPublisherProtoTest {
         // Assert - Capture proto and validate structure
         ArgumentCaptor<INTTRACWSubscriptionRequestChangeEvent> protoCaptor =
                 ArgumentCaptor.forClass(INTTRACWSubscriptionRequestChangeEvent.class);
-        verify(grpcClient).invoke(protoCaptor.capture(), any(MetaData.class), eq("receipt-proto-test"));
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+
+        verify(grpcClient).invoke(
+                protoCaptor.capture(),
+                any(MetaData.class),
+                eq("receipt-proto-test"),
+                tokensCaptor.capture()
+        );
 
         INTTRACWSubscriptionRequestChangeEvent proto = protoCaptor.getValue();
 
