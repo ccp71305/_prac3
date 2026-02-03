@@ -158,7 +158,6 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                             && subscriptionRequest.getRequestedRecipients() != null && !subscriptionRequest.getRequestedRecipients().isEmpty()) {
                         log.info("Parsed as SubscriptionRequest for workflowId: {}", metaData.getWorkflowId());
                         processCustomerInitiatedSubscriptionRequest(subscriptionRequest, message, metaData, tokens);
-                        handleSuccessfulProcessing(metaData, message, tokens);
                         return;
                     }
                 } catch (Exception e) {
@@ -174,7 +173,6 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                     if (bookingDetail != null && bookingDetail.getBookingNumber().isPresent() && !bookingDetail.getBookingParties().isEmpty()) {
                         log.info("Parsed as BookingDetail for workflowId: {}", metaData.getWorkflowId());
                         processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
-                        handleSuccessfulProcessing(metaData, message, tokens);
                         return;
                     }
                 } catch (Exception e) {
@@ -206,6 +204,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
             if (eligibleRecipients.isEmpty()) {
                 log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
                 tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+                handleSuccessfulProcessing(metaData, message, tokens);
                 return;
             }
 
@@ -214,11 +213,12 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
 
             if (existingSubscription.isPresent()) {
                 updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
+                handleSuccessfulProcessing(metaData, message, tokens);
             } else {
                 CargoVisibilitySubscription subscription = createInttraSubscription(bookingNumber, eligibleRecipients, bookingDetail);
                 tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
                 tokens.put(RECIPIENTS, String.join(",", eligibleRecipients));
-                publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle());
+                publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle(), tokens);
             }
         });
     }
@@ -241,6 +241,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         if (eligibleRecipients.isEmpty()) {
             log.warn("No eligible recipients for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+            handleSuccessfulProcessing(metaData, message, tokens);
             return;
         }
 
@@ -249,9 +250,11 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
 
         if (existingSubscription.isPresent()) {
             updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
+            handleSuccessfulProcessing(metaData, message, tokens);
         } else {
             CargoVisibilitySubscription subscription = createCustomerSubscription(bookingNumber, eligibleRecipients, subscriptionRequest, tokens);
-            publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle());
+            publishSubscriptionCreatedEvent(subscription, metaData, message.getReceiptHandle(), tokens);
+            // Note: Event will be logged by ResponseObserver after gRPC acknowledgment
         }
     }
 
@@ -375,11 +378,12 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * @param subscription the subscription to publish
      * @param metaData the metadata associated with the message
      * @param messageReceiptHandle the SQS message receipt handle
+     * @param tokens the map containing processing tokens to pass to ResponseObserver
      */
-    private void publishSubscriptionCreatedEvent(CargoVisibilitySubscription subscription, MetaData metaData, String messageReceiptHandle) {
+    private void publishSubscriptionCreatedEvent(CargoVisibilitySubscription subscription, MetaData metaData, String messageReceiptHandle, Map<String, String> tokens) {
         try {
             INTTRACWSubscriptionRequestChangeEvent eventMessage = TransformationHelper.buildSubscriptionRequest(subscription);
-            grpcClient.invoke(eventMessage, metaData, messageReceiptHandle);
+            grpcClient.invoke(eventMessage, metaData, messageReceiptHandle, tokens);
             log.info("Published CargoVisibilitySubscriptionRequest event for subscription ID: {}", subscription.getHashKey());
         } catch (Exception e) {
             log.error("Failed to publish CargoVisibilitySubscriptionRequest event for subscription ID: {}", subscription.getHashKey(), e);
