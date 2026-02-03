@@ -177,7 +177,9 @@ public class SubscriptionsS3Archiver implements RequestHandler<SQSEvent, Boolean
     }
 
     private Object extractActiveFlagValue(AttributeValue attr) {
-        if (attr.getS() != null && attr.getS().equals("true")) {
+        if (attr.getBOOL() != null) {
+            return attr.getBOOL();
+        } else if (attr.getS() != null && attr.getS().equals("true")) {
             return true;
         } else if (attr.getS() != null && attr.getS().equals("false")) {
             return false;
