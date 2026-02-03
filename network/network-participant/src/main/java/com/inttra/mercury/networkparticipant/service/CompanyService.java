@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -357,25 +358,24 @@ public class CompanyService {
     }
 
     private void deleteUserCompanyLinks(NetworkParticipant networkParticipant) {
-        log.info("Deleting UserCompany links for Company ID: {} and its children companies", networkParticipant.getInttraCompanyId());
-
         // Get all users linked to the parent company with preferred = 0
         List<UserCompany> userCompaniesWithPreferredZero = new ArrayList<>();
         Set<Integer> parentCompanyIdsInHierarchyIncludingActualNP = mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId()).stream()
                 .map(ParticipantHierarchy::getParentInttraCompanyId)
                 .collect(Collectors.toSet());
-
+        log.info("Parent company IDs in hierarchy: {}", parentCompanyIdsInHierarchyIncludingActualNP);
 
         // Collect all company IDs in the hierarchy (the participant and all its children)
         Set<Integer> childrenCompanyIdsInHierarchyIncludingActualNP = mercuryCompanyService.getAllChildren(networkParticipant.getId()).stream()
                 .map(ParticipantHierarchy::getChildInttraCompanyId)
                 .collect(Collectors.toSet());
         childrenCompanyIdsInHierarchyIncludingActualNP.add(networkParticipant.getInttraCompanyId());
+        log.info("Children company IDs in hierarchy (including actual NP): {}", childrenCompanyIdsInHierarchyIncludingActualNP);
 
         childrenCompanyIdsInHierarchyIncludingActualNP.forEach(childInttraCompany -> {
             userCompaniesWithPreferredZero.addAll(userService.getPreferredOneUserDetailsForInttraCompanyId(childInttraCompany));
         });
-
+        log.info("Found {} users with preferred=1 in removed company hierarchy", userCompaniesWithPreferredZero.size());
 
         // Filter to find which user-company links should be deleted
         List<Integer> userCompanyIdsToBeDeleted = userCompaniesWithPreferredZero.stream()
@@ -385,7 +385,6 @@ public class CompanyService {
                 })
                 .filter(userCompanyCreatedForParentCompany ->
                         parentCompanyIdsInHierarchyIncludingActualNP.contains(userCompanyCreatedForParentCompany.getInttraCompanyId()))
-
                 .map(UserCompany::getId)
                 .collect(Collectors.toList());
 
@@ -400,11 +399,9 @@ public class CompanyService {
                 .toList();
 
         List<UserCompany> userCompaniesWithPreferredOneForParentCompanyId = new ArrayList<>();
-        parentCompanyIds.forEach( parentCompany ->
-        {
+        parentCompanyIds.forEach(parentCompany -> {
             userCompaniesWithPreferredOneForParentCompanyId.addAll(userService.getPreferredOneUserDetailsForInttraCompanyId(parentCompany));
         });
-        System.out.println("userCompaniesWithPreferredOneForParentCompanyId: " + userCompaniesWithPreferredOneForParentCompanyId.size());
 
         if (!userCompaniesWithPreferredOneForParentCompanyId.isEmpty()) {
             List<Integer> userCompanyIdsToBeDeletedForParentCompany = userCompaniesWithPreferredOneForParentCompanyId.stream()
@@ -421,6 +418,139 @@ public class CompanyService {
                 log.info("Deleting UserCompany links with IDs: {}", userCompanyIdsToBeDeletedForParentCompany);
                 userCompanyIdsToBeDeletedForParentCompany.forEach(id -> userService.deleteUserCompanyById(id));
             }
+        }
+
+        // BLOCK 3: Handle adjacent/sibling companies (bidirectional cleanup)
+        // Check siblings at ALL parent levels, not just immediate siblings
+        if (!parentCompanyIdsInHierarchyIncludingActualNP.isEmpty()) {
+            
+            // Collect ALL sibling hierarchies at ALL parent levels
+            Set<Integer> allSiblingHierarchyCompanyIds = new HashSet<>();
+            
+            // For each parent company in the hierarchy, find its siblings and their descendants
+            List<ParticipantHierarchy> allParents = mercuryCompanyService.getAllParents(networkParticipant.getInttraCompanyId());
+            for (ParticipantHierarchy parentHierarchy : allParents) {
+                int parentInttraCompanyId = parentHierarchy.getParentInttraCompanyId();
+                log.info("Block 3: Checking siblings for parent company {}", parentInttraCompanyId);
+                
+                // Get the parent of this parent to find its siblings
+                List<ParticipantHierarchy> grandparents = mercuryCompanyService.getAllParents(parentInttraCompanyId);
+                if (!grandparents.isEmpty()) {
+                    // Get the immediate grandparent
+                    int grandparentInttraCompanyId = mercuryCompanyService.getFirstParent(parentInttraCompanyId);
+                    log.info("Block 3: Found grandparent {} for parent {}", grandparentInttraCompanyId, parentInttraCompanyId);
+                    
+                    // Get all children of grandparent (these are siblings of the parent)
+                    List<Integer> parentSiblings = mercuryCompanyService.getfirstLevelChildren(grandparentInttraCompanyId);
+                    log.info("Block 3: Children of grandparent {}: {}", grandparentInttraCompanyId, parentSiblings);
+                    
+                    // Exclude the parent itself to get only siblings
+                    parentSiblings.remove(Integer.valueOf(parentInttraCompanyId));
+                    
+                    // For each sibling, add it and all its descendants
+                    for (Integer siblingCompanyId : parentSiblings) {
+                        // Skip if this sibling is in the removed hierarchy or parent hierarchy
+                        if (childrenCompanyIdsInHierarchyIncludingActualNP.contains(siblingCompanyId) || 
+                            parentCompanyIdsInHierarchyIncludingActualNP.contains(siblingCompanyId)) {
+                            continue;
+                        }
+                        
+                        allSiblingHierarchyCompanyIds.add(siblingCompanyId);
+                        NetworkParticipant siblingNP = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(String.valueOf(siblingCompanyId));
+                        if (siblingNP != null) {
+                            List<ParticipantHierarchy> siblingChildren = mercuryCompanyService.getAllChildren(siblingNP.getId());
+                            log.info("Block 3: Sibling {} (of parent {}) has {} descendants", 
+                                    siblingCompanyId, parentInttraCompanyId, siblingChildren.size());
+                            siblingChildren.forEach(child -> allSiblingHierarchyCompanyIds.add(child.getChildInttraCompanyId()));
+                        }
+                    }
+                }
+            }
+            
+            // Also check immediate siblings of the removed company itself
+            int immediateParentInttraCompanyId = mercuryCompanyService.getFirstParent(networkParticipant.getInttraCompanyId());
+            log.info("Block 3: Processing immediate siblings. Parent company ID: {}", immediateParentInttraCompanyId);
+            
+            List<Integer> immediateChildrenIds = mercuryCompanyService.getfirstLevelChildren(immediateParentInttraCompanyId);
+            log.info("Block 3: Immediate children of parent {}: {}", immediateParentInttraCompanyId, immediateChildrenIds);
+            
+            // Remove the actual company to get only immediate sibling companies
+            List<Integer> immediateSiblingCompanyIds = new ArrayList<>(immediateChildrenIds);
+            immediateSiblingCompanyIds.remove(Integer.valueOf(networkParticipant.getInttraCompanyId()));
+            
+            // Add immediate siblings and their descendants
+            for (Integer siblingCompanyId : immediateSiblingCompanyIds) {
+                allSiblingHierarchyCompanyIds.add(siblingCompanyId);
+                NetworkParticipant siblingNP = mercuryCompanyService.getNetworkParticipantByInttraCompanyId(String.valueOf(siblingCompanyId));
+                if (siblingNP != null) {
+                    List<ParticipantHierarchy> allSiblingChildren = mercuryCompanyService.getAllChildren(siblingNP.getId());
+                    log.info("Block 3: Immediate sibling {} has {} descendants", siblingCompanyId, allSiblingChildren.size());
+                    allSiblingChildren.forEach(child -> allSiblingHierarchyCompanyIds.add(child.getChildInttraCompanyId()));
+                }
+            }
+            
+            log.info("Block 3: All sibling hierarchy company IDs (at all levels): {}", allSiblingHierarchyCompanyIds);
+            log.info("Block 3: Removed company hierarchy IDs: {}", childrenCompanyIdsInHierarchyIncludingActualNP);
+
+            if (!allSiblingHierarchyCompanyIds.isEmpty()) {
+                // Collect ALL user-company links that need to be deleted (bidirectional)
+                Set<Integer> userCompanyIdsToDelete = new HashSet<>();
+
+                // DIRECTION 1: Delete links from sibling hierarchies to removed company hierarchy
+                log.info("Block 3 Direction 1: Processing sibling hierarchy -> removed hierarchy");
+                for (Integer siblingCompanyId : allSiblingHierarchyCompanyIds) {
+                    List<UserCompany> usersInSiblingCompany = userService.getPreferredOneUserDetailsForInttraCompanyId(siblingCompanyId);
+                    log.debug("Block 3 Direction 1: Company {} has {} users with preferred=1", siblingCompanyId, usersInSiblingCompany.size());
+                    
+                    for (UserCompany userCompany : usersInSiblingCompany) {
+                        List<UserCompany> allLinkedUsers = userService.getLinkedUserByUserId(userCompany.getUserId());
+                        if (allLinkedUsers != null) {
+                            for (UserCompany linkedUser : allLinkedUsers) {
+                                // If this linked user belongs to the removed company hierarchy, mark for deletion
+                                if (childrenCompanyIdsInHierarchyIncludingActualNP.contains(linkedUser.getInttraCompanyId())) {
+                                    log.debug("Block 3 Direction 1: Marking UC ID {} for deletion (User {} from sibling company {} linked to removed company {})",
+                                            linkedUser.getId(), userCompany.getUserId(), siblingCompanyId, linkedUser.getInttraCompanyId());
+                                    userCompanyIdsToDelete.add(linkedUser.getId());
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // DIRECTION 2: Delete links from removed company hierarchy to sibling hierarchies
+                log.info("Block 3 Direction 2: Processing removed hierarchy -> sibling hierarchy");
+                for (Integer removedCompanyId : childrenCompanyIdsInHierarchyIncludingActualNP) {
+                    List<UserCompany> usersInRemovedCompany = userService.getPreferredOneUserDetailsForInttraCompanyId(removedCompanyId);
+                    log.debug("Block 3 Direction 2: Company {} has {} users with preferred=1", removedCompanyId, usersInRemovedCompany.size());
+                    
+                    for (UserCompany userCompany : usersInRemovedCompany) {
+                        List<UserCompany> allLinkedUsers = userService.getLinkedUserByUserId(userCompany.getUserId());
+                        if (allLinkedUsers != null) {
+                            for (UserCompany linkedUser : allLinkedUsers) {
+                                // If this linked user belongs to any sibling hierarchy, mark for deletion
+                                if (allSiblingHierarchyCompanyIds.contains(linkedUser.getInttraCompanyId())) {
+                                    log.debug("Block 3 Direction 2: Marking UC ID {} for deletion (User {} from removed company {} linked to sibling company {})",
+                                            linkedUser.getId(), userCompany.getUserId(), removedCompanyId, linkedUser.getInttraCompanyId());
+                                    userCompanyIdsToDelete.add(linkedUser.getId());
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Perform the deletions
+                if (!userCompanyIdsToDelete.isEmpty()) {
+                    log.info("Block 3: Deleting {} UserCompany links between removed and sibling hierarchies: {}", 
+                            userCompanyIdsToDelete.size(), userCompanyIdsToDelete);
+                    userCompanyIdsToDelete.forEach(id -> userService.deleteUserCompanyById(id));
+                } else {
+                    log.info("Block 3: No cross-hierarchy links found to delete between removed and sibling companies");
+                }
+            } else {
+                log.info("Block 3: No sibling hierarchies found at any level");
+            }
+        } else {
+            log.info("=== BLOCK 3: SKIPPED - No parent companies found for company {}", networkParticipant.getInttraCompanyId());
         }
     }
 

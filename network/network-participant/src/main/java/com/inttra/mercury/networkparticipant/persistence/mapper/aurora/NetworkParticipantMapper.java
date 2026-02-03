@@ -442,4 +442,8 @@ public interface NetworkParticipantMapper {
         "active = #{active}, lastModifiedDate = #{lastModifiedDateUtc}, lastModifiedBy = #{lastModifiedBy} " +
         "WHERE networkParticipantId = #{networkParticipantId} AND functionCode = #{functionCode, typeHandler=org.apache.ibatis.type.EnumTypeHandler}")
     int updateNetworkFunction(NetworkFunctionIdentifierUpdate networkFunction);
+
+    @Select("SELECT  childInttraCompanyId " +
+            "FROM V_NetworkParticipant_Hierarchy WHERE parentInttraCompanyId = #{id} and companyLevel =1")
+    List<Integer> getfirstLevelChildren(int id);
 }
