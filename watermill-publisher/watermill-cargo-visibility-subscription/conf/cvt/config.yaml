@@ -73,8 +73,9 @@ dynamoDbTableCreationCommandConfig:
     readThroughput: 5
     writeThroughput: 5
     globalSecondaryIndexes:
-      - indexName: bookingNumber-index
+      - indexName: bookingNumber-carrierScac-index
         hashKey: carrierBookingNumber
+        sortKey: carrierScac
         projectionType: KEYS_ONLY
         readThroughput: 5
         writeThroughput: 5
