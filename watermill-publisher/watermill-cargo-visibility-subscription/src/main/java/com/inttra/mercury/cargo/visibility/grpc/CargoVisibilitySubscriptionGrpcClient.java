@@ -17,6 +17,7 @@ import io.grpc.ManagedChannel;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -72,6 +73,13 @@ public class CargoVisibilitySubscriptionGrpcClient {
     public void invoke(INTTRACWSubscriptionRequestChangeEvent subscriptionRequest,
                        MetaData metaData,
                        String sqsReceiptHandle) {
+        invoke(subscriptionRequest, metaData, sqsReceiptHandle, null);
+    }
+
+    public void invoke(INTTRACWSubscriptionRequestChangeEvent subscriptionRequest,
+                       MetaData metaData,
+                       String sqsReceiptHandle,
+                       Map<String, String> tokens) {
         // Validate messageId for response correlation
         String messageId = subscriptionRequest.getMessageId();
         if (messageId.isEmpty()) {
@@ -91,7 +99,7 @@ public class CargoVisibilitySubscriptionGrpcClient {
         responseObserver.addMessageKeys(messageId,
                 new MessageKeys(messageId,
                         sqsReceiptHandle, System.currentTimeMillis(), metaData,
-                        "INTTRACWSubscriptionRequestChangeEvent", bookingNumber.orElse(null)));
+                        "INTTRACWSubscriptionRequestChangeEvent", bookingNumber.orElse(null), tokens));
 
         log.info("Sending message {} for booking {}", messageId, bookingNumber.orElse("N/A"));
         log.debug("Message :{}", jsonFormat.printToString(subscriptionRequest).replace("\n", "").replace("\r", ""));
@@ -280,4 +288,3 @@ public class CargoVisibilitySubscriptionGrpcClient {
         }
     }
 }
-

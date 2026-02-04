@@ -21,7 +21,6 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
     private final CargoVisibilitySubscriptionGrpcClient grpcClient;
     private final EventLogHandler eventLogHandler;
     private double expiryInMillis = 60000;
-    private final boolean startCleanupThread;
 
     public ResponseObserver(SQSClient sqsClient, CargoVisibilitySubscriptionConfig configuration,
                             CargoVisibilitySubscriptionGrpcClient grpcClient,
@@ -38,7 +37,6 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
         expiryInMillis = sqsClient.getVisibilityTimeout(queueName) * 1000;
         this.grpcClient = grpcClient;
         this.eventLogHandler = eventLogHandler;
-        this.startCleanupThread = startCleanupThread;
         if (startCleanupThread) {
             startCleanupThread();
         }
@@ -131,10 +129,13 @@ public class ResponseObserver implements StreamObserver<PublisherAck> {
 
         private void cleanMap() {
             for (Map.Entry<String, MessageKeys> entry : messageKeys.entrySet()) {
-                MessageKeys value = entry.getValue();
-                if (System.currentTimeMillis() > (value.getRequestSentTime() + expiryInMillis)) {
+                MessageKeys keys = entry.getValue();
+                if (System.currentTimeMillis() > (keys.getRequestSentTime() + expiryInMillis)) {
                     messageKeys.remove(entry.getKey());
                     log.info("Ack not received ; Removing : {}", entry.getKey());
+                    Map<String, String> tokens = MessageUtils.getPublisherTokens(keys);
+                    tokens.put("publishOffset", "Not Received - Message Expired");
+                    eventLogHandler.logEvent(keys.getMetaData(), JsonSupport.toJsonString(keys.getMetaData()), "watermill-cargo-visibility-publisher", true, tokens, null);
                 }
             }
         }

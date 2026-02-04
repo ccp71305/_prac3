@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.lang.reflect.Field;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -99,7 +100,7 @@ class ResponseObserverTest {
         long publishOffset = 42L;
 
         MessageKeys messageKeys = new MessageKeys(correlationId, sqsReceiptHandle, requestSentTime,
-                metaData, "TestProtoName", "BOOK123");
+                metaData, "TestProtoName", "BOOK123", new HashMap<>());
 
         PublisherAck publisherAck = PublisherAck.newBuilder()
                 .setCorrelationId(correlationId)
@@ -155,7 +156,7 @@ class ResponseObserverTest {
 
         String correlationId = "msg-to-remove";
         MessageKeys messageKeys = new MessageKeys(correlationId, "receipt-123",
-                System.currentTimeMillis(), metaData, "ProtoName", null);
+                System.currentTimeMillis(), metaData, "ProtoName", null, new HashMap<>());
 
         observer.addMessageKeys(correlationId, messageKeys);
 
@@ -193,9 +194,9 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
         observer.addMessageKeys("key1", new MessageKeys("key1", "receipt1",
-                System.currentTimeMillis(), metaData, "Proto1", null));
+                System.currentTimeMillis(), metaData, "Proto1", null, new HashMap<>()));
         observer.addMessageKeys("key2", new MessageKeys("key2", "receipt2",
-                System.currentTimeMillis(), metaData, "Proto2", null));
+                System.currentTimeMillis(), metaData, "Proto2", null, new HashMap<>()));
 
         Throwable testError = new RuntimeException("Test error");
 
@@ -227,7 +228,7 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
         observer.addMessageKeys("key1", new MessageKeys("key1", "receipt1",
-                System.currentTimeMillis(), metaData, "Proto1", null));
+                System.currentTimeMillis(), metaData, "Proto1", null, new HashMap<>()));
 
         // Act
         observer.onCompleted();
@@ -246,7 +247,7 @@ class ResponseObserverTest {
         ResponseObserver observer = createResponseObserver();
         String messageId = "test-msg-id";
         MessageKeys keys = new MessageKeys(messageId, "receipt",
-                System.currentTimeMillis(), metaData, "ProtoName", "BOOK123");
+                System.currentTimeMillis(), metaData, "ProtoName", "BOOK123", new HashMap<>());
 
         // Act
         observer.addMessageKeys(messageId, keys);
@@ -265,7 +266,7 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
         observer.addMessageKeys("key1", new MessageKeys("key1", "receipt1",
-                System.currentTimeMillis(), metaData, "Proto1", null));
+                System.currentTimeMillis(), metaData, "Proto1", null, new HashMap<>()));
 
         // Act
         observer.reset();
@@ -284,9 +285,9 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
 
-        MessageKeys keys1 = new MessageKeys("msg1", "receipt1", System.currentTimeMillis(), metaData, "Proto1", null);
-        MessageKeys keys2 = new MessageKeys("msg2", "receipt2", System.currentTimeMillis(), metaData, "Proto2", null);
-        MessageKeys keys3 = new MessageKeys("msg3", "receipt3", System.currentTimeMillis(), metaData, "Proto3", null);
+        MessageKeys keys1 = new MessageKeys("msg1", "receipt1", System.currentTimeMillis(), metaData, "Proto1", null, new HashMap<>());
+        MessageKeys keys2 = new MessageKeys("msg2", "receipt2", System.currentTimeMillis(), metaData, "Proto2", null, new HashMap<>());
+        MessageKeys keys3 = new MessageKeys("msg3", "receipt3", System.currentTimeMillis(), metaData, "Proto3", null, new HashMap<>());
 
         // Act
         observer.addMessageKeys("msg1", keys1);
@@ -307,8 +308,8 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
 
-        MessageKeys keys1 = new MessageKeys("msg1", "receipt1", System.currentTimeMillis(), metaData, "Proto1", null);
-        MessageKeys keys2 = new MessageKeys("msg2", "receipt2", System.currentTimeMillis(), metaData, "Proto2", null);
+        MessageKeys keys1 = new MessageKeys("msg1", "receipt1", System.currentTimeMillis(), metaData, "Proto1", null, new HashMap<>());
+        MessageKeys keys2 = new MessageKeys("msg2", "receipt2", System.currentTimeMillis(), metaData, "Proto2", null, new HashMap<>());
 
         observer.addMessageKeys("msg1", keys1);
         observer.addMessageKeys("msg2", keys2);
@@ -333,7 +334,7 @@ class ResponseObserverTest {
         String correlationId = "offset-test";
         long expectedOffset = 12345L;
         MessageKeys keys = new MessageKeys(correlationId, "receipt",
-                System.currentTimeMillis(), metaData, "ProtoName", null);
+                System.currentTimeMillis(), metaData, "ProtoName", null, new HashMap<>());
 
         observer.addMessageKeys(correlationId, keys);
 
@@ -366,7 +367,7 @@ class ResponseObserverTest {
         // Act
         ResponseObserver observer = new ResponseObserver(sqsClient, configuration, grpcClient, eventLogHandler);
 
-        MessageKeys keys = new MessageKeys("msg", "receipt", System.currentTimeMillis(), metaData, "Proto", null);
+        MessageKeys keys = new MessageKeys("msg", "receipt", System.currentTimeMillis(), metaData, "Proto", null, new HashMap<>());
         observer.addMessageKeys("msg", keys);
 
         PublisherAck ack = PublisherAck.newBuilder().setCorrelationId("msg").setOffset(1L).build();
@@ -381,7 +382,7 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
 
-        MessageKeys keys = new MessageKeys("msg", "receipt", System.currentTimeMillis(), metaData, "Proto", null);
+        MessageKeys keys = new MessageKeys("msg", "receipt", System.currentTimeMillis(), metaData, "Proto", null, new HashMap<>());
         observer.addMessageKeys("msg", keys);
 
         PublisherAck ack = PublisherAck.newBuilder().setCorrelationId("msg").setOffset(1L).build();
@@ -422,12 +423,12 @@ class ResponseObserverTest {
 
         // Add a message with old timestamp
         long oldTimestamp = System.currentTimeMillis() - 200; // 200ms ago
-        MessageKeys expiredKeys = new MessageKeys("expired-msg", "receipt", oldTimestamp, metaData, "Proto", null);
+        MessageKeys expiredKeys = new MessageKeys("expired-msg", "receipt", oldTimestamp, metaData, "Proto", null, new HashMap<>());
         observer.addMessageKeys("expired-msg", expiredKeys);
 
         // Add a message with recent timestamp
         MessageKeys recentKeys = new MessageKeys("recent-msg", "receipt",
-                System.currentTimeMillis(), metaData, "Proto", null);
+                System.currentTimeMillis(), metaData, "Proto", null, new HashMap<>());
         observer.addMessageKeys("recent-msg", recentKeys);
 
         // Get reference to internal map
@@ -452,7 +453,7 @@ class ResponseObserverTest {
         // Arrange
         ResponseObserver observer = createResponseObserver();
 
-        MessageKeys keys = new MessageKeys("msg", "receipt", System.currentTimeMillis(), metaData, "Proto", null);
+        MessageKeys keys = new MessageKeys("msg", "receipt", System.currentTimeMillis(), metaData, "Proto", null, new HashMap<>());
         observer.addMessageKeys("msg", keys);
 
         PublisherAck ack = PublisherAck.newBuilder().setCorrelationId("msg").setOffset(1L).build();

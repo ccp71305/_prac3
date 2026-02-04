@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Map;
+
 @Data
 @Slf4j
 @AllArgsConstructor
@@ -15,4 +17,5 @@ public class MessageKeys {
     private MetaData metaData;
     private String protoName;
     private String bookingNumber;
+    private Map<String, String> tokens;
 }

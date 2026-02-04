@@ -28,6 +28,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -385,7 +386,12 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        verify(grpcClient).invoke(any(INTTRACWSubscriptionRequestChangeEvent.class), any(MetaData.class), eq("receipt-handle-123"));
+        verify(grpcClient).invoke(
+                any(INTTRACWSubscriptionRequestChangeEvent.class),
+                any(MetaData.class),
+                eq("receipt-handle-123"),
+                any(Map.class)
+        );
     }
 
     @Test
@@ -398,13 +404,13 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
-        doThrow(new RuntimeException("gRPC error")).when(grpcClient).invoke(any(), any(), anyString());
+        doThrow(new RuntimeException("gRPC error")).when(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
 
         // Act - should not throw exception
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        verify(grpcClient).invoke(any(), any(), anyString());
+        verify(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
     }
 
     @Test
@@ -572,6 +578,129 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
                         "}}",
                 parties, carrierEntry, bookingNumber
         );
+    }
+
+    @Test
+    void processInttraInitiatedSubscriptionRequest_shouldSkipWhenCarrierScacIsNull() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"carrierScac\":null," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processInttraInitiatedSubscriptionRequest_shouldSkipWhenCarrierScacIsEmpty() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"carrierScac\":\"\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+    }
+
+    @Test
+    void processCustomerInitiatedSubscriptionRequest_shouldSkipWhenCarrierScacIsNull() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String subscriptionJson = "{\"carrierBookingNumber\":\"BN123\"," +
+                "\"requestedRecipients\":[\"PARTY1\"]," +
+                "\"carrierScac\":null}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processCustomerInitiatedSubscriptionRequest_shouldSkipWhenCarrierScacIsEmpty() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String subscriptionJson = "{\"carrierBookingNumber\":\"BN123\"," +
+                "\"requestedRecipients\":[\"PARTY1\"]," +
+                "\"carrierScac\":\"\"}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(subscriptionJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+    }
+
+    @Test
+    void processInttraInitiatedSubscriptionRequest_shouldProceedWhenCarrierScacIsValid() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = createValidBookingDetailJson("BN123", "PARTY1", "Carrier", "CARR", "123");
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        verify(subscriptionDao).findLatestSubscriptionByBookingNumber("BN123", "CA20");
+        verify(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
     }
 
     private String createValidCustomerSubscriptionJson(String bookingNumber, String... partyIds) {
