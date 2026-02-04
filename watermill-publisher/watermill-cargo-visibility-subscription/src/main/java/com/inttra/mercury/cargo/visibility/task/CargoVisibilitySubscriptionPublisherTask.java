@@ -178,7 +178,12 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
                             processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
                         } else {
                             log.info("BookingDetail is not in CONFIRM state or missing required fields for workflowId: {}. Skipping processing.", metaData.getWorkflowId());
-                            tokens.put(CARRIER_BOOKING_REFERENCE, bookingDetail.getBookingNumber().orElse(bookingDetail.getPayload().getInttraReferenceNumber()));
+                            String carrierBookingReference = bookingDetail.getBookingNumber().orElse(
+                                    bookingDetail.getPayload().getInttraReferenceNumber() != null
+                                            ? bookingDetail.getPayload().getInttraReferenceNumber()
+                                            : ""
+                            );
+                            tokens.put(CARRIER_BOOKING_REFERENCE, carrierBookingReference);
                             tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
                             tokens.put("reason", "Invalid BookingDetail state or missing fields");
                             handleSuccessfulProcessing(metaData, message, tokens);
