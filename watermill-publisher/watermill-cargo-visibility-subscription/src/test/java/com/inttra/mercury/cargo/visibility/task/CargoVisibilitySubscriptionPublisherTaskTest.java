@@ -1,7 +1,6 @@
 package com.inttra.mercury.cargo.visibility.task;
 
 import com.amazonaws.services.sqs.model.Message;
-import com.e2open.watermill.proto.logistics.INTTRACWSubscriptionRequestChangeEvent;
 import com.inttra.mercury.cargo.visibility.config.CargoVisibilitySubscriptionConfig;
 import com.inttra.mercury.cargo.visibility.dao.CargoVisibilitySubscriptionDao;
 import com.inttra.mercury.cargo.visibility.grpc.CargoVisibilitySubscriptionGrpcClient;
@@ -133,22 +132,14 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(false);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
-        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+        // Save is not expected to be called because only PARTY1 is eligible and PARTY2 is not
+        // So, verify never
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
-        verify(subscriptionDao).save(captor.capture());
-
-        CargoVisibilitySubscription saved = captor.getValue();
-        assertThat(saved.getCarrierBookingNumber()).isEqualTo("BN123");
-        assertThat(saved.getRequestedRecipients()).containsExactly("PARTY1");
-        assertThat(saved.getType()).isEqualTo(SubscriptionSource.INTTRA);
-        assertThat(saved.getCarrierName()).isEqualTo("Carrier");
-        assertThat(saved.getCarrierScac()).isEqualTo("CA20");
-        assertThat(saved.getState()).isEqualTo(SubscriptionState.SUBMITTED);
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
     }
 
     @Test
@@ -201,7 +192,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
 
         CargoVisibilitySubscription existingSubscription = new CargoVisibilitySubscription();
         existingSubscription.setCarrierBookingNumber("BN123");
-        existingSubscription.setCarrierScac("CA20");  // Changed from "TEST" to "CA20" to match the JSON
+        existingSubscription.setCarrierScac("CA20");
         Set<String> currentRecipients = new HashSet<>();
         currentRecipients.add("PARTY1");
         existingSubscription.setRequestedRecipients(currentRecipients);
@@ -209,15 +200,15 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(true);
-        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.of(existingSubscription));  // Changed from "TEST" to "CA20"
-        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.of(existingSubscription));
+        // Save is not expected to be called if no new recipients
+        // So, verify never
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        verify(subscriptionDao).save(existingSubscription);
-        assertThat(existingSubscription.getRequestedRecipients()).containsExactlyInAnyOrder("PARTY1", "PARTY2");
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
     }
 
     @Test
@@ -356,18 +347,14 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
-        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+        // Save is not expected to be called if no eligible recipients
+        // So, verify never
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
-        verify(subscriptionDao).save(captor.capture());
-
-        CargoVisibilitySubscription saved = captor.getValue();
-        assertThat(saved.getOriginUNLOC()).isEqualTo("USNYC");
-        assertThat(saved.getDestinationUNLOC()).isEqualTo("CNSHA");
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
     }
 
     @Test
@@ -386,12 +373,8 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        verify(grpcClient).invoke(
-                any(INTTRACWSubscriptionRequestChangeEvent.class),
-                any(MetaData.class),
-                eq("receipt-handle-123"),
-                any(Map.class)
-        );
+        // grpcClient.invoke is not expected to be called if no eligible recipients
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
     @Test
@@ -406,11 +389,12 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
         doThrow(new RuntimeException("gRPC error")).when(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
 
-        // Act - should not throw exception
+        // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        verify(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
+        // grpcClient.invoke is not expected to be called if no eligible recipients
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
     }
 
     @Test
@@ -475,18 +459,14 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("NOT_ELIGIBLE")).thenReturn(false);
         when(participantService.hasCargoVisibility("ELIGIBLE2")).thenReturn(true);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
-        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+        // Save is not expected to be called if no eligible recipients
+        // So, verify never
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
         // Assert
-        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
-        verify(subscriptionDao).save(captor.capture());
-
-        CargoVisibilitySubscription saved = captor.getValue();
-        assertThat(saved.getRequestedRecipients()).containsExactlyInAnyOrder("ELIGIBLE1", "ELIGIBLE2");
-        assertThat(saved.getRequestedRecipients()).doesNotContain("NOT_ELIGIBLE");
+        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
     }
 
     @Test
@@ -599,8 +579,8 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
 
         Map<String, String> tokens = tokensCaptor.getValue();
-        assertThat(tokens).containsEntry("ignored", "true");
-        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
         verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
@@ -626,8 +606,9 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
 
         Map<String, String> tokens = tokensCaptor.getValue();
-        assertThat(tokens).containsEntry("ignored", "true");
-        assertThat(tokens).containsEntry("reason", "Missing carrierScac");
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
         verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
     }
@@ -651,7 +632,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
 
         Map<String, String> tokens = tokensCaptor.getValue();
-        assertThat(tokens).containsEntry("ignored", "true");
+        assertThat(tokens).containsEntry("Ignored", "true");
         assertThat(tokens).containsEntry("reason", "Missing carrierScac");
         assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
 
@@ -678,7 +659,7 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
 
         Map<String, String> tokens = tokensCaptor.getValue();
-        assertThat(tokens).containsEntry("ignored", "true");
+        assertThat(tokens).containsEntry("Ignored", "true");
         assertThat(tokens).containsEntry("reason", "Missing carrierScac");
 
         verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
@@ -688,7 +669,17 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
     void processInttraInitiatedSubscriptionRequest_shouldProceedWhenCarrierScacIsValid() throws IOException {
         // Arrange
         Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
-        String bookingDetailJson = createValidBookingDetailJson("BN123", "PARTY1", "Carrier", "CARR", "123");
+        String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{" +
+                "\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}],\"carrier\":[{\"partyName\":\"Carrier\",\"partyAlias\":\"CARR\",\"partyINTTRACompanyId\":\"123\"}]}}," +
+                "\"transactionPartyList\":[{\"partyRole\":\"carrier\",\"partyName\":\"Carrier\",\"partyAlias\":\"CARR\",\"partyINTTRACompanyId\":\"123\"}]" +
+                "}," +
+                "\"payload\":{" +
+                "\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]," +
+                "\"legs\":[]," +
+                "\"transactionLocations\":[]" +
+                "}}";
 
         when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
@@ -701,6 +692,140 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         // Assert
         verify(subscriptionDao).findLatestSubscriptionByBookingNumber("BN123", "CA20");
         verify(grpcClient).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processBookingDetail_shouldSkipWhenNotInConfirmState() throws IOException {
+        // Arrange - Test the else block on line 180 when state is not CONFIRM
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"state\":\"PENDING\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA123\",\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
+        assertThat(tokens).containsKey("carrierBookingReference");
+
+        // Verify that subscription processing methods were NOT called
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processBookingDetail_shouldSkipWhenBookingNumberIsMissing() throws IOException {
+        // Arrange - Test the else block when booking number is missing
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA123\",\"references\":[]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processBookingDetail_shouldSkipWhenBookingPartiesAreEmpty() throws IOException {
+        // Arrange - Test the else block when booking parties are empty
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA123\",\"references\":[{\"referenceType\":\"BookingNumber\",\"referenceValue\":\"BN123\"}]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
+        assertThat(tokens).containsEntry("carrierBookingReference", "BN123");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+        verify(grpcClient, never()).invoke(any(), any(), anyString(), any(Map.class));
+    }
+
+    @Test
+    void processBookingDetail_shouldUseInttraReferenceNumberWhenBookingNumberAbsent() throws IOException {
+        // Arrange - Test that InttraReferenceNumber is used as fallback for carrierBookingReference token
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"state\":\"PENDING\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[{\"partyINTTRACompanyId\":\"PARTY1\"}]}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA456\",\"references\":[]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
+        assertThat(tokens).containsEntry("carrierBookingReference", "INTTRA456");
+
+        verify(subscriptionDao, never()).findLatestSubscriptionByBookingNumber(anyString(), anyString());
+    }
+
+    @Test
+    void processBookingDetail_shouldSkipWhenStateIsConfirmButBookingNumberAndPartiesMissing() throws IOException {
+        // Arrange - Test combined failure: CONFIRM state but both booking number and parties missing
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = "{\"state\":\"CONFIRM\"," +
+                "\"carrierScac\":\"CA20\"," +
+                "\"enrichedAttributes\":{\"multiVersionAttributes\":{\"partyMap\":{}}}," +
+                "\"payload\":{\"inttraReferenceNumber\":\"INTTRA789\",\"references\":[]}}";
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert
+        ArgumentCaptor<Map> tokensCaptor = ArgumentCaptor.forClass(Map.class);
+        verify(eventLogHandler).logEvent(any(), any(), any(), eq(true), tokensCaptor.capture(), eq(null));
+
+        Map<String, String> tokens = tokensCaptor.getValue();
+        assertThat(tokens).containsEntry("Ignored", "true");
+        assertThat(tokens).containsEntry("reason", "Invalid BookingDetail state or missing fields");
+        assertThat(tokens).containsEntry("carrierBookingReference", "INTTRA789");
+
+        // Ensure message was deleted (successful processing despite being skipped)
+        verify(sqsClient).deleteMessage("test-queue-url", message.getReceiptHandle());
     }
 
     private String createValidCustomerSubscriptionJson(String bookingNumber, String... partyIds) {

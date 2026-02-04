@@ -44,8 +44,9 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private static final String CARRIER_BOOKING_REFERENCE = "carrierBookingReference";
     private static final String RECIPIENTS = "recipients";
     private static final String CLIENT_REFERENCE = "clientReference";
-    private static final String TOKENS_IGNORED = "ignored";
+    private static final String TOKENS_IGNORED = "Ignored";
     private static final String WATERMILL_CARGO_VISIBILITY_PUBLISHER = "watermill-cargo-visibility-publisher";
+    public static final String BOOKING_STATE_CONFIRM = "CONFIRM";
     private final WorkspaceService workspaceService;
     private final SQSClient sqsClient;
     private final CargoVisibilitySubscriptionGrpcClient grpcClient;
@@ -103,7 +104,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         log.info("Processing workflowId : {}", metaData.getWorkflowId());
         String fileContent;
         try {
-            Map<String,String> tokens = new HashMap<>();
+            Map<String, String> tokens = new HashMap<>();
             fileContent = retrieveFileContent(metaData);
             log.info("workflowId: {} , s3Payload: {} , Metadata:  {} ", metaData.getWorkflowId(), fileContent, message.getBody());
             if (fileContent != null) {
@@ -143,11 +144,11 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Routes to the appropriate handler based on the parsed type.
      *
      * @param fileContent the JSON content retrieved from S3
-     * @param metaData the metadata associated with the message
-     * @param message the original SQS message
-     * @param tokens the map for collecting processing tokens and metadata
+     * @param metaData    the metadata associated with the message
+     * @param message     the original SQS message
+     * @param tokens      the map for collecting processing tokens and metadata
      */
-    private void processSubscriptionRequest(String fileContent, MetaData metaData, Message message, Map<String,String> tokens) {
+    private void processSubscriptionRequest(String fileContent, MetaData metaData, Message message, Map<String, String> tokens) {
         try {
             // Try parsing as SubscriptionRequest first (customer-initiated)
             // Check if JSON has carrierBookingNumber field which is unique to CargoVisibilitySubscription
@@ -170,9 +171,23 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
             if (fileContent.contains(ENRICHED_ATTRIBUTES)) {
                 try {
                     WatermillBookingDetail bookingDetail = Json.fromJsonString(fileContent, WatermillBookingDetail.class);
-                    if (bookingDetail != null && bookingDetail.getBookingNumber().isPresent() && !bookingDetail.getBookingParties().isEmpty()) {
-                        log.info("Parsed as BookingDetail for workflowId: {}", metaData.getWorkflowId());
-                        processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
+                    if (bookingDetail != null) {
+                        if (BOOKING_STATE_CONFIRM.equals(bookingDetail.getState()) && bookingDetail.getBookingNumber().isPresent()
+                                && !bookingDetail.getBookingParties().isEmpty()) {
+                            log.info("Parsed as BookingDetail for workflowId: {}", metaData.getWorkflowId());
+                            processInttraInitiatedSubscriptionRequest(bookingDetail, metaData, message, tokens);
+                        } else {
+                            log.info("BookingDetail is not in CONFIRM state or missing required fields for workflowId: {}. Skipping processing.", metaData.getWorkflowId());
+                            String carrierBookingReference = bookingDetail.getBookingNumber().orElse(
+                                    bookingDetail.getPayload().getInttraReferenceNumber() != null
+                                            ? bookingDetail.getPayload().getInttraReferenceNumber()
+                                            : ""
+                            );
+                            tokens.put(CARRIER_BOOKING_REFERENCE, carrierBookingReference);
+                            tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+                            tokens.put("reason", "Invalid BookingDetail state or missing fields");
+                            handleSuccessfulProcessing(metaData, message, tokens);
+                        }
                         return;
                     }
                 } catch (Exception e) {
@@ -192,11 +207,11 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Filters eligible recipients and either updates an existing subscription or creates a new one.
      *
      * @param bookingDetail the booking detail containing booking information and parties
-     * @param metaData the metadata associated with the message
-     * @param message the original SQS message
-     * @param tokens the map for collecting processing tokens and metadata
+     * @param metaData      the metadata associated with the message
+     * @param message       the original SQS message
+     * @param tokens        the map for collecting processing tokens and metadata
      */
-    private void processInttraInitiatedSubscriptionRequest(WatermillBookingDetail bookingDetail, MetaData metaData, Message message, Map<String,String> tokens) {
+    private void processInttraInitiatedSubscriptionRequest(WatermillBookingDetail bookingDetail, MetaData metaData, Message message, Map<String, String> tokens) {
         bookingDetail.getBookingNumber().ifPresent(bookingNumber -> {
             // Validate carrierScac is present (required for composite key query)
             String carrierScac = bookingDetail.getCarrierScac();
@@ -239,12 +254,12 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Filters eligible recipients and either updates an existing subscription or creates a new one.
      *
      * @param subscriptionRequest the subscription request containing booking number and recipient information
-     * @param message the original SQS message
-     * @param metaData the metadata associated with the message
-     * @param tokens the map for collecting processing tokens and metadata
+     * @param message             the original SQS message
+     * @param metaData            the metadata associated with the message
+     * @param tokens              the map for collecting processing tokens and metadata
      */
     private void processCustomerInitiatedSubscriptionRequest(CargoVisibilitySubscription subscriptionRequest, Message message,
-                                                             MetaData metaData, Map<String,String> tokens) {
+                                                             MetaData metaData, Map<String, String> tokens) {
         String bookingNumber = subscriptionRequest.getCarrierBookingNumber();
         String carrierScac = subscriptionRequest.getCarrierScac();
 
@@ -300,12 +315,12 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Updates the modification timestamp upon successful addition of new recipients.
      * No need to publish message as the subscription is already known to INTTRA.
      *
-     * @param subscription the existing subscription to update
+     * @param subscription       the existing subscription to update
      * @param eligibleRecipients the set of eligible recipients to potentially add
-     * @param bookingNumber the booking number for logging purposes
-     * @param tokens the map for collecting processing tokens and metadata
+     * @param bookingNumber      the booking number for logging purposes
+     * @param tokens             the map for collecting processing tokens and metadata
      */
-    protected void updateExistingSubscription(CargoVisibilitySubscription subscription, Set<String> eligibleRecipients, String bookingNumber, Map<String,String> tokens) {
+    protected void updateExistingSubscription(CargoVisibilitySubscription subscription, Set<String> eligibleRecipients, String bookingNumber, Map<String, String> tokens) {
         Set<String> currentRecipients = subscription.getRequestedRecipients();
         Set<String> newRecipients = identifyNewRecipients(currentRecipients, eligibleRecipients);
         tokens.put(CLIENT_REFERENCE, subscription.getHashKey());
@@ -328,7 +343,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Identifies recipients that are new and not already in the current subscription.
      * Performs a set difference operation to find recipients in requested but not in current.
      *
-     * @param currentRecipients the set of recipients currently in the subscription (maybe null)
+     * @param currentRecipients   the set of recipients currently in the subscription (maybe null)
      * @param requestedRecipients the set of requested recipients to evaluate
      * @return a set containing only recipients not present in the current subscription
      */
@@ -348,7 +363,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Combines both sets, ensuring no duplicates due to Set semantics.
      *
      * @param currentRecipients the existing recipients (maybe null)
-     * @param newRecipients the new recipients to add
+     * @param newRecipients     the new recipients to add
      * @return a set containing all recipients from both inputs
      */
     protected Set<String> mergeRecipients(Set<String> currentRecipients, Set<String> newRecipients) {
@@ -364,9 +379,9 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Creates a new INTTRA-initiated cargo visibility subscription.
      * Builds the subscription entity, populates it with booking detail data, and persists it.
      *
-     * @param bookingNumber the booking number for the subscription
+     * @param bookingNumber      the booking number for the subscription
      * @param eligibleRecipients the set of eligible recipients
-     * @param bookingDetail the booking detail containing carrier and transport information
+     * @param bookingDetail      the booking detail containing carrier and transport information
      * @return the created CargoVisibilitySubscription
      */
     private CargoVisibilitySubscription createInttraSubscription(String bookingNumber, Set<String> eligibleRecipients, WatermillBookingDetail bookingDetail) {
@@ -379,10 +394,10 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Creates a new customer-initiated cargo visibility subscription.
      * Builds the subscription entity, populates it with subscription request data, and persists it.
      *
-     * @param bookingNumber the booking number for the subscription
-     * @param eligibleRecipients the set of eligible recipients
+     * @param bookingNumber       the booking number for the subscription
+     * @param eligibleRecipients  the set of eligible recipients
      * @param subscriptionRequest the subscription request containing carrier and transport information
-     * @param tokens the map for collecting processing tokens and metadata
+     * @param tokens              the map for collecting processing tokens and metadata
      * @return the created CargoVisibilitySubscription
      */
     private CargoVisibilitySubscription createCustomerSubscription(String bookingNumber, Set<String> eligibleRecipients,
@@ -398,10 +413,10 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     /**
      * Publishes a subscription created event to the gRPC client.
      *
-     * @param subscription the subscription to publish
-     * @param metaData the metadata associated with the message
+     * @param subscription         the subscription to publish
+     * @param metaData             the metadata associated with the message
      * @param messageReceiptHandle the SQS message receipt handle
-     * @param tokens the map containing processing tokens to pass to ResponseObserver
+     * @param tokens               the map containing processing tokens to pass to ResponseObserver
      */
     private void publishSubscriptionCreatedEvent(CargoVisibilitySubscription subscription, MetaData metaData, String messageReceiptHandle, Map<String, String> tokens) {
         try {
@@ -418,7 +433,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Generates a unique ID, sets timestamps, calculates expiration date (400 days),
      * and initializes the subscription in SUBMITTED state.
      *
-     * @param bookingNumber the booking number for the subscription
+     * @param bookingNumber      the booking number for the subscription
      * @param eligibleRecipients the set of eligible recipients for notifications
      * @return a new subscription instance with all core attributes initialized
      */
@@ -455,7 +470,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Sets subscription type to INTTRA, extracts transport legs, references,
      * and carrier information from the booking detail.
      *
-     * @param subscription the subscription to populate
+     * @param subscription  the subscription to populate
      * @param bookingDetail the booking detail containing data to extract
      */
     private void populateFromBookingDetail(CargoVisibilitySubscription subscription, WatermillBookingDetail bookingDetail) {
@@ -477,7 +492,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Populates the origin and destination UNLOC codes in the subscription
      * based on the booking detail's transaction locations.
      *
-     * @param subscription the subscription to populate
+     * @param subscription  the subscription to populate
      * @param bookingDetail the booking detail containing location data
      */
     private void populateOriginAndDestination(CargoVisibilitySubscription subscription, WatermillBookingDetail bookingDetail) {
@@ -500,7 +515,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * Sets subscription type to CUSTOMER and copies carrier information,
      * transport legs, and references from the request.
      *
-     * @param subscription the subscription to populate
+     * @param subscription        the subscription to populate
      * @param subscriptionRequest the subscription request containing data to copy
      */
     private void populateFromSubscriptionRequest(CargoVisibilitySubscription subscription, CargoVisibilitySubscription subscriptionRequest) {
@@ -517,11 +532,11 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * and recording the event in the event log for audit and troubleshooting purposes.
      *
      * @param metaData the metadata associated with the failed message
-     * @param message the SQS message that failed processing
-     * @param ex the exception that occurred during processing
-     * @param tokens the map containing processing tokens and metadata
+     * @param message  the SQS message that failed processing
+     * @param ex       the exception that occurred during processing
+     * @param tokens   the map containing processing tokens and metadata
      */
-    protected void handleProcessingError(MetaData metaData, Message message, Exception ex, Map<String,String> tokens) {
+    protected void handleProcessingError(MetaData metaData, Message message, Exception ex, Map<String, String> tokens) {
         sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
         log.error("Transformation Error -> MetaData: {}", metaData, ex);
         eventLogHandler.logEvent(metaData, JsonSupport.toJsonString(metaData), WATERMILL_CARGO_VISIBILITY_PUBLISHER, false, tokens, ex);
@@ -532,8 +547,8 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      * and recording the event in the event log for audit purposes.
      *
      * @param metaData the metadata associated with the message
-     * @param message the SQS message that was successfully processed
-     * @param tokens the map containing processing tokens and metadata
+     * @param message  the SQS message that was successfully processed
+     * @param tokens   the map containing processing tokens and metadata
      */
     protected void handleSuccessfulProcessing(MetaData metaData, Message message, Map<String, String> tokens) {
         sqsClient.deleteMessage(configuration.getSqsPickupConfig().getQueueUrl(), message.getReceiptHandle());
