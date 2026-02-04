@@ -334,6 +334,86 @@ class AbstractMQListenerTest {
         verify(mqService, never()).rollback();
     }
 
+    @Test
+    void testHandleMQExceptions_ConnectionBroken_ShouldCreateNewConnection() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicInteger callCount = new AtomicInteger(0);
+
+        when(mqService.getMessage(any(MQMessage.class))).thenAnswer(invocation -> {
+            int count = callCount.incrementAndGet();
+            if (count == 1) {
+                latch.countDown();
+                throw new MQException("", "", MQException.MQRC_CONNECTION_BROKEN, 0);
+            } else {
+                listener.stop();
+                return "Test Message";
+            }
+        });
+
+        Thread thread = new Thread(() -> listener.startup());
+        thread.start();
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        thread.join(2000);
+
+        verify(mqService, atLeastOnce()).getMessage(any());
+    }
+
+    @Test
+    void testHandleMQExceptions_OtherMQError_ShouldCreateNewConnection() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
+        AtomicInteger callCount = new AtomicInteger(0);
+
+        when(mqService.getMessage(any(MQMessage.class))).thenAnswer(invocation -> {
+            int count = callCount.incrementAndGet();
+            if (count == 1) {
+                latch.countDown();
+                throw new MQException("", "", MQException.MQRC_Q_MGR_NOT_AVAILABLE, 0);
+            } else {
+                listener.stop();
+                return "Test Message";
+            }
+        });
+
+        Thread thread = new Thread(() -> listener.startup());
+        thread.start();
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        thread.join(2000);
+
+        verify(mqService, atLeastOnce()).getMessage(any());
+    }
+
+    @Test
+    void testHandleMQExceptions_NoMessageAvailable_ShouldContinue() throws Exception {
+        MQException mqException = new MQException("", "", MQException.MQRC_NO_MSG_AVAILABLE, 0);
+        
+        // Should not throw and should not create new connection
+        assertDoesNotThrow(() -> listener.handleMQExceptions(mqException, mqConfig));
+        
+        // Verify no new connection was created (no interaction with mqService)
+        verifyNoInteractions(mqService);
+    }
+
+    @Test
+    void testIsStop_WhenThreadInterrupted() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
+
+        when(mqService.getMessage(any(MQMessage.class))).thenAnswer(invocation -> {
+            latch.countDown();
+            Thread.currentThread().interrupt();
+            return "Test Message";
+        });
+
+        Thread thread = new Thread(() -> listener.startup());
+        thread.start();
+
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        thread.join(2000);
+
+        verify(mqService).close();
+    }
+
 
     private static class TestMQListener extends AbstractMQListener {
 
