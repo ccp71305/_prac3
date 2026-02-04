@@ -54,9 +54,16 @@ public class CargoVisibilitySubscriptionDao extends DynamoDBCrudRepository<Cargo
 
 
     List<CargoVisibilitySubscription> findByBookingNumberFromIndex(String bookingNumber,String carrierScac) {
-        return (Strings.isNullOrEmpty(bookingNumber))
-                ? Collections.emptyList()
-                : query(CargoVisibilitySubscription.BOOKING_NUMBER_CARRIER_SCAC_INDEX, bookingNumber,
-                carrierScac, "carrierBookingNumber = :hashKeyValue AND carrierScac = :rangeKeyValue");
+        String trimmedBookingNumber = bookingNumber == null ? null : bookingNumber.trim();
+        String trimmedCarrierScac = carrierScac == null ? null : carrierScac.trim();
+
+        if (Strings.isNullOrEmpty(trimmedBookingNumber) || Strings.isNullOrEmpty(trimmedCarrierScac)) {
+            log.warn("Cannot query GSI with null/empty key. bookingNumber: {}, carrierScac: {}",
+                    bookingNumber, carrierScac);
+            return Collections.emptyList();
+        }
+
+        return query(CargoVisibilitySubscription.BOOKING_NUMBER_CARRIER_SCAC_INDEX, trimmedBookingNumber,
+                trimmedCarrierScac, "carrierBookingNumber = :hashKeyValue AND carrierScac = :sortKeyValue");
     }
 }

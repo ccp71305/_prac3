@@ -119,4 +119,31 @@ class CargoVisibilitySubscriptionDaoTest {
         assertTrue(dao.findByBookingNumberFromIndex(null,"CA20").isEmpty());
         assertTrue(dao.findByBookingNumberFromIndex("", "CA20").isEmpty());
     }
+
+    @Test
+    void findByBookingNumberFromIndex_returnsEmptyList_whenCarrierScacIsNull() {
+        assertTrue(dao.findByBookingNumberFromIndex("BN123", null).isEmpty());
+    }
+
+    @Test
+    void findByBookingNumberFromIndex_returnsEmptyList_whenCarrierScacIsEmpty() {
+        assertTrue(dao.findByBookingNumberFromIndex("BN123", "").isEmpty());
+    }
+
+    @Test
+    void findByBookingNumberFromIndex_returnsEmptyList_whenCarrierScacIsWhitespace() {
+        assertTrue(dao.findByBookingNumberFromIndex("BN123", "   ").isEmpty());
+    }
+
+    @Test
+    void findLatestSubscriptionByBookingNumber_returnsEmpty_whenCarrierScacIsNull() {
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN123", null);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void findLatestSubscriptionByBookingNumber_returnsEmpty_whenCarrierScacIsEmpty() {
+        Optional<CargoVisibilitySubscription> result = dao.findLatestSubscriptionByBookingNumber("BN123", "");
+        assertTrue(result.isEmpty());
+    }
 }

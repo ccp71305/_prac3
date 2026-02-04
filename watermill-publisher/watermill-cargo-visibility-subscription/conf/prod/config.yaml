@@ -59,7 +59,7 @@ s3WorkspaceConfig:
   bucket: inttra2-pr-workspace
 
 sqsPickupConfig:
-  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_watermill_bk
+  queueUrl: https://sqs.us-east-1.amazonaws.com/642960533737/inttra2_pr_sqs_cargo_visibility_subscription_watermill
   waitTimeSeconds: 20
   maxNumberOfMessages: 3
 

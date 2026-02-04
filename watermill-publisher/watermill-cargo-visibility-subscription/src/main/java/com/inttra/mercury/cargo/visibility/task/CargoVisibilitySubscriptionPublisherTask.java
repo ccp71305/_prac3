@@ -198,6 +198,17 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
      */
     private void processInttraInitiatedSubscriptionRequest(WatermillBookingDetail bookingDetail, MetaData metaData, Message message, Map<String,String> tokens) {
         bookingDetail.getBookingNumber().ifPresent(bookingNumber -> {
+            // Validate carrierScac is present (required for composite key query)
+            String carrierScac = bookingDetail.getCarrierScac();
+            if (carrierScac == null || carrierScac.trim().isEmpty()) {
+                log.warn("carrierScac is missing for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
+                tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+                tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+                tokens.put("reason", "Missing carrierScac");
+                handleSuccessfulProcessing(metaData, message, tokens);
+                return;
+            }
+
             Set<String> eligibleRecipients = filterEligibleRecipients(bookingDetail.getBookingParties());
             tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
 
@@ -209,7 +220,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
             }
 
             Optional<CargoVisibilitySubscription> existingSubscription =
-                    subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, bookingDetail.getCarrierScac());
+                    subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, carrierScac);
 
             if (existingSubscription.isPresent()) {
                 updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
@@ -235,6 +246,18 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     private void processCustomerInitiatedSubscriptionRequest(CargoVisibilitySubscription subscriptionRequest, Message message,
                                                              MetaData metaData, Map<String,String> tokens) {
         String bookingNumber = subscriptionRequest.getCarrierBookingNumber();
+        String carrierScac = subscriptionRequest.getCarrierScac();
+
+        // Validate carrierScac is present (required for composite key query)
+        if (carrierScac == null || carrierScac.trim().isEmpty()) {
+            log.warn("carrierScac is missing for bookingNumber: {}. Skipping subscription creation/update.", bookingNumber);
+            tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
+            tokens.put(TOKENS_IGNORED, Boolean.TRUE.toString());
+            tokens.put("reason", "Missing carrierScac");
+            handleSuccessfulProcessing(metaData, message, tokens);
+            return;
+        }
+
         Set<String> eligibleRecipients = filterEligibleRecipients(subscriptionRequest.getRequestedRecipients());
         tokens.put(CARRIER_BOOKING_REFERENCE, bookingNumber);
 
@@ -246,7 +269,7 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
         }
 
         Optional<CargoVisibilitySubscription> existingSubscription =
-                subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, subscriptionRequest.getCarrierScac());
+                subscriptionDao.findLatestSubscriptionByBookingNumber(bookingNumber, carrierScac);
 
         if (existingSubscription.isPresent()) {
             updateExistingSubscription(existingSubscription.get(), eligibleRecipients, bookingNumber, tokens);
