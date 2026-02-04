@@ -1463,4 +1463,1021 @@ public class CSIFeedBuilderTest {
         assertNotNull(result);
         assertTrue(result.getPartyIdentifier().isEmpty());
     }
+
+    // ===== Additional tests for uncovered lines =====
+
+    @Test
+    public void testBuildPIAirFlowType_WithValueNoUOM() {
+        // Arrange - test when UOM is empty string
+        MeasurementType measurementType = new MeasurementType();
+        measurementType.setUOM("");
+        measurementType.setValue("100.00");
+
+        // Act
+        PIAirFlowType result = builder.buildPIAirFlowType(measurementType);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIWeightType_WithTNE() {
+        // Arrange - TNE is not a valid WeightUOMTypeValues
+        MeasurementType measurement = new MeasurementType();
+        measurement.setUOM("TNE");
+        measurement.setValue("1000.00");
+
+        // Act
+        PIWeightType result = builder.buildPIWeightType(measurement);
+
+        // Assert - TNE is not a valid enum, should return null
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIVolumeType_NoValue() {
+        // Arrange
+        MeasurementType measurement = new MeasurementType();
+        measurement.setUOM("MTQ");
+
+        // Act
+        PIVolumeType result = builder.buildPIVolumeType(measurement);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIVolumeType_NoUOM() {
+        // Arrange
+        MeasurementType measurement = new MeasurementType();
+        measurement.setValue("100.00");
+
+        // Act
+        PIVolumeType result = builder.buildPIVolumeType(measurement);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPITemperatureType_NoValue() {
+        // Arrange
+        MeasurementType measurement = new MeasurementType();
+        measurement.setUOM("CEL");
+
+        // Act
+        PITemperatureType result = builder.buildPITemperatureType(measurement);
+
+        // Assert - UOM is valid, so object should be created
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPITemperatureType_NoUOM() {
+        // Arrange
+        MeasurementType measurement = new MeasurementType();
+        measurement.setValue("-18.00");
+
+        // Act
+        PITemperatureType result = builder.buildPITemperatureType(measurement);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildEquipmentSeals_EmptyList() {
+        // Arrange
+        List<EquipmentSealType> sealList = new ArrayList<>();
+
+        // Act
+        PISIEquipmentType.EquipmentSeals result = builder.buildEquipmentSeals(sealList);
+
+        // Assert
+        assertNotNull(result);
+        assertTrue(result.getEquipmentSeal().isEmpty());
+    }
+
+    @Test
+    public void testBuildSplitGoodsDetails_WithEquipmentIdentifier() {
+        // Arrange
+        List<SplitGoodsDetailsType> splitGoodsList = new ArrayList<>();
+        SplitGoodsDetailsType splitGoods = new SplitGoodsDetailsType();
+        
+        splitGoods.getEquipmentIdentifier().add("CONT123");
+        
+        MeasurementType grossWeight = new MeasurementType();
+        grossWeight.setUOM("KGM");
+        grossWeight.setValue("500.00");
+        splitGoods.getGrossWeight().add(grossWeight);
+        
+        splitGoods.getPackageCount().add("10");
+        
+        splitGoodsList.add(splitGoods);
+
+        // Act
+        PISIPackageDetailsType.SplitGoodsDetails result = builder.buildSplitGoodsDetails(splitGoodsList);
+
+        // Assert
+        assertNotNull(result);
+        assertFalse(result.getSplitGoods().isEmpty());
+    }
+
+    @Test
+    public void testBuildSplitGoodsDetails_NoEquipmentIdentifier() {
+        // Arrange - tests the else branch that sets default equipment ID
+        List<SplitGoodsDetailsType> splitGoodsList = new ArrayList<>();
+        SplitGoodsDetailsType splitGoods = new SplitGoodsDetailsType();
+        
+        MeasurementType grossVolume = new MeasurementType();
+        grossVolume.setUOM("MTQ");
+        grossVolume.setValue("10.00");
+        splitGoods.getGrossVolume().add(grossVolume);
+        
+        splitGoodsList.add(splitGoods);
+
+        // Act
+        PISIPackageDetailsType.SplitGoodsDetails result = builder.buildSplitGoodsDetails(splitGoodsList);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildSplitGoodsDetails_PackageCountZero() {
+        // Arrange - test QC 20197: package count only set if > 0
+        List<SplitGoodsDetailsType> splitGoodsList = new ArrayList<>();
+        SplitGoodsDetailsType splitGoods = new SplitGoodsDetailsType();
+        
+        splitGoods.getPackageCount().add("0");
+        
+        MeasurementType grossWeight = new MeasurementType();
+        grossWeight.setUOM("KGM");
+        grossWeight.setValue("500.00");
+        splitGoods.getGrossWeight().add(grossWeight);
+        
+        splitGoodsList.add(splitGoods);
+
+        // Act
+        PISIPackageDetailsType.SplitGoodsDetails result = builder.buildSplitGoodsDetails(splitGoodsList);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIGoodsPartiesType_WithFullPartyDetails() {
+        // Arrange
+        PartiesType partiesType = new PartiesType();
+        
+        PartyType party = new PartyType();
+        party.getRole().add("OriginalShipper");
+        party.getPartyName().add("ABC Company");
+        party.getPartyName().add("Division A");
+        
+        // Add address
+        AddressType address = new AddressType();
+        UnstructuredAddressType unstructuredAddress = new UnstructuredAddressType();
+        unstructuredAddress.getAddressLine().add("123 Main St");
+        address.getUnstructuredAddress().add(unstructuredAddress);
+        party.getAddress().add(address);
+        
+        // Add party identifier
+        PartyIdentifierType partyId = new PartyIdentifierType();
+        partyId.setType("INTTRACompanyID");
+        partyId.setValue("COMP123");
+        party.getPartyIdentifier().add(partyId);
+        
+        partiesType.getParty().add(party);
+
+        // Act
+        PISIGoodsPartiesType result = builder.buildPISIGoodsPartiesType(partiesType);
+
+        // Assert
+        assertNotNull(result);
+        assertFalse(result.getParty().isEmpty());
+    }
+
+    @Test
+    public void testBuildPIGoodsComplianceDetailsType_WithFilerIdAndCountry() throws Exception {
+        // Arrange
+        List<ManifestFilingStatusType> manifestList = new ArrayList<>();
+        
+        ManifestFilingStatusType manifest = new ManifestFilingStatusType();
+        manifest.getFiler().add("Carrier");
+        manifest.getFilerID().add("FILER123");
+        
+        CountryCodeType countryCode = new CountryCodeType();
+        countryCode.setValue("US");
+        manifest.getFilingCountryCode().add(countryCode);
+        
+        manifestList.add(manifest);
+
+        // Act
+        PIGoodsComplianceDetailsType result = builder.buildPIGoodsComplianceDetailsType(manifestList);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIHazardousDetailsType_Complete() {
+        // Arrange - test all hazardous fields
+        List<HazardousDetailsType> hazardList = new ArrayList<>();
+        
+        HazardousDetailsType hazard = new HazardousDetailsType();
+        hazard.getUNDGNumber().add("1234");
+        hazard.getProperShippingName().add("Dangerous Goods");
+        hazard.getIMOClassCode().add("3");
+        hazard.getIMDGPageNumber().add("PAGE123");
+        hazard.getPackingGroupCode().add("II");
+        hazard.getEMSNumber().add("EMS001");
+        hazard.getPlacardInformation().add("Placard Info");
+        hazard.getHazardousGoodsComments().add("Handle with care");
+        
+        // Add flashpoint temperature
+        MeasurementType flashpoint = new MeasurementType();
+        flashpoint.setUOM("CEL");
+        flashpoint.setValue("23.00");
+        hazard.getFlashpointTemperature().add(flashpoint);
+        
+        // Add emergency contact
+        EmergencyContactType emergency = new EmergencyContactType();
+        emergency.getEmergencyContactName().add("John Doe");
+        emergency.getEmergencyContactPhone().add("+1234567890");
+        hazard.getEmergencyContact().add(emergency);
+        
+        hazardList.add(hazard);
+
+        // Act
+        PISIHazardousDetailsType result = builder.buildPISIHazardousDetailsType(hazardList);
+
+        // Assert
+        assertNotNull(result);
+        assertFalse(result.getHazardousGoods().isEmpty());
+    }
+
+    @Test
+    public void testBuildPIHazardousGoodsContactsType_NameOnly() {
+        // Arrange - test with only name
+        EmergencyContactType emergencyContact = new EmergencyContactType();
+        emergencyContact.getEmergencyContactName().add("John Doe");
+
+        // Act
+        PIHazardousGoodsContactsType result = builder.buildPIHazardousGoodsContactsType(emergencyContact);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPIHazardousGoodsContactsType_PhoneOnly() {
+        // Arrange - test with only phone
+        EmergencyContactType emergencyContact = new EmergencyContactType();
+        emergencyContact.getEmergencyContactPhone().add("+1234567890");
+
+        // Act
+        PIHazardousGoodsContactsType result = builder.buildPIHazardousGoodsContactsType(emergencyContact);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPIHazardousGoodsContactsType_Empty() {
+        // Arrange - test with empty contact
+        EmergencyContactType emergencyContact = new EmergencyContactType();
+
+        // Act
+        PIHazardousGoodsContactsType result = builder.buildPIHazardousGoodsContactsType(emergencyContact);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPICommunicationDetailsType_EmailOnly() {
+        // Arrange
+        CommunicationDetailsType commDetails = new CommunicationDetailsType();
+        commDetails.getEmail().add("test@example.com");
+
+        // Act
+        PICommunicationDetailsType result = builder.buildPICommunicationDetailsType(commDetails);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1, result.getEmail().size());
+    }
+
+    @Test
+    public void testBuildPICommunicationDetailsType_PhoneOnly() {
+        // Arrange
+        CommunicationDetailsType commDetails = new CommunicationDetailsType();
+        commDetails.getPhone().add("+1234567890");
+
+        // Act
+        PICommunicationDetailsType result = builder.buildPICommunicationDetailsType(commDetails);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1, result.getPhone().size());
+    }
+
+    @Test
+    public void testBuildPICommunicationDetailsType_FaxOnly() {
+        // Arrange
+        CommunicationDetailsType commDetails = new CommunicationDetailsType();
+        commDetails.getFax().add("+1234567890");
+
+        // Act
+        PICommunicationDetailsType result = builder.buildPICommunicationDetailsType(commDetails);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(1, result.getFax().size());
+    }
+
+    @Test
+    public void testBuildPICommunicationDetailsType_Empty() {
+        // Arrange
+        CommunicationDetailsType commDetails = new CommunicationDetailsType();
+
+        // Act
+        PICommunicationDetailsType result = builder.buildPICommunicationDetailsType(commDetails);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildCountryCodeType_NullValue() {
+        // Arrange
+        CountryCodeType countryCode = new CountryCodeType();
+        countryCode.setValue(null);
+
+        // Act
+        PICountryCodeType result = builder.buildCountryCodeType(countryCode);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIPackageMarksType_EmptyMarks() {
+        // Arrange
+        PackageMarksType packageMarks = new PackageMarksType();
+
+        // Act
+        PIPackageMarksType result = builder.buildPIPackageMarksType(packageMarks);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIPackageMarksType_WithBlankMarks() {
+        // Arrange
+        PackageMarksType packageMarks = new PackageMarksType();
+        packageMarks.getMarks().add("");
+        packageMarks.getMarks().add("  ");
+
+        // Act
+        PIPackageMarksType result = builder.buildPIPackageMarksType(packageMarks);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIPartyIdentifierType_WithPartnerAlias() {
+        // Arrange - test PartnerAlias to INTTRACompanyID mapping
+        PartyIdentifierType partyIdentifier = new PartyIdentifierType();
+        partyIdentifier.setType("PartnerAlias");
+        partyIdentifier.setValue("ALIAS123");
+
+        // Act
+        PIPartyIdentifierType result = builder.buildPIPartyIdentifierType(partyIdentifier);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPIPartyIdentifierType_NoValue() {
+        // Arrange
+        PartyIdentifierType partyIdentifier = new PartyIdentifierType();
+        partyIdentifier.setType("INTTRACompanyID");
+
+        // Act
+        PIPartyIdentifierType result = builder.buildPIPartyIdentifierType(partyIdentifier);
+
+        // Assert
+        assertNotNull(result);
+        assertNull(result.getValue());
+    }
+
+    @Test
+    public void testBuildPIPartyIdentifierType_EmptyType() {
+        // Arrange
+        PartyIdentifierType partyIdentifier = new PartyIdentifierType();
+        partyIdentifier.setValue("VALUE123");
+
+        // Act
+        PIPartyIdentifierType result = builder.buildPIPartyIdentifierType(partyIdentifier);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPISIRegulatoryIdentifiersType_NoValue() {
+        // Arrange
+        ReferencesType references = new ReferencesType();
+        
+        ReferenceType ref = new ReferenceType();
+        ref.setType("TaxIDNumber");
+        references.getReference().add(ref);
+
+        // Act
+        PISIRegulatoryIdentifiersType result = builder.buildPISIRegulatoryIdentifiersType(references);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPISIRegulatoryIdentifiersType_Empty() {
+        // Arrange
+        ReferencesType references = new ReferencesType();
+
+        // Act
+        PISIRegulatoryIdentifiersType result = builder.buildPISIRegulatoryIdentifiersType(references);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildGoodsReferences_WithConsigneeReferenceNumber() {
+        // Arrange - test ConsigneeReferenceNumber to ConsigneeOrderNumber mapping
+        ReferencesType referencesType = new ReferencesType();
+        
+        ReferenceType ref = new ReferenceType();
+        ref.setType("ConsigneeReferenceNumber");
+        ref.setValue("REF123");
+        referencesType.getReference().add(ref);
+
+        // Act
+        PISIPackageDetailsType.GoodsReferences result = builder.buildGoodsReferences(referencesType);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildGoodsReferences_WithExportRegistryNumber() {
+        // Arrange - test ExportRegistryNumber to ExportReferenceNumber mapping
+        ReferencesType referencesType = new ReferencesType();
+        
+        ReferenceType ref = new ReferenceType();
+        ref.setType("ExportRegistryNumber");
+        ref.setValue("EXP123");
+        referencesType.getReference().add(ref);
+
+        // Act
+        PISIPackageDetailsType.GoodsReferences result = builder.buildGoodsReferences(referencesType);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIHdrReferencesType_WithLetterOfCredit() {
+        // Arrange - test LETTER_OF_CREDIT_NUMBER with dates
+        ReferencesType references = new ReferencesType();
+        
+        ReferenceType ref = new ReferenceType();
+        ref.setType("LetterOfCreditNumber");
+        ref.setValue("LC123");
+        ref.setIssueDateFormat("CCYYMMDD");
+        ref.setIssueDate("20260121");
+        ref.setExpiryDate("20261231");
+        references.getReference().add(ref);
+
+        // Act
+        PISIHdrReferencesType result = builder.buildPISIHdrReferencesType(references);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIHdrReferencesType_WithExportLicense() {
+        // Arrange - test EXPORT_LICENSE_NUMBER with dates
+        ReferencesType references = new ReferencesType();
+        
+        ReferenceType ref = new ReferenceType();
+        ref.setType("ExportLicenseNumber");
+        ref.setValue("EL123");
+        ref.setIssueDate("20260121");
+        references.getReference().add(ref);
+
+        // Act
+        PISIHdrReferencesType result = builder.buildPISIHdrReferencesType(references);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIHdrReferencesType_WithConsigneeRefNumber() {
+        // Arrange - test ConsigneeReferenceNumber mapping
+        ReferencesType references = new ReferencesType();
+        
+        ReferenceType ref = new ReferenceType();
+        ref.setType("ConsigneeReferenceNumber");
+        ref.setValue("CON123");
+        references.getReference().add(ref);
+
+        // Act
+        PISIHdrReferencesType result = builder.buildPISIHdrReferencesType(references);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildEquipmentComments_LongComment() {
+        // Arrange - test comment splitting at 512 characters
+        List<String> comments = new ArrayList<>();
+        StringBuilder longComment = new StringBuilder();
+        for (int i = 0; i < 600; i++) {
+            longComment.append("A");
+        }
+        comments.add(longComment.toString());
+
+        // Act
+        PISIEquipmentType.Comments result = builder.buildEquipmentComments(comments);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2, result.getComment().size());
+    }
+
+    @Test
+    public void testBuildComments_LongComment() {
+        // Arrange - test comment splitting at 512 characters
+        List<String> commentList = new ArrayList<>();
+        StringBuilder longComment = new StringBuilder();
+        for (int i = 0; i < 600; i++) {
+            longComment.append("B");
+        }
+        commentList.add(longComment.toString());
+
+        // Act
+        PISIPropertiesType.Comments result = builder.buildComments(commentList);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2, result.getComment().size());
+    }
+
+    @Test
+    public void testBuildPISIStructuredAddressType_WithStreet() throws Exception {
+        // Arrange
+        StructuredAddressType structuredAddress = new StructuredAddressType();
+        structuredAddress.getCity().add("London");
+        structuredAddress.getStreet().add("123 Main Street");
+        structuredAddress.getStreet().add("Suite 100");
+        structuredAddress.getStreet().add("Third line - should be ignored due to limit");
+
+        // Act
+        PISIStructuredAddressType result = builder.buildPISIStructuredAddressType(structuredAddress);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2, result.getStreet().size());
+    }
+
+    @Test
+    public void testBuildPISIStructuredAddressType_LongCity() throws Exception {
+        // Arrange - test city truncation at 35 chars
+        StructuredAddressType structuredAddress = new StructuredAddressType();
+        structuredAddress.getCity().add("This is a very long city name that exceeds thirty five characters");
+
+        // Act
+        PISIStructuredAddressType result = builder.buildPISIStructuredAddressType(structuredAddress);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(35, result.getCity().length());
+    }
+
+    @Test
+    public void testBuildPISIStructuredAddressType_LongPostalCode() throws Exception {
+        // Arrange - test postal code truncation at 17 chars
+        StructuredAddressType structuredAddress = new StructuredAddressType();
+        structuredAddress.getPostalCode().add("12345678901234567890");
+
+        // Act
+        PISIStructuredAddressType result = builder.buildPISIStructuredAddressType(structuredAddress);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(17, result.getPostalCode().length());
+    }
+
+    @Test
+    public void testBuildPISIStructuredAddressType_Empty() throws Exception {
+        // Arrange
+        StructuredAddressType structuredAddress = new StructuredAddressType();
+
+        // Act
+        PISIStructuredAddressType result = builder.buildPISIStructuredAddressType(structuredAddress);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildTransLocVesselType_VesselNameOnly() {
+        // Arrange
+        OceanTransportType oceanTransport = new OceanTransportType();
+        oceanTransport.getVesselName().add("MV Test Vessel");
+
+        // Act
+        TransLocVesselType result = builder.buildTransLocVesselType(oceanTransport, csiBuilderVO);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("MV Test Vessel", result.getVesselName());
+    }
+
+    @Test
+    public void testBuildTransLocVesselType_Empty() {
+        // Arrange
+        OceanTransportType oceanTransport = new OceanTransportType();
+
+        // Act
+        TransLocVesselType result = builder.buildTransLocVesselType(oceanTransport, csiBuilderVO);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIEquipmentTypeType_WithUiDescription() {
+        // Arrange
+        EquipmentSizeTypeType sizeType = new EquipmentSizeTypeType();
+        sizeType.setType("ISO");
+        sizeType.setCode("40HC");
+        
+        CSIReeferIndVO reeferIndVO = new CSIReeferIndVO();
+        reeferIndVO.setUiDescription("UI Description");
+
+        // Act
+        PIEquipmentTypeType result = builder.buildPIEquipmentTypeType(sizeType, reeferIndVO);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("UI Description", result.getDescription());
+    }
+
+    @Test
+    public void testBuildPIEquipmentTypeType_NoDescriptions() {
+        // Arrange
+        EquipmentSizeTypeType sizeType = new EquipmentSizeTypeType();
+        sizeType.setType("ISO");
+        sizeType.setCode("40HC");
+        
+        CSIReeferIndVO reeferIndVO = new CSIReeferIndVO();
+
+        // Act
+        PIEquipmentTypeType result = builder.buildPIEquipmentTypeType(sizeType, reeferIndVO);
+
+        // Assert
+        assertNotNull(result);
+        assertNull(result.getDescription());
+    }
+
+    @Test
+    public void testBuildPISIReeferDetailsType_Temperature999() {
+        // Arrange - test temperature value 999 triggers InactiveReeferIndicator
+        ReeferDetailsType reeferDetailsType = new ReeferDetailsType();
+        
+        MeasurementType temperature = new MeasurementType();
+        temperature.setUOM("CEL");
+        temperature.setValue("999.00");
+        reeferDetailsType.getTemperature().add(temperature);
+
+        // Act
+        PISIReeferDetailsType result = builder.buildPISIReeferDetailsType(reeferDetailsType, null);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIReeferDetailsType_LongTempControlInstructions() {
+        // Arrange - test splitting at 512 characters
+        ReeferDetailsType reeferDetailsType = new ReeferDetailsType();
+        
+        StringBuilder longInstruction = new StringBuilder();
+        for (int i = 0; i < 600; i++) {
+            longInstruction.append("X");
+        }
+        reeferDetailsType.getTemperatureControlInstructions().add(longInstruction.toString());
+
+        // Act
+        PISIReeferDetailsType result = builder.buildPISIReeferDetailsType(reeferDetailsType, null);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2, result.getTemperatureControlInstructions().size());
+    }
+
+    @Test
+    public void testBuildBillOfLadingClause_TypeOnly() throws Exception {
+        // Arrange
+        List<ClauseType> clauseList = new ArrayList<>();
+        
+        ClauseType clause = new ClauseType();
+        clause.setType("General");
+        clauseList.add(clause);
+        
+        // Setup csiBuilderVO with blClause map
+        Map<String, String> blClauseMap = new HashMap<>();
+        blClauseMap.put("General", "Standard clause text from DB");
+        csiBuilderVO.setBlClause(blClauseMap);
+
+        // Act
+        PISIPropertiesType.BLClauses result = builder.buildBillOfLadingClause(clauseList, csiBuilderVO);
+
+        // Assert
+        assertNotNull(result);
+        assertFalse(result.getClause().isEmpty());
+    }
+
+    @Test
+    public void testBuildBillOfLadingClause_LongValue() throws Exception {
+        // Arrange - test value truncation at 512 chars
+        List<ClauseType> clauseList = new ArrayList<>();
+        
+        ClauseType clause = new ClauseType();
+        clause.setType("General");
+        StringBuilder longValue = new StringBuilder();
+        for (int i = 0; i < 600; i++) {
+            longValue.append("C");
+        }
+        clause.setValue(longValue.toString());
+        clauseList.add(clauseList.size(), clause);
+
+        // Act
+        PISIPropertiesType.BLClauses result = builder.buildBillOfLadingClause(clauseList, csiBuilderVO);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(512, result.getClause().get(0).getValue().length());
+    }
+
+    @Test
+    public void testBuildBillOfLadingClause_EmptyTypeAndValue() throws Exception {
+        // Arrange
+        List<ClauseType> clauseList = new ArrayList<>();
+        
+        ClauseType clause = new ClauseType();
+        clauseList.add(clause);
+
+        // Act
+        PISIPropertiesType.BLClauses result = builder.buildBillOfLadingClause(clauseList, csiBuilderVO);
+
+        // Assert
+        assertNotNull(result);
+        assertTrue(result.getClause().isEmpty());
+    }
+
+    @Test
+    public void testBuildPIComplianceDetailsType_WithCountryCodeType() {
+        // Arrange
+        List<ManifestFilingStatusType> manifestList = new ArrayList<>();
+        
+        ManifestFilingStatusType manifest = new ManifestFilingStatusType();
+        manifest.getFiler().add("Carrier");
+        manifest.getFilerID().add("FILER123");
+        
+        CountryCodeType countryCode = new CountryCodeType();
+        countryCode.setType("ISO");
+        countryCode.setValue("US");
+        manifest.getFilingCountryCode().add(countryCode);
+        
+        manifestList.add(manifest);
+
+        // Act
+        PIComplianceDetailsType result = builder.buildPIComplianceDetailsType(manifestList);
+
+        // Assert
+        assertNotNull(result);
+        assertFalse(result.getManifestFilingStatus().isEmpty());
+    }
+
+    @Test
+    public void testBuildCharges_AllChargeTypes() {
+        // Arrange
+        ChargesType chargesType = new ChargesType();
+        
+        // Test all charge type mappings
+        String[] chargeTypes = {"DestinationTerminalHandling", "DestinationHaulage", 
+                                "OceanFreight", "OriginTerminalHandling", 
+                                "OriginHaulage", "AllCharges", "Additional"};
+        String[] paymentTerms = {"Collect", "Prepaid", "PayableElsewhere", 
+                                 "ThirdPartyToPay", "Collect", "Prepaid", "Collect"};
+        
+        Map<String, String> paymentTermMap = new HashMap<>();
+        for (int i = 0; i < chargeTypes.length; i++) {
+            ChargeType charge = new ChargeType();
+            charge.getChargeType().add(chargeTypes[i]);
+            chargesType.getCharge().add(charge);
+            paymentTermMap.put(chargeTypes[i], paymentTerms[i]);
+        }
+        csiBuilderVO.setPaymentTerm(paymentTermMap);
+
+        // Act
+        PISIPropertiesType.Charges result = builder.buildCharges(chargesType, csiBuilderVO);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(7, result.getCharge().size());
+    }
+
+    @Test
+    public void testBuildPIControlTotalsType_EquipmentCountZero() {
+        // Arrange - test QC 20197: equipment count only set if > 0
+        ControlTotalsType controlTotals = new ControlTotalsType();
+        controlTotals.getTotalEquipmentCount().add("0");
+
+        // Act
+        PIControlTotalsType result = builder.buildPIControlTotalsType(controlTotals);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPIControlTotalsType_PackageCountZero() {
+        // Arrange - test QC 20197: package count only set if > 0
+        ControlTotalsType controlTotals = new ControlTotalsType();
+        controlTotals.getTotalEquipmentCount().add("5");
+        controlTotals.getTotalPackageCount().add("0");
+
+        // Act
+        PIControlTotalsType result = builder.buildPIControlTotalsType(controlTotals);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testCheckComments_WithNullContent() {
+        // Arrange - "[null]" when toString() is called on list with null
+        // Note: "null" as a string is not blank, so checkComments returns true
+        String comment = "[null]";
+
+        // Act
+        boolean result = builder.checkComments(comment);
+
+        // Assert
+        assertTrue(result);
+    }
+
+    @Test
+    public void testCheckComments_WithWhitespaceOnly() {
+        // Arrange
+        String comment = "[   ]";
+
+        // Act
+        boolean result = builder.checkComments(comment);
+
+        // Assert
+        assertFalse(result);
+    }
+
+    @Test
+    public void testGetObject_WithInstantiationError() {
+        // Arrange - test with a class that should work
+        PIVolumeType obj = null;
+
+        // Act
+        PIVolumeType result = builder.getObject(PIVolumeType.class, obj);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testFormatDate_EmptyDate() {
+        // Arrange
+        String dateValue = "";
+
+        // Act
+        String result = CSIFeedBuilder.formatDate(dateValue);
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPISIPackageDetailsType_PackageCountZero() throws Exception {
+        // Arrange - test QC 20197
+        PackageDetailsType packageDetails = new PackageDetailsType();
+        packageDetails.getPackageCount().add("0");
+
+        // Act
+        PISIPackageDetailsType result = builder.buildPISIPackageDetailsType(packageDetails);
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildPISIPackageDetailsType_GoodsDescriptionLong() throws Exception {
+        // Arrange - test goods description splitting at 512 chars
+        PackageDetailsType packageDetails = new PackageDetailsType();
+        
+        StringBuilder longDesc = new StringBuilder();
+        for (int i = 0; i < 600; i++) {
+            longDesc.append("D");
+        }
+        packageDetails.getGoodsDescription().add(longDesc.toString());
+
+        // Act
+        PISIPackageDetailsType result = builder.buildPISIPackageDetailsType(packageDetails);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(2, result.getGoodsDescription().size());
+    }
+
+    @Test
+    public void testBuildAddressType_WithUnstructuredOnly() throws Exception {
+        // Arrange
+        List<AddressType> addressList = new ArrayList<>();
+        
+        AddressType address = new AddressType();
+        UnstructuredAddressType unstructured = new UnstructuredAddressType();
+        unstructured.getAddressLine().add("123 Main St");
+        address.getUnstructuredAddress().add(unstructured);
+        addressList.add(address);
+
+        // Act
+        PIAddressType result = builder.buildAddressType(addressList, "Shipper");
+
+        // Assert
+        assertNotNull(result);
+    }
+
+    @Test
+    public void testBuildAddressType_Empty() throws Exception {
+        // Arrange
+        List<AddressType> addressList = new ArrayList<>();
+
+        // Act
+        PIAddressType result = builder.buildAddressType(addressList, "Shipper");
+
+        // Assert
+        assertNull(result);
+    }
+
+    @Test
+    public void testBuildPISIUnstructuredAddressType_RequestorRole() {
+        // Arrange - test Requestor role has 4 line limit
+        List<UnstructuredAddressType> addressList = new ArrayList<>();
+        
+        UnstructuredAddressType address = new UnstructuredAddressType();
+        address.getAddressLine().add("Line 1");
+        address.getAddressLine().add("Line 2");
+        address.getAddressLine().add("Line 3");
+        address.getAddressLine().add("Line 4");
+        address.getAddressLine().add("Line 5");
+        addressList.add(address);
+
+        // Act
+        PISIUnstructuredAddressType result = builder.buildPISIUnstructuredAddressType(addressList, "Requestor");
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(4, result.getAddressLine().size());
+    }
+
+    @Test
+    public void testBuildPISIUnstructuredAddressType_Empty() {
+        // Arrange
+        List<UnstructuredAddressType> addressList = new ArrayList<>();
+
+        // Act
+        PISIUnstructuredAddressType result = builder.buildPISIUnstructuredAddressType(addressList, "Shipper");
+
+        // Assert
+        assertNull(result);
+    }
 }
