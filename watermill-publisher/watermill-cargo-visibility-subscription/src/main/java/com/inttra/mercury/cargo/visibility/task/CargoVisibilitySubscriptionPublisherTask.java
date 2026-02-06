@@ -34,7 +34,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class CargoVisibilitySubscriptionPublisherTask implements Task {
@@ -299,14 +298,23 @@ public class CargoVisibilitySubscriptionPublisherTask implements Task {
     /**
      * Filters recipients to include only those eligible for cargo visibility.
      * Eligibility is determined by checking if the participant has cargo visibility access.
+     * If an exception occurs while checking a specific recipient, it logs the error and skips that recipient.
      *
      * @param recipients the set of recipient identifiers to filter
      * @return a set containing only eligible recipients with cargo visibility access
      */
     private Set<String> filterEligibleRecipients(Set<String> recipients) {
-        return recipients.stream()
-                .filter(participantService::hasCargoVisibility)
-                .collect(Collectors.toSet());
+        Set<String> eligibleRecipients = new HashSet<>();
+        for (String recipient : recipients) {
+            try {
+                if (participantService.hasCargoVisibility(recipient)) {
+                    eligibleRecipients.add(recipient);
+                }
+            } catch (Exception e) {
+                log.error("Error while checking cargo visibility eligibility for recipient: {}. Skipping this recipient.", recipient, e);
+            }
+        }
+        return eligibleRecipients;
     }
 
     /**

@@ -132,14 +132,18 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(false);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
-        // Save is not expected to be called because only PARTY1 is eligible and PARTY2 is not
-        // So, verify never
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
-        // Assert
-        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+        // Assert - PARTY1 is eligible, so subscription should be created
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+        
+        CargoVisibilitySubscription saved = captor.getValue();
+        assertThat(saved.getRequestedRecipients()).containsExactly("PARTY1");
+        assertThat(saved.getCarrierBookingNumber()).isEqualTo("BN123");
     }
 
     @Test
@@ -201,14 +205,14 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
         when(participantService.hasCargoVisibility("PARTY2")).thenReturn(true);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.of(existingSubscription));
-        // Save is not expected to be called if no new recipients
-        // So, verify never
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
-        // Assert
-        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+        // Assert - PARTY2 is new and eligible, so subscription should be updated
+        verify(subscriptionDao).save(existingSubscription);
+        assertThat(existingSubscription.getRequestedRecipients()).containsExactlyInAnyOrder("PARTY1", "PARTY2");
     }
 
     @Test
@@ -459,15 +463,52 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         when(participantService.hasCargoVisibility("NOT_ELIGIBLE")).thenReturn(false);
         when(participantService.hasCargoVisibility("ELIGIBLE2")).thenReturn(true);
         when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
-        // Save is not expected to be called if no eligible recipients
-        // So, verify never
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
 
         // Act
         task.execute(Collections.singletonList(message), "test-queue-url");
 
-        // Assert
-        verify(subscriptionDao, never()).save(any(CargoVisibilitySubscription.class));
+        // Assert - ELIGIBLE1 and ELIGIBLE2 are eligible, so subscription should be created
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+
+        CargoVisibilitySubscription saved = captor.getValue();
+        assertThat(saved.getRequestedRecipients()).containsExactlyInAnyOrder("ELIGIBLE1", "ELIGIBLE2");
+        assertThat(saved.getCarrierBookingNumber()).isEqualTo("BN123");
     }
+
+    @Test
+    void filterEligibleRecipients_shouldHandleExceptionsAndContinueProcessing() throws IOException {
+        // Arrange
+        Message message = createMessage("{\"workflowId\":\"wf1\",\"bucket\":\"bucket1\",\"fileName\":\"file1.json\"}");
+        String bookingDetailJson = createValidBookingDetailJsonWithMultipleParties("BN123", "PARTY1", "PARTY2", "PARTY3");
+
+        when(workspaceService.getContent(anyString(), anyString(), any())).thenReturn(bookingDetailJson);
+        when(participantService.hasCargoVisibility("PARTY1")).thenReturn(true);
+        // PARTY2 throws an exception - should be logged and skipped
+        doThrow(new RuntimeException("Service unavailable")).when(participantService).hasCargoVisibility("PARTY2");
+        when(participantService.hasCargoVisibility("PARTY3")).thenReturn(true);
+        when(subscriptionDao.findLatestSubscriptionByBookingNumber("BN123", "CA20")).thenReturn(Optional.empty());
+        when(subscriptionDao.save(any(CargoVisibilitySubscription.class))).thenAnswer(i -> i.getArgument(0));
+
+        // Act
+        task.execute(Collections.singletonList(message), "test-queue-url");
+
+        // Assert - should have processed PARTY1 and PARTY3, skipping PARTY2
+        verify(participantService).hasCargoVisibility("PARTY1");
+        verify(participantService).hasCargoVisibility("PARTY2");
+        verify(participantService).hasCargoVisibility("PARTY3");
+
+        // The subscription SHOULD be saved with PARTY1 and PARTY3 as eligible recipients
+        // The important thing is that the exception for PARTY2 didn't stop processing of PARTY3
+        ArgumentCaptor<CargoVisibilitySubscription> captor = ArgumentCaptor.forClass(CargoVisibilitySubscription.class);
+        verify(subscriptionDao).save(captor.capture());
+        
+        CargoVisibilitySubscription saved = captor.getValue();
+        assertThat(saved.getRequestedRecipients()).containsExactlyInAnyOrder("PARTY1", "PARTY3");
+        assertThat(saved.getCarrierBookingNumber()).isEqualTo("BN123");
+    }
+
 
     @Test
     void processCustomerInitiatedSubscriptionRequest_shouldUpdateExistingSubscription() throws IOException {
@@ -546,7 +587,8 @@ class CargoVisibilitySubscriptionPublisherTaskTest {
         // Add a carrier entry to the partyMap
         String carrierEntry = "{\"partyName\":\"Carrier\",\"partyAlias\":\"CARR\",\"partyINTTRACompanyId\":\"123\"}";
         return String.format(
-                "{\"carrierScac\":\"CA20\"," +
+                "{\"state\":\"CONFIRM\"," +
+                "\"carrierScac\":\"CA20\"," +
                 "\"enrichedAttributes\":{" +
                         "\"multiVersionAttributes\":{\"partyMap\":{\"shipper\":[%s],\"carrier\":[%s]}}," +
                         "\"transactionPartyList\":[{\"partyRole\":\"carrier\",\"partyName\":\"Carrier\",\"partyAlias\":\"CARR\",\"partyINTTRACompanyId\":\"123\"}]" +
