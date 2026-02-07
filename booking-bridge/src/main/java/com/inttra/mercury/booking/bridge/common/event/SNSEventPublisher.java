@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.inttra.mercury.booking.bridge.common.messaging.SNSClient;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.util.Json;
-import com.inttra.mercury.messaging.model.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;

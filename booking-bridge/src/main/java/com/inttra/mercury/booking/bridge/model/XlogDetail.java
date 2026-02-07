@@ -1,70 +1,82 @@
 package com.inttra.mercury.booking.bridge.model;
 
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBAttribute;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBHashKey;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBIgnore;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTable;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTypeConverted;
-import com.amazonaws.services.dynamodbv2.model.StreamViewType;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.inttra.mercury.booking.bridge.dynamo.Expires;
-import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
-import com.inttra.mercury.dynamo.converter.DateToEpochSecond;
-import com.inttra.mercury.dynamo.respository.id.DynamoHashKey;
+import com.inttra.mercury.cloudsdk.database.annotation.TTL;
+import com.inttra.mercury.cloudsdk.database.annotation.Table;
+import com.inttra.mercury.cloudsdk.database.converter.DateEpochSecondAttributeConverter;
+
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbConvertedBy;
+import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
 
 import java.util.Date;
 
-@DynamoDBTable(tableName = "XlogDetail")
+/**
+ * XlogDetail entity for DynamoDB operations.
+ * <p>
+ * Uses AWS SDK v2 Enhanced Client with cloud-sdk annotations.
+ * </p>
+ */
 @Data
 @Builder
 @NoArgsConstructor
-@DynamoDBStream(StreamViewType.KEYS_ONLY)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class XlogDetail implements Expires, DynamoHashKey<String> {
+@Table(name = "XlogDetail")
+@DynamoDbBean
+public class XlogDetail implements Expires {
 
-    @DynamoDBIgnore
     private String xlogId;
 
-    @DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
     private Date createdDate;
 	
-	@DynamoDBAttribute
-    @DynamoDBTypeConverted(converter = DateToEpochSecond.class)
+    @TTL(name = "expiresOn")
     private Date expiresOn;
 
-    public XlogDetail(String xlogId, Date createdDate,Date expiresOn) {
+    public XlogDetail(String xlogId, Date createdDate, Date expiresOn) {
         this.xlogId = xlogId;
         this.createdDate = createdDate;
-		setExpiresOn(expiresOn);
+        setExpiresOn(expiresOn);
     }
 
-    @Override
-    @JsonIgnore
-    @DynamoDBHashKey
-    @DynamoDBAttribute(attributeName = "xlogId")
-    public String getHashKey() {
+    /**
+     * Returns the partition key (xlog ID).
+     *
+     * @return the xlog ID
+     */
+    @DynamoDbPartitionKey
+    public String getXlogId() {
         return xlogId;
     }
-	
-		
 
-    @Override
-    public void setHashKey(String hashKey) {
-        this.xlogId = hashKey;
+    /**
+     * Returns the created date with epoch second conversion.
+     *
+     * @return the created date
+     */
+    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    public Date getCreatedDate() {
+        return createdDate;
     }
-	
-	 public Date getExpiresOn() {
-        return this.expiresOn;
+
+    /**
+     * Returns the expiration date with epoch second conversion.
+     *
+     * @return the expiration date
+     */
+    @DynamoDbConvertedBy(DateEpochSecondAttributeConverter.class)
+    public Date getExpiresOn() {
+        return expiresOn;
     }
 
     public void setExpiresOn(Date expiresOn) {
         // drop millisec precision
-        expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
+        if (expiresOn != null) {
+            expiresOn.setTime((expiresOn.getTime() / 1000) * 1000);
+        }
         this.expiresOn = expiresOn;
     }
 

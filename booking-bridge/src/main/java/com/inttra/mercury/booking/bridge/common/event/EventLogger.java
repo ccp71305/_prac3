@@ -2,9 +2,9 @@ package com.inttra.mercury.booking.bridge.common.event;
 
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.util.Json;
-import com.inttra.mercury.messaging.model.Annotations;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.annotation.Annotations;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;

@@ -1,114 +1,84 @@
 package com.inttra.mercury.booking.bridge.common.messaging;
 
-import com.amazonaws.SdkClientException;
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.ReceiveMessageRequest;
-import com.amazonaws.services.sqs.model.ReceiveMessageResult;
-import com.amazonaws.services.sqs.model.SendMessageRequest;
-import com.inttra.mercury.booking.bridge.common.AWSUtil;
+import com.inttra.mercury.cloudsdk.messaging.api.MessagingClient;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
+import com.inttra.mercury.cloudsdk.messaging.model.ReceiveMessageOptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
-import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.argThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Test class for SQSClient using cloud-sdk-api.
+ * Migrated from AWS SDK 1.x to cloud-sdk-aws.
+ */
 class SQSClientTest {
 
-    private AmazonSQS amazonSQS;
+    private MessagingClient<String> mockMessagingClient;
     private SQSClient sqsClient;
 
     @BeforeEach
     void setUp() {
-        amazonSQS = mock(AmazonSQS.class);
-        sqsClient = new SQSClient(amazonSQS);
+        mockMessagingClient = mock(MessagingClient.class);
+        sqsClient = new SQSClient(mockMessagingClient);
     }
 
     @Test
-    void sendMessage_stringOverload_callsSendMessage() {
-        String target = "queueUrl";
-        String content = "message";
+    void sendMessage_success() {
+        String target = "https://sqs.us-east-1.amazonaws.com/123456789/test-queue";
+        String content = "test message";
+
         sqsClient.sendMessage(target, content);
-        verify(amazonSQS).sendMessage(argThat(req ->
-                target.equals(req.getQueueUrl()) && content.equals(req.getMessageBody())
-        ));
+
+        verify(mockMessagingClient).sendMessage(eq(target), eq(content));
     }
 
     @Test
-    void sendMessage_sdkClientException_retryable_throwsOriginal() throws Exception {
-        String target = "queueUrl";
-        SendMessageRequest req = new SendMessageRequest();
-        SdkClientException ex = new SdkClientException("fail");
-        doThrow(ex).when(amazonSQS).sendMessage(any(SendMessageRequest.class));
-        try (MockedStatic<AWSUtil> awsUtil = mockStatic(AWSUtil.class)) {
-            awsUtil.when(() -> AWSUtil.isRetryable(ex)).thenReturn(true);
+    void sendMessage_exception_wrapsAndThrows() {
+        String target = "https://sqs.us-east-1.amazonaws.com/123456789/test-queue";
+        String content = "test message";
 
-            Method m = SQSClient.class.getDeclaredMethod("sendMessage", String.class, SendMessageRequest.class);
-            m.setAccessible(true);
+        RuntimeException exception = new RuntimeException("Service unavailable");
+        doThrow(exception).when(mockMessagingClient).sendMessage(anyString(), anyString());
 
-            Exception thrown = assertThrows(Exception.class, () ->
-                    m.invoke(sqsClient, target, req)
-            );
-            // Unwrap InvocationTargetException to get the actual exception
-            Throwable cause = thrown.getCause();
-            assertTrue(cause instanceof SdkClientException);
-            assertSame(ex, cause);
-        }
+        RuntimeException thrown = assertThrows(RuntimeException.class, () -> sqsClient.sendMessage(target, content));
+        assertEquals("Sending failed to " + target + ": Service unavailable", thrown.getMessage());
+        assertEquals(exception, thrown.getCause());
     }
 
     @Test
-    void sendMessage_sdkClientException_notRetryable_wrapsAndThrows() throws Exception {
-        String target = "queueUrl";
-        SendMessageRequest req = new SendMessageRequest();
-        SdkClientException ex = new SdkClientException("fail");
-        doThrow(ex).when(amazonSQS).sendMessage(any(SendMessageRequest.class));
-        try (MockedStatic<AWSUtil> awsUtil = mockStatic(AWSUtil.class)) {
-            awsUtil.when(() -> AWSUtil.isRetryable(ex)).thenReturn(false);
+    void deleteMessage_success() {
+        String queueUrl = "https://sqs.us-east-1.amazonaws.com/123456789/test-queue";
+        String receiptHandle = "receipt-handle-123";
 
-            Method m = SQSClient.class.getDeclaredMethod("sendMessage", String.class, SendMessageRequest.class);
-            m.setAccessible(true);
+        sqsClient.deleteMessage(queueUrl, receiptHandle);
 
-            Exception thrown = assertThrows(Exception.class, () ->
-                    m.invoke(sqsClient, target, req)
-            );
-            // Unwrap InvocationTargetException to get the actual exception
-            Throwable cause = thrown.getCause();
-            assertTrue(cause instanceof RuntimeException);
-            assertTrue(cause.getMessage().contains("Sending failed to"));
-            assertSame(ex, cause.getCause());
-        }
-    }
-     
-
-    @Test
-    void deleteMessage_delegatesToAmazonSQS() {
-        String queueUrl = "queue";
-        String handle = "handle";
-        sqsClient.deleteMessage(queueUrl, handle);
-        verify(amazonSQS).deleteMessage(argThat(req ->
-                queueUrl.equals(req.getQueueUrl()) && handle.equals(req.getReceiptHandle())
-        ));
+        verify(mockMessagingClient).deleteMessage(eq(queueUrl), eq(receiptHandle));
     }
 
     @Test
-    void receiveMessage_addsFailedAttemptsAttribute() {
-        ReceiveMessageRequest req = new ReceiveMessageRequest().withQueueUrl("queue");
-        ReceiveMessageResult result = new ReceiveMessageResult();
-        when(amazonSQS.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(result);
+    void receiveMessage_success() {
+        String queueUrl = "https://sqs.us-east-1.amazonaws.com/123456789/test-queue";
+        
+        List<QueueMessage<String>> mockMessages = Collections.emptyList();
+        when(mockMessagingClient.receiveMessages(any(ReceiveMessageOptions.class))).thenReturn(mockMessages);
 
-        ReceiveMessageResult actual = sqsClient.receiveMessage(req);
+        List<QueueMessage<String>> actual = sqsClient.receiveMessage(queueUrl, 10, 5);
 
-        assertSame(result, actual);
-       
+        assertNotNull(actual);
+        assertEquals(0, actual.size());
+        verify(mockMessagingClient).receiveMessages(any(ReceiveMessageOptions.class));
     }
 }

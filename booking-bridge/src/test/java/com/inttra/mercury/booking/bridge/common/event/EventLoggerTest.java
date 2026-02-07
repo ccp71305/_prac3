@@ -1,9 +1,9 @@
 package com.inttra.mercury.booking.bridge.common.event;
 
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
-import com.inttra.mercury.messaging.model.Annotations;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.annotation.Annotations;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

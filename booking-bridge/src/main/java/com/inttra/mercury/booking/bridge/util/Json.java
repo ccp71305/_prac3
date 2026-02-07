@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 
@@ -24,12 +25,16 @@ public final class Json {
 
 
     static {
+        // Register Jdk8Module for better compatibility
+        objectMapper.registerModule(new Jdk8Module());
+        
         // Default LocalDateTimeDeserializer does not respect @JsonFormat setting on the POJO, so
         // registering the formatter is required here
         JavaTimeModule javaTimeModule = new JavaTimeModule();
         javaTimeModule.addDeserializer(
             LocalDateTime.class, new LocalDateTimeDeserializer(DATE_FORMATTER));
         objectMapper.registerModule(javaTimeModule);
+        
         objectMapper.enable(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL);
     }
 

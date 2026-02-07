@@ -1,6 +1,5 @@
 package com.inttra.mercury.booking.bridge.inbound;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.codahale.metrics.annotation.Timed;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -10,11 +9,12 @@ import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.inbound.service.BookingBridgeService;
 import com.inttra.mercury.booking.bridge.util.Json;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -55,16 +55,16 @@ public class BookingBridgeProcessorTask {
     }
 
     @Timed
-	public Future<?> process(List<Message> messages, Consumer<Message> successCallback) {
+	public Future<?> process(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
         return executor.submit(() -> {execute(messages, successCallback);});
     }
 
 
     @Timed
-    public void execute(List<Message> messages, Consumer<Message> successCallback) {
+    public void execute(List<QueueMessage<String>> messages, Consumer<QueueMessage<String>> successCallback) {
     	log.debug("Processing Messages: ");
     	if (messages != null && !messages.isEmpty()) {
-    		for (Message message : messages) {
+    		for (QueueMessage<String> message : messages) {
     			try {
     				execute(message, successCallback);
     			}
@@ -76,13 +76,13 @@ public class BookingBridgeProcessorTask {
     }
 
 	@Timed
-	public void execute(Message message, Consumer<Message> successCallback) {
+	public void execute(QueueMessage<String> message, Consumer<QueueMessage<String>> successCallback) {
 		MetaData metaData = null;
 		boolean success = false;
 		Map<String, String> tokens = new HashMap<>();
 		String workflowId = null;
 		try {
-			metaData = Json.fromJsonString(message.getBody(), MetaData.class);
+			metaData = Json.fromJsonString(message.getPayload(), MetaData.class);
 			String xlogId = metaData.getProjections() != null ? metaData.getProjections().get(MetaData.Projection.XLOG_ID) : null;
 			workflowId = metaData.getWorkflowId();
 			eventLogger.logStartRunEventWithMessage(metaData);
@@ -92,6 +92,7 @@ public class BookingBridgeProcessorTask {
 				success = true;
 			}
 		}catch(Exception e){
+			log.error("Error processing message: {}", e.getMessage(), e);
 			exceptionHandler(message,e,tokens);
 		}finally{
 			successCallback.accept(message);
@@ -104,11 +105,11 @@ public class BookingBridgeProcessorTask {
 	}
 
 
-	void exceptionHandler(Message sqsMessage, Exception exception, Map<String, String> tokens) {
+	void exceptionHandler(QueueMessage<String> sqsMessage, Exception exception, Map<String, String> tokens) {
 		String dlq =  bookingBridgeConfig.getInQueueUrl()+"_dlq";
 		try {
 			log.info("Moving SQS Message: {} to DLQ {}", sqsMessage.getMessageId(), dlq);
-			sqsClient.sendMessage(dlq, sqsMessage.getBody());
+			sqsClient.sendMessage(dlq, sqsMessage.getPayload());
 			tokens.put(EventGenerator.TOKEN_DLQ, dlq);
 		} catch (Exception e) {
 			log.error("Could not send SQS Message {} to DLQ SQS {}", sqsMessage.getMessageId(), dlq, e);

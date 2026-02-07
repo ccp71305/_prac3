@@ -8,7 +8,9 @@ import com.inttra.mercury.booking.bridge.common.event.SNSEventPublisher;
 import com.inttra.mercury.booking.bridge.common.listener.Listener;
 import com.inttra.mercury.booking.bridge.common.listener.SQSListener;
 import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
+import com.inttra.mercury.booking.bridge.dao.XlogDetailDao;
 import com.inttra.mercury.booking.bridge.inbound.BookingBridgeProcessorTask;
+import com.inttra.mercury.cloudsdk.notification.api.NotificationService;
 import com.inttra.mercury.config.ServiceDefinition;
 import io.dropwizard.core.setup.Environment;
 import jakarta.ws.rs.client.Client;
@@ -36,9 +38,6 @@ class BookingBridgeApplicationInjectorTest {
         bookingBridgeConfig = mock(BookingBridgeConfig.class);
         environment = mock(Environment.class);
 
-        var dynamoDbConfig = mock(com.inttra.mercury.dynamo.respository.module.DynamoDbConfig.class);
-        when(dynamoDbConfig.getRegionEndpoint()).thenReturn("dummy-endpoint");
-        when(bookingBridgeConfig.getDynamoDbConfig()).thenReturn(dynamoDbConfig);
 
         ServiceDefinition auth = new ServiceDefinition("auth", "uri");
         ServiceDefinition mr = new ServiceDefinition("message-register", "uri");
@@ -46,6 +45,7 @@ class BookingBridgeApplicationInjectorTest {
         when(bookingBridgeConfig.getWaitTimeSeconds()).thenReturn(1);
         when(bookingBridgeConfig.getMaxNumberOfMessages()).thenReturn(1);
         when(bookingBridgeConfig.getInQueueUrl()).thenReturn("dummy");
+        when(bookingBridgeConfig.getSnsTopicARN()).thenReturn("arn:aws:sns:us-east-1:123456789:test-topic");
         when(bookingBridgeConfig.getMqConfig()).thenReturn(null);
     }
 
@@ -99,6 +99,10 @@ class BookingBridgeApplicationInjectorTest {
                     .toInstance(new ServiceDefinition("message-register", "uri"));
             bind(ExecutorService.class).annotatedWith(Names.named("processor"))
                     .toInstance(Executors.newSingleThreadExecutor());
+            
+            // Mock dependencies that require AWS setup or modules not installed in tests
+            bind(XlogDetailDao.class).toInstance(mock(XlogDetailDao.class));
+            bind(NotificationService.class).toInstance(mock(NotificationService.class));
         }
     }
 }
