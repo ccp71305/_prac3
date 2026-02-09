@@ -6,8 +6,8 @@ import com.amazonaws.services.lambda.runtime.ClientContext;
 import com.amazonaws.services.lambda.runtime.LambdaLogger;
 import com.amazonaws.services.lambda.runtime.events.SNSEvent;
 import com.inttra.mercury.partnerintegration.Authorizer;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.io.IOException;
@@ -85,7 +85,7 @@ public class BookingOutboundReprocessTest {
         BookingOutboundReprocess handler = new BookingOutboundReprocess(authorizer);
 
         Boolean result = handler.handleRequest(null, context);
-        Assert.assertTrue(result);
+        Assertions.assertTrue(result);
     }
 
     @Test
@@ -97,7 +97,7 @@ public class BookingOutboundReprocessTest {
 
         SNSEvent event = buildEvent("badline", "id-1");
         Boolean result = handler.handleRequest(event, context);
-        Assert.assertFalse(result);
+        Assertions.assertFalse(result);
     }
 
     @Test
@@ -124,7 +124,7 @@ public class BookingOutboundReprocessTest {
         event.setRecords(records);
 
         Boolean result = handler.handleRequest(event, context);
-        Assert.assertTrue(result);
+        Assertions.assertTrue(result);
     }
 
     @Test
@@ -143,7 +143,7 @@ public class BookingOutboundReprocessTest {
         m.invoke(handler, sns, logger, new DummyService());
 
         // Verify something was logged
-        Assert.assertTrue(logger.getLogs().stream().anyMatch(s -> s.contains("Booking Reprocess invoked"))
+        Assertions.assertTrue(logger.getLogs().stream().anyMatch(s -> s.contains("Booking Reprocess invoked"))
                 || logger.getLogs().stream().anyMatch(s -> s.contains("Payload")));
     }
 
@@ -162,10 +162,10 @@ public class BookingOutboundReprocessTest {
         m.setAccessible(true);
         try {
             m.invoke(handler, sns, logger, new DummyService());
-            Assert.fail("Expected exception");
+            Assertions.fail("Expected exception");
         } catch (Exception e) {
             // Ensure error was logged
-            Assert.assertTrue(logger.getLogs().stream().anyMatch(s -> s.contains("Could not reprocess booking")));
+            Assertions.assertTrue(logger.getLogs().stream().anyMatch(s -> s.contains("Could not reprocess booking")));
         }
     }
 
@@ -193,6 +193,6 @@ public class BookingOutboundReprocessTest {
         m.invoke(handler, sns2, logger, new DummyService());
 
         // No new logs should be added for ignored inputs
-        Assert.assertEquals(logsAfterFirst, logger.getLogs().size());
+        Assertions.assertEquals(logsAfterFirst, logger.getLogs().size());
     }
 }
