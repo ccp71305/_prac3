@@ -3,7 +3,7 @@ package com.inttra.mercury.booking.bridge.common.event;
 import com.inttra.mercury.booking.bridge.common.messaging.SNSClient;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.util.Json;
-import com.inttra.mercury.messaging.model.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

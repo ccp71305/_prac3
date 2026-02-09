@@ -1,169 +1,68 @@
 package com.inttra.mercury.booking.bridge.dynamo;
 
-import com.amazonaws.services.dynamodbv2.AmazonDynamoDB;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBMapper;
-import com.amazonaws.services.dynamodbv2.datamodeling.DynamoDBTableMapper;
-import com.amazonaws.services.dynamodbv2.model.CreateGlobalSecondaryIndexAction;
-import com.amazonaws.services.dynamodbv2.model.CreateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.DescribeTableResult;
-import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndex;
-import com.amazonaws.services.dynamodbv2.model.GlobalSecondaryIndexUpdate;
-import com.amazonaws.services.dynamodbv2.model.ProvisionedThroughput;
-import com.amazonaws.services.dynamodbv2.model.SSESpecification;
-import com.amazonaws.services.dynamodbv2.model.StreamSpecification;
-import com.amazonaws.services.dynamodbv2.model.TimeToLiveSpecification;
-import com.amazonaws.services.dynamodbv2.model.UpdateTableRequest;
-import com.amazonaws.services.dynamodbv2.model.UpdateTimeToLiveRequest;
-import com.amazonaws.services.dynamodbv2.util.TableUtils;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.model.XlogDetail;
-import com.inttra.mercury.dynamo.annotation.DynamoDBStream;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import com.inttra.mercury.util.CollectionSupport;
-import io.dropwizard.core.cli.ConfiguredCommand;
-import io.dropwizard.core.setup.Bootstrap;
-import net.sourceforge.argparse4j.inf.Namespace;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.inttra.mercury.cloudsdk.database.command.DynamoDbAdminCommand;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
+import com.inttra.mercury.cloudsdk.database.config.DynamoDbClientConfig;
+import lombok.extern.slf4j.Slf4j;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
-import static com.amazonaws.services.dynamodbv2.util.TableUtils.waitUntilActive;
+/**
+ * DynamoDB admin command for BookingBridge service using cloud-sdk-aws wrappers.
+ * <p>
+ * This command extends {@link DynamoDbAdminCommand} and creates/manages the following DynamoDB tables:
+ * <ul>
+ *   <li><strong>XlogDetail</strong> - Xlog detail storage with TTL support</li>
+ * </ul>
+ * <p>
+ * The command provides:
+ * <ul>
+ *   <li>Automatic table metadata extraction from entity annotations</li>
+ *   <li>Automatic TTL configuration</li>
+ *   <li>Consistent error handling and logging</li>
+ *   <li>Table name prefix management</li>
+ * </ul>
+ *
+ * <h3>Configuration</h3>
+ * The command reads configuration from {@link BookingBridgeConfig} which includes:
+ * <ul>
+ *   <li>DynamoDB region and endpoint</li>
+ *   <li>Table name environment prefix</li>
+ *   <li>Provisioned throughput settings</li>
+ *   <li>Credentials configuration</li>
+ * </ul>
+ *
+ * @see DynamoDbAdminCommand
+ */
+@Slf4j
+public class CreateTables extends DynamoDbAdminCommand<BookingBridgeConfig> {
 
-public class CreateTables extends ConfiguredCommand<BookingBridgeConfig> {
+    /** List of entity classes representing BookingBridge DynamoDB tables. */
+    private static final List<Class<?>> ENTITY_CLASSES = List.of(
+        XlogDetail.class
+    );
 
-    private static final Logger logger = LoggerFactory.getLogger(CreateTables.class);
-
-    private static final Long lowerThroughPutCapacity = 5L;
-
+    /** Default constructor. */
     public CreateTables() {
-        super("create-tables", "Create the booking-bridge DynamoDB tables");
+        super(ENTITY_CLASSES);
+        log.info("CreateTables initialized with {} entity classes", ENTITY_CLASSES.size());
     }
 
     @Override
-    public void run(Bootstrap<BookingBridgeConfig> bootstrap, Namespace namespace,
-                    BookingBridgeConfig bookingBridgeConfig) throws Exception {
-    	
-    	DynamoDbConfig dynamoDbConfig = bookingBridgeConfig.getDynamoDbConfig();
-
-        AmazonDynamoDB client = DynamoSupport.newClient(dynamoDbConfig);
-
-        DynamoDBMapper mapper = DynamoSupport.newMapper(client, dynamoDbConfig);
-
-        List<Class<?>> tables = CollectionSupport.list(XlogDetail.class);
-
-        for (Class<?> table : tables) {
-
-           /* // Override default configs to lower limits for Unique Id table
-            if (table == UniqueId.class || table == SequenceId.class) {
-                dynamoDbConfig.setWriteCapacityUnits(lowerThroughPutCapacity);
-                dynamoDbConfig.setReadCapacityUnits(lowerThroughPutCapacity);
-            }*/
-
-        	DynamoDBTableMapper<?, ?, ?> tableMapper = mapper.newTableMapper(table);
-            if (createTableIfNotExists(client, mapper, table, dynamoDbConfig)) {
-                String tableName = tableMapper.describeTable().getTableName();
-                logger.info(String.format("Created %s", tableName));
-                waitUntilActive(client,tableName);
-                try {
-                    if (Expires.class.isAssignableFrom(table)) {
-                        UpdateTimeToLiveRequest updateTimeToLiveRequest = new UpdateTimeToLiveRequest();
-                        updateTimeToLiveRequest.setTableName(tableName);
-                        TimeToLiveSpecification timeToLiveSpecification = new TimeToLiveSpecification();
-                        timeToLiveSpecification.setAttributeName(Expires.EXPIRES_ON_ATTRIBUTE_NAME);
-                        timeToLiveSpecification.setEnabled(true);
-                        updateTimeToLiveRequest.setTimeToLiveSpecification(timeToLiveSpecification);
-                        client.updateTimeToLive(updateTimeToLiveRequest);
-                        logger.info(String.format("Set TTL on table %s", tableName));
-                    }
-                } catch (Exception e) {
-                    logger.warn(String.format("Unable to set TTL on table %s", tableName));
-                }
-            } else {
-                logger.warn(String.format("Table for class %s already exists, skipping", table));
-            }
-        }
-
-        logger.info("Created tables");
-    }
-    
-    private boolean createTableIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, DynamoDbConfig dynamoDbConfig) {
-    	
-        ProvisionedThroughput provisionedThroughput = new ProvisionedThroughput(
-        		dynamoDbConfig.getReadCapacityUnits(),
-                dynamoDbConfig.getWriteCapacityUnits());
-        
-        CreateTableRequest createTableReq = mapper.generateCreateTableRequest(clazz)
-        		.withProvisionedThroughput(provisionedThroughput)
-        		.withSSESpecification(new SSESpecification().withEnabled(dynamoDbConfig.isSseEnabled()));
-        
-        if (clazz.isAnnotationPresent(DynamoDBStream.class)) {
-        	DynamoDBStream annotation = clazz.getAnnotation(DynamoDBStream.class);
-        	StreamSpecification streamSpec = new StreamSpecification()
-        			.withStreamEnabled(true)
-        			.withStreamViewType(annotation.value());
-        	createTableReq.setStreamSpecification(streamSpec);
+    protected DynamoDbClientConfig resolveClientConfig(final BookingBridgeConfig configuration) {
+        if (configuration == null) {
+            throw new IllegalArgumentException("configuration must not be null");
         }
         
-        if (createTableReq.getGlobalSecondaryIndexes() != null) {
-        	createTableReq.getGlobalSecondaryIndexes().forEach(x -> x.setProvisionedThroughput(provisionedThroughput));
+        final BaseDynamoDbConfig dynamoConfig = configuration.getDynamoDbConfig();
+        if (dynamoConfig == null) {
+            throw new IllegalArgumentException("dynamoDbConfig must not be null");
         }
-        
-        return TableUtils.createTableIfNotExists(client, createTableReq) || createGlobalSecondaryIndexesIfNotExists(client, mapper, clazz, createTableReq);
 
+        return dynamoConfig.toClientConfigBuilder()
+            .consistentRead(false)
+            .build();
     }
-    
-    private boolean createGlobalSecondaryIndexesIfNotExists(AmazonDynamoDB client, DynamoDBMapper mapper, Class<?> clazz, CreateTableRequest createTableReq) {
-
-    	boolean didUpdate = false;
-    	
-    	String tableName = createTableReq.getTableName();
-    	
-    	DescribeTableResult result = client.describeTable(tableName);
-    	
-    	Set<String> existing = Optional.ofNullable(result.getTable().getGlobalSecondaryIndexes())
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.map(y -> y.getIndexName())
-    			.collect(Collectors.toSet());
-    	
-    	Map<String, GlobalSecondaryIndex> configured = Optional.ofNullable(createTableReq.getGlobalSecondaryIndexes())
-    			.orElse(Collections.emptyList())
-    			.stream()
-    			.collect(Collectors.toMap(x -> x.getIndexName(), y -> y));
-    	
-    	for (Map.Entry<String, GlobalSecondaryIndex> me : configured.entrySet()) {
-    		
-    		String indexName = me.getKey();
-    		GlobalSecondaryIndex gsi = me.getValue();
-    		
-    		if (!existing.contains(indexName)) {
-    			
-    			CreateGlobalSecondaryIndexAction create = new CreateGlobalSecondaryIndexAction()
-    					.withIndexName(indexName)
-    					.withKeySchema(gsi.getKeySchema())
-    					.withProjection(gsi.getProjection())
-    					.withProvisionedThroughput(gsi.getProvisionedThroughput());
-    			
-    			UpdateTableRequest updateTableRequest = new UpdateTableRequest()
-    					.withTableName(tableName)
-    					.withAttributeDefinitions(createTableReq.getAttributeDefinitions())
-    					.withGlobalSecondaryIndexUpdates(new GlobalSecondaryIndexUpdate().withCreate(create));
-    			
-    			client.updateTable(updateTableRequest);
-    			
-    			logger.info(String.format("Created global secondary index %s on table %s", me.getKey(), tableName));
-    			
-    			didUpdate = true;
-    		}
-    	}
-    	
-    	return didUpdate;
-    }
-
 }

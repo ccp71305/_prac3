@@ -4,9 +4,9 @@ import com.google.common.collect.ImmutableMap;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import com.inttra.mercury.booking.bridge.util.Json;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
-import com.inttra.mercury.messaging.model.WorkflowAware;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
+import com.inttra.mercury.cloudsdk.notification.workflow.WorkflowAware;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -19,10 +19,8 @@ public class EventGenerator {
 
 
     public static final String TOKEN_DLQ = "dlq";
-    private static final String START_RUN = "startRun";
     private static final String CLOSE_RUN = "closeRun";
     private static final String START_WORKLOW = "startWorkflow";
-    private static final String CLOSE_WORKLOW = "closeWorkflow";
     public static final String DROP_OFF_QUEUE = "dropOffQueue";
     private static final String PICK_UP_QUEUE = "pickupQueue";
     private static final String SYSTEM = "system";
@@ -50,7 +48,7 @@ public class EventGenerator {
                                   final String componentName,
                                   final String queueUrl) {
 
-        HashMap tokens = new HashMap<>();
+        Map<String, String> tokens = new HashMap<>();
         tokens.put(PICK_UP_QUEUE, queueUrl);
 
             return eventFromWorkflowAware(workflowAware)

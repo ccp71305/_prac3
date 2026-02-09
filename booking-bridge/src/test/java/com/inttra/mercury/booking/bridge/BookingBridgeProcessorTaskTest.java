@@ -1,10 +1,10 @@
 package com.inttra.mercury.booking.bridge;
 
-import com.amazonaws.services.sqs.model.Message;
 import com.inttra.mercury.booking.bridge.common.event.EventGenerator;
 import com.inttra.mercury.booking.bridge.common.event.EventLogger;
 import com.inttra.mercury.booking.bridge.common.messaging.SNSClient;
 import com.inttra.mercury.booking.bridge.common.messaging.SQSClient;
+import com.inttra.mercury.cloudsdk.messaging.api.QueueMessage;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
 import com.inttra.mercury.booking.bridge.dao.XlogDetailDao;
 import com.inttra.mercury.booking.bridge.inbound.BookingBridgeProcessorTask;
@@ -16,8 +16,8 @@ import com.inttra.mercury.booking.bridge.networkservices.NetworkServiceClient;
 import com.inttra.mercury.booking.bridge.networkservices.messageRegister.MessageRegisterService;
 import com.inttra.mercury.booking.bridge.util.Json;
 import com.inttra.mercury.config.ServiceDefinition;
-import com.inttra.mercury.messaging.model.Event;
-import com.inttra.mercury.messaging.model.MetaData;
+import com.inttra.mercury.cloudsdk.notification.workflow.Event;
+import com.inttra.mercury.cloudsdk.notification.workflow.MetaData;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +35,6 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
@@ -106,8 +105,9 @@ public class BookingBridgeProcessorTaskTest {
         metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
 
         //When
-        Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        @SuppressWarnings("unchecked")
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
         Map<String,String> respC = new HashMap<>();
         respC.put("response","CREATED");
@@ -127,7 +127,8 @@ public class BookingBridgeProcessorTaskTest {
         when(bookingBridgeConfig.getMqConfig()).thenReturn(mqConfig);
         when(mqConfig.getQueueName()).thenReturn("MIS.PICKUP.I");
 
-        Consumer<Message> successCallback = mock(Consumer.class);
+        @SuppressWarnings("unchecked")
+        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
         //Then
         try {
@@ -157,8 +158,9 @@ public class BookingBridgeProcessorTaskTest {
         metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
 
         //When
-        Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        @SuppressWarnings("unchecked")
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
         Map<String,String> respC = new HashMap<>();
         respC.put("response","CREATED");
@@ -168,12 +170,13 @@ public class BookingBridgeProcessorTaskTest {
         respU.put("response","UPDATED");
         when(networkServiceClient.put(any(),any(),any())).thenReturn(respU);
 
+        Date now = new Date();
         when(xlogDetailDao.findByXlogId(any())).
-                thenReturn(Arrays.asList(XlogDetail.builder().xlogId("12345").expiresOn(new Date()).build()));
+                thenReturn(Arrays.asList(new XlogDetail("12345", now, now)));
 
         doNothing().when(snsClient).sendMessage(any(), any());
 
-        Consumer<Message> successCallback = mock(Consumer.class);
+        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
         //Then
         try {
@@ -206,8 +209,9 @@ public class BookingBridgeProcessorTaskTest {
         metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
 
         //When
-        Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        @SuppressWarnings("unchecked")
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
 
         Map<String,String> respC = new HashMap<>();
         respC.put("response","DUPLICATE");
@@ -215,12 +219,14 @@ public class BookingBridgeProcessorTaskTest {
 
         doNothing().when(snsClient).sendMessage(any(), any());
 
-        Consumer<Message> successCallback = mock(Consumer.class);
+        @SuppressWarnings("unchecked")
+        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
         Future<?> f = processor.process(Collections.singletonList(message), successCallback);
         //Then
         try {
             f.get();
             verify(xlogDetailDao,never()).findByXlogId(any());
+            @SuppressWarnings("unchecked")
             ArgumentCaptor<Map<String, String>> tokens = ArgumentCaptor.forClass(Map.class);
             verify(eventLogger).logCloseRunEvent(any(), eq(Event.SubType.CLOSE_WORKFLOW),
                     any(), any(), eq(true), tokens.capture());
@@ -245,8 +251,9 @@ public class BookingBridgeProcessorTaskTest {
         metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
 
         //When
-        Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        @SuppressWarnings("unchecked")
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
         when(message.getMessageId()).thenReturn("123");
 
         Map<String,String> respC = new HashMap<>();
@@ -264,7 +271,8 @@ public class BookingBridgeProcessorTaskTest {
         String dlqUrl = "test-queue_dlq";
         when(bookingBridgeConfig.getInQueueUrl()).thenReturn("test-queue");
         doNothing().when(sqsClient).sendMessage(eq(dlqUrl), eq("Test message body"));
-        Consumer<Message> successCallback = mock(Consumer.class);
+        @SuppressWarnings("unchecked")
+        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
         try {
             Future<?> f = processor.process(Collections.singletonList(message), successCallback);
             f.get();
@@ -282,8 +290,9 @@ public class BookingBridgeProcessorTaskTest {
         metaData.getProjections().put(MetaData.Projection.XLOG_ID,"12345");
 
         //When
-        Message message = mock(Message.class);
-        when(message.getBody()).thenReturn(Json.toJsonString(metaData));
+        @SuppressWarnings("unchecked")
+        QueueMessage<String> message = mock(QueueMessage.class);
+        when(message.getPayload()).thenReturn(Json.toJsonString(metaData));
         when(message.getMessageId()).thenReturn("123");
 
         Map<String,String> respC = new HashMap<>();
@@ -301,7 +310,7 @@ public class BookingBridgeProcessorTaskTest {
         String dlqUrl = "test-queue_dlq";
         when(bookingBridgeConfig.getInQueueUrl()).thenReturn("test-queue");
         doThrow(new RuntimeException()).when(sqsClient).sendMessage(eq(dlqUrl), any());
-        Consumer<Message> successCallback = mock(Consumer.class);
+        Consumer<QueueMessage<String>> successCallback = mock(Consumer.class);
         try {
             Future<?> f = processor.process(Collections.singletonList(message), successCallback);
             f.get();

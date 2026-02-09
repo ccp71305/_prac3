@@ -44,7 +44,12 @@ public class ListenerManagerTest {
     void testStartAndStop() throws Exception {
         manager.start();
         // Give some time for threads to run
-        Thread.sleep(100);
+        // Wait up to 2 seconds for the listener to start
+        int attempts = 0;
+        while (!listener1.started.get() && attempts < 20) {
+            Thread.sleep(100);
+            attempts++;
+        }
         assertTrue(listener1.started.get());
 
         manager.stop();

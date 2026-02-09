@@ -2,29 +2,24 @@ package com.inttra.mercury.booking.bridge.config;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.inttra.mercury.booking.bridge.mq.MQConfig;
+import com.inttra.mercury.cloudsdk.database.config.BaseDynamoDbConfig;
 import com.inttra.mercury.config.ApplicationConfiguration;
-import com.inttra.mercury.dynamo.respository.module.DynamoDbConfig;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.validator.constraints.NotEmpty;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
 public class BookingBridgeConfig extends ApplicationConfiguration {
 
-    @Valid
     @NotNull
-    private DynamoDbConfig dynamoDbConfig;
-
-    @NotNull
-    @NotEmpty
+    @NotBlank
     private String inQueueUrl;
 
     @NotNull
-    @NotEmpty
+    @NotBlank
     private String snsTopicARN;
 
     @JsonProperty
@@ -41,5 +36,8 @@ public class BookingBridgeConfig extends ApplicationConfiguration {
     private int maxDelay = 10000;
 
     private int baseDelay = 100;
+
+    @JsonProperty("dynamoDbConfig")
+    private BaseDynamoDbConfig dynamoDbConfig;
 
 }

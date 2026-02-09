@@ -23,6 +23,7 @@ serviceDefinitions:
 
 dynamoDbConfig:
   environment: inttra2_qa_booking
+  region: us-east-1
   readCapacityUnits: 25
   writeCapacityUnits: 25
   sseEnabled: false

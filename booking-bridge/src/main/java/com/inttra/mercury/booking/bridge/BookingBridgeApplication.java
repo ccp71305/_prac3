@@ -10,6 +10,8 @@ import com.inttra.mercury.booking.bridge.config.BookingBridgeAppLifecycleListene
 import com.inttra.mercury.booking.bridge.config.BookingBridgeApplicationInjector;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeApplicationModule;
 import com.inttra.mercury.booking.bridge.config.BookingBridgeConfig;
+import com.inttra.mercury.booking.bridge.config.BookingBridgeDynamoModule;
+import com.inttra.mercury.booking.bridge.config.BookingBridgeMessagingModule;
 import com.inttra.mercury.booking.bridge.dynamo.CreateTables;
 import com.inttra.mercury.booking.bridge.mq.MQService;
 import io.dropwizard.core.setup.Environment;
@@ -40,11 +42,13 @@ public class BookingBridgeApplication {
     }
 
     public static InttraServer<BookingBridgeConfig> newServer() {
-        InttraServer server = InttraServer.<BookingBridgeConfig>builder()
+        InttraServer<BookingBridgeConfig> server = InttraServer.<BookingBridgeConfig>builder()
                 .moduleGenerator(BookingBridgeApplicationInjector::generator)
                 .command(new CreateTables())
                 .configurationClass(BookingBridgeConfig.class)
                 .moduleGenerator((c, e) -> new BookingBridgeApplicationModule(e))
+                .moduleGenerator((c, e) -> new BookingBridgeMessagingModule(c))
+                .moduleGenerator((c, e) -> new BookingBridgeDynamoModule(c, e))
                 .postSetupHook(BookingBridgeApplication::configureLifecycle)
                 .postSetupHook(BookingBridgeApplication::startListener)
                 .build();
