@@ -15,7 +15,7 @@ app_dir=lambda/auth-tokens-archive
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package -P mercury-commons -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package sonar:sonar -P mercury-commons,sonar -D sonar.projectName=Ocean-Logistics-Auth-Tokens-Archive -D sonar.projectKey=mercury-services.lambda-auth-tokens-archive -D sonar.projectVersion=${RELEASE} -P mercury-commons -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 # maven compile and package
 # jar_s3_key=inttra-deployment/lambda/${app}/${ReleaseNumber}.${BuildNumber}/build/${rel_name}.jar.gz
