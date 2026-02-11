@@ -7,9 +7,9 @@ import com.inttra.mercury.partnerintegration.Authorizer;
 import com.inttra.mercury.bookingoutbound.reprocess.BookingOutboundReprocess;
 import com.inttra.mercury.bookingoutbound.reprocess.BookingOutboundService;
 import com.inttra.mercury.partnerintegration.Token;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import javax.ws.rs.core.Response;
@@ -40,7 +40,7 @@ public class BookingOutboundReprocessTest {
   private BookingOutboundService outboundService;
   private ObjectMapper om;
 
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     processor = new BookingOutboundReprocess(authorizer);
     outboundService = Mockito.mock(BookingOutboundService.class);
@@ -65,7 +65,7 @@ public class BookingOutboundReprocessTest {
       System.out.println(objectMapper.writeValueAsString(snsEvent));
       Mockito.when(outboundService.postReprocessRequest(any(), any(), any(), any(), any())).thenReturn(Response.Status.OK.getStatusCode());
       Boolean handleResponse = processor.handleRequest(snsEvent, lambdaContext);
-      Assert.assertTrue(handleResponse);
+      Assertions.assertTrue(handleResponse);
   }
 
   private static final String getResourceAsString(String resource) throws IOException {
