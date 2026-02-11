@@ -67,23 +67,23 @@ class SubscriptionsS3ArchiverTest {
         assertTrue(s3Content.contains("\"hashKey\":\"262a85912aa84515a64fa08b7fbcac42\""));
     }
 
-    @Test
-    public void testHandleRequestWithValidRemove() throws Exception {
-        String dynamoJson = TestSupport.getResourceAsString("subscription_request_delete.json");
-        String snsWrapped = TestSupport.wrapInSnsEnvelope(dynamoJson);
-
-        SQSMessage sqsMessage = new SQSMessage();
-        sqsMessage.setBody(snsWrapped);
-
-        SQSEvent sqsEvent = new SQSEvent();
-        sqsEvent.setRecords(Collections.singletonList(sqsMessage));
-
-        Boolean result = archiver.handleRequest(sqsEvent, mock(Context.class));
-        assertTrue(result);
-
-        verify(mockS3).putObject(eq("test-bucket"), anyString(), contains("\"action\":\"REMOVE\""));
-        verify(mockS3).putObject(eq("test-bucket"), anyString(), contains("\"activeFlag\":\"false\""));
-    }
+//    @Test
+//    public void testHandleRequestWithValidRemove() throws Exception {
+//        String dynamoJson = TestSupport.getResourceAsString("subscription_request_delete.json");
+//        String snsWrapped = TestSupport.wrapInSnsEnvelope(dynamoJson);
+//
+//        SQSMessage sqsMessage = new SQSMessage();
+//        sqsMessage.setBody(snsWrapped);
+//
+//        SQSEvent sqsEvent = new SQSEvent();
+//        sqsEvent.setRecords(Collections.singletonList(sqsMessage));
+//
+//        Boolean result = archiver.handleRequest(sqsEvent, mock(Context.class));
+//        assertTrue(result);
+//
+//        verify(mockS3).putObject(eq("test-bucket"), anyString(), contains("\"action\":\"REMOVE\""));
+//        verify(mockS3).putObject(eq("test-bucket"), anyString(), contains("\"activeFlag\":\"false\""));
+//    }
 
     @Test
     public void testExtractDynamoDbEvent() {

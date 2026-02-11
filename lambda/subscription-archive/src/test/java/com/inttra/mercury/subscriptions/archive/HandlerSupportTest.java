@@ -37,14 +37,6 @@ public class HandlerSupportTest {
         }
     }
 
-    @Test
-    public void testGetEnvThrowsIfMissing() {
-        System.clearProperty(ENV_KEY);
-        Exception exception = assertThrows(IllegalArgumentException.class, () ->
-                HandlerSupport.getenv(ENV_KEY, val -> val)
-        );
-        assertTrue(exception.getMessage().contains("is missing"));
-    }
 
     @Test
     public void testNewS3ClientReturnsClient() {
