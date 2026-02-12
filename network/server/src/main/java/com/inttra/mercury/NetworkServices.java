@@ -136,6 +136,9 @@ import com.inttra.mercury.partnerships.service.PartnershipInttraService;
 import com.inttra.mercury.partnerships.service.PartnershipService;
 import com.inttra.mercury.paymentterms.persistence.PaymentTermsMapper;
 import com.inttra.mercury.paymentterms.resources.PaymentTermsResource;
+import com.inttra.mercury.participantaddon.persistence.ParticipantAddOnsMapper;
+import com.inttra.mercury.participantaddon.resources.ParticipantAddOnsResource;
+import com.inttra.mercury.participantaddon.resources.ParticipantAddOnsResource;
 import com.inttra.mercury.providers.common.persistance.ProviderConfigurationMapper;
 import com.inttra.mercury.providers.common.persistance.ProviderInvocationMapper;
 import com.inttra.mercury.providers.common.resource.ProviderConfigurationResource;
@@ -250,7 +253,7 @@ public class NetworkServices {
                                 PaymentTermsMapper.class,
                                 EORIValidationResultMapper.class,
                                 CarrierEBLProviderConnectionMapper.class,
-                                EBLProviderMapper.class, StatusMapper.class);
+                                EBLProviderMapper.class, StatusMapper.class,ParticipantAddOnsMapper.class);
 
                 // Add mapper classes to XlogDB
                 List<Class<?>> xlogDBMapperClasses = Arrays.asList(XlogMapper.class);
@@ -324,7 +327,8 @@ public class NetworkServices {
                                 DomainWhitelistResource.class,
                                 PaymentTermsResource.class,
                                 EORIServiceResource.class,
-                                StatusResource.class));
+                                StatusResource.class,
+                                ParticipantAddOnsResource.class));
 
                 List<Task> taskList = new ArrayList<>(Arrays.asList(
                                 new CountryMasterDataUpload(),
