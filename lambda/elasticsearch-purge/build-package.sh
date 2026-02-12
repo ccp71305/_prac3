@@ -15,7 +15,7 @@ app_dir=lambda/elasticsearch-purge
 src_dir=$(pwd)
 rel_name=${app}-${ReleaseNumber}.${BuildNumber}
 
-$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package sonar:sonar -P mercury-commons, sonar -Dsonar.projectName=Ocean-Logistics-ElasticSearch-Purge -Dsonar.projectKey=mercury-services.lambda-elasticsearch-purge -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
+$M2_HOME/bin/mvn -Dorg.slf4j.simpleLogger.defaultLogLevel=warn clean compile package sonar:sonar -P mercury-commons,sonar -Dsonar.projectName=Ocean-Logistics-ElasticSearch-Purge -Dsonar.projectKey=mercury-services.lambda-elasticsearch-purge -Dsonar.projectVersion=${RELEASE} -pl ${app_dir} --also-make -Dbuild.number=${rel_name}
 
 cd ${app_dir}/target
 echo -e \ "release info: ${rel_name}" > releaseinfo.txt
