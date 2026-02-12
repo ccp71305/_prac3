@@ -20,6 +20,7 @@ import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.EmailContext;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.PackageDetails;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PackageType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -233,14 +234,22 @@ public class OutBoundEmailSenderTest {
         Map<String,Object> vars = new HashMap<String,Object>();
 
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG,false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
@@ -274,7 +283,15 @@ public class OutBoundEmailSenderTest {
         errors.add(error);
         errors.add(error1);
         validationContext.addAllValidationError(errors);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, validationContext.getValidationErrors(), false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(validationContext.getValidationErrors())
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
@@ -285,7 +302,7 @@ public class OutBoundEmailSenderTest {
         vars.put("ValidationWarnings", warningMap);
         vars.put("warningsExist", "warning");
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
                 "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
@@ -302,15 +319,23 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_reefer_email.html");
 
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_reefer.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_e...", expectedEmailHtmlContent, expectedEmailContent),vars);
@@ -334,15 +359,24 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_amend_email.html");
 
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         BookingRequestContract amendContract = TestSupport.getJsonResource("amend.json", BookingRequestContract.class);
         outboundEmailSender.sendSuccessEmail(amendContract, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+            Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(amendContract, channel, 2, Collections.emptyList());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",amendContract.getInttraReference());
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
             "no-reply@booking-alpha.inttra.com", "Booking Amended, IR=null, REV=2, " +
@@ -368,9 +402,17 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_confirm_email.html");
 
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+            Collections.singletonList("xin.wang@inttra.com"), emailcontext);
 
         Map<String,Object> vars;
 
@@ -379,6 +421,7 @@ public class OutBoundEmailSenderTest {
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",confirm.getInttraReference());
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
+        vars.put("sendLegalTerms",false);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -395,9 +438,17 @@ public class OutBoundEmailSenderTest {
 
         Channel channel = Channel.EDI;
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("confirm_house_bill.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+                Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         // verify
         verify(rawEmailSender, times(1)).sendEmail(emailContent.capture(),any());
         String actualHtml = emailContent.getValue().getContentHtml();
@@ -409,8 +460,16 @@ public class OutBoundEmailSenderTest {
         Assert.assertTrue(actualText.contains("housebillnumber123"));
 
         confirm = TestSupport.getJsonResource("confirm.json", ConfirmPendingMessage.class);
+        EmailContext emailcontext1 = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+                Collections.singletonList("xin.wang@inttra.com"),emailcontext1);
         verify(rawEmailSender, times(2)).sendEmail(emailContent.capture(),any());
         actualHtml = emailContent.getValue().getContentHtml();
         Assert.assertFalse(actualHtml.contains("HOUSE BILL OF LADING NUMBER(S)"));
@@ -426,10 +485,17 @@ public class OutBoundEmailSenderTest {
         ArgumentCaptor<EmailContent> emailContent = ArgumentCaptor.forClass(EmailContent.class);
         Channel channel = Channel.EDI;
         BookingRequestContract request = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
-        request.setNumberOfSeaWayBills("9223372036854775807"); 
-        
+        request.setNumberOfSeaWayBills("9223372036854775807");
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         outboundEmailSender.sendSuccessEmail(request, null, null, Collections.singletonList("testuser@e2open.com"),
-            channel, null, 2, Collections.emptyList(), false, null, false);
+            emailcontext);
         verify(rawEmailSender, times(1)).sendEmail(emailContent.capture(), any());
         
         String actualHtml = emailContent.getValue().getContentHtml();
@@ -441,9 +507,16 @@ public class OutBoundEmailSenderTest {
         
         // reset the numberOfSeaWayBill attribute in request message
         request.setNumberOfSeaWayBills(null);
-    
+        EmailContext emailcontext1 = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         outboundEmailSender.sendSuccessEmail(request, null, null, Collections.singletonList("testuser@e2open.com"),
-            channel, null, 2, Collections.emptyList(), false, null, false);
+            emailcontext1);
         verify(rawEmailSender, times(2)).sendEmail(emailContent.capture(), any());
     
         actualHtml = emailContent.getValue().getContentHtml();
@@ -463,9 +536,17 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_split_confirm_email.html");
 
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         ConfirmPendingMessage confirm = TestSupport.getJsonResource("split.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(confirm, null, null,
-            Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+            Collections.singletonList("xin.wang@inttra.com"), emailcontext);
 
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = confirmPendingEmailVariablesConverter.convert(confirm, channel, null, 2);
@@ -501,9 +582,17 @@ public class OutBoundEmailSenderTest {
         String expectedEmailHtmlContent = loadExpectedEmailContent("expected_pending_email.html");
 
         // Send email
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         ConfirmPendingMessage pending = TestSupport.getJsonResource("pending.json", ConfirmPendingMessage.class);
         outboundEmailSender.sendSuccessEmail(pending, null, null,
-                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+                Collections.singletonList("xin.wang@inttra.com"), emailcontext);
 
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = confirmPendingEmailVariablesConverter.convert(pending, channel, null, 2);
@@ -512,7 +601,7 @@ public class OutBoundEmailSenderTest {
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",pending.getInttraReference());
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
+        vars.put("sendLegalTerms",false);
 
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -555,8 +644,16 @@ public class OutBoundEmailSenderTest {
         booking.addDetail(detail0);
         booking.addDetail(detail1);
         SupplementationUtil.supplementOutboundContract(decline, booking);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         outboundEmailSender.sendSuccessEmail(decline, request, null,
-				Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+				Collections.singletonList("xin.wang@inttra.com"),emailcontext);
 
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"},
@@ -612,8 +709,16 @@ public class OutBoundEmailSenderTest {
         // Send email
         BookingRequestContract latestCustomerContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
         CancelMessage decline = TestSupport.getJsonResource("cancel.json", CancelMessage.class);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(2)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
         outboundEmailSender.sendSuccessEmail(decline, latestCustomerContract, null,
-                Collections.singletonList("xin.wang@inttra.com"), channel, null, 2, Collections.emptyList(), false, null, false);
+                Collections.singletonList("xin.wang@inttra.com"), emailcontext);
 
 
 
@@ -976,13 +1081,21 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_nt_wt_marks.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG,false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
                 "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
@@ -1001,14 +1114,22 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_inner.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
                 "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_e...", expectedEmailHtmlContent, expectedEmailContent),vars);
@@ -1023,14 +1144,22 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_inner_inner.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
                 "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_e...", expectedEmailHtmlContent, expectedEmailContent),vars);
@@ -1045,14 +1174,22 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_packageType_singleline.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"),emailcontext);
         Map<String,Object> vars = new HashMap<String,Object>();
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG, false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
                 "no-reply@booking-alpha.inttra.com", "Hazmat Booking Request, IR=null, REV=3, CARR=888999, BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, SH=PARTYNAME_eXVJEU, BP=PARTYNAME_e...", expectedEmailHtmlContent, expectedEmailContent),vars);
@@ -1097,13 +1234,21 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_no_package.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG,false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
                 "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
@@ -1370,13 +1515,21 @@ public class OutBoundEmailSenderTest {
 
         // Send email
         BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
-        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        EmailContext emailcontext = EmailContext.builder()
+                .channel(channel)
+                .bookingVersionNumber(3)
+                .diff(Collections.emptyList())
+                .includeHTMLAttachment(false)
+                .errors(null)
+                .removeNestedEmailFlag(false)
+                .build();
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), emailcontext);
         vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
         vars.put("IsIncludeHTMLAttachment",false);
         vars.put("InttraReference",requestContract.getInttraReference());
         vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
         vars.put(REMOVE_NESTED_EMAIL_TAG,false);
-
+        vars.put("sendLegalTerms",false);
         // verify
         verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
         "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
