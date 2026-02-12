@@ -13,12 +13,12 @@ import jakarta.ws.rs.WebApplicationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Singleton
 public class ParticipantService {
 
+    public static final String CARGO_VISIBILITY = "CargoVisibility";
     public static final String PREMIUM_VISIBILITY = "PremiumVisibility";
     private static final String INTTRA_COMPANY_ID = "1000";
     private final ParticipantAliasService participantAliasService;
@@ -145,14 +145,28 @@ public class ParticipantService {
 
     @WithLocalCache(cacheName = "PREMIUM_VISIBILITY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
     public boolean hasPremiumVisibility(Integer companyId) {
-        boolean hasPremiumVisibility = false;
-        if (null != companyId && companyId >0) {
-           List<SubModuleEntitlement> subModuleEntitlements =  networkParticipantService.getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
-            if (subModuleEntitlements != null && !subModuleEntitlements.isEmpty()) {
-                hasPremiumVisibility = subModuleEntitlements.stream().anyMatch(subModuleEntitlement -> PREMIUM_VISIBILITY.equals(subModuleEntitlement.getSubModule()));
-            }
+        if (companyId == null || companyId <= 0) {
+            return false;
         }
+        List<SubModuleEntitlement> subModuleEntitlements = networkParticipantService.getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+        if (subModuleEntitlements == null || subModuleEntitlements.isEmpty()) {
+            return false;
+        }
+        return subModuleEntitlements.stream().anyMatch(subModuleEntitlement -> PREMIUM_VISIBILITY.equals(subModuleEntitlement.getSubModule()));
+    }
 
-        return hasPremiumVisibility;
+    @WithLocalCache(cacheName = "CARGO_VISIBILITY_CACHE", maximumSize = 500, expireAfterWriteInMinutes = 360, enableMetrics = true)
+    public boolean hasCargoVisibility(Integer companyId) {
+        if (companyId == null || companyId <= 0 ) {
+            return false;
+        }
+        if (companyId == 1000) {
+            return true;
+        }
+        List<SubModuleEntitlement> subModuleEntitlements = networkParticipantService.getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+        if (subModuleEntitlements == null || subModuleEntitlements.isEmpty()) {
+            return false;
+        }
+        return subModuleEntitlements.stream().anyMatch(subModuleEntitlement -> CARGO_VISIBILITY.equals(subModuleEntitlement.getSubModule()));
     }
 }

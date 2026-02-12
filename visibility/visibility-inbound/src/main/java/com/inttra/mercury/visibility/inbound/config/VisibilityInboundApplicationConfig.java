@@ -21,14 +21,21 @@ public class VisibilityInboundApplicationConfig extends VisibilityApplicationCon
 
     @Getter
     @Setter
-    private DataSourceFactory inttraDatabase;;
+    private DataSourceFactory inttraDatabase;
 
     @Getter
     @Setter
-    private DataSourceFactory database;;
+    private DataSourceFactory database;
 
     @Getter
     @Setter
-    private DataSourceFactory readOnlyDatabase;;
+    private DataSourceFactory readOnlyDatabase;
 
+    @Getter
+    @Setter
+    private S3WorkspaceConfig s3WorkspaceConfig;
+
+    @Getter
+    @Setter
+    private CargoVisibilityConfig cargoVisibilityConfig;
 }

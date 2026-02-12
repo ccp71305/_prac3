@@ -34,7 +34,7 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class ParticipantServiceTest {
-    private NetworkParticipant inttra = NetworkParticipant.builder()
+    private final NetworkParticipant inttra = NetworkParticipant.builder()
             .inttraCompanyId("1000")
             .id(1)
             .name("INTTRA")
@@ -54,7 +54,7 @@ public class ParticipantServiceTest {
     @Test
     public void missingInttra() {
         when(networkParticipantService.getByInttraCompanyId("1000")).thenReturn(Optional.empty());
-        assertThrows(IllegalArgumentException.class, ()->new ParticipantService(participantAliasService, networkParticipantService));
+        assertThrows(IllegalArgumentException.class, () -> new ParticipantService(participantAliasService, networkParticipantService));
     }
 
     @Test
@@ -274,14 +274,14 @@ public class ParticipantServiceTest {
     public void thrwosNetworkServicesException() {
         String companyId = "808080";
         when(networkParticipantService.getByInttraCompanyId(companyId)).thenThrow(new NetworkServicesException("mocked error"));
-        assertThrows(NetworkServicesException.class, ()-> participantService.getByInttraCompanyId(companyId));
+        assertThrows(NetworkServicesException.class, () -> participantService.getByInttraCompanyId(companyId));
     }
 
     @Test
     public void thrwosProcessingException() {
         String companyId = "808080";
         when(networkParticipantService.getByInttraCompanyId(companyId)).thenThrow(new ProcessingException("mocked error"));
-        assertThrows(ProcessingException.class, ()-> participantService.getByInttraCompanyId(companyId));
+        assertThrows(ProcessingException.class, () -> participantService.getByInttraCompanyId(companyId));
     }
 
     @Test
@@ -293,7 +293,7 @@ public class ParticipantServiceTest {
     }
 
     @Test
-    public void testGetByScacCode(){
+    public void testGetByScacCode() {
         when(networkParticipantService.getByScacCode("CA20")).thenReturn(Optional.of(inttra));
         assertThat(participantService.getByScacCode("CA20")).isNotNull().isNotEmpty();
 
@@ -302,7 +302,7 @@ public class ParticipantServiceTest {
     }
 
     @Test
-    public void testGetByGlobalId(){
+    public void testGetByGlobalId() {
         when(networkParticipantService.getByGlobalId("123")).thenReturn(Optional.of(inttra));
         assertThat(participantService.getByGlobalId("123")).isNotNull().isNotEmpty();
 
@@ -311,7 +311,7 @@ public class ParticipantServiceTest {
     }
 
     @Test
-    public void testResolveCustomerRecipient(){
+    public void testResolveCustomerRecipient() {
         when(participantAliasService.getByAliasName(eq("alias"), eq(1000))).thenReturn(List.of(Alias.builder().active(true).refId(1000).defaultCompany(true).build()));
         when(networkParticipantService.getById(eq(1000))).thenReturn(Optional.of(inttra));
         assertThat(participantService.resolveCustomerRecipient(1000, "alias")).isNotNull();
@@ -327,7 +327,7 @@ public class ParticipantServiceTest {
     }
 
     @Test
-    public void testHasPremisumVisibility(){
+    public void testHasPremisumVisibility() {
         List<SubModuleEntitlement> subModuleEntitlements = new ArrayList<>();
         SubModuleEntitlement subModuleEntitlement = new SubModuleEntitlement();
         subModuleEntitlement.setSubModule("PremiumVisibility");
@@ -341,10 +341,10 @@ public class ParticipantServiceTest {
     public void testGetAliasForParticipant() {
 
         doReturn(Alias.builder().alias("123").build()).when(participantAliasService).getByParticipantId(eq(1), eq(2));
-        assertThat(participantService.getAliasForParticipant(2,1)).isNotNull();
+        assertThat(participantService.getAliasForParticipant(2, 1)).isNotNull();
 
         doThrow(new WebApplicationException()).when(participantAliasService).getByParticipantId(eq(3), eq(4));
-        assertThat(participantService.getAliasForParticipant(4,3)).isNull();
+        assertThat(participantService.getAliasForParticipant(4, 3)).isNull();
     }
 
     @Test
@@ -385,5 +385,146 @@ public class ParticipantServiceTest {
 
         optionalNetworkParticipant = participantService.resolveInboundAliasByOwnerId(1, "a3");
         assertThat(optionalNetworkParticipant).isNotNull().isEmpty();
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenCompanyIdIs1000_shouldReturnTrue() {
+        // Given: companyId is 1000 (INTTRA)
+
+        // When
+        boolean result = participantService.hasCargoVisibility(1000);
+
+        // Then
+        assertThat(result).isTrue();
+        // Verify that no call is made to networkParticipantService since 1000 returns early
+        verify(networkParticipantService, times(0)).getCompanySubmoduleEntitlements(eq(ModuleType.ContainerEvent), eq(1000), eq(true));
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenCompanyIdIsNull_shouldReturnFalse() {
+        // Given: companyId is null
+
+        // When
+        boolean result = participantService.hasCargoVisibility(null);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(networkParticipantService, times(0)).getCompanySubmoduleEntitlements(eq(ModuleType.ContainerEvent), anyInt(), eq(true));
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenCompanyIdIsZero_shouldReturnFalse() {
+        // Given: companyId is 0
+
+        // When
+        boolean result = participantService.hasCargoVisibility(0);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(networkParticipantService, times(0)).getCompanySubmoduleEntitlements(eq(ModuleType.ContainerEvent), anyInt(), eq(true));
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenCompanyIdIsNegative_shouldReturnFalse() {
+        // Given: companyId is negative
+
+        // When
+        boolean result = participantService.hasCargoVisibility(-5);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(networkParticipantService, times(0)).getCompanySubmoduleEntitlements(eq(ModuleType.ContainerEvent), anyInt(), eq(true));
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenSubModuleEntitlementsIsNull_shouldReturnFalse() {
+        // Given: getCompanySubmoduleEntitlements returns null
+        Integer companyId = 2000;
+        doReturn(null).when(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+
+        // When
+        boolean result = participantService.hasCargoVisibility(companyId);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenSubModuleEntitlementsIsEmpty_shouldReturnFalse() {
+        // Given: getCompanySubmoduleEntitlements returns empty list
+        Integer companyId = 2000;
+        doReturn(Collections.emptyList()).when(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+
+        // When
+        boolean result = participantService.hasCargoVisibility(companyId);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenCargoVisibilityEntitlementExists_shouldReturnTrue() {
+        // Given: company has CargoVisibility entitlement
+        Integer companyId = 2000;
+        List<SubModuleEntitlement> subModuleEntitlements = new ArrayList<>();
+        SubModuleEntitlement cargoVisibility = new SubModuleEntitlement();
+        cargoVisibility.setSubModule("CargoVisibility");
+        subModuleEntitlements.add(cargoVisibility);
+        doReturn(subModuleEntitlements).when(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+
+        // When
+        boolean result = participantService.hasCargoVisibility(companyId);
+
+        // Then
+        assertThat(result).isTrue();
+        verify(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenCargoVisibilityEntitlementDoesNotExist_shouldReturnFalse() {
+        // Given: company has other entitlements but not CargoVisibility
+        Integer companyId = 2000;
+        List<SubModuleEntitlement> subModuleEntitlements = new ArrayList<>();
+        SubModuleEntitlement otherEntitlement = new SubModuleEntitlement();
+        otherEntitlement.setSubModule("SomeOtherModule");
+        subModuleEntitlements.add(otherEntitlement);
+        doReturn(subModuleEntitlements).when(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+
+        // When
+        boolean result = participantService.hasCargoVisibility(companyId);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+    }
+
+    @Test
+    public void testHasCargoVisibility_whenMultipleEntitlementsIncludingCargoVisibility_shouldReturnTrue() {
+        // Given: company has multiple entitlements including CargoVisibility
+        Integer companyId = 2000;
+        List<SubModuleEntitlement> subModuleEntitlements = new ArrayList<>();
+
+        SubModuleEntitlement otherEntitlement1 = new SubModuleEntitlement();
+        otherEntitlement1.setSubModule("PremiumVisibility");
+        subModuleEntitlements.add(otherEntitlement1);
+
+        SubModuleEntitlement cargoVisibility = new SubModuleEntitlement();
+        cargoVisibility.setSubModule("CargoVisibility");
+        subModuleEntitlements.add(cargoVisibility);
+
+        SubModuleEntitlement otherEntitlement2 = new SubModuleEntitlement();
+        otherEntitlement2.setSubModule("AnotherModule");
+        subModuleEntitlements.add(otherEntitlement2);
+
+        doReturn(subModuleEntitlements).when(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
+
+        // When
+        boolean result = participantService.hasCargoVisibility(companyId);
+
+        // Then
+        assertThat(result).isTrue();
+        verify(networkParticipantService).getCompanySubmoduleEntitlements(ModuleType.ContainerEvent, companyId, true);
     }
 }

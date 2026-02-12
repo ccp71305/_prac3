@@ -242,3 +242,9 @@ emailSenderConfig:
   sourceEmail: no-reply@container-event-alpha.inttra.com
   internalEmails:
     - appianway@inttra.com
+
+s3WorkspaceConfig:
+  bucket: inttra-int-workspace
+
+cargoVisibilityConfig:
+  cargoVisibilitySubscriptionQueue: https://sqs.us-east-1.amazonaws.com/081020446316/inttra_int_sqs_cargo_visibility_subscription_watermill
