@@ -49,6 +49,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.ValueAddedServiceOffer;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Common.Types.HaulageDateType;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.EmailContext;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.EquipmentSizeCode;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.Location;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationAdditionalInfo;
@@ -701,7 +702,7 @@ public class OutboundServiceTest {
                         partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null,false);
 
         verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
         verify(subscriptionConditionEvaluator,times(3)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
@@ -760,7 +761,7 @@ public class OutboundServiceTest {
                         emailSenderConfig, partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionD),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null,false);
 
         verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
         verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());
@@ -841,7 +842,7 @@ public class OutboundServiceTest {
                         ,serviceHelper,watermillConfig,watermillService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null,false);
 
         Assert.assertNotNull(actionsPerformed);
         Assert.assertEquals(2, actionsPerformed.size());
@@ -1129,8 +1130,7 @@ public class OutboundServiceTest {
         verify(blacklistEmailService).validate(eq(subscription.getEmailActions().stream().filter(x -> x.getActionType() == ActionType.EMAIL).map(x -> x.getRefId()).collect(Collectors.toSet())));
 
         verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), // also will differ from confirm as it has been enriched
-                eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false), eq(null), eq(false));
+                eq(request), eq(confirm), eq(CollectionSupport.list("stooge@test.com")), any(EmailContext.class));
 
         verify(metaData, times(11)).getWorkflowId();
 
@@ -1324,8 +1324,7 @@ public class OutboundServiceTest {
 
         verify(blacklistEmailService).validate(eq(CollectionSupport.set(email)));
         verify(outboundEmailSender).sendSuccessEmail(any(ConfirmPendingMessage.class), eq(request), eq(confirm),
-                eq(CollectionSupport.list(email)), eq(detail1.getChannel()), eq(detail1.getOriginalInttraReferenceNumber()),
-                eq(booking.getDetails().size()), eq(Collections.emptyList()),eq(false), eq(null), eq(false));
+                eq(CollectionSupport.list(email)), any(EmailContext.class));
 
 
         Mockito.verifyNoMoreInteractions(subscriptionProvider, transformerService, networkParticipantService,
@@ -1567,7 +1566,7 @@ public class OutboundServiceTest {
                         serviceHelper,watermillConfig,watermillService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null,false);
 
         verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
                 any(Subscription.class), any(Integer.class), anyBoolean());
@@ -1695,7 +1694,7 @@ public class OutboundServiceTest {
                         serviceHelper,watermillConfig,watermillService);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionC, subscriptionB, subscriptionA, subscriptionAA, subscription_DEFAULT),
-                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, bookingRequestContract, channel, enrichedAttributes, true, null,false);
 
         verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
                 any(Subscription.class), any(Integer.class), anyBoolean());
@@ -1776,7 +1775,7 @@ public class OutboundServiceTest {
                         serviceHelper,watermillConfig,watermillService);
 
         outboundService.processSubscriptions(Arrays.asList(subscriptionEDI),
-                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null,false);
         verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class),
                 any(Subscription.class), any(Integer.class), anyBoolean());
 
@@ -1785,7 +1784,7 @@ public class OutboundServiceTest {
         assertTrue(confirmPendingMessage.getReferences().stream().filter( item -> item.getReferenceType() == BCReferenceType.HouseBillOfLadingNumber).count()==0);
 
          outboundService.processSubscriptions(Arrays.asList(subscriptionEMAIL),
-                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null,false);
         verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
                 any(Integer.class), anyBoolean());
 
@@ -1797,7 +1796,7 @@ public class OutboundServiceTest {
         preferenceMap.put("BK_Include_SWB_HBL_In_EDI", "true");
         subscriptionEDI.setPreferences(preferenceMap);
         outboundService.processSubscriptions(Arrays.asList(subscriptionEDI),
-                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null);
+                booking, metaData, event, detail0, confirm, channel, enrichedAttributes, true, null,false);
         verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
                 any(Integer.class), anyBoolean());
 
@@ -1863,7 +1862,7 @@ public class OutboundServiceTest {
                     serviceHelper,watermillConfig,watermillService);
         
         // Process the EDI subscription without the Preference being set 
-        outboundService.processSubscriptions(Arrays.asList(ediSubscription), booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
+        outboundService.processSubscriptions(Arrays.asList(ediSubscription), booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null,false);
         verify(enrichmentService1, times(1)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
             any(Integer.class), anyBoolean());
         
@@ -1877,7 +1876,7 @@ public class OutboundServiceTest {
         preferenceMap.put("BK_Include_SWB_HBL_In_EDI", "true");
         ediSubscription.setPreferences(preferenceMap);
         outboundService.processSubscriptions(Arrays.asList(ediSubscription),
-            booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
+            booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null,false);
         verify(enrichmentService1, times(2)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
             any(Integer.class), anyBoolean());
     
@@ -1889,7 +1888,7 @@ public class OutboundServiceTest {
         
         // process emailSubscription 
         outboundService.processSubscriptions(Arrays.asList(emailSubscription),
-            booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null);
+            booking, metaData, event, detail0, request, channel, enrichedAttributes, true, null,false);
         verify(enrichmentService1, times(3)).enrich(contractArgumentCaptor.capture(), any(EnrichedAttributes.class), any(Subscription.class),
             any(Integer.class), anyBoolean());
     
@@ -2309,7 +2308,7 @@ public class OutboundServiceTest {
                 .inttraCompanyId(Integer.valueOf(carrierID))
                 .build();
 
-        List<Action> actionsPerformed = outboundService.processSubscriptions(Collections.singletonList(ediSubscription), booking, metaData, event, detail1, confirm, channel, enrichedAttributes, true, null);
+        List<Action> actionsPerformed = outboundService.processSubscriptions(Collections.singletonList(ediSubscription), booking, metaData, event, detail1, confirm, channel, enrichedAttributes, true, null,false);
         assertThat(actionsPerformed).isNotNull().isNotEmpty();
 
         verify(transformerService).sendToTransformer(contractArgumentCaptor.capture(),
@@ -2456,7 +2455,7 @@ public class OutboundServiceTest {
                         partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService1);
 
         List<Action> actionsPerformed = outboundService.processSubscriptions(Arrays.asList(subscriptionA),
-                booking, metadata, event, detail1, confirm, channel, enrichedAttributes, false, null);
+                booking, metadata, event, detail1, confirm, channel, enrichedAttributes, false, null,false);
 
         verify(subscriptionConditionEvaluator,times(2)).evaluateSubscriptionConditions(Mockito.anyList(), any(Map.class), any());
         verify(subscriptionConditionEvaluator,times(1)).evaluateSubscriptionCondition(any(Subscription.class), any(Map.class), any());

@@ -10,6 +10,7 @@ import com.inttra.mercury.booking.model.BookingRequestContract;
 import com.inttra.mercury.booking.model.CancelMessage;
 import com.inttra.mercury.booking.model.Channel;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.EmailContext;
 import com.inttra.mercury.booking.networkservices.format.model.Format;
 import com.inttra.mercury.booking.networkservices.integrationprofile.IntegrationProfile;
 import com.inttra.mercury.booking.outbound.diffGenerator.model.TranslatedDiff;
@@ -79,13 +80,7 @@ public class OutboundEmailSender {
                                                                   BookingRequestContract latestCustomerContract,
                                                                   ConfirmPendingMessage latestCarrierContract,
                                                                   List<String> recipients,
-                                                                  Channel channel,
-                                                                  String originalInttraReferenceNumber,
-                                                                  int version,
-                                                                  List<TranslatedDiff> diff,
-                                                                  Boolean isIncludeHTMLAttachment,
-                                                                  List<ValidationError> errors,
-                                                                  boolean removeNestedEmailTag) {
+                                                                  EmailContext emailContext) {
         if (recipients == null || recipients.isEmpty()) {
             return null;
         }
@@ -95,42 +90,46 @@ public class OutboundEmailSender {
         switch (contract.getBookingStateValue()) {
             case REQUEST: case AMEND:
                 BookingRequestContract requestAmend = (BookingRequestContract) contract;
-                vars = requestAmendEmailVariablesConverter.convert(requestAmend, channel, version, diff);
+                vars = requestAmendEmailVariablesConverter.convert(requestAmend, emailContext.getChannel(), emailContext.getBookingVersionNumber(), emailContext.getDiff());
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
-                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars.put("IsIncludeHTMLAttachment",emailContext.isIncludeHTMLAttachment());
                 vars.put("InttraReference",requestAmend.getInttraReference());
-                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
-                addWarningsToTemplateIfWarningsArePresent(errors, vars);
+                vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
+                vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
+                addWarningsToTemplateIfWarningsArePresent(emailContext.getErrors(), vars);
                 sendResults =  templateEmailSender.sendTemplateEmail("RequestAmendTemplate",recipients, vars);
                 break;
 
             case PENDING: case CONFIRM:
                 ConfirmPendingMessage pendingConfirm = (ConfirmPendingMessage) contract;
-                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, channel, originalInttraReferenceNumber, version);
+                vars = confirmPendingEmailVariablesConverter.convert(pendingConfirm, emailContext.getChannel(), emailContext.getOriginalInttraReferenceNumber(), emailContext.getBookingVersionNumber());
                 vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
-                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars.put("IsIncludeHTMLAttachment",emailContext.isIncludeHTMLAttachment());
                 vars.put("InttraReference",pendingConfirm.getInttraReference());
-                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
+                vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
+                vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
                 sendResults = templateEmailSender.sendTemplateEmail("PendingConfirmTemplate", recipients, vars);
                 break;
                 
             case DECLINE: case REPLACE:
                 DeclineReplaceMessage declineReplace = (DeclineReplaceMessage) contract;
-                vars = declineReplaceEmailVariablesConverter.convert(declineReplace, channel, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
-                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars = declineReplaceEmailVariablesConverter.convert(declineReplace, emailContext.getChannel(), emailContext.getBookingVersionNumber());
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailContext.getChannel(), emailContext.getBookingVersionNumber(), vars);
+                vars.put("IsIncludeHTMLAttachment",emailContext.isIncludeHTMLAttachment());
                 vars.put("InttraReference",declineReplace.getInttraReference());
-                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
+                vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
+                vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
                 sendResults = templateEmailSender.sendTemplateEmail("DeclineReplaceTemplate", recipients, vars);
                 break;
 
             case CANCEL:
                 CancelMessage cancel = (CancelMessage) contract;
-                vars = cancelEmailVariablesConverter.convert(cancel, channel, version);
-                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, channel, version, vars);
-                vars.put("IsIncludeHTMLAttachment",isIncludeHTMLAttachment);
+                vars = cancelEmailVariablesConverter.convert(cancel, emailContext.getChannel(), emailContext.getBookingVersionNumber());
+                populateDataFromLastVersion(contract, latestCustomerContract, latestCarrierContract, emailContext.getChannel(), emailContext.getBookingVersionNumber(), vars);
+                vars.put("IsIncludeHTMLAttachment",emailContext.isIncludeHTMLAttachment());
                 vars.put("InttraReference",cancel.getInttraReference());
-                vars.put(REMOVE_NESTED_EMAIL_TAG, removeNestedEmailTag);
+                vars.put(REMOVE_NESTED_EMAIL_TAG, emailContext.isRemoveNestedEmailFlag());
+                vars.put("sendLegalTerms", emailContext.isSendLegalTerms());
                 sendResults = templateEmailSender.sendTemplateEmail("CancelTemplate", recipients, vars);
                 break;
 

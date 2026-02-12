@@ -31,6 +31,7 @@ import com.inttra.mercury.booking.model.Common.Artifacts.TransactionParty;
 import com.inttra.mercury.booking.model.Common.Artifacts.TransactionReference;
 import com.inttra.mercury.booking.model.Common.Types.DateFormat;
 import com.inttra.mercury.booking.model.Contract;
+import com.inttra.mercury.booking.model.EmailContext;
 import com.inttra.mercury.booking.model.INTTRACommon.Artifacts.LocationDate;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.LocationDateType;
 import com.inttra.mercury.booking.model.INTTRACommon.Types.PartyRole;
@@ -237,6 +238,14 @@ public class OutboundServiceImpl implements OutboundService {
         // get subscriptions
         List<TransactionParty> transactionPartyList = booking.calcAllHeaderPartiesFromEnrichedAttributes();
 
+         Optional<TransactionParty> booker = ServiceHelper.getResolvedPartyByRole(enrichedAttributes, PartyRole.Booker);
+        String bookerId = null;
+        boolean vpActive = false;
+         if(booker.isPresent()) {
+             bookerId = booker.get().getPartyId();
+            //TODO call platform for VP
+         }
+
         // Override Carrier from calcCarrier for Brand swap
         for (int i = 0; i < transactionPartyList.size(); i++) {
             if (PartyRole.Carrier.name().equals(transactionPartyList.get(i).getPartyRole())) {
@@ -268,11 +277,18 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         eventLogger.logCloseRunEvent(event, metaData, true, tokenAccumulator);
-
+            boolean sendLegalTerms = false;
         for (Integer inttraCompanyId : inttraCompanyIdList) {
+            if(vpActive && StringUtils.isNotBlank(bookerId) 
+                && StringUtils.isNumeric(bookerId) 
+            && inttraCompanyId.equals(Integer.valueOf(bookerId))) {
+               sendLegalTerms = true;
+            }else{
+               sendLegalTerms = false; 
+            }
             log.info(String.format("Start - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId,Booking.getWorkflowId(metaData)));
             List<Subscription> subscriptionList = subscriptionService.getSubscriptions(inttraCompanyId);
-            processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors);
+            processSubscriptions(subscriptionList, booking, metaData, event, detail, inputContract, channel, enrichedAttributes, true, errors,sendLegalTerms);
             log.info(String.format("End - Subscription processing for InttraRef# %s, InttraCompanyID: %s and workflowId: %s", inputContract.getInttraReference(), inttraCompanyId, Booking.getWorkflowId(metaData)));
         }
 
@@ -442,7 +458,7 @@ public class OutboundServiceImpl implements OutboundService {
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - START
         BackwardCompatibilityUtil.mergeSegregationGroups(detail.getPayload());
         //SEGREGATION GROUP BACKWARD COMPATIBILITY - END
-        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null);
+        processSubscriptions(subscriptionList, booking, metadata, event, detail, detail.getPayload(), detail.getChannel(), detail.getEnrichedAttributes(), false, null,false);
         eventLogger.logCloseRunEvent(event, metadata, true, tokenAccumalator);
         return true;
     }
@@ -499,7 +515,7 @@ public class OutboundServiceImpl implements OutboundService {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(CollectionSupport.list(subscription), booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,false);
         } else {
             throw new IllegalArgumentException(String.format("No subscription %s", subscriptionHashKey));
         }
@@ -511,7 +527,7 @@ public class OutboundServiceImpl implements OutboundService {
             Event event = eventLogger.logStartRunEvent(metaData, COMPONENT_SUFFIX_OUTBOUND);
             eventLogger.logCloseRunEvent(event, metaData, true, calcTokens(booking, bookingDetail.getSequenceNumber(),null));
             return processSubscriptions(subscriptionList, booking, metaData, event, bookingDetail, bookingDetail.getPayload(),
-                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors);
+                    booking.getChannel(), bookingDetail.getEnrichedAttributes(), true, errors,false);
         } else {
             throw new IllegalArgumentException("No subscriptions found");
         }
@@ -537,7 +553,11 @@ public class OutboundServiceImpl implements OutboundService {
 
             Event event = eventLogger.logStartRunEvent(metaData, "-email");
             Map<String, String> tokens = new HashMap<>();
-            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, booking.getChannel(), copyOfContract, tokens, emailActions, generateDiff(bookingDetail.getPayload(), booking), false, null, null);
+
+            EmailContext emailContext = EmailContext.builder().emailActions(emailActions)
+                    .diff(generateDiff(bookingDetail.getPayload(), booking))
+                    .includeHTMLAttachment(false).errors(null).subscriptionCompanyId(null).sendLegalTerms(false).build();
+            List<Action> actionsPerformed = processEmail(booking, metaData, bookingDetail, copyOfContract, tokens, emailContext);
             eventLogger.logCloseRunEvent(event, metaData, true, tokens);
 
             return actionsPerformed;
@@ -579,7 +599,7 @@ public class OutboundServiceImpl implements OutboundService {
 
     List<Action> processSubscriptions(List<Subscription> subscriptionList, Booking booking, MetaData metaData, Event event,
                                       BookingDetail detail, Contract inputContract, Channel channel, EnrichedAttributes enrichedAttributes,
-                                      boolean enrichContract, List<ValidationError> errors) {
+                                      boolean enrichContract, List<ValidationError> errors,boolean sendLegalTerms) {
         log.debug("Subscriptions received count {} ", subscriptionList == null ? 0 : subscriptionList.size());
 
         List<Action> actionsPerformed = new ArrayList<Action>();
@@ -776,9 +796,12 @@ public class OutboundServiceImpl implements OutboundService {
                             actionsPerformed.addAll(sendOutboundAperak(copyOfContract, null, subscriptionEvent, subscription, metaData, subscriptionTokens));
                         }
 
-                        actionsPerformed.addAll(processEmail(booking, metaData, detail, channel, copyOfContract, subscriptionTokens,
-                                emailActions, generateDiff(inputContract, booking), subscription.isIncludeHTMLAttachment(), errors,
-                                subscription.getInttraCompanyId())); // TODO remove this last argument. Temporary check for Kintetsu companies
+                        EmailContext emailContext = EmailContext.builder().emailActions(emailActions).diff(generateDiff(inputContract, booking))
+                                .includeHTMLAttachment(subscription.isIncludeHTMLAttachment())
+                                .channel(channel).errors(errors).subscriptionCompanyId(subscription.getInttraCompanyId())
+                                .sendLegalTerms(sendLegalTerms).build();
+                        actionsPerformed.addAll(processEmail(booking, metaData, detail, copyOfContract, subscriptionTokens,
+                                emailContext)); // TODO remove this last argument. Temporary check for Kintetsu companies
                         log.info("Email processing done for workflowId {} for subscription {} ",Booking.getWorkflowId(metaData),subscription.getHashKey());
                     }catch (Exception e) {
                         log.error(String.format("Error in processing subscription for inttraref: %s for subscription hashkey: %s and workflowId: %s",
@@ -1036,14 +1059,13 @@ public class OutboundServiceImpl implements OutboundService {
         return Collections.emptyList();
     }
 
-    List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Channel channel, Contract copyOfContract,
-                              Map<String, String> subscriptionTokens, List<Action> emailActions, List<TranslatedDiff> diff, Boolean isIncludeHTMLAttachment, List<ValidationError> errors,
-                              Integer companyId) { // TODO remove the CompanyId argument. Temp code to check for Kintetsu companies
+    List<Action> processEmail(Booking booking, MetaData metaData, BookingDetail detail, Contract copyOfContract,
+                              Map<String, String> subscriptionTokens, EmailContext emailContext) { // TODO remove the CompanyId argument. Temp code to check for Kintetsu companies
 
         BookingRequestContract latestCustomerContract = booking.getLatestCustomerContract();
         ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
         // send to email.
-        Set<String> recipients = emailActions
+        Set<String> recipients = emailContext.getEmailActions()
                 .stream()
                 .map(Action::getRefId)
                 .collect(Collectors.toSet());
@@ -1055,14 +1077,17 @@ public class OutboundServiceImpl implements OutboundService {
         // TODO temporary check here
         // Check if the Company id passed from the Subscription is a Kintetsu Company and if the
         // flag to remove nested email tag in Config is true
-        REMOVE_NESTED_EMAIL_TAG = isKintetsuCompanyAndRemoveNestedFlagTrue(companyId);
+        REMOVE_NESTED_EMAIL_TAG = isKintetsuCompanyAndRemoveNestedFlagTrue(emailContext.getSubscriptionCompanyId());
         if (!filteredRecipients.isEmpty()) {
+            emailContext.setChannel(booking.getChannel());
+            emailContext.setOriginalInttraReferenceNumber(detail.getOriginalInttraReferenceNumber());
+            emailContext.setBookingVersionNumber(booking.getDetails().size());
+            emailContext.setRemoveNestedEmailFlag(REMOVE_NESTED_EMAIL_TAG);
             emailSendResults = outboundEmailSender.sendSuccessEmail(copyOfContract, latestCustomerContract, latestCarrierContract,
-                    filteredRecipients, channel, detail.getOriginalInttraReferenceNumber(),
-                    booking.getDetails().size(), diff, isIncludeHTMLAttachment, errors, REMOVE_NESTED_EMAIL_TAG);
+                    filteredRecipients, emailContext);
         }
 
-        log.info("Emails via subscription processed for workflowId {} for inttra company {} : {}",Booking.getWorkflowId(metaData),companyId,filteredRecipients);
+        log.info("Emails via subscription processed for workflowId {} for inttra company {} : {}",Booking.getWorkflowId(metaData),emailContext.getSubscriptionCompanyId(),filteredRecipients);
         final String tokenSubscriptionEmails = StringUtils.join(filteredRecipients, ",");
         subscriptionTokens.put(EventGenerator.TOKEN_SUBSCRIPTION_EMAILS, tokenSubscriptionEmails);
         log.debug(String.format("subscriptionEmails: %s", tokenSubscriptionEmails));
@@ -1070,11 +1095,11 @@ public class OutboundServiceImpl implements OutboundService {
         if (emailSendResults != null && emailSendResults.getFailCount() > 0) {
             final String tokenEmailSendFails = StringUtils.join(emailSendResults.getFailedEmailListAsString(), ",");
             log.error("Email send failed for workflow Id {} for inttra company {} for emails {}"
-                    , Booking.getWorkflowId(metaData),companyId,tokenEmailSendFails);
+                    , Booking.getWorkflowId(metaData),emailContext.getSubscriptionCompanyId(),tokenEmailSendFails);
             subscriptionTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
             log.debug(String.format("EmailSendFailures %s", tokenEmailSendFails));
         }
-        return emailActions.stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
+        return emailContext.getEmailActions().stream().filter(x -> filteredRecipients.contains(x.getRefId())).collect(Collectors.toList());
     }
 
     @Override
