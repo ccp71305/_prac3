@@ -75,6 +75,7 @@ import java.util.Map;
 import static com.inttra.mercury.email.service.RawEmailSender.REMOVE_NESTED_EMAIL_TAG;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -1357,6 +1358,31 @@ public class OutBoundEmailSenderTest {
         verify(rawEmailSender).sendEmail(actual.capture(), any(Map.class));
         EmailContent actualEmail = actual.getValue();
         assertThat(actualEmail.getContentText()).isEqualTo(expectedEmailContent);
+    }
+
+    @Test
+    public void testRequestEmailWithoutFreightInvoicePayments() throws Exception {
+        // expected
+        Channel channel = Channel.WEB;
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_email_pymnt_pdf_removed.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email_pymnt_pdf_removed.html");
+        Map<String,Object> vars = new HashMap<String,Object>();
+
+        // Send email
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
+        outboundEmailSender.sendSuccessEmail(requestContract, null, null, Collections.singletonList("xin.wang@inttra.com"), channel, null, 3, Collections.emptyList(), false, null, false);
+        vars = requestAmendEmailVariablesConverter.convert(requestContract,channel,3,Collections.emptyList());
+        vars.put("IsIncludeHTMLAttachment",false);
+        vars.put("InttraReference",requestContract.getInttraReference());
+        vars.put("Subject", successSubjectGenerator.generateSuccessSubject(vars));
+        vars.put(REMOVE_NESTED_EMAIL_TAG,false);
+
+        // verify
+        verify(rawEmailSender).sendEmail(new EmailContent(new String[]{"xin.wang@inttra.com"},
+        "no-reply@booking-alpha.inttra.com", "Booking Request, IR=null, REV=3, CARR=888999, " +
+               "BM=BillOfLadingNumber_12345_req, SR=ShipperReferenceNumber_12345_req, " +
+               "FFR=Number_12345_req, BPC=999999, PLR=ADSCO, PLD=ADSJL, BO=ADSCO, VES=EL CAMINO ROYALE, MT=DP, " +
+               "SH=PARTYNAME_eXVJEU, BP=PARTYNAME_eXVJEU", expectedEmailHtmlContent, expectedEmailContent),vars);
     }
 
 }
