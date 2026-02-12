@@ -72,7 +72,44 @@ public class CargoVisibilityResource {
 
         log.info("Received JSON bulk cargo visibility submission from company: {} with {} records",
                 actor.getCompanyId(), requests != null ? requests.size() : 0);
-        return Response.accepted().build();
+
+        // Validate request
+        if (requests == null || requests.isEmpty()) {
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("Request body cannot be null or empty")
+                    .build();
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(errorResponse)
+                    .build();
+        }
+
+        try {
+            // Delegate to service
+            CargoVisibilityBatchResponse response = cargoVisibilityService.processJsonSubmission(requests, actor);
+            return Response.ok(response).build();
+
+        } catch (CargoVisibilityPermissionException e) {
+            log.error("User's Company {} not authorized to create Cargo Visibility subscription", actor.getCompanyId(), e);
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("Failed to process request: " + e.getMessage())
+                    .build();
+
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity(errorResponse)
+                    .build();
+        } catch (Exception e) {
+            log.error("Error processing JSON cargo visibility submission", e);
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("Failed to process request: " + e.getMessage())
+                    .build();
+
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(errorResponse)
+                    .build();
+        }
     }
 
     /**
@@ -99,11 +136,60 @@ public class CargoVisibilityResource {
             @ApiImplicitParam(name = "file", value = "CSV file to upload", required = true, dataType = "file", paramType = "formData")
     })
     public Response submitCargoVisibilityCsv(@Context SecurityContext sc,
-                                              @Valid @NotNull @FormDataParam("file") InputStream inputStream,
-                                              @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
+                                             @Valid @NotNull @FormDataParam("file") InputStream inputStream,
+                                             @Valid @NotNull @FormDataParam("file") FormDataContentDisposition fileDetail) {
         final InttraPrincipal actor = (InttraPrincipal) sc.getUserPrincipal();
 
-        return Response.accepted().build();
+        log.info("Received CSV cargo visibility submission from company: {}, filename: {}",
+                actor.getCompanyId(), fileDetail.getFileName());
+
+        // Validate file
+        if (inputStream == null) {
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("CSV file is required")
+                    .build();
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(errorResponse)
+                    .build();
+        }
+
+        // Validate file extension
+        String fileName = fileDetail.getFileName();
+        if (fileName == null || !fileName.toLowerCase().endsWith(".csv")) {
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("Invalid file format. Only CSV files are accepted")
+                    .build();
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(errorResponse)
+                    .build();
+        }
+
+        try {
+            // Delegate to service
+            CargoVisibilityBatchResponse response = cargoVisibilityService.processCsvSubmission(inputStream, actor);
+            return Response.ok(response).build();
+
+        } catch (CargoVisibilityPermissionException e) {
+            log.error("User Company {} not authorized to create Cargo Visibility subscription", actor.getCompanyId(), e);
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("Failed to process request: " + e.getMessage())
+                    .build();
+
+            return Response.status(Response.Status.FORBIDDEN)
+                    .entity(errorResponse)
+                    .build();
+        } catch (Exception e) {
+            log.error("Error processing CSV cargo visibility submission", e);
+            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                    .status("ERROR")
+                    .message("Failed to process CSV: " + e.getMessage())
+                    .build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(errorResponse)
+                    .build();
+        }
     }
 }
-
