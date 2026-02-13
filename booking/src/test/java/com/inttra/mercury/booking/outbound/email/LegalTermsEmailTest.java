@@ -122,7 +122,7 @@ public class LegalTermsEmailTest {
         when(emailSenderConfig.getInternalEmails()).thenReturn(Collections.singletonList("pritesh.motipara+spam@inttra.com"));
         when(outboundEmailSender.getStackTrace(any())).thenReturn("Stacktrace Example");
     }
-    
+
     private String loadExpectedEmailContent(String fileName) throws Exception {
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(fileName)) {
             return IOUtils.toString(inputStream, Charset.defaultCharset());
@@ -345,6 +345,26 @@ public class LegalTermsEmailTest {
                 "SH=PARTYNAME_eXVJEU, BP=PARTYNA...",
                 expectedEmailHtmlContent, expectedEmailContent)),any(Map.class));
 
+    }
+
+    @Test
+    public void testPushNotificationRequestEmail() throws Exception {
+        String expectedSubject = "Booking Request, Shippers Reference Number=ShipperReferenceNumber_12345_req, Forwarders Reference Number=Number_12345_req";
+        BookingRequestContract requestContract = TestSupport.getJsonResource("request_all.json", BookingRequestContract.class);
+
+        String expectedEmailContent = loadExpectedEmailContent("expected_request_email_with_legal_terms.txt");
+        String expectedEmailHtmlContent = loadExpectedEmailContent("expected_request_email_with_legal_terms.html");
+        EmailContext emailContext = EmailContext.builder()
+                .sendLegalTerms(true)
+                .channel(Channel.WEB)
+                .bookingVersionNumber(3)
+                .build();
+        outboundEmailSender.sendPushNotificationEmail(requestContract, null, null,
+                Collections.singletonList("xin.wang@inttra.com"), emailContext);
+
+        // verify
+        verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"},
+                "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent)),any(Map.class));
     }
 
 }
