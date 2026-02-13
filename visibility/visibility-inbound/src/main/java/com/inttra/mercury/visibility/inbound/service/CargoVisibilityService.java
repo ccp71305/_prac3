@@ -7,8 +7,12 @@ import com.inttra.mercury.visibility.common.networkservices.participant.model.Ne
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityBatchResponse;
+import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityReference;
+import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityReferenceType;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityRequest;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityResponse;
+import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilitySubscription;
+import com.inttra.mercury.visibility.inbound.model.cargo.visibility.SubscriptionState;
 import com.inttra.mercury.visibility.inbound.util.CsvParserUtil;
 import com.inttra.mercury.visibility.inbound.validator.CargoVisibilityValidator;
 import jakarta.inject.Inject;
@@ -20,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -161,6 +166,11 @@ public class CargoVisibilityService {
         // Get carrier info
         NetworkParticipant carrier = validator.validateAndGetCarrier(request.getCarrierScac());
 
+        // Create subscription
+        CargoVisibilitySubscription subscription = buildSubscription(request, carrier, actor);
+
+        s3WorkspaceService.putObject(metaData.getBucket(), metaData.getFileName(), Json.toJsonString(subscription));
+
         return CargoVisibilityResponse.builder()
                 .status("SUCCESS")
                 .message("Cargo visibility data processed successfully")
@@ -170,6 +180,43 @@ public class CargoVisibilityService {
                 .build();
     }
 
+    /**
+     * Build cargo visibility subscription from request
+     */
+    private CargoVisibilitySubscription buildSubscription(CargoVisibilityRequest request,
+                                                          NetworkParticipant carrier,
+                                                          InttraPrincipal actor) {
+        CargoVisibilitySubscription subscription = CargoVisibilitySubscription.builder().build();
+
+        // Set carrier info
+        subscription.setCarrierName(carrier.getName());
+        subscription.setCarrierIntttraId(carrier.getInttraCompanyId());
+        subscription.setCarrierScac(carrier.getScacCode());
+
+        // Build references
+        List<CargoVisibilityReference> references = new ArrayList<>();
+
+        if (request.getBookingNumber() != null && !request.getBookingNumber().trim().isEmpty()) {
+            subscription.setCarrierBookingNumber(request.getBookingNumber().trim());
+            references.add(CargoVisibilityReference.builder()
+                    .referenceType(CargoVisibilityReferenceType.BookingNumber)
+                    .referenceValue(request.getBookingNumber().trim())
+                    .build());
+        }
+
+        if (request.getBillOfLadingNumber() != null && !request.getBillOfLadingNumber().trim().isEmpty()) {
+            references.add(CargoVisibilityReference.builder()
+                    .referenceType(CargoVisibilityReferenceType.BillOfLadingNumber)
+                    .referenceValue(request.getBillOfLadingNumber().trim())
+                    .build());
+        }
+        subscription.setState(SubscriptionState.SUBMITTED);
+        subscription.setReferences(references);
+        subscription.setEnableLocationTracking(false);
+        subscription.setRequestedRecipients(Set.of(String.valueOf(actor.getCompanyId())));
+
+        return subscription;
+    }
 
     /**
      * Create metadata for tracking
