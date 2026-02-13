@@ -47,6 +47,7 @@ import com.inttra.mercury.booking.outbound.enrichment.LocationEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PackageEnrichment;
 import com.inttra.mercury.booking.outbound.enrichment.PartyEnrichment;
 import com.inttra.mercury.booking.outbound.services.EnrichmentService;
+import com.inttra.mercury.booking.outbound.services.OutboundEmailService;
 import com.inttra.mercury.booking.outbound.services.OutboundService;
 import com.inttra.mercury.booking.outbound.services.OutboundServiceImpl;
 import com.inttra.mercury.booking.outbound.services.PartyNameAddressFormatter;
@@ -137,6 +138,8 @@ public class OutboundResourceTest {
     WatermillService watermillService;
 
     ObjectMapper mapper;
+    
+    OutboundEmailService outboundEmailService;
 
     private static String RESOURCE_FILE_PATH_PATTERN = "lambda/s3Report/%s";
 
@@ -190,7 +193,7 @@ public class OutboundResourceTest {
                 subscriptionConditionEvaluator,customizationHandler,bookingDetailDao,
                 executorService,migrationLogic,diffGenerator,webHookService,
                 integrationProfileFormatService,bookingConfig,emailSenderConfig,
-                partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService );
+                partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService,outboundEmailService );
 
         outboundResource = new OutboundResource(outboundService);
 

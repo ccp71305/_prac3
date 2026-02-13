@@ -140,6 +140,7 @@ public class OutboundServiceImpl implements OutboundService {
     private final ServiceHelper serviceHelper;
     private WatermillConfig watermillConfig;
     private WatermillService watermillService;
+    private OutboundEmailService outboundEmailService;
 
 
     @Inject
@@ -165,7 +166,8 @@ public class OutboundServiceImpl implements OutboundService {
             EmailSenderConfig emailSenderConfig,
             PartyNameAddressFormatter partyNameAddressFormatter,
             ServiceHelper serviceHelper, WatermillConfig watermillConfig,
-            WatermillService watermillService) {
+            WatermillService watermillService,
+            OutboundEmailService outboundEmailService) {
 
         this.enrichmentService = enrichmentService;
         this.subscriptionService = subscriptionService;
@@ -189,6 +191,7 @@ public class OutboundServiceImpl implements OutboundService {
         this.serviceHelper = serviceHelper;
         this.watermillConfig = watermillConfig;
         this.watermillService = watermillService;
+        this.outboundEmailService = outboundEmailService;
     }
 
     @Override
@@ -293,136 +296,12 @@ public class OutboundServiceImpl implements OutboundService {
         }
 
         // send notification(Push & NotifyMe).
-        List<String> filteredRecipients = new ArrayList<>();
-        Event notificationEvent = eventLogger.logStartRunEvent(metaData, "-notifcation");
-        Map<String, String> notificationTokens = new HashMap<>();
-        Contract latestCustomerContract = null;
-
-        List<String> pushNotificationEmailAddresses;
-        if (detail.getState().isCarrierStatus()) {
-            // get the aggregated push NT emails for all customer versions from MVA 
-            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .filter(nc -> !nc.isCarrierStatus())
-                    .map(NotificationCollector::getPushNTEmails)
-                    .flatMap(Collection::stream)
-                    .distinct()
-                    .collect(Collectors.toList());
-
-            // add all the carrier Push NT from latest carrier version payload     
-            pushNotificationEmailAddresses.addAll(
-                    detail.getPayload().getTransactionParties()
-                            .stream()
-                            .map(TransactionParty::getPushNotificationEmailAddresses)
-                            .flatMap(Collection::stream)
-                            .distinct()
-                            .collect(Collectors.toList()));
-        } else {
-            // booking state is customer version Request/Amend so get aggregated list of push NT emails from MVA
-            pushNotificationEmailAddresses = booking.calcAllPushNotificationsFromEnrichedAttributes()
-                    .stream()
-                    .filter(Objects::nonNull)
-                    .filter(nc -> !nc.isCarrierStatus())
-                    .map(NotificationCollector::getPushNTEmails)
-                    .flatMap(Collection::stream)
-                    .distinct()
-                    .collect(Collectors.toList());
-        }
-
-        // filter blacklisted email
-        pushNotificationEmailAddresses = filterBlackListEmails(pushNotificationEmailAddresses);
-        log.info("Push notification email addresses processed are for workflow Id {} are {}"
-                ,Booking.getWorkflowId(metaData), pushNotificationEmailAddresses);
-
-        // Add to filtered list.
-        filteredRecipients.addAll(pushNotificationEmailAddresses);
-
-
-        /**
-         *
-         * 6/12/20
-         * Notify Me feature will now be sent on any type of message to match logic in BK2.
-         * Previously it only sent notifications for Carrier Status messages.
-         *
-         */
-        Map<String, Boolean> emailAddressNotifiyMeMap = new HashMap<>();
-
-        // fetch latest notifyme flag for each email address in Request/Amend transactions
-        booking.getDetails().stream()
-                .map(BookingDetail::getPayload)
-                .filter(contract -> contract.getBookingStateValue().isActive() && !contract.getBookingStateValue().isCarrierStatus())
-                .map(BookingRequestContract.class::cast)
-                .forEach(contract -> {
-                    if (contract.getTransactionContact() != null && contract.getTransactionContact().getEmails() != null) {
-                        contract.getTransactionContact().getEmails()
-                                .forEach(emailAddress -> emailAddressNotifiyMeMap.put(emailAddress, contract.isNotifyMe()));
-                    }
-                });
-
-        List<String> notifyMeEmailAddresses = emailAddressNotifiyMeMap.entrySet().stream()
-                .filter(Map.Entry::getValue).map(Map.Entry::getKey)
-                .filter(emailAddress -> !Strings.isNullOrEmpty(emailAddress)).distinct().collect(Collectors.toList());
-
-        // filter blacklisted email
-        notifyMeEmailAddresses = filterBlackListEmails(notifyMeEmailAddresses);
-        // Add to filtered list.
-        filteredRecipients.addAll(notifyMeEmailAddresses);
-
-        // enrich it with 0 as the ownerid , No alias resolution
-        SupplementationUtil.supplementOutboundContract(inputContract, booking);
-        inputContract = enrichmentService.enrich(inputContract, enrichedAttributes, null, 0, false, false, false);
-
-        // remove carrierScac
-        inputContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                .forEach(transactionParty -> {
-                    transactionParty.setPartyScac(null);
-                    transactionParty.setPartyResolvedAlias(null);
-                });
-
-
-        BookingDetail latestCustomerBookingDetail = booking.getLatestCustomerBookingDetail();
-
-        if (latestCustomerBookingDetail != null) {
-            latestCustomerContract = latestCustomerBookingDetail.getPayload();
-            EnrichedAttributes latestCustomerEnrichedAttributes = latestCustomerBookingDetail.getEnrichedAttributes();
-            SupplementationUtil.supplementOutboundContract(latestCustomerContract, booking);
-            partyNameAddressFormatter.formatPartyAddressGeneralComments(latestCustomerContract);
-            latestCustomerContract = enrichmentService.enrich(latestCustomerContract,
-                    latestCustomerEnrichedAttributes, null, 0, false, false, false);
-            // remove carrierScac
-            latestCustomerContract.getTransactionParties().stream().filter(party -> PartyRole.Carrier.equals(party.calcPartyRole()))
-                    .forEach(transactionParty -> {
-                        transactionParty.setPartyScac(null);
-                        transactionParty.setPartyResolvedAlias(null);
-                    });
-        }
-
-        EmailResultCollector<EmailSendResult> sendResults;
-        ConfirmPendingMessage latestCarrierContract = booking.getLatestCarrierContract();
-        List<String> distinctFilteredRecipients = filteredRecipients.stream().distinct().collect(Collectors.toList());
-        sendResults = outboundEmailSender.sendPushNotificationEmail(inputContract, (BookingRequestContract) latestCustomerContract,
-                latestCarrierContract, distinctFilteredRecipients, channel,
-                detail.getOriginalInttraReferenceNumber(),
-                booking.getDetails().size(), errors);
-
-        log.info("Push / notify me emails sent to addresses {} workflow Id {} "
-                ,distinctFilteredRecipients,Booking.getWorkflowId(metaData));
-
-        final String tokenNotifyEmails = StringUtils.join(notifyMeEmailAddresses, ",");
-        notificationTokens.put(EventGenerator.TOKEN_NOTIFYME_EMAILS, tokenNotifyEmails);
-        log.debug(String.format("NotifyMe emails: %s", tokenNotifyEmails));
-
-        final String tokenPushNotifEmails = StringUtils.join(pushNotificationEmailAddresses, ";");
-        notificationTokens.put(EventGenerator.TOKEN_PUSHNOTIFICATION_EMAILS, tokenPushNotifEmails);
-        log.debug(String.format("PushNotificationEmails: %s", tokenPushNotifEmails));
-
-        if (sendResults != null && sendResults.getFailCount() > 0) {
-            final String tokenEmailSendFails = StringUtils.join(sendResults.getFailedEmailListAsString(), ",");
-            notificationTokens.put(EventGenerator.TOKEN_EMAIL_SEND_FAILURES, tokenEmailSendFails);
-            log.debug(String.format("EmailSendFailures: %s", tokenEmailSendFails));
-        }
-        eventLogger.logCloseRunEvent(notificationEvent, metaData, true, notificationTokens);
+        EmailContext emailContext = EmailContext.builder()
+                .errors(errors)
+                .sendLegalTerms(vpActive)
+                .channel(channel)
+                .build();
+        outboundEmailService.sendPushNotificationNotifyMeEmails(booking, metaData, detail, inputContract, enrichedAttributes,emailContext);
         log.info("Outbound processing completed for workflowId {}", Booking.getWorkflowId(metaData));
     }
 

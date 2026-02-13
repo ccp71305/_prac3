@@ -66,7 +66,8 @@ class OutboundServiceImplTest {
                 mock(PartyNameAddressFormatter.class),
                 mock(ServiceHelper.class),
                 mock(WatermillConfig.class),
-                mock(WatermillService.class)
+                mock(WatermillService.class),
+                mock(OutboundEmailService.class)
         );
     }
 

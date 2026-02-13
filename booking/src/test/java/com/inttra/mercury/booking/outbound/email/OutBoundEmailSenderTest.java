@@ -688,13 +688,16 @@ public class OutBoundEmailSenderTest {
         booking.addDetail(detail0);
         booking.addDetail(detail1);
         SupplementationUtil.supplementOutboundContract(decline, booking);
+        EmailContext emailContext = EmailContext.builder()
+                .channel(Channel.WEB)
+                .originalInttraReferenceNumber(null)
+                .bookingVersionNumber(2)
+                .errors(null)
+                .build();
         outboundEmailSender.sendPushNotificationEmail(decline, request,
                 null,
                 Collections.singletonList("xin.wang@inttra.com"),
-                Channel.WEB,
-                null,
-                2,
-                null);
+               emailContext);
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"}, "no-reply@booking-alpha.inttra.com", expectedSubject, expectedEmailHtmlContent, expectedEmailContent)),any(Map.class));
     }
@@ -1063,8 +1066,14 @@ public class OutBoundEmailSenderTest {
                                            int versionNumber) throws Exception {
         String expectedEmailContent = loadExpectedEmailContent(expectedEmailFileName);
         String expectedEmailHtmlContent = Strings.isNullOrEmpty(expectedEmailHTMLFileName) ? "" : loadExpectedEmailContent(expectedEmailHTMLFileName);
+        EmailContext emailContext = EmailContext.builder()
+                .channel(Channel.WEB)
+                .originalInttraReferenceNumber(null)
+                .bookingVersionNumber(versionNumber)
+                .errors(null)
+                .build();
         outboundEmailSender.sendPushNotificationEmail(inputContract, latestCustomerContract, null,
-                Collections.singletonList("xin.wang@inttra.com"), Channel.WEB, null, versionNumber, null);
+                Collections.singletonList("xin.wang@inttra.com"), emailContext);
 
         // verify
         verify(rawEmailSender).sendEmail(eq(new EmailContent(new String[]{"xin.wang@inttra.com"},
