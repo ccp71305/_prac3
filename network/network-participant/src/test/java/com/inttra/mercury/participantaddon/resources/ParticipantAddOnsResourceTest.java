@@ -136,5 +136,130 @@ class ParticipantAddOnsResourceTest {
         assertThrows(WebApplicationException.class, () -> resource.deleteParticipantAddon(0, "TYPE"));
     }
 
+    // UPDATE tests
+    @Test
+    void updateParticipantAddOn_success() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .addOnType("TYPE1")
+                .status("ACTIVE")
+                .build();
+        ParticipantAddOn updated = ParticipantAddOn.builder()
+                .id(1)
+                .networkParticipantId(123)
+                .addOnType("TYPE1")
+                .status("ACTIVE")
+                .build();
+        when(participantAddOnsService.updateParticipantAddOn(anyInt(), any(), any())).thenReturn(updated);
+
+        ParticipantAddOn result = resource.updateParticipantAddOn(securityContext, 123, input);
+
+        assertNotNull(result);
+        assertEquals(1, result.getId());
+        assertEquals("ACTIVE", result.getStatus());
+        verify(participantAddOnsService).updateParticipantAddOn(eq(123), eq(input), eq(inttraPrincipal));
+    }
+
+    @Test
+    void updateParticipantAddOn_unauthorized() {
+        when(inttraPrincipal.getCompanyId()).thenReturn(2000); // Not INTTRA_COMPANY_ID
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .addOnType("TYPE1")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_nullParticipantAddOn() {
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, null));
+    }
+
+    @Test
+    void updateParticipantAddOn_nullNetworkParticipantId() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .addOnType("TYPE1")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, null, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_zeroNetworkParticipantId() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .addOnType("TYPE1")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 0, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_nullAddOnType() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_emptyAddOnType() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .addOnType("")
+                .build();
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_notFound() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .addOnType("TYPE1")
+                .build();
+        when(participantAddOnsService.updateParticipantAddOn(anyInt(), any(), any()))
+                .thenThrow(new WebApplicationException("ParticipantAddOn not found", Response.Status.NOT_FOUND));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_noStatusChange() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .addOnType("TYPE1")
+                .status("ENROLLED")
+                .build();
+        when(participantAddOnsService.updateParticipantAddOn(anyInt(), any(), any()))
+                .thenThrow(new WebApplicationException("No status change detected. Status is already: ENROLLED", Response.Status.BAD_REQUEST));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, input));
+    }
+
+    @Test
+    void updateParticipantAddOn_declinedWithoutStatusReason() {
+        ParticipantAddOn input = ParticipantAddOn.builder()
+                .networkParticipantId(123)
+                .addOnType("TYPE1")
+                .status("DECLINED")
+                .attributes(new java.util.ArrayList<>())
+                .build();
+        when(participantAddOnsService.updateParticipantAddOn(anyInt(), any(), any()))
+                .thenThrow(new WebApplicationException("StatusReason is required when changing status to DECLINED", Response.Status.BAD_REQUEST));
+
+        assertThrows(WebApplicationException.class, 
+                () -> resource.updateParticipantAddOn(securityContext, 123, input));
+    }
+
     // Add more tests as needed for edge cases, error handling, etc.
 }

@@ -25,8 +25,9 @@ class ParticipantAddOnUtilsTest {
     }
 
     @Test
-    void setEffectiveStatus_nullStatus_throwsNPE() {
+    void setEffectiveStatus_nullStatus_setsFalse() {
         ParticipantAddOn addOn = new ParticipantAddOn();
-        assertThrows(NullPointerException.class, () -> ParticipantAddOnUtils.setEffectiveStatus(addOn));
+        ParticipantAddOnUtils.setEffectiveStatus(addOn);
+        assertFalse(addOn.isEffectiveStatus());
     }
 }

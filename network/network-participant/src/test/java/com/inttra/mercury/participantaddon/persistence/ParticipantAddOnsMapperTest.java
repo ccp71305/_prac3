@@ -23,7 +23,12 @@ class ParticipantAddOnsMapperTest {
                 public ParticipantAddOnType getByAddOnType(String t) { return new ParticipantAddOnType(); }
                 public ParticipantAddOn findByNetworkParticipantIdAndAddOnType(Integer n, Integer a) { return new ParticipantAddOn(); }
                 public List<ParticipantAddOnAttribute> findAttributesByAddOnId(Integer a) { return List.of(new ParticipantAddOnAttribute()); }
+                public ParticipantAddOnAttribute findAttributeByAddOnIdAndType(Integer a, String t) { return new ParticipantAddOnAttribute(); }
+                public int updateParticipantAddOnAttribute(ParticipantAddOnAttribute a) { return 1; }
                 public List<ParticipantAddOn> findByNetworkParticipantId(Integer n) { return List.of(new ParticipantAddOn()); }
+                public void deleteByNetworkParticipantIdAndAddOnId(Integer n, Integer a) { }
+                public void deleteParticipantAddOnAttributeByAddOnId(Integer a) { }
+                public ParticipantAddOn findAddOnByAddOnId(Integer a) { return new ParticipantAddOn(); }
             };
             mapper.insertParticipantAddOn(new ParticipantAddOn());
             mapper.updateParticipantAddOn(new ParticipantAddOn());
@@ -31,7 +36,12 @@ class ParticipantAddOnsMapperTest {
             mapper.getByAddOnType("TYPE");
             mapper.findByNetworkParticipantIdAndAddOnType(1, 2);
             mapper.findAttributesByAddOnId(1);
+            mapper.findAttributeByAddOnIdAndType(1, "TYPE");
+            mapper.updateParticipantAddOnAttribute(new ParticipantAddOnAttribute());
             mapper.findByNetworkParticipantId(1);
+            mapper.deleteByNetworkParticipantIdAndAddOnId(1, 2);
+            mapper.deleteParticipantAddOnAttributeByAddOnId(1);
+            mapper.findAddOnByAddOnId(1);
         });
     }
 }
