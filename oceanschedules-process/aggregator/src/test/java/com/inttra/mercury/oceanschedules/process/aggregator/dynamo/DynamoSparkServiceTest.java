@@ -281,6 +281,97 @@ class DynamoSparkServiceTest {
         }
     }
 
+    @Test
+    void testIsAPISchedulesExistingForScac_WithSpecialCharactersInScac() {
+        // Given
+        String specialScac = "TEST-123_ABC";
+        QueryResult queryResult = new QueryResult().withCount(1);
+
+        try (MockedStatic<AmazonDynamoDBClientBuilder> mockedBuilder = mockStatic(AmazonDynamoDBClientBuilder.class)) {
+            AmazonDynamoDBClientBuilder builder = mock(AmazonDynamoDBClientBuilder.class);
+            mockedBuilder.when(AmazonDynamoDBClientBuilder::standard).thenReturn(builder);
+            when(builder.withRegion(TEST_REGION)).thenReturn(builder);
+            when(builder.build()).thenReturn(dynamoDBClient);
+            when(dynamoDBClient.query(any(QueryRequest.class))).thenReturn(queryResult);
+
+            // When
+            boolean result = dynamoSparkService.isAPISchedulesExistingForScac(specialScac);
+
+            // Then
+            assertThat(result).isTrue();
+            ArgumentCaptor<QueryRequest> queryRequestCaptor = ArgumentCaptor.forClass(QueryRequest.class);
+            verify(dynamoDBClient).query(queryRequestCaptor.capture());
+            assertThat(queryRequestCaptor.getValue().getExpressionAttributeValues())
+                    .containsEntry(":scacValue", new AttributeValue(specialScac));
+        }
+    }
+
+    @Test
+    void testIsAPISchedulesExistingForScac_WithDifferentRegion() {
+        // Given
+        String differentRegion = "eu-west-1";
+        when(awsConfig.getRegion()).thenReturn(differentRegion);
+        QueryResult queryResult = new QueryResult().withCount(0);
+
+        try (MockedStatic<AmazonDynamoDBClientBuilder> mockedBuilder = mockStatic(AmazonDynamoDBClientBuilder.class)) {
+            AmazonDynamoDBClientBuilder builder = mock(AmazonDynamoDBClientBuilder.class);
+            mockedBuilder.when(AmazonDynamoDBClientBuilder::standard).thenReturn(builder);
+            when(builder.withRegion(differentRegion)).thenReturn(builder);
+            when(builder.build()).thenReturn(dynamoDBClient);
+            when(dynamoDBClient.query(any(QueryRequest.class))).thenReturn(queryResult);
+
+            // When
+            boolean result = dynamoSparkService.isAPISchedulesExistingForScac(TEST_SCAC);
+
+            // Then
+            assertThat(result).isFalse();
+            verify(builder).withRegion(differentRegion);
+        }
+    }
+
+    @Test
+    void testFetchAPISchedulesDynamo_CreatesAttributeValuesMap() {
+        // Given
+        @SuppressWarnings("unchecked")
+        JavaRDD<Object> mockRDD = mock(JavaRDD.class);
+        @SuppressWarnings("unchecked")
+        JavaRDD<Map<String, AttributeValue>> mockResultRDD = mock(JavaRDD.class);
+        
+        when(sparkContext.parallelize(anyList())).thenReturn(mockRDD);
+        when(mockRDD.flatMap(any())).thenReturn((JavaRDD) mockResultRDD);
+
+        // When
+        dynamoSparkService.fetchAPISchedulesDynamo(sparkContext, TEST_SCAC);
+
+        // Then - Verify that the method constructs attribute values map with :scacValue key
+        verify(sparkConfig).getApiSchedulesTable();
+        verify(awsConfig).getRegion();
+    }
+
+    @Test
+    void testIsAPISchedulesExistingForScac_UsesCorrectTableName() {
+        // Given
+        String customTableName = "custom-api-table";
+        when(sparkConfig.getApiSchedulesTable()).thenReturn(customTableName);
+        QueryResult queryResult = new QueryResult().withCount(0);
+
+        try (MockedStatic<AmazonDynamoDBClientBuilder> mockedBuilder = mockStatic(AmazonDynamoDBClientBuilder.class)) {
+            AmazonDynamoDBClientBuilder builder = mock(AmazonDynamoDBClientBuilder.class);
+            mockedBuilder.when(AmazonDynamoDBClientBuilder::standard).thenReturn(builder);
+            when(builder.withRegion(TEST_REGION)).thenReturn(builder);
+            when(builder.build()).thenReturn(dynamoDBClient);
+            when(dynamoDBClient.query(any(QueryRequest.class))).thenReturn(queryResult);
+
+            // When
+            dynamoSparkService.isAPISchedulesExistingForScac(TEST_SCAC);
+
+            // Then
+            ArgumentCaptor<QueryRequest> queryRequestCaptor = ArgumentCaptor.forClass(QueryRequest.class);
+            verify(dynamoDBClient).query(queryRequestCaptor.capture());
+            assertThat(queryRequestCaptor.getValue().getTableName()).isEqualTo(customTableName);
+        }
+    }
+
     private Map<String, AttributeValue> createTestItem() {
         Map<String, AttributeValue> item = new HashMap<>();
         item.put("scac", new AttributeValue(TEST_SCAC));

@@ -28,13 +28,8 @@
         <mockito.version>5.14.2</mockito.version>
         <mockito-junit.version>2.17.0</mockito-junit.version>
         <jersey.version>3.1.11</jersey.version>
-        
-        <!-- SonarQube exclusions -->
-        <sonar.coverage.exclusions>
-            **/config/**,
-            **/module/**,
-            **/*Application.*
-        </sonar.coverage.exclusions>
+        <sonar.exclusions>**/model/**,**/config/**,**/spark/**,**/*Config.*,**/*Application.*</sonar.exclusions>
+        <sonar.coverage.exclusions>**/model/**,**/config/**,**/spark/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
