@@ -11,6 +11,7 @@ import com.amazonaws.services.lambda.runtime.events.models.dynamodb.StreamRecord
 import com.amazonaws.services.lambda.runtime.events.models.dynamodb.StreamViewType;
 import com.amazonaws.services.s3.AmazonS3;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.joda.JodaModule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -57,6 +58,7 @@ class SubscriptionsS3ArchiverUnitTest {
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JodaModule());
         archiver = new SubscriptionsS3Archiver(TEST_BUCKET, mockS3Client, objectMapper);
     }
 
@@ -146,8 +148,8 @@ class SubscriptionsS3ArchiverUnitTest {
         sqsEvent.setRecords(Collections.singletonList(message));
 
         // When & Then
-        assertThrows(RuntimeException.class, () -> 
-            archiver.handleRequest(sqsEvent, mockContext)
+        assertThrows(RuntimeException.class, () ->
+                archiver.handleRequest(sqsEvent, mockContext)
         );
     }
 
@@ -229,8 +231,8 @@ class SubscriptionsS3ArchiverUnitTest {
         sns.setMessage("invalid json {");
 
         // When & Then
-        assertThrows(RuntimeException.class, () -> 
-            archiver.extractDynamoDbEvent(objectMapper, sns)
+        assertThrows(RuntimeException.class, () ->
+                archiver.extractDynamoDbEvent(objectMapper, sns)
         );
     }
 
@@ -392,7 +394,7 @@ class SubscriptionsS3ArchiverUnitTest {
         // Given
         Map<String, Object> nested = new HashMap<>();
         nested.put("nested", "value");
-        
+
         Map<String, Object> map = new HashMap<>();
         map.put("outer", nested);
         map.put("list", List.of(1, 2, 3));
@@ -404,6 +406,169 @@ class SubscriptionsS3ArchiverUnitTest {
         assertNotNull(result);
         assertTrue(result.contains("outer"));
         assertTrue(result.contains("nested"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with nested map structure - should extract and write correctly")
+    void handleRequest_withNestedMapStructure_shouldExtractAndWriteCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithNestedMap();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("nestedKey"));
+        assertTrue(writtenContent.contains("nestedValue"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with list in map structure - should extract and write correctly")
+    void handleRequest_withListInMapStructure_shouldExtractAndWriteCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithListInMap();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("listInMap"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with map in list structure - should extract and write correctly")
+    void handleRequest_withMapInListStructure_shouldExtractAndWriteCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithMapInList();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("mapInList"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with deeply nested structure - should extract and write correctly")
+    void handleRequest_withDeeplyNestedStructure_shouldExtractAndWriteCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithDeeplyNested();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("deepLevel"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with mixed types in list - should extract all types correctly")
+    void handleRequest_withMixedTypesInList_shouldExtractAllTypesCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithMixedTypesList();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("mixedList"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with empty map and list - should extract and write correctly")
+    void handleRequest_withEmptyMapAndList_shouldExtractAndWriteCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithEmptyCollections();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        verify(mockS3Client).putObject(eq(TEST_BUCKET), anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("handleRequest - with negative and zero numbers - should extract correctly")
+    void handleRequest_withNegativeAndZeroNumbers_shouldExtractCorrectly() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithVariousNumbers();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("negativeNum"));
+        assertTrue(writtenContent.contains("zeroNum"));
+    }
+
+    @Test
+    @DisplayName("handleRequest - with complex nested attributes - should extract all data types")
+    void handleRequest_withComplexNestedAttributes_shouldExtractAllDataTypes() throws Exception {
+        // Given
+        SQSEvent sqsEvent = createSQSEventWithComplexNesting();
+
+        // When
+        Boolean result = archiver.handleRequest(sqsEvent, mockContext);
+
+        // Then
+        assertTrue(result);
+        ArgumentCaptor<String> bucketCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> contentCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mockS3Client).putObject(bucketCaptor.capture(), keyCaptor.capture(), contentCaptor.capture());
+
+        String writtenContent = contentCaptor.getValue();
+        assertNotNull(writtenContent);
+        assertTrue(writtenContent.contains("complexData"));
     }
 
     // Helper methods to create test data
@@ -423,12 +588,12 @@ class SubscriptionsS3ArchiverUnitTest {
     private SQSEvent createSQSEventWithMultipleRecords() throws Exception {
         SQSEvent sqsEvent = new SQSEvent();
         List<SQSMessage> messages = new ArrayList<>();
-        
+
         // Add first message
         messages.add(createSQSMessage("INSERT", true));
         // Add second message
         messages.add(createSQSMessage("MODIFY", true));
-        
+
         sqsEvent.setRecords(messages);
         return sqsEvent;
     }
@@ -442,75 +607,75 @@ class SubscriptionsS3ArchiverUnitTest {
     private SQSMessage createSQSMessage(String eventName, boolean hasNewImage) throws Exception {
         DynamodbEvent dynamodbEvent = new DynamodbEvent();
         DynamodbEvent.DynamodbStreamRecord record = createValidRecord(eventName);
-        
+
         // Add image data
         Map<String, AttributeValue> imageData = createSubscriptionData();
         StreamRecord streamRecord = record.getDynamodb();
-        
+
         if (hasNewImage) {
             streamRecord.setNewImage(imageData);
         } else {
             streamRecord.setOldImage(imageData);
         }
-        
+
         dynamodbEvent.setRecords(Collections.singletonList(record));
-        
+
         SNS sns = new SNS();
         sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
-        
+
         SQSMessage message = new SQSMessage();
         message.setBody(objectMapper.writeValueAsString(sns));
-        
+
         return message;
     }
 
     private DynamodbEvent.DynamodbStreamRecord createValidRecord(String eventName) {
         DynamodbEvent.DynamodbStreamRecord record = new DynamodbEvent.DynamodbStreamRecord();
         record.setEventName(eventName);
-        
+
         StreamRecord streamRecord = new StreamRecord();
         streamRecord.setSequenceNumber("seq-12345");
         streamRecord.setStreamViewType(StreamViewType.NEW_AND_OLD_IMAGES);
-        
+
         Map<String, AttributeValue> keys = new HashMap<>();
         AttributeValue hashKeyAttr = new AttributeValue();
         hashKeyAttr.setS("test-hash-key-123");
         keys.put("hashKey", hashKeyAttr);
-        
+
         streamRecord.setKeys(keys);
         record.setDynamodb(streamRecord);
-        
+
         return record;
     }
 
     private Map<String, AttributeValue> createSubscriptionData() {
         Map<String, AttributeValue> data = new HashMap<>();
-        
+
         // String attribute
         AttributeValue hashKey = new AttributeValue();
         hashKey.setS("test-hash-key-123");
         data.put("hashKey", hashKey);
-        
+
         // String attribute
         AttributeValue userId = new AttributeValue();
         userId.setS("user-456");
         data.put("userId", userId);
-        
+
         // Number attribute
         AttributeValue count = new AttributeValue();
         count.setN("42");
         data.put("count", count);
-        
+
         // Boolean attribute - activeFlag
         AttributeValue activeFlag = new AttributeValue();
         activeFlag.setBOOL(true);
         data.put("activeFlag", activeFlag);
-        
+
         // Boolean attribute - regular
         AttributeValue enabled = new AttributeValue();
         enabled.setBOOL(false);
         data.put("enabled", enabled);
-        
+
         // Map attribute (nested)
         AttributeValue nestedMap = new AttributeValue();
         Map<String, AttributeValue> nested = new HashMap<>();
@@ -519,7 +684,7 @@ class SubscriptionsS3ArchiverUnitTest {
         nested.put("nestedKey", nestedValue);
         nestedMap.setM(nested);
         data.put("metadata", nestedMap);
-        
+
         // List attribute
         AttributeValue listAttr = new AttributeValue();
         List<AttributeValue> list = new ArrayList<>();
@@ -531,7 +696,7 @@ class SubscriptionsS3ArchiverUnitTest {
         list.add(listItem2);
         listAttr.setL(list);
         data.put("tags", listAttr);
-        
+
         return data;
     }
 
@@ -539,18 +704,18 @@ class SubscriptionsS3ArchiverUnitTest {
         DynamodbEvent dynamodbEvent = new DynamodbEvent();
         DynamodbEvent.DynamodbStreamRecord record = new DynamodbEvent.DynamodbStreamRecord();
         record.setEventName((String) null); // Invalid - no event name
-        
+
         dynamodbEvent.setRecords(Collections.singletonList(record));
-        
+
         SNS sns = new SNS();
         sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
-        
+
         SQSMessage message = new SQSMessage();
         message.setBody(objectMapper.writeValueAsString(sns));
-        
+
         SQSEvent sqsEvent = new SQSEvent();
         sqsEvent.setRecords(Collections.singletonList(message));
-        
+
         return sqsEvent;
     }
 
@@ -558,64 +723,448 @@ class SubscriptionsS3ArchiverUnitTest {
     private SQSEvent createSQSEventWithActiveFlagString(String flagValue) throws Exception {
         DynamodbEvent dynamodbEvent = new DynamodbEvent();
         DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
-        
+
         Map<String, AttributeValue> imageData = new HashMap<>();
-        
+
         AttributeValue hashKey = new AttributeValue();
         hashKey.setS("test-hash-key");
         imageData.put("hashKey", hashKey);
-        
+
         // ActiveFlag as string
         AttributeValue activeFlag = new AttributeValue();
         activeFlag.setS(flagValue);
         imageData.put("activeFlag", activeFlag);
-        
+
         StreamRecord streamRecord = record.getDynamodb();
         streamRecord.setNewImage(imageData);
-        
+
         dynamodbEvent.setRecords(Collections.singletonList(record));
-        
+
         SNS sns = new SNS();
         sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
-        
+
         SQSMessage message = new SQSMessage();
         message.setBody(objectMapper.writeValueAsString(sns));
-        
+
         SQSEvent sqsEvent = new SQSEvent();
         sqsEvent.setRecords(Collections.singletonList(message));
-        
+
         return sqsEvent;
     }
 
     private SQSEvent createSQSEventWithNullAttributes() throws Exception {
         DynamodbEvent dynamodbEvent = new DynamodbEvent();
         DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
-        
+
         Map<String, AttributeValue> imageData = new HashMap<>();
-        
+
         AttributeValue hashKey = new AttributeValue();
         hashKey.setS("test-hash-key");
         imageData.put("hashKey", hashKey);
-        
+
         // Attribute with all null values
         AttributeValue nullAttr = new AttributeValue();
         // All fields null by default
         imageData.put("nullField", nullAttr);
-        
+
         StreamRecord streamRecord = record.getDynamodb();
         streamRecord.setNewImage(imageData);
-        
+
         dynamodbEvent.setRecords(Collections.singletonList(record));
-        
+
         SNS sns = new SNS();
         sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
-        
+
         SQSMessage message = new SQSMessage();
         message.setBody(objectMapper.writeValueAsString(sns));
-        
+
         SQSEvent sqsEvent = new SQSEvent();
         sqsEvent.setRecords(Collections.singletonList(message));
-        
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithNestedMap() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // Nested map structure
+        AttributeValue nestedStringAttr = new AttributeValue();
+        nestedStringAttr.setS("nestedValue");
+
+        AttributeValue nestedNumberAttr = new AttributeValue();
+        nestedNumberAttr.setN("100");
+
+        Map<String, AttributeValue> nestedMapData = new HashMap<>();
+        nestedMapData.put("nestedKey", nestedStringAttr);
+        nestedMapData.put("nestedNumber", nestedNumberAttr);
+
+        AttributeValue nestedMapAttr = new AttributeValue();
+        nestedMapAttr.setM(nestedMapData);
+        imageData.put("nestedMap", nestedMapAttr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithListInMap() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // List within a map
+        AttributeValue listItem1 = new AttributeValue();
+        listItem1.setS("listItem1");
+
+        AttributeValue listItem2 = new AttributeValue();
+        listItem2.setS("listItem2");
+
+        List<AttributeValue> listData = new ArrayList<>();
+        listData.add(listItem1);
+        listData.add(listItem2);
+
+        AttributeValue listAttr = new AttributeValue();
+        listAttr.setL(listData);
+
+        Map<String, AttributeValue> mapData = new HashMap<>();
+        mapData.put("items", listAttr);
+
+        AttributeValue mapAttr = new AttributeValue();
+        mapAttr.setM(mapData);
+        imageData.put("listInMap", mapAttr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithMapInList() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // Map within a list
+        AttributeValue mapItem1Key = new AttributeValue();
+        mapItem1Key.setS("mapValue1");
+
+        Map<String, AttributeValue> mapItem1 = new HashMap<>();
+        mapItem1.put("key1", mapItem1Key);
+
+        AttributeValue mapAttr1 = new AttributeValue();
+        mapAttr1.setM(mapItem1);
+
+        AttributeValue mapItem2Key = new AttributeValue();
+        mapItem2Key.setS("mapValue2");
+
+        Map<String, AttributeValue> mapItem2 = new HashMap<>();
+        mapItem2.put("key2", mapItem2Key);
+
+        AttributeValue mapAttr2 = new AttributeValue();
+        mapAttr2.setM(mapItem2);
+
+        List<AttributeValue> listData = new ArrayList<>();
+        listData.add(mapAttr1);
+        listData.add(mapAttr2);
+
+        AttributeValue listAttr = new AttributeValue();
+        listAttr.setL(listData);
+        imageData.put("mapInList", listAttr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithDeeplyNested() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // 3-level nested structure
+        AttributeValue deepValue = new AttributeValue();
+        deepValue.setS("deepLevelValue");
+
+        Map<String, AttributeValue> level3 = new HashMap<>();
+        level3.put("deepKey", deepValue);
+
+        AttributeValue level3Attr = new AttributeValue();
+        level3Attr.setM(level3);
+
+        Map<String, AttributeValue> level2 = new HashMap<>();
+        level2.put("level2Key", level3Attr);
+
+        AttributeValue level2Attr = new AttributeValue();
+        level2Attr.setM(level2);
+
+        Map<String, AttributeValue> level1 = new HashMap<>();
+        level1.put("level1Key", level2Attr);
+
+        AttributeValue level1Attr = new AttributeValue();
+        level1Attr.setM(level1);
+        imageData.put("deepLevel", level1Attr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithMixedTypesList() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // List with mixed types
+        AttributeValue stringItem = new AttributeValue();
+        stringItem.setS("text");
+
+        AttributeValue numberItem = new AttributeValue();
+        numberItem.setN("123");
+
+        AttributeValue boolItem = new AttributeValue();
+        boolItem.setBOOL(true);
+
+        AttributeValue nullItem = new AttributeValue();
+
+        List<AttributeValue> mixedList = new ArrayList<>();
+        mixedList.add(stringItem);
+        mixedList.add(numberItem);
+        mixedList.add(boolItem);
+        mixedList.add(nullItem);
+
+        AttributeValue listAttr = new AttributeValue();
+        listAttr.setL(mixedList);
+        imageData.put("mixedList", listAttr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithEmptyCollections() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // Empty map
+        AttributeValue emptyMapAttr = new AttributeValue();
+        emptyMapAttr.setM(new HashMap<>());
+        imageData.put("emptyMap", emptyMapAttr);
+
+        // Empty list
+        AttributeValue emptyListAttr = new AttributeValue();
+        emptyListAttr.setL(new ArrayList<>());
+        imageData.put("emptyList", emptyListAttr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithVariousNumbers() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // Negative number
+        AttributeValue negativeNum = new AttributeValue();
+        negativeNum.setN("-456");
+        imageData.put("negativeNum", negativeNum);
+
+        // Zero
+        AttributeValue zeroNum = new AttributeValue();
+        zeroNum.setN("0");
+        imageData.put("zeroNum", zeroNum);
+
+        // Large number
+        AttributeValue largeNum = new AttributeValue();
+        largeNum.setN("2147483647");
+        imageData.put("largeNum", largeNum);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
+        return sqsEvent;
+    }
+
+    private SQSEvent createSQSEventWithComplexNesting() throws Exception {
+        DynamodbEvent dynamodbEvent = new DynamodbEvent();
+        DynamodbEvent.DynamodbStreamRecord record = createValidRecord("INSERT");
+
+        Map<String, AttributeValue> imageData = new HashMap<>();
+
+        AttributeValue hashKey = new AttributeValue();
+        hashKey.setS("test-hash-key");
+        imageData.put("hashKey", hashKey);
+
+        // Complex structure: map containing both list and nested maps
+        AttributeValue listItem1 = new AttributeValue();
+        listItem1.setN("1");
+
+        AttributeValue listItem2 = new AttributeValue();
+        listItem2.setN("2");
+
+        List<AttributeValue> numberList = new ArrayList<>();
+        numberList.add(listItem1);
+        numberList.add(listItem2);
+
+        AttributeValue numberListAttr = new AttributeValue();
+        numberListAttr.setL(numberList);
+
+        AttributeValue nestedString = new AttributeValue();
+        nestedString.setS("nestedValue");
+
+        Map<String, AttributeValue> nestedMap = new HashMap<>();
+        nestedMap.put("nestedKey", nestedString);
+        nestedMap.put("numbers", numberListAttr);
+
+        AttributeValue nestedMapAttr = new AttributeValue();
+        nestedMapAttr.setM(nestedMap);
+
+        AttributeValue boolAttr = new AttributeValue();
+        boolAttr.setBOOL(false);
+
+        Map<String, AttributeValue> complexMap = new HashMap<>();
+        complexMap.put("nested", nestedMapAttr);
+        complexMap.put("flag", boolAttr);
+
+        AttributeValue complexAttr = new AttributeValue();
+        complexAttr.setM(complexMap);
+        imageData.put("complexData", complexAttr);
+
+        StreamRecord streamRecord = record.getDynamodb();
+        streamRecord.setNewImage(imageData);
+
+        dynamodbEvent.setRecords(Collections.singletonList(record));
+
+        SNS sns = new SNS();
+        sns.setMessage(objectMapper.writeValueAsString(dynamodbEvent));
+
+        SQSMessage message = new SQSMessage();
+        message.setBody(objectMapper.writeValueAsString(sns));
+
+        SQSEvent sqsEvent = new SQSEvent();
+        sqsEvent.setRecords(Collections.singletonList(message));
+
         return sqsEvent;
     }
 }
