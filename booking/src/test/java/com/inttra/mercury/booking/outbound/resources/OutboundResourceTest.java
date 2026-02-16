@@ -187,12 +187,15 @@ public class OutboundResourceTest {
         transformerService = mock(TransformerService.class);
         bookingConfig = mock(BookingConfig.class);
         eventLogger = mock(EventLogger.class);
+        outboundEmailService = new OutboundEmailService(blacklistEmailService,eventLogger,enrichmentService,partyNameAddressFormatter,outboundEmailSender, bookingConfig,
+                networkParticipantService,
+                diffGenerator);
         outboundService = new OutboundServiceImpl(enrichmentService, subscriptionService,
                 transformerService,networkParticipantService,integrationProfileService,
                 formatService,outboundEmailSender,blacklistEmailService,eventLogger,
                 subscriptionConditionEvaluator,customizationHandler,bookingDetailDao,
-                executorService,migrationLogic,diffGenerator,webHookService,
-                integrationProfileFormatService,bookingConfig,emailSenderConfig,
+                executorService,migrationLogic,webHookService,
+                integrationProfileFormatService,emailSenderConfig,
                 partyNameAddressFormatter,serviceHelper,watermillConfig,watermillService,outboundEmailService );
 
         outboundResource = new OutboundResource(outboundService);
