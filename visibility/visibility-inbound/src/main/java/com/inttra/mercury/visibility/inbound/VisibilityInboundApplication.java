@@ -19,12 +19,14 @@ import com.inttra.mercury.visibility.inbound.config.ElasticSearchClientModule;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationInjector;
 import com.inttra.mercury.visibility.inbound.persistence.oracle.mapper.ContainerEventSubscriptionMapper;
+import com.inttra.mercury.visibility.inbound.resource.CargoVisibilityResource;
 import com.inttra.mercury.visibility.inbound.resource.ContainerTrackingResource;
 import com.inttra.mercury.visibility.inbound.resource.SupportResource;
 import com.inttra.mercury.visibility.inbound.resource.VisibilityResource;
 import com.palominolabs.metrics.guice.MetricsInstrumentationModule;
 import io.dropwizard.core.setup.Environment;
 import lombok.extern.slf4j.Slf4j;
+import org.glassfish.jersey.media.multipart.MultiPartFeature;
 import org.mybatis.guice.datasource.helper.JdbcHelper;
 
 import java.util.ArrayList;
@@ -41,14 +43,15 @@ public class VisibilityInboundApplication {
         resourceList.add(VisibilityResource.class);
         resourceList.add(ContainerTrackingResource.class);
         resourceList.add(SupportResource.class);
+        resourceList.add(CargoVisibilityResource.class);
 
-        List<Class<?>> legacyMappers = Arrays.asList(ContainerEventSubscriptionMapper.class);
+        List<Class<?>> legacyMappers = List.of(ContainerEventSubscriptionMapper.class);
 
         List<Class<?>> myBatisMapperClasses = Arrays.asList(
                 DatabaseHealthCheckMapper.class,
                 ContainerEventOutboundThresholdMapper.class);
 
-        List<Class<?>> myBatisMapperReadOnlyClasses = new ArrayList<>(Arrays.asList(
+        List<Class<?>> myBatisMapperReadOnlyClasses = new ArrayList<>(List.of(
                 ContainerEventOutboundThresholdReadOnlyMapper.class));
 
         InttraServer<VisibilityInboundApplicationConfig> server = InttraServer.<VisibilityInboundApplicationConfig>builder()
@@ -83,10 +86,17 @@ public class VisibilityInboundApplication {
                 .moduleGenerator((c, e) -> new ElasticSearchClientModule(c.getEsTrackingConfig()))
                 .moduleGenerator((c, e) -> MetricsInstrumentationModule.builder().withMetricRegistry(e.metrics()).build())
                 .command(new CreateTables())
+                .postSetupHook(VisibilityInboundApplication::registerFeatures)
                 .postSetupHook(VisibilityInboundApplication::startListeners)
                 .build();
         server.run(args);
 	}
+
+	private static void registerFeatures(VisibilityInboundApplicationConfig config, Environment env, Injector injector) {
+        log.info("Registering Jersey features for multipart support...");
+        env.jersey().register(MultiPartFeature.class);
+        log.info("MultiPartFeature registered successfully");
+    }
 
 	private static void startListeners(VisibilityInboundApplicationConfig config, Environment env, Injector injector)
             throws Exception {

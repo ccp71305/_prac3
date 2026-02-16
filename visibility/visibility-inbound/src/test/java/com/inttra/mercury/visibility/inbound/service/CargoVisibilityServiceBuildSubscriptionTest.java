@@ -2,7 +2,9 @@ package com.inttra.mercury.visibility.inbound.service;
 
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.util.Json;
+import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.CargoVisibilityConfig;
@@ -28,10 +30,13 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.util.List;
+import java.util.Map;
 
+import static com.inttra.mercury.visibility.inbound.service.CargoVisibilityService.COMPONENT_CARGO_VISIBILITY_API;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -79,9 +84,13 @@ class CargoVisibilityServiceBuildSubscriptionTest {
 
     private CargoVisibilityService service;
 
+    @Mock
+    private EventLogHandler eventLogHandler;
+
     @BeforeEach
     void setUp() {
         service = new CargoVisibilityService(
+                eventLogHandler,
                 s3WorkspaceService,
                 config,
                 sqsClient,
@@ -89,6 +98,7 @@ class CargoVisibilityServiceBuildSubscriptionTest {
                 csvParserUtil
         );
 
+        doNothing().when(eventLogHandler).logEvent(any(MetaData.class), eq(null), eq(COMPONENT_CARGO_VISIBILITY_API), any(Boolean.class), any(Map.class), any(Exception.class));
         when(cargoVisibilityConfig.getCargoVisibilitySubscriptionQueue()).thenReturn("test-queue");
         when(config.getS3WorkspaceConfig()).thenReturn(s3WorkspaceConfig);
         when(s3WorkspaceConfig.getBucket()).thenReturn("test-bucket");

@@ -11,7 +11,6 @@ import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -58,13 +57,13 @@ class CargoVisibilityResourceTest {
         when(securityContext.getUserPrincipal()).thenReturn(inttraPrincipal);
     }
 
-    @Nested
-    @DisplayName("JSON Submission Tests")
-    class JsonSubmissionTests {
+    // ========================================
+    // JSON Submission Tests
+    // ========================================
 
-        @Test
-        @DisplayName("should_returnSuccess_when_singleRecordProvided")
-        void shouldReturnSuccessWhenSingleRecordProvided() {
+    @Test
+    @DisplayName("should_returnSuccess_when_singleJsonRecordProvided")
+    void shouldReturnSuccessWhenSingleJsonRecordProvided() {
             // Given
             List<CargoVisibilityRequest> requests = List.of(
                     CargoVisibilityRequest.builder()
@@ -97,8 +96,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnSuccess_when_multipleRecordsProvided")
-        void shouldReturnSuccessWhenMultipleRecordsProvided() {
+        @DisplayName("should_returnSuccess_when_multipleJsonRecordsProvided")
+        void shouldReturnSuccessWhenMultipleJsonRecordsProvided() {
             // Given
             List<CargoVisibilityRequest> requests = Arrays.asList(
                     CargoVisibilityRequest.builder()
@@ -136,9 +135,9 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnError_when_emptyListProvided")
+        @DisplayName("should_returnError_when_emptyJsonListProvided")
         @Disabled("Ignored until further implementation of validation logic in resource")
-        void shouldReturnErrorWhenEmptyListProvided() {
+        void shouldReturnErrorWhenEmptyJsonListProvided() {
             // Given
             List<CargoVisibilityRequest> requests = Collections.emptyList();
 
@@ -155,8 +154,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnError_when_nullListProvided")
-        void shouldReturnErrorWhenNullListProvided() {
+        @DisplayName("should_returnError_when_nullJsonListProvided")
+        void shouldReturnErrorWhenNullJsonListProvided() {
             // When
             Response response = resource.submitCargoVisibilityJson(securityContext, null);
 
@@ -169,8 +168,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnForbidden_when_permissionDenied")
-        void shouldReturnForbiddenWhenPermissionDenied() {
+        @DisplayName("should_returnForbidden_when_jsonPermissionDenied")
+        void shouldReturnForbiddenWhenJsonPermissionDenied() {
             // Given
             List<CargoVisibilityRequest> requests = List.of(
                     CargoVisibilityRequest.builder().carrierScac("MSCU").build()
@@ -189,8 +188,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnInternalServerError_when_unexpectedExceptionOccurs")
-        void shouldReturnInternalServerErrorWhenUnexpectedExceptionOccurs() {
+        @DisplayName("should_returnInternalServerError_when_unexpectedJsonExceptionOccurs")
+        void shouldReturnInternalServerErrorWhenUnexpectedJsonExceptionOccurs() {
             // Given
             List<CargoVisibilityRequest> requests = List.of(
                     CargoVisibilityRequest.builder().carrierScac("MSCU").build()
@@ -208,15 +207,14 @@ class CargoVisibilityResourceTest {
             assertThat(responseEntity.getStatus()).isEqualTo("ERROR");
             assertThat(responseEntity.getMessage()).contains("Unexpected error");
         }
-    }
 
-    @Nested
-    @DisplayName("CSV Submission Tests")
-    class CsvSubmissionTests {
+    // ========================================
+    // CSV Submission Tests
+    // ========================================
 
-        @Test
-        @DisplayName("should_returnSuccess_when_validCsvFileProvided")
-        void shouldReturnSuccessWhenValidCsvFileProvided() throws Exception {
+    @Test
+    @DisplayName("should_returnSuccess_when_validCsvFileProvided")
+    void shouldReturnSuccessWhenValidCsvFileProvided() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
                     "MSCU,BKG123456,BL789012\n" +
@@ -245,8 +243,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnError_when_fileIsNull")
-        void shouldReturnErrorWhenFileIsNull() throws Exception {
+        @DisplayName("should_returnError_when_csvFileIsNull")
+        void shouldReturnErrorWhenCsvFileIsNull() throws Exception {
             // When
             Response response = resource.submitCargoVisibilityCsv(securityContext, null, fileDetail);
 
@@ -260,8 +258,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnError_when_filenameIsNull")
-        void shouldReturnErrorWhenFilenameIsNull() throws Exception {
+        @DisplayName("should_returnError_when_csvFilenameIsNull")
+        void shouldReturnErrorWhenCsvFilenameIsNull() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\nMSCU,BKG1,BL1";
             InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
@@ -281,8 +279,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnError_when_fileExtensionIsNotCsv")
-        void shouldReturnErrorWhenFileExtensionIsNotCsv() throws Exception {
+        @DisplayName("should_returnError_when_csvFileExtensionIsNotCsv")
+        void shouldReturnErrorWhenCsvFileExtensionIsNotCsv() throws Exception {
             // Given
             String content = "some content";
             InputStream inputStream = new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
@@ -302,8 +300,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_acceptCsv_when_filenameIsUppercase")
-        void shouldAcceptCsvWhenFilenameIsUppercase() throws Exception {
+        @DisplayName("should_acceptCsv_when_csvFilenameIsUppercase")
+        void shouldAcceptCsvWhenCsvFilenameIsUppercase() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\nMSCU,BKG1,BL1";
             InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
@@ -327,8 +325,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnForbidden_when_permissionDenied")
-        void shouldReturnForbiddenWhenPermissionDenied() throws Exception {
+        @DisplayName("should_returnForbidden_when_csvPermissionDenied")
+        void shouldReturnForbiddenWhenCsvPermissionDenied() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\nMSCU,BKG1,BL1";
             InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
@@ -347,8 +345,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_returnInternalServerError_when_exceptionOccurs")
-        void shouldReturnInternalServerErrorWhenExceptionOccurs() throws Exception {
+        @DisplayName("should_returnInternalServerError_when_csvExceptionOccurs")
+        void shouldReturnInternalServerErrorWhenCsvExceptionOccurs() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\nMSCU,BKG1,BL1";
             InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
@@ -368,8 +366,8 @@ class CargoVisibilityResourceTest {
         }
 
         @Test
-        @DisplayName("should_processSuccessfully_when_largeFileProvided")
-        void shouldProcessSuccessfullyWhenLargeFileProvided() throws Exception {
+        @DisplayName("should_processSuccessfully_when_largeCsvFileProvided")
+        void shouldProcessSuccessfullyWhenLargeCsvFileProvided() throws Exception {
             // Given
             StringBuilder csvContent = new StringBuilder("carrier_scac,booking_number,bill_of_lading_number\n");
             int recordCount = 100;
@@ -397,6 +395,5 @@ class CargoVisibilityResourceTest {
             assertThat(responseEntity.getStatus()).isEqualTo("SUCCESS");
             assertThat(responseEntity.getMessage()).contains(String.valueOf(recordCount));
         }
-    }
 }
 

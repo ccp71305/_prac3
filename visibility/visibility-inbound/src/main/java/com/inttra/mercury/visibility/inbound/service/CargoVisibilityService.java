@@ -4,6 +4,7 @@ import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.booking.util.Json;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.messaging.sqs.SQSClient;
+import com.inttra.mercury.visibility.common.logging.EventLogHandler;
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.common.service.S3WorkspaceService;
 import com.inttra.mercury.visibility.inbound.config.VisibilityInboundApplicationConfig;
@@ -16,7 +17,9 @@ import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibil
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.SubscriptionState;
 import com.inttra.mercury.visibility.inbound.util.CsvParserUtil;
 import com.inttra.mercury.visibility.inbound.validator.CargoVisibilityValidator;
-import jakarta.inject.Inject;
+import com.google.inject.Inject;
+import jakarta.inject.Singleton;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.InputStream;
@@ -32,34 +35,35 @@ import java.util.UUID;
  * Service for handling cargo visibility business logic
  */
 @Slf4j
+@Singleton
+@RequiredArgsConstructor(onConstructor = @__(@Inject))
 public class CargoVisibilityService {
 
-    private static final String COMPONENT_CARGO_VISIBILITY_API = "cargo-visibility-api";
-
+    public static final String COMPONENT_CARGO_VISIBILITY_API = "cargo-visibility-api";
+    private static final String STATUS_SUCCESS = "SUCCESS";
+    private static final String STATUS_PARTIAL_SUCCESS = "PARTIAL_SUCCESS";
+    private static final String STATUS_FAILED = "FAILED";
+    private final EventLogHandler eventLogHandler;
     private final S3WorkspaceService s3WorkspaceService;
     private final VisibilityInboundApplicationConfig config;
     private final SQSClient sqsClient;
     private final CargoVisibilityValidator validator;
     private final CsvParserUtil csvParserUtil;
 
-    @Inject
-    public CargoVisibilityService(S3WorkspaceService s3WorkspaceService,
-                                  VisibilityInboundApplicationConfig config,
-                                  SQSClient sqsClient,
-                                  CargoVisibilityValidator validator,
-                                  CsvParserUtil csvParserUtil) {
-        this.s3WorkspaceService = s3WorkspaceService;
-        this.config = config;
-        this.sqsClient = sqsClient;
-        this.validator = validator;
-        this.csvParserUtil = csvParserUtil;
-    }
 
     /**
      * Process JSON bulk submission
      */
     public CargoVisibilityBatchResponse processJsonSubmission(List<CargoVisibilityRequest> requests,
                                                               InttraPrincipal actor) {
+        // Validate inputs
+        if (requests == null || requests.isEmpty()) {
+            throw new IllegalArgumentException("Requests cannot be null or empty");
+        }
+        if (actor == null) {
+            throw new IllegalArgumentException("Actor cannot be null");
+        }
+
         String rootWorkflowId = UUID.randomUUID().toString();
         String fileName = rootWorkflowId + "/cargo_visibility_submission_" + rootWorkflowId + ".json";
         String bucketName = config.getS3WorkspaceConfig().getBucket();
@@ -92,6 +96,7 @@ public class CargoVisibilityService {
                 responseList.add(errorResponse);
                 log.warn("Failed to process record for carrier_scac: {}, booking_number: {}",
                         request.getCarrierScac(), request.getBookingNumber(), e);
+                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
             }
         }
 
@@ -99,7 +104,7 @@ public class CargoVisibilityService {
 
         return CargoVisibilityBatchResponse.builder()
                 .items(responseList)
-                .status(successCount == requests.size() ? "SUCCESS" : "PARTIAL_SUCCESS")
+                .status(successCount == requests.size() ? STATUS_SUCCESS : STATUS_PARTIAL_SUCCESS)
                 .message(String.format("Processed %d out of %d records", successCount, requests.size()))
                 .build();
     }
@@ -109,6 +114,14 @@ public class CargoVisibilityService {
      */
     public CargoVisibilityBatchResponse processCsvSubmission(InputStream inputStream,
                                                              InttraPrincipal actor) throws Exception {
+        // Validate inputs
+        if (inputStream == null) {
+            throw new IllegalArgumentException("InputStream cannot be null");
+        }
+        if (actor == null) {
+            throw new IllegalArgumentException("Actor cannot be null");
+        }
+
         String rootWorkflowId = UUID.randomUUID().toString();
         String fileName = rootWorkflowId+"/cargo_visibility_submission_" + rootWorkflowId + ".csv";
         String bucketName = config.getS3WorkspaceConfig().getBucket();
@@ -146,13 +159,14 @@ public class CargoVisibilityService {
                         request.getCarrierScac(), request.getBookingNumber(), e);
                 CargoVisibilityResponse errorResponse = createErrorResponse(request, e);
                 responseList.add(errorResponse);
+                eventLogHandler.logEvent(metaData, null, COMPONENT_CARGO_VISIBILITY_API, false, tokens, e);
             }
         }
 
         log.info("Successfully processed {} out of {} CSV records", successCount, requests.size());
         return CargoVisibilityBatchResponse.builder()
                 .items(responseList)
-                .status(successCount == requests.size() ? "SUCCESS" : "PARTIAL_SUCCESS")
+                .status(successCount == requests.size() ? STATUS_SUCCESS : STATUS_PARTIAL_SUCCESS)
                 .message(String.format("Processed %d out of %d records", successCount, requests.size()))
                 .build();
     }
@@ -178,8 +192,11 @@ public class CargoVisibilityService {
         // Publish to SQS
         publishToSqs(subscription, metaData);
 
+        // Log success
+        logSuccessfulProcessing(request, actor, tokens, metaData);
+
         return CargoVisibilityResponse.builder()
-                .status("SUCCESS")
+                .status(STATUS_SUCCESS)
                 .message("Cargo visibility data processed successfully")
                 .carrierScac(request.getCarrierScac())
                 .bookingNumber(request.getBookingNumber())
@@ -237,6 +254,23 @@ public class CargoVisibilityService {
     }
 
     /**
+     * Log successful processing
+     */
+    private void logSuccessfulProcessing(CargoVisibilityRequest request,
+                                         InttraPrincipal actor,
+                                         Map<String, String> tokens,
+                                         MetaData metaData) {
+        log.info("Processing cargo visibility for carrier_scac: {}, booking_number: {}, bill_of_lading_number: {} by company: {}",
+                request.getCarrierScac(), request.getBookingNumber(),
+                request.getBillOfLadingNumber(), actor.getCompanyId());
+
+        MetaData updatedMetaData = new MetaData.Builder(metaData)
+                .setWorkflowId(UUID.randomUUID().toString())
+                .build();
+        eventLogHandler.logEvent(updatedMetaData, null, COMPONENT_CARGO_VISIBILITY_API, true, tokens, null);
+    }
+
+    /**
      * Create metadata for tracking
      */
     private MetaData createMetaData(String rootWorkflowId, String bucketName, String fileName) {
@@ -271,7 +305,7 @@ public class CargoVisibilityService {
                 .billOfLadingNumber(request.getBillOfLadingNumber())
                 .carrierScac(request.getCarrierScac())
                 .message(e.getMessage())
-                .status("Failed")
+                .status(STATUS_FAILED)
                 .build();
     }
 }

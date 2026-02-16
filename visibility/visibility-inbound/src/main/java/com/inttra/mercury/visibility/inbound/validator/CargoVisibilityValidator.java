@@ -1,5 +1,6 @@
 package com.inttra.mercury.visibility.inbound.validator;
 
+import com.google.inject.Inject;
 import com.inttra.mercury.auth.model.InttraPrincipal;
 import com.inttra.mercury.messaging.model.MetaData;
 import com.inttra.mercury.visibility.common.logging.EventLogHandler;
@@ -7,7 +8,8 @@ import com.inttra.mercury.visibility.common.networkservices.participant.Particip
 import com.inttra.mercury.visibility.common.networkservices.participant.model.NetworkParticipant;
 import com.inttra.mercury.visibility.inbound.exception.CargoVisibilityPermissionException;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityRequest;
-import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.HashMap;
@@ -17,20 +19,24 @@ import java.util.Optional;
  * Validator for cargo visibility requests
  */
 @Slf4j
+@Singleton
+@RequiredArgsConstructor(onConstructor = @__(@Inject))
 public class CargoVisibilityValidator {
 
     private static final String COMPONENT_CARGO_VISIBILITY_API = "cargo-visibility-api";
     private static final int MAX_REFERENCE_LENGTH = 35;
 
+    // Error message constants
+    private static final String ERROR_CARRIER_SCAC_REQUIRED = "carrierSCAC is required";
+    private static final String ERROR_INVALID_CARRIER_SCAC = "Invalid carrier SCAC: %s";
+    private static final String ERROR_AT_LEAST_ONE_REFERENCE_REQUIRED = "At least one of bookingNumber or billOfLadingNumber is required";
+    private static final String ERROR_AT_LEAST_ONE_REFERENCE_NON_EMPTY = "At least one of bookingNumber or billOfLadingNumber must be non-empty";
+    private static final String ERROR_BOOKING_NUMBER_LENGTH = "BookingNumber must not be greater than %d characters";
+    private static final String ERROR_BOL_LENGTH = "BillOfLadingNumber must not be greater than %d characters";
+
     private final ParticipantService participantService;
     private final EventLogHandler eventLogHandler;
 
-    @Inject
-    public CargoVisibilityValidator(ParticipantService participantService,
-                                    EventLogHandler eventLogHandler) {
-        this.participantService = participantService;
-        this.eventLogHandler = eventLogHandler;
-    }
 
     /**
      * Validate that the user has cargo visibility permission
@@ -57,7 +63,7 @@ public class CargoVisibilityValidator {
     public NetworkParticipant validateAndGetCarrier(String carrierScac) {
         Optional<NetworkParticipant> networkParticipant = participantService.getByScacCode(carrierScac.trim());
         if (networkParticipant.isEmpty()) {
-            throw new IllegalArgumentException("Invalid carrier SCAC: " + carrierScac);
+            throw new IllegalArgumentException(String.format(ERROR_INVALID_CARRIER_SCAC, carrierScac));
         }
         return networkParticipant.get();
     }
@@ -67,7 +73,7 @@ public class CargoVisibilityValidator {
      */
     private void validateCarrierScac(String carrierScac) {
         if (carrierScac == null || carrierScac.trim().isEmpty()) {
-            throw new IllegalArgumentException("carrierSCAC is required");
+            throw new IllegalArgumentException(ERROR_CARRIER_SCAC_REQUIRED);
         }
     }
 
@@ -77,7 +83,7 @@ public class CargoVisibilityValidator {
     private void validateReferences(String bookingNumber, String billOfLadingNumber) {
         // At least one reference is required
         if (bookingNumber == null && billOfLadingNumber == null) {
-            throw new IllegalArgumentException("At least one of bookingNumber or billOfLadingNumber is required");
+            throw new IllegalArgumentException(ERROR_AT_LEAST_ONE_REFERENCE_REQUIRED);
         }
 
         // At least one must be non-empty
@@ -85,16 +91,16 @@ public class CargoVisibilityValidator {
         boolean hasBol = billOfLadingNumber != null && !billOfLadingNumber.trim().isEmpty();
 
         if (!hasBooking && !hasBol) {
-            throw new IllegalArgumentException("At least one of bookingNumber or billOfLadingNumber must be non-empty");
+            throw new IllegalArgumentException(ERROR_AT_LEAST_ONE_REFERENCE_NON_EMPTY);
         }
 
         // Validate lengths
         if (hasBooking && bookingNumber.trim().length() > MAX_REFERENCE_LENGTH) {
-            throw new IllegalArgumentException("BookingNumber must not be greater than " + MAX_REFERENCE_LENGTH + " characters");
+            throw new IllegalArgumentException(String.format(ERROR_BOOKING_NUMBER_LENGTH, MAX_REFERENCE_LENGTH));
         }
 
         if (hasBol && billOfLadingNumber.trim().length() > MAX_REFERENCE_LENGTH) {
-            throw new IllegalArgumentException("BillOfLadingNumber must not be greater than " + MAX_REFERENCE_LENGTH + " characters");
+            throw new IllegalArgumentException(String.format(ERROR_BOL_LENGTH, MAX_REFERENCE_LENGTH));
         }
     }
 }

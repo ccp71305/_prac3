@@ -69,14 +69,11 @@ public class CsvParserUtil {
                 String bookingNumber = columns.length > 1 ? columns[1].trim() : "";
                 String billOfLadingNumber = columns.length > 2 ? columns[2].trim() : "";
 
-                // Validate carrier_scac is not empty
-                if (carrierScac.isEmpty()) {
-                    log.warn("Skipping line {} - carrier_scac is required", lineNumber);
-                    continue;
-                }
+                // Note: Empty carrierScac will be caught by validation and reported as error in response
+                // Don't skip here - include all records for proper error reporting
 
                 CargoVisibilityRequest request = CargoVisibilityRequest.builder()
-                        .carrierScac(carrierScac)
+                        .carrierScac(carrierScac.isEmpty() ? null : carrierScac)
                         .bookingNumber(bookingNumber.isEmpty() ? null : bookingNumber)
                         .billOfLadingNumber(billOfLadingNumber.isEmpty() ? null : billOfLadingNumber)
                         .build();

@@ -7,12 +7,13 @@ import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibil
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityRequest;
 import com.inttra.mercury.visibility.inbound.model.cargo.visibility.CargoVisibilityResponse;
 import com.inttra.mercury.visibility.inbound.service.CargoVisibilityService;
+import com.google.inject.Inject;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import jakarta.annotation.security.RolesAllowed;
-import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
@@ -23,6 +24,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataParam;
@@ -36,15 +38,20 @@ import java.util.List;
  */
 @Path("/cargo-visibility")
 @Slf4j
+@Singleton
+@RequiredArgsConstructor(onConstructor = @__(@Inject))
 @Api(value = "Cargo Visibility API")
 public class CargoVisibilityResource {
 
+    // Constants for status and error messages
+    private static final String STATUS_ERROR = "ERROR";
+    private static final String MSG_NULL_OR_EMPTY_REQUEST = "Request body cannot be null or empty";
+    private static final String MSG_CSV_REQUIRED = "CSV file is required";
+    private static final String MSG_INVALID_FILE_FORMAT = "Invalid file format. Only CSV files are accepted";
+    private static final String MSG_PROCESSING_FAILED = "Failed to process request: %s";
+
     private final CargoVisibilityService cargoVisibilityService;
 
-    @Inject
-    public CargoVisibilityResource(CargoVisibilityService cargoVisibilityService) {
-        this.cargoVisibilityService = cargoVisibilityService;
-    }
 
     /**
      * Submit cargo visibility data in JSON format (bulk)
@@ -75,40 +82,17 @@ public class CargoVisibilityResource {
 
         // Validate request
         if (requests == null || requests.isEmpty()) {
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("Request body cannot be null or empty")
-                    .build();
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(errorResponse)
-                    .build();
+            return buildErrorResponse(Response.Status.BAD_REQUEST, MSG_NULL_OR_EMPTY_REQUEST);
         }
 
         try {
             // Delegate to service
             CargoVisibilityBatchResponse response = cargoVisibilityService.processJsonSubmission(requests, actor);
+            int processedCount = response.getItems() != null ? response.getItems().size() : 0;
+            log.info("Successfully processed {} records for company: {}", processedCount, actor.getCompanyId());
             return Response.ok(response).build();
-
-        } catch (CargoVisibilityPermissionException e) {
-            log.error("User's Company {} not authorized to create Cargo Visibility subscription", actor.getCompanyId(), e);
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("Failed to process request: " + e.getMessage())
-                    .build();
-
-            return Response.status(Response.Status.FORBIDDEN)
-                    .entity(errorResponse)
-                    .build();
         } catch (Exception e) {
-            log.error("Error processing JSON cargo visibility submission", e);
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("Failed to process request: " + e.getMessage())
-                    .build();
-
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(errorResponse)
-                    .build();
+            return handleException(e, actor, "JSON submission");
         }
     }
 
@@ -145,51 +129,59 @@ public class CargoVisibilityResource {
 
         // Validate file
         if (inputStream == null) {
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("CSV file is required")
-                    .build();
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(errorResponse)
-                    .build();
+            return buildErrorResponse(Response.Status.BAD_REQUEST, MSG_CSV_REQUIRED);
         }
 
         // Validate file extension
         String fileName = fileDetail.getFileName();
         if (fileName == null || !fileName.toLowerCase().endsWith(".csv")) {
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("Invalid file format. Only CSV files are accepted")
-                    .build();
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(errorResponse)
-                    .build();
+            return buildErrorResponse(Response.Status.BAD_REQUEST, MSG_INVALID_FILE_FORMAT);
         }
 
         try {
             // Delegate to service
             CargoVisibilityBatchResponse response = cargoVisibilityService.processCsvSubmission(inputStream, actor);
+            int processedCount = response.getItems() != null ? response.getItems().size() : 0;
+            log.info("Successfully processed {} records from CSV for company: {}", processedCount, actor.getCompanyId());
             return Response.ok(response).build();
-
-        } catch (CargoVisibilityPermissionException e) {
-            log.error("User Company {} not authorized to create Cargo Visibility subscription", actor.getCompanyId(), e);
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("Failed to process request: " + e.getMessage())
-                    .build();
-
-            return Response.status(Response.Status.FORBIDDEN)
-                    .entity(errorResponse)
-                    .build();
         } catch (Exception e) {
-            log.error("Error processing CSV cargo visibility submission", e);
-            CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
-                    .status("ERROR")
-                    .message("Failed to process CSV: " + e.getMessage())
-                    .build();
-            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
-                    .entity(errorResponse)
-                    .build();
+            return handleException(e, actor, "CSV submission");
         }
+    }
+
+    /**
+     * Build error response with consistent format
+     *
+     * @param status  HTTP status code
+     * @param message Error message
+     * @return Response with error details
+     */
+    private Response buildErrorResponse(Response.Status status, String message) {
+        CargoVisibilityBatchResponse errorResponse = CargoVisibilityBatchResponse.builder()
+                .status(STATUS_ERROR)
+                .message(message)
+                .build();
+        return Response.status(status).entity(errorResponse).build();
+    }
+
+    /**
+     * Handle exceptions consistently for both JSON and CSV submissions
+     *
+     * @param e       The exception that occurred
+     * @param actor   The authenticated user principal
+     * @param context Context description (e.g., "JSON submission", "CSV submission")
+     * @return Response with appropriate error status and message
+     */
+    private Response handleException(Exception e, InttraPrincipal actor, String context) {
+        if (e instanceof CargoVisibilityPermissionException) {
+            log.error("Company {} not authorized for cargo visibility: {}",
+                actor.getCompanyId(), context, e);
+            return buildErrorResponse(Response.Status.FORBIDDEN,
+                String.format(MSG_PROCESSING_FAILED, e.getMessage()));
+        }
+
+        log.error("Error processing cargo visibility {}: {}", context, e.getMessage(), e);
+        return buildErrorResponse(Response.Status.INTERNAL_SERVER_ERROR,
+            String.format(MSG_PROCESSING_FAILED, e.getMessage()));
     }
 }
