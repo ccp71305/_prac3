@@ -147,8 +147,8 @@ class CsvParserUtilTest {
         }
 
         @Test
-        @DisplayName("should_skipLine_when_carrierScacIsEmpty")
-        void shouldSkipLineWhenCarrierScacIsEmpty() throws Exception {
+        @DisplayName("should_includeRecordWithNullCarrierScac_when_carrierScacIsEmpty")
+        void shouldIncludeRecordWithNullCarrierScacWhenCarrierScacIsEmpty() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
                     ",BN123,BL456\n" +
@@ -158,9 +158,12 @@ class CsvParserUtilTest {
             // When
             List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
 
-            // Then
-            assertThat(requests).hasSize(1);
-            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MAEU");
+            // Then - Both records should be included, empty carrierScac becomes null for validation
+            assertThat(requests).hasSize(2);
+            assertThat(requests.get(0).getCarrierScac()).isNull();
+            assertThat(requests.get(0).getBookingNumber()).isEqualTo("BN123");
+            assertThat(requests.get(0).getBillOfLadingNumber()).isEqualTo("BL456");
+            assertThat(requests.get(1).getCarrierScac()).isEqualTo("MAEU");
         }
 
         @Test
@@ -337,20 +340,32 @@ class CsvParserUtilTest {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
                     "MSCU,BN123,BL456\n" +
-                    ",BN789,BL012\n" +  // Invalid - empty carrier_scac
+                    ",BN789,BL012\n" +  // Empty carrier_scac - included as null for validation
                     "MAEU,BN345,BL678\n" +
-                    "   \n" +  // Empty line
+                    "   \n" +  // Empty line - skipped
                     "COSU,BN901,BL234";
             InputStream inputStream = new ByteArrayInputStream(csvContent.getBytes(StandardCharsets.UTF_8));
 
             // When
             List<CargoVisibilityRequest> requests = csvParserUtil.parse(inputStream);
 
-            // Then
-            assertThat(requests).hasSize(3);
+            // Then - Now includes record with null carrierScac (4 records total)
+            assertThat(requests).hasSize(4);
             assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
-            assertThat(requests.get(1).getCarrierScac()).isEqualTo("MAEU");
-            assertThat(requests.get(2).getCarrierScac()).isEqualTo("COSU");
+            assertThat(requests.get(0).getBookingNumber()).isEqualTo("BN123");
+            assertThat(requests.get(0).getBillOfLadingNumber()).isEqualTo("BL456");
+
+            assertThat(requests.get(1).getCarrierScac()).isNull();  // Empty SCAC becomes null
+            assertThat(requests.get(1).getBookingNumber()).isEqualTo("BN789");
+            assertThat(requests.get(1).getBillOfLadingNumber()).isEqualTo("BL012");
+
+            assertThat(requests.get(2).getCarrierScac()).isEqualTo("MAEU");
+            assertThat(requests.get(2).getBookingNumber()).isEqualTo("BN345");
+            assertThat(requests.get(2).getBillOfLadingNumber()).isEqualTo("BL678");
+
+            assertThat(requests.get(3).getCarrierScac()).isEqualTo("COSU");
+            assertThat(requests.get(3).getBookingNumber()).isEqualTo("BN901");
+            assertThat(requests.get(3).getBillOfLadingNumber()).isEqualTo("BL234");
         }
     }
 
@@ -380,8 +395,8 @@ class CsvParserUtilTest {
         }
 
         @Test
-        @DisplayName("should_handleOnlyWhitespaceCarrierScac_when_parsing")
-        void shouldHandleOnlyWhitespaceCarrierScacWhenParsing() throws Exception {
+        @DisplayName("should_includeRecordWithNullCarrierScac_when_onlyWhitespace")
+        void shouldIncludeRecordWithNullCarrierScacWhenOnlyWhitespace() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
                     "   ,BN123,BL456\n" +
@@ -391,9 +406,12 @@ class CsvParserUtilTest {
             // When
             List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
 
-            // Then - Whitespace-only carrier_scac should be skipped after trim
-            assertThat(requests).hasSize(1);
-            assertThat(requests.get(0).getCarrierScac()).isEqualTo("MSCU");
+            // Then - Whitespace-only carrier_scac becomes null after trim, record is included for validation
+            assertThat(requests).hasSize(2);
+            assertThat(requests.get(0).getCarrierScac()).isNull();
+            assertThat(requests.get(0).getBookingNumber()).isEqualTo("BN123");
+            assertThat(requests.get(0).getBillOfLadingNumber()).isEqualTo("BL456");
+            assertThat(requests.get(1).getCarrierScac()).isEqualTo("MSCU");
         }
 
         @Test
@@ -447,8 +465,8 @@ class CsvParserUtilTest {
         }
 
         @Test
-        @DisplayName("should_handleAllFieldsEmpty_when_onlyCommas")
-        void shouldHandleAllFieldsEmptyWhenOnlyCommas() throws Exception {
+        @DisplayName("should_includeRecordWithAllNulls_when_onlyCommas")
+        void shouldIncludeRecordWithAllNullsWhenOnlyCommas() throws Exception {
             // Given
             String csvContent = "carrier_scac,booking_number,bill_of_lading_number\n" +
                     ",,";
@@ -457,8 +475,11 @@ class CsvParserUtilTest {
             // When
             List<CargoVisibilityRequest> requests = csvParserUtil.parseFromBytes(csvBytes);
 
-            // Then - Should be skipped because carrier_scac is empty
-            assertThat(requests).isEmpty();
+            // Then - Record with all empty fields should be included with null values for validation
+            assertThat(requests).hasSize(1);
+            assertThat(requests.get(0).getCarrierScac()).isNull();
+            assertThat(requests.get(0).getBookingNumber()).isNull();
+            assertThat(requests.get(0).getBillOfLadingNumber()).isNull();
         }
     }
 

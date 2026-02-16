@@ -235,7 +235,7 @@ class CargoVisibilityServiceMessagePublishingTest {
         assertThat(response).isNotNull();
         assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
         assertThat(response.getItems()).hasSize(1);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("Failed");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("FAILED");
 
         // Verify no message was sent to SQS queue
         verify(sqsClient, never()).sendMessage(anyString(), anyString());
@@ -261,7 +261,7 @@ class CargoVisibilityServiceMessagePublishingTest {
         assertThat(response).isNotNull();
         assertThat(response.getStatus()).isEqualTo("PARTIAL_SUCCESS");
         assertThat(response.getItems()).hasSize(1);
-        assertThat(response.getItems().get(0).getStatus()).isEqualTo("Failed");
+        assertThat(response.getItems().get(0).getStatus()).isEqualTo("FAILED");
 
         // Verify no message was sent to SQS queue
         verify(sqsClient, never()).sendMessage(anyString(), anyString());
